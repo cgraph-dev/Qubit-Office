@@ -1,4 +1,4 @@
-import { hillCrossings } from './hillPlan';
+import { hillAvenue, hillCrossings } from './hillPlan';
 import { stationCrossing, stationWarning } from './railSchedule';
 import { resortCrossings } from './expansion';
 import { reroute, type StreetPoint } from './diversions';
@@ -304,6 +304,29 @@ export function traffic<T extends Point>(
   // tangent at the bus, not at the follower, so a curve does not hide a
   // stopped service or turn an oncoming service into a stationary obstacle.
   type Service = Point & { angle?: number; stationHold?: boolean };
+  // At both ends of the avenue a clockwise local lane crosses the highway.
+  // Reserve the junction before entry and release only after the rear clears.
+  function hillSpeed(car:Car, local:boolean) {
+    const pose=(v:Car)=>{
+      const k=Math.floor(v.position);
+      return v.lane.points[v.lane.reverse?v.lane.length-1-k:k];
+    };
+    const p=pose(car);
+    if(Math.abs(p.y-hillAvenue)>92)return cruise;
+    for(const x of [34,770]){
+      const approach=(v:Car,q:Point,loop:boolean)=>loop ?
+        (hillAvenue-q.y)*(x===34?-1:1) : (q.x-x)*(v.lane.reverse?-1:1);
+      const d=approach(car,p,local);
+      if(d<30 || d>52 || Math.abs(p.x-x)>52)continue;
+      for(const other of fleets[local?3:5]){
+        const q=pose(other);
+        if(Math.abs(q.x-x)>98 || Math.abs(q.y-hillAvenue)>34)continue;
+        const gap=approach(other,q,!local);
+        if(gap>=-29 && gap<(local?94:30))return Math.max(0,2*(d-31));
+      }
+    }
+    return cruise;
+  }
   function serviceGap(car: Car, services: readonly Service[]) {
     const { points, reverse, length } = car.lane;
     const start = reverse ? length - 1 - Math.floor(car.position) : Math.floor(car.position);
@@ -418,6 +441,7 @@ export function traffic<T extends Point>(
         const gap = Math.min(ambientGap, serviceGap(car, transit));
         car.gap = gap;
         car.target = Math.max(0, Math.min(cruise, (gap - following) * 2));
+        if(fleets[5] && (i===3 || i===5))car.target=Math.min(car.target,hillSpeed(car,i===5));
         for (const { index, zebra } of stops) {
           const distance = (index - car.position + length) % length;
           // Do not join the tail of a queue across a zebra. Even without

@@ -1,4 +1,4 @@
-import { hillWalks, hillCircuit } from './hillPlan';
+import { hillWalks, hillCircuit, hillApproach } from './hillPlan';
 import { connectPond } from './koiCrossing';
 import { waitingBays } from "./railSchedule";
 import { entertainmentLots, venueStop } from './entertainmentBlock';
@@ -41,7 +41,7 @@ import { traffic } from './yielding';
 import { orchard, alpineLife, gondolas } from "./ridgeWildlife";
 import { cascade, springSite } from './highlands';
 import { drivingLine } from './driving';
-import { crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, railLanes, vehicleLanes } from './geography';
+import { northAlignment, crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, railLanes, vehicleLanes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -673,7 +673,7 @@ let waterfront: ReturnType<typeof track> | undefined;
 let eastBypass: ReturnType<typeof track> | undefined;
 export function streetFleet() {
   tracks ??= lanes.map((d, i) => {
-    const path = track(d);
+    const path = track(i===3 ? hillApproach+northAlignment : d);
     if (i === 3) reverseNorth = drivingLine(path, i, true);
     return i < fleetSizes.length ? drivingLine(path, i) : path;
   });

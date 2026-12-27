@@ -139,7 +139,7 @@ export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
 
 // Reserve enough space for both the building and a swaying tree crown.
 export function residentialPlot(x: number, y: number) {
-  if (y < -182 && x > -20 && x < 824 || x>242 && x<278 && y< -92) return true;
+  if (y < -182 && x > -84 && x < 858 || x>242 && x<278 && y< -92) return true;
   if (terraceGardens.some(([u,v,w,h]) => x >= u-5 && x <= u+w+5 && y >= v-5 && y <= v+h+5)) return true;
   return y < 0 ? x >= 442 && x <= 838 && y >= -88 : residences.some(h => Math.abs(x-h.x) <= h.width/2+9 && y >= h.y-(h.height+h.upper)/groundPitch-6 && y <= h.y+32);
 }

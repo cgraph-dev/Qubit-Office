@@ -11,7 +11,8 @@ export function drivingLine(path: Sample[], route: number, reverse = false, divi
     // Open out both approaches gradually, keeping the same centre line.
     const relief = Math.max(0, Math.min(1, (x-875)/36, (1070-x)/30, (y-323)/28, (513-y)/36));
     const link = reverse ? 0 : 4.5 * Math.max(0, 1 - distanceToLink(x,y) / 32);
-    const offset = (divided ? 0 : open ? 11.5 : 8 + 2.7 * relief + link) * (reverse ? -1 : 1);
+    const highwayWidth = 6 + 5.5*Math.max(0,Math.min(1,(y+216)/160));
+    const offset = (divided ? 0 : open ? highwayWidth : 8 + 2.7 * relief + link) * (reverse ? -1 : 1);
     return { x: x - offset * Math.sin(angle), y: y + offset * Math.cos(angle) };
   });
   function point(i: number) {

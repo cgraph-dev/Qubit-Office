@@ -4,7 +4,7 @@ import {directions,walking,streetFleet} from './harbor';
 
 it('connects each Hillside crossing and every trail landing to the old creek path',()=>{
   expect(hillHomes).toHaveLength(16);
-  expect(hillCrossings).toHaveLength(17);
+  expect(hillCrossings).toHaveLength(19);
   for(const path of hillWalks){
     for(let i=0;i<path.length;i+=2){
       const x=path[i],y=path[i+1];
@@ -33,4 +33,28 @@ it('stops local traffic for a pedestrian on the north crossing and restarts',()=
   expect(stop).toBeLessThan(96);
   for(let i=0;i<90;i++)vehicles.advance(1/30,[]);
   expect(car.position).toBeGreaterThan(96);
+});
+
+it('carries both expressway lanes through Hillside and the mainland tunnel',()=>{
+  const {vehicles}=streetFleet();
+  for(const car of vehicles.fleets[3].slice(0,2)){
+    const path=car.lane.points;
+    const sign=car.lane.reverse?-1:1;
+    for(const [x,y] of [[400,-352-6*sign],[-48-6*sign,-240],[156,16+11.5*sign]]){
+      expect(path.some(p=>Math.hypot(p.x-x,p.y-y)<1)).toBe(true);
+    }
+    expect(car.lane.stops.length).toBeGreaterThan(5);
+  }
+});
+
+it('gives through traffic priority over a local car entering the west junction',()=>{
+  const {vehicles}=streetFleet();
+  const local=vehicles.fleets[5][7], highway=vehicles.fleets[3][0];
+  local.position=local.lane.points.findIndex(p=>Math.abs(p.x-34)<1&&Math.abs(p.y+320)<.6);
+  highway.position=highway.lane.points.findIndex(p=>Math.abs(p.x-76)<1&&p.y< -350);
+  expect(local.position).toBeGreaterThan(0);
+  expect(highway.position).toBeGreaterThan(0);
+  vehicles.advance(.05,[]);
+  expect(local.speed).toBeLessThan(5);
+  expect(highway.speed).toBe(24);
 });

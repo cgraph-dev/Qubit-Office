@@ -228,9 +228,10 @@ export const hospitalEmergency = 'M764 282 H784 Q792 282 792 290 V308';
 export const hotelParking = 'M610 269 H638 V284 H610 Z M674 269 H702 V284 H674 Z';
 export const precinct =
   'M911 275 V217 Q911 187 942 187 H1040 Q1100 187 1100 253 Q1100 326 1035 326 H974 Q942 326 911 308';
-const north =
-  'M-40 16 H784 Q822 16 830 67 Q837 94 869 94 H967 Q992 94 1012 117 Q1027 134 1058 134 H1098 Q1117 134 1138 150 Q1158 165 1186 165 H2364';
+export const northAlignment =
+  'H784 Q822 16 830 67 Q837 94 869 94 H967 Q992 94 1012 117 Q1027 134 1058 134 H1098 Q1117 134 1138 150 Q1158 165 1186 165 H2364';
 
+const north = 'M-40 16 '+northAlignment;
 export const roads = [
   west,
   east,
@@ -263,7 +264,7 @@ export const roadHierarchy = {
   local: [roads[8], roads[9], roads[13], roads[14], roads[15], roads[16]],
 } as const;
 // Seven evenly spaced cars keep the two passes through the civic junction out of phase.
-export const fleetSizes = [10, 7, 10, 10, 8] as const;
+export const fleetSizes = [10, 7, 10, 16, 8] as const;
 export const vehicleLanes = [
   { id: 'west', path: west + ' Q534 537 534 561 V594 Q534 618 510 618 Z' },
   { id: 'civic', path: 'M870 308 H862 ' +

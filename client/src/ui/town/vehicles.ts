@@ -1,6 +1,7 @@
 import { paintCyclist, type Cyclist } from './cycling';
 import { fleetDimensions } from '../../art/town/cityScale';
 import { lamp } from './lamplight';
+import { hillEast,hillLip } from './hillPlan';
 import { cityWidth, roadLip } from './geography';
 type C = CanvasRenderingContext2D;
 type Point = [number, number];
@@ -492,6 +493,7 @@ export function paintVehicle(c: C, v: StreetVehicle|Rider, night=0) {
   c.save();
   if (v.north) {
     c.beginPath();
+    c.rect(-200,-800,2*hillEast+200,800+2*hillLip);
     c.rect(roadLip * 2, -24, (cityWidth - roadLip * 2) * 2, 424);
     c.clip();
   }

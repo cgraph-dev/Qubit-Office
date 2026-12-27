@@ -315,7 +315,10 @@ it('stops a diverted north-road car before the 1712 crossing and releases it', (
   const { vehicles, paths } = streetFleet();
   const car = vehicles.fleets[3][0];
   const normal = car.lane;
-  vehicles.planClosures([paths[3][1500]])!();
+  // Same mainland closure as before the Hillside extension, in plan coordinates.
+  const closure=paths[3].find(p=>Math.abs(p.x-1398)<.51 && Math.abs(p.y-176.5)<1);
+  expect(closure).toBeDefined();
+  vehicles.planClosures([closure!])!();
   vehicles.advance(0, []);
   expect(car.lane).not.toBe(normal);
   const k = car.lane.points.findIndex((p,i,lane) => p.x < 1712 && lane[i+1]?.x >= 1712 && Math.abs(p.y-165)<12);

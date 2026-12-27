@@ -126,7 +126,21 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const frames={};
       canvas.width=960;canvas.height=540;
       if(campus){
-        for(const [name,x,y,z] of [['hills',400,-350,.52],['hillwest',155,-392,1.8],['hillpark',406,-269,1.6],['hillbridge',260,-152,2],['islands',3300,560,.132],['south',5520,1176,.21],['marketwalk',5328,1100,1.55],['jetty',5520,1460,.69],['southroad',5160,888,.75],['dunes',6000,1300,.9],['arena',5520,160,.24],['stands',5520,632,1.3],['tennis',4320,180,.72],['apron',3284,-180,.28],['ridge',1240,-204,.47],['cove',4400,866,.63],['runners',5220,-160,1.6]]){
+        if(city.vehicles.fleets[3][0].lane.points[0].y < -300){
+          const car=city.vehicles.fleets[3][0];
+          for(let tick=0;tick<=65*30;tick++){
+            const p=car.lane.points[Math.floor(car.position)];
+            for(const [id,x,y] of [['bend',-54,-249],['enter',-54,-218],['below',-56,-175],['exit',10,27.5],['clear',48,27.5]]){
+              if(Math.hypot(p.x-x,p.y-y)>1 || frames[id])continue;
+              canvas.width=640;
+              c.reset();paint(y<0?-48:16,y<0?-218:16,tick/30,'none',22,2);
+              frames[id]=canvas.toDataURL();
+            }
+            city.vehicles.advance(1/30,[]);
+          }
+          for(const id of ['bend','enter','below','exit','clear'])if(!frames[id])throw Error('Missing tunnel capture '+id);
+        }
+        for(const [name,x,y,z] of [['hillmouth',2,-286,1.34],['hillpass',792,-352,1.55],['hillcoast',16,-118,.65],['hills',400,-350,.52],['hillwest',155,-392,1.8],['hillpark',406,-269,1.6],['hillbridge',260,-152,2],['islands',3300,560,.132],['south',5520,1176,.21],['marketwalk',5328,1100,1.55],['jetty',5520,1460,.69],['southroad',5160,888,.75],['dunes',6000,1300,.9],['arena',5520,160,.24],['stands',5520,632,1.3],['tennis',4320,180,.72],['apron',3284,-180,.28],['ridge',1240,-204,.47],['cove',4400,866,.63],['runners',5220,-160,1.6]]){
           canvas.width=name==='islands'?1920:960;
           for(const [label,hour,t] of [['day',12,1],['night',22,4]]){
             c.reset();paint(x,y,t,'none',hour,z);

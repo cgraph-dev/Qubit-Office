@@ -1,4 +1,4 @@
-import { hillBlocks,hillCrossings,hillHomes,hillRoad,hillWalks } from './hillPlan';
+import { hillCircuit,hillEast,hillWest,hillLip,hillAvenue,hillBlocks,hillCrossings,hillHomes,hillRoad,hillWalks } from './hillPlan';
 import { streetSurface,paintSurface } from './sidewalks';
 import { asphalt,sidewalkStone } from './streetMaterials';
 import { streetProp } from './streetProps';
@@ -13,7 +13,7 @@ export function hillGround(c:C){
   const stone=sidewalkStone(c);
   c.strokeStyle=stone;
   c.lineWidth=64;
-  c.stroke(roads);
+  c.stroke(new Path2D(hillCircuit+" M28 -352H776 M264 -480V-224 M540 -480V-224"));
   const walks=new Path2D();
   for(const [x,y,...rest] of hillWalks){
     walks.moveTo(x,y);
@@ -21,17 +21,17 @@ export function hillGround(c:C){
   }
   c.lineWidth=14;
   c.stroke(walks);
-  const outline=streetSurface(856,368,g=>{
-    g.translate(24,536);
+  const outline=streetSurface(984,392,g=>{
+    g.translate(108,536);
     g.lineWidth=24;
     g.stroke(roads);
   },4,false);
   const street=new Path2D();
-  street.addPath(outline,new DOMMatrix().translate(-24,-536));
+  street.addPath(outline,new DOMMatrix().translate(-108,-536));
   paintSurface(c,street,asphalt(c),true);
   c.save();
   const stripes=new Path2D();
-  stripes.rect(0,-510,806,310);
+  stripes.rect(-88,-512,922,320);
   for(const x of [28,264,540,776])for(const y of [-480,-352,-224]){
     if(x===264||x===540||y===-352) stripes.rect(x-14,y-14,28,28);
   }
@@ -49,6 +49,51 @@ export function hillGround(c:C){
     if(x===u)c.rotate(Math.PI/2);
     c.fillStyle='#ffefd2';
     for(let i=-11;i<12;i+=3)c.fillRect(i,-5,1.8,10);
+    c.restore();
+  }
+  // Recesses face the road. Clip moving traffic at the same front edge.
+  for(const [x,y,a] of [[hillEast,hillAvenue,0],[hillWest,hillLip,Math.PI/2]]){
+    c.save();
+    c.translate(x,y);
+    c.rotate(a);
+    // Layered basalt cutting with a planted cap behind each lintel.
+    for(const [u,v,w,h] of [[17,0,20,24],[9,-19,13,9],[8,19,12,10]]){
+      for(const [dy,hue] of [[4,'#364554'],[2,'#736765'],[0,'#b3a78a'],[-2,'#597b45']] as const){
+        c.fillStyle=hue;
+        c.beginPath();
+        c.ellipse(u,v+dy,w,h,0,0,Math.PI*2);
+        c.fill();
+      }
+    }
+    c.fillStyle='#192236';
+    c.fillRect(-6,-14,22,28);
+    const shadow=c.createLinearGradient(-14,0,0,0);
+    shadow.addColorStop(0,'#11142700');
+    shadow.addColorStop(1,'#0e1223');
+    c.fillStyle=shadow;
+    c.fillRect(-14,-12,14,24);
+    c.fillStyle='#475369';
+    c.fillRect(0,-16,16,32);
+    c.fillStyle='#739551';
+    c.fillRect(6,-13,10,26);
+    for(const dy of [-16,12]){
+      c.fillStyle='#26334a';
+      c.fillRect(-9,dy,25,4);
+      c.fillStyle='#d3bd90';
+      for(let u=-8;u<16;u+=4)c.fillRect(u,dy+.5,3.5,2);
+    }
+    for(let v=-11;v<12;v+=4){
+      c.fillStyle='#9eabb0';
+      c.fillRect(0,v,4,3);
+      c.fillStyle='#f9d288';
+      c.fillRect(0,v,1,3);
+    }
+    for(const side of [-1,1]){
+      c.fillStyle='#172134';
+      c.fillRect(-1,side*6-2,5,4);
+      c.fillStyle=side<0?'#66f8ce':'#ff7970';
+      c.fillRect(0,side*6-1,3,2);
+    }
     c.restore();
   }
   // Timber footbridge spans both banks, with the rails outside the walking lane.
@@ -75,6 +120,12 @@ export function hillPlanting(c:C){
   function tree(x:number,y:number,pine:boolean,k:number){
     const s=streetProp(pine?'pine':'tree',x,y,x+y);
     c.drawImage(s.canvas,x-s.ax*k,y-s.ay*k,s.width*k,s.height*k);
+  }
+  for(const [x,y] of [[843,-367],[852,-351],[841,-331],[-69,-199],[-50,-186],[-33,-189]]){
+    tree(x,y,true,.53);
+  }
+  for(const x of [-82,-17])for(let i=0;i<5;i++){
+    tree(x+Math.sin(i)*4,-302+i*18,i%2===0,.52+i*.03);
   }
   for(const [l,t,r,b] of hillBlocks){
     if(l===288&&b===-248){

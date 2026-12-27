@@ -1,7 +1,13 @@
 // Plan coordinates. Every landing and threshold lies on the four-unit walk grid.
 export const hillside = {x:400,y:-352,w:832,h:336};
 export const hillCircuit='M52 -480H752Q776 -480 776 -456V-248Q776 -224 752 -224H52Q28 -224 28 -248V-456Q28 -480 52 -480Z';
-export const hillRoad=hillCircuit+' M28 -352H776 M264 -480V-224 M540 -480V-224';
+// The surface and the traffic graph share both portal lips. Continue underground
+// to the existing west expressway mouth, preserving the creek and fairground.
+export const hillEast=826, hillWest=-48, hillLip=-218, hillAvenue=-352;
+const bend=`H-12Q${hillWest} ${hillAvenue} ${hillWest} -316V${hillLip}`;
+export const hillLink=`M${hillEast} ${hillAvenue}`+bend;
+export const hillApproach=`M884 ${hillAvenue}`+bend+'V-42Q-48 16 10 16';
+export const hillRoad=hillCircuit+' '+hillLink+' M264 -480V-224 M540 -480V-224';
 export const hillWalks:number[][]=[
   [4,-504,800,-504,800,-200,4,-200,4,-504],
   [260,-200,260,-104], [596,-200,596,-192], [800,-200,832,-168,832,-148],
@@ -32,4 +38,5 @@ for(const lane of [-376,-248]){
     });
   }
 }
+hillCrossings.push([4,-376,4,-328],[800,-376,800,-328]);
 hillWalks.push(...hillCrossings);
