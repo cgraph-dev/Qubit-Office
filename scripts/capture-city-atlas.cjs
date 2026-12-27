@@ -36,7 +36,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     await page.goto('about:blank');
     await page.evaluate(()=>{let seed=123;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)});
     await page.addScriptTag({content:code});
-    const result=await page.evaluate(({civic,weather})=>{
+    const result=await page.evaluate(({civic,weather,neighborhood})=>{
       const {harbor,width,height,lots}=town;
       const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
       const lightStreets=town.streetLighting();
@@ -81,6 +81,20 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
 
       const frames={};
       canvas.width=960;canvas.height=540;
+      if(neighborhood){
+        const views={west:[558,-36],east:[742,-36],lane:[1256,246],terrace:[1167,355],
+          refuge:[1010,38],boarding:[604,510],transfer:[1756,135],
+          estate:[lots.island[0]/2,lots.island[1]/2-55],
+          alley:[lots.vice[0]/2,lots.vice[1]/2-55]};
+        for(const [name,[x,y]] of Object.entries(views)){
+          for(const [key,hour,t,sky] of [['day',13,10,''],['night',23,12,''],['rain',18.6,14,'rain']]){
+            c.reset();
+            paint(x,y,t,'none',hour,name==='terrace'?1.65:2.2,false,sky);
+            frames[name+'-'+key]=canvas.toDataURL();
+          }
+        }
+        return frames;
+      }
       if(weather){
         const views={quay:[155,694],glasshouses:[1444,502],plaza:[180,370],
           rentals:[3191,743],promenade:[3576,743],suites:[3961,743]};
@@ -137,7 +151,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         }
       }
       return frames;
-    },{civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1'});
+    },{civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1',neighborhood:process.env.CITY_NEIGHBORHOOD==='1'});
     for(const [id,data] of Object.entries(result)) fs.writeFileSync(out+'/'+id+'.png',Buffer.from(data.split(',')[1],'base64'));
   }finally{await browser.close()}
 })();

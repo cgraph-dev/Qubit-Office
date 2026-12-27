@@ -50,7 +50,7 @@ export function windowFrame(c:CanvasRenderingContext2D,id:string,x:number,y:numb
   }
   // A residential meeting rail travels with the opening sash. Keep it
   // out of the permanent frame and the visitor visibility probe.
-  return {...glass,meetingRail:!paint && profile==='sash'?rail:0};
+  return {...glass,railDepth:e*.8,meetingRail:!paint && profile==='sash'?rail:0};
 }
 
 // A later light pass runs over an already baked elevation. Split its mask

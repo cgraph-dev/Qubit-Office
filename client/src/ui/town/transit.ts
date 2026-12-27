@@ -1,4 +1,5 @@
-import { glazing } from './facadeGlass';
+import { windowFrame } from './windowFrame';
+import { displayGlazing } from './facadeGlass';
 import { reroute, type StreetPoint } from './diversions';
 import { settledPaint } from './settledPaint';
 import { lamp } from './lamplight';
@@ -50,6 +51,9 @@ export function stopBounds(x:number,y:number){
   return size ? [-15,-size[1],size[0]+5,size[1]+1] as const : [-23,-38,48,41] as const;
 }
 
+const shelterPanes=[[-19,-30,13,5],[-19,-15,13,4],[-5,-30,13,19]] as const;
+const shelterGlass=shelterPanes.map(([,,w,h])=>displayGlazing('station',w,h));
+
 export function shelter(c: C, x: number, y: number, night = 0, site='station', location=0, curb=0) {
   const district = districtStyle(site);
   const [trim, fascia, accent, light] = finishes[district];
@@ -78,11 +82,17 @@ export function shelter(c: C, x: number, y: number, night = 0, site='station', l
   r(-22, -2, 45, 5, '#24345266');
   r(-21, -32, 32, 30, ink);
   r(-19, -31, 28, 27, '#578a9b');
-  for (const u of [-19, -5]) {
-    r(u, -29, 13, 23, '#8bcbd0');
-    r(u, -29, 13, 3, '#518598');
-    r(u, -11, 13, 5, '#53879b');
-    for (let j = 0; j < 8; j++) r(u + 1 + j, -16 - j, 3, 1, '#cde4cb');
+  // The left panel carries the route crest. Reserve its centre and
+  // reflect only in the two clear strips above and below the plate.
+  for(const [u,v,w,h] of shelterPanes){
+    windowFrame(c,'station',x+u,y+v,w,h,(a,b,width,height)=>{
+      c.fillStyle='#78b3c1';
+      c.fillRect(a,b,width,height);
+      c.fillStyle='#c8eeea88';
+      c.fillRect(a,b,width*.24,height);
+      c.fillStyle='#467991';
+      c.fillRect(a,b+height*.76,width,height*.24);
+    });
   }
   for (const u of [-21, 9, 17]) {
     r(u, -32, 2, 32, ink);
@@ -168,8 +178,12 @@ export function shelterEffects(c:C,x:number,y:number,t:number,night=0) {
     lamp(c,u,v,12,night*.78);
     return;
   }
-  glazing(c,x-18,y-29,11,3,phase,night);
-  glazing(c,x-18,y-14,11,2,phase,night);
+  for(let i=0;i<shelterPanes.length;i++){
+    // The second panel can carry a timber screen or an illuminated sign.
+    if(i===2 && [692,1756,2056,2324].includes(x/2))continue;
+    const [u,v]=shelterPanes[i];
+    shelterGlass[i](c,x+u,y+v,phase,night*.6);
+  }
   c.fillStyle=Math.sin(phase*2)>.4?'#87ffd4':'#34ac9f';
   c.fillRect(x+20,y-22,1.5,1.5);
   shelterLights(c,x,y,night);

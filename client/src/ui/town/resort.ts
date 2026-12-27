@@ -333,9 +333,7 @@ export function pavilion(c: C, x: number, style:number) {
       const u=left+4+j*pitch;
       box(u,top+3,pitch-1,39-top,frame);
       cutPane(c,u+1,top+4,pitch-3,37-top,j%3===0,true);
-      box(u+pitch*.5,top+3,1,39-top,brass);
-      box(u,top+7,pitch-1,1,frame);
-      if(style===4)box(u,top+2,pitch-1,3,j%2?linen:'#ed8254');
+      if(style===4)box(u,top+2,pitch-1,2,j%2?linen:'#ed8254');
     }
     box(left,42,eave*2,2,frame);
     box(left,42,eave*2,.7,brass);

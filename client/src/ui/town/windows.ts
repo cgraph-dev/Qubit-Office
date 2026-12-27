@@ -6,7 +6,7 @@ import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../ar
 import type { AgentInfo } from '../../../../shared/types';
 
 type C = CanvasRenderingContext2D;
-type Pane = { meetingRail:number; source: Rect; layout:number; focus:number; x: number; y: number; w: number; h: number; warm: boolean; small: boolean; light: ReturnType<typeof recordLight> };
+type Pane = { railDepth:number; meetingRail:number; source: Rect; layout:number; focus:number; x: number; y: number; w: number; h: number; warm: boolean; small: boolean; light: ReturnType<typeof recordLight> };
 type Rect = { x:number; y:number; w:number; h:number };
 type Windows = { apertures?:Path2D; reflection?:Path2D; id:string; style: Finish; phase: number; panes: Pane[]; occluders: Rect[]; waveArea?: Pane; lookout?: Pane | null };
 export type WindowVisit = { agent: AgentInfo; elapsed: number; companion?: AgentInfo; atWork?: boolean };
@@ -246,8 +246,8 @@ export function paintWindows(
         c.fillRect(x,y+sash-rail,w,rail);
       }
       if(pane.meetingRail){
-        const railY=y+h*(pane.meetingRail-opening);
-        const depth=Math.min(w,h)*.085;
+        const depth=pane.railDepth;
+        const railY=y+h*(pane.meetingRail-opening)-depth/2;
         if(railY>=y){
           c.fillStyle='#32243a';
           c.fillRect(x,railY,w,depth);

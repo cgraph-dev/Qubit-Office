@@ -1,3 +1,4 @@
+import { windowFrame } from './windowFrame';
 import { tools } from '../../world/render/drawingTools';
 import { finishes } from '../../world/layout/roomStyle';
 type Context = CanvasRenderingContext2D;
@@ -367,12 +368,16 @@ export function refuge(c: Context, x: number, y: number, t: number, night: numbe
   r(-19,-16,38,2,'#73403e');
   for (const a of [-12, 0, 12]) {
     const v = a === 0 ? -25 : -13;
-    r(a - 4, v, 8, 10, '#235470');
-    r(a - 5, v - 1, 10, 2, '#dafff4');
-    r(a - 3, v + 1, 6, 7, '#753f42');
-    r(a - 4, v + 9, 8, 1, '#d7fff8');
-    for (const j of [0, 3])
-      for (const k of [0, 4]) r(a - 2.5 + j, v + 1 + k, 2, 3, night > 0.3 ? '#ffe784' : '#ffc45c');
+    windowFrame(c,'homes',a-4,v,8,10,(u,top,w,h)=>{
+      r(u,top,w,h,'#416c83');
+      c.save();
+      c.globalAlpha*=.25+.75*night;
+      r(u,top,w,h,'#ffb44d');
+      r(u,top,w,h*.46,'#fff6b8');
+      c.restore();
+    });
+    r(a-5,v-1,10,1,'#dafff4');
+    r(a-4,v+10,8,1,'#d7fff8');
   }
   r(-5, -12, 10, 14, '#2f3448');
   r(-3, -11, 6, 12, '#834739');

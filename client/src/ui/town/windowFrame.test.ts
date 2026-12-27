@@ -71,3 +71,18 @@ it.each([[14,13],[10,8],[13,14],[26,6],[26,16]])(
       }
     }
   });
+
+it('matches the animated residential sash to the four clear lights at sprite scale',()=>{
+  const scale=6*.36;
+  const lights=paintedLights('homes',17,23);
+  expect(lights).toHaveLength(4);
+  const c={fillRect(){},clearRect(){}} as unknown as CanvasRenderingContext2D;
+  const pane=windowFrame(c,'homes',0,0,17*scale,23*scale);
+  const centre=pane.y+pane.h*pane.meetingRail;
+  for(const [top,bottom] of [[lights[0],lights[1]],[lights[2],lights[3]]]){
+    expect((top.y+top.h)*scale).toBeCloseTo(centre-pane.railDepth/2);
+    expect(bottom.y*scale).toBeCloseTo(centre+pane.railDepth/2);
+    expect(bottom.w).toBeGreaterThanOrEqual(5);
+    expect(bottom.h).toBeGreaterThanOrEqual(7);
+  }
+});

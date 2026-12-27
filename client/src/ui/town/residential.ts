@@ -1,4 +1,5 @@
-import { roofJoin, roofPlane } from './blockDepth';
+import { paintedLights } from './windowFrame';
+import { returnWall, streetJoin, roofPlane } from './blockDepth';
 import { lotFloor } from '../../art/town/surfaces';
 import { TILE } from '../../art/api';
 import { tools } from '../../world/render/drawingTools';
@@ -155,7 +156,7 @@ function elevation(house: House, variant: number) {
   beginWindows(sprite,house.district);
   const c = sprite.getContext('2d')!;
   c.scale(6, 6);
-  c.translate(20, 40+extension);
+  c.translate(20, sprite.height/6-8);
   const [wall, sun, shade, door] = schemes[variant % schemes.length];
   const cottage = house.district === 'suburb';
   const { box: r } = tools(c);
@@ -199,12 +200,7 @@ function elevation(house: House, variant: number) {
         r(92,v,4,pitch,shade);
         for(const x of [10,37,64]){
           r(x,v+3,23,pitch-6,ink);
-          for(const d of [2,12]){
-            r(x+d,v+5,9,pitch-10,'#4a91b6');
-            cutPane(c,x+d,v+5,9,pitch-10,(x+j+variant)%3===0,true);
-            r(x+d,v+5,9,1.3,'#c7ffff');
-            r(x+d,v+10,9,.9,shade);
-          }
+          cutPane(c,x+2,v+5,19,pitch-10,(x+j+variant)%3===0,true);
           if((x===37)!==(variant%2===0)){
             for(let k=0;k<6;k++) r(x+1+k*4,v+pitch-10,1,7,ink);
             r(x-1,v+pitch-10,25,1.4,ink);
@@ -228,10 +224,7 @@ function elevation(house: House, variant: number) {
     for(const u of dormers){
       r(u,16,22,25,ink);
       r(u+2,18,18,22,cream);
-      for(const d of [3,12]){
-        r(u+d,19,7,18,'#5184aa');
-        cutPane(c,u+d,19,7,18,variant%3!==0,true);
-      }
+      cutPane(c,u+3,19,16,18,variant%3!==0,true);
       if(variant%3===0){
         for(let i=0;i<7;i++){
           r(u+9-i*2,10+i,4+i*4,1.3,ink);
@@ -240,7 +233,9 @@ function elevation(house: House, variant: number) {
       }else ledge(c,u-2,17,26,6,shade,cream);
       r(u-1,39,24,2,'#efb162');
     }
-    roofPlane(c,2,7,roofJoin(96,7,46),cap,cream,variant%3===2);
+    const join=streetJoin(2,98,104,7,46);
+    returnWall(c,98,7,46,join.run,join.lift,shade,0);
+    roofPlane(c,2,7,join,cap,cream,variant%3===2);
     r(2,7,96,1,cream);
     if(variant%3===1){
       for(const x of [6,85]){
@@ -292,13 +287,8 @@ function elevation(house: House, variant: number) {
     r(u-1,49,23,37,ink);
     r(u,50,21,32,trim);
     r(u+1,51,19,30,facing);
-    for (const dx of paneOffsets)
-      for (const dy of [2, 14]) {
-        r(u + dx, 52 + dy, 8, 11, '#1c344f');
-        r(u + dx + 1, 53 + dy, 6, 9, variant % 2 ? '#5086a2' : '#cd8151');
-        r(u + dx + 1, 53 + dy, 6, 4, variant % 2 ? '#aedede' : '#ffce87');
-        cutPane(c,u+dx+1,53+dy,6,9,(variant+dx+dy)%3!==1,true);
-      }
+    // A single room spans the paired lights and the meeting rail.
+    cutPane(c,u+bay.left,bay.top,bay.width,bay.height,(variant+u)%3!==1,true);
     ledge(c,u-2,51,25,5,facing,cream);
     ledge(c,u-1,80,23,3,trim,cream);
     if(cottage || variant%2){
@@ -362,7 +352,36 @@ function elevation(house: House, variant: number) {
 
 // Casements flank the full-height entry.
 const casements = [9, 70] as const;
-const paneOffsets = [2, 11] as const;
+const bay={left:2,top:54,width:17,height:23};
+const lights=paintedLights('homes',bay.width,bay.height);
+
+// Draw behind the cached face. The upper and lower lights share the
+// frame grid, even when the sprite is scaled to a fractional screen size.
+function homeMotion(c:CanvasRenderingContext2D,i:number,t:number,phase:number){
+  const u=casements[(i>>1)%2]+bay.left;
+  if(i%2===0){
+    const lower=lights[i%3?1:3];
+    const head=u+lower.x+(lower.w-5)*(.5+.5*Math.sin(t*.7+i));
+    const y=bay.top+lower.y+lower.h-5;
+    c.fillStyle=ink;
+    c.fillRect(head,y,5,5);
+    for(const x of [head,head+3])c.fillRect(x,y-2,2,2);
+    if((phase+.3)%1>.05){
+      c.fillStyle=cream;
+      for(const x of [head+1,head+3])c.fillRect(x,y+1,1,1);
+    }
+  }else{
+    for(const index of [0,2]){
+      const light=lights[index];
+      const drop=1+(light.h-1.8)*Math.sin(Math.PI*phase)**8;
+      const x=u+light.x,y=bay.top+light.y;
+      c.fillStyle=schemes[i%schemes.length][3];
+      c.fillRect(x,y,light.w,drop);
+      c.fillStyle=cream;
+      c.fillRect(x,y+drop,light.w,.8);
+    }
+  }
+}
 
 export function residentialLayers(): StreetLayer[] {
   return residences.map((house, i) => {
@@ -378,10 +397,15 @@ export function residentialLayers(): StreetLayer[] {
         c.scale(width / 18, height / (18 * groundPitch));
         c.imageSmoothingEnabled = c.getTransform().a < 6;
         paintWindows(c,sprite,-20,8-spriteHeight,40,spriteHeight,t+i,night);
+        const phase = (t * 0.19 + i * 0.37) % 1;
+        c.save();
+        c.scale(.36,.36);
+        c.translate(-50,-100);
+        homeMotion(c,i,t,phase);
+        c.restore();
         c.drawImage(sprite, -20, 8-spriteHeight, 40, spriteHeight);
         c.scale(0.36, 0.36);
         c.translate(-50, -100);
-        const phase = (t * 0.19 + i * 0.37) % 1;
         if (night > 0) {
           c.globalAlpha = night * 0.8;
           c.fillStyle = '#fff1aa';
@@ -390,28 +414,6 @@ export function residentialLayers(): StreetLayer[] {
         }
         const open=openings.get('home/' + x + '/' + y) ?? 0;
         if(open>0) streetDoor(c,house.district,50,96,13*porchScale(width),houseEntry(house),open);
-        // Keep the cat and blinds behind the sill and porch railings.
-        const u = casements[(i >> 1) % 2];
-        if (i % 2 === 0) {
-          // A six-unit opening leaves one unit of travel for a five-unit head.
-          const head = u + paneOffsets[i % 3 ? 0 : 1] + 1 + .5 * (1 + Math.sin(t * .7 + i));
-          c.fillStyle = ink;
-          c.fillRect(head, 71, 5, 5);
-          for (const x of [head, head + 3]) c.fillRect(x, 69, 2, 2);
-          if ((phase + .3) % 1 > .05) {
-            c.fillStyle = cream;
-            for (const x of [head + 1, head + 3]) c.fillRect(x, 72, 1, 1);
-          }
-        } else {
-          const drop = 1 + 7 * Math.sin(Math.PI * phase) ** 8;
-          for (const dx of paneOffsets) {
-            const x = u + dx + 1;
-            c.fillStyle = schemes[i % schemes.length][3];
-            c.fillRect(x, 55, 6, drop);
-            c.fillStyle = cream;
-            c.fillRect(x, 55 + drop, 6, .8);
-          }
-        }
         if (i % 3 !== 0) {
           for (let k = 0; k < 3; k++) {
             const p = (phase * 2 + k / 3) % 1;

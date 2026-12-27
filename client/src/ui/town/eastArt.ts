@@ -1108,8 +1108,6 @@ function estate(c: C) {
     for (const u of [x + 6, x + 32]) {
       panel(u,14,13,12,marble);
       cutPane(c,u+1.5,15,10,9,true,true);
-      box(u+6,15,1,9,blue);
-      box(u+1,18,11,1,blue);
       ledge(c,u-1,13,15,2,blue,gold);
     }
     box(x, 30, 54, 4, '#381b3166');
@@ -1230,7 +1228,6 @@ function alley(c: C) {
   roofPlane(c,4,12,deck,'#794452',gold,true);
   for(const u of [4,33,40,89,115,121]){
     cutPane(c,u,14,5,6,false,true);
-    box(u,14,5,.8,'#89d9cf');
   }
   for (const x of [22, 104]) {
     roofFixture(c,x-9,22,18,16,3,'#685c72',gold);
