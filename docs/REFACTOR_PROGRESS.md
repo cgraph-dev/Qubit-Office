@@ -500,3 +500,22 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   includes comparison.jpg (e794279f on left) and weather.jpg.
 - [ ] Other small props, simultaneous crowd and weather combinations, and
   sustained performance remain outside this capture set.
+
+### Waterfront glazing and map rendering — 2026-12-27
+
+- [x] Fit six seafront buildings to stepped wing widths, reserve balcony and
+  canopy clearance, and remove redundant crossbars. Keep park lights at
+  fixture depth. Cull projected buildings and windows against their extents.
+- [x] At c72b67fc typecheck, build, 162 tests in 17 files, 24 aperture checks,
+  41 display checks, 34 sites at three lighting levels and 27 deterministic
+  animation examples passed. Reviewed six shops by day, night and rain.
+- [x] The 1440 × 910 Chromium demo with 60 sessions ran three pan and zoom
+  rounds. Night p95 went from 52/51/50 ms at 6c013361 to 44/42/41 ms with
+  reusable light sprites and depth fixes. Day p95 was 33.3/33.3/33.4 ms.
+  Both met the 50.5 ms target with no reported page errors. The combined
+  command terminated after the night results. Day was rerun independently.
+  Evidence in ~/Projects/Qubit-City-Review/window-frames/suites/ includes
+  comparison.jpg (803af2b6 left), weather.jpg, animation.png, frame-1.log,
+  final-1.log and final-0.log.
+- [ ] Long-duration tests on additional devices, remaining small structures
+  and simultaneous animation, crowd and overlay combinations remain open.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — ajusta as janelas dos seis prédios da orla às sacadas e laterais, mantém a luz do parque atrás do hotel e reutiliza as luzes de rua durante o zoom.
 - Cidade — afasta postes das janelas do estádio e das áreas de lazer, alinha a luz dos bancos às lanternas e preserva os caixilhos do celeiro e do porto à noite.
 - Cidade — ajusta os caixilhos da piscina e do estádio à cobertura, ao campo e às entradas, com reflexos e iluminação no horário da cidade.
 - Cidade — restringe a iluminação noturna ao vidro visível e integra as vitrines da sede e do laboratório aos caixilhos das fachadas.
