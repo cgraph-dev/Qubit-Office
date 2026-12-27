@@ -1,6 +1,6 @@
 // Local demo only. Set the camera and starting riders through Vite. All
 // departures, boarding, driving, gate queues and onward walks run in map.ts.
-const { chromium } = require('playwright-core');
+const launchCityBrowser = require('./city-browser.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const out = process.env.CITY_FRAMES || '/tmp/qubit-platforms';
@@ -58,11 +58,11 @@ for(const record of window.platformDemo.history??[]){
     }
   }]});
   await server.listen();
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  const browser=await launchCityBrowser();
   try {
     const touch=process.argv.includes('--touch');
     const page=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1440,height:910},
-      hasTouch:touch,isMobile:touch,deviceScaleFactor:touch?2:1,serviceWorkers:'block'});
+      hasTouch:touch,isMobile:touch && process.env.CITY_BROWSER!=='firefox',deviceScaleFactor:touch?2:1,serviceWorkers:'block'});
     const errors=[];
     page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
     await page.goto(server.resolvedUrls.local[0]+'?mock=1&city=demo&speed=0.001&sessions=24&lang=en&seed=2&hora=13');

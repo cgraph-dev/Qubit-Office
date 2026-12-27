@@ -1,5 +1,5 @@
 // Exercise the production ground, then add actors, moving effects and a separate emissive pass.
-const {chromium}=require('playwright-core');
+const launchCityBrowser = require('./city-browser.cjs');
 const {buildSync}=require('esbuild');
 
 const fs=require('node:fs');
@@ -9,6 +9,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {visibleStreetLayer} from './streetVisibility';
     export {appearanceFromSeed,characterSprite} from '../../art';
     export {residences} from './residential';
+    export {portals} from './geography';
     export {railLines,railCalls} from './railSchedule';
     export {labPlatform,hallPlatform} from './commercialPlan';
     export {venueStop} from './entertainmentBlock';
@@ -40,7 +41,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   `}}).outputFiles[0].text;
 (async()=>{
   fs.mkdirSync(out,{recursive:true});
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  const browser=await launchCityBrowser();
   try{
     const page=await browser.newPage();
     await page.goto('about:blank');
@@ -108,10 +109,19 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const frames={};
       canvas.width=960;canvas.height=540;
       if(rail){
+        for(const [i,[x,y]] of town.portals.entries()){
+          const line=Math.floor(i/2);
+          const base=i%2 ? town.railLines[line].period/2 : 0;
+          for(const offset of [.25,.65,1.05]){
+            c.reset();
+            paint(x,y-8,base+offset,'none',13,5,false);
+            frames['portal-'+i+'-'+offset]=canvas.toDataURL();
+          }
+        }
         for(const [line,service] of town.railLines.entries()){
           for(const [index,[x,y,site]] of service.stops.entries()){
             const t=town.railCalls[line][index].departure;
-            for(const [phase,hour,offset] of [['clear',13,5],['boarding',13,-.1],['night',23,-.1]]){
+            for(const [phase,hour,offset] of [['moving',13,.6],['boarding',13,-1],['closing',13,-.11],['night',23,-1]]){
               c.reset();
               paint(x,(service.y+y)/2,t+offset,'none',hour,4,false);
               frames[site+'-'+phase]=canvas.toDataURL();
