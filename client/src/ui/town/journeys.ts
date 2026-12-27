@@ -2,6 +2,7 @@ import { hallPlatform, labPlatform } from './commercialPlan';
 import { venueStop } from './entertainmentBlock';
 import { terminalExpress } from './expansion';
 import { gangway, landings, sailing, voyage, project, shuttle } from './yacht';
+import { railDoors } from './rollingStock';
 import { railLines, railCalls, trainAt } from './railSchedule';
 import { drivingLine } from './driving';
 import { east, quayStops, vehicleRoutes, west } from './geography';
@@ -410,7 +411,7 @@ export function doorStep(j: Journey, now: number, exiting: boolean) {
   // Approach the side facing the shelter, letting riders off at the rear.
   const cos = Math.cos(vehicle.angle), sin = Math.sin(vehicle.angle);
   const side = (dy * cos - dx * sin < 0 ? -1 : 1) * (railFor(j) ? 10 : j.service === 'bus' ? 11 : 9);
-  const along = railFor(j) ? (exiting ? -8 : 16) * cos : j.service === 'bus' ? (exiting ? -14 : 14) : 0;
+  const along = railFor(j) ? 2 * (exiting ? railDoors.exit : railDoors.entry) * cos : j.service === 'bus' ? (exiting ? -14 : 14) : 0;
   const doorX = along * cos - side * sin, doorY = along * sin + side * cos;
   const u = (dx - doorX) * (exiting ? 1 : -1);
   const v = (dy - doorY) * (exiting ? 1 : -1);

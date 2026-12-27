@@ -123,7 +123,12 @@ export function trainAt(line: number, clock: number) {
   else index = leaving < approaching ? first + run(leaving) : last - run(approaching);
   const closed = railReroute(line).bypassed > 0;
   const stopped = !closed && ((leaving >= -dwell && leaving < 0) || (approaching <= 0 && approaching > -dwell));
-  return { index: Math.round(index), stopped, dir };
+  // Only move the doors during a real dwell. Approach and departure
+  // have opposite time origins, including the return service.
+  const elapsed = leaving < 0 ? dwell + leaving : -approaching;
+  const fraction = stopped ? Math.min(1,elapsed/.22,(dwell-elapsed)/.22) : 0;
+  const opening = fraction*fraction*(3-2*fraction);
+  return { index: Math.round(index), stopped, dir, opening };
 }
 
 // Centres of the twin waiting bays between the two T1 boarding points.

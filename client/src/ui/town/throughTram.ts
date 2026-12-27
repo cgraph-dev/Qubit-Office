@@ -85,7 +85,7 @@ export function paintThroughTram(c: CanvasRenderingContext2D, clock:number, seat
       c.save();
       c.beginPath();c.rect(0,-20,width,28);c.clip();
       c.translate(-left,-y);
-      railCar(c,[tram],0,0,true,tram.stopped,seats);
+      railCar(c,[tram],0,0,true,Number(tram.stopped),seats);
       c.restore();
     }
     for(const x of [0,width-6]){

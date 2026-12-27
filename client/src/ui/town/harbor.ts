@@ -848,7 +848,7 @@ function* buildHarbor() {
         const {x:cx,y:cy}=path[u];
         if (Math.hypot(cx-ax,cy-ay)<38) occupied |= 1 << (line*2);
         if (Math.hypot(cx-bx,cy-by)<38) occupied |= 2 << (line*2);
-        railCar(c, path, u, j, ay === by, train.stopped, j === 0 ? passengers[line] : 0, train.dir);
+        railCar(c, path, u, j, ay === by, train.opening, j === 0 ? passengers[line] : 0, train.dir);
       }
       // Light falls off along the last carriage length beneath the arch.
       if (ay !== by) {

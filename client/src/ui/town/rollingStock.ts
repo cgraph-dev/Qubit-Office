@@ -1,5 +1,11 @@
 // Both bogies ride the track. Use their chord for the body so adjacent
 // carriages meet through the Central bend, with vertical walls kept upright.
+// All measurements are longitudinal offsets from the carriage centre.
+// Riders use the same apertures in doubled map coordinates.
+export const railDoors = { exit: -4, entry: 8 } as const;
+export const railWindows = [-12, -8, 0, 4, 12] as const;
+const doorCenters = [railDoors.exit,railDoors.entry];
+
 type Sample = { x: number; y: number; angle: number };
 type Point = [number, number];
 export function couplers(path: Sample[], u: number) {
@@ -17,7 +23,7 @@ export function railCar(
   u: number,
   car: number,
   express: boolean,
-  stopped = false,
+  opening = 0,
   seats = 0,
   direction = 1,
 ) {
@@ -52,26 +58,37 @@ export function railCar(
   side(-16, 16, 1.6, 9.5, silver);
   side(-16, 16, 2, 4, stripe);
   side(-16, 16, 4, 4.6, '#ffb937');
-  for (const x of [-14, -9, -3, 2, 9]) {
-    side(x, x + 4, 5, 8.7, ink);
-    side(x + 0.4, x + 3.6, 5.6, 8.2, car % 2 ? '#8bbed7' : '#9ed0df');
-    side(x + 1, x + 1.6, 5.7, 8.1, '#d7fafd');
-  }
-  for (const [seat, x] of [-13, -8, -2, 3].entries()) {
-    if (!(seats & (1 << seat))) continue;
-    side(x, x + 2, 5, 6, '#2d3450');
-    side(x, x + 1.6, 6, 7.6, '#ffca95');
-    side(x, x + 1.8, 7.6, 8.3, ink);
-  }
-  for (const x of [-5, 7]) {
-    if (stopped) {
-      side(x - 1, x + 3, 1, 9, ink);
-      side(x, x + 2, 2, 8, '#ffc86c');
-      side(x - 1, x + 3, 8, 9, '#7effbb');
-      continue;
+  for (const [seat, x] of railWindows.entries()) {
+    side(x-1.85,x+1.85,4.9,8.9,ink);
+    side(x-1.5,x+1.5,5.4,8.5,car%2 ? '#8bbed7' : '#9ed0df');
+    if (seats & (1 << seat)) {
+      side(x-1,x+1,5.4,6.2,'#2d3450');
+      side(x-.8,x+.8,6.2,7.7,'#ffca95');
+      side(x-.9,x+.9,7.7,8.3,ink);
     }
-    side(x, x + 2, 1.5, 9.3, '#526686');
-    side(x + 0.4, x + 1.6, 5, 8, '#ceeff6');
+    side(x-1.4,x-1,5.6,8.3,'#d7fafd');
+    side(x-1.6,x+1.6,5.1,5.35,'#69899f');
+  }
+  for (const x of doorCenters) {
+    side(x-1.9,x+1.9,1,9.4,ink);
+    side(x-1.6,x+1.6,1.4,8.45,'#ad7146');
+    side(x-1.6,x+1.6,2.1,8.45,'#ffda91');
+    // Sliding leaves disappear behind the jambs. Clip each moving light
+    // against its own pocket so it never sweeps through a seated rider.
+    const inset=opening*1.6;
+    for(const dir of [-1,1]){
+      const leaf=(a:number,b:number,z:number,Z:number,color:string)=>{
+        if(a+inset>=1.6)return;
+        side(x+dir*(a+inset),x+dir*Math.min(1.6,b+inset),z,Z,color);
+      };
+      leaf(0,1.6,1.4,8.5,'#526686');
+      leaf(.14,1.55,1.7,8.4,silver);
+      leaf(.18,1.48,2,4,stripe);
+      leaf(.22,1.42,4.9,8,ink);
+      leaf(.42,1.22,5.3,7.8,'#ceeff6');
+    }
+    side(x-1.6,x+1.6,8.6,9.1,opening>0?'#7effbb':'#72889b');
+    side(x-1.7,x+1.7,1.1,1.4,'#ffcc64');
   }
   // The end nearest the viewer depends on the track, not the timetable.
   // Show headlamps only when that end is also the leading cab.
