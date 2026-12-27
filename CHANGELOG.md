@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — equilibra as alas do hospital e da polícia em torno dos heliportos e ajusta os caixilhos e os painéis dos emblemas.
 - Cidade — recupera o revestimento das casas, ajusta molduras e luminárias e mantém a fumaça junto às chaminés existentes.
 - Cidade — ajusta as vitrines, os arcos e as sacadas dos espaços de entretenimento. Alinha a luz da antena do estúdio e as hélices e a placa do mercado da orla.
 - Cidade — ajusta as vitrines e as varandas da orla, os pilares das torres e o acabamento dos caixilhos. Os reflexos e as partículas acompanham os vidros iluminados. Remove luzes soltas sobre as fachadas.

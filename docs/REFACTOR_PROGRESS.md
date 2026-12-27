@@ -851,3 +851,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Paint timber and brick after the backing fill, separate dormer caps from glass, and give piers and porch lights depth. Align smoke to the cottage or terrace chimney and suppress it on roofs without a flue.
 - [x] CITY_HOUSES=1 compared 0cb1cba7 with 72 new captures in Chromium, Firefox and WebKit. Inspected review.jpg and weather.jpg under ~/Projects/Qubit-City-Review/window-frames/porches/. Typecheck, 172 focused tests in 15 files, build and diff check passed.
 - [ ] Other facade families and continuous motion on physical devices remain open.
+
+### Hospital and police facade geometry
+- [x] Centre the two equal wings around each existing deck, fit the corner return within the facade width, recess each sash and frame the crests. Preserve flight and entrance anchors.
+- [x] CITY_SERVICES=1 in scripts/capture-city-atlas.cjs. Inspected review.jpg against 9bba14b1 and weather.jpg for night, rain and landed views under ~/Projects/Qubit-City-Review/window-frames/services/. Eight baseline and 24 current captures across Chromium, Firefox and WebKit. Typecheck, 173 tests in 15 files, build and diff check passed.
+- [ ] Other facade families and full flight sequences on physical devices remain open.
