@@ -934,3 +934,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Share the pond footprint with routing, reserve the water, connect the three deck rows and bypasses, and sort walkers between both rails. Add carp, lilies, ripples, stone edging and lamps. Fit the six beach roofs and shorten the stacks after comparing planter clearance.
 - [x] Typecheck, 245 tests in 20 files, build and diff check passed. Both crossing directions, HQ access and water exclusion tested. CITY_POND and CITY_SEASIDE in scripts/capture-city-atlas.cjs. Inspected Chromium, Firefox and WebKit contact sheets in ~/Projects/Qubit-City-Review/window-frames/{koi,shorecaps}/ (review.jpg and check.jpg). koi/crossing.jpg stages a walking sprite at three points sampled from directions().
 - [ ] Continuous live crowd behavior and physical devices were not tested.
+
+### Terminal entrance, library shops, marina and sports
+- [x] Recessed doors at four addresses, side racks and rescue ring, smaller terminal planters and lights, ribbed vault and civil-time clock. Straight court runoff and distinct 6 s football and 4.5 s basketball plays with a common 144 s whistle.
+- [x] Typecheck, 275 tests in 24 town suites plus 3 liveClimate tests, production build and diff check passed. Vite reported native config import warnings. Inspected CITY_GAMES=1 in scripts/capture-city-atlas.cjs against 9f89aa50. Chromium before/after, paired match frames and three-engine night/rain samples in ~/Projects/Qubit-City-Review/window-frames/sports/ (details.jpg, review.jpg, matches.jpg, weather.jpg).
+- [ ] Captures use staged players, door progress and supplied hours. Continuous live visits and physical device checks remain open.

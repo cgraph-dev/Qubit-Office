@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — reduz floreiras e luminárias do aeroporto, renova a cobertura e sincroniza o relógio com a cidade. Adiciona portas às lojas e ao posto da marina, corrige os limites das quadras e diferencia as jogadas de futebol e basquete.
 - Cidade — amplia o lago de carpas ao lado do Arcade, conecta as calçadas pela ponte iluminada e renova as coberturas dos seis prédios à beira-mar.
 - Cidade — ajusta as bases das cúpulas da Prefeitura e do Mercado, alinha as janelas dos telhados residenciais e separa os emblemas dos vidros nas estufas perto de Iron Borough.
 - Cidade — adiciona cestas interativas às bancas do cais, ajusta as cúpulas do Mercado e da Prefeitura e alinha emblemas e coberturas da sede, do laboratório e do café.
