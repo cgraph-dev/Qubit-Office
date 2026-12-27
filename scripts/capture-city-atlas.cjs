@@ -107,17 +107,23 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       if(upper){
         // Compare narrow edge crops with an uncropped render at the
         // same camera, including a cart at the far end of its run.
-        for(const [name,x,y,time] of [
-          ['cafeWing',3756+120+37,426,11],
-          ['freight',72,806+270/(8*town.groundPitch)-10,0],
-          ['pennant',3048,232-270/(8*town.groundPitch)-65,11],
-          ['floristEdge',236+120+32,368,11],
+        for(const [name,x,y,time,anchor] of [
+          ['cafeWing',3756+60+37,426,11,3756],
+          ['freight',72,806+270/(8*town.groundPitch)-18,0,72],
+          ['pennant',3048,232-270/(8*town.groundPitch)-65,11,3048],
+          ['floristEdge',236+60+32,368,11,236],
         ]){
           function edge(culling){
             c.reset();
             paint(x,y,time,'none',13,4,false,'',undefined,undefined,culling);
             return c.getImageData(0,0,canvas.width,canvas.height).data;
           }
+          const scale=4;
+          const ox=canvas.width/2-2*x*scale,oy=canvas.height/2-2*y*scale*town.groundPitch;
+          const target=city.layers.find(layer=>layer.x===anchor*2 && layer.extent);
+          if(!target)throw Error('Missing layer '+name);
+          const inView=layer=>town.visibleStreetLayer(layer,ox,oy,scale,scale*town.groundPitch,canvas.width,canvas.height);
+          if(!inView(target)||inView({...target,extent:undefined}))throw Error('Invalid edge framing '+name);
           const all=edge(false),visible=edge(true);
           frames[name+'-edge']=canvas.toDataURL();
           const delta=all.reduce((n,value,i)=>n+(Math.abs(value-visible[i])>8),0);
