@@ -572,13 +572,8 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number, rise
   c.restore();
 }
 
-/**
- * Shared roof finish used by every exterior facade. The static roof silhouettes
- * remain authored per building, while this pass supplies the same depth cue,
- * restrained roof-edge illumination and a few deterministic rooftop motes.
- * Everything is clipped to the upper roof envelope so it cannot spill across
- * windows, signs or the street plane.
- */
+// Dynamic lamps only on flat ledges. Vaults, spires and gables use
+// their own fixtures instead of a horizontal row over empty corners.
 export function roofAtmosphere(c: C, id: string, w: number, h: number, t: number, night: number) {
   if (w <= 0 || h <= 0) return;
   c.save();
@@ -594,20 +589,10 @@ export function roofAtmosphere(c: C, id: string, w: number, h: number, t: number
   c.rect(0, top - 4, span, roofDepth + 8);
   c.clip();
 
-  // A soft contact shadow seats the roof against the upper facade. It is
-  // deliberately shallow, which keeps the shared treatment compatible with
-  // gables, domes, parapets and the farm roof reference.
-  const shadow = c.createLinearGradient(0, top, 0, top + roofDepth);
-  shadow.addColorStop(0, '#10172d66');
-  shadow.addColorStop(0.35, '#10172d2e');
-  shadow.addColorStop(1, '#10172d00');
-  c.fillStyle = shadow;
-  c.fillRect(span * 0.04, top, span * 0.92, roofDepth);
-
   // Small, evenly spaced roofline lamps establish one placement rule without
   // turning every roof into a neon strip. They only brighten after dusk.
   const lampAlpha = Math.max(0, Math.min(1, night)) * (0.32 + 0.12 * Math.sin(t * 1.7));
-  if (lampAlpha > 0) {
+  if (lampAlpha > 0 && !['station','castle','port','restaurant','hall','theatre'].includes(id)) {
     c.globalAlpha = lampAlpha;
     c.fillStyle = '#ffd88a';
     const count = Math.max(4, Math.min(12, Math.round(span / 13)));

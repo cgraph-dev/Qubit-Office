@@ -101,6 +101,16 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     sun.addColorStop(1, '#29143628');
     g.fillStyle = sun;
     g.fillRect(0, -rise, w, h + rise);
+    // Bake the contact shadow under source-atop so it cannot shade streets
+    // through the open corners of a vault, stepped roof or pediment.
+    if (!rise) {
+      const depth=Math.max(9,Math.min(18,h*.18));
+      const shade=g.createLinearGradient(0,0,0,depth);
+      shade.addColorStop(0,'#10172d66');
+      shade.addColorStop(1,'#10172d00');
+      g.fillStyle=shade;
+      g.fillRect(0,0,w,depth);
+    }
     g.restore();
   }
   const x = cx * 2,
