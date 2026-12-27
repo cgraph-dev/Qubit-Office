@@ -1,3 +1,4 @@
+import { lanternDome } from '../../art/town/roofForms';
 import { insignia } from './signage';
 import {roofFixture, roofMount, returnWall, streetJoin, roofPlane} from './blockDepth';
 import {cutPane, recessedSash} from './windows';
@@ -215,41 +216,15 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
     }
     ellipse(spring+2,radius+1,4,ink);
     ellipse(spring+1,radius+1,4,stone);
-    ellipse(spring,radius+.5,4,metal);
-    for(let i=0;i<=17;i++){
-      const half=radius*Math.sqrt(1-(i/18)**2);
-      const y=spring-i;
-      rect(mid-half,y,half*2,1.3,ink);
-      const colors=['#25518b','#378ac4','#66c8ed','#3881c3','#2355a0','#1b3c70'];
-      for(let j=0;j<6;j++){
-        const a=mid-half*Math.cos(j*Math.PI/6);
-        const b=mid-half*Math.cos((j+1)*Math.PI/6);
-        rect(a+.5,y,Math.max(0,b-a-.6),1.2,colors[j]);
-        rect(a,y,.55,1.2,j>3?'#a1c9ee':'#fff4c9');
-      }
-    }
-    // Shaded and sunlit standing seams follow each meridian.
-    for(const u of [-.86,-.49,0,.49,.86]){
-      c.beginPath();
-      for(let j=0;j<=17;j++){
-        const x=mid+u*radius*Math.sqrt(1-(j/18)**2), y=spring-j;
-        if(j===0)c.moveTo(x,y); else c.lineTo(x,y);
-      }
-      c.lineWidth=.65;c.strokeStyle=u>0?'#99bdee':'#fff4cf';c.stroke();
-    }
-    ellipse(spring,radius,2.4,'#102b61');
-    ellipse(spring-.7,radius-.6,1.9,'#70b9ee');
-    rect(mid-4,top-1,8,2,ink);
-    rect(mid-3,top-5,6,4,metal);
-    rect(mid-2,top-4,4,2,accent);
-    rect(mid-.5,top-8,1,3,ink);
+    ellipse(spring,radius,4,metal);
+    lanternDome(c,mid,spring+2,radius*2,20,'#9ee3fc','#367cb7','#162f60',accent);
   }
   const high=Math.max(...wings.map(t=>t[2]));
   for(const [index,[a,b,height,bays]] of wings.entries()){
     const x=w*a/100,span=w*(b-a)/100,y=-height;
     if(id==='hall' && height===high){
       c.save();
-      chamber(w/2,span/2,y);
+      chamber(x+span/2,span/2,y);
       c.restore();
       continue;
     }

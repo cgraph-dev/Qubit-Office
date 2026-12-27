@@ -140,6 +140,20 @@ export function gable(c: C, x: number, y: number, w: number, h: number,
     plane(c, trim, mid,depth, end,h-2, end,h-.8, mid,depth+1.2);
     plane(c, '#38192b66', mid,depth+2, end,h, mid,depth+3.5);
   }
+  if(w>=30 && h>=12){
+    // Louvered attic vent fitted between the two inner bargeboards.
+    const bottom=h-1.6, vent=Math.min(w*.105,rise*.55);
+    plane(c,ink,mid-vent,bottom,mid,depth+2.35,mid+vent,bottom);
+    for(let i=1;i<4;i++){
+      const span=vent*i/5;
+      c.fillStyle=i===3?dark:trim;
+      c.fillRect(mid-span,depth+2.35+(bottom-depth-2.35)*i/4,span*2,.48);
+    }
+    for(const side of [-1,1]){
+      const u=mid+side*(mid-1);
+      plane(c,'#ffffff3d',mid,1,u,rise+1,u,rise+1.6,mid,1.6);
+    }
+  }
   c.fillStyle = trim;
   c.fillRect(mid-.55,1,1.1,depth);
   c.fillStyle = ink;
@@ -166,6 +180,21 @@ export function cupola(c: C, x: number, y: number, rx: number, ry: number,
   c.strokeStyle = ink;
   c.lineWidth = 1.4;
   c.stroke();
+  // Horizontal copper joints bend around the drum, behind the standing ribs.
+  c.save();
+  c.clip();
+  for(const t of [.29,.56,.78]){
+    const radius=rx*Math.sqrt(1-t*t);
+    for(const offset of [0,.45]){
+      c.beginPath();
+      c.ellipse(0,-ry*t+offset,radius,ry*.12,0,0,Math.PI);
+      c.strokeStyle=offset?'#fffbd04d':'#111f4288';
+      c.lineWidth=.48;
+      c.stroke();
+    }
+  }
+  plane(c,'#eeffff26',-rx*.75,-ry,-rx*.47,-ry,-rx*.27,0,-rx*.61,0);
+  c.restore();
   for (const ratio of [.34,.65,.88]) {
     c.beginPath();
     c.ellipse(0,0,rx*ratio,ry-.5,0,Math.PI,2*Math.PI);
@@ -184,5 +213,33 @@ export function cupola(c: C, x: number, y: number, rx: number, ry: number,
   c.strokeStyle = brass;
   c.lineWidth = 1;
   c.stroke();
+  c.restore();
+}
+
+
+// Spring the shell from a recessed clerestory. Its lower rim stays inside
+// the cornice so that the last course never covers the windows below.
+export function lanternDome(c:C,mid:number,foot:number,span:number,height:number,
+  light:string,body:string,shade:string,brass:string){
+  const half=span/2,rx=half-.9, drum=Math.min(4,height*.29);
+  const spring=foot-drum,ry=height-drum;
+  c.save();
+  c.translate(mid,spring);
+  c.fillStyle=ink;c.fillRect(-half,0,span,drum);
+  for(let i=0;i<12;i++){
+    const left=-rx*Math.cos(i*Math.PI/12),right=-rx*Math.cos((i+1)*Math.PI/12);
+    if(right-left<1)continue;
+    c.fillStyle=i<7?body:shade;
+    c.fillRect(left,.3,right-left-.4,drum-1);
+    c.fillStyle=i<6?light:brass;
+    c.fillRect(left+.2,drum*.53,right-left-.8,.58);
+  }
+  c.fillStyle=brass;c.fillRect(-half+.5,drum-.7,span-1,.55);
+  cupola(c,0,-ry*.095,rx-.75,ry*.905,light,body,shade,brass);
+  c.fillStyle=ink;c.fillRect(-3,-ry-1.4,6,2.1);
+  c.fillStyle=brass;c.fillRect(-2.5,-ry-1,5,.65);
+  c.fillStyle=shade;c.fillRect(-1.7,-ry-3,3.4,2);
+  c.fillStyle=light;c.fillRect(-1.25,-ry-2.8,1,1.6);
+  c.fillStyle=ink;c.fillRect(-2,-ry-3.7,4,.85);
   c.restore();
 }

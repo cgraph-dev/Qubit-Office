@@ -62,7 +62,24 @@ function elevation({room,half,height}:Site){
     for(let u=-21;u<22;u+=2)box(u,-30,.65,5,ink);
     box(-22,-30,44,1,brass);
     ledge(c,-24,-25,48,3,trim,brass);
-    gable(c,-25,-height,50,11,'#327c81','#183953',face,ivory,9);
+    const eave=24, ridge=-height, foot=-41;
+    gable(c,-eave,ridge,eave*2,foot-ridge,'#327c81','#183953',face,ivory,9);
+    // Folded copper ridge and a row of inset lights follow the café's four bays.
+    box(-4,ridge-.6,8,1.1,ink);
+    box(-3,ridge-1.6,6,1.5,trim);
+    box(-3,ridge-1.6,6,.45,brass);
+    for(const side of [-1,1]){
+      const u=side*17;
+      box(u-1,ridge+1,2.4,3.8,ink);
+      box(u-.65,ridge+1.5,1.45,2.8,'#98725c');
+      box(u-1.4,ridge+1,3.2,.7,brass);
+    }
+    box(-23,foot-.65,46,1.1,ink);
+    for(let i=0;i<4;i++){
+      const centre=-20+i*10.5+4.25;
+      box(centre-2,foot-.6,4,.65,brass);
+      box(centre-1,foot-.6,2,.4,ivory);
+    }
   }else if(garden){
     // Sloping glazed roof with a bright ridge and narrow copper ribs.
     gable(c,-18,-height,36,height-23,'#94d4ca','#428697',trim,ivory,8);

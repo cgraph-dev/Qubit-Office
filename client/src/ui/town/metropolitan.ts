@@ -1,5 +1,5 @@
 import { elevationTarget } from '../../art/town/cityScale';
-import { cupola } from '../../art/town/roofForms';
+import { lanternDome } from '../../art/town/roofForms';
 import {districts} from './districtRoofs';
 import { roofFixture, officeReturn, returnWall, streetJoin, roofPlane } from './blockDepth';
 import type { Lot } from '../../world/town/catalog';
@@ -94,6 +94,11 @@ export function glazingHead(id:string,a:number,y:number,roof:number,rise:number)
     rise&&((id==='tower'&&a===28)||(id==='tech'&&a===37))?27:
     id==='exchange'&&a===34?9:1;
   return Math.max(y+1,roof+clearance);
+}
+
+// The solid sign bay is exactly the strip reserved by glazingHead.
+export function crownBadge(left:number,face:number,roof:number){
+  return {mid:left+face/2,cy:roof+14.5,radius:Math.min(11.25,(face-5)/2)};
 }
 
 function plantRoom(x:number, roof:number, face:number, run:number, lift:number){
@@ -242,34 +247,69 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
       r(bed,rail-1.5,d-2,1,metal);
       r(bed,rail-1.5,d-2,.45,stone);
     }
+    if(rise && ((id==='tower' && a===28)||(id==='tech' && a===37))){
+      const {mid,cy,radius}=crownBadge(x,d,roof);
+      const rim=id==='tech'?stone:'#ffce77';
+      const inset=id==='tech'?2:5;
+      r(x+inset,roof+3,d-inset*2,24,ink);
+      const metalFace=c.createLinearGradient(x,roof+3,x+d,roof+27);
+      metalFace.addColorStop(0,'#366485');
+      metalFace.addColorStop(.52,'#172e50');
+      metalFace.addColorStop(1,'#0f203b');
+      c.fillStyle=metalFace;c.fillRect(x+inset+.6,roof+3.6,d-inset*2-1.2,22.4);
+      for(const side of [-1,1]){
+        const end=mid+side*(d/2-inset-1.5);
+        for(let i=0;i<4;i++){
+          const start=mid+side*(radius+1);
+          if((end-start)*side>0)r(start,cy-4+i*2.5,end-start,.65,i===1?rim:'#517797');
+        }
+        for(const y of [roof+5,roof+24])disc(end,y,.55,rim);
+      }
+      r(x+inset,roof+25.8,d-2*inset,.65,rim);
+    }
     if(id==='tower' && a===28 && rise){
       for(const u of [x+3,x+d-5]){
         r(u,roof-5,2,lobby-roof+4,ink);
         r(u,roof-5,.9,lobby-roof+4,accent);
       }
-      const mid=x+d/2, cy=roof+14;
+      const {mid,cy,radius:badge}=crownBadge(x,d,roof);
       // A folded lantern crown and a luminous central spine distinguish HQ
       // at overview scale without relying on the floating label.
       const cap=roof-lift*.35;
       const half=d*.435;
-      for(let j=0;j<12;j++){
-        const span=4+(half-4)*j/11;
-        const y=cap-12+j;
-        r(mid-span,y,span*2,1.1,ink);
-        for(const side of [-1,1]){
-          const u=side<0?mid-span+1:mid+1;
-          r(u,y,span-2,1.1,side<0?'#3775a2':'#234570');
-          r(mid+side*(span-1)-.4,y,.8,1.1,side<0?lit:stone);
-          r(mid+side*(span*.55)-.4,y,.8,1.1,side<0?'#a1eeff':'#5596bc');
+      r(mid-half,cap,2*half,roof-cap+1,ink);
+      r(mid-half+1,cap+.7,2*half-2,roof-cap,metal);
+      // Continuous glazing bars meet the ridge and eaves even at fractional zoom.
+      c.save();
+      c.translate(mid,cap);
+      for(const side of [-1,1]){
+        c.save();c.scale(side,1);
+        c.beginPath();c.moveTo(0,-12);c.lineTo(4,-12);c.lineTo(half,0);c.lineTo(0,0);c.closePath();
+        const glass=c.createLinearGradient(0,-12,0,0);
+        glass.addColorStop(0,side<0?'#84d2e7':'#366b94');
+        glass.addColorStop(.6,side<0?'#357da6':'#223f68');
+        glass.addColorStop(1,'#172a49');
+        c.fillStyle=glass;c.fill();
+        c.strokeStyle=ink;c.lineWidth=.85;c.stroke();c.clip();
+        for(let i=1;i<5;i++){
+          r(0,-12+i*2.4,half,.55,'#0e203c');
+          r(0,-11.45+i*2.4,half,.28,'#b8faff77');
         }
-        r(mid-.75,y,1.5,1.1,accent);
+        for(const portion of [.33,.67,1]){
+          c.beginPath();c.moveTo(4*portion,-12);c.lineTo(half*portion,0);
+          c.lineWidth=1.2;c.strokeStyle=ink;c.stroke();
+          c.lineWidth=.55;c.strokeStyle=side<0?lit:stone;c.stroke();
+        }
+        c.restore();
       }
+      r(-.7,-12,1.4,12,accent);
+      c.restore();
       r(mid-half,cap,2*half,1.4,ink);
       r(mid-half+1,cap,2*half-2,.55,stone);
       r(mid-4,cap-13,8,1.5,ink);
       r(mid-3,cap-13,6,.6,lit);
       for(let i=0;i<5;i++){
-        const size=12-i*.8;
+        const size=badge*1.055-i*.75;
         c.fillStyle=[ink,'#fdcb70',ink,'#246886',ink][i];
         c.beginPath();
         for(let j=0;j<8;j++){
@@ -278,9 +318,13 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
         }
         c.fill();
       }
-      disc(mid,cy,6.6,accent);
+      disc(mid,cy+.6,7.1,'#09142b');
+      disc(mid,cy,6.8,lit);
+      disc(mid,cy+.35,6.55,accent);
       disc(mid,cy,4,ink);
-      for(let j=0;j<6;j++)r(mid+1+j,cy+1+j,2.6,2.6,'#ffd57b');
+      c.save();c.translate(mid+2,cy+2);c.rotate(Math.PI/4);
+      r(0,-1.65,8,3.3,ink);r(0,-1.2,7.6,2.4,'#ffd57b');r(0,-1.2,7,.6,lit);
+      c.restore();
     }
     if(id==='exchange' && a===34){
       const {half,radius,steps}=exchangeCrown(d);
@@ -313,10 +357,7 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     if(id==='market' && a===27){
       // Glazed market lantern with a closed crown and copper flashing.
       const mid=x+d/2;
-      cupola(c,mid,roof-.8,d*.5,11,'#b1f1e4','#28868b','#173657',accent);
-      r(mid-3,roof-13,6,2,ink);
-      r(mid-2,roof-14,4,2,stone);
-      r(mid-1,roof-15,2,1,accent);
+      lanternDome(c,mid,roof,d,12,'#b1f1e4','#28868b','#173657',accent);
       r(x,roof+1,d,1,accent);
     }
     if(id==='arcade' && a===3){
@@ -329,9 +370,15 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
       }));
     }
     if(id==='tech' && a===37 && rise){
-      const mid=x+d/2, cy=roof+14;
-      disc(mid,cy,12,ink);
-      disc(mid,cy,2.6,accent);
+      const {mid,cy,radius:badge}=crownBadge(x,d,roof);
+      disc(mid,cy+.6,badge,ink);
+      disc(mid,cy,badge,'#6796af');
+      disc(mid,cy,badge-.45,ink);
+      disc(mid,cy,badge-1,'#254667');
+      disc(mid,cy,badge-1.5,'#132641');
+      disc(mid,cy,3.1,'#30698f');
+      disc(mid,cy,2.45,accent);
+      disc(mid-.6,cy-.8,.85,lit);
       c.strokeStyle=accent;
       c.lineWidth=.85;
       for(let i=0;i<3;i++){
@@ -483,7 +530,10 @@ export function roofSignals(c:CanvasRenderingContext2D,id:string,w:number,h:numb
     }
     if(id==='tech' && a===37 && rise){
       c.fillStyle='#fffbcf';
-      c.fillRect(left+face/2+9*Math.cos(time*2)-1,y+21+3.8*Math.sin(time*2),2,2);
+      const {mid,cy}=crownBadge(left,face,y+7);
+      const u=mid+9*Math.cos(time*2),v=cy+3.8*Math.sin(time*2);
+      c.fillRect(u-1.5,v-1.5,3,3);
+      c.fillStyle='#56dcea';c.fillRect(u-1,v-1,2,2);
     }
   }
   c.restore();
