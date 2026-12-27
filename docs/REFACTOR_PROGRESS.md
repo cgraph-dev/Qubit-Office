@@ -389,3 +389,16 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Typecheck and 26 focused geometry, projection and flight tests passed.
   Inspected Chromium city captures in ~/Projects/Qubit-City-Review/roof-seating
   with helicopters parked (landed.png) and away (civic-night.png).
+
+### Exterior window frames and facade corners — 2026-12-27
+
+- [x] Shared curtain, recessed and residential frames for cutPane. Live
+  rooms sit behind the wall. Meeting rails travel with residential sashes.
+- [x] Aligned civic side bands, office returns and the Metro vault joint.
+  Repaired shadow spill outside the silhouette.
+- [x] Typecheck, build and 63 focused tests passed. The first facade check
+  found hidden visitors at the hotel, cafe and trailers. After moving the
+  sash rail out of the static mask all 34 passed at day, dusk and night.
+  Chromium review in ~/Projects/Qubit-City-Review/window-frames/review.png
+  and atlas-day.png. Static painted details outside cutPane are not covered
+  by the live-window audit.

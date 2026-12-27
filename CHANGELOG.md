@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — unifica os caixilhos das janelas externas, alinha as laterais aos pisos e corrige o canto da cobertura do metrô.
 - Cidade — alinha as bordas dos helipontos às paredes centrais e centraliza os helicópteros sobre as marcações de pouso.
 - Cidade — reconstrói o hospital e a delegacia com um heliponto por prédio, fixa a altura da sede e do laboratório e alinha a iluminação às janelas.
 - Cidade — aplica uma camada cromática sutil derivada do HQ às superfícies duras dos lotes, preservando padrões e fases de azulejo.
