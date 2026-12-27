@@ -1436,7 +1436,7 @@ function motion(c: C, id: string, t: number, night: number, hour: number) {
       box(-width/2,-length,width,length+.45,ink);
       c.restore();
     }
-    box(271.6,74.6,.8,.8,brass);
+    box(271.6,74.6,.8,.8,'#f6c171');
     // Sequential guide lights stay inside the vault fascia.
     const step=Math.floor(t*1.6)%4;
     if(step<3)for(const x of [246+step*6,293-step*6])box(x,80,5,.8,ivory);

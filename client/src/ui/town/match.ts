@@ -62,7 +62,7 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   const centre=152+target*47*(smooth(t/2.7)*2-1);
   const players=football ? [
     {x:132,y:centre+15},{x:251,y:centre+24},
-    {x:170,y:centre-32},{x:212,y:centre-26},
+    {x:170,y:centre-32},{x:220,y:centre-26},
   ] : [
     {x:139,y:centre+15},{x:245,y:centre+22},
     {x:170,y:centre-32},{x:213,y:centre-26},
