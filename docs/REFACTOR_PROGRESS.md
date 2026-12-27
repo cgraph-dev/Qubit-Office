@@ -621,3 +621,19 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   comparisons including bell clearance and fixed-time repeat, 24 aperture
   cases, 41 distinct room views and 34 facade sites per lighting pass passed.
 - [ ] Other small structures, live crowd routing and extended device tests.
+
+### 2026-12-27 — Harbor buildings and marina launch
+- [x] Separated three cached harbor facades from the apron. Attached their
+  pennants, cleared the stepped gable, aligned jambs and lights, and kept
+  freight shutters, carts and the shipping office entrance in the same pass.
+- [x] Chromium 960 × 540 comparison from c0bd2afb to 4ab6b670 under
+  ~/Projects/Qubit-City-Review/window-frames/harbor/ includes comparison.jpg,
+  doors.jpg, last.jpg and launch.jpg. Reviewed staged walkers, three poses
+  per entrance, day/night/rain and five frames of one bridge passage.
+- [x] Fixed the street-art check's fixed-coordinate assumption for moving
+  craft. Verified hull and glow clipping at four spans. The night renderer
+  now accepts lights without a fixed horizontal coordinate.
+- [x] Typecheck, 236 tests across 24 files, production build, 33 animation
+  comparisons, street-art checks (152 effects), 24 aperture cases, 41 distinct
+  room views and 34 facade sites each at day, dusk and night passed.
+- [ ] Other small structures, live crowd routing and extended device tests.
