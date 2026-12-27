@@ -903,3 +903,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Moved the extraction equipment to opaque roof ends, shared the louver design with the studio, aligned the lookout panes and separated its beacon from the background bench. Replaced the overlapping stepped caps under the cinema side domes with single supporting drums.
 - [x] CITY_ROOFS=1. Compared 16 baseline captures from c8cde241 with 48 current frames across Chromium, Firefox and WebKit. Inspected review.jpg, weather.jpg, detail.jpg and the recaptured tower.jpg in ~/Projects/Qubit-City-Review/window-frames/roofgear/. Typecheck, 198 tests across 16 files, build and diff check passed.
 - [ ] The pavement bench still lines up with the fire roof behind the tower. Other roof sites, full motion and physical devices remain open.
+
+### Roof gardens and crossing clearance
+- [x] Moved the fire lookout refuge seat and access spur together. Confirmed pavement between the seat and crown, routes from HQ to every bench and a return route to the fire station.
+- [x] Split planting at the suburban chimney and hotel flag base. Fit café and restaurant skylights to deck space beside flues. Prefer valid signal positions clear of projected wings while preserving fallback posts.
+- [x] CITY_ROOFS=1 against 2b4c45b4, 37 baseline and 111 current captures across Chromium, Firefox and WebKit. Inspected review.jpg, detail.jpg and crossing.jpg in ~/Projects/Qubit-City-Review/window-frames/roofgardens/. Both signal heads remain visible on the east edge of the homes crossing. Typecheck, 223 tests in 18 files, build and diff check passed.
+- [ ] Other street fixtures, full motion and physical devices still need review.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — reposiciona o banco atrás dos bombeiros com seu acesso, separa claraboias e jardineiras das chaminés e prioriza semáforos visíveis junto aos telhados.
 - Cidade — separa a ventilação das claraboias da garagem, alinha a sinalização e os caixilhos da torre dos bombeiros e corrige as coberturas do cinema e do estúdio.
 - Cidade — reposiciona os ventiladores do mercado sobre a cobertura, mantém as laterais dos equipamentos em metal e alinha as grelhas da base aos portões.
 - Cidade — ajusta as janelas dos quarteirões orientais, dos trailers, da mansão e do mercado junto ao cais para respeitar toldos, pilares e guarda-corpos.
