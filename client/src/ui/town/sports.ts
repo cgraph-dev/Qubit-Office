@@ -327,19 +327,22 @@ function grounds(soccer: boolean, exterior: boolean) {
     }
     c.restore();
   }
-  // Split the entry apron around the hoop socket or goal. Leave the
-  // painted baseline intact and meet the sidewalk at the bottom of the lot.
-  const gate = new Path2D('M144 278V296H240V278 M192 296V304');
-  c.save();
-  c.lineJoin='round';
-  c.lineCap='butt';
-  c.strokeStyle=ink;
-  c.lineWidth=16;
-  c.stroke(gate);
-  c.strokeStyle=groundFinish(c,'civic');
-  c.lineWidth=13;
-  c.stroke(gate);
-  c.restore();
+  // Continue the playing surface behind the baseline. Leave the centre
+  // socket clear and use straight, contrasting sideline access strips.
+  if(soccer){
+    r(edge-6,274,span+12,12,'#489242');
+    for(const x of [edge,384-edge-2])r(x,273,2,10,white);
+    if(bowl){
+      r(136,287,112,13,ink);
+      for(let j=0;j<14;j++)r(137+j*8,289,6,9,j%2?'#294b88':'#315995');
+      r(136,287,112,1,white);
+    }
+  }else{
+    r(edge-6,274,span+12,10,'#9b5736');
+    r(129,284,126,17,'#274b63');
+    r(129,284,126,2,'#83bfd0');
+    for(const x of [134,215])for(let i=0;i<5;i++)r(x+i*8,291,6,2,'#6392a6');
+  }
   hoop(c, 0, soccer);
   gardens.set(key, tile);
   return tile;
@@ -474,7 +477,7 @@ export function sports(
       pose,
       dir,
       seated: pose === 'talk' || pose === 'sit',
-      frame: Math.floor((t * 1000) / poseFrameDuration(pose)),
+      frame: Math.floor((t * (football ? 1120 : 1000)) / poseFrameDuration(pose)),
     });
     c.fillStyle = '#21233b52';
     c.beginPath();
@@ -628,7 +631,7 @@ export function sports(
       streak(c, bx, by, bx - prev.bx, by - prev.by, 5, team);
     }
     if (phase === 'shot' && match.t < 3.1) {
-      const release = matchAt(t - match.t + 2.6, football, round, actorSize, pitch);
+      const release = matchAt(t - (match.t - 2.6)/match.tempo, football, round, actorSize, pitch);
       impact(c, release.bx, release.by, match.t - 2.6, .48);
       strike(c, release.bx, release.by, Math.atan2(match.rimY - release.by, match.rimX - release.bx),
         match.t - 2.6, team);

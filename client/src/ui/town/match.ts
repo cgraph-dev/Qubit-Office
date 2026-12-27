@@ -3,6 +3,9 @@
 export const period = 4.5;
 const possessions = 32;
 export const finalWhistle = possessions * period;
+// Football builds up over six seconds. Normalize only the phase clock so
+// the two sports can share contact physics and the same end-of-visit cue.
+export const possessionSeconds = (football:boolean) => football ? 6 : period;
 export const lockerAt = finalWhistle + 6;
 export const courtVisit = lockerAt + 8;
 export function isCourt(site: string) {
@@ -29,12 +32,15 @@ function scores(turn: number, round: number) {
 export function matchAt(seconds: number, football: boolean, round: number, size = 1, pitch = 1,
   present?: readonly [boolean, boolean]) {
   const age = Math.max(0, Math.min(finalWhistle, seconds));
-  const turn = Math.min(possessions - 1, Math.floor(age / period));
-  const t = age - turn * period;
+  const duration=possessionSeconds(football);
+  const turns=finalWhistle/duration;
+  const turn=Math.min(turns-1,Math.floor(age/duration));
+  const tempo=period/duration;
+  const t=(age-turn*duration)*tempo;
   const team = turn % 2;
   const points = football ? 1 : 2;
   const score = [0, 0];
-  for (let n = 0; n < possessions; n++) if (age >= n * period + 3.45 && scores(n, round)) score[n % 2] += points;
+  for (let n = 0; n < turns; n++) if (age >= n * duration + 3.45/tempo && scores(n, round)) score[n % 2] += points;
   const scored = scores(turn, round);
   const target = team ? 1 : -1;
   // The Office model has at most two visiting sessions on a court. Reuse
@@ -49,50 +55,65 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   const play = football
     ? (['through', 'cross', 'curl'] as const)[variant]
     : (['bounce', 'lob', 'stepBack'] as const)[variant];
-  const drive = smooth(t / 2.7);
-  const centre = 152 + target * 47 * (drive * 2 - 1);
-  // Two wide lanes for the visitors, two staggered inside lanes for locals.
-  // Endpoints are shared across changes of possession.
-  const players = [
-    { x: 139, y: centre + 15 },
-    { x: 245, y: centre + 22 },
-    { x: 170, y: centre - 32 },
-    { x: 213, y: centre - 26 },
+  const pulse = (start:number,end:number)=>Math.sin(Math.PI*clamp((t-start)/(end-start)));
+  const defender=team?1:3;
+  const attack=team*2;
+  const back=2-attack;
+  const centre=152+target*47*(smooth(t/2.7)*2-1);
+  const players=football ? [
+    {x:132,y:centre+15},{x:251,y:centre+24},
+    {x:170,y:centre-32},{x:212,y:centre-26},
+  ] : [
+    {x:139,y:centre+15},{x:245,y:centre+22},
+    {x:170,y:centre-32},{x:213,y:centre-26},
   ];
-  if (age < 1) {
-    const join = smooth(age);
-    players[0].x = mix(164, players[0].x, join);
-    players[1].x = mix(220, players[1].x, join);
-    for (const i of [0, 1]) players[i].y = mix(287, players[i].y, join);
+  if(football){
+    // Wide outlet, delayed diagonal run and a covering defender dropping
+    // towards the goal. The supporting winger stays back for the counter.
+    const wing=pulse(0,3.8), run=pulse(.65,4.2), cover=pulse(.2,4.4);
+    players[attack].x-=(team?39:10)*wing;
+    players[attack].y-=target*32*wing;
+    players[attack+1].x+=(team?37:11)*wing-(variant===1?38:22)*pulse(1.45,3.9);
+    players[attack+1].y+=target*(variant===0?32:22)*run;
+    players[back].x+= (team?20:-16)*cover;
+    players[back].y-=target*15*cover;
+    players[defender].x+=(team?-28:12)*pulse(1.1,4.1);
+    players[defender].y+=target*29*cover;
+    players[receiver].x-=13*pulse(3.1,period);
+  }else{
+    // Open the inside passing lanes during the return attack, then close
+    // ranks for the next possession. No lane changes at turn boundaries.
+    const spread = team ? Math.sin(Math.PI * clamp(t / 3.2)) : 0;
+    players[2].x -= 28 * spread;
+    players[3].x += 28 * spread;
+    players[0].y += 10 * spread;
+    players[1].y += 12 * spread;
+    const cut = pulse(1, 3.8);
+    const fake = pulse(.36, 1.15);
+    const recoverLane = pulse(2.6, period);
+    // Off-ball cuts, a tracking defender and a second man moving to the
+    // rebound. The visitors and local side have separate depth lanes.
+    const pressure = Math.floor(turn / 4) % 4;
+    players[passer].x -= (14 + pressure * 3) * fake;
+    players[defender].y += target * pressure * 3 * pulse(.7, 2.45);
+    players[shooter].x += (pressure - 1) * 4 * pulse(.3, 1.75);
+    players[passer].x += 10 * cut;
+    players[shooter].x += (variant === 1 ? 12 : -13) * cut;
+    players[shooter].y += target * (variant === 2 ? 10 * pulse(1, 2.15) - 13 * pulse(2.15, 3.15) : 14 * cut);
+    players[defender].x += (team ? -1 : 1) * (variant === 1 ? 6 : 13) * pulse(1.7, 3.25);
+    players[defender].y += target * 8 * recoverLane;
+    players[2 - team * 2].x -= 9 * recoverLane;
+    const chase = Math.sin(Math.PI * clamp((t - 3.45) / 1.05));
+    players[receiver].y += target * chase * 12;
+    players[receiver].x += chase * 10;
   }
-  // Open the inside passing lanes during the return attack, then close
-  // ranks for the next possession. No lane changes at turn boundaries.
-  const spread = team ? Math.sin(Math.PI * clamp(t / 3.2)) : 0;
-  players[2].x -= 28 * spread;
-  players[3].x += 28 * spread;
-  players[0].y += 10 * spread;
-  players[1].y += 12 * spread;
-  const pulse = (start: number, end: number) => Math.sin(Math.PI * clamp((t - start) / (end - start)));
-  const cut = pulse(1, 3.8);
-  const fake = pulse(.36, 1.15);
-  const recoverLane = pulse(2.6, period);
-  const defender = team ? 1 : 3;
-  // Off-ball cuts, a tracking defender and a second man moving to the
-  // rebound. The visitors and local side have separate depth lanes.
-  const pressure = Math.floor(turn / 4) % 4;
-  players[passer].x -= (14 + pressure * 3) * fake;
-  players[defender].y += target * pressure * 3 * pulse(.7, 2.45);
-  players[shooter].x += (pressure - 1) * 4 * pulse(.3, 1.75);
-  players[passer].x += 10 * cut;
-  players[shooter].x += (variant === 1 ? 12 : -13) * cut;
-  players[shooter].y += target * (variant === 2 ? 10 * pulse(1, 2.15) - 13 * pulse(2.15, 3.15) : 14 * cut);
-  players[defender].x += (team ? -1 : 1) * (variant === 1 ? 6 : 13) * pulse(1.7, 3.25);
-  players[defender].y += target * 8 * recoverLane;
-  players[2 - team * 2].x -= 9 * recoverLane;
-  const contest = pulse(2.38, 3.02);
-  const chase = Math.sin(Math.PI * clamp((t - 3.45) / 1.05));
-  players[receiver].y += target * chase * 12;
-  players[receiver].x += chase * 10;
+  const contest=football?pulse(2.07,2.85):pulse(2.38,3.02);
+  if(age<1){
+    const join=smooth(age);
+    players[0].x=mix(164,players[0].x,join);
+    players[1].x=mix(220,players[1].x,join);
+    for(const i of [0,1])players[i].y=mix(287,players[i].y,join);
+  }
   const hand = ((football ? 4 : 14) * size) / pitch;
   const reach = 8 * size;
   const jump = football || t < 2.25 || t > 2.95 ? 0 : Math.sin((Math.PI * (t - 2.25)) / 0.7) * 10;
@@ -152,6 +173,7 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   }
   return {
     players,
+    tempo,
     play,
     defender,
     contest,
@@ -175,7 +197,7 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
 
 export function courtLine(site: string, age: number) {
   if (age >= finalWhistle) return 'courtBreak';
-  return age < period * 2 ? 'quickPass' : site;
+  return age < possessionSeconds(site==='football') * 2 ? 'quickPass' : site;
 }
 
 // A late guest walks in at normal speed and leaves with the rest of the audience.

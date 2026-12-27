@@ -1,34 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import { activityDuration, releaseVisitor, type Activity } from './activities';
-import { breakAt, courtLine, finalWhistle, lockerAt, matchAt, period } from './match';
+import { breakAt, courtLine, finalWhistle, lockerAt, matchAt, period, possessionSeconds } from './match';
 
 describe.each(['court', 'football'])('%s visitor match', (site) => {
   const football = site === 'football';
+  const duration=possessionSeconds(football);
+  const beat=duration/period;
   const unit = football ? 1 : 2;
   it('passes, shoots and hands possession across both ends', () => {
     for (let n = 0; n < 4; n++) {
-      const start = n * period;
+      const start = n * duration;
       const passer = (n % 2) * 2;
-      expect(matchAt(start + 0.5, football, 0).owner).toBe(passer);
-      expect(matchAt(start + 1.4, football, 0)).toMatchObject({ phase: 'pass', owner: -1 });
-      expect(matchAt(start + 2, football, 0).owner).toBe(passer + 1);
-      expect(matchAt(start + 3, football, 0)).toMatchObject({ phase: 'shot', owner: -1 });
-      const impact = matchAt(start + 3.45, football, 0);
+      expect(matchAt(start + 0.5*beat, football, 0).owner).toBe(passer);
+      expect(matchAt(start + 1.4*beat, football, 0)).toMatchObject({ phase: 'pass', owner: -1 });
+      expect(matchAt(start + 2*beat, football, 0).owner).toBe(passer + 1);
+      expect(matchAt(start + 3*beat, football, 0)).toMatchObject({ phase: 'shot', owner: -1 });
+      const impact = matchAt(start + 3.45*beat, football, 0);
       expect(impact.bx).toBeCloseTo(impact.rimX);
       expect(impact.by).toBeCloseTo(impact.rimY);
       expect(impact.rimY < 152).toBe(n % 2 === 0);
-      expect(matchAt(start + 3.9, football, 0).phase).toBe(n === 0 || n === 3 ? 'rebound' : 'score');
-      expect(matchAt(start + period, football, 0).owner).toBe(2 - passer);
+      expect(matchAt(start + 3.9*beat, football, 0).phase).toBe(n === 0 || n === 3 ? 'rebound' : 'score');
+      expect(matchAt(start + duration, football, 0).owner).toBe(2 - passer);
     }
   });
   it('scores once on contact, including when a hidden court is reopened', () => {
-    expect(matchAt(period + 3.44, football, 0).score).toEqual([0, 0]);
-    expect(matchAt(period + 3.46, football, 0).score).toEqual([0, unit]);
+    expect(matchAt(duration + 3.44*beat, football, 0).score).toEqual([0, 0]);
+    expect(matchAt(duration + 3.46*beat, football, 0).score).toEqual([0, unit]);
     expect(finalWhistle).toBe(144);
     for (const round of [0, 1, 2]) {
       const score = [0, 0];
-      for (let i = 0; i < 32; i++) {
-        const play = matchAt(i * period + 3.5, football, round);
+      for (let i = 0; i < finalWhistle/duration; i++) {
+        const play = matchAt(i * duration + 3.5*beat, football, round);
         if (play.scored) score[play.team] += unit;
         expect(play.score).toEqual(score);
       }
@@ -75,7 +77,7 @@ it('varies passes and shots without leaving the court or moving possession at th
     const plays = new Set<string>();
     for (let round = 0; round < 3; round++) {
       const sample = (t: number) => matchAt(t, football, round, 2.375, .86);
-      const pass = sample(1.375);
+      const pass = sample(1.375*possessionSeconds(football)/period);
       plays.add(pass.play);
       if (pass.play === 'bounce') expect(pass.ground - pass.by).toBeCloseTo(4);
       if (pass.play === 'cross' || pass.play === 'lob') expect(pass.ground - pass.by).toBeGreaterThan(30);
@@ -103,5 +105,18 @@ it('keeps the far side and raised defenders inside the street viewport through e
       });
     }
     expect(margin).toBeGreaterThanOrEqual(0);
+  }
+});
+
+
+it('runs a six-second wing attack independently of the basketball fast break',()=>{
+  expect(possessionSeconds(true)).toBe(6);
+  expect(possessionSeconds(false)).toBe(4.5);
+  expect(matchAt(3,false,0).phase).toBe('shot');
+  expect(matchAt(3,true,0).phase).toBe('catch');
+  expect(matchAt(5,false,0).team).not.toBe(matchAt(5,true,0).team);
+  for(const time of [1,2.4,3.8,5.1,8.2,12.5]){
+    const hoops=matchAt(time,false,1),pitch=matchAt(time,true,1);
+    expect(pitch.players.every((p,i)=>Math.hypot(p.x-hoops.players[i].x,p.y-hoops.players[i].y)>2)).toBe(true);
   }
 });
