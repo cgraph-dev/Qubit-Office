@@ -19,6 +19,21 @@ it('connects every entrance to the original office on walkable paths', () => {
 });
 
 import * as bay from './harbor';
+import {groundPitch} from '../../art/town/projection';
+
+it('keeps the refuge bench clear of the projected fire lookout and both crossings',()=>{
+  const {x,y,h}=bay.commercialViews.fire;
+  const refuge=bay.benches.filter(([u,v])=>u>2*1184 && u<2*1216 && v>2*556 && v<2*592);
+  expect(refuge).toHaveLength(1);
+  const [u,v]=refuge[0];
+  expect(u-15).toBeGreaterThan(2*1184+8);
+  expect(u+15).toBeLessThan(x-8);
+  // Inspection bounds add 72 units of camera breathing room at the top.
+  const crown=y-h/2+72;
+  expect((crown-v)*groundPitch).toBeGreaterThan(2);
+  const [door,base]=bay.lots.fire;
+  expect(bay.directions(u,v,door,base).slice(-2)).toEqual([door,base]);
+});
 it('connects each harbor entrance to the tower with no overlapping central click targets', () => {
   const entries = Object.entries(bay.lots);
   expect(entries.map(([id]) => id).sort()).toEqual(

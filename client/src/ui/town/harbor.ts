@@ -113,6 +113,9 @@ const gardenSeats = [
   [2912, 1280],
   [3072, 1264],
 ] as const;
+// Centre the seat between the two crossings, far enough north for a
+// seated visitor's feet to clear the projected fire lookout.
+const refugeSeat = {x:1204, y:568};
 export const benches = [
   ...ridgeBenches,
   ...birdSeats,
@@ -129,7 +132,7 @@ export const benches = [
   [1296, 1200],
   [2560, 256],
   [2432, 832],
-  [2424, 1160],
+  [2*refugeSeat.x, 2*refugeSeat.y],
   [3632, 1264],
   [3840, 1256],
   [4096, 1264],
@@ -315,7 +318,7 @@ street(1444, 608, 1444, 640);
 street(1224, 128, 1216, 128, 1216, 416);
 street(1164, 356, 1216, 356);
 street(1216, 416, 1216, 556, 1184, 556, 1184, 624);
-street(1184, 580, 1212, 580);
+street(1184, refugeSeat.y, refugeSeat.x, refugeSeat.y);
 street(1164, 516, 1216, 516);
 street(1216, 712, 1216, 728, 1072, 728, 1072, 712);
 street(532, 260, 652, 260);
