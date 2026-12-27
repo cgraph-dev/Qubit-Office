@@ -109,6 +109,20 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const frames={};
       canvas.width=960;canvas.height=540;
       if(rail){
+        // At fixed time, the first render after a pan and the cached coast
+        // must agree. Check the ground before any foreground sprites.
+        for(const [x,y] of [...town.portals,...town.railLines.flatMap(l=>l.stops)]){
+          function groundFrame(){
+            c.reset();
+            c.setTransform(5,0,0,5*town.groundPitch,480-10*x,270-10*y*town.groundPitch);
+            city.ground(c,4,[],0);
+            return c.getImageData(0,0,960,540).data;
+          }
+          const direct=groundFrame(),cached=groundFrame();
+          let changed=0;
+          for(let k=0;k<direct.length;k++)if(Math.abs(direct[k]-cached[k])>12)changed++;
+          if(changed>direct.length*.005)throw Error('Settled terrain mismatch '+x+','+y+': '+changed);
+        }
         for(const [i,[x,y]] of town.portals.entries()){
           const line=Math.floor(i/2);
           const base=i%2 ? town.railLines[line].period/2 : 0;

@@ -748,7 +748,9 @@ function* buildHarbor() {
   // Resample the large coast once per settled camera. Keep the water behind
   // its transparent shoreline and all animated layers on their original clocks.
   const coastView = document.createElement('canvas');
-  const g = coastView.getContext('2d')!;
+  // Match groundTiles' software-backed canvases. On WebKit a GPU-backed
+  // intermediate can drop large, magnified tiles on the second frame.
+  const g = coastView.getContext('2d', { willReadFrequently: true })!;
   let previous = '',
     cached = '';
   coastView.addEventListener('contextrestored', () => { cached = ''; });
