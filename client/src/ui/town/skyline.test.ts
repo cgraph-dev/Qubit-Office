@@ -143,3 +143,25 @@ it('anchors winter trim to the airport halls and leaves the clock vault clear',(
   for(const {x,width,sill} of workshops.airport)
     expect(strips).toContainEqual([x,sill-36,width]);
 });
+
+it('keeps airport reveals clear of the rolling shutters and cab landings',async()=>{
+  const {hangarBays,controlCab,liftWindows,terminalDisplays}=await import('./eastLots');
+  const half=serviceBay('airport').width*17/28;
+  for(const bay of workshops.airport){
+    const mid=bay.x+bay.width/2;
+    const {workshops:[left,right],operations}=hangarBays(bay);
+    expect(left.x+left.width+.48).toBeLessThan(mid-half);
+    expect(right.x-.48).toBeGreaterThan(mid+half);
+    expect(left.width).toBeCloseTo(right.width);
+    expect(operations[0].x).toBeGreaterThan(bay.x+5);
+  }
+  for(const [head,sill] of liftWindows)for(const y of [92,108]){
+    expect(sill+.48<y-3||head-.48>y+2).toBe(true);
+  }
+  for(const row of [controlCab,terminalDisplays]){
+    for(const [i,pane] of row.entries()){
+      if(i)expect(pane.x-row[i-1].x-row[i-1].width).toBeGreaterThan(.96);
+      expect(pane.x+row[row.length-1-i].x+pane.width).toBeCloseTo(row===controlCab?290:544);
+    }
+  }
+});

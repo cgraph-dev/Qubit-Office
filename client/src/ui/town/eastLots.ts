@@ -93,6 +93,28 @@ export function guardGallery(bay: Pick<Workshop,'x'|'width'>){
 }
 
 // The public wings abut the central vaulted hall. Service bays stand apart.
+// All dimensions are local to the 544-unit airport atlas. Allocate
+// jambs before the glass so an end bay never shares its frame with a pier.
+export function terminalRow(left:number,right:number,count:number){
+  const pitch=(right-left)/count;
+  return Array.from({length:count},(_,i)=>({x:left+i*pitch+.65,width:pitch-1.3}));
+}
+
+export const terminalDisplays=[...terminalRow(231,255,2),...terminalRow(289,313,2)];
+export const controlCab=terminalRow(127,163,5);
+export const liftWindows=[[83,88],[95,99],[100,104]] as const;
+
+export function hangarBays(bay:Workshop){
+  const {x,width}=bay;
+  const mid=x+width/2;
+  const frameHalf=serviceBay('airport').width*17/28;
+  return {
+    operations:terminalRow(x+5,x+width-5,width>50?5:4),
+    workshops:[...terminalRow(x+5,mid-frameHalf-1,1),
+      ...terminalRow(mid+frameHalf+1,x+width-5,1)],
+  };
+}
+
 export const terminalWings = [[174,52,4],[318,56,4],[447,89,7]] as const;
 export const terminalLips = [
   ...workshops.airport.map(({x,sill,width})=>[x,sill-36,width]),

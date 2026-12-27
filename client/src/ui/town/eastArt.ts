@@ -16,7 +16,7 @@ import { lamp } from './lamplight';
 import { signFace } from './signage';
 import { drawElevation, beginWindows, cutPane, recessedSash, paintWindows, type WindowVisit } from './windows';
 import { masonry, windowBay } from './materials';
-import { guardGallery, guardLane, leafletSites, storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalWings, terminalLips, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
+import { controlCab, liftWindows, terminalDisplays, terminalRow, hangarBays, guardGallery, guardLane, leafletSites, storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalWings, terminalLips, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
 
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
 // Keep moving parts separate so the masonry is rasterized only once.
@@ -187,7 +187,7 @@ function serviceDoor(c:C,id:'airport'|'base',bay:Workshop) {
 }
 
 function terminal(c: C) {
-  const { box, panel, shape, sign, glass, crate } = brushes(c);
+  const { box, panel, shape, sign, crate } = brushes(c);
   // Long runway and two apron extensions. Keep the existing terminal at
   // its architectural scale with the front steps centred on the street.
   panel(1, 7, 542, 42, '#54596c');
@@ -297,6 +297,11 @@ function terminal(c: C) {
   // All elevations share a floor height, sill and cornice. Keep the
   // loading lane at 115 and the passenger threshold behind the plaza.
   const teal = '#266479', slate = '#1c304e', brass = '#f6c171';
+  // Every airport sash is cut once, leaving the room and reflection
+  // passes behind the reveal. Horizontal trim uses the projected roof axis.
+  function sash(x:number,y:number,width:number,height:number,warm=false){
+    recessedSash(c,x,y,width,height,warm,'#c4e3e5',.48,width<8);
+  }
   function hall(x:number, top:number, width:number, base:number) {
     panel(x,top,width,base-top,'#e0edf5');
     masonry(c,x+1,top+1,width-2,base-top-2,3);
@@ -313,13 +318,12 @@ function terminal(c: C) {
     }
     roofPlane(c,x,top-7,deck,slate,brass,true);
     panel(x,top-7,face,8,teal);
-    const panes=Math.floor((face-2)/6), step=(face-2)/panes;
-    for(let i=0;i<panes;i++){
-      const u=x+1+i*step;
-      if(u+step>244 && u<300)continue;
-      cutPane(c,u,top-6,step-.8,5,i%5===1,true);
+    const spans=x===226?[[x+1,244],[300,x+width-1]]:[[x+1,x+face-1]];
+    for(const [left,right] of spans){
+      const lights=terminalRow(left,right,Math.round((right-left)/6));
+      for(const [i,pane] of lights.entries())sash(pane.x,top-5.8,pane.width,4.2,i%5===1);
     }
-    ledge(c,x,top,width,2,slate,brass);
+    frontLedge(c,x,top,width-1.5,1.5,slate,brass);
     for(const u of [x+1,x+width-4]){
       box(u,top,3,base-top-1,teal);
       box(u,top, .7,base-top-1,ivory);
@@ -332,18 +336,14 @@ function terminal(c: C) {
     const {x,width,sill:base}=bay;
     const top=base-36;
     hall(x,top,width,base);
-    const mid=x+width/2;
+    const rows=hangarBays(bay);
     serviceDoor(c,'airport',bay);
-    // Upper operations gallery and paired ground-floor workshops.
-    const count=width>50?5:4, step=(width-10)/count;
-    for(let i=0;i<count;i++) glass(x+6+i*step,top+5,step-2,8);
-    ledge(c,x+4,top+13,width-8,2,teal,brass);
-    for(const u of [x+5,mid+9]){
-      const w=width/2-14;
-      glass(u,base-15,w,9,true);
-      box(u,base-6,w,1,brass);
+    for(const pane of rows.operations)sash(pane.x,top+4.5,pane.width,7);
+    frontLedge(c,x+4,top+13,width-8,1.5,teal,brass);
+    for(const pane of rows.workshops){
+      sash(pane.x,base-15,pane.width,8,true);
+      frontLedge(c,pane.x-.5,base-6,pane.width+1,1,slate,brass);
     }
-    for(const u of [mid-9,mid+7.5])box(u,base-12,1.5,4,ivory);
   }
   for(const bay of workshops.airport) hangar(bay);
   for(let x=6;x<128;x+=8)box(x,127,5,1,ivory);
@@ -362,10 +362,10 @@ function terminal(c: C) {
     shape('#eaf3ff',a-1.3,80,a+.3,80,b+.3,117,b-1.3,117);
   }
   panel(140,80,10,40,teal);
-  for(let y=86;y<=102;y+=8) glass(142,y,6,5);
+  for(const [head,sill] of liftWindows)sash(142,head,6,sill-head);
   for(const y of [92,108]){
     const half=y===92?9:12;
-    ledge(c,145-half,y,half*2,2,slate,brass);
+    frontLedge(c,145-half,y,half*2,1.5,slate,brass);
     for(let i=145-half;i<=145+half;i+=3)box(i,y-3,.6,3,ink);
     box(145-half,y-3,half*2,.55,ivory);
   }
@@ -379,8 +379,9 @@ function terminal(c: C) {
   }
   shape(ink,120,64,170,64,164,81,126,81);
   shape(teal,122,65,168,65,163,78,127,78);
-  for(let i=0;i<5;i++) glass(127+i*7.25,68,7,9,i===2);
-  ledge(c,122,78,46,3,teal,brass);
+  for(const [i,pane] of controlCab.entries())sash(pane.x,67,pane.width,8.5,i===2);
+  frontLedge(c,124,78,42,2,teal,brass);
+  for(const x of [128,160])box(x,78.5,2,.75,ivory);
   for(const u of [131,155]) panel(u,81,4,3,slate);
   const cab=streetJoin(119,171,177,62,66);
   returnWall(c,171,62,66,cab.run,cab.lift,ivory,4);
@@ -399,25 +400,25 @@ function terminal(c: C) {
 
   for(const [x,width,count] of terminalWings){
     hall(x,86,width,122);
-    const pitch=(width-10)/count;
-    for(let j=0;j<count;j++){
-      const u=x+5+j*pitch;
-      glass(u,91,pitch-1,11,j%3===0);
-      glass(u,106,pitch-1,10,j%3===1);
+    const row=terminalRow(x+4,x+width-4,count);
+    for(const [j,pane] of row.entries()){
+      sash(pane.x,90.5,pane.width,11,j%3===0);
+      sash(pane.x,106.5,pane.width,10,j%3===1);
+      box(pane.x,117.5,pane.width,.55,teal);
     }
-    ledge(c,x,104,width,2,slate,brass);
+    frontLedge(c,x,104,width-1.5,1.5,slate,brass);
   }
   // The passenger concourse is set back from the two projecting wings.
   const { centre, sill, bays } = terminalPlaza();
   hall(226,81,92,sill-1);
   box(226,sill-1,92,3,'#30293c35');
-  for(const x of [232,244,289,301]){
-    glass(x,86,11,10,true);
-    glass(x,99,11,11);
-    ledge(c,x,110,11,2,slate,brass);
+  for(const {x,width} of terminalDisplays){
+    sash(x,85, width,9,true);
+    sash(x,98.5,width,10);
+    frontLedge(c,x-.5,110,width+1,1,slate,brass);
   }
   for(const x of [231,289]) {
-    ledge(c,x,96,24,2,teal,brass);
+    frontLedge(c,x,96,24,1.5,teal,brass);
     panel(x,112,24,4,slate);
     box(x+2,113,4,1,brass);
     box(x+8,113,13,1,'#72e2d7');
@@ -451,9 +452,9 @@ function terminal(c: C) {
     c.beginPath(); c.arc(centre,75,radius,0,Math.PI*2); c.fill();
   }
   const { canopy, jambs, sidelight } = terminalEntry();
-  glass(262,94,20,canopy-95,true);
-  for(const u of jambs) glass(u,canopy+3,sidelight,sill-canopy-4);
-  ledge(c,256,canopy,32,3,slate,brass);
+  sash(262,94,20,canopy-96,true);
+  for(const u of jambs)sash(u+.4,canopy+3,sidelight-.8,sill-canopy-4);
+  frontLedge(c,256,canopy,32,2,slate,brass);
   for(const {seat,lantern,flowers} of bays){
     c.save();
     c.translate(seat,125);
@@ -1414,11 +1415,16 @@ function motion(c: C, id: string, t: number, night: number) {
     }
     if(night>0) for(const {lantern} of terminalPlaza().bays)
       lamp(c,lantern,116,6,night*.78);
-    // Reflections travel within the four lower passenger hall panes.
-    for (const x of [232,244,289,301]) {
-      const offset=2*Math.sin(t*1.3+x*.07);
-      box(x+2,104+offset,3,.6,'#fffada99');
-      box(x+6,104+offset,3,.6,'#fffada99');
+    // The glass pass owns the reflections. Pulse only the tower fixtures.
+    for(const u of [126,162]){
+      const pulse=Math.max(0,Math.cos(t*3.2))**8;
+      if(pulse>0){
+        c.save();
+        c.globalAlpha*=pulse;
+        box(u,54.4,1,1,ivory);
+        if(night>0)lamp(c,u+.5,55,3,night*.55);
+        c.restore();
+      }
     }
     for (let i = 0; i < 35; i++)
       box(16 + i * 15, 8, 2, 2, (i + Math.floor(t * 5)) % 4 ? '#8aeeee' : '#ffff80');
@@ -1571,7 +1577,9 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
     sprite.width = Math.ceil(w*density);
     sprite.height = Math.ceil(h*density);
     beginWindows(sprite, id);
-    const g = sprite.getContext('2d')!;
+    // Request CPU backing for the oversized terminal. WebKit can drop the
+    // accelerated wall layer while still painting the live windows beneath it.
+    const g = sprite.getContext('2d', {willReadFrequently: sprite.width > 4096})!;
     g.scale(sprite.width/width, sprite.height/height);
     registerGround(g,[x-w/2,y-h,w,h],width,height);
     g.save();
