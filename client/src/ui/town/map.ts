@@ -827,7 +827,7 @@ export function cityMap(
   const roadStops: [string, number, number][] = sites.map(([id, label]) =>
     [label, lots[id][0], lots[id][1]]);
   const rides = roadTransit(parent, transit, roadStops, quiet, arrive, classic ? undefined : openStation);
-  if (!classic) rides.stops(world, layers, width, height);
+  const platforms = classic ? undefined : rides.stops(world, layers, width, height, namesBySite);
   const birdsOption = new Option(tr('Observar pássaros'), 'agent/birds');
   const ridgeOption = new Option(tr('Trilha da serra'), 'agent/ridge');
   const outings = document.createElement('optgroup');
@@ -1378,16 +1378,21 @@ export function cityMap(
   // the group keeps a long waterfront from trapping keyboard navigation.
   const seats = benches.map((bench, i) => {
     const [u,v] = bench;
-    const seat = document.createElement('button');
-    seat.type = 'button';
+    // A boarding bench already has a button fitted to its roof or tablet.
+    // Reuse it for arrow navigation without covering the adjacent pavement.
+    const stop = platforms?.get(bench);
+    const seat = stop ?? document.createElement('button');
     seat.dataset.bench = String(i);
     seat.tabIndex = i === 0 ? 0 : -1;
-    seat.setAttribute('aria-label', tr('Sentar-se') + ' · ' + (i + 1));
     seat.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight');
-    Object.assign(seat.style, {
-      left: (u - 15) * 100 / width + '%', top: (v - 16) * 100 / height + '%',
-      width: 30 * 100 / width + '%', height: 20 * 100 / height + '%',
-    });
+    if (!stop) {
+      seat.type = 'button';
+      seat.setAttribute('aria-label', tr('Sentar-se') + ' · ' + (i + 1));
+      Object.assign(seat.style, {
+        left: (u - 15) * 100 / width + '%', top: (v - 16) * 100 / height + '%',
+        width: 30 * 100 / width + '%', height: 20 * 100 / height + '%',
+      });
+    }
     seat.onfocus = () => {
       if (!seat.matches(':focus-visible')) return;
       flushWheel();
@@ -1403,8 +1408,8 @@ export function cityMap(
       next.tabIndex = 0;
       next.focus({preventScroll:true});
     };
+    if (stop) return stop;
     seat.onclick = e => {
-      if(stopBenches.includes(bench))return openStation(u+6,v);
       const held = Array.from(crowd.values()).flatMap(p => p.reservation ?? []);
       const open = chooseBench([bench], held, undefined, 0);
       if (!open) return;

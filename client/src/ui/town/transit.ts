@@ -373,8 +373,9 @@ export function roadTransit(
     return true;
   }
 
-  function stops(world: HTMLElement, layers: StreetLayer[], width: number, height: number) {
-    for (const [x, y,site] of shelters) {
+  function stops(world: HTMLElement, layers: StreetLayer[], width: number, height: number, names?: ReadonlyMap<string,string>) {
+    const controls = new Map<readonly [number,number],HTMLButtonElement>();
+    for (const [i,[x,y,site]] of shelters.entries()) {
       const [dx,dy,w,h]=stopBounds(x,y);
       const body = settledPaint(x*2+dx,y*2+dy,w,h, ctx => shelter(ctx, x * 2, y * 2,0,site,x,y));
       layers.push({ x: x * 2, y: y * 2, paint(c, _t, _doors, night) {
@@ -383,7 +384,10 @@ export function roadTransit(
       } });
       const stop = document.createElement('button');
       stop.type = 'button';
-      stop.setAttribute('aria-label', tr('Ônibus'));
+      stop.dataset.platform = x+'/'+y;
+      stop.setAttribute('aria-label', tr('Ônibus')+' · '+(names?.get(site) ?? site));
+      stop.setAttribute('aria-haspopup','dialog');
+      controls.set(stopBenches[i],stop);
       Object.assign(stop.style, {
         left: ((2 * x + dx) * 100) / width + '%',
         top: ((2 * y + dy) * 100) / height + '%',
@@ -394,6 +398,7 @@ export function roadTransit(
       world.append(stop);
     }
     layers.sort((a, b) => a.y - b.y);
+    return controls;
   }
   // Merge this short moving list with the static street layers by depth.
   return { choose, stops, modes, ...fleetState };
