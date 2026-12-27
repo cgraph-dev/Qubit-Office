@@ -156,7 +156,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       }
       if(roofs||services||transport||offices||landmarks||retail||institutions){
         const chart=Object.fromEntries(Object.entries(lots).map(([id,lot])=>[id,lot.map(n=>n/2)]));
-        const sites=roofs?['depot','fire','studio','cinema']:institutions?['school','base','prison']:retail?['bank','cafe','restaurant']:landmarks?['hall','hotel','theatre']:offices?['exchange','brokerage','tower','tech','market','arcade']:
+        const sites=roofs?['depot','fire','studio','cinema','cafe','restaurant','suburb','hotel','homes']:institutions?['school','base','prison']:retail?['bank','cafe','restaurant']:landmarks?['hall','hotel','theatre']:offices?['exchange','brokerage','tower','tech','market','arcade']:
           transport?['station','depot','fire']:['hospital','police'];
         for(const id of sites){
           const [x,y,width]=chart[id],base=y-town.setback(id);

@@ -107,6 +107,14 @@ export function venueRows(sign:number,rail:boolean){
   });
 }
 
+// Horizontal spans in deck coordinates. Leave a service gap for the
+// mount and its return, and keep both end caps inside the coping.
+export function roofRuns(face:number,fixture?:number){
+  const spans=fixture===undefined?[[1,face-1]]:[[1,fixture-4],[fixture+4,face-1]];
+  return spans.filter(([left,right])=>right-left>=5)
+    .map(([left,right])=>({left,width:right-left}));
+}
+
 // The exhaust and the moving plume share the first wing's mounting point.
 export function flueMount(id:string,w:number,h:number){
   const {wings}=id==='restaurant'?diningGallery:districts[id];
@@ -443,12 +451,19 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       c.save();
       c.translate(x,y+5);
       c.transform(1,0,-side/lift,1,0,0);
-      for(const inset of [6,face-19]){
-        rect(inset,-lift,12,lift,ink);
-        for(let k=0;k<3;k++)rect(inset+1+k*3.5,-lift+.35,3,lift-.7,'#77cbd1');
+      const flue=flueMount(id,w,h).x;
+      for(const span of roofRuns(face,flue-mount.x)){
+        const width=Math.min(14,span.width);
+        const inset=span.left+(span.width-width)/2;
+        rect(inset,-lift,width,lift,ink);
+        const pitch=(width-1)/3;
+        for(let k=0;k<3;k++){
+          const u=inset+.5+k*pitch;
+          rect(u,-lift+.35,pitch-.4,lift-.7,'#4286a2');
+          rect(u,-lift+.35,pitch-.4,(lift-.7)*.48,'#a8e6e9');
+        }
       }
       c.restore();
-      const flue=flueMount(id,w,h).x;
       rect(flue-2,deckY-6,4,6,ink);
       rect(flue-1.5,deckY-5,2.7,4.6,'#c8794c');
       rect(flue+.45,deckY-5,.9,4.6,'#854232');
@@ -457,17 +472,24 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       rect(flue-2.5,deckY-7,5,1.5,metal);
       rect(flue-2.5,deckY-7,5,.5,accent);
     } else if(style==='balcony'){
-      // The planter rests on the roof instead of the sprite's top edge.
-      const start=mount.x+1;
-      roofFixture(c,start,deckY,face-2,2,side*.45,metal,accent);
-      for(let j=1;j<face-4;j+=4){
-        const u=start+j;
-        rect(u,deckY-3.5,3.8,3.5,'#193d42');
-        rect(u+.4,deckY-3.8,3,2.4,'#508352');
-        rect(u+.6,deckY-3.8,1.7,.8,'#b3c86b');
+      const fixture=id==='hotel'?flagMount(id,w,h):
+        id==='suburb' && height===high?flueMount(id,w,h):undefined;
+      for(const {left,width} of roofRuns(face,fixture && fixture.x-mount.x)){
+        const start=mount.x+left;
+        roofFixture(c,start,deckY,width,2,side*.45,metal,accent);
+        const count=Math.max(1,Math.floor((width-1)/4));
+        const pitch=(width-1)/count;
+        for(let j=0;j<count;j++){
+          const u=start+.5+j*pitch;
+          const crown=deckY-3.5-(j*7%5)*.24;
+          rect(u,crown,pitch-.15,deckY-crown,'#193d42');
+          rect(u+.35,crown+.3,pitch-.9,2.1,j%2?'#477956':'#508352');
+          rect(u+.6,crown+.15,pitch*.45,.8,'#b3c86b');
+          rect(u+.25,deckY-2,.6,1.5,ink);
+        }
+        rect(start,deckY-1,width,1,ink);
+        rect(start,deckY-1,width,.35,accent);
       }
-      rect(start,deckY-1,face-2,1,ink);
-      for(let j=1;j<face-2;j+=4)rect(start+j,deckY-2,.7,2,ink);
     }
     if(id==='studio' && height!==high){
       // Receiver on the lower soundstage roof, angled away from the aerial.

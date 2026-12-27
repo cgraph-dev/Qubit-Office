@@ -351,3 +351,21 @@ it('separates workshop intakes from skylights and lookout glass from its piers',
     }
   }
 });
+
+it('keeps roof gardens and skylights clear of chimney caps and flag bases',async()=>{
+  const {roofRuns,flagMount,flueMount,diningGallery,districtJoin}=await import('./districtRoofs');
+  for(const id of ['restaurant','cafe','suburb','hotel']){
+    const {wings}=id==='restaurant'?diningGallery:districts[id];
+    const [a,b,height]=wings[0];
+    for(const w of [66,102,146]){
+      const {face,run}=districtJoin(w,90,a,b,height,wings[1]?.[2]);
+      const origin=w*a/100+run*.45;
+      const mount=(id==='hotel'?flagMount:flueMount)(id,w,90).x-origin;
+      const spans=roofRuns(face,mount);
+      expect(spans).toHaveLength(2);
+      expect(spans[0].left+spans[0].width).toBeLessThan(mount-3);
+      expect(spans[1].left).toBeGreaterThan(mount+3);
+      expect(spans[1].left+spans[1].width).toBeLessThan(face);
+    }
+  }
+});
