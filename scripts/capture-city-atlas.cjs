@@ -6,6 +6,7 @@ const fs=require('node:fs');
 const out=process.env.CITY_FRAMES||'/tmp/street-surfaces';
 const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   resolveDir:process.cwd()+'/client/src/ui/town',contents:`
+    export {visibleStreetLayer} from './streetVisibility';
     export {appearanceFromSeed,characterSprite} from '../../art';
     export {residences} from './residential';
     export {roadTransit,shelters} from './transit';
@@ -56,7 +57,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const lightStreets=town.streetLighting();
       const lightCity=town.cityLighting(lots,city.layers,lightStreets);
       const landings=town.thresholdLights(lots);
-      function paint(x,y,time,theme,hour,zoom,expand=false,sky='',openings=new Map(),counter){
+      function paint(x,y,time,theme,hour,zoom,expand=false,sky='',openings=new Map(),counter,culling=true){
         town.choose(sky);
         const ambient={...town.outdoorAmbient(hour),solar:hour};
         const {night}=ambient;
@@ -69,6 +70,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           const stage=id==='beach'?town.shoreActivity(lots.beach):lots[id];
           town.paintActivity(c,id,stage,time,undefined,new Map(),new Map(),()=>{},town.groundPitch,1,false,hour);
         }
+        const view=c.getTransform();
         const cars=town.streetTraffic(city.passingCars(),[],undefined,city.cyclists(time));
         const birds=[];
         town.flights(c,time,night,birds);
@@ -83,6 +85,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         for(const layer of city.layers){
           while(birds.length && birds[0].depth < layer.y) birds.shift().paint();
           while(i<cars.length && cars[i].y<=layer.y)town.paintVehicle(c,cars[i++],night);
+          if(culling && !town.visibleStreetLayer(layer,view.e,view.f,view.a,view.d,canvas.width,canvas.height))continue;
           const visible=expand && layer.skyline ? layer.skyline() : layer; mask ??= visible.streetMask; if(visible.streetCutout)cutouts.push(visible.streetCutout); visible.paint(c,time,openings,night,undefined,new Map(),undefined,theme,town.dispatchAt("fire",time).lift,true);
         }
         while(i<cars.length)town.paintVehicle(c,cars[i++],night);
@@ -102,6 +105,24 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const frames={};
       canvas.width=960;canvas.height=540;
       if(upper){
+        // Compare narrow edge crops with an uncropped render at the
+        // same camera, including a cart at the far end of its run.
+        for(const [name,x,y,time] of [
+          ['cafeWing',3756+120+37,426,11],
+          ['freight',72,806+270/(8*town.groundPitch)-10,0],
+          ['pennant',3048,232-270/(8*town.groundPitch)-65,11],
+          ['floristEdge',236+120+32,368,11],
+        ]){
+          function edge(culling){
+            c.reset();
+            paint(x,y,time,'none',13,4,false,'',undefined,undefined,culling);
+            return c.getImageData(0,0,canvas.width,canvas.height).data;
+          }
+          const all=edge(false),visible=edge(true);
+          frames[name+'-edge']=canvas.toDataURL();
+          const delta=all.reduce((n,value,i)=>n+(Math.abs(value-visible[i])>8),0);
+          if(delta)throw Error(name+' viewport lost '+delta+' color channels');
+        }
         const views={kioskZoo:[3092,568,585],kioskSquare:[1410,260,277],kioskCivic:[387,203,214],wheel:[281,-76],ring:[418,-78],carousel:[208,-85],fair:[308,-70],beacon:[400,711],westCrane:[18,690],eastCrane:[296,690],cable:[1121,-40],gardenWalk:[2744,982],farmWalk:[4344,568],quay:[148,695],barn:[4419,481],parkGate:[3750,671],campus:[3414,548],terraceCafe:[3756,420]};
         for(const {kind,x,face} of town.clubDecks)
           views['club'+kind]=[x,face-(kind==='sailing'?34:19)];
