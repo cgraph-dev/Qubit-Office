@@ -316,3 +316,11 @@ over-wide coordinate envelope, which was corrected before the final capture.
 Focused exterior tests, typecheck, facade audit and production build passed.
 The strict street-surface gate remains open at its previously recorded
 `[4118,532]` fixture mismatch.
+
+### Farm residential roof profile unification — 2026-12-27
+
+Residential, suburb and trailer roof calls now use one farm-derived gable
+profile for the ridge, eave spacing and slope. Material colors, dormers,
+chimneys and solar equipment remain variant-specific, while neighboring
+miniature homes share the same perspective geometry. Focused residential and
+facade tests, typecheck and the 41-display day/dusk/night audit passed.

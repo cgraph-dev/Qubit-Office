@@ -305,8 +305,14 @@ export const roofProfiles = [
   [12,6,0,4,8,4,0,6,12], [18,15,12,9,6,3,0,10,19],
   [18,10,2,0,0,0,2,10,18],
 ] as const;
+// The farm reference establishes the town's shared residential roof angle.
+// Keep one authored ridge profile for cottages, trailers and suburb infill so
+// neighboring homes cannot read as pieces from different perspective systems.
+export const farmRoofProfile = [19, 14, 9, 4, 0, 4, 9, 14, 19] as const;
 export function residentialRoof(c: C, sun: string, shade: string, plaster: string, solar: boolean, house?: number) {
-  const profile = house === undefined ? undefined : roofProfiles[house];
+  // `house` remains part of the call contract for material and equipment
+  // variants, while the silhouette uses the common farm-derived geometry.
+  const profile = farmRoofProfile;
   function roofY(x: number) {
     if (!profile) return Math.abs(x - 50) * .44;
     const u = Math.max(0, x - 3) * 8 / 94, k = Math.min(7, Math.floor(u));
