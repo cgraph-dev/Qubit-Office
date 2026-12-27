@@ -355,3 +355,12 @@ skip that shared overlay and keep their own pane, signage, entrance-light and
 helipad layers. The live recapture `/tmp/live-civic5/civic-0.7.png` shows the
 facades without the ghosted reflection geometry. Focused exterior tests passed
 with 9 tests and typecheck passed.
+
+### Hospital and police facade reconstruction — 2026-12-27
+
+Replaced the mixed civic branch with a single aligned institution facade. Both
+buildings now use a shared floor grid, framed window bays, a centered entrance
+core, identity insignia, emergency or police trim and a dedicated rooftop
+landing platform. The live civic evidence `/tmp/live-civic6/inspect.png` was
+inspected after the change. Focused tests, typecheck and production build
+passed. Interior rendering was not changed.

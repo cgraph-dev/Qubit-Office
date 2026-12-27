@@ -549,77 +549,42 @@ export function building(
     door();
   } else if (id === 'hospital' || id === 'police') {
     const med = id === 'hospital';
-    box(3, 29, 94, 67, med ? '#ecf6ff' : '#91a5c9');
     const frame = med ? '#165a9e' : '#112f60';
-    const coping = med ? '#fff6df' : '#d6aa66';
-    masonry(c, 4, 30, 92, 65, med ? 5 : 3.5);
-    // Police and hospital share the same glazed service-deck construction.
-    // Their identity comes from the facade materials and insignia, while the
-    // roof datum stays aligned for the two helipad implementations.
-    civicDeck(c,w,h,med);
-    // Keep the entire centre clear for the sign, badge and working doors.
-    for (const x of [10, 65]) {
-      const outer = x === 10 ? 4 : 92;
-      r(outer, 33, 4, 62, frame);
-      r(outer + .6, 33, 1, 61, coping);
-      for (const y of [34, 65, 92]) ledge(c, outer - .5, y, 5, 2, frame, coping);
-      if (med) {
-        // Ward ribbons, a continuous emergency band and frosted intake glazing.
-        for (const y of [35, 51]) {
-          r(x - 1, y - 1, 27, 14, frame);
-          for(let bay=0;bay<4;bay++){
-            const u=x+bay*6.25;
-            cutPane(c,u,y,6,12,(bay+x+y)%5===0,true);
-            r(u,y+3,6,.8,frame);
-            r(u,y+10,6,.6,'#a2dbf9');
-          }
-          for(const j of [6,12,18]){
-            r(x+j,y,1.1,12,'#103d78');
-            r(x+j,y,.35,12,'#f3ffff');
-          }
-          r(x-1,y+12,27,2,'#2163a4');
-          ledge(c, x - 1, y + 12, 27, 2, frame, coping);
-        }
-        box(x - 1, 66, 27, 10, cream);
-        r(x, 69, 25, 4, '#be423c');
-        r(x + 8, 67, 9, 8, cream);
-        r(x + 9, 70, 7, 2, red);
-        r(x + 11, 68, 3, 6, red);
-        glass(x, 78, 25, 12, false);
-        r(x, 86, 25, 4, '#bcf4efae');
-        ledge(c, x - 1, 90, 27, 2, frame, coping);
-      } else {
-        // Tall paired bronze bays over a recessed public enquiry counter.
-        for (const u of [x, x + 14]) {
-          box(u - 1, 35, 13, 30, frame);
-          glass(u, 37, 11, 11, false);
-          glass(u, 51, 11, 11, x === u);
-          r(u, 49, 11, 1, coping);
-          ledge(c, u - 1, 63, 13, 2, frame, coping);
-        }
-        box(x - 1, 69, 27, 24, frame);
-        for (let j = 0; j < 5; j++) {
-          const u = x + j * 5;
-          r(u, 70, 4, 4, '#508291');
-          r(u, 70, 4, 1, '#a8ddd9');
-        }
-        ledge(c, x - 1, 75, 27, 2, frame, coping);
-        for(const d of [0,8,16]){
-          cutPane(c,x+1+d,77,7,12,d!==8,true);
-          r(x+1+d,77,.5,12,'#8bdcff');
-        }
-        ledge(c,x,89,25,3,frame,coping);
-        for(let u=1;u<25;u+=3)r(x+u,90,1,3,'#6282a6');
+    const wall = med ? '#e9f5fc' : '#8298b8';
+    const trim = med ? '#fff6df' : '#d6aa66';
+    // One coherent institutional facade replaces the former stacked wing
+    // composition. Every bay follows the same floor grid and the central
+    // tower is structurally in front of the side wings.
+    box(3, 19, 94, 77, wall);
+    masonry(c, 4, 20, 92, 75, med ? 5 : 4);
+    for (const x of [6, 72]) {
+      for (const y of [34, 51, 68]) {
+        box(x, y, 22, 14, frame);
+        glass(x + 1, y + 1, 20, 12, y === 51);
+        r(x + 1, y + 5.7, 20, .8, trim);
+        r(x + 10, y + 1, .9, 12, frame);
+        ledge(c, x - 1, y + 14, 24, 2, frame, trim);
       }
     }
-    box(37, 26, 26, 68, med ? '#fbfbef' : '#456896');
-    returns(c, 37, 26, 26, 68, 4);
-    ledge(c, 36, 30, 28, 4, med ? '#8596b2' : '#434e70', cream);
-    insignia(c, id, 50, med ? 45 : 49, med ? 11 : 8, w/h);
-    if (!med) {
-      ledge(c,36,59,28,2,frame,coping);
+    box(32, 24, 36, 72, med ? '#f8fbf2' : '#405f88');
+    returns(c, 32, 24, 36, 72, 4);
+    for (const y of [28, 46, 64]) {
+      for (const x of [35, 47, 59]) {
+        box(x, y, 10, 14, frame);
+        glass(x + 1, y + 1, 8, 12, y === 46);
+        r(x + 1, y + 5.7, 8, .8, trim);
+      }
+      ledge(c, 34, y + 14, 32, 2, frame, trim);
     }
-    banner(names[id], ink, med ? 59 : 26);
+    insignia(c, id, 50, med ? 43 : 45, med ? 10 : 8, w/h);
+    if (med) {
+      box(36, 54, 28, 10, cream);
+      r(37, 57, 26, 4, '#be423c');
+      r(47, 55, 6, 8, cream);
+      r(49, 58, 2, 4, red);
+      r(48, 59, 4, 2, red);
+    }
+    banner(names[id], ink, med ? 66 : 61);
     door();
     civicHelipad(c,w,h,med,patrolPadRise);
   } else if (['fire', 'depot', 'station', 'prison'].includes(id)) {
