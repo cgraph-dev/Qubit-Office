@@ -1,4 +1,4 @@
-import { labPlatform } from './commercialPlan';
+import { hallPlatform, labPlatform } from './commercialPlan';
 import { venueStop } from './entertainmentBlock';
 import { terminalExpress } from './expansion';
 import { gangway, landings, sailing, voyage, project, shuttle } from './yacht';
@@ -43,7 +43,7 @@ export const lines: { path: string; stops: Stop[] }[] = [
   {
     path: vehicleRoutes[1].slice(0, -1),
     stops: [
-      [420, 224, 'theatre'], [568, 120, 'suburb'], [704, 284, 'hotel'], [560, 304, 'hall'],
+      [420, 224, 'theatre'], [568, 120, 'suburb'], [704, 284, 'hotel'], hallPlatform,
       labPlatform, [852, 288, 'hospital'], [996, 304, 'police'],
     ],
   },

@@ -15,6 +15,7 @@ async function review(){
       export {streetProp} from './streetProps';
       export {drawStall,stallMotion,quayStalls} from './quayMarket';
       export {publicSquares} from './publicSquares';
+      export {venueStop} from './entertainmentBlock';
       export {shelter,shelters,shelterEffects} from './transit';
       export {dockLights} from './waterfront';
       export {parasol,pavilion,resortLights} from './resort';
@@ -36,7 +37,11 @@ async function review(){
       const ctx=fx.getContext('2d');
       // Sweep a daylight reflection across the right bay, sampling the
       // solid screen and light bank independently of the remaining glass.
-      for(const [x,y,header,lower] of [[2056,576,true,true],[2056,344,false,true],[1756,140,false,false]]){
+      for(const [x,y,header,lower] of [
+        [...cityArt.venueStop('cabaret').slice(0,2),true,true],
+        [...cityArt.venueStop('studio').slice(0,2),false,true],
+        [1756,140,false,false],
+      ]){
         if(!shelters.some(([u,v])=>u===x && v===y))throw Error('Missing stop '+x+'/'+y);
         ctx.reset();
         ctx.setTransform(4,0,0,4,64-x*8,148-y*8);

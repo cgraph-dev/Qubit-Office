@@ -9,6 +9,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {visibleStreetLayer} from './streetVisibility';
     export {appearanceFromSeed,characterSprite} from '../../art';
     export {residences} from './residential';
+    export {labPlatform,hallPlatform} from './commercialPlan';
+    export {venueStop} from './entertainmentBlock';
     export {roadTransit,shelters} from './transit';
     export {policePatrol} from './policeFlight';
     export {rescue} from './rescue';
@@ -187,12 +189,38 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           const [x,y,,h]=lots[site];
           views[site]=[x/2,y/2-h*.44];
         }
-        const stopViews={};
+        const stopViews={}, stopProbes={};
+        const special=[town.hallPlatform,town.labPlatform,town.venueStop('studio')];
         for(const [x,y,site] of town.shelters){
-          if(![2056,1756,692,2324,1680].includes(x))continue;
+          const probe=special.some(([u,v])=>x===u && y===v);
+          if(!probe && ![2056,1756,2324,1680].includes(x))continue;
           const name='stop-'+site+'-'+x;
           views[name]=[x,y-8];
           stopViews[name]=10;
+          if(probe)stopProbes[name]=site==='hall'?[-14,-5,24,4]:site==='tech'?[-14,-7,28,6]:[-20,-30,30,27];
+        }
+        if(Object.keys(stopProbes).length!==special.length)throw Error('Missing stop probes');
+        // Change just the shelter surface, keeping all foreground art in
+        // place. Opaque roofs and crossing signals block both probe colors.
+        function checkStop(name,x,y,zoom,render){
+          const layer=city.layers.find(l=>l.x===x*2 && l.y===y*2);
+          const paint=layer.paint;
+          const [dx,dy,w,h]=stopProbes[name];
+          const pitch=zoom*town.groundPitch;
+          function sample(color){
+            layer.paint=c=>{
+              c.fillStyle=color;
+              c.fillRect(x*2+dx,y*2+dy,w,h);
+            };
+            render();
+            return c.getImageData(481+dx*zoom,271+(16+dy)*pitch,w*zoom-2,h*pitch-2).data;
+          }
+          try{
+            const black=sample('#000'),white=sample('#fff');
+            let hidden=0;
+            for(let i=0;i<black.length;i+=4)if(white[i]-black[i]<24)hidden++;
+            if(hidden>black.length/4*.01)throw Error(name+' hidden pixels '+hidden);
+          }finally{layer.paint=paint;}
         }
         const zooms={...stopViews,fishHall:3.3,shippingOffice:3.3,customs:3.3,bellCourt:5,islandGarden:4.7,coffeeCounter:4,florist:4.7,coffeeRoom:4.5,clockPavilion:4.8,
           palms:5,orchids:5,ferns:5,nursery:5,clubsailing:3.5,clubrental:6,clubrescue:6,catchRow:2,gardenRow:2,
@@ -207,6 +235,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
             }
             render(counter);
             frames[name+'-'+label]=canvas.toDataURL();
+            if(stopProbes[name])checkStop(name,x,y+8,zoom,render);
             if(!counter)continue;
             // Sample the torso inside each opaque counter, away from the
             // roof silhouette and the ground. Both renders use the same time.

@@ -11,8 +11,9 @@ export const commercialLots = {
   arcade: [968,544,72,80],
 } satisfies Record<string, Lot>;
 
-// The east side of the fountain walk stays visible past the Lab return.
-export const labPlatform = [596,320,'tech'] as const;
+// The north side of the fountain walk stays visible past the Lab return.
+export const hallPlatform = [508,304,'hall'] as const;
+export const labPlatform = [572,304,'tech'] as const;
 
 const sidewalk = {tech:412,tower:412,market:524,exchange:600,brokerage:580,arcade:556};
 export const commercialWalks = (Object.keys(commercialLots) as (keyof typeof commercialLots)[]).map(id=>{

@@ -1,4 +1,4 @@
-import { labPlatform } from './commercialPlan';
+import { hallPlatform, labPlatform } from './commercialPlan';
 import { venueStop } from './entertainmentBlock';
 import { windowFrame } from './windowFrame';
 import { displayGlazing } from './facadeGlass';
@@ -28,7 +28,7 @@ const canopies:Record<string,string>={
   '420/224':'441232144', '160/352':'123444321', '168/472':'440044004', '460/600':'012343210',
   '788/656':'032103210', '844/656':'104404401', '912/656':'011223344',
   '792/444':'122444221', '604/516':'414141414', '448/516':'041204120',
-  '568/120':'023202320', '704/284':'214444412', '560/304':'223343322',
+  '568/120':'023202320', '704/284':'214444412',
   '852/288':'222444222', '996/304':'411444114',
   '1144/624':'422222224', '984/556':'404040404', '1380/416':'042004200',
   '1516/416':'024202420', '1584/236':'442200224', '1360/212':'001434100',
@@ -43,9 +43,9 @@ const canopies:Record<string,string>={
 // Narrow pavements have low boarding benches and a luminous route tablet.
 // Width and height are in sprite pixels. Coordinates match the boarding anchor.
 const curbSeats: Record<string,readonly [number,number]> = {
-  [labPlatform[0]+"/"+labPlatform[1]]:[25,14],
+  [labPlatform[0]+'/'+labPlatform[1]]:[25,8],
   '420/224':[21,14],
-  '1144/624':[22,6], '160/352':[26,13], '792/444':[23,7], '560/304':[21,7], '1380/416':[24,7],
+  '1144/624':[22,6], '160/352':[26,13], '792/444':[23,7], [hallPlatform[0]+'/'+hallPlatform[1]]:[21,7], '1380/416':[24,7],
   '1516/416':[26,7], '1584/236':[20,13], '2324/132':[28,19],
   '1680/344':[27,16], '1932/352':[25,15],
 };
@@ -95,6 +95,10 @@ export function shelter(c: C, x: number, y: number, night = 0, site='station', l
     r(-15,-6,width,6,ink);
     for(const dy of [-5,-3])r(-14,dy,width-2,1.5,dy===-5?accent:'#d5985b');
     for(const u of [-13,width-19])r(u,-2,2,3,ink);
+    if(location===labPlatform[0] && curb===labPlatform[1]){
+      r(-15,-h,width,3,ink);
+      for(let j=0;j<7;j++)r(-13+j*3,-6-j%2,2,1+j%2,j%2?"#ee9061":"#78ffe1");
+    }
     const post=width-15;
     r(post,-h,5,h,ink);
     r(post+1,1-h,3,4,light);
@@ -103,9 +107,7 @@ export function shelter(c: C, x: number, y: number, night = 0, site='station', l
       r(-14,1-h,width-2,h-8,fascia);
       r(-14,1-h,width-2,1,accent);
       // Narrow interchanges carry their displays on the bench back.
-      if(location===labPlatform[0] && curb===labPlatform[1]){
-        for(let j=0;j<7;j++)r(-12+j*3,-9-j%3,2,2+j%3,j%2?'#ee9061':'#78ffe1');
-      }else if(location===1680){
+      if(location===1680){
         for(let j=0;j<8;j++)r(-14+j*3,2-h,3,3+j%2,j%2?'#fff5cf':'#be5d40');
       }else if(location===2324){
         r(-13,2-h,width-4,h-9,ink);
