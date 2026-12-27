@@ -357,8 +357,9 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     if(id==='market' && a===27){
       // Glazed market lantern with a closed crown and copper flashing.
       const mid=x+d/2;
-      lanternDome(c,mid,roof,d,12,'#b1f1e4','#28868b','#173657',accent);
-      r(x,roof+1,d,1,accent);
+      // Replace the standard flat coping with a single sill over the shop bays.
+      r(x+1,roof,d-2,3,metal);
+      lanternDome(c,mid,roof,d,12,'#b1f1e4','#28868b','#173657',accent,count*2);
     }
     if(id==='arcade' && a===3){
       r(x+3,roof+5,d-6,26,ink);

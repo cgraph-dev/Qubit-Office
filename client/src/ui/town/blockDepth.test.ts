@@ -382,3 +382,14 @@ it('centers the HQ and lab medallions inside the reserved floor band',async()=>{
     }
   }
 });
+
+it('seats the curved hall drum on its nine wall facets and the market on a level sill',async()=>{
+  const {drumEdge}=await import('../../art/town/roofForms');
+  const {chamberFacet}=await import('./districtRoofs');
+  for(let i=0;i<9;i++){
+    const facet=chamberFacet(0,24,0,i);
+    expect(drumEdge(i/9,24,4).x).toBeCloseTo(facet.x);
+    expect(drumEdge((i+.5)/9,24,4).drop).toBeCloseTo(facet.y);
+  }
+  for(let i=0;i<=8;i++)expect(drumEdge(i/8,24,0)).toEqual({x:i*6-24,drop:0});
+});

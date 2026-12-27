@@ -193,10 +193,6 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
   // The council chamber is a circular drum. Its side bays follow the
   // same foreshortening as the roof rather than a rectangular office tier.
   function chamber(mid:number, radius:number, top:number) {
-    const ellipse=(y:number,rx:number,ry:number,color:string)=>{
-      c.fillStyle=color;
-      c.beginPath();c.ellipse(mid,y,rx,ry,0,0,Math.PI*2);c.fill();
-    };
     const spring=top+17;
     rect(mid-radius,spring,radius*2,base-spring,ink);
     for(let i=0;i<9;i++){
@@ -214,10 +210,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       rect(x,y+32,width,1,accent);
       rect(x,y+1,.65,20,'#fffef3');
     }
-    ellipse(spring+2,radius+1,4,ink);
-    ellipse(spring+1,radius+1,4,stone);
-    ellipse(spring,radius,4,metal);
-    lanternDome(c,mid,spring+2,radius*2,20,'#9ee3fc','#367cb7','#162f60',accent);
+    lanternDome(c,mid,spring,radius*2,18,'#9ee3fc','#367cb7','#162f60',accent,9,4);
   }
   const high=Math.max(...wings.map(t=>t[2]));
   for(const [index,[a,b,height,bays]] of wings.entries()){

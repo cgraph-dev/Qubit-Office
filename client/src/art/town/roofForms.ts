@@ -217,24 +217,37 @@ export function cupola(c: C, x: number, y: number, rx: number, ry: number,
 }
 
 
-// Spring the shell from a recessed clerestory. Its lower rim stays inside
-// the cornice so that the last course never covers the windows below.
+// Keep the clerestory, sill and shadow on the same projected edge.
+// A circular chamber uses foreshortened bays, a flat shopfront equal ones.
+export function drumEdge(t:number,half:number,bow:number){
+  return bow ? {x:-half*Math.cos(Math.PI*t),drop:bow*Math.sin(Math.PI*t)}
+    : {x:half*(2*t-1),drop:0};
+}
+
 export function lanternDome(c:C,mid:number,foot:number,span:number,height:number,
-  light:string,body:string,shade:string,brass:string){
-  const half=span/2,rx=half-.9, drum=Math.min(4,height*.29);
+  light:string,body:string,shade:string,brass:string,bays:number,bow=0){
+  const half=span/2,rx=half-.9,drum=Math.min(4,height*.32);
   const spring=foot-drum,ry=height-drum;
   c.save();
   c.translate(mid,spring);
-  c.fillStyle=ink;c.fillRect(-half,0,span,drum);
-  for(let i=0;i<12;i++){
-    const left=-rx*Math.cos(i*Math.PI/12),right=-rx*Math.cos((i+1)*Math.PI/12);
-    if(right-left<1)continue;
-    c.fillStyle=i<7?body:shade;
-    c.fillRect(left,.3,right-left-.4,drum-1);
-    c.fillStyle=i<6?light:brass;
-    c.fillRect(left+.2,drum*.53,right-left-.8,.58);
+  const edge=(t:number)=>drumEdge(t,half,bow);
+  function band(left:number,right:number,top:number,bottom:number,color:string){
+    const a=edge(left),b=edge(right);
+    plane(c,color,a.x,top+a.drop,b.x,top+b.drop,b.x,bottom+b.drop,a.x,bottom+a.drop);
   }
-  c.fillStyle=brass;c.fillRect(-half+.5,drum-.7,span-1,.55);
+  // An opaque backing joins the recessed panes to the shell at the shoulders.
+  c.fillStyle=ink;c.fillRect(-half,-.6,span,drum+.6);
+  for(let i=0;i<bays;i++){
+    const a=i/bays,b=(i+1)/bays;
+    const inset=Math.min(.35,.52/(edge(b).x-edge(a).x))/bays;
+    band(a,b,-.5,drum+1.5,ink);
+    band(a+inset,b-inset,.2,drum-.4,i<bays*.6?body:shade);
+    band(a+inset,b-inset,.65,drum*.62,i<bays*.6?light:'#78a6bc');
+    band(a+inset,b-inset,drum*.64,drum*.76,'#ffffff55');
+    band(a,b,drum,drum+.55,brass);
+    band(a,b,drum+.55,drum+.94,shade);
+    band(a,b,drum+1.45,drum+2,'#1218314d');
+  }
   cupola(c,0,-ry*.095,rx-.75,ry*.905,light,body,shade,brass);
   c.fillStyle=ink;c.fillRect(-3,-ry-1.4,6,2.1);
   c.fillStyle=brass;c.fillRect(-2.5,-ry-1,5,.65);
