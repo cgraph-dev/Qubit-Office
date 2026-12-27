@@ -1,3 +1,4 @@
+import { flagMount } from './districtRoofs';
 import { tools } from '../../world/render/drawingTools';
 import { setback } from '../../art/town/forecourt';
 import { groundPitch } from '../../art/town/projection';
@@ -119,15 +120,20 @@ export function streetLife(c: CanvasRenderingContext2D, id: string, t: number, w
           r(x + d * (2 + j), y - 2 + j * Math.sin(u * 8) * 0.8, 2, 3 - j * 0.26, ink);
     }
   } else if (['hall', 'school', 'hotel', 'theatre', 'fire'].includes(id)) {
-    // Cloth follows the wind from the wall bracket, with a fixed hoist.
-    const pole = w * (id === "fire" ? -.39 : .79);
-    const top = id === "fire" ? -h * 2.4 : -h * 1.45;
-    r(pole, top, 2, h * .54, ink);
-    r(pole - 1, top, 4, 4, gold);
-    for (let j = 0; j < 13; j++) {
-      const y = top + 5 + Math.sin(t * 3 - j * 0.44 + w) * j * 0.2;
-      r(pole + 2 + j, y, 1, 21, id === 'fire' ? '#ad3945' : '#214576');
-      r(pole + 2 + j, y + 16, 1, 3, gold);
+    const mount = flagMount(id,w,h);
+    const pole = 2*mount.x-w, foot = 2*(mount.y-h);
+    const top = foot-24;
+    r(pole-3,foot-2,7,2,ink);
+    r(pole-2,foot-2,5,.75,gold);
+    r(pole,top,1.8,23,ink);
+    r(pole+.4,top,.6,22,'#d7e8e4');
+    r(pole-.5,top-1,3,3,gold);
+    for(let j=0;j<13;j++){
+      const fold=Math.sin(t*3-j*.44+w);
+      const y=top+3+fold*j*.16;
+      r(pole+1.8+j,y,1,10,id==='fire'?'#ad3945':'#214576');
+      r(pole+1.8+j,y,1,10,fold>0?'#9bdcff24':'#13183144');
+      r(pole+1.8+j,y+6,1,2,gold);
     }
   }
 }

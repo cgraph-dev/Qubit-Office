@@ -1,7 +1,7 @@
 import { civicPad } from './civicDeck';
 import { districts, districtJoin, flueMount } from './districtRoofs';
 import { tools } from '../../world/render/drawingTools';
-import { crown, ledge, returns } from '../../art/town/roofForms';
+import { crown, frontLedge, ledge, returns } from '../../art/town/roofForms';
 import { displayCases } from '../../art/town/cityScale';
 import { cutPane } from './windows';
 // Painted in the building's local 100 x 100 space, before its sign and door
@@ -34,54 +34,66 @@ export function eaves(c: C, x: number, y: number, width: number, height: number,
   }
 }
 
+export const stationBays = [5, 72] as const;
+export const vaultEdge = { left:3, right:97, run:3, spring:37 } as const;
+
+// Reserve a solid central pier for the clock. Each pane is bounded by
+// the lower of its two intersections with the elliptical head.
+export function stationLights(w:number,h:number) {
+  const pier=14.2*Math.min(w,h)/w+1;
+  const pitch=(30-pier)/3;
+  const panes=[];
+  for(const side of [-1,1]) for(let bay=0;bay<3;bay++){
+    const inner=pier+bay*pitch+.65, outer=pier+(bay+1)*pitch-.65;
+    const height=25*Math.sqrt(1-(outer/36)**2)-2;
+    panes.push({x:50+(side<0?-outer:inner),y:vaultEdge.spring-1-height,
+      width:outer-inner,height,warm:bay===1});
+  }
+  return panes;
+}
+
 export function timberStation(c: C) {
   const { box: bar } = tools(c);
-  for (const x of [6, 73]) {
-    // One opening per ticket booth. The window stays clear of the
-    // brass counter, departure board and the two suspended lanterns.
-    bar(x,48,21,45,'#183959');
-    ledge(c,x-1,47,23,4,'#286888','#ffce7e');
-    for(const u of [x-1,x+20]){
-      bar(u,48,2,44,'#813932');
-      bar(u,48,.8,44,'#ffd680');
+  returns(c, 28, 45, 44, 49, 5);
+  for(const x of [3,95]){
+    bar(x,46,2,49,'#183959');
+    bar(x+.5,47,.5,46,'#528997');
+  }
+  for (const x of stationBays) {
+    // One pair of structural jambs per bay. Keep the display, glazing
+    // and sill inside the same opening, including the lamp swing.
+    bar(x,46,23,48,'#183959');
+    for (const u of [x,x+20]) {
+      bar(u,46,3,48,'#472e3e');
+      bar(u+.5,47,1.8,43,'#a24e35');
+      bar(u+.5,47,.6,43,'#ffcb7c');
+      bar(u-.5,88,4,6,'#526176');
+      bar(u-.5,88,4,1,'#e1ba7d');
     }
-    bar(x+1,49,19,10,'#152c42');
+    bar(x+3,48,17,10,'#152c42');
     for (let i=0;i<3;i++) {
-      const u=x+2+i*6;
-      bar(u,50,5,7,'#215369');
-      bar(u+.5,51,4,1,i===1?'#ffe9a8':'#85e8e4');
+      const u=x+4+i*5.2;
+      bar(u,50,4.6,6,'#215369');
+      bar(u+.5,51,3.6,1,i===1?'#ffe9a8':'#85e8e4');
       bar(u+.5,54,3,1,'#e1ba7d');
     }
-    bar(x+2,61,17,18,'#b27849');
-    bar(x+3,62,15,16,'#ffe7bd');
-    cutPane(c,x+3,62,15,16,true);
-    bar(x+3,65,15,1,'#704337');
-    for (const u of [x+6,x+14]) bar(u,62,.7,16,'#704337');
-    ledge(c,x+1,79,19,2,'#763c35','#ffd282');
-    for (let i=0;i<4;i++) {
-      bar(x+3+i*4,82,3,9,'#a95739');
-      bar(x+3+i*4,82,1,8,'#da8856');
+    bar(x+3,61,17,19,'#b27849');
+    bar(x+3.5,62,16,17,'#ffe7bd');
+    cutPane(c,x+4,63,15,15,true);
+    for(let i=0;i<4;i++){
+      bar(x+4+i*4,83,3,8,'#a95739');
+      bar(x+4+i*4,83,1,7,'#da8856');
     }
-    bar(x+2,92,17,1,'#ebb363');
-    for (const u of [x - 1, x + 18]) {
-      bar(u, 46, 3, 47, '#673538');
-      bar(u, 46, 1, 44, '#e78c54');
-      bar(u - 0.5, 89, 4, 5, '#4e4753');
-    }
+    bar(x+3,92,17,1,'#ebb363');
+    frontLedge(c,x+3,80,17,1,'#763c35','#ffd282');
+    frontLedge(c,x-1,59,25,2,'#245467','#ffdc99');
   }
-  returns(c, 27, 45, 46, 49, 5);
-  bar(3, 43, 94, 5, '#703431');
-  for (let i = 5; i < 98; i += 4) bar(i, 44, 2, 3, '#e2af6d');
-  // The barrel vault ends in a copper gutter over two covered ticket bays.
-  ledge(c, 2, 43, 96, 7, '#336672', '#ffcf7e');
-  for(const x of [3,72]){
-    ledge(c,x,59,25,6,'#245467','#ffdc99');
-    for(const u of [x+1,x+21]) {
-      bar(u,60,3,33,'#472e3e');
-      bar(u,61,1,29,'#eda766');
-      bar(u-1,86,5,6,'#536079');
-    }
-  }
+  // The moving marquee owns the bulbs. The fixed beam carries no
+  // second set of lights and terminates flush with the vault return.
+  const {left,right,run}=vaultEdge;
+  bar(left,vaultEdge.spring,right-left,10,'#703431');
+  bar(left,46,right-left,1,'#e2af6d');
+  frontLedge(c,left,42,right-left,run,'#336672','#ffcf7e');
 }
 
 export function theatreWings(c: C) {
@@ -107,16 +119,16 @@ export function theatreWings(c: C) {
       c.fillStyle = '#f9d890';
       c.fillRect(u + 1, 86.8, 3, .7);
     }
-    ledge(c, left - 1, 84, 20, 2, '#673444', '#ffdb90');
-    ledge(c, left - 1, 90, 20, 3, '#504054', '#ddaa78');
+    frontLedge(c,left-1,86,20,1,'#673444','#ffdb90');
+    frontLedge(c,left-1,92,20,1,'#504054','#ddaa78');
     c.fillStyle = '#2b1835';
     c.fillRect(left - 2, 63, 22, 6);
     for (let j = 0; j < 11; j++) {
       c.fillStyle = j % 2 ? '#90283c' : '#c2463b';
       c.fillRect(left - 2 + j * 2, 64, 2, 3);
     }
-    ledge(c, left - 2, 67, 22, 1.5, '#713746', '#ffcf7e');
-    ledge(c, x + 2, 60, 24, 4, '#633045', '#ffd388');
+    frontLedge(c,left-2,67,22,1,'#713746','#ffcf7e');
+    frontLedge(c,x+2,60,24,2,'#633045','#ffd388');
   }
 }
 
@@ -142,7 +154,7 @@ export function lanterns(c: C, id: string, t: number, night: number, w: number, 
   for (const x of opera ? [8, 24, 76, 92] : [6, 94]) {
     c.save();
     c.translate(x, opera ? 37 : 46);
-    if (opera) c.scale(h/w,1);
+    c.scale(h/w,1);
     c.rotate(0.1 * Math.sin(t * 1.6 + x * 0.18));
     c.fillStyle = '#402736';
     c.fillRect(-0.35, 0, 0.7, 17);

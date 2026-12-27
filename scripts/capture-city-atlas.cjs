@@ -19,7 +19,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {rescue} from './rescue';
     export {policeHeight} from './harbor';
     export {prisonHeight} from './harbor';
-    export {frontageWidth} from '../../art/town/projection';
+    export {flagMount} from './districtRoofs';
+    export {frontageWidth,facadeHeight} from '../../art/town/projection';
     export {setback} from '../../art/town/forecourt';
     export {frontage} from './frontage';
     export {dispatch,dispatchAt} from './dispatch';
@@ -51,7 +52,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     await page.goto('about:blank');
     await page.evaluate(()=>{let seed=123;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)});
     await page.addScriptTag({content:code});
-    const result=await page.evaluate(({civic,weather,neighborhood,upper,rail,fleet,husbandry,prison})=>{
+    const result=await page.evaluate(({civic,weather,neighborhood,upper,rail,fleet,husbandry,prison,tickets})=>{
       const {harbor,width,height,lots}=town;
       const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
       if(neighborhood || upper || rail){
@@ -112,6 +113,30 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
 
       const frames={};
       canvas.width=960;canvas.height=540;
+      if(tickets){
+        const views={metro:[108,241,3.8],vault:[108,229,6],
+          corner:[153,248,8],office:[71,260,8],
+          theatre:[256,194,2.4],boxoffice:[320,215,6]};
+        for(const [name,[x,y,z]] of Object.entries(views)){
+          for(const [label,hour,sky,time] of [['day',13,'',11],['night',23,'',4],['rain',18.6,'rain',7]]){
+            c.reset();
+            paint(x,y,time,'none',hour,z,false,sky);
+            frames[name+'-'+label]=canvas.toDataURL();
+          }
+        }
+        const chart=Object.fromEntries(Object.entries(lots).map(([id,lot])=>[id,lot.map(n=>n/2)]));
+        for(const site of ['hall','hotel','school','fire','theatre']){
+          const [x,y,width]=chart[site];
+          const w=town.frontageWidth(site,width),h=town.facadeHeight(site,chart);
+          const mount=town.flagMount(site,w,h);
+          for(const t of [0,1.5,3]){
+            c.reset();
+            paint(x+mount.x-w/2,y-town.setback(site)+(mount.y-h)/town.groundPitch,t,'none',13,6);
+            frames[site+'-flag-'+t]=canvas.toDataURL();
+          }
+        }
+        return frames;
+      }
       if(prison){
         const [cx,base,span]=lots.prison;
         const w=town.frontageWidth('prison',span/2), h=town.prisonHeight;
@@ -433,7 +458,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         }
       }
       return frames;
-    },{prison:process.env.CITY_PRISON==='1',husbandry:process.env.CITY_FARM==='1',fleet:process.env.CITY_FLEET==='1',rail:process.env.CITY_RAIL==='1',civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1',neighborhood:process.env.CITY_NEIGHBORHOOD==='1',upper:process.env.CITY_UPPER==='1'});
+    },{tickets:process.env.CITY_TICKETS==='1',prison:process.env.CITY_PRISON==='1',husbandry:process.env.CITY_FARM==='1',fleet:process.env.CITY_FLEET==='1',rail:process.env.CITY_RAIL==='1',civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1',neighborhood:process.env.CITY_NEIGHBORHOOD==='1',upper:process.env.CITY_UPPER==='1'});
     for(const [id,data] of Object.entries(result)) fs.writeFileSync(out+'/'+id+'.png',Buffer.from(data.split(',')[1],'base64'));
   }finally{await browser.close()}
 })();

@@ -76,7 +76,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     }, rise);
     // A recessed return wall behind the street elevation. Its joints run
     // towards the back of the lot and meet the base of each pier.
-    if (!cityRise(id) && id !== 'prison' && id !== 'castle' && id !== 'restaurant') {
+    if (!cityRise(id) && !['prison','castle','restaurant','station'].includes(id)) {
       g.save();
       g.globalCompositeOperation = 'destination-over';
       g.translate(w * 0.95, h * 0.97);

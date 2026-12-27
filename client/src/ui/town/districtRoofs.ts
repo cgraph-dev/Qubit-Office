@@ -53,6 +53,15 @@ export function districtJoin(w:number,h:number,left:number,right:number,height:n
     5-height,h*.96,next===undefined?undefined:5-next);
 }
 
+// Keep the full cloth sweep inside the last roof wing, clear of the
+// central dome, lookout and equipment. Returned coordinates are upright.
+export function flagMount(id:string,w:number,h:number){
+  const wings=districts[id].wings;
+  const [a,b,height]=wings[wings.length-1];
+  const join=districtJoin(w,h,a,b,height);
+  return roofMount(a*w/100,5-height,join,.6,.35);
+}
+
 // The exhaust and the moving plume share the first wing's mounting point.
 export function flueMount(id:string,w:number,h:number){
   const {wings}=id==='restaurant'?diningGallery:districts[id];

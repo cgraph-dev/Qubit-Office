@@ -129,3 +129,46 @@ it('keeps the bank seal on a solid pier at each scale',()=>{
     }
   }
 });
+
+it('reserves the clock pier and keeps Metro glazing inside the vault',async()=>{
+  const {stationLights,vaultEdge}=await import('./regional');
+  expect(vaultEdge.right + vaultEdge.run).toBe(100);
+  for(const [w,h] of [[112,55],[100,65],[120,90]]){
+    const panes=stationLights(w,h).sort((a,b)=>a.x-b.x);
+    expect(panes).toHaveLength(6);
+    for(const [index,pane] of panes.entries()){
+      const a=pane.x-50,b=a+pane.width;
+      const edge=Math.max(Math.abs(a),Math.abs(b));
+      expect(Math.min(Math.abs(a),Math.abs(b))*w).toBeGreaterThan(14.2*h);
+      expect((edge/36)**2+((vaultEdge.spring-pane.y)/25)**2).toBeLessThan(1);
+      expect(pane.y+pane.height).toBeCloseTo(vaultEdge.spring-1);
+      if(index)expect(pane.x-panes[index-1].x-panes[index-1].width).toBeGreaterThan(1);
+    }
+  }
+});
+
+it('projects ticket canopies along the street axis on wide and tall facades',async()=>{
+  const {frontLedge}=await import('../../art/town/roofForms');
+  for(const [a,d] of [[4,2],[3,4],[1,1]]){
+    const points:number[][]=[];
+    const c={getTransform:()=>({a,d}),save(){},restore(){},translate(){},beginPath(){},
+      moveTo(){},lineTo:(x:number,y:number)=>points.push([x,y]),closePath(){},fill(){},fillRect(){}} as unknown as CanvasRenderingContext2D;
+    frontLedge(c,0,0,94,3,'#333','#fff');
+    expect(points.some(([x,y])=>x===97 && Math.abs(y*d+3*a*.625)<.001)).toBe(true);
+    expect(Math.max(...points.map(([x])=>x))).toBe(97);
+  }
+});
+
+it('seats flagpoles on the exposed wing and clears its windows at maximum flutter',async()=>{
+  const {flagMount,districtJoin,districts}=await import('./districtRoofs');
+  for(const [id,w] of [['fire',124],['hall',110],['school',104],['theatre',183],['hotel',110]] as const){
+    const {wings}=districts[id];
+    const [a,b,height]=wings[wings.length-1];
+    const mount=flagMount(id,w,96);
+    const join=districtJoin(w,96,a,b,height);
+    expect(mount.y).toBeLessThan(5-height);
+    expect(mount.y).toBeGreaterThan(5-height-join.lift);
+    expect(mount.x+7.5).toBeLessThan(.97*w);
+    expect(mount.x-1.5).toBeGreaterThan(a*w/100);
+  }
+});

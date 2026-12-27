@@ -20,7 +20,19 @@ export function ledge(c: C, x: number, y: number, w: number, depth: number, face
   // The footprint includes the return. Both ends recede along the same
   // axis as the facade instead of converging towards a vanishing point.
   const run = Math.min(depth / deckSlope, w * .17);
-  const rise = run * deckSlope, front = w-run;
+  drawLedge(c,x,y,w-run,run,run*deckSlope,face,edge,depth>=3);
+}
+
+// Normalized street elevations specify the visible front span and the
+// horizontal return separately. Undo the unequal facade scales for depth.
+export function frontLedge(c:C,x:number,y:number,front:number,run:number,face:string,edge:string) {
+  const {a,d}=c.getTransform();
+  const rise=run*deckSlope*Math.abs(a/d);
+  drawLedge(c,x,y,front,run,rise,face,edge,false);
+}
+
+function drawLedge(c:C,x:number,y:number,front:number,run:number,rise:number,face:string,edge:string,lights:boolean){
+  const w=front+run;
   c.save();
   c.translate(x, y);
   plane(c, '#10142e68', 0,1,front,1,w,1-rise,w,2-rise,front,2+rise*.42,0,2+rise*.42);
@@ -32,7 +44,7 @@ export function ledge(c: C, x: number, y: number, w: number, depth: number, face
   plane(c, '#141d39a3', front,0,w,-rise,w,1-rise,front,1);
   c.fillStyle = edge;
   c.fillRect(.3,0,front-.3,.85);
-  if(depth>=3 && front>2)soffit(c,1,0,front-2);
+  if(lights && front>2)soffit(c,1,0,front-2);
   c.restore();
 }
 
