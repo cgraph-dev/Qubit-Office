@@ -590,3 +590,20 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   checks and facade checks passed (24 apertures, 41 distinct room views
   and 34 sites at each of day, dusk and night).
 - [ ] Remaining small structures, live crowd routing and extended device tests.
+
+### 2026-12-27 — Plaza storefronts and glasshouses
+- [x] Grouped seven exteriors by entrance depth. Reserved space for signs,
+  fitted the café cabinets below the awning and moved the florist beds in
+  front of the reflections. Removed stray glow on the clock and storefront.
+- [x] One door pass for the four greenhouses. Captured and inspected three
+  poses each. The initial center-only sample missed the half-open leaves.
+  The final 200 × 80 crop includes both moving panels and passes.
+- [x] Chromium 960 × 540 captures in ~/Projects/Qubit-City-Review/window-frames/plazas/
+  include clockPavilion-compare.jpg, nursery-compare.jpg, fernDepth-compare.jpg
+  (ec472510 on left), weather.jpg and doors.jpg. Compared staged walker
+  visibility at eight counters and entrances in day, night and rain.
+- [x] Typecheck, 223 tests in 23 files, production build and animation checks
+  passed on bc3f4438. Rechecked atlas and facade tests after the capture-only
+  change ba8e07ca. All 24 night apertures, 41 distinct room views and 34 sites
+  at day, dusk and night passed.
+- [ ] Other small structures, live crowd routing and extended device tests.
