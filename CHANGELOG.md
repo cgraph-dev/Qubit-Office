@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — ajusta as coberturas e vidraças dos abrigos de ônibus. As luzes do estúdio e o painel de madeira não recebem reflexos indevidos. Três bancos de embarque recuperam seus painéis.
 - Cidade — mantém a cafeteria, a floricultura, os pavilhões e as cargas do cais visíveis até saírem por completo da tela ao mover ou ampliar o mapa.
 - Cidade — corrige janelas, mastros, portas e a ordem de desenho dos galpões do porto. As luzes da lancha acompanham a proa e desaparecem sob as pontes.
 - Cidade — ajusta vitrines, máquinas e luminárias nos balcões do campus. Separa os pavilhões do piso e anima o sino sem encostar nos pilares.

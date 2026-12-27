@@ -654,3 +654,18 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   and crowd.log alongside comparison.jpg. Browser animation callbacks had
   a 16.8 ms p95 during zoom. This does not measure game render throughput.
 - [ ] Remaining small structures and extended device and weather coverage.
+
+### 2026-12-27 — Bus shelter frames and roof seams
+
+- [x] Continuous eaves and framed panes for full shelters. Matched Studio
+  lamp clearance to static and animated glazing. Restored Cabaret reflections
+  and fitted the three unreachable interchange signs to short bench backs.
+- [x] Typecheck, 243 tests across 25 files, build and street art passed
+  including 42 stop silhouettes, 152 effects and three reflection probes.
+  Enabled the production stop layers for upper atlas captures and reran
+  the atlas. Inspected comparison.jpg (eaed3682 left) and review.jpg
+  (six stops in daylight, night and rain) under
+  ~/Projects/Qubit-City-Review/window-frames/stops/.
+- [ ] Studio signal and nearby roof partially obscure the shelter. Tech
+  bench is partly occluded by towers. Keep navigation and building footprints
+  unchanged. Remaining small structures and device coverage are open.
