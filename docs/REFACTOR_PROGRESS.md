@@ -757,3 +757,18 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   the rear wheel. Typecheck, 58 tests in five files, build and diff check passed.
 - [ ] Other exterior structures, physical devices and full-city combinations
   of weather and overlays remain outside this check.
+
+### 2026-12-27 — Prison tower glazing and roof returns
+
+- [x] Used one fixed grille and frame per cell. Moved occupants behind the
+  facade and aligned roof returns and side walls with the tower courses.
+  Removed duplicate end posts that crossed both lower windows.
+- [x] CITY_PRISON=1 in scripts/capture-city-atlas.cjs compares empty and
+  occupied cells. The first west daylight probe found 26 changed pixels
+  on a grille edge. Snapping the bars to backing pixels cleared the probe.
+  Both towers passed the day and night probes on Chromium, Firefox and WebKit.
+  Inspected ~/Projects/Qubit-City-Review/window-frames/prison/review.jpg
+  against 02667cd8 and weather.jpg for occupied day, rain and night views.
+  Typecheck, 75 tests across eight files, build and diff check passed.
+- [ ] Physical devices, remaining small exterior structures and exhaustive
+  citywide combinations of animations, weather and overlays remain unverified.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — corrige as janelas e as laterais das torres da prisão. Os visitantes aparecem atrás das grades fixas e as luminárias deixam de cobrir as celas inferiores.
 - Cidade — alinha as coberturas do galinheiro e do abrigo do trator ao celeiro. Acrescenta caixilhos e reflexos aos vidros da cabine e do galinheiro no mapa.
 - Cidade — ajusta as janelas das balsas e dos rebocadores às curvas do casco. As luzes ficam na proa e as defensas acompanham as laterais nas manobras.
 - Cidade — alinha portas, janelas e passageiros dos trens, anima o embarque e corrige sombras e sobreposições nos túneis. Preserva o piso e os trilhos ao parar a câmera no WebKit.
