@@ -1,3 +1,4 @@
+import { streetDoor } from './automaticDoor';
 import { cityScale } from '../../art/town/cityScale';
 import { groundPitch } from '../../art/town/projection';
 import { gable, ledge } from '../../art/town/roofForms';
@@ -88,6 +89,22 @@ function elevation({room,half,height}:Site){
     gable(c,-18,-height,36,13,'#586a87','#293b56',face,brass,7);
     for(const x of [-14,-4,6])windowBay(x,-24,8,7,true);
   }
+  if(!dining){
+    // Full-height entrance between two display recesses. Keep the sill,
+    // transom and the live door leaves in separate vertical bands.
+    for(const left of [-13,6]){
+      windowBay(left,-14,7,10,false);
+      box(left,-4,7,1,brass);
+      box(left,-3,7,2,trim);
+    }
+    box(-6,-16,12,16,ink);
+    box(-5.4,-15.8,10.8,1,brass);
+    ledge(c,-6.5,-16.5,13,2,trim,ivory);
+    box(-6,0,12,1,brass);
+    box(-7,1,14,1,ivory);
+    box(-7,2,14,.7,ink);
+    return sprite;
+  }
   const span=counterHalf(room);
   box(-span-1,-16,2*span+2,14,ink);
   // The awning ends at -13 and the counter begins at -5. Keep the
@@ -125,7 +142,7 @@ export function campusBuildings():StreetLayer[]{
       x:x*cityScale.plan,y:y*cityScale.plan,
       extent:{halfWidth:width,above:2*(height+pad)/groundPitch,below:2*pad/groundPitch},
       signBounds:room==='cafe'?[{x:x*2-14,y:y*2*groundPitch-56,width:28,height:28}]:[],
-      paint(c,t,_doors,n=0){
+      paint(c,t,doors,n=0){
         sprite??=elevation(site);
         c.save();
         c.translate(x*2,y*2);
@@ -133,9 +150,12 @@ export function campusBuildings():StreetLayer[]{
         paintWindows(c,sprite,-width/2,pad-h,width,h,t,n);
         // Keep the full display in view. The generic bottom crop of a
         // narrow opening cuts off bookshelves and tall plants.
-        c.drawImage(streetRoom(room,'window'),-span,displayTop,span*2,displayHeight);
-        glazing(c,-span,displayTop,span*2,displayHeight,t+x*.07,n*.52);
+        if(room==='cafe'){
+          c.drawImage(streetRoom(room,'window'),-span,displayTop,span*2,displayHeight);
+          glazing(c,-span,displayTop,span*2,displayHeight,t+x*.07,n*.52);
+        }
         drawElevation(c,sprite,-width/2,pad-h,width,h);
+        if(room!=='cafe')streetDoor(c,room,0,0,5,14,doors.get('home/'+x+'/'+(4*Math.ceil(y/4)))??0,n);
         for(const d of [-1,1]){
           c.save();
           c.translate(d*lamps,lampY);

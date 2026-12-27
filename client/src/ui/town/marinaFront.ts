@@ -1,3 +1,4 @@
+import { streetDoor } from './automaticDoor';
 import { roofGallery } from './blockDepth';
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat } from '../../art/town/horticulture';
@@ -56,7 +57,7 @@ export function marinaDecks(c:C){
   }
 }
 
-function clubhouse(c:C,{kind,half}:Club,time:number,night:number){
+function clubhouse(c:C,{kind,half}:Club,time:number,night:number,open:number){
   const {box,oval}=tools(c);
   const color=trim[kind];
   const high=kind==='sailing';
@@ -107,25 +108,34 @@ function clubhouse(c:C,{kind,half}:Club,time:number,night:number){
       box(-2,-40,4,6,ink);
       box(-1,-39,2,3,Math.sin(time*4)>.65?'#fff5cd':'#ed5049');
     }
-    pane(-half+4,-18,2*half-8,10);
-    box(-half+3,-8,2*half-6,7,color);
-    ledge(c,-half+2,-7,2*half-4,2,ink,brass);
-    if(kind==='rental'){
-      for(const d of [-6,0,6]){
-        oval(d,-11,2,5,ink);
-        oval(d,-11,1.5,4,d?'#ef7846':cream);
-        box(d-1.5,-13,3,1,brass);
-        box(d-.5,-10,1,3,ink);
+    const rental=kind==='rental';
+    const jamb=5;
+    for(const side of [-1,1]){
+      const mid=side*(rental?8:9.5);
+      pane(mid-(rental?2.5:3.5),-18,rental?5:7,13);
+      box(mid-3,-5,6,3,color);
+      box(mid-3,-5,6,.6,brass);
+      if(rental){
+        // Upright boards in side racks leave the centre door unobstructed.
+        c.save();c.translate(mid,-9);c.rotate(side*.08);
+        oval(0,0,2.25,8,ink);oval(0,0,1.8,7.3,side<0?'#ff814d':'#65e0db');
+        box(-.2,-6.8,.4,13,cream);
+        for(const y of [-3,-1.7])box(-1.7,y,3.4,.8,cream);
+        box(-2.6,4,5.2,1.3,ink);box(-2.3,4,4.6,.5,brass);
+        c.restore();
+      }else{
+        box(mid-2,-14,4,7,ink);box(mid-1.6,-13,3.2,5,'#ff9348');
+        box(mid-1.6,-11,3.2,1,cream);
       }
-    }else{
-      oval(0,-12,5,5,cream);
-      oval(0,-12,3,3,color);
+    }
+    box(-6,-19,12,19,ink);
+    streetDoor(c,rental?'beach':'marina',0,0,jamb,17,open,night);
+    ledge(c,-6,-19,12,1.6,color,brass);
+    if(!rental){
+      oval(0,-28,5,5,ink);oval(0,-28,4.4,4.4,cream);oval(0,-28,2.6,2.6,color);
       for(const d of [-1,1]){
-        box(d*4-1,-13,2,2,color);
-        box(-1,-13+d*4,2,2,color);
-        box(d*8-2,-15,4,7,ink);
-        box(d*8-1.5,-14,3,5,'#ff9348');
-        box(d*8-1.5,-12,3,1,cream);
+        box(d*3.5-1,-29,2,2,color);
+        box(-1,-29+d*3.5,2,2,color);
       }
     }
   }
@@ -144,11 +154,11 @@ export function marinaFronts():StreetLayer[]{
   return clubDecks.map(site=>({
     x:site.x*2,y:site.face*2,
     extent:{halfWidth:2*(site.half+4),above:site.kind==='sailing'?148:84,below:12},
-    paint(c,t,_doors,n=0){
+    paint(c,t,doors,n=0){
       c.save();
       c.translate(site.x*2,site.face*2);
       c.scale(2,2);
-      clubhouse(c,site,t,n);
+      clubhouse(c,site,t,n,doors.get('home/'+site.x+'/'+(site.face+4))??0);
       c.restore();
     },
     glow(c,t,n){

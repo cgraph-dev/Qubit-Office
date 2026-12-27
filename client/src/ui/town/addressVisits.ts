@@ -1,11 +1,14 @@
+import { quayEntries } from './marinaPlan';
 import { residences } from './residential';
-import { beachGates } from './expansion';
+import { beachGates, campusFronts } from './expansion';
 import { greenhouseGates } from './publicSquares';
 import { stairPose, thresholdSeconds } from './gateQueue';
 import { openAt } from './automaticDoor';
 
 // Individual street addresses share their district's UI, never its gate.
 export const localAddresses = [
+  ...quayEntries.map(g=>({...g,district:'marina',dx:0})),
+  ...campusFronts.filter(g=>g.room!=='cafe').map(g=>({...g,y:4*Math.ceil(g.y/4),district:'school',dx:0})),
   ...residences.map(g => ({...g,dx:0})),
   ...beachGates.map(g => ({ ...g, district: 'beach' })),
   ...greenhouseGates.map(g => ({ ...g, district: 'garden',dx:0 })),

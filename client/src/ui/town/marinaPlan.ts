@@ -26,7 +26,9 @@ export const quayFurniture = [[2570,2770],[2840,3240],[3328,3670],[3760,3970]]
     ({x:left+index*38,index,left,right})))
   .filter(({x})=>!quaySeats.some(([u])=>Math.abs(u-x)<50));
 
+export const quayEntries=clubDecks.filter(g=>g.kind!=='sailing').map(g=>({...g,y:g.face+4}));
 export const quayWalks = [
+  ...quayEntries.map(({x,y,face})=>[x,y,x,face+12]),
   ...clubDecks.map(({x,face,aisle})=>
     [x-aisle,164,x-aisle,face+12,x+aisle,face+12,x+aisle,164]),
   ...quaySeats.flatMap(([x,y])=>[
