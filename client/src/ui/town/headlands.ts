@@ -19,13 +19,13 @@ import { streetProp } from './streetProps';
 
 // Scenic land beyond the road tunnels, in the same half-scale units as coast.
 // The contour returns along the inside edge, leaving the town and docks clear.
-export const margin = { side: 156, north: 306, south: 48 };
+export const margin = { side: 156, north: 584, south: 48 };
 
 export const ridgeLand =
   'M3 773 Q-38 767 -34 680 C-29 598 -146 632 -120 480 C-113 430 -117 367 -78 310 ' +
   'Q-152 215 -74 127 C-42 85 -143 9 -67 -57 Q-14 -89 74 -132 ' +
-  'C174 -215 237 -113 358 -158 S538 -289 728 -209 Q821 -156 922 -233 ' +
-  'C1080 -326 1232 -188 1330 -232 Q1472 -281 1588 -168 ' +
+  'C174 -215 237 -113 358 -158 S538 -289 728 -209 Q821 -156 862 -355 ' +
+  'C910 -548 1050 -472 1210 -531 Q1410 -586 1556 -430 C1660 -367 1665 -258 1588 -168 ' +
   'C1688 -93 1740 -195 1900 -126 S2098 -40 2208 -76 ' +
   'C2360 -132 2474 12 2410 106 Q2380 154 2402 244 C2416 332 2376 349 2394 427 ' +
   'Q2445 584 2316 618 L2294 614 Q2322 580 2321 543 V3 H3Z';
@@ -181,6 +181,8 @@ export function* headlands() {
   }
 
   const peaks: [number, number, number][] = [
+    [1056,-303,1.66],[1160,-297,1.87],[1328,-278,2.4],[1460,-267,1.96],
+    [991,-227,1.3],[1216,-213,1.65],[1378,-184,1.4],[1518,-180,1.36],
     [1030, -104, 1.24],
     [1342, -92, 1.16],
     [1440, -88, 1.04],
@@ -222,7 +224,7 @@ export function* headlands() {
   c.restore();
   const forest: { x: number; y: number; k: number; ax: number; ay: number; canvas: HTMLCanvasElement }[] = [];
   yield;
-  for (let y = -286; y < 770; y += 9) {
+  for (let y = -556; y < 770; y += 9) {
     yield;
     for (let x = -140; x < 2460; x += 10) {
       if (x>2300 && (Math.abs(y-138)<46 || Math.abs(y-556)<30)) continue;

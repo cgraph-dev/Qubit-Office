@@ -38,8 +38,9 @@ export function highlands(c: Context, peaks?: readonly [number, number, number][
     random(); // Scramble neighbouring coordinates before choosing the silhouette.
     const summit = Math.round(random() * 34 - 17);
     const height = 72 + Math.round(random() * 21);
-    const cold = ['#849bd2', '#6169a6', '#484b88', '#393567', finishes.crystal[0]];
-    const warm = ['#ffeacd', '#dbcbe3', '#b5b4df', '#8a8fc7', '#585788'];
+    const high = y < -155;
+    const cold = high ? ['#897b78','#756c6c','#5a535b','#443f4b','#373945'] : ['#849bd2', '#6169a6', '#484b88', '#393567', finishes.crystal[0]];
+    const warm = high ? ['#fae1bf','#d3b392','#af907c','#856f64','#635556'] : ['#ffeacd', '#dbcbe3', '#b5b4df', '#8a8fc7', '#585788'];
     face('#48639544', -39, -6, 9, -33, 75, 2, 45, 8, -20, 6);
     for (const d of [-1, 1]) {
       const rock = d === 1 ? cold : warm;
