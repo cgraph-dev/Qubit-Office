@@ -549,3 +549,17 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   (525f7ba6 left), weather.jpg, motion.png and animation.log.
 - [ ] Other small props, simultaneous crowd and weather combinations and
   extended multi-device frame timings remain outside this capture set.
+
+### 2026-12-27 — Exterior café counters
+- [x] Zoo, neighborhood square and civic kiosks now share a street layer
+  anchored at the counter base. Kept the two original sizes and fitted the
+  espresso machine and framed case below the awning.
+- [x] Compared 32d9ac5b and ed99bc3e in Chromium with the same staged
+  front and rear walkers. Reviewed all three in daylight, night and rain.
+  Evidence in ~/Projects/Qubit-City-Review/window-frames/kiosk/ includes
+  comparison.jpg (original left), weather.jpg and the full PNGs.
+- [x] Typecheck, 173 focused tests, production build, animation frame
+  checks and facade checks passed (24 night cases, 41 distinct displays,
+  34 sites each at day, dusk and night).
+- [ ] Live crowd routing, remaining small structures and sustained device
+  comparisons are outside these staged views.

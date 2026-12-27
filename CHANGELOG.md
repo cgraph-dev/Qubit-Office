@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — corrige a ordem dos pedestres nos três quiosques de café, encaixa as máquinas sob os toldos e limita os reflexos às vitrines.
 - Cidade — enquadra os passageiros da roda-gigante, impede que as luzes do aro cubram as cabines e alinha o toldo da barraca de argolas.
 - Cidade — ajusta os caixilhos e a iluminação do farol, dos guindastes do porto e das cabines do teleférico. Mantém galhos e cabos fora das janelas.
 - Cidade — ajusta as janelas dos seis prédios da orla às sacadas e laterais, mantém a luz do parque atrás do hotel e reutiliza as luzes de rua durante o zoom.
