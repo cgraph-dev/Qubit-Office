@@ -533,3 +533,19 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   comparison.jpg (080b768c left), weather.jpg, motion.png and animation.log.
 - [ ] Remaining small props and combined crowd, weather and overlay states
   beyond these captures need review. No new multi-device frame timings.
+
+### Fairground exterior — 2026-12-27
+
+- [x] Frame all eight wheel cabins. Keep rim lights behind the cars and
+  light the string bulbs at their own depth. Fit the ring-toss valance
+  inside the projecting roof. Preserve the indoor ride presentation.
+- [x] At 6717c339, typecheck, production build and 173 tests across 19 files
+  passed. The first rotation check exposed a blackout at some angles. The
+  corrected layout passed 480 samples across a full turn. Chromium passed
+  32 animation comparisons, 24 aperture cases, 41 distinct displays and
+  34 sites across day, dusk and night. Reviewed the four fairground views
+  in daylight, night and rain. Evidence in
+  ~/Projects/Qubit-City-Review/window-frames/fair/ includes comparison.jpg
+  (525f7ba6 left), weather.jpg, motion.png and animation.log.
+- [ ] Other small props, simultaneous crowd and weather combinations and
+  extended multi-device frame timings remain outside this capture set.

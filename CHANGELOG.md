@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — enquadra os passageiros da roda-gigante, impede que as luzes do aro cubram as cabines e alinha o toldo da barraca de argolas.
 - Cidade — ajusta os caixilhos e a iluminação do farol, dos guindastes do porto e das cabines do teleférico. Mantém galhos e cabos fora das janelas.
 - Cidade — ajusta as janelas dos seis prédios da orla às sacadas e laterais, mantém a luz do parque atrás do hotel e reutiliza as luzes de rua durante o zoom.
 - Cidade — afasta postes das janelas do estádio e das áreas de lazer, alinha a luz dos bancos às lanternas e preserva os caixilhos do celeiro e do porto à noite.
