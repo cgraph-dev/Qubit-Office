@@ -21,3 +21,11 @@ export function visibleStreetLayer(layer:StreetLayer,ox:number,oy:number,
   return ox+(layer.x+halfWidth)*scale>=0 && ox+(layer.x-halfWidth)*scale<=width &&
     oy+(layer.y+below)*groundY>=0 && oy+(layer.y-above)*groundY<=height;
 }
+
+// Activity anchors sit on the south edge, unlike centre-based sprite bounds.
+// Keep the simulation running when the artwork is outside the viewport.
+export function visibleActivity([x,y,w,h]:readonly number[],ox:number,oy:number,
+  scale:number,groundY:number,width:number,height:number){
+  return ox+(x+w/2)*scale>=0 && ox+(x-w/2)*scale<=width &&
+    oy+y*groundY>=0 && oy+(y-h)*groundY<=height;
+}

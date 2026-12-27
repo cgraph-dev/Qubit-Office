@@ -3,7 +3,7 @@ import { groundPitch } from '../../art/town/projection';
 import { campusBuildings } from './campusBuildings';
 import { marinaFronts } from './marinaFront';
 import { freightAt, freightEnd, freightLanes } from './quayPlan';
-import { visibleStreetLayer } from './streetVisibility';
+import { visibleActivity, visibleStreetLayer } from './streetVisibility';
 
 for(const scale of [.65,1,3.5]){
   it('retains the campus café while only the wing is visible at '+scale,()=>{
@@ -27,4 +27,15 @@ it('covers the entire outbound and return journey of both freight carts',()=>{
     expect(Math.max(...samples)).toBe(freightEnd);
     expect(Math.min(...samples)).toBe(734);
   }
+});
+
+it('culls distant activity sprites while retaining both edges of an outdoor stage',()=>{
+  const stage=[8600,1200,480,220];
+  const visible=(x:number,y:number)=>visibleActivity(stage,-x*6,-y*6*groundPitch,6,6*groundPitch,960,540);
+  expect(visible(2500,1200)).toBe(false);
+  expect(visible(8200,980)).toBe(true);
+  expect(visible(8199,980)).toBe(false);
+  expect(visible(8840,1200)).toBe(true);
+  expect(visible(8841,1200)).toBe(false);
+  expect(visible(8800,1201)).toBe(false);
 });

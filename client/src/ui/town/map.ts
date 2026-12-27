@@ -1,4 +1,4 @@
-import { visibleStreetLayer } from './streetVisibility';
+import { visibleActivity, visibleStreetLayer } from './streetVisibility';
 import { layoutCaptions, type StreetCaption } from './captionLayout';
 import { walkerTrace } from './trackedWalker';
 import { publicSigns } from './publicSigns';
@@ -2353,7 +2353,7 @@ export function cityMap(
     if (draw && chapelPath) duskTrail(c, chapelPath.path, ambient.night, clock);
     const streetTheme = seasonalThemeFor(ctx.prefs.theme, new Date());
     for (const sport of activities) {
-      const [x, y, w, h] = lots[sport];
+      const [x, y] = lots[sport];
       const match = playing.get(sport);
       if (match && clock - match.start >= activityDuration(sport)) {
         playing.delete(sport);
@@ -2381,14 +2381,7 @@ export function cityMap(
         life.visit(liveGame.partner,sport);
       const game = regular.stage(sport, clock, liveGame);
       if (!draw) continue;
-      if (
-        !classic &&
-        (ox + (x + w / 2) * scale < 0 ||
-          ox + (x - w / 2) * scale > canvas.width ||
-          oy + y * groundY < 0 ||
-          oy + (y - h) * groundY > canvas.height)
-      )
-        continue;
+      if (!classic && !visibleActivity(lots[sport],ox,oy,scale,groundY,canvas.width,canvas.height)) continue;
       const say = (site: string, side: number, x: number, y: number) => {
         const actor = side < 0 ? game?.id : game?.partner;
         dialogue.say(site, side, x, y, !!actor && actor === follow.value, programs.get(game?.id ?? "") ?? Math.floor((game?.start ?? 0) / activityDuration(sport)));

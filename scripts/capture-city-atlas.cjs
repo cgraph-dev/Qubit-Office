@@ -6,7 +6,7 @@ const fs=require('node:fs');
 const out=process.env.CITY_FRAMES||'/tmp/street-surfaces';
 const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   resolveDir:process.cwd()+'/client/src/ui/town',contents:`
-    export {visibleStreetLayer} from './streetVisibility';
+    export {visibleActivity,visibleStreetLayer} from './streetVisibility';
     export {appearanceFromSeed,characterSprite} from '../../art';
     export {residences} from './residential';
     export {portals} from './geography';
@@ -76,6 +76,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         town.prepareLights(c); city.ground(c,time,[],night); landings(c,night,sky==="rain",time,false);
         lightStreets(c,night,"fixtures"); town.dispatch(c,time,false,undefined,true);
         for(const id of ['farm','garden','park','court','pool','football','beach','marina','pingpong']){
+          const m=c.getTransform();
+          if(!town.visibleActivity(lots[id],m.e,m.f,m.a,m.d,canvas.width,canvas.height))continue;
           const stage=id==='beach'?town.shoreActivity(lots.beach):lots[id];
           town.paintActivity(c,id,stage,time,undefined,new Map(),new Map(),()=>{},town.groundPitch,1,false,hour);
         }
@@ -131,7 +133,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           const mount=town.flagMount(site,w,h);
           for(const t of [0,1.5,3]){
             c.reset();
-            paint(x+mount.x-w/2,y-town.setback(site)+(mount.y-h)/town.groundPitch,t,'none',13,6);
+            paint(x+mount.x-w/2,y-town.setback(site)+(mount.y-h)/town.groundPitch,t,'none',13,site==='theatre'?3.5:6);
             frames[site+'-flag-'+t]=canvas.toDataURL();
           }
         }
