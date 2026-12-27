@@ -43,22 +43,25 @@ export function passageLayers(): StreetLayer[] {
     // includes six units on either side for the return and the party wall.
     const run=frontageWidth(site,commercialLots[site][2])*.04;
     const join=streetJoin(0,w,w+run,9,height-2);
-    returnWall(c,w,9,height-2,run,join.lift,wall,pitch,
-      Array.from({length:floors},(_,i)=>[13+i*pitch,14]));
+    // Reserve the bottom storey for the display case. Keep planter
+    // troughs below the sills, including around the projected return.
+    const rows=Array.from({length:floors-1},(_,i):[number,number]=>[13+i*pitch,kind==='gallery'?12:14]);
+    const shopTop=height-pitch;
+    returnWall(c,w,9,height-2,run,join.lift,wall,pitch,[...rows,[shopTop+8,12]]);
     if(side===1){
       box(-3,12,4,height-14,ink);
       box(-2,13,2,height-16,metal);
     }
     box(0,9,w,height-9,ink);
     box(1,10,w-2,height-12,wall);
-    for (let i = 0; i < floors; i++) {
-      const v = 10 + i * pitch;
+    for (const [i,[head,size]] of rows.entries()) {
+      const v = head-3;
       for (let j = 0; j < 2; j++) {
         const u = 3 + (j * (w - 5)) / 2,
           span = (w - 7) / 2;
-        box(u - 0.5, v + 2, span + 1, 16, ink);
-        cutPane(c, u, v + 3, span, 14, kind === "bakery" || i === j, true);
-        box(u, v + 17, span, 0.6, metal);
+        box(u - 0.5, v + 2, span + 1, size+2, ink);
+        cutPane(c, u, head, span, size, kind === "bakery" || i === j, true);
+        box(u, head + size, span, 0.6, metal);
       }
       for (const u of [1, w - 2]) box(u, v, 1, 20, metal);
       ledge(c, 0.5, v + 19, w - 1, 2, wall, light);
@@ -89,7 +92,11 @@ export function passageLayers(): StreetLayer[] {
         box(0.5, v, w - 1, 0.5, light);
       }
     }
-    const v = height - 14;
+    const v = shopTop+2;
+    box(0,shopTop,w,pitch,ink);
+    box(1,shopTop+1,w-2,pitch-2,metal);
+    cutPane(c,2,v+5,w-4,12,kind==="bakery",true);
+    ledge(c,1,v+17,w-2,2,wall,light);
     if (kind === "bakery") {
       for (let j = 0; j < 8; j++) {
         box((j * w) / 8, v, w / 8, 5, j % 2 ? "#fce0ac" : "#197472");
@@ -102,18 +109,18 @@ export function passageLayers(): StreetLayer[] {
       for (const u of [2, w - 4]) box(u, v + 2, 2, 3, light);
       // The laboratory displays instruments. The gallery holds framed prints.
       for (const u of [w / 4, (3 * w) / 4]) {
-        box(u - 3, v + 10, 6, 2, ink);
-        box(u - 3, v + 10, 6, 0.5, metal);
+        box(u - 3, v + 15, 6, 2, ink);
+        box(u - 3, v + 15, 6, 0.5, metal);
         if (kind === "studio") {
-          box(u - 1, v + 6, 2, 4, ink);
-          box(u - 2, v + 5, 4, 3, wall);
-          box(u - 1.5, v + 5.5, 3, 1.5, "#88e0eb");
-          box(u + 0.5, v + 5.5, 1, 1, light);
+          box(u - 1, v + 11, 2, 4, ink);
+          box(u - 2, v + 10, 4, 3, wall);
+          box(u - 1.5, v + 10.5, 3, 1.5, "#88e0eb");
+          box(u + 0.5, v + 10.5, 1, 1, light);
         } else {
-          box(u - 2.5, v + 4, 5, 6, ink);
-          box(u - 2, v + 4.5, 4, 5, metal);
-          box(u - 1.5, v + 5, 3, 4, u < w / 2 ? "#9c4c48" : "#287678");
-          box(u - 0.5, v + 6, 1, 2, light);
+          box(u - 2.5, v + 9, 5, 6, ink);
+          box(u - 2, v + 9.5, 4, 5, metal);
+          box(u - 1.5, v + 10, 3, 4, u < w / 2 ? "#9c4c48" : "#287678");
+          box(u - 0.5, v + 11, 1, 2, light);
         }
       }
     }
