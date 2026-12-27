@@ -744,3 +744,16 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   Typecheck, 31 tests in four files, production build and diff check passed.
 - [ ] Physical devices, other small exterior structures and exhaustive
   citywide lighting and weather combinations remain unverified.
+
+### 2026-12-27 — Farm outbuildings
+
+- [x] Projected both lean-to roofs with attached fascia, end boards, posts
+  and shade. Used the shared sash frame on the cab and nesting room.
+  Kept the map scenery cache separate from the indoor farm view.
+- [x] CITY_FARM=1 in scripts/capture-city-atlas.cjs captures the barn and
+  both wings. Inspected ~/Projects/Qubit-City-Review/window-frames/farm-wings/review.jpg
+  against 97508e54 and weather.jpg for 27 day, rain and night renders
+  across Chromium, Firefox and WebKit. Shortened the cab glass to clear
+  the rear wheel. Typecheck, 58 tests in five files, build and diff check passed.
+- [ ] Other exterior structures, physical devices and full-city combinations
+  of weather and overlays remain outside this check.
