@@ -1336,7 +1336,7 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
   position: absolute;
   width: 110%;
   height: auto;
-  bottom: 102%;
+  top: 103%;
   pointer-events: none;
   image-rendering: pixelated;
 }

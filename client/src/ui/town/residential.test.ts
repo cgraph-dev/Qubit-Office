@@ -124,3 +124,9 @@ it('leaves clearance between neighboring waterfront displays', async () => {
     if (next?.y === stall.y) expect(next.x - stall.x).toBeGreaterThan(36);
   }
 });
+
+it('picks the item drawn in each produce tray and removes it independently',async()=>{
+  const {trayGoods,toggleTray}=await import('./quayMarket');
+  expect([0,1,2].map(i=>trayGoods('carrot',i))).toEqual(['radish','carrot','pepper']);
+  expect(toggleTray(toggleTray(toggleTray(0,0),2),0)).toBe(4);
+});

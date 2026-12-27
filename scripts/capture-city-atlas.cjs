@@ -10,6 +10,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {appearanceFromSeed,characterSprite} from '../../art';
     export {cityRise} from './metropolitan';
     export {eastLots} from './eastLots';
+    export * as quay from './quayMarket';
     export {residences} from './residential';
     export {portals} from './geography';
     export {sailings,sailingAt} from './harborFleet';
@@ -54,7 +55,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     await page.goto('about:blank');
     await page.evaluate(()=>{let seed=123;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)});
     await page.addScriptTag({content:code});
-    const result=await page.evaluate(({civic,weather,neighborhood,upper,rail,fleet,husbandry,prison,tickets,shops,houses,seaside,fronts,venues,services,transport,offices,landmarks,retail,institutions,airfield,eastern,roofs,lamps,minis})=>{
+    const result=await page.evaluate(({civic,weather,neighborhood,upper,rail,fleet,husbandry,prison,tickets,shops,houses,seaside,fronts,venues,services,transport,offices,landmarks,retail,institutions,airfield,eastern,roofs,lamps,minis,crowns})=>{
       const {harbor,width,height,lots}=town;
       const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
       if(neighborhood || upper || rail){
@@ -117,6 +118,21 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
 
       const frames={};
       canvas.width=960;canvas.height=540;
+      if(crowns){
+        const chart=Object.fromEntries(Object.entries(lots).map(([id,lot])=>[id,lot.map(n=>n/2)]));
+        const views={campus:[3756,404,5],produce:[808,743,3.8],quay:[865,713,1.93],garden:[1516,464,3.5],cafe:[1410,259,4]};
+        for(const id of ['tower','tech','market','hall']){
+          const [x,y,w]=chart[id],h=town.facadeHeight(id,chart)+town.cityRise(id);
+          views[id]=[x,y-town.setback(id)-(h-13)/town.groundPitch,Math.min(6,425/w)];
+        }
+        for(const [name,[x,y,z]] of Object.entries(views)){
+          for(const [key,hour,t,sky] of [['day',13,10,''],['night',23,12,''],['rain',18.6,14,'rain']]){
+            c.reset();paint(x,y,t,'none',hour,z,false,sky);
+            frames[name+'-'+key]=canvas.toDataURL();
+          }
+        }
+        return frames;
+      }
       if(minis){
         const views={quay:[865,713,1.93],fish:[808,687,3.8],fruit:[923,742,3.8],ridge:[557,-44,2.52],
           north:[742,-43,2.48],east:[1166,292,3.6],spring:[1262,212,3.8],south:[1166,385,3],
@@ -644,7 +660,38 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         }
       }
       return frames;
-    },{minis:process.env.CITY_MINIS==="1",lamps:process.env.CITY_LAMPS==="1",roofs:process.env.CITY_ROOFS==="1",eastern:process.env.CITY_EASTERN==="1",airfield:process.env.CITY_AIRFIELD==='1',institutions:process.env.CITY_INSTITUTIONS==='1',retail:process.env.CITY_RETAIL==='1',landmarks:process.env.CITY_LANDMARKS==='1',offices:process.env.CITY_OFFICES==='1',transport:process.env.CITY_TRANSPORT==='1',services:process.env.CITY_SERVICES==='1',venues:process.env.CITY_VENUES==='1',fronts:process.env.CITY_FRONTS==='1',seaside:process.env.CITY_SEASIDE==='1',houses:process.env.CITY_HOUSES==='1',shops:process.env.CITY_SHOPS==='1',tickets:process.env.CITY_TICKETS==='1',prison:process.env.CITY_PRISON==='1',husbandry:process.env.CITY_FARM==='1',fleet:process.env.CITY_FLEET==='1',rail:process.env.CITY_RAIL==='1',civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1',neighborhood:process.env.CITY_NEIGHBORHOOD==='1',upper:process.env.CITY_UPPER==='1'});
+    },{crowns:process.env.CITY_CROWNS==="1",minis:process.env.CITY_MINIS==="1",lamps:process.env.CITY_LAMPS==="1",roofs:process.env.CITY_ROOFS==="1",eastern:process.env.CITY_EASTERN==="1",airfield:process.env.CITY_AIRFIELD==='1',institutions:process.env.CITY_INSTITUTIONS==='1',retail:process.env.CITY_RETAIL==='1',landmarks:process.env.CITY_LANDMARKS==='1',offices:process.env.CITY_OFFICES==='1',transport:process.env.CITY_TRANSPORT==='1',services:process.env.CITY_SERVICES==='1',venues:process.env.CITY_VENUES==='1',fronts:process.env.CITY_FRONTS==='1',seaside:process.env.CITY_SEASIDE==='1',houses:process.env.CITY_HOUSES==='1',shops:process.env.CITY_SHOPS==='1',tickets:process.env.CITY_TICKETS==='1',prison:process.env.CITY_PRISON==='1',husbandry:process.env.CITY_FARM==='1',fleet:process.env.CITY_FLEET==='1',rail:process.env.CITY_RAIL==='1',civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1',neighborhood:process.env.CITY_NEIGHBORHOOD==='1',upper:process.env.CITY_UPPER==='1'});
     for(const [id,data] of Object.entries(result)) fs.writeFileSync(out+'/'+id+'.png',Buffer.from(data.split(',')[1],'base64'));
+    if(process.env.CITY_COUNTERS==='1'){
+      await page.addStyleTag({path:'client/src/ui/town/town.css'});
+      await page.setViewportSize({width:960,height:540});
+      await page.evaluate(src=>{
+        document.body.className='town';
+        const bg=document.createElement('img');bg.src=src;
+        bg.style.cssText='position:fixed;inset:0;width:960px;height:540px';
+        document.body.append(bg);
+        const world=document.createElement('div'), z=3.8;
+        world.className='town-terrain close-up';
+        world.style.cssText='width:'+town.width*z+'px;height:'+town.height*z*town.groundPitch+
+          'px;left:'+(480-808*2*z)+'px;top:'+(270-743*2*z*town.groundPitch)+'px';
+        document.body.append(world);
+        town.quay.mountQuayCounters(world,town.width,town.height);
+      },result['produce-day']);
+      const counter=page.locator('[data-counter=carrot]');
+      const rect=await counter.boundingBox();
+      const check=async n=>{
+        if(!(await counter.getAttribute('title')).endsWith(n+'/3') ||
+          await counter.locator('canvas').isVisible() !== !!n)throw Error('Incorrect selection '+n);
+      };
+      await check(0);
+      for(const [i,n] of [[0,1],[2,2],[0,1],[1,2]]){
+        await page.mouse.click(rect.x+(i+.5)*rect.width/3,rect.y+rect.height/2);
+        await check(n);
+      }
+      await page.mouse.move(1,1);
+      await page.screenshot({path:out+'/basket.png'});
+      await counter.press('Escape');await check(0);
+      for(const n of [1,2,3,0]){await counter.press('Enter');await check(n);}
+    }
   }finally{await browser.close()}
 })();

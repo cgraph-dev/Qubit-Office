@@ -369,3 +369,16 @@ it('keeps roof gardens and skylights clear of chimney caps and flag bases',async
     }
   }
 });
+
+it('centers the HQ and lab medallions inside the reserved floor band',async()=>{
+  const {crownBadge,glazingHead}=await import('./metropolitan');
+  for(const [id,a] of [['tower',28],['tech',37]] as const){
+    for(const face of [29,37,48,80]){
+      const {mid,cy,radius}=crownBadge(13,face,-46);
+      expect(mid-13).toBe(face/2);
+      expect(mid-radius).toBeGreaterThan(13);
+      expect(cy-radius).toBeGreaterThanOrEqual(-46+3);
+      expect(cy+radius+1).toBeLessThan(glazingHead(id,a,-43,-46,71));
+    }
+  }
+});
