@@ -101,6 +101,7 @@ import { seat as plazaSeat } from '../../art/town/horticulture';
 import { cityPulse } from '../feedback';
 import { outskirts } from './waterfront';
 import { outdoors } from './outdoors';
+import { arena } from './nationalStadium';
 import { bankAndPuddles, cityAmbient, cityLight, weather } from './weather';
 import { idleSitMs } from '../../world/sim/behavior';
 import { cargoControl, dispatch, dispatchAt, fireControl, serviceTraffic } from './dispatch';
@@ -1687,6 +1688,10 @@ export function cityMap(
   }
   function showDistrict(id: string) {
     cancelWheel();
+    if(id==='stadium'){
+      frameDestination({x:2*arena.x,y:2*arena.y,w:4040,h:2600},48,3.8);
+      return;
+    }
     const [x, y, w, h] = lots[id];
     const area = districts[id] ?? { x, y: y - h / (2 * pitch) + 10, w: w + 120, h: h + 104 };
     frameDestination(area, 48, 3.8);

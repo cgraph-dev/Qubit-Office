@@ -40,10 +40,11 @@ export function wayfinder(
   recent.setAttribute('aria-label', tr('Destinos recentes'));
   box.append(info, chart, input, results, rail, recent);
   tools.prepend(box);
+  const displayName = (id:string) => id==='stadium'?'Qubit Stadium':names.get(id);
   const remember = (id: string) => {
-    if (!names.has(id)) return;
+    if (!displayName(id)) return;
     for (const b of Array.from(recent.children)) if (b.getAttribute('data-recent') === id) b.remove();
-    const button = choice(names.get(id)!, () => jump(id));
+    const button = choice(displayName(id)!, () => jump(id));
     button.dataset.recent = id;
     recent.prepend(button);
     if (recent.childElementCount > 3) recent.lastElementChild!.remove();
@@ -98,6 +99,8 @@ export function wayfinder(
     rail.hidden = !rail.querySelector('button:not([hidden])');
     recent.hidden = !!query;
     if (!query) return;
+    if ('qubit stadium estadio stadion'.includes(query))
+      results.append(choice('Qubit Stadium',()=>jump('stadium')));
     for (const [site, name] of names) {
       if (!normalize(name).includes(query) && !normalize(site).includes(query)) continue;
       const row = document.createElement('div');
@@ -122,6 +125,7 @@ export function wayfinder(
   const py = (y: number) => (y - bounds.y) * k;
   const sites = Array.from(names.keys());
   function closest(x: number, y: number) {
+    if(Math.abs(x/2-arena.x)<988 && Math.abs(y/2-arena.y)<620)return 'stadium';
     let best = '', distance = Infinity;
     for (const id of sites) {
       const [a,b,,h] = lots[id];
@@ -205,7 +209,7 @@ export function wayfinder(
     c.lineWidth = 3;
     c.strokeRect(px(view.x-view.w/2),py(view.y-view.h/2),view.w*k,view.h*k);
     const time = [Math.floor(hour), Math.floor(hour*60)%60].map(n => String(n).padStart(2,'0')).join(':');
-    const text = [time, weatherLabel(), view.w >= bounds.w ? tr('Visão geral') : names.get(closest(view.x,view.y))].filter(Boolean).join(' · ');
+    const text = [time, weatherLabel(), view.w >= bounds.w ? tr('Visão geral') : displayName(closest(view.x,view.y))].filter(Boolean).join(' · ');
     if (info.textContent !== text) info.textContent = text;
   }
   function openSearch() {

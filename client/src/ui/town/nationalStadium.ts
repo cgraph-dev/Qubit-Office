@@ -116,6 +116,32 @@ export function nationalStadium(c:C) {
   c.restore();
 }
 
+// Emissive light belongs above the night wash. Keep the wash off the roads.
+export function stadiumLighting(c:C,night:number){
+  const view=c.getTransform();
+  if(view.a*9200+view.e>c.canvas.width||view.a*12900+view.e<0)return;
+  c.save();
+  c.scale(2,2);
+  c.translate(arena.x,arena.y);
+  c.globalCompositeOperation='screen';
+  c.globalAlpha*=night;
+  c.save();
+  c.clip(loop(441));
+  for(const x of [-390,390])for(const y of [-290,290]){
+    const light=c.createRadialGradient(x,y,0,x,y,608);
+    light.addColorStop(0,'#e3faff4c');light.addColorStop(1,'#93def400');
+    c.fillStyle=light;c.fillRect(x-608,y-608,1216,1216);
+  }
+  c.restore();
+  for(const x of [-560,560])for(const y of [-445,445]){
+    c.fillStyle='#fffee6';c.fillRect(x-32,y-76,64,20);
+    const halo=c.createRadialGradient(x,y-66,0,x,y-66,94);
+    halo.addColorStop(0,'#fffbcdae');halo.addColorStop(1,'#fff9ea00');
+    c.fillStyle=halo;c.fillRect(x-94,y-160,188,188);
+  }
+  c.restore();
+}
+
 export function stadiumLife(c:C,t:number,night:number){
   const view=c.getTransform();
   if(view.a*4600+view.e>c.canvas.width||view.a*6440+view.e<0)return;
@@ -147,11 +173,7 @@ export function stadiumLife(c:C,t:number,night:number){
     for(let j=0;j<12;j++){
       c.fillStyle=night>.25?'#fffbd9':'#b1cfdb';c.fillRect(x-32+j%6*11,y-77+Math.floor(j/6)*12,9,10);
     }
-    if(night>0){
-      const glow=c.createRadialGradient(x,y-66,0,x,y-66,90);
-      glow.addColorStop(0,'#fffaaf88');glow.addColorStop(1,'#ffefaa00');
-      c.save();c.globalAlpha*=night;c.fillStyle=glow;c.fillRect(x-90,y-156,180,180);c.restore();
-    }
+
   }
   c.restore();
 }
