@@ -1,17 +1,17 @@
 import { shoreActivity } from './expansion';
 import { it, expect } from 'vitest';
 import { lots } from './harbor';
-import { groundPitch } from '../../art/town/projection';
+import { frontageWidth, groundPitch } from '../../art/town/projection';
 import { rescueFlight } from './rescue';
 
 const sites = { hospital: lots.hospital, beach: lots.beach };
 
 it('boards on the trail and on clear sand, returning to the projected hospital pad after each pickup', () => {
-  const [x, y, , h] = lots.hospital;
+  const [x, y, w, h] = lots.hospital;
   for (const start of [0, 32]) {
     const pose = (t: number) => rescueFlight(start + t, sites);
     for (const t of [0, 1, 27, 30, 31.9]) {
-      expect(pose(t).x).toBeCloseTo(x);
+      expect(pose(t).x).toBeCloseTo(x + frontageWidth('hospital',w/2)*.4*.44);
       expect(pose(t).y).toBeCloseTo(y * groundPitch - 0.85 * h);
       expect(pose(t).altitude).toBe(0);
     }

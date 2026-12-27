@@ -189,17 +189,26 @@ export function roofMount(x:number,eave:number,join:ReturnType<typeof roofJoin>,
   return {x:x+join.face*across+join.run*depth, y:eave-join.lift*depth};
 }
 
+// A projected roof recedes to the right. Its front edge, rather than its
+// projected centre, is centred on the entrance and load-bearing walls.
+const padRun = (width:number) => width*.44;
+export function civicFootprint(id:'hospital'|'police',span:number) {
+  const width=span*(id === 'hospital' ? .4 : .36);
+  return {width,offset:padRun(width)/2};
+}
+
 export function padGeometry(cx:number,cy:number,width:number){
-  const run=width*.44, lift=run*deckSlope;
+  const run=padRun(width), lift=run*deckSlope;
   const left=cx-(width+run)/2, front=cy+lift/2;
   const join=streetJoin(left,left+width,left+width+run,front,front+3);
   const lights=[.07,.93].map(u=>roofMount(left,front,join,u,.86));
   return {left,front,join,lights};
 }
 
-export function flightDeck(c:CanvasRenderingContext2D,cx:number,cy:number,width:number,
+export function flightDeck(c:CanvasRenderingContext2D,pad:ReturnType<typeof padGeometry>,
   bottom:number,trim:string){
-  const {left,front,join,lights}=padGeometry(cx,cy,width);
+  const {left,front,join,lights}=pad;
+  const width=join.face;
   const {run,lift}=join;
   const edge=left+width;
   returnWall(c,edge,front,bottom,run,lift,trim,5);
@@ -217,7 +226,8 @@ export function flightDeck(c:CanvasRenderingContext2D,cx:number,cy:number,width:
   c.fillRect(left,front,width,.6);
   for(let i=0;i<8;i++)c.fillRect(left+(i+.25)*width/8,front+1.25,width/16,.6);
   c.save();
-  c.translate(cx,cy);
+  const centre=roofMount(left,front,join,.5,.5);
+  c.translate(centre.x,centre.y);
   // One transform for apron, safety margins, ring and lettering.
   c.transform(1,0,-run/width,lift/width,0,0);
   const half=width/2;

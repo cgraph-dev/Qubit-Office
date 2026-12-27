@@ -88,3 +88,16 @@ it('centres both skids and deck markings between the projected parapets',async()
     }
   }
 });
+
+it('seats both front corners of the landing deck on the civic core', async () => {
+  const {civicPad} = await import('./civicDeck');
+  for (const id of ['hospital','police'] as const) {
+    for (const width of [90,110,130]) {
+      const pad = civicPad(id,width,100);
+      expect(pad.left).toBeCloseTo((width-pad.width)/2);
+      expect(pad.left+pad.join.face).toBeCloseTo((width+pad.width)/2);
+      expect(pad.left+pad.join.face+pad.join.run).toBeLessThan(width);
+      expect(pad.front+3).toBeLessThan(pad.shoulder);
+    }
+  }
+});

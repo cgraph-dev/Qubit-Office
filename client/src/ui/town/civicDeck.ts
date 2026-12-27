@@ -1,6 +1,6 @@
 import { patrolPadRise } from './districtRoofs';
 import { insignia } from './signage';
-import { flightDeck, padGeometry } from './blockDepth';
+import { civicFootprint, flightDeck, padGeometry } from './blockDepth';
 import { tools } from '../../world/render/drawingTools';
 import { soffit } from '../../art/town/facadeLights';
 import { cutPane } from './windows';
@@ -43,8 +43,8 @@ type Institution = 'hospital' | 'police';
 
 export function civicPad(id: Institution,w:number,h:number) {
   const cy = id==='hospital' ? .15*h : -patrolPadRise;
-  const width = w*(id==='hospital' ? .44 : .36);
-  const pad=padGeometry(w/2,cy,width);
+  const {width,offset}=civicFootprint(id,w);
+  const pad=padGeometry(w/2+offset,cy,width);
   return {cy,width,...pad,shoulder:id==='hospital'?pad.front+7:-25};
 }
 
@@ -57,15 +57,12 @@ export function civicBuilding(c:CanvasRenderingContext2D,id:Institution,w:number
   const stone=medical?'#e4f2ee':'#8396ab', trim=medical?'#87e6da':'#f3bf72';
   const sign=h*signY/100, base=.96*h;
   const crown=pad.front+3, shoulder=pad.shoulder;
-  const left=w*.34,right=w*.66, depth=w*.04;
+  const left=pad.left,right=left+pad.join.face, depth=w*.04;
   const {box:r}=tools(c);
   c.save();
   c.scale(100/w,100/h);
 
-  function slab(x:number,end:number,y:number,color:string) {
-    const join=streetJoin(x,end,end+depth,y,base);
-    returnWall(c,end,y,base,depth,join.lift,stone,16);
-    roofPlane(c,x,y,join,metal,stone);
+  function wall(x:number,end:number,y:number,color:string) {
     r(x,y,end-x,base-y,ink);
     r(x+1,y+1,end-x-2,base-y-2,color);
     r(x,y,end-x,1.1,stone);
@@ -87,7 +84,10 @@ export function civicBuilding(c:CanvasRenderingContext2D,id:Institution,w:number
     r(x,y+height+.8,span,1.1,'#0e203c66');
   }
 
-  slab(.02*w,.94*w,shoulder,stone);
+  const wing=streetJoin(.02*w,.94*w,.94*w+depth,shoulder,base);
+  returnWall(c,.94*w,shoulder,base,wing.run,wing.lift,stone,16);
+  roofPlane(c,.02*w,shoulder,wing,metal,stone);
+  wall(.02*w,.94*w,shoulder,stone);
   for(const [a,b] of [[.02*w,left],[right,.94*w]]){
     const x=a+2,span=b-a-4;
     if(medical){
@@ -114,7 +114,20 @@ export function civicBuilding(c:CanvasRenderingContext2D,id:Institution,w:number
       }
     }
   }
-  slab(left,right,crown,metal);
+  // The deck replaces the core roof. Continue its return down to the
+  // adjoining wing roof, without drawing a second plane over the windows.
+  // The tower extends farther back than the shallow wing. Fill the
+  // exposed triangle below the sloping return down to the wing parapet.
+  const rear = right + pad.join.run;
+  c.fillStyle = '#192439';
+  c.beginPath();
+  c.moveTo(right,shoulder);
+  c.lineTo(rear,shoulder-pad.join.lift-1);
+  c.lineTo(rear,shoulder);
+  c.fill();
+  returnWall(c,right,crown,shoulder,pad.join.run,pad.join.lift,stone,12);
+  r(right,shoulder-1,pad.join.run,1,'#10172f88');
+  wall(left,right,crown,metal);
   for(const u of [left+1,right-2.5]){
     r(u,crown+3,1.5,base-crown-4,stone);
     r(u,crown+3,.55,base-crown-4,trim);
@@ -127,7 +140,6 @@ export function civicBuilding(c:CanvasRenderingContext2D,id:Institution,w:number
   r(left+3,emblemTop,right-left-6,sign-emblemTop,ink);
   insignia(c,id,w/2,(emblemTop+sign)/2,Math.min((sign-emblemTop)*.44,w*.105),1);
   r(left+3,sign,right-left-6,base-sign,ink);
-  // A single bearing under the deck connects its front fascia to the core.
-  flightDeck(c,w/2,pad.cy,pad.width,crown,trim);
+  flightDeck(c,pad,crown,trim);
   c.restore();
 }

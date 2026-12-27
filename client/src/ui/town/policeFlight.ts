@@ -1,9 +1,10 @@
+import { civicFootprint } from './blockDepth';
 import { patrolPadRise } from './districtRoofs';
 import { tools } from '../../world/render/drawingTools';
 import { scenePerson } from './scenePeople';
 import { downwash } from './airEffects';
 import { setback } from '../../art/town/forecourt';
-import { groundPitch } from '../../art/town/projection';
+import { frontageWidth, groundPitch } from '../../art/town/projection';
 
 type C = CanvasRenderingContext2D;
 type Sites = Record<string, readonly number[]>;
@@ -19,10 +20,10 @@ const ease = (u: number) => {
 // the full front elevation and upper storeys at two pixels per plan unit.
 export function policeFlight(clock: number, sites: Sites, roof: number) {
   const t = clock % 60;
-  const [sx, sy] = sites.police;
+  const [sx, sy, sw] = sites.police;
   const [bx, by, width] = sites.bank;
   const [px, py, pw] = sites.prison;
-  const homeX = sx,
+  const homeX = sx + 2*civicFootprint('police',frontageWidth('police',sw/2)).offset,
     homeY = (sy - 2 * setback('police')) * groundPitch - 2 * (roof + patrolPadRise);
   const bankX = bx + width * .56,
     bankY = (by + 10) * groundPitch;

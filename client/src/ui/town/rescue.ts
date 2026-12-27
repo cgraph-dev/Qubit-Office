@@ -1,8 +1,9 @@
+import { civicFootprint } from './blockDepth';
 import { tools } from '../../world/render/drawingTools';
 import { shoreActivity } from './expansion';
 import { scenePerson } from './scenePeople';
 import { downwash } from './airEffects';
-import { groundPitch } from '../../art/town/projection';
+import { frontageWidth, groundPitch } from '../../art/town/projection';
 
 type Sites = { hospital: readonly number[]; beach: readonly number[] };
 type C = CanvasRenderingContext2D;
@@ -15,11 +16,11 @@ const smooth = (v: number) => {
 };
 
 // Use upright sprite coordinates, with only the ground plane foreshortened.
-// The helipad is centred at (50,15) on the hospital's 100-unit elevation.
+// Project the roof centre using the same frontage width as the building.
 export function rescueFlight(clock: number, sites: Sites) {
-  const [hx, hy, , hh] = sites.hospital;
+  const [hx, hy, hw, hh] = sites.hospital;
   const [bx, by, bw, bh] = shoreActivity(sites.beach);
-  const padX = hx,
+  const padX = hx + 2*civicFootprint('hospital',frontageWidth('hospital',hw/2)).offset,
     padY = hy * groundPitch - hh * 0.85;
   const beach = clock % 64 >= 32;
   // Sand between the parasols, or the snowy switchback below the refuge.
