@@ -962,3 +962,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Typecheck, 353 tests in 38 suites, production build and diff checks passed. Anchored the diversion regression to its original mainland location after extending the lane.
 - [x] Inspected before/after approaches and five simulated traffic positions in Chromium, Firefox and WebKit using CITY_CAMPUS=1 and scripts/capture-city-atlas.cjs. Evidence in ~/Projects/Qubit-City-Review/map-audit/link/compare.jpg and passage.jpg. The tracked vehicle and its beams disappear below the ridge and reappear at the mainland mouth.
 - [ ] Local loop traffic stays on its circuit. Cross-district turning routes, live map search, performance and the wider island rebuild remain open.
+
+### Silver Range and Tidal Gardens | b247af93
+- [x] Extend the northern landform with eight summits, a lake, a river, two bridges, a refuge and lookout trails. Add three southern islands with five walking bridges, two lagoons, palms, crops, mills, ambient market stalls, birds and paths to the estate and gardens. Add minimap geometry and search entries.
+- [x] Fixed a missing visible path to the airport-side sidewalk and excluded offshore seating from automatic overland routing. Checked bridge cells, lookout routes and the existing street network. Typecheck, 355 tests across 39 suites, production build and diff checks passed.
+- [x] Captured 177 current frames via CITY_CAMPUS=1 and scripts/capture-city-atlas.cjs in Chromium, Firefox and WebKit. Inspected selected frames against b882e920 in ~/Projects/Qubit-City-Review/map-audit/reserve/compare.jpg, plus overview.jpg and finalcheck.jpg.
+- [ ] The stalls and mountain refuge are scenery. Remaining island composition, live search interaction, Hillside turns and performance are open. Owner prioritizes geography over traffic tuning.
