@@ -133,27 +133,32 @@ it('walks through stationary doors from the reserved bench and clears before boa
   }
 });
 
-it('carries idle visitors toward unlisted venues and preserves the last walk', () => {
+it('carries idle visitors toward unlisted venues and preserves the last walk', {timeout: 20000}, () => {
   const named = new Set(lines.flatMap(l => l.stops.map(s => s[2])));
   const served = new Set<number>();
   const extra = new Set<string>();
   for (const [site, [u, v]] of Object.entries(lots)) {
-    for (const { stops } of lines) for (const [a, b] of stops) for(const now of [0,5]) {
+    for (const [line,{ stops }] of lines.entries()) for (const [from,[a, b]] of stops.entries()) {
+      // Retain both fixed phases and sample the boarding window at each
+      // platform. A relocated stop shifts its scheduled departure.
+      const call=timetable(line).calls.find(c=>c.stop===from)!;
       const direct = directions(2*a, 2*b, u, v);
-      // A nearby bus can beat walking only during part of its timetable.
-      const ride = rideToDoor(2*a, 2*b, site, 'taxi', lots, directions, direct, now);
-      if (!ride) continue;
-      const { plan, route } = ride;
-      served.add(plan.line);
-      if (!named.has(site)) extra.add(site);
-      expect(route.length ? route.slice(-2) : [2*a, 2*b]).toEqual(platform(plan));
-      reserveDeparture(plan, now, []);
-      expect(plan.arrival!).toBeGreaterThan(plan.departure!);
-      const last = onward(plan, lots, directions);
-      expect(last.destination).toBe(site);
-      expect(last.route.length ? last.route.slice(-2) : platform(plan, true)).toEqual([u,v]);
-      expect(route.length + last.route.length).toBeLessThan(direct.length);
-      expect(rideToDoor(2*a, 2*b, site, 'bus', lots, () => [], direct, now)).toBeUndefined();
+      for(const now of [0,5,call.departure-1.5]) {
+        // A nearby bus can beat walking only during part of its timetable.
+        const ride = rideToDoor(2*a, 2*b, site, 'taxi', lots, directions, direct, now);
+        if (!ride) continue;
+        const { plan, route } = ride;
+        served.add(plan.line);
+        if (!named.has(site)) extra.add(site);
+        expect(route.length ? route.slice(-2) : [2*a, 2*b]).toEqual(platform(plan));
+        reserveDeparture(plan, now, []);
+        expect(plan.arrival!).toBeGreaterThan(plan.departure!);
+        const last = onward(plan, lots, directions);
+        expect(last.destination).toBe(site);
+        expect(last.route.length ? last.route.slice(-2) : platform(plan, true)).toEqual([u,v]);
+        expect(route.length + last.route.length).toBeLessThan(direct.length);
+        expect(rideToDoor(2*a, 2*b, site, 'bus', lots, () => [], direct, now)).toBeUndefined();
+      }
     }
   }
   expect([...served].sort()).toEqual(lines.map((_,i) => i));
