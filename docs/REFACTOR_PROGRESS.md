@@ -472,3 +472,17 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   includes comparison.jpg (before on left), civic.jpg and lobby.png.
 - [ ] Remaining small props, combinations of moving visitors and weather,
   and sustained frame cost of the new mask cache need separate coverage.
+
+### Sports frontage — 2026-12-27
+
+- [x] Fit the pool's ten bays below the canopy and stadium gates outside the
+  pitch. Recess six low windows under the pitch and follow the curved roof at
+  the ends. Pass the captured hour through to outdoor activities.
+- [x] At 5487e569 typecheck, build and 160 tests across 17 files passed.
+  Chromium checked 24 aperture cases, 41 distinct displays and 34 sites at
+  day, dusk and night. Reviewed the pool and stadium in daylight, night and
+  rain. See ~/Projects/Qubit-City-Review/window-frames/sport/comparison.jpg
+  (94c06435 on left) and close.jpg. A foreground streetlamp obscures one
+  stadium window at night in this camera view.
+- [ ] Individual checks of other small props, moving crowds in weather
+  and sustained frame timing are still open.

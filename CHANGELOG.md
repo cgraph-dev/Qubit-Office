@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — ajusta os caixilhos da piscina e do estádio à cobertura, ao campo e às entradas, com reflexos e iluminação no horário da cidade.
 - Cidade — restringe a iluminação noturna ao vidro visível e integra as vitrines da sede e do laboratório aos caixilhos das fachadas.
 - Cidade — reserva espaço para cornijas e letreiros antes de abrir janelas, centraliza o emblema do banco e enquadra as vitrines do campus.
 - Cidade — unifica os caixilhos residenciais, alinha a luz às arandelas e portas móveis e corrige vidros dos abrigos, do refúgio e das fachadas do leste.
