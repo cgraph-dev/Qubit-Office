@@ -986,3 +986,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Moved the eastern seats clear of the north-south route and removed a tree hidden by the florist. Typecheck, 360 tests in 40 suites, production build and diff check passed. Tests include paths to the fountain, basin exclusion and seat clearance.
 - [x] Captured 78 day/night frames with CITY_CAMPUS=west in Chromium, Firefox and WebKit. Inspected selected renders and compared against 344e7d59 in ~/Projects/Qubit-City-Review/map-audit/arts/compare.jpg.
 - [ ] Remaining mainland blocks, autonomous use of the new paths and the wider island composition still need review. Performance deferred.
+
+### Southern farm, school precinct and coastal geometry | 77a23190
+- [x] Move the working farm to the southern fields, join the western lagoon and farm with a wooded neck, alter northern and eastern shorelines, add the western pedestrian span and a cycling strip. Move the farm transfer to the quay. The final leg is on foot.
+- [x] Move the park to the stadium stop. Regroup the court, pool and school football pitch along the beach promenade. Lower the two waterfront roofs that obscured recreation space. Add five visitable homes, fenced lots, staggered planting, front paths and Hillside fences.
+- [x] Typecheck, build, diff check and 405 tests across 50 suites passed after correcting the farm bypass, walk distances, transfer bays and lamp clearance. Updated coordinate-specific tests to the relocated lots and added a two-way bridge check.
+- [x] CITY_CAMPUS=1 captured 88 frames per engine. Inspected selected renders at ~/Projects/Qubit-City-Review/map-audit/relocation/{compare,details,browsers,crossing}.jpg including the ferry under the bridge. Chromium recaptured after the last lamp clearance correction. Firefox and WebKit comparisons predate that correction.
+- [ ] The city is still wider than the reference. The western commercial and civic blocks, airport and stadium arrangement and remaining residential streets need further replotting. Live interactive route selection and performance remain unverified.
