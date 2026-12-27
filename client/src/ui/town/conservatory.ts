@@ -57,13 +57,12 @@ export function conservatory(c:Brush, {x,y,room,frame}:House) {
   }
   ledge(c,-25,-23,50,4,frame,gold);
   box(-7.5,-22,15,23,ink);
-  streetDoor(c,room,0,0,6.5,21,0);
   c.restore();
 }
 
 // Paint only the moving glass, transom lamps and leaves over the cached shell.
 export function houseLights(g:Brush,house:House,t:number,n:number,open=0){
-  if(open)streetDoor(g,house.room,0,0,6.5,21,open);
+  streetDoor(g,house.room,0,0,6.5,21,open,n);
   const {box}=tools(g);
   for(const left of [-21,8]){
     const phase=t+house.x*.03+left*.07;

@@ -5,7 +5,7 @@ import { coffeeStand, patioTable, koiBridge, koi } from './courtDetails';
 import { quayStalls, drawStall, stallMotion } from './quayMarket';
 import { fountain, basin } from './fountain';
 import { finishes } from '../../world/layout/roomStyle';
-import { shopWindow } from './facadeGlass';
+import { shopWindow, displayGlazing } from './facadeGlass';
 import { lamp } from './lamplight';
 import type { StreetLayer } from './frontage';
 import { tools } from '../../world/render/drawingTools';
@@ -88,22 +88,44 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       oval(u,v,.4,1.4,'#532e40');
     });
   }
-  // The coffee room and florist share the street projection. Their upper
-  // windows use live glazing because these lots have no cached facade sprite.
-  function shop(x:number, eave:number, bottom:number, width:number, frame:string, trim:string) {
+  // Cache each opaque shell in its own local canvas. A single depth key
+  // keeps pedestrians out of the gap between the backing wall and glass.
+  type Brush=CanvasRenderingContext2D;
+  function elevation(x:number,y:number,half:number,height:number,bulbs:Bulb[],
+    build:(g:Brush,pane:(left:number,top:number,w:number,h:number)=>void)=>void,
+    detail?:(g:Brush,t:number,n:number,doors:Map<string,number>)=>void){
+    const image=document.createElement('canvas');
+    image.width=half*2*3;
+    image.height=(height+6)*3;
+    const shell=image.getContext('2d')!;
+    shell.scale(3,3);
+    shell.translate(half-x,height-y);
+    const lights:((g:Brush,t:number,n:number)=>void)[]=[];
+    build(shell,(left,top,w,h)=>{
+      shopWindow(shell,left,top,w,h,0,0);
+      const shine=displayGlazing('shop',w,h);
+      lights.push((g,t,n)=>shine(g,left-x,top-y,t+x*.03,n));
+    });
+    live(x,y,bulbs,(g,t,n,doors)=>{
+      g.drawImage(image,-half,-height,half*2,height+6);
+      for(const shine of lights)shine(g,t,n);
+      detail?.(g,t,n,doors);
+    });
+  }
+  // Two equal pairs flank the sign pier. Both the painted frames and
+  // the live reflections stop before the emblem and the awning.
+  function shop(c:Brush,pane:(x:number,y:number,w:number,h:number)=>void,
+    x:number,eave:number,bottom:number,width:number,frame:string,trim:string){
+    const {box}=tools(c);
     const join=streetJoin(x,x+width,x+width+5,eave,bottom);
     returnWall(c,x+width,eave,bottom,join.run,join.lift,trim,16);
     roofPlane(c,x,eave,join,frame,trim,true);
     box(x,eave,width,bottom-eave,'#222238');
     box(x+1,eave+1,width-2,bottom-eave-2,frame);
     box(x,eave,width,1,trim);
-    const pitch=(width-4)/6;
-    for(let i=0;i<6;i++) {
-      const u=x+2+i*pitch;
-      box(u,eave+2,pitch-1,12,'#172337');
-      live(u,eave+13,[],(g,t,n)=>{
-        shopWindow(g,0,-11,pitch-1,12,t+i*.31,n);
-      });
+    const bay=(width/2-12-3-1)/2;
+    for(const start of [x+3,x+width/2+12]){
+      for(const offset of [0,bay+1])pane(start+offset,eave+2,bay,11);
     }
     for(const u of [x,x+width-2]){
       box(u,eave+1,2,bottom-eave-1,'#272339');
@@ -112,34 +134,28 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     ledge(c,x-1,eave+15,width+2,2,frame,trim);
   }
   floor(194,355,84,38,'grove');
-  shop(201,348,389,70,'#205264','#ffda91');
-  box(203,365,66,22,'#cd8558');
-  for(const [i,x] of [205,247].entries()){
-    box(x-1,368,22,17,'#3b3040');
-    box(x,369,20,14,'#438195');
-    live(x+10,383,[[0,-8,14,.83]],(g,t,n)=>{
-      shopWindow(g,-10,-14,20,10,t+i,n);
-    });
-    bed(c,x-3,390,26,i+1);
-  }
-  box(228,367,16,22,'#483039');box(230,368,12,19,'#136166');
-  box(231,370,10,11,'#568c9e');
-  box(231,370,10,1,'#b8edf4');
-  box(230,383,12,1,'#edc586');
-  box(231,385,10,1,'#19404b');
-  live(236,389,[[0,-13,10,.5]],(g,t,n)=>{
-    shopWindow(g,-5,-19,10,11,t,n);
-    const {box}=tools(g);
-    box(3,-7,2,1,'#ffd57f');
+  elevation(236,389,42,48,[[-21,-15,14,.6],[21,-15,14,.6]],(g,pane)=>{
+    const {box,oval}=tools(g);
+    shop(g,pane,201,348,389,70,'#205264','#ffda91');
+    box(203,365,66,22,'#cd8558');
+    for(const x of [205,247])pane(x,369,20,10);
+    box(228,367,16,22,'#483039');
+    box(230,368,12,19,'#136166');
+    pane(231,370,10,11);
+    box(239,382,2,1,'#ffd57f');
+    box(230,384,12,1,'#edc586');
+    box(226,388,20,2,'#674650');
+    box(226,388,20,.8,'#ffe9b2');
+    for(let j=0;j<18;j++){
+      box(200+j*4,364,4,5,j%2?'#ffedbc':'#b95467');
+      box(200+j*4,368,4,1,j%2?'#dfb387':'#863a47');
+    }
+    for(let j=0;j<5;j++)oval(236+3*Math.sin(j*1.257),356+3*Math.cos(j*1.257),2,2,'#fff7dd');
+    oval(236,356,1.9,1.9,'#ffad38');
+  },g=>{
+    bed(g,-34,1,26,1);
+    bed(g,8,1,26,2);
   });
-  box(226,388,20,2,'#674650');
-  box(226,388,20,.8,'#ffe9b2');
-  for(let j=0;j<18;j++){
-    box(200+j*4,364,4,5,j%2?'#ffedbc':'#b95467');
-    box(200+j*4,368,4,1,j%2?'#dfb387':'#863a47');
-  }
-  for(let j=0;j<5;j++)oval(236+3*Math.sin(j*1.257),360+3*Math.cos(j*1.257),2,2,'#fff7dd');
-  oval(236,360,1.9,1.9,'#ffad38');
   butterflies(214,383);
   // A shaded rest area across the footpath from the florist.
   floor(190,409,68,58,'grove');
@@ -149,34 +165,38 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   butterflies(247,456);
   // Old campus grounds, a clock pavilion and a stepped reading terrace.
   floor(520,38,70,62,'civic');
-  const pavilion=streetJoin(525,576,583,60,90);
-  returnWall(c,576,60,90,pavilion.run,pavilion.lift,'#ddbc79',15);
-  roofPlane(c,525,60,pavilion,'#347073','#ffce71',true);
-  box(525,60,51,30,'#203044');
-  for(const x of [527,560]){
-    box(x,62,14,25,'#855036');
-    box(x+1,63,12,22,'#1d334c');
-    live(x+1,85,[[6,-9,10,.53]],(g,t,n)=>{
-      shopWindow(g,0,-21,12,21,t+x,n);
-    });
-  }
-  box(542,67,17,23,'#b67d50');
-  box(544,70,13,20,'#172a43');
-  for(const x of [545,551])box(x,73,5,13,'#549da2');
-  for(let j=0;j<3;j++)box(541-j,89+j*2,19+2*j,2,j%2?'#9c785e':'#ffe6ad');
-  ledge(c,525,62,51,2,'#347073','#ffce71');
-  roofFixture(c,537,59,28,4,4,'#31636b','#ffcf71');
-  cupola(c,551,55,13,12,'#8bd7c9','#387d7b','#254358','#ffcf71');
-  oval(551,65,8,8,'#533143');oval(551,65,7,7,'#ffecbc');
-  for(let j=0;j<12;j++)oval(551+6*Math.cos(j*Math.PI/6),65+6*Math.sin(j*Math.PI/6),.5,.5,'#724634');
-  live(551,73,[[0,-8,15,.78]],(g,t)=>{
-    g.translate(0,-8);
+  elevation(551,90,35,51,[[0,-25,15,.78],[-17,-14,10,.53],[16,-14,10,.53]],(c,pane)=>{
+    const {box,oval}=tools(c);
+    const pavilion=streetJoin(525,576,583,60,90);
+    returnWall(c,576,60,90,pavilion.run,pavilion.lift,'#ddbc79',15);
+    roofPlane(c,525,60,pavilion,'#347073','#ffce71',true);
+    box(525,60,51,30,'#203044');
+    for(const x of [527,560]){
+      box(x,62,14,25,'#855036');
+      box(x+1,63,12,22,'#1d334c');
+      pane(x+1,65,12,20);
+    }
+    box(542,67,17,23,'#b67d50');
+    box(544,70,13,20,'#172a43');
+    for(const x of [545,551]){
+      pane(x,74,5,12);
+      box(x===545?549:551,82,1,2,'#ffce71');
+    }
+    for(let j=0;j<3;j++)box(541-j,89+j*2,19+2*j,2,j%2?'#9c785e':'#ffe6ad');
+    ledge(c,525,62,51,2,'#347073','#ffce71');
+    roofFixture(c,537,59,28,4,4,'#31636b','#ffcf71');
+    cupola(c,551,55,13,12,'#8bd7c9','#387d7b','#254358','#ffcf71');
+    oval(551,65,8,8,'#533143');oval(551,65,7,7,'#ffecbc');
+    for(let j=0;j<12;j++)oval(551+6*Math.cos(j*Math.PI/6),65+6*Math.sin(j*Math.PI/6),.5,.5,'#724634');
+  },(g,t)=>{
+    bed(g,-25,5,20,1);
+    bed(g,12,5,20,2);
+    g.translate(0,-25);
     for(const [angle,len,weight] of [[t*.105,5,1],[t*.00875+2,3.8,1.5]]){
       g.beginPath();g.moveTo(0,0);g.lineTo(Math.sin(angle)*len,-Math.cos(angle)*len);
       g.lineWidth=weight;g.strokeStyle='#352439';g.stroke();
     }
   });
-  bed(c,526,95,20,1);bed(c,563,95,20,2);
   floor(602,44,74,60,'grove');
   lotFloor(c,'civic',633,60,13,54,2);
   for(const u of [607,647]){
@@ -253,9 +273,9 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   }
   for(const house of greenhouseGates){
     const {x,y}=house;
-    conservatory(c,house);
     const address='home/'+x+'/'+y;
-    live(x,y,[[-14,-19,16,.55,'mint'],[14,-19,16,.55,'mint']],(g,t,n,doors)=>{
+    elevation(x,y,28,50,[[-14,-24,14,.55,'mint'],[14,-24,14,.55,'mint']],
+      g=>conservatory(g,house),(g,t,n,doors)=>{
       houseLights(g,house,t,n,doors.get(address));
     });
   }
@@ -267,13 +287,15 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   }
   basin(c,304,73);
   live(304,73,[[0,-5,20,.75,'ice']],fountain);
-  shop(84,365,409,72,'#703845','#ffc47b');
-  coffeeStand(c,120,405);
+  elevation(120,409,43,50,[[-32.5,-15,12,.7],[32.5,-15,12,.7]],(g,pane)=>{
+    shop(g,pane,84,365,409,72,'#703845','#ffc47b');
+    coffeeStand(g,120,405);
+  });
   for(const x of [91,149]){
     patioTable(c,x,420);
     bed(c,x-13,446,26,2);
   }
-  live(120,420,[[-24,-26,19,.78],[24,-26,19,.78]],(g,t)=>{
+  live(120,420,[],(g,t)=>{
     const {oval}=tools(g);
     for(const x of [-33,-25,25,33])for(let i=0;i<3;i++){
       const p=(t*.65+i/3+x+40)%1;

@@ -104,6 +104,12 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         const views={kioskZoo:[3092,568,585],kioskSquare:[1410,260,277],kioskCivic:[387,203,214],wheel:[281,-76],ring:[418,-78],carousel:[208,-85],fair:[308,-70],beacon:[400,711],westCrane:[18,690],eastCrane:[296,690],cable:[1121,-40],gardenWalk:[2744,982],farmWalk:[4344,568],quay:[148,695],barn:[4419,481],parkGate:[3750,671],campus:[3414,548],terraceCafe:[3756,420]};
         for(const {kind,x,face} of town.clubDecks)
           views['club'+kind]=[x,face-(kind==='sailing'?34:19)];
+        Object.assign(views,{
+          florist:[236,369],coffeeRoom:[120,387],clockPavilion:[551,69],
+          palms:[1480,463],orchids:[1552,463],ferns:[1336,551],nursery:[1404,551],
+          cafeDepth:[120,387,409],floristDepth:[236,369,389],clockDepth:[551,69,90],
+          fernDepth:[1336,551,572],
+        });
         views.catchRow=[865,686];
         views.gardenRow=[865,741];
         views.stallCrowd=[884,686,702];
@@ -121,7 +127,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           const [x,y,,h]=lots[site];
           views[site]=[x/2,y/2-h*.44];
         }
-        const zooms={clubsailing:3.5,clubrental:6,clubrescue:6,catchRow:2,gardenRow:2,
+        const zooms={florist:4.7,coffeeRoom:4.5,clockPavilion:4.8,
+          palms:5,orchids:5,ferns:5,nursery:5,clubsailing:3.5,clubrental:6,clubrescue:6,catchRow:2,gardenRow:2,
           chapel:5.8,kioskCivic:8,wheel:3.25,carousel:4,ring:6,westCrane:6,eastCrane:6,
           cable:6,pool:4,football:4,court:4,barn:4,beacon:4,campus:3,terraceCafe:3};
         for(const [name,[x,y,counter]] of Object.entries(views)){

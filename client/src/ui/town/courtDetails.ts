@@ -1,3 +1,4 @@
+import { windowFrame } from './windowFrame';
 import { tools } from '../../world/render/drawingTools';
 import { bed } from '../../art/town/horticulture';
 import { silhouette } from '../../art/town/silhouette';
@@ -11,15 +12,18 @@ export function coffeeStand(c:C,x:number,y:number){
   c.translate(x,y);
   box(-34,-20,68,24,'#382b37');
   box(-32,-18,64,17,'#614139');
-  for(const u of [-30,-14,2,18]){
-    box(u,-16,13,9,'#292337');
-    box(u+1,-14,11,5,'#396281');
-    box(u+1,-14,11,1,'#a8def4');
-    box(u+6,-13,1,4,'#271b35');
-    for(let i=0;i<3;i++){
-      box(u+1+i*4,-11,3,4,i===1?'#70b3a5':'#ffd78b');
-      box(u+1+i*4,-12,3,1,'#fdf2d9');
-    }
+  // The fabric ends at -14 and the counter begins at -7. Fit the
+  // cabinets between them, leaving both end posts free for the lamps.
+  for(const u of [-30,-14.5,1,16.5]){
+    windowFrame(c,'shop',u,-14,13.5,7,(left,top,w,h)=>{
+      box(left,top,w,h,'#396281');
+      box(left,top,w,1,'#a8def4');
+      for(let i=0;i<3;i++){
+        const x=left+(i+.5)*w/3;
+        box(x-1.3,top+h-3,2.6,3,i===1?'#70b3a5':'#ffd78b');
+        box(x-1.3,top+h-3,2.6,.65,'#fdf2d9');
+      }
+    });
   }
   box(-34,-6,68,9,'#402639');
   for(let i=-32;i<32;i+=4)box(i,-5,3.5,7,'#aa563c');
