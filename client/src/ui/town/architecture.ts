@@ -15,7 +15,7 @@ import { cellBars, cellRows, cellSpan, towerCentres } from './prisonWindows';
 import { gable, crown, cupola, frontLedge, ledge, returns } from '../../art/town/roofForms';
 import { insignia, lettering, signFace } from './signage';
 import { cutPane, recessedSash } from './windows';
-import { clockFace, neighbourhood, theatreWings, timberStation, stationLights, vaultEdge } from './regional';
+import { clockFace, neighbourhood, theatreWings, timberStation, stationLights, vaultEdge, vaultShell } from './regional';
 import { roofDeck, masonry, windowBay } from './materials';
 import { tr } from '../../../../shared/i18n';
 type C = CanvasRenderingContext2D;
@@ -593,7 +593,8 @@ export function building(
         const panes=fire?4:3;
         const step=(span-1)/panes;
         for(let j=0;j<panes;j++){
-          cutPane(c,left+.8+j*step,head+2.5,step-.6,sill-head-3.5,j===1,true);
+          const inset=Math.min(.85,step*.12);
+          recessedSash(c,left+.5+j*step+inset,head+2.8,step-2*inset,sill-head-4,j===1,cream);
         }
         const wing = side<0 ? 4 : 71;
         frontLedge(c,wing,head,25,1.25,edge,gold);
@@ -714,18 +715,7 @@ export function building(
       const lift=deckSlope*w/(h+rise*100/36);
       // The vault and its end wall share the same projected spring line.
       const {run,right,spring}=vaultEdge;
-      for(let d=run;d>0;d-=.5){
-        c.beginPath();
-        c.ellipse(50+d,37-d*lift,47,36,0,Math.PI,2*Math.PI);
-        c.fillStyle=d===run?ink:d===run-.5?'#ffcd81':d%2===0?'#142d4b':'#31607a';
-        c.fill();
-      }
-      for(let i=1;i<12;i++){
-        const angle=i*Math.PI/12;
-        const u=50+47*Math.cos(angle),v=37-36*Math.sin(angle);
-        c.beginPath();c.moveTo(u,v);c.lineTo(u+run,v-run*lift);
-        c.lineWidth=.65;c.strokeStyle='#89b6bf';c.stroke();
-      }
+      vaultShell(c,lift);
       for (const inset of [0, 2, 4]) {
         c.beginPath();
         c.ellipse(50, 37, 47 - inset, 36 - inset, 0, Math.PI, 2 * Math.PI);
@@ -749,8 +739,7 @@ export function building(
       c.fill();
       for(const pane of stationLights(w,h)){
         const {x,y,width,height,warm}=pane;
-        r(x-.45,y-.45,width+.9,height+.9,'#86c9ce');
-        cutPane(c,x,y,width,height,warm,true);
+        recessedSash(c,x,y,width,height,warm,'#86c9ce');
       }
       c.strokeStyle = cream;
       c.beginPath();
@@ -765,6 +754,12 @@ export function building(
       c.fillRect(0,-.5,run,(95-spring)*h/w+.5);
       c.fillStyle='#527788';
       c.fillRect(.3,0,run-1.1,(95-spring)*h/w);
+      for(const v of [47,60,81,92]){
+        c.fillStyle='#132944';
+        c.fillRect(0,(v-spring)*h/w,run,1.3*h/w);
+        c.fillStyle='#849eaa';
+        c.fillRect(0,(v-spring)*h/w,run,.45*h/w);
+      }
       c.restore();
       clockFace(c, id, w, h);
     } else if (fire) {

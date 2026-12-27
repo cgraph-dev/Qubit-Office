@@ -224,3 +224,15 @@ it('balances the ward and office bays around the landing core', async () => {
     }
   }
 });
+
+it('joins the Metro barrel to the end wall on a single projected tangent',async()=>{
+  const {vaultProfile,vaultEdge}=await import('./regional');
+  for(const lift of [.4,.65,1,1.7]){
+    const {rx,ry,dx,dy,tangent}=vaultProfile(lift);
+    expect(tangent).toBeGreaterThan(Math.PI);
+    expect(tangent).toBeLessThan(1.5*Math.PI);
+    expect(-ry*Math.cos(tangent)/(rx*Math.sin(tangent))).toBeCloseTo(dy/dx);
+    expect(50+rx+dx).toBeCloseTo(100);
+    expect(vaultEdge.spring+dy).toBeCloseTo(37-vaultEdge.run*lift);
+  }
+});

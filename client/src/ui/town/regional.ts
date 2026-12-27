@@ -3,7 +3,7 @@ import { districts, districtJoin, flueMount, studioMast } from './districtRoofs'
 import { tools } from '../../world/render/drawingTools';
 import { crown, frontLedge, ledge, returns } from '../../art/town/roofForms';
 import { displayCases, residentialElevation } from '../../art/town/cityScale';
-import { cutPane } from './windows';
+import { cutPane, recessedSash } from './windows';
 // Painted in the building's local 100 x 100 space, before its sign and door
 // animations. The lanterns and marquee lights get another pass at street level.
 type C = CanvasRenderingContext2D;
@@ -36,6 +36,54 @@ export function eaves(c: C, x: number, y: number, width: number, height: number,
 
 export const stationBays = [5, 72] as const;
 export const vaultEdge = { left:3, right:97, run:3, spring:37 } as const;
+
+// The visible back edge begins where the vault tangent is parallel to
+// the projected depth vector. Stop the ribs there to avoid a second outline.
+export function vaultProfile(lift:number) {
+  const {left,right,run,spring}=vaultEdge;
+  const rx=(right-left)/2, ry=spring-1;
+  const tangent=Math.PI+Math.atan2(ry,rx*lift);
+  return {rx,ry,tangent,dx:run,dy:-run*lift};
+}
+
+export function vaultShell(c:C,lift:number) {
+  const {rx,ry,tangent,dx,dy}=vaultProfile(lift);
+  const {spring,right}=vaultEdge;
+  const end=2*Math.PI;
+  c.save();
+  c.beginPath();
+  c.moveTo(right,spring);
+  c.lineTo(right+dx,spring+dy);
+  c.ellipse(50+dx,spring+dy,rx,ry,0,end,tangent,true);
+  c.ellipse(50,spring,rx,ry,0,tangent,end);
+  c.closePath();
+  const metal=c.createLinearGradient(0,spring-ry+dy,0,spring);
+  metal.addColorStop(0,'#51869b');
+  metal.addColorStop(.33,'#28526c');
+  metal.addColorStop(1,'#132943');
+  c.fillStyle=metal;
+  c.fill();
+  c.clip();
+  for(const [d,color] of [[1,'#101d35'],[.76,'#ffc980'],[.32,'#172d44']] as const){
+    c.beginPath();
+    c.ellipse(50+d*dx,spring+d*dy,rx,ry,0,tangent,end);
+    c.strokeStyle=color;
+    c.lineWidth=.48;
+    c.stroke();
+  }
+  for(let i=1;i<12;i++){
+    const angle=end-i*Math.PI/12;
+    if(angle<tangent) break;
+    const x=50+rx*Math.cos(angle),y=spring+ry*Math.sin(angle);
+    c.beginPath();
+    c.moveTo(x,y);
+    c.lineTo(x+dx,y+dy);
+    c.lineWidth=.46;
+    c.strokeStyle='#a1ccce';
+    c.stroke();
+  }
+  c.restore();
+}
 
 // Reserve a solid central pier for the clock. Each pane is bounded by
 // the lower of its two intersections with the elliptical head.
@@ -79,7 +127,7 @@ export function timberStation(c: C) {
     }
     bar(x+3,61,17,19,'#b27849');
     bar(x+3.5,62,16,17,'#ffe7bd');
-    cutPane(c,x+4,63,15,15,true);
+    recessedSash(c,x+4.5,63.5,14,14,true,'#ffc98d');
     for(let i=0;i<4;i++){
       bar(x+4+i*4,83,3,8,'#a95739');
       bar(x+4+i*4,83,1,7,'#da8856');
