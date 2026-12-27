@@ -137,7 +137,7 @@ export function* coast(
   }
   // Surveyed tree wells have their own clearance and must not consume
   // the random stream for the rest of the city.
-  for (const [x,y] of terraceTrees) foliage(streetProp('tree', x, y), x, y, .29);
+  for (const [x,y] of terraceTrees) foliage(streetProp('tree', x, y), x, y, .39);
   for(const {x,width,roots} of cityBorders){
     for(const y of roots) foliage(streetProp("tree",x,y),x,y,width/37);
   }

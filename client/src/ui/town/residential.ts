@@ -1,4 +1,4 @@
-import { campusHomes } from './gardenStreets';
+import { campusHomes, gardenFence } from './gardenStreets';
 import { hillHomes } from './hillPlan';
 import { paintedLights } from './windowFrame';
 import { returnWall, streetJoin, roofPlane } from './blockDepth';
@@ -71,12 +71,12 @@ export const terracePaths = [
 export const terraceGardens = [
   [1129, 334, 28, 7],
   [1173, 337, 34, 10],
-  [1225, 312, 11, 9],
-  [1251, 312, 10, 9],
-  [1225, 336, 11, 12],
+  [1223, 311, 15, 11],
+  [1251, 311, 12, 10],
+  [1223, 335, 16, 11],
 ] as const;
 
-export const terraceTrees = [[1230, 319], [1256, 319], [1230, 344]] as const;
+export const terraceTrees = [[1230, 319], [1257, 317], [1231, 344]] as const;
 
 function springGarden(c: CanvasRenderingContext2D) {
   for (const [x, y, w, h] of terraceGardens) {
@@ -92,7 +92,9 @@ function springGarden(c: CanvasRenderingContext2D) {
     c.save();
     c.translate(x + w / 2, y + h - 2);
     c.scale(.5, .5);
-    if (w === 28) {
+    if (x>1216) {
+      gardenFence(c,-w+3,w-3,2);
+    } else if (w === 28) {
       bed(c,-24,0,48,2);
     } else if (w > 28) {
       seat(c, 0, 0);
@@ -112,7 +114,10 @@ export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
   // Stop before the eastern spring and before each public crossing.
   if (!north) {
     springGarden(c);
-    lotFloor(c,'grass',1264,250,22,44,9);
+    // Tie the spring and its neighbour into a single gated courtyard.
+    lotFloor(c,'grass',1222,248,67,51,4);
+    gardenFence(c,1224,1287,251);
+    gardenFence(c,1266,1287,298);
     bed(c,1267,293,16,2);
     for(const {x,y} of [terraces[0],terraces[3],terraces[5]]){
       lotFloor(c,'grass',x-20,y-25,84,29,3);
@@ -133,6 +138,13 @@ export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
     const bottom=Math.min(lane-tile/2,y+tile);
     const rear=y-height*.68;
     if(north || x===1244)lotFloor(c,'grass',x-inset,rear,2*inset,bottom-rear);
+    if(!north && width===cityScale.terrace){
+      const gate=tile+2;
+      for(const side of [-1,1]){
+        const end=x+side*(width/2-1),start=x+side*gate;
+        gardenFence(c,Math.min(start,end),Math.max(start,end),y+4);
+      }
+    }
     lotFloor(c,north?'hearth':'promenade',x-tile,y-4,tile*2,lane-y+6,3);
   }
   c.restore();
