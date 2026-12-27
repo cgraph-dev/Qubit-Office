@@ -101,3 +101,26 @@ it('vents only from chimney caps and follows the stepped east roofline', () => {
     } else expect(outlet).toBeNull();
   });
 });
+
+it('keeps paired casements symmetric and clear of the porch and shop doors', async () => {
+  const { bay, casements } = await import('./residential');
+  const { paintedLights } = await import('./windowFrame');
+  const { gardenBays } = await import('./conservatory');
+  for (const id of ['homes', 'suburb'] as const) {
+    expect(paintedLights(id, bay.width, bay.height)).toHaveLength(4);
+  }
+  expect(casements[0] + bay.width).toBeLessThan(30);
+  expect(casements[1]).toBeGreaterThan(70);
+  expect(casements[0] + casements[1] + bay.width).toBe(100);
+  expect(gardenBays[0] + 13).toBeLessThan(-7.5);
+  expect(gardenBays[1]).toBeGreaterThan(7.5);
+});
+
+it('leaves clearance between neighboring waterfront displays', async () => {
+  const { quayStalls } = await import('./quayMarket');
+  expect(new Set(quayStalls.map(s => s.goods)).size).toBe(12);
+  for (const [i, stall] of quayStalls.entries()) {
+    const next = quayStalls[i + 1];
+    if (next?.y === stall.y) expect(next.x - stall.x).toBeGreaterThan(36);
+  }
+});
