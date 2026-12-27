@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { roofJoin } from './blockDepth';
-import { bankBay, bankPier, districtBand, districts } from './districtRoofs';
+import { cafePanel, bankBay, bankPier, districtBand, districts } from './districtRoofs';
 
 it('keeps roof and wall projection constant for narrow wings and wide blocks',()=>{
   for(const width of [12,25,60,130]){
@@ -170,5 +170,19 @@ it('seats flagpoles on the exposed wing and clears its windows at maximum flutte
     expect(mount.y).toBeGreaterThan(5-height-join.lift);
     expect(mount.x+7.5).toBeLessThan(.97*w);
     expect(mount.x-1.5).toBeGreaterThan(a*w/100);
+  }
+});
+
+it('seats the café sign between complete window bays at narrow and wide frontages',()=>{
+  const count=districts.cafe.wings[0][3];
+  for(const pitch of [6,12,22]){
+    const edges=Array.from({length:count+1},(_,i)=>4+i*pitch);
+    const panel=cafePanel(edges,-12,18);
+    expect(panel.first).toBe(2);
+    expect(panel.left).toBe(edges[2]);
+    expect(panel.right).toBe(edges[4]);
+    expect(panel.scale).toBeGreaterThan(0);
+    expect(36*panel.scale).toBeLessThanOrEqual(panel.right-panel.left-2);
+    expect(28*panel.scale).toBeLessThanOrEqual(28);
   }
 });

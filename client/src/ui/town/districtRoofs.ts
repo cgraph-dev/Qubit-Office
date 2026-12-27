@@ -94,6 +94,13 @@ export function bankBay(width:number,left:number,right:number,index:number,count
   return {u:start+(index%half)*pitch,pitch};
 }
 
+// Dedicate two whole bays to the cup, including their awnings and rails.
+export function cafePanel(edges:number[],top:number,bottom:number){
+  const first=(edges.length-3)/2;
+  const left=edges[first],right=edges[first+2];
+  return {first,left,right,scale:Math.min((right-left-2)/36,(bottom-top-2)/28)};
+}
+
 export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:number, podium=podiums[id], section=districts[id]){
   const base=h*podium/100;
   const {style,stone,metal,accent,wings}=section;
@@ -177,6 +184,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
     const rows=id==='cafe' ? 2 : Math.max(1,Math.round((depth-1)/18));
     const floor=depth/rows;
     const edges=bayCuts(id,bays,height===high).map(t=>x+1.5+(face-3)*t);
+    const panel=id==='cafe'?cafePanel(edges,y+7,base-3):undefined;
     rect(x,y+5,face,base-y-5,ink);
     const bands=Array.from({length:rows},(_,i):[number,number]=>{
       const band=districtBand(id,style,floor,i);
@@ -194,6 +202,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       const v=y+7+i*floor;
       rect(x+1,v,face-2,floor-1,style==='glass'?ink:stone);
       for(let j=0;j<bays;j++){
+        if(panel && j>=panel.first && j<panel.first+2)continue;
         const {u,pitch}=id==='bank'?bankBay(w,edges[0],edges[bays],j,bays):
           {u:edges[j],pitch:edges[j+1]-edges[j]};
         const pier=style==='stone'||id==='cinema'||id==='alley'?1.5:
@@ -281,6 +290,34 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
           rect(pier-.8,v,.45,floor,accent);
         }
       }
+    }
+    if(panel){
+      const {left,right,scale}=panel;
+      const top=y+7,bottom=base-3;
+      rect(left,top,right-left,bottom-top,accent);
+      rect(left+.7,top+.7,right-left-1.4,bottom-top-1.4,metal);
+      c.save();
+      c.translate((left+right)/2,(top+bottom)/2);
+      c.scale(scale,scale);
+      c.translate(-49,-14);
+      const cream='#fff4d8';
+      function oval(cx:number,cy:number,rx:number,ry:number,color:string){
+        c.fillStyle=color;
+        c.beginPath();
+        c.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);
+        c.fill();
+      }
+      oval(60, 14, 7, 7, ink);
+      oval(60, 14, 5, 5, cream);
+      oval(49, 23, 18, 4, ink);
+      oval(49, 22, 16, 3, cream);
+      oval(49, 13, 13, 11, ink);
+      oval(49, 13, 12, 10, '#e4b587');
+      oval(47, 13, 10, 9, cream);
+      oval(49, 9, 13, 4, ink);
+      oval(49, 9, 12, 3, cream);
+      oval(49, 9, 10, 2, '#763720');
+      c.restore();
     }
     if(id==='bank'){
       // Anchor the seal to the exposed pier, independent of podium height.

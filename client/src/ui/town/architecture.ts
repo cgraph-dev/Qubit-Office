@@ -107,6 +107,13 @@ export function building(
     c.restore();
     sign?.({ label, width, v, size });
   }
+  // One recessed opening. Shopfronts own their sill and display furniture,
+  // so don't mount the residential window kit inside the same aperture.
+  function displayBay(x:number,y:number,width:number,height:number,lit:boolean) {
+    r(x,y,width,height,ink);
+    cutPane(c,x+.6,y+.7,width-1.2,height-1.4,lit);
+    r(x,y+height,width,.65,cream);
+  }
   function glass(x: number, y: number, w: number, h: number, lit: boolean) {
     const light = lit ? '#efa650' : '#396b91';
     r(x + 1, y + 1, w + 1, h + 1, '#23162d55');
@@ -487,7 +494,7 @@ export function building(
       ledge(c,2,24,96,2,'#85403c',cream);
     } else commercialRoof(c,id);
     for(const x of [11,31,56,76]){
-      glass(x,28,13,16,(x+28)%3!==0);
+      displayBay(x,28,13,11,(x+28)%3!==0);
       box(x-1,41,15,4,'#34764e');
       for(let j=0;j<4;j++)disc(x+2+j*3,41,1.2,j%2?'#ff8b89':cream);
     }
@@ -496,27 +503,10 @@ export function building(
       banner(names[id], color, signY);
       ledge(c, 30, signY + 12, 40, 3, '#542b30', gold);
       for (const x of [4, 68]) awning(x, signY + 12, 28, 7, color);
-      if (id === 'cafe') {
-        ledge(c, 29, 25, 42, 5, '#904938', gold);
-        c.save();
-        c.translate(8, 4);
-        c.scale(.84, .82);
-        disc(60, 14, 7, ink);
-        disc(60, 14, 5, cream);
-        oval(49, 23, 18, 4, ink);
-        oval(49, 22, 16, 3, cream);
-        oval(49, 13, 13, 11, ink);
-        oval(49, 13, 12, 10, '#e4b587');
-        oval(47, 13, 10, 9, cream);
-        oval(49, 9, 13, 4, ink);
-        oval(49, 9, 12, 3, cream);
-        oval(49, 9, 10, 2, '#763720');
-        c.restore();
-      }
     }
     if (retail) {
       for (const x of [8, 74]) {
-        glass(x, 71, 18, 12, true);
+        displayBay(x, 71, 18, 12, true);
         box(x - 1, 84, 20, 10, '#63362c');
         for (let j = 0; j < 5; j++) r(x + j * 4, 85, 3, 8, '#ae6943');
         ledge(c, x - 2, 83, 22, 2, '#76412d', gold);
@@ -779,8 +769,7 @@ export function building(
     box(4,podium,93,97-podium,'#73342c');
     for(let x=7;x<95;x+=3) r(x,podium,1,96-podium,'#a85737');
     for(const x of [9,67]){
-      glass(x,70,24,22,true);
-      for(let j=1;j<5;j++) r(x+j*5,73,1,18,'#683636');
+      displayBay(x,74,24,16,true);
       awning(x-3,66,30,12,red);
       box(x-1,91,26,5,'#502c27');
     }
@@ -819,8 +808,7 @@ export function building(
     for (const x of [10,70]) {
       box(x,signY+17,20,78-signY,edge);
       if(bank){
-        glass(x+2,signY+19,16,72-signY,true);
-        for(const d of [5,10,15])r(x+d,signY+19,.8,72-signY,edge);
+        displayBay(x+2,signY+19,16,71-signY,true);
       }else{
         const top=signY+18;
         r(x+1,top,18,91-top,'#146e9e');
@@ -841,7 +829,7 @@ export function building(
       ledge(c,3,23,94,4,edge,cream);
       for (const x of [15,39,69]) {
         const span = x === 39 ? 22 : 16;
-        glass(x,29,span,signY-31,x===39);
+        displayBay(x,30,span,signY-33,x===39);
         ledge(c,x-1,signY-2,span+2,2,edge,cream);
       }
       for (const x of [7,32,62,86]) {

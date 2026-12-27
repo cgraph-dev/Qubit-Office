@@ -328,6 +328,13 @@ export function neighbourhood(c: C, id: string) {
       }
     }
     for (const x of id === 'arcade' ? [17, 83] : [83]) {
+      // The bowl hangs from the fascia between the gallery and lantern.
+      c.save();
+      if(id==='restaurant'){
+        c.translate(86,29);
+        c.scale(.42,.42);
+        c.translate(-x,0);
+      }
       const pizza = x === 83;
       const y = 36;
       const rim = pizza ? '#ff577d' : '#5ff1df';
@@ -361,6 +368,7 @@ export function neighbourhood(c: C, id: string) {
           bar(x + dx + 1, y - 2, 1, 2, cream);
         }
       }
+      c.restore();
     }
   }
   if (id === 'fire') {
@@ -396,6 +404,8 @@ export function neighbourhood(c: C, id: string) {
         crown(c, x - 8, 1, 16, 8, '#466988', cream);
       }
       const left = x < 50 ? 8 : 54;
+      c.save();
+      if(id==='cafe')c.translate(0,3);
       bar(left, 42, 37, 4, '#301b3977');
       bar(left, 42, 37, 2, ink);
       bar(left, 37, 37, 1, ink);
@@ -404,6 +414,7 @@ export function neighbourhood(c: C, id: string) {
         bar(left + 4 * j, 36, 1, 1, '#ffc264');
         if (j < 9) bar(left + 1 + j * 4, 39, 3, 1, '#362e40');
       }
+      c.restore();
     }
 
   }
