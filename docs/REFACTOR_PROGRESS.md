@@ -929,3 +929,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Match City Hall’s curved sill to its nine facets and the Market’s level sill to four pairs of panes. Align paired and triple dormers on seven eastern terraces. Reserve solid emblem panels in the four glasshouses near Iron Borough.
 - [x] Compared against 2a2a7650 with CITY_CROWNS and CITY_MINIS. Inspected review.jpg and weather.jpg under ~/Projects/Qubit-City-Review/window-frames/drums/ and roofmini/ plus individual Chromium close-ups. Captured day, night and rain with Chromium, Firefox and WebKit. Typecheck, 244 tests across 20 files, build and diff check passed.
 - [ ] Physical devices and continuous zoom transitions were outside the capture matrix.
+
+### Arcade koi crossing and beach roofs
+- [x] Share the pond footprint with routing, reserve the water, connect the three deck rows and bypasses, and sort walkers between both rails. Add carp, lilies, ripples, stone edging and lamps. Fit the six beach roofs and shorten the stacks after comparing planter clearance.
+- [x] Typecheck, 245 tests in 20 files, build and diff check passed. Both crossing directions, HQ access and water exclusion tested. CITY_POND and CITY_SEASIDE in scripts/capture-city-atlas.cjs. Inspected Chromium, Firefox and WebKit contact sheets in ~/Projects/Qubit-City-Review/window-frames/{koi,shorecaps}/ (review.jpg and check.jpg). koi/crossing.jpg stages a walking sprite at three points sampled from directions().
+- [ ] Continuous live crowd behavior and physical devices were not tested.
