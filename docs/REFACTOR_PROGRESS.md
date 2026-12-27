@@ -788,3 +788,15 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   change. Typecheck, 100 tests in ten files, build and diff check passed.
 - [ ] Physical devices, other exterior structures and exhaustive combinations
   of weather, animation and overlays remain unverified.
+
+### Commercial display windows
+- [x] Replaced double bars at Bank and Ramen with single framed openings.
+  Reserved two central café bays for the cup and lowered the balcony rails.
+  Kept the noodle sign under the gallery and above its lantern.
+- [x] CITY_SHOPS=1 in scripts/capture-city-atlas.cjs. Compared review.jpg
+  against 44b80998 in ~/Projects/Qubit-City-Review/window-frames/shops/.
+  Inspected night and rain montage during iteration. Final capture produced
+  45 views across Chromium, Firefox and WebKit including Depot and Fire.
+  Typecheck, 101 tests in ten files, build and diff check passed.
+- [ ] Detailed garage trim inspection, other exteriors and physical device
+  coverage remain open. No changes to interiors or city layout.
