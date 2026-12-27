@@ -144,8 +144,21 @@ export function timberStation(c: C) {
   frontLedge(c,left,42,right-left,run,'#336672','#ffcf7e');
 }
 
+// Keep the clerestory and the two ticket counters on the auditorium axis.
+export function auditoriumBays() {
+  const pitch=40/7;
+  return Array.from({length:7},(_,i)=>30+(i+.5)*pitch);
+}
+
+export function civicLobby(hall:boolean,lintel:number) {
+  // Allow for the scalloped ends of the hotel awning and the top
+  // surface of the projecting door cornice. Very low heads use a solid beam.
+  const top=hall?57:64;
+  return {top,height:Math.max(0,lintel-2-top)};
+}
+
 export function theatreWings(c: C) {
-  for (const x of [1, 71]) {
+  for (const x of [1, 69]) {
     for (const u of [x+3, x+24]) {
       c.fillStyle = '#803442';
       c.fillRect(u, 34, 3, 60);
@@ -160,8 +173,8 @@ export function theatreWings(c: C) {
       const u = left + 0.6 + bay * 5.8;
       c.fillStyle = '#c68557';
       c.fillRect(u, 69, 5.2, 21);
-      cutPane(c, u + .4, 70, 4.4, 4, true, true);
-      cutPane(c, u + .4, 75, 4.4, 10, bay === 1);
+      recessedSash(c,u+.5,70,4.2,4,true,'#ffdb90',.35);
+      recessedSash(c,u+.5,75,4.2,10,bay===1,'#ffdb90',.35,false);
       c.fillStyle = '#693546';
       c.fillRect(u + .4, 86, 4.4, 3.4);
       c.fillStyle = '#f9d890';

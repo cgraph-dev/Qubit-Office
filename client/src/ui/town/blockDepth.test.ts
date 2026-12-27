@@ -248,3 +248,33 @@ it('keeps the exchange clock and coping on the centre wing above the glazing',as
     expect(2+radius).toBeLessThan(glazingHead('exchange',34,3,0,23));
   }
 });
+
+it('mirrors the council drum and the theatre glazing about the entrance',async()=>{
+  const {chamberFacet}=await import('./districtRoofs');
+  const {auditoriumBays,civicLobby}=await import('./regional');
+  for(let i=0;i<9;i++){
+    const a=chamberFacet(50,22,-29,i),b=chamberFacet(50,22,-29,8-i);
+    expect(a.y).toBeCloseTo(b.y);
+    expect(a.x+b.x+b.width).toBeCloseTo(100);
+  }
+  const bays=auditoriumBays();
+  bays.forEach((mid,i)=>expect(mid+bays[6-i]).toBeCloseTo(100));
+  for(const hall of [true,false])for(const lintel of [58,64,70,82]){
+    const {top,height}=civicLobby(hall,lintel);
+    expect(top).toBeGreaterThan(hall?56:63);
+    if(height)expect(top+height).toBeLessThan(lintel);
+    else expect(height).toBe(0);
+  }
+});
+
+it('keeps the lowest pair of hotel suites clear of the entrance sign',async()=>{
+  const {hotelSignTop,suiteHeight}=await import('./districtRoofs');
+  for(const h of [65,85,110]){
+    const sign=h*hotelSignTop/100;
+    for(let j=0;j<8;j++){
+      const height=suiteHeight(j,sign-8,12,h);
+      expect(height).toBe(j===3||j===4?7:12);
+      expect(suiteHeight(j,sign-20,12,h)).toBe(12);
+    }
+  }
+});

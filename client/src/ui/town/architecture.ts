@@ -1,4 +1,4 @@
-import { podiums, venueRows, districtRoof, districts, diningGallery } from './districtRoofs';
+import { hotelSignTop, podiums, venueRows, districtRoof, districts, diningGallery } from './districtRoofs';
 import { metropolis } from './metropolitan';
 import { commercialRoof } from './commercial';
 import { entranceSteps } from '../../art/town/forecourt';
@@ -15,7 +15,7 @@ import { cellBars, cellRows, cellSpan, towerCentres } from './prisonWindows';
 import { gable, crown, cupola, frontLedge, ledge, returns } from '../../art/town/roofForms';
 import { insignia, lettering, signFace } from './signage';
 import { cutPane, recessedSash } from './windows';
-import { clockFace, neighbourhood, theatreWings, timberStation, stationLights, vaultEdge, vaultShell } from './regional';
+import { auditoriumBays, civicLobby, clockFace, neighbourhood, theatreWings, timberStation, stationLights, vaultEdge, vaultShell } from './regional';
 import { roofDeck, masonry, windowBay } from './materials';
 import { tr } from '../../../../shared/i18n';
 type C = CanvasRenderingContext2D;
@@ -270,11 +270,10 @@ export function building(
       cupola(c,0,0,22,22,'#83ecce','#20867f','#102e4c',gold);
       c.restore();
       ledge(c,27,drum+2,46,2,'#28636c',gold);
-      for (let j=0;j<7;j++) {
-        const u=30+j*5.8;
-        r(u,10,5.4,29,ink);
-        cutPane(c,u+.6,11,4.2,25,j%3===0);
-        r(u-.5,10,.65,28,accent);
+      for (const [j,mid] of auditoriumBays().entries()) {
+        r(mid-2.7,10,5.4,29,ink);
+        recessedSash(c,mid-2.1,11,4.2,25,j%3===0,accent,.45,false);
+        r(mid-2.6,37,5.2,.7,accent);
       }
       for (const x of [4,74]) {
         box(x,34,22,27,metal);
@@ -286,13 +285,13 @@ export function building(
       banner(names[id],metal,45);
     } else {
       // Recessed lobby and tall transoms behind the street colonnade.
-      for (const left of [6,72]) {
+      for (const left of [7,73]) {
         for (let i=0;i<3;i++) {
-          const u=left+i*7.4;
-          r(u,57,7,34,ink);
-          cutPane(c,u+.65,58,5.7,31,(i===1)===hall);
+          const u=left+.5+i*19/3;
+          r(u,57,19/3,34,ink);
+          recessedSash(c,u+.65,58,19/3-1.3,31,(i===1)===hall,stone,.45,false);
         }
-        ledge(c,left-1,91,24,2,metal,cream);
+        frontLedge(c,left-1,91,22,1.5,metal,cream);
       }
       box(29,51,42,45,metal);
       for(const x of [4,28,69,93]){
@@ -304,21 +303,22 @@ export function building(
       if (hall) {
         box(28,5,44,47,metal);
         for(const u of [30,36,59,65]){
-          r(u,7,5,41,ink);
-          cutPane(c,u+.7,8,3.6,39,true);
+          r(u,7,5,33,ink);
+          recessedSash(c,u+.7,9,3.6,30,true,stone,.5,false);
+          r(u,39.6,5,.65,accent);
         }
         ledge(c,27,6,46,2,metal,cream);
         r(42,6,16,43,stone);
         clockFace(c,id,w,h);
       }
       ledge(c,2,54,96,4,metal,accent);
-      banner(names[id],metal,41);
+      banner(names[id],metal,hall?41:hotelSignTop);
       // The transom ends at the door lintel, even on shorter elevations.
       const lintel = 97 - 17 * entranceScale(w,h,id).sy;
-      for(let j=0;j<5;j++) {
-        const u=35+j*6;
-        r(u,55,6,lintel-55,ink);
-        cutPane(c,u+.55,56,4.9,lintel-57,j%2===0);
+      const transom=civicLobby(hall,lintel);
+      r(35,55,30,Math.max(0,lintel-55),ink);
+      if(transom.height>=4)for(let j=0;j<5;j++) {
+        recessedSash(c,35.65+j*6,transom.top,4.7,transom.height,j%2===0,stone,.45);
       }
       ledge(c,32,lintel,36,2,metal,gold);
       if (!hall) {

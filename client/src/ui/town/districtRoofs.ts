@@ -1,6 +1,13 @@
 import { insignia } from './signage';
 import {roofFixture, roofMount, returnWall, streetJoin, roofPlane} from './blockDepth';
-import {cutPane} from './windows';
+import {cutPane, recessedSash} from './windows';
+
+export function chamberFacet(mid:number,radius:number,spring:number,i:number){
+  const step=Math.PI/9;
+  const x=mid-radius*Math.cos(i*step);
+  const width=radius*(Math.cos(i*step)-Math.cos((i+1)*step));
+  return {x,width,y:spring+4*Math.sin((i+.5)*step)};
+}
 
 type Tier = [left:number,right:number,height:number,bays:number];
 type Style = 'stone'|'balcony'|'glass'|'works'|'marquee';
@@ -120,6 +127,11 @@ export function cafePanel(edges:number[],top:number,bottom:number){
   return {first,left,right,scale:Math.min((right-left-2)/36,(bottom-top-2)/28)};
 }
 
+export const hotelSignTop=41;
+export function suiteHeight(j:number,head:number,clear:number,h:number){
+  return j===3||j===4?Math.max(0,Math.min(clear,h*hotelSignTop/100-head-1)):clear;
+}
+
 export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:number, podium=podiums[id], section=districts[id]){
   const base=h*podium/100;
   const {style,stone,metal,accent,wings}=section;
@@ -138,19 +150,16 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
     const spring=top+17;
     rect(mid-radius,spring,radius*2,base-spring,ink);
     for(let i=0;i<9;i++){
-      const angle=Math.PI*i/9;
-      const x=mid-radius*Math.cos(angle);
-      const width=radius*(Math.cos(angle)-Math.cos(angle+Math.PI/9));
-      const y=spring+4*Math.sin(angle);
+      const {x,width,y}=chamberFacet(mid,radius,spring,i);
       rect(x,y,width,15-y,i<6?stone:'#8195b3');
       if(width<2.8)continue;
       rect(x+.5,y+3,width-1,18,metal);
-      cutPane(c,x+1,y+4,width-2,14,i===3||i===6,true);
+      recessedSash(c,x+1,y+5,width-2,13,i===3||i===6,stone,.55);
       // Recessed gallery at the base of the drum behind the clock.
       rect(x,y+20,width,2,ink);
       rect(x,y+20,width,1,accent);
       rect(x+.5,y+22,width-1,12,metal);
-      cutPane(c,x+1,y+23,width-2,8,i%3===0,true);
+      recessedSash(c,x+1,y+23,width-2,8,i%3===0,stone,.55);
       rect(x+.5,y+31,width-1,1,stone);
       rect(x,y+32,width,1,accent);
       rect(x,y+1,.65,20,'#fffef3');
@@ -227,9 +236,16 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
         const pier=style==='stone'||id==='cinema'||id==='alley'?1.5:
           id==='hotel'||id==='restaurant'?1.1:.65;
         const inset=Math.min(pier,pitch*.23);
-        const [head,clear]=bands[i];
+        const [head,opening]=bands[i];
+        const clear=id==='hotel'?suiteHeight(j,head,opening,h):opening;
         rect(u,v+.6,pitch-.3,floor-2,ink);
-        cutPane(c,u+inset,head,pitch-inset*2,clear,(i*3+j+a)%5<2,true);
+        const warm=(i*3+j+a)%5<2;
+        if(id==='hall'||id==='theatre'||id==='hotel'){
+          // Keep the reveal clear of the suite piers and balcony rail.
+          const pad=id==='hotel'?.5:0;
+          if(clear>2*pad)recessedSash(c,u+inset+pad,head+pad,pitch-2*(inset+pad),clear-2*pad,
+            warm,stone,Math.min(.5,inset*.55));
+        }else cutPane(c,u+inset,head,pitch-inset*2,clear,warm,true);
         // Details sit inside their bay, above the reflected glass pass.
         if(id==='restaurant'){
           // Cedar screens and a narrow brass gallery rail at the dining windows.
@@ -239,7 +255,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
           for(let n=0;n<4;n++)rect(u+n*pitch/4,v+floor-4,.7,3,metal);
         } else if(id==='hotel'){
           const middle=j===3||j===4;
-          if(middle){
+          if(middle && clear>2){
             // Stepped lintels and drawn curtains frame paired suite doors.
             for(let k=0;k<4;k++){
               const d=3-k*.7;
