@@ -381,3 +381,11 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   52 tests across six suites and production build passed on 0cfcf810.
 - [x] Local Vite demo with one followed walker at x 1188, 1288 and 1388
   on y 575. The Lab crown stayed intact at all three positions. See walkers.png.
+
+### Civic roof alignment — 2026-12-27
+
+- [x] Front deck corners align with the supporting walls. Side walls close
+  the gap down to the wing roofs. Both flights target the projected H.
+- [x] Typecheck and 26 focused geometry, projection and flight tests passed.
+  Inspected Chromium city captures in ~/Projects/Qubit-City-Review/roof-seating
+  with helicopters parked (landed.png) and away (civic-night.png).
