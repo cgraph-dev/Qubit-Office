@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — reconstrói o hospital e a delegacia com um heliponto por prédio, fixa a altura da sede e do laboratório e alinha a iluminação às janelas.
 - Cidade — aplica uma camada cromática sutil derivada do HQ às superfícies duras dos lotes, preservando padrões e fases de azulejo.
 - Cidade — varia silhuetas internas, mesas e reflexos nas janelas procedurais para evitar vistas repetidas e chapadas.
 - Cidade — verifica em captura noturna que os novos equipamentos de cobertura permanecem dentro das lajes e não cobrem a pista do aeroporto.

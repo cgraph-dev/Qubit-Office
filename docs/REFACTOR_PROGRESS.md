@@ -364,3 +364,19 @@ core, identity insignia, emergency or police trim and a dedicated rooftop
 landing platform. The live civic evidence `/tmp/live-civic6/inspect.png` was
 inspected after the change. Focused tests, typecheck and production build
 passed. Interior rendering was not changed.
+
+### Civic roofs and fixed HQ and Lab silhouettes — 2026-12-27
+
+Supersedes the earlier live civic review. The previous police render contained
+two pads. The new civic renderer owns one deck per building. The hospital
+rescue route lands on the centerline. Glass registration now excludes HQ and
+Lab crown signs. Window lights use backing pixels, including cache padding.
+
+- [x] Inspected the civic day, night and landed views and HQ and Lab close-ups.
+  Reproduce with CITY_CIVIC=1 and CHROMIUM_PATH set for scripts/capture-city-atlas.cjs.
+- [x] Built demo at 1250 by 800, Chromium, 24 demo sessions. HQ retained its
+  silhouette before, during and after hover. Evidence in
+  ~/Projects/Qubit-City-Review/civic-rebuild/check.png and landed.png.
+- [x] Checked that HQ and Lab cannot request a shorter frontage. Typecheck,
+  52 tests across six suites and production build passed on 0cfcf810.
+- [ ] A controlled followed pedestrian crossing behind Lab was not replayed.
