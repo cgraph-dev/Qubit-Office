@@ -731,3 +731,16 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   129 tests in 15 files and build passed. Vite warned about extensionless
   locale imports during config loading.
 - [ ] Physical devices and remaining small exterior structures still need review.
+
+### 2026-12-27 — Harbor cabin frames
+
+- [x] Projected shared frames onto each ferry and tug cabin face. Moved
+  navigation lights to the bow rail, corrected funnel order and kept the
+  fenders on the flat sides. Routes and vessel dimensions are unchanged.
+- [x] CITY_FLEET=1 in scripts/capture-city-atlas.cjs sampled eight headings
+  on two actual routes. Inspected ~/Projects/Qubit-City-Review/window-frames/fleet/review.jpg
+  (22b1ac39, Chromium, Firefox, WebKit in pairs of rows). The second pass
+  cleared lamps from the last pane and removed stacked fenders at the bow.
+  Typecheck, 31 tests in four files, production build and diff check passed.
+- [ ] Physical devices, other small exterior structures and exhaustive
+  citywide lighting and weather combinations remain unverified.
