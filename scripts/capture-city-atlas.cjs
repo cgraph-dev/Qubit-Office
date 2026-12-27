@@ -127,7 +127,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           refuge:[1010,38],boarding:[604,510],transfer:[1756,135],
           estate:[lots.island[0]/2,lots.island[1]/2-112],
           alley:[lots.vice[0]/2,lots.vice[1]/2-80]};
-        for(const [name,[x,y,counter]] of Object.entries(views)){
+        for(const [name,[x,y]] of Object.entries(views)){
           for(const [key,hour,t,sky] of [['day',13,10,''],['night',23,12,''],['rain',18.6,14,'rain']]){
             c.reset();
             paint(x,y,t,'none',hour,name==='terrace'?1.65:2.2,false,sky);
@@ -143,9 +143,9 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         return frames;
       }
       if(weather){
-        const views={kioskZoo:[3092,568,585],kioskSquare:[1410,260,277],kioskCivic:[387,203,214],wheel:[281,-76],ring:[418,-78],carousel:[208,-85],fair:[308,-70],beacon:[400,711],westCrane:[18,690],eastCrane:[296,690],cable:[1121,-40],gardenWalk:[2744,982],farmWalk:[4344,568],quay:[155,694],glasshouses:[1444,502],plaza:[180,370],
+        const views={wheel:[281,-76],ring:[418,-78],carousel:[208,-85],fair:[308,-70],beacon:[400,711],westCrane:[18,690],eastCrane:[296,690],cable:[1121,-40],gardenWalk:[2744,982],farmWalk:[4344,568],quay:[155,694],glasshouses:[1444,502],plaza:[180,370],
           rentals:[3191,743],promenade:[3576,743],suites:[3961,743]};
-        for(const [name,[x,y,counter]] of Object.entries(views)){
+        for(const [name,[x,y]] of Object.entries(views)){
           for(const [key,hour,sky] of [['day',13,''],['night',23,''],['rain',18.6,'rain'],
             ['snow',13,'snow'],['fog',8,'fog'],['clouds',16,'clouds']]){
             c.reset();
@@ -182,7 +182,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const views={core:[670,370],finance:[732,492],hq:[732,318],downtown:[666,474],commercial:[467,467],residential:[730,77],civic:[603,256],
         marina:[630,670],waterfront:[156,744],forest:[92,134],fair:[315,-82],snow:[1000,-70],
         cave:[1124,55],junction:[932,304],entertainment:[2130,351],airport:[3284,40],resort:[3940,856],farm:[4344,520],zoo:[3210,495],garden:[2744,865]};
-      for(const [name,[x,y,counter]] of Object.entries(views))for(const zoom of [.7,1.65]){
+      for(const [name,[x,y]] of Object.entries(views))for(const zoom of [.7,1.65]){
         c.reset();
         paint(x,y,4,'none',13,zoom);
         frames[name+'-'+zoom]=canvas.toDataURL();
@@ -190,7 +190,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       c.reset(); paint(732,320,11,'none',23,.75); frames.night=canvas.toDataURL();
       c.reset(); paint(732,320,4,'none',13,1.65); frames.compact=canvas.toDataURL();
       c.reset(); paint(732,320,11,'none',23,.75,true); frames.inspect=canvas.toDataURL();
-      for(const [name,[x,y,counter]] of Object.entries(views)){
+      for(const [name,[x,y]] of Object.entries(views)){
         for(const [key,hour,time,sky] of [['motion',13,4.55,''],['night',23,4,''],['rain',18.6,4,'rain']]){
           c.reset();
           paint(x,y,time,'none',hour,.7,false,sky);
