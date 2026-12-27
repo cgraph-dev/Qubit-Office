@@ -444,3 +444,19 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   before, closed, half open and open. review.jpg covers nine views.
 - [ ] Other small exterior assets and all animation/weather combinations
   have not been individually verified.
+
+### Upper floors and campus displays — 2026-12-27
+
+- [x] Align the projected side windows and street windows to shared
+  clearances for cornices, balcony rails and trim. Split studio panes
+  at the floor ledges. Reserve masonry for the Bank seal.
+- [x] Review the campus kiosks and cafe. The initial counter crop hid the
+  books and plants. Restored the full room views behind framed openings.
+- [x] 550f87746dcf passed typecheck, production build and 138 tests in
+  14 files. The Chromium audit passed 34 facades at day, dusk and night.
+  CITY_UPPER=1 in scripts/capture-city-atlas.cjs captured 13 views by day,
+  night and rain. Compared with 0a817eb0 using the same camera script.
+  ~/Projects/Qubit-City-Review/window-frames/upper/before-after.png
+  and review.jpg record the comparisons and weather views.
+- [ ] Other small assets and simultaneous weather and animation states
+  beyond the captured views still need individual verification.
