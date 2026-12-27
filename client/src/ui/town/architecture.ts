@@ -8,7 +8,8 @@ import { streetDoor } from './automaticDoor';
 import { tools } from '../../world/render/drawingTools';
 import { soffit } from '../../art/town/facadeLights';
 import {pot} from './roomPlants';
-import { civicDeck } from './civicDeck';
+import { civicDeck, civicHelipad } from './civicDeck';
+import { patrolPadRise } from './districtRoofs';
 import { deckSlope } from '../../art/town/deckSlope';
 import { roofGallery } from './blockDepth';
 import { gable, crown, cupola, ledge, returns } from '../../art/town/roofForms';
@@ -620,6 +621,7 @@ export function building(
     }
     banner(names[id], ink, med ? 59 : 26);
     door();
+    civicHelipad(c,w,h,med,patrolPadRise);
   } else if (['fire', 'depot', 'station', 'prison'].includes(id)) {
     const fire = id === 'fire',
       station = id === 'station',

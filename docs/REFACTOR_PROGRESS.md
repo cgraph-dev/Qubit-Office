@@ -336,3 +336,13 @@ controlled glass reflections so entrance lights and window content remain
 legible. Close-up atlas inspection showed centered helipads and no reflection
 spill across the civic windows. Focused civic tests, typecheck and the
 day/dusk/night facade audit passed.
+
+### Live civic helipad render-order fix — 2026-12-27
+
+The live city capture exposed an ordering mismatch that the isolated facade
+atlas could not show. The shared facade reflection pass and civic glazing were
+painting over the hospital and police landing platforms, and the police pad
+anchor was outside the normalized roof datum. Civic pads now render after the
+facade, use the shared roof datum, and retain an opaque projected footprint.
+The live civic capture `/tmp/live-civic4/civic-0.7.png` visibly shows both
+helipads with their support frames. Focused civic tests and typecheck passed.

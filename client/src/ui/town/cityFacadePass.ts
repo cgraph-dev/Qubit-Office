@@ -9,7 +9,8 @@ const colors:Record<string,string>={
 export function hqFacadeDetails(c:CanvasRenderingContext2D,id:string){
   c.save();
   c.globalCompositeOperation='source-atop';
-  c.beginPath();c.rect(8,18,84,76);c.clip();
+  const top = id === 'hospital' || id === 'police' ? 28 : 18;
+  c.beginPath();c.rect(8,top,84,94-top);c.clip();
   const tint=colors[id]??'#d8ffff';
   const sweep=c.createLinearGradient(10,20,86,86);
   sweep.addColorStop(0,tint+'22');sweep.addColorStop(.42,tint+'00');sweep.addColorStop(1,'#111a35'+'18');

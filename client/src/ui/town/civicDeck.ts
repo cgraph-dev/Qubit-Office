@@ -34,18 +34,29 @@ export function civicDeck(c:CanvasRenderingContext2D,w:number,h:number,medical:b
   box(3*u,eave,93*u,2,ink);
   box(3*u,eave,93*u,.7,trim);
   soffit(c,4*u,eave,91*u);
-  if(medical){
-    // Keep the ambulance heli-deck on the building centreline. The previous
-    // 56% anchor pushed the pad over the left ward and made it read as a
-    // second, mismatched roof plane.
-    const pad = padGeometry(50*u,13*v,42*u);
-    flightDeck(c,50*u,13*v,42*u,24*v,trim);
-    for (const x of [36, 64]) {
-      box(x*u,23*v,3*u,7*v,ink);
-      box((x+.7)*u,23*v,1.2*u,7*v,trim);
-    }
-    // Keep the live ward glazing behind the dedicated landing platform.
-    registerFacadeOccluder(c,pad.left,pad.front-pad.join.lift,pad.join.face+pad.join.run,26*v-pad.front+pad.join.lift);
+  c.restore();
+}
+
+/** Draw the landing platform after the civic facade so its roof plane cannot
+ * be buried by the ward or police glazing pass. */
+export function civicHelipad(c:CanvasRenderingContext2D,w:number,h:number,medical:boolean,policeRise=0){
+  const u=w/100,v=h/100;
+  const trim=medical?'#fff1c8':'#8fb4d0';
+  const ink='#15233f';
+  c.save();
+  c.scale(1/u,1/v);
+  // Both civic pads live on the shared roof datum. The police pad used to
+  // reuse a skyline rise measured in world pixels, which pushed it above the
+  // normalized facade and made it disappear in the live city renderer.
+  const cy=medical?13*v:8*v;
+  const width=medical?42*u:38*u;
+  const bottom=medical?24*v:16*v;
+  const pad=padGeometry(50*u,cy,width);
+  flightDeck(c,50*u,cy,width,bottom,trim);
+  for (const x of medical?[36,64]:[38,62]) {
+    c.fillStyle=ink;c.fillRect(x*u,(medical?23:12)*v,3*u,medical?7*v:8*v);
+    c.fillStyle=trim;c.fillRect((x+.7)*u,(medical?23:12)*v,1.2*u,medical?7*v:8*v);
   }
+  registerFacadeOccluder(c,pad.left,pad.front-pad.join.lift,pad.join.face+pad.join.run,bottom-pad.front+pad.join.lift);
   c.restore();
 }
