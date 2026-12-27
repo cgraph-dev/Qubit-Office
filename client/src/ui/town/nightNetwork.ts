@@ -11,7 +11,7 @@ import { zebras } from './yielding';
 import { expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, terminalParking, avenues, shuttleRoad, terminalAccess } from './expansion';
 import { lamp } from './lamplight';
 import { lampPool } from './lampPool';
-import { residences } from './residential';
+import { porchLights } from './residential';
 
 type Point = { x: number; y: number; path: boolean };
 
@@ -157,8 +157,8 @@ export function streetLighting(){
         g.fillStyle=path?'#fff4cf':'#fff8d8';
         g.fillRect(x-2,y-h-1,4,3);
       }
-      // Warm spill from the porches and the court lights onto the public ways.
-      for(const {x,y} of residences)lamp(g,x,y-4,15,.88);
+      // Warm spill belongs to the two wall sconces, clear of the doorway.
+      for(const {x,y} of porchLights)lamp(g,x,y,8,.52,'amber');
       previous=key;
     }
     c.save();

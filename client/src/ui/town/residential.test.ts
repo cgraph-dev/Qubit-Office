@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { directions, lots, walking } from './harbor';
-import { residences, terraceGardens } from './residential';
+import { residences, porchLights, terraceGardens } from './residential';
 import { groundPitch } from '../../art/town/projection';
 
 for (const district of ['suburb', 'homes'] as const) {
@@ -63,4 +63,15 @@ it('links the east terraces to the spring without putting gardens on the walk gr
   }
   for(let x=1120;x<=1244;x+=4) expect(walking.walkable(x/4,82), 'x='+x).toBe(true);
   for(let y=304;y<=328;y+=4) expect(walking.walkable(311,y/4), 'y='+y).toBe(true);
+});
+
+it('projects both residential lights onto the wall outside the moving door',()=>{
+  expect(porchLights).toHaveLength(2*residences.length);
+  for(const [i,home] of residences.entries()){
+    const [left,right]=porchLights.slice(i*2,i*2+2);
+    expect((left.x+right.x)/2).toBeCloseTo(home.x);
+    expect(left.y).toBe(right.y);
+    expect((home.y-left.y)*groundPitch/home.height).toBeCloseTo(.355);
+    expect(right.x-home.x).toBeGreaterThan(home.width*.13);
+  }
 });

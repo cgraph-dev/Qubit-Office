@@ -42,6 +42,15 @@ export const residences = [...cottages, ...terraces].map((house) => ({
   upper: house.y===420 ? (house.x===1144 ? 25 : 21) : house.y===320 ? 12 : 0,
 }));
 type House = (typeof residences)[number];
+const porchFixtures=[30,65] as const;
+const fixtureTop=61,fixtureWidth=5,fixtureHeight=7;
+// Project the sprite's 100-unit elevation onto the street-light cache.
+// Building art cancels ground pitch on its vertical axis.
+export const porchLights=residences.flatMap(({x,y,width,height})=>
+  porchFixtures.map(left=>({
+    x:x+(left+fixtureWidth/2-50)*width/100,
+    y:y+(fixtureTop+fixtureHeight/2-100)*height/(100*groundPitch),
+  })));
 
 const spur = ({ x, y, lane }: Pick<House, 'x' | 'y' | 'lane'>) => [x, y, x, lane];
 export const cottagePaths = [[492, -12, 808, -12], ...cottages.map(spur)];
@@ -311,9 +320,9 @@ function elevation(house: House, variant: number) {
   if (variant % 2) for (let j = 0; j < 7; j++) r(32 + j * 5, lintel, 5, 3, j % 2 ? cream : shade);
   entranceSteps(c,house.district,50,100,15,1.35);
   c.restore();
-  for(const x of [30,65]){
+  for(const x of porchFixtures){
     r(x-1,60,7,11,ink);
-    r(x,61,5,7,'#ef9846');
+    r(x,fixtureTop,fixtureWidth,fixtureHeight,'#ef9846');
     r(x+1,61,3,6,'#fffabc');
     r(x-2,59,9,2,trim);
   }
