@@ -1,4 +1,4 @@
-import { campusHomes, gardenFence } from './gardenStreets';
+import { campusHomes, gardenFence, hedge } from './gardenStreets';
 import { hillHomes } from './hillPlan';
 import { paintedLights } from './windowFrame';
 import { returnWall, streetJoin, roofPlane } from './blockDepth';
@@ -118,6 +118,8 @@ export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
     lotFloor(c,'grass',1222,248,67,51,4);
     gardenFence(c,1224,1287,251);
     gardenFence(c,1266,1287,298);
+    hedge(c,1286,254,1286,291);
+    hedge(c,1265,254,1287,254);
     bed(c,1267,293,16,2);
     for(const {x,y} of [terraces[0],terraces[3],terraces[5]]){
       lotFloor(c,'grass',x-20,y-25,84,29,3);

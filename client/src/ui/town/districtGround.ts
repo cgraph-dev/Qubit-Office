@@ -1,4 +1,4 @@
-import { campusYards } from './gardenStreets';
+import { campusYards, hedge, gardenFence } from './gardenStreets';
 import { southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
 import { coastalBelt, eastCampus, stadiumCrossings, raceDay } from './eastCampus';
 import { campusBuildings } from './campusBuildings';
@@ -173,6 +173,12 @@ export function districtGround(layers: StreetLayer[]) {
         const u = x + w / 2;
         lotFloor(c,'grass',x,y,w,114,10);
         lotFloor(c,stone,u-33,y,66,114);
+        // Preserve the full east-west aisle through each walled garden.
+        for(const side of [x+4,x+w-4]){
+          hedge(c,side,y+7,side,y+44);
+          hedge(c,side,y+76,side,y+109);
+        }
+        gardenFence(c,x+3,x+w-3,y+4);
         for (const offset of [18,43,89,110]) {
           bed(c, x + 8, y + offset, 18, 2);
           bed(c, x + w - 26, y + offset, 18, 2);

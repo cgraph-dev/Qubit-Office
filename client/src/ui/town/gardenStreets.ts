@@ -1,3 +1,4 @@
+import { mulberry32 } from '../../../../shared/hash';
 import { bed } from '../../art/town/horticulture';
 import { lotFloor } from '../../art/town/surfaces';
 import { streetProp } from './streetProps';
@@ -7,13 +8,19 @@ type C=CanvasRenderingContext2D;
 // Gates face the east-west school walk. A shared fence belongs to one
 // parcel only. The canopy and steps must stay inside that fence.
 const courts = [
-  {left:3484,right:3640,doors:[3524,3600]},
-  {left:3864,right:4080,doors:[3900,3972,4044]},
+  {left:3484,right:3640,west:3472,east:3652,doors:[3524,3600]},
+  {left:3864,right:4080,west:3852,east:4092,doors:[3900,3972,4044]},
 ];
 export const campusHomes=courts.flatMap(({doors})=>doors.map((x,i)=>({
-  x,y:i===1?492:500,lane:532,district:i===1?'homes' as const:'suburb' as const,
+  x,y:i===1?488:496,lane:532,district:i===1?'homes' as const:'suburb' as const,
 })));
-export const homeWalks=campusHomes.map(({x,y,lane})=>[x,y,x,lane]);
+const gardenLane=436;
+const crossLane=3936;
+export const homeWalks=[
+  ...campusHomes.map(({x,y,lane})=>[x,y,x,lane]),
+  ...courts.map(({west,east})=>[west,gardenLane,east,gardenLane]),
+  [crossLane,gardenLane,crossLane,532],
+];
 
 export function gardenFence(c:C,left:number,right:number,y:number){
   const n=Math.ceil((right-left)/5);
@@ -31,22 +38,57 @@ export function gardenFence(c:C,left:number,right:number,y:number){
   }
 }
 
+// A clipped hedge has a continuous shaded face and an irregular leafy crown.
+// Keep its footprint inside the boundary even beside a narrow garden gate.
+export function hedge(c:C,x:number,y:number,u:number,v:number){
+  const rand=mulberry32(31*x+17*y+u+v);
+  const length=Math.hypot(u-x,v-y);
+  const count=Math.ceil(length/2);
+  if(!count)return;
+  c.save();
+  c.lineCap='round';
+  for(const [dy,width,color] of [[1,7,'#253c3955'],[-1,7,'#203f38'],[-2,6,'#346445'],[-4,6,'#568736']] as const){
+    c.beginPath();c.moveTo(x,y+dy);c.lineTo(u,v+dy);
+    c.strokeStyle=color;c.lineWidth=width;c.stroke();
+  }
+  for(let i=0;i<count;i++){
+    const t=(i+.5)/count;
+    const a=x+t*(u-x),b=y+t*(v-y)-4;
+    for(let j=0;j<6;j++){
+      const dx=rand()*5-3,dy=rand()*5-3;
+      c.fillStyle=dy+dx*.5>0?'#377744':rand()<.4?'#b4d86c':'#80b449';
+      c.fillRect(a+dx,b+dy,1.3,1);
+    }
+    if(rand()<.18){
+      c.fillStyle='#ffcb84';c.fillRect(a,b,1.2,1.1);
+    }
+  }
+  c.restore();
+}
+
 export function campusYards(c:C){
   c.save();
-  function plant(x:number,y:number,k:number,kind:'tree'|'bush'='tree'){
-    const s=streetProp(kind,x,y,x+y);
+  function plant(x:number,y:number,k:number){
+    const s=streetProp('tree',x,y,x+y);
     c.drawImage(s.canvas,x-s.ax*k,y-s.ay*k,s.width*k,s.height*k);
   }
   for(const {left,right,doors} of courts){
     lotFloor(c,'grass',left,400,right-left,118,5);
     gardenFence(c,left+2,right-2,408);
     for(let x=left+12;x<right-5;x+=21){
-      plant(x,430+3*Math.sin(x),.56+.13*Math.cos(x));
+      plant(x,425+2*Math.sin(x),.56+.13*Math.cos(x));
     }
+    lotFloor(c,'promenade',left,gardenLane-6,right-left,12);
+    if(left<crossLane && right>crossLane)
+      lotFloor(c,'promenade',crossLane-6,gardenLane+6,12,518-gardenLane-6);
     const seams=[left,...doors.slice(1).map((x,i)=>(x+doors[i])/2),right];
     for(const [i,x] of seams.entries()){
       const u=x+(i===0?8:i===doors.length?-8:0);
-      for(let y=445;y<505;y+=10)plant(u,y,.51,'bush');
+      if(u===crossLane){
+        for(const dx of [-11,11])hedge(c,u+dx,449,u+dx,507);
+        continue;
+      }
+      hedge(c,u,448,u,510);
       plant(u,461,.66);
       plant(u,494,.57);
     }

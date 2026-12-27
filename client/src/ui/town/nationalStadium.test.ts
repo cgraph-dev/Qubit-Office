@@ -27,3 +27,27 @@ it('routes from the terminal to the stadium entrance and the new jetty',()=>{
     expect(path.slice(-2)).toEqual([x*2,y*2]);
   }
 });
+
+it('links both sides of the inlet to tennis with a walkable deck',async()=>{
+  const {channelDeck,lookoutGates,lookoutWalk}=await import('./expansion');
+  const {walking}=await import('./harbor');
+  for(const x of lookoutGates){
+    for(let y=0;y<=40;y+=4)expect(walking.walkable(x/4,y/4)).toBe(true);
+    const trip=directions(x*2,80,channelDeck.west*2,channelDeck.y*2);
+    expect(trip.slice(-2)).toEqual([channelDeck.west*2,channelDeck.y*2]);
+  }
+  for(let x=channelDeck.west;x<=channelDeck.east;x+=4)
+    expect(walking.walkable(x/4,channelDeck.y/4)).toBe(true);
+  for(let i=0;i<lookoutWalk.length;i+=2)
+    expect(walking.walkable(lookoutWalk[i]/4,lookoutWalk[i+1]/4)).toBe(true);
+});
+
+it('routes from the airport road through the residential garden lanes',async()=>{
+  const {homeWalks}=await import('./gardenStreets');
+  const {walking}=await import('./harbor');
+  for(const [x,y,u,v] of homeWalks){
+    for(let i=x;i<=u;i+=4)for(let j=y;j<=v;j+=4)
+      expect(walking.walkable(i/4,j/4),[i,j].join(',')).toBe(true);
+  }
+  expect(directions(3852*2,388*2,3936*2,532*2).slice(-2)).toEqual([7872,1064]);
+});

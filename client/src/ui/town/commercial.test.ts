@@ -396,3 +396,12 @@ it('routes both sides of the shopping garden and keeps planted strips off the wa
     for(let x=512;x<=536;x+=4)expect(network.walkable(x/4,y/4)).toBe(true);
   }
 });
+
+it('keeps the theatre garden gates connected and the hedges clear',()=>{
+  for(let y=224;y<=236;y+=4){
+    for(const x of [356,388,412])expect(network.walkable(x/4,y/4)).toBe(true);
+  }
+  for(let y=248;y<=256;y+=4){
+    for(const x of [372,400])expect(network.walkable(x/4,y/4),[x,y].join(",")).toBe(false);
+  }
+});

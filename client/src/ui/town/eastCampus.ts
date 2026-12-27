@@ -3,7 +3,7 @@ import { mulberry32 } from '../../../../shared/hash';
 import { crossings } from './southBeachPlan';
 import { jet } from '../../art/town/flight';
 import { tools } from '../../world/render/drawingTools';
-import { coveWalks, stadiumCircuit, stadiumRing, stadiumWalks, northConcourse } from './expansion';
+import { channelDeck, lookoutGates, lookoutWalk, coveWalks, stadiumCircuit, stadiumRing, stadiumWalks, northConcourse } from './expansion';
 import { jetty } from './gardenWater';
 import { nationalStadium, stadiumLife, onOval, arena, ovalLength } from './nationalStadium';
 import { coconut } from './palm';
@@ -41,12 +41,47 @@ function planting(c:C,x:number,y:number,i:number){
   }
 }
 
+function channelPath(){
+  const path=new Path2D();
+  path.moveTo(lookoutWalk[0],lookoutWalk[1]);
+  for(let i=2;i<lookoutWalk.length;i+=2)path.lineTo(lookoutWalk[i],lookoutWalk[i+1]);
+  return path;
+}
+
+function shoreCircuit(c:C){
+  const {west,east,y}=channelDeck;
+  const path=channelPath();
+  c.save();
+  c.lineJoin='round';
+  for(const [width,color] of [[17,'#7c6848'],[15,'#ffe7a7'],[12,'#dcac68']] as const){
+    c.lineWidth=width;c.strokeStyle=color;c.stroke(path);
+  }
+  // The deck floor runs across the inlet. Keep piles vertical in screen space.
+  c.fillStyle='#15364b66';c.fillRect(west+4,y-5,east-west,22);
+  c.fillStyle='#543e37';c.fillRect(west,y-10,east-west,21);
+  for(let x=west;x<east;x+=4){
+    c.fillStyle=x%8?'#d18a51':'#c27b45';c.fillRect(x,y-9,3.6,18);
+    c.fillStyle='#ffd994';c.fillRect(x,y-9,.7,18);
+  }
+  for(const v of [y-9,y+10]){
+    c.fillStyle='#633738';c.fillRect(west,v-4,east-west,2);
+    c.fillStyle='#ffc574';c.fillRect(west,v-4,east-west,.7);
+    for(let x=west;x<=east;x+=16){
+      c.fillStyle='#412e38';c.fillRect(x-1.6,v-6,3.2,8);
+      c.fillStyle='#ac613e';c.fillRect(x-1,v-5,1.3,6);
+      c.fillStyle='#ffdf98';c.fillRect(x-1.5,v-6,3,1.4);
+    }
+  }
+  c.restore();
+}
+
 // Keep runway thresholds clear. The exposed edges use low stone and scrub,
 // rising into irregular woods in the lee of the inlet and the arena.
 export function coastalBelt(c:C,shore:Path2D){
   const {oval,box}=tools(c);
   const m=c.getTransform();
   const road=new Path2D(stadiumCircuit);
+  const trail=channelPath();
   c.save();
   c.clip(shore);
   for(let y=-550;y<760;y+=11){
@@ -66,6 +101,10 @@ export function coastalBelt(c:C,shore:Path2D){
         const dx=Math.max(0,Math.abs(a-5520)-540);
         const dy=Math.max(0,Math.abs(b-162)-172);
         if(dx*dx+dy*dy<481*481)continue;
+      }
+      if(a>4070 && a<4532){
+        c.lineWidth=44;
+        if(c.isPointInStroke(trail,p.x,p.y)||c.isPointInStroke(trail,p.x,p.y-13*m.d))continue;
       }
       c.lineWidth=38;
       const fringe=c.isPointInStroke(shore,p.x,p.y);
@@ -196,6 +235,7 @@ export function eastCampus(c:C){
   if(view.f-128*view.d>=0)airfield(c);
   if(view.e+4100*view.a<c.canvas.width){
     c.lineWidth=52;c.strokeStyle=sidewalkStone(c);c.stroke(new Path2D(stadiumCircuit));
+    shoreCircuit(c);
     tennis(c);
     if(view.f+700*view.d<c.canvas.height)cove(c);
     if(view.e+4600*view.a<c.canvas.width){
@@ -223,12 +263,14 @@ export function stadiumCrossings(c:C){
   c.lineWidth=1.2;c.strokeStyle=white;c.setLineDash([9,8]);
   const keep=new Path2D();
   keep.rect(0,-600,6700,2400);
+  for(const x of lookoutGates)keep.rect(x-10,-2,20,36);
   for(const x of crossings)for(const y of [784,968])keep.rect(x-11,y-18,22,36);
   for(const x of [4992,6048])keep.rect(x-18,766,36,36);
   c.save();c.clip(keep,'evenodd');
   c.stroke(new Path2D(stadiumCircuit));c.restore();c.setLineDash([]);
   c.fillStyle=white;
   for(let i=-6;i<=6;i+=3){
+    for(const x of lookoutGates)c.fillRect(x+i,1,1.6,30);
     c.fillRect(4517,192+i,30,1.6);
     for(const x of crossings)for(const y of [784,968])c.fillRect(x+i,y-15,1.6,30);
     for(const x of [4160,4428])c.fillRect(x+i,349,1.6,30);

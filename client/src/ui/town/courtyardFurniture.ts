@@ -1,3 +1,4 @@
+import { gardenFence, hedge } from './gardenStreets';
 import { returnWall } from './blockDepth';
 import { windowFrame } from './windowFrame';
 import { glazing } from './facadeGlass';
@@ -226,7 +227,16 @@ export function civicPockets(c:C):StreetLayer[] {
       glow(g,_t,n){for(const offset of [-20,20])lamp(g,x+offset,539,17,n*.65);}});
   }
   lotFloor(c,'grass',366,156,37,33,6);
+  hedge(c,400,171,400,187);
+  gardenFence(c,368,401,160);
   bed(c,375,186,22,1);
+  // Keep the ticket counter on axis with the gate. The two paths past
+  // the garden meet again on the north side of the tunnel mouth.
+  for(const x of [365,395]){
+    lotFloor(c,'grass',x,245,13,12,3);
+    hedge(c,x+1,251,x+12,251);
+    gardenFence(c,x+1,x+12,257);
+  }
   seat(c,386,170);
   layers.push(
     kiosk(387,214,'#a43548',1.24),

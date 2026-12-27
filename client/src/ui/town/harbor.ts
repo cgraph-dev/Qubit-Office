@@ -21,7 +21,7 @@ import { linkApproaches, joinVerges, widenPromenades } from './sidewalks';
 import { garageCrossingY } from './dispatch';
 import { greenhouseWalks, squareWalks } from './publicSquares';
 import {groundPitch} from '../../art/town/projection';
-import { northConcourse, campusWalks, estateWalks, zooLinks, zooDecks, beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
+import { lookoutWalk, northConcourse, campusWalks, estateWalks, zooLinks, zooDecks, beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
 import { districtGround } from './districtGround';
 import { exteriorDistrict } from '../../art/town/exteriorPlans';
 import {track} from './streetTrack';
@@ -249,7 +249,6 @@ street(92, 196, 92, 208, 144, 208, 152, 200);
 // Both sides of the theatre lead to the park. The west walk also serves
 // the station forecourt without cutting through its platform.
 street(304, 136, 304, 144, 356, 144, 356, 276);
-street(356, 224, 388, 224, 388, 236);
 street(304, 144, 160, 144, 160, 276);
 // Keep transfers on the landward edge of T1, clear of the track at 308.
 street(160, 292, 256, 292);
@@ -631,6 +630,7 @@ routes.cells.set(network.cells, northRows * network.w);
 // One-way-in shop aisles terminate at doors, off the through street grid.
 for(const points of greenhouseWalks) trace(routes,northRows,points);
 trace(routes,northRows,northConcourse);
+trace(routes,northRows,lookoutWalk);
 for(const points of beachWalks) trace(routes,northRows,points);
 for (const points of ridgePaths) trace(routes, northRows, points);
 for (const points of harborTrails) trace(routes,northRows,points);

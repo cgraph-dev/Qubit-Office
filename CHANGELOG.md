@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — redesenha as margens entre o aeroporto e o estádio, liga a trilha costeira às quadras por uma passarela e duas faixas de pedestres. Abre caminhos junto ao teatro e acrescenta cercas vivas às casas.
 - Cidade — integra a nascente ao pátio residencial e alinha cercas, jardins e árvores às entradas das casas.
 - Cidade — reúne o banco, a corretora e a bolsa no distrito financeiro. Leva o fliperama à praça do café e abre duas calçadas ao redor de um jardim entre o mercado e o restaurante.
 - Cidade — transfere a fazenda para as terras agrícolas do sul, reúne as quadras e a piscina junto à praia e leva o parque à entrada do estádio. Abre cinco casas com jardins cercados perto da escola e altera o litoral.
