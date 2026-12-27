@@ -19,7 +19,7 @@ import { courtyardFurniture, furnish, readingLights, readingTerrace } from './co
 import { groundFinish, groundTransition, lotFloor } from '../../art/town/surfaces';
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat, turf } from '../../art/town/horticulture';
-import { gable, cupola } from '../../art/town/roofForms';
+import { gardenPavilions } from './gardenPavilions';
 import { parkingRows, gardenEntries, campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
@@ -50,7 +50,7 @@ function zooCourts(c:C){
   }
 }
 export function districtGround(layers: StreetLayer[]) {
-  layers.push(...campusBuildings(), ...readingLights(), fountainLayer(3027,448), ...resortLights(), ...waterFeatures(), ...marinaFronts());
+  layers.push(...gardenPavilions(), ...campusBuildings(), ...readingLights(), fountainLayer(3027,448), ...resortLights(), ...waterFeatures(), ...marinaFronts());
   // Bake just the shrine and its paths. The coast and boulevards stay vector.
   const tile = document.createElement('canvas');
   tile.width = estate[2] * 3;
@@ -172,14 +172,8 @@ export function districtGround(layers: StreetLayer[]) {
           if(x===2810){
             c.save();c.translate(u,v);
             if(y===416){
-              // Bell pavilion
-              for(const dx of [-16,12])box(dx,-10,4,27,'#803743');
-              gable(c,-23,-25,46,16,'#566285','#26324e','#be7752','#ffcf81');
-              for(const d of [-16,12]){
-                box(d+1,-8,1,24,'#ed9150');box(d-1,12,6,3,'#e1ae6e');
-              }
-              silhouette(c,'M-2 -8H2V-5Q9 -5 9 5L12 9H-12L-9 5Q-9 -5 -2 -5Z','#c39552','#302639');
-              box(-7,1,3,6,'#ffd991');oval(0,10,3,2,'#432d36');
+              // Only the stone footing belongs in the path atlas.
+              oval(0,16,22,4,'#221b3955');
               box(-21,17,42,3,'#b59279');
             }else{
               // Stone labyrinth
@@ -464,14 +458,7 @@ export function districtGround(layers: StreetLayer[]) {
     jetty(c,3500,173,221,18);
     lotFloor(c,'hearth',3460,219,104,30,4);
     seat(c,...islandSeat,'coast');
-    for(const x of [3516,3556]){
-      box(x,220,4,24,'#653737');
-      box(x+1,222,1,20,'#d6884e');
-      enamel(c,'coast',x+2,230);
-    }
-    gable(c,3509,204,58,18,'#347684','#263955','#b25f46','#fdce7a');
-    cupola(c,3538,208,14,9,'#8bd7c9','#387d7b','#254358','#ffcf71');
-    bed(c,3526,247,24,2);
+    oval(3538,243,25,4,'#221b3955');
     for(const {stripes} of resortCrossings)
       for(const [x,y,w,h] of stripes)box(x,y,w,h,'#fff2cd');
     for(const x of campusCrossings)

@@ -142,6 +142,7 @@ export function waterFeatures():StreetLayer[]{
     }
   },'ice');
   for(const x of [2558,2871])for(const y of [503,586]){
+    if(x===2871 && y===503)continue; // Bell pavilion has its own post lamps.
     at(x,y,(g,t)=>{
       const {oval}=tools(g);
       for(let j=0;j<3;j++){

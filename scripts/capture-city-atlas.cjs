@@ -106,6 +106,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         for(const {kind,x,face} of town.clubDecks)
           views['club'+kind]=[x,face-(kind==='sailing'?34:19)];
         Object.assign(views,{
+          bellCourt:[2871,504],islandGarden:[3538,222],
+          schoolCounter:[3388,546,566],plantCounter:[3440,548,566],coffeeCounter:[3756,426,452],
           florist:[236,369],coffeeRoom:[120,387],clockPavilion:[551,69],
           cafeDepth:[120,387,409],floristDepth:[236,369,389],clockDepth:[551,69,90],
           fernDepth:[1336,551,572],
@@ -140,7 +142,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           const [x,y,,h]=lots[site];
           views[site]=[x/2,y/2-h*.44];
         }
-        const zooms={florist:4.7,coffeeRoom:4.5,clockPavilion:4.8,
+        const zooms={bellCourt:5,islandGarden:4.7,coffeeCounter:4,florist:4.7,coffeeRoom:4.5,clockPavilion:4.8,
           palms:5,orchids:5,ferns:5,nursery:5,clubsailing:3.5,clubrental:6,clubrescue:6,catchRow:2,gardenRow:2,
           chapel:5.8,kioskCivic:8,wheel:3.25,carousel:4,ring:6,westCrane:6,eastCrane:6,
           cable:6,pool:4,football:4,court:4,barn:4,beacon:4,campus:3,terraceCafe:3};
