@@ -1,4 +1,4 @@
-import { podiums, districtRoof, districts, diningGallery } from './districtRoofs';
+import { podiums, venueRows, districtRoof, districts, diningGallery } from './districtRoofs';
 import { metropolis } from './metropolitan';
 import { commercialRoof } from './commercial';
 import { entranceSteps } from '../../art/town/forecourt';
@@ -896,17 +896,8 @@ export function building(
     box(4, 17, 92, 80, wall);
     masonry(c, 5, 19, 90, 76, 3);
     if (districts[id]) {
-      ledge(c,3,20,94,3,wall,trim);
+      frontLedge(c,3,20,94,2,wall,trim);
       r(4,21,92,1,ink);
-      if(id==='studio'){
-        const peak=-rise*100/h;
-        for(let i=0;i<9;i++){
-          const half=1+i*.24;
-          r(80.5-half,peak-6+i,half*2,1,ink);
-          r(80.5-half,peak-6+i,.65,1,cream);
-        }
-        for(const y of [peak-4,peak-1])r(77,y,7,1,'#ffb771');
-      }
     } else if (id === 'tech' || id === 'arcade') commercialRoof(c,id);
     else roofDeck(c,id);
     const cases = displayCases(w, h,id);
@@ -953,38 +944,42 @@ export function building(
       // follows the studio slabs. Theatre loggias have arched openings.
       const rise=signY-26;
       box(x,24,20,rise+2,frame);
-      if (id==='studio'){
-        const floors=[26,26+rise*.35,26+rise*.72,signY];
-        for(let i=0;i<floors.length-1;i++){
-          const slab=floors[i],head=slab+(i?2:0),sill=floors[i+1]-2;
-          for(let bay=0;bay<3;bay++){
-            cutPane(c,x+1+bay*6,head,5,sill-head,bay===1,true);
+      if(id==='studio'||id==='alley'){
+        const rail=id==='alley';
+        const rows=venueRows(signY,rail);
+        for(const [i,{head,sill,bottom}] of rows.entries()){
+          r(x+1,head-1,18,bottom-head,canopy);
+          for(const [j,u] of [x+1.6,x+10.6].entries()){
+            recessedSash(c,u,head,7.8,sill-head,(i+j)%2===0,accent);
           }
-          if(i){
-            ledge(c,x-1,slab,22,2,'#28487b','#fbc279');
-            r(x+1,slab+1,18,1,'#0c2747');
+          if(rail){
+            r(x+1,sill+1,18,3,frame);
+            for(let k=0;k<6;k++)r(x+2+k*3,sill+1,.65,3,trim);
+            r(x+.5,sill+1,19,.65,accent);
           }
+          frontLedge(c,x,bottom-1,20,1,canopy,accent);
         }
       } else if(id==='cinema' || id==='cabaret'){
         const rim=id==='cinema'?'#ffbf5b':'#fe84ad';
-        for(const u of [x+1,x+10]){
-          disc(u+4,32,4.5,rim);
-          disc(u+4,32,3.5,'#ffecac');
-          r(u,32,8,rise-8,rim);
-          cutPane(c,u+1,32,6,rise-9,true,true);
+        for(const u of [x+1,x+10.5]){
+          const mid=u+4.25;
+          disc(mid,32,4.25,rim);
+          disc(mid,32,3.45,ink);
+          disc(mid,32,2.8,'#ffecac');
+          r(mid-.32,29,.64,3,frame);
+          r(u,32,8.5,signY-34,rim);
+          // Transom and lower casement share the same reveal.
+          const split=32+(signY-36)*.38;
+          recessedSash(c,u+.9,33,6.7,split-33,true,rim);
+          recessedSash(c,u+.9,split+1.25,6.7,signY-split-5.25,true,rim);
         }
-        ledge(c,x-1,signY-2,22,3,canopy,rim);
-      } else if(id==='arcade'){
-        // Keep painted glass out of the hanging sign footprint.
+        frontLedge(c,x,signY-2,20,1.2,canopy,rim);
+      }else if(id==='arcade'){
         for(let v=50;v<signY-1;v+=3)r(x+1,v,18,1,side<0?'#29a4ba':'#ca377a');
       }else{
-        const rows = rise>=32?3:2;
-        const pitch=rise/rows;
-        for(let i=0;i<rows;i++){
-          const y=26+i*pitch;
-          glass(x+2,y,16,pitch-3.5,(i===1)===(side<0));
-          ledge(c,x,y+pitch-2,20,2,canopy,accent);
-          if(neon)for(let k=0;k<5;k++)r(x+2+k*3.5,y+pitch-5,1,3,accent);
+        for(const {head,sill,bottom} of venueRows(signY,false)){
+          displayBay(x+2,head,16,sill-head,side<0);
+          frontLedge(c,x,bottom-1,20,1,canopy,accent);
         }
       }
       if (id === 'studio') box(x,signY,20,12,'#4e2034');
@@ -1004,9 +999,9 @@ export function building(
       box(left, top - 1, width, height + 2, frame);
       if (id === 'cinema') {
         // Brass ticket booths with a speaking grille and a projecting counter.
-        glass(left + 2, top + 1, width - 4, height - 5, true);
+        displayBay(left+1,top,width-2,height-8,true);
         for (const dx of [-2, 0, 2]) r(left + width / 2 + dx, bottom - 7, 1, 2, gold);
-        ledge(c, left - 1, bottom - 4, width + 2, 2, '#992e42', cream);
+        frontLedge(c,left,bottom-4,width,1.3,'#992e42',cream);
         for (let u = 2; u < width - 1; u += 3) r(left + u, bottom - 2, 1, 2, gold);
       } else if (id === 'arcade') {
         // Two cabinets under the hanging blade signs.
@@ -1024,7 +1019,7 @@ export function building(
         for (const dx of [4, 7]) r(left + width - dx, bottom - 4, 2, 1, rim);
       } else if (id === 'studio') {
         // Soundproof control booth and a recessed tally lamp.
-        glass(left + 2, top + 4, width - 4, height - 5, side > 0);
+        displayBay(left+1,top+3.5,width-2,height-5,side>0);
         r(left + 3, top, width - 6, 3, '#421e35');
         r(left + 4, top + 1, width - 8, 1, '#ff7153');
       } else if (id === 'tech') {
@@ -1032,19 +1027,19 @@ export function building(
         for (let u = 2; u < width - 2; u += 2) r(left + u, bottom - 2, 1, 2, '#72bace');
         r(left + 1, top, width - 2, 1, '#d7ffff');
       } else if (id === 'alley') {
-        glass(left + 2, top, width - 4, height - 4, true);
+        displayBay(left+1,top,width-2,height-5,true);
         for (let u = 1; u < width - 1; u += 3) r(left + u, bottom - 4, 2, 4, '#a35b3d');
-        ledge(c, left, bottom - 5, width, 1, '#763b32', cream);
+        frontLedge(c,left,bottom-3.5,width,1,'#763b32',cream);
       } else {
-        glass(left + 2, top, width - 4, height - 1, true);
+        displayBay(left+2,top+2,width-4,height-4,true);
         for (let j = 0; j < 5; j++) {
-          const span = 5 - j;
+          const span = j<2?5-j:1;
           r(left + 1, top + j, span, 1, '#b93b68');
           r(left + width - 1 - span, top + j, span, 1, '#b93b68');
         }
         r(left + 1, top, width - 2, 1, gold);
       }
-      ledge(c, left - 1, bottom, width + 2, 3, canopy, accent);
+      frontLedge(c,left-1,bottom,width+2,1.2,canopy,accent);
     }
     if(id==='cinema'||night){
       // A stepped, lamp-lined marquee ends above the display cases.

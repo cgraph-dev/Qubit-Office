@@ -1,3 +1,4 @@
+import {studioMast,venueRows,districts} from './districtRoofs';
 import { bays, residentialElevation, residentialLights, displayCases, serviceOpening, civicSignY, facadeSignY, entranceScale } from '../../art/town/cityScale';
 import { approach, approachTime } from './excursions';
 import { setback } from '../../art/town/forecourt';
@@ -203,5 +204,28 @@ it('steps the western Cabaret wing below the two passing lanes', async () => {
     const top = base-(height+rise)/groundPitch;
     // Allow room for the stripe, the passing pose and projecting trim.
     expect(west > 2032+10 || top > 368+13).toBe(true);
+  }
+});
+
+it('keeps the broadcast mast on the upper deck and venue frames above balcony rails',()=>{
+  const sites:typeof lots={};
+  for(const [id,[x,y,w,h]] of Object.entries(lots))sites[id]=[x/2,y/2,w/2,h/2];
+  for(const id of ['studio','alley']){
+    const w=frontageWidth(id,sites[id][2]),h=facadeHeight(id,sites);
+    const sign=displayCases(w,h,id).sign;
+    const rows=venueRows(sign,id==='alley');
+    for(const row of rows){
+      expect(row.sill-row.head).toBeGreaterThanOrEqual(6);
+      expect(row.bottom-row.sill).toBeGreaterThanOrEqual(id==='alley'?5:3);
+    }
+    expect(rows[1].bottom).toBeCloseTo(sign);
+    if(id==='studio'){
+      const mast=studioMast(w,h);
+      const [left,right,height]=districts.studio.wings[1];
+      expect(mast.x-3).toBeGreaterThan(w*(left+(right-left)*.5)/100);
+      expect(mast.x+3).toBeLessThan(w*right/100);
+      expect(mast.y).toBeLessThan(5-height);
+      expect(mast.tip-1.5).toBeGreaterThan(-height-10);
+    }
   }
 });

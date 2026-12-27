@@ -8,13 +8,13 @@ import {bed, seat as cityBench} from '../../art/town/horticulture';
 import {lotFloor,groundFinish,registerGround} from '../../art/town/surfaces';
 import { streetDoor } from './automaticDoor';
 import { coconut } from './palm';
-import { gable, ledge, returns } from '../../art/town/roofForms';
+import { gable, frontLedge, ledge, returns } from '../../art/town/roofForms';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
 import { cityScale, facadeDensity } from '../../art/town/cityScale';
 import { standApproaches } from '../../art/town/flight';
 import { lamp } from './lamplight';
 import { signFace } from './signage';
-import { drawElevation, beginWindows, cutPane, paintWindows, type WindowVisit } from './windows';
+import { drawElevation, beginWindows, cutPane, recessedSash, paintWindows, type WindowVisit } from './windows';
 import { masonry, windowBay } from './materials';
 import { guardLane, leafletSites, storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalWings, terminalLips, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
 
@@ -823,24 +823,23 @@ function courtyard(c: C, id: string) {
 }
 
 // A two-pass stencil on the roll-up shutters, below the shop signs.
-function tag(c: C, x: number, y: number, colour: string, word: string) {
-  c.save();
-  c.translate(x, y);
-  c.transform(1, -.12, -.18, 1, 0, 0);
-  c.font = 'italic 900 12px monospace';
-  c.textAlign = 'center';
-  c.lineJoin = 'round';
-  c.lineWidth = 3;
-  c.strokeStyle = '#281c43';
-  c.strokeText(word, 0, 0, 28);
-  c.fillStyle = colour;
-  c.fillText(word, 0, 0, 28);
-  c.fillRect(-13, 1, 27, 1);
-  for (const u of [-12, 4, 8]) c.fillRect(u, 1, 1, u === 4 ? 5 : 3);
-  c.fillStyle = ivory;
-  c.fillRect(-12, -9, 6, 1);
-  c.fillRect(10, -11, 2, 2);
-  c.restore();
+// Four enamel letters in the middle six awning panels. The lower
+// valance belongs to the animated lamp row, not the lettering.
+function marketPlate(c:C,x:number){
+  const {box}=tools(c);
+  box(x-12,49,24,10,ink);
+  box(x-11.5,49.5,23,9,'#be6480');
+  box(x-11,50,22,8,'#2e2146');
+  box(x-11,49.5,22,.5,ivory);
+  // V ! C E in a five-column grid, with a narrow exclamation mark.
+  const glyphs=[[17,17,17,17,10,10,4],[4,4,4,4,4,0,4],
+    [15,16,16,16,16,16,15],[31,16,16,30,16,16,31]];
+  for(const [i,rows] of glyphs.entries()){
+    const origin=x+[-10,-6,-1,5][i];
+    for(const [j,row] of rows.entries()){
+      for(let k=0;k<5;k++)if(row&(16>>k))box(origin+k,50.5+j,1,1,j<2?ivory:'#ff9abb');
+    }
+  }
 }
 
 // The shared HQ threshold paints the leaves and steps exactly once.
@@ -1211,32 +1210,45 @@ function estate(c: C) {
 
 
 
+// The housing occupies the entire mechanical storey. Keep its axis
+// shared with the moving blades, clear of the clerestory and exhaust.
+const marketFans=[22,104] as const;
+const rotorY=14;
 function alley(c: C) {
-  const { box, panel, shape, glass, crate } = brushes(c);
+  const { box, panel, shape, crate } = brushes(c);
   const gold = '#ffbe56';
   panel(4, 26, 128, 62, '#a3684e');
   for (let j = 0; j < 14; j++)
     for (let i = 0; i < 13; i++)
       box(5 + 9 * i + (j % 2) * 4, 29 + j * 4, 8, 3, (i * 7 + j) % 5 ? '#c88556' : '#da9c64');
-  ledge(c,3,22,130,5,'#884942',gold);
-  // Glazed workshop with louvred fan housings either side of the sign.
   const deck=streetJoin(4,132,136,12,88);
   panel(4,12,deck.face,11,'#6a383d');
-
-  returnWall(c,4+deck.face,12,88,deck.run,deck.lift,gold,14);
+  returnWall(c,132,12,88,deck.run,deck.lift,gold,14);
   roofPlane(c,4,12,deck,'#794452',gold,true);
-  for(const u of [6,33,40,86,126]){
-    cutPane(c,u,14,5,6,false,true);
+  frontLedge(c,4,22,128,2,'#884942',gold);
+  for(const [left,right] of [[5,12],[35,46],[89,94],[117,131]]){
+    const count=Math.max(1,Math.floor((right-left)/5));
+    const pitch=(right-left)/count;
+    for(let i=0;i<count;i++){
+      recessedSash(c,left+i*pitch+.65,14,pitch-1.3,6,false,gold);
+    }
   }
-  for (const x of [22, 104]) {
+  for(const x of marketFans){
     roofFixture(c,x-9,22,18,16,3,'#685c72',gold);
-    ledge(c,x-10,5,20,3,'#a88572',ivory);
-    panel(x-6,8,12,12,'#28263e');
+    panel(x-6,rotorY-6,12,12,'#171c36');
     for(let u=0;u<4;u++)box(x-5+u*3,20,2,.8,gold);
+    for(const side of [-1,1]){
+      box(x+side*7-.65,9,1.3,10,'#332c4a');
+      box(x+side*7-.65,9,.5,10,'#bc99a0');
+    }
   }
-  panel(119, 1, 6, 15, '#696a78');
-  roofFixture(c,117,5,10,3,2,'#afb4bf',ivory);
-  for (const x of [9, 28, 91, 110]) glass(x, 29, 15, 16, x === 28);
+  roofFixture(c,119,11,6,9,2,'#696a78',ivory);
+  for(let i=0;i<3;i++)box(120,4+i*2,4,1,ink);
+  for(const x of [9,28,91,110]){
+    panel(x-1,28,17,17,'#693e45');
+    recessedSash(c,x,29,15,14,x===28,gold);
+    frontLedge(c,x-1,44,17,1.2,'#643445',ivory);
+  }
   for (let j = 0; j < 21; j++) box(8 + j * 6, 24, 3, 2, j % 2 ? '#267786' : ivory);
   for (const x of [6, 88]) {
     panel(x, 46, 42, 4, '#633758');
@@ -1277,7 +1289,7 @@ function alley(c: C) {
   for(const x of [89,101,113]){
     cutPane(c,x,63,10,16,false,true);
   }
-  ledge(c,87,80,39,3,'#176373',gold);
+  frontLedge(c,87,80.5,39,1.5,'#176373',gold);
   for (const x of [7, 87]) {
     box(x + 1, 55, 43, 9, '#23183366');
     for (let j = 0; j < 10; j++) {
@@ -1287,6 +1299,7 @@ function alley(c: C) {
       box(u, 58, 4, 3, j % 2 ? '#12444a' : '#d69d64');
     }
   }
+  marketPlate(c,107);
   crate(107, 81);
   crate(120, 79);
 
@@ -1347,21 +1360,27 @@ function motion(c: C, id: string, t: number, night: number) {
   } else if (id === 'vice') {
     c.save();
     c.scale(1, marketScale);
-    for (const x of [22, 104]) {
+    for(const x of marketFans){
       c.save();
-      c.translate(x, 14);
-      c.rotate(t * (x === 22 ? 3 : 4));
-      for (let i = 0; i < 4; i++) {
-        box(-1, -5, 2, 4, '#adaebe');
-        c.rotate(Math.PI / 2);
+      c.translate(x,rotorY);
+      const m=c.getTransform();
+      // Compensate for the packed market elevation before rotation.
+      c.scale(Math.min(1,m.d/m.a),Math.min(1,m.a/m.d));
+      c.rotate(t*(x===marketFans[0]?3:4));
+      for(let i=0;i<4;i++){
+        box(-1,-5,2,4,'#77819c');
+        box(-1,-5,.65,4,'#d7e4f2');
+        box(-.35,-5,1.35,.8,'#a8bfd4');
+        c.rotate(Math.PI/2);
       }
-      box(-1, -1, 2, 2, ivory);
+      box(-1.3,-1.3,2.6,2.6,ink);
+      box(-.85,-.85,1.7,1.7,ivory);
       c.restore();
     }
     const beat = Math.floor(t * 5);
-    for (const x of [6, 88]) {
+    for (const x of [7, 87]) {
       for (let j = 0; j < 7; j++) {
-        const u = x + j * 6 + 2;
+        const u = x + j * 6 + 1;
         const lit = (beat + j) % 3 === 0;
         box(u, 59, 2, 2, lit ? ivory : '#fa6391');
         if (lit) lamp(c, u + 1, 60, 7, night, 'rose');
@@ -1563,11 +1582,6 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
         break;
       case 'vice':
         alley(g);
-        g.save();
-        g.translate(106,54);
-        g.scale(.64,.53);
-        tag(g,0,0,'#ffb8ec','V!CE');
-        g.restore();
         break;
       case 'airport':
         terminal(g);

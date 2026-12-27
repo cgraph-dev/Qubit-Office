@@ -62,6 +62,25 @@ export function flagMount(id:string,w:number,h:number){
   return roofMount(a*w/100,5-height,join,.6,.35);
 }
 
+// A single roof-space anchor for the broadcast mast and its live beacon.
+export function studioMast(w:number,h:number){
+  const [a,b,height]=districts.studio.wings[1];
+  const join=districtJoin(w,h,a,b,height);
+  const base=roofMount(w*a/100,5-height,join,.72,.45);
+  return {...base,tip:base.y-9};
+}
+
+// The lower wings share slab levels, with the loggia rail occupying
+// more of each floor than the broadcast control room sill.
+export function venueRows(sign:number,rail:boolean){
+  const pitch=(sign-26)/2;
+  return [0,1].map(i=>{
+    const top=26+i*pitch;
+    const bottom=top+pitch;
+    return {head:top+1,sill:bottom-(rail?5:3),bottom};
+  });
+}
+
 // The exhaust and the moving plume share the first wing's mounting point.
 export function flueMount(id:string,w:number,h:number){
   const {wings}=id==='restaurant'?diningGallery:districts[id];
@@ -485,6 +504,19 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       }
     }
     if(id==='studio' && height===high){
+      const mast=studioMast(w,h);
+      const post=mast.x;
+      rect(post-3,mast.y-1.6,6,1.8,ink);
+      rect(post-2.5,mast.y-1.4,5,.65,stone);
+      for(const side of [-1,1]){
+        for(let i=0;i<8;i++){
+          const u=post+side*(.4+i*.24);
+          rect(u-.38,mast.tip+i,.76,1.3,ink);
+          rect(u-.2,mast.tip+i,.4,1,stone);
+        }
+      }
+      for(const i of [3,6])rect(post-i*.3,mast.tip+i,i*.6,.7,accent);
+      rect(post-1.25,mast.tip,2.5,1.1,ink);
       const u=mount.x+1;
       roofFixture(c,u,deckY,face*.43,5,side*.5,metal,stone);
       for(let k=1;k<face*.43-1;k+=2)rect(u+k,deckY-3.5,.8,2.5,'#7494ac');

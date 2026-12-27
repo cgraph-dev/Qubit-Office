@@ -1,5 +1,5 @@
 import { civicPad } from './civicDeck';
-import { districts, districtJoin, flueMount } from './districtRoofs';
+import { districts, districtJoin, flueMount, studioMast } from './districtRoofs';
 import { tools } from '../../world/render/drawingTools';
 import { crown, frontLedge, ledge, returns } from '../../art/town/roofForms';
 import { displayCases, residentialElevation } from '../../art/town/cityScale';
@@ -528,10 +528,20 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number, rise
     c.scale(w / 50, h / 50);
     c.translate(-50, -100);
     if (id === 'studio') {
-      c.fillStyle = t % 2 < 0.3 ? '#ffecd0' : '#dd383e';
-      c.beginPath();
-      c.arc(80.5, -6-rise*100/h, 1.55, 0, Math.PI * 2);
-      c.fill();
+      const mast=studioMast(w,h);
+      c.save();
+      c.scale(100/w,100/h);
+      c.translate(mast.x,mast.tip-.65);
+      const flash=Math.max(0,1-(t%2)*3);
+      c.fillStyle='#fe6257';
+      c.fillRect(-.9,-.65,1.8,1.3);
+      if(flash>0){
+        c.globalAlpha*=flash;
+        c.fillStyle='#fff5c7';
+        c.fillRect(-1.7,-.22,3.4,.44);
+        c.fillRect(-.22,-1.45,.44,2.9);
+      }
+      c.restore();
       const meterBase = displayCases(w,h,id).sign + 9;
       for (const x of [12, 72]) {
         for (let i = 0; i < 6; i++) {
