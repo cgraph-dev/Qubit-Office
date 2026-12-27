@@ -716,3 +716,18 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   Typecheck, 114 tests in 12 files and production build passed.
 - [ ] Physical devices, non-Chromium engines and remaining exterior assets
   have not been exhaustively checked.
+
+### 2026-12-27 — Carriage glazing, tunnel depth and WebKit terrain
+
+- [x] Aligned five glazed bays, two doors and passenger positions. Animated door
+  travel during stops and corrected T1 draw order and portal shade.
+- [x] Fixed missing terrain after WebKit settled. CITY_RAIL=1 compares direct
+  and cached ground at four portals and four stops. Chromium, Firefox and
+  WebKit passed. Reviewed 96 captured views as contact sheets under
+  ~/Projects/Qubit-City-Review/window-frames/carriages/final/ in engines.jpg,
+  stops.jpg, portals.jpg and other.jpg. Pre-fix failure in ../debug.jpg.
+- [x] Firefox and WebKit touch emulation passed 24 departure panel cases
+  across three viewport sizes and four stops (../touch.jpg). Typecheck,
+  129 tests in 15 files and build passed. Vite warned about extensionless
+  locale imports during config loading.
+- [ ] Physical devices and remaining small exterior structures still need review.

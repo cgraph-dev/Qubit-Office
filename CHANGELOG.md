@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — alinha portas, janelas e passageiros dos trens, anima o embarque e corrige sombras e sobreposições nos túneis. Preserva o piso e os trilhos ao parar a câmera no WebKit.
 - Cidade — conecta a placa do metrô à plataforma, alinha os suportes e as faixas de alerta nas quatro paradas ferroviárias e ajusta o painel de ônibus para telas pequenas. Remove o brilho de toque que cobria os destinos.
 - Cidade — cada ponto de ônibus usa um único botão para o abrigo e o banco, com o nome do local e navegação pelas setas. A área clicável acompanha o desenho do ponto.
 - Cidade — reposiciona os pontos do laboratório, da prefeitura e do estúdio para deixar os bancos e as placas visíveis. Conecta o abrigo do estúdio à entrada e à calçada.
