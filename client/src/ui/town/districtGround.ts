@@ -1,5 +1,5 @@
 import { southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
-import { eastCampus, stadiumCrossings, raceDay } from './eastCampus';
+import { coastalBelt, eastCampus, stadiumCrossings, raceDay } from './eastCampus';
 import { campusBuildings } from './campusBuildings';
 import { marinaDecks, marinaFronts } from './marinaFront';
 import { eastLots } from './eastLots';
@@ -155,6 +155,7 @@ export function districtGround(layers: StreetLayer[]) {
     }
     c.restore();
     southBeachGround(c);
+    coastalBelt(c,shore);
     eastCampus(c);
     const stone = districtStyle('castle');
     lotFloor(c,stone,...estate);

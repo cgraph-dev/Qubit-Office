@@ -7,7 +7,7 @@ const stairs=[-31,-16] as const;
 const stairLight=displayGlazing('port',5,6);
 
 // The footing, lantern and tide share one origin, in half-scale coast units.
-export function beacon(x: number, y: number): StreetLayer {
+export function beacon(x: number, y: number, tidal = true): StreetLayer {
   const sprite = document.createElement('canvas');
   sprite.width = 216;
   sprite.height = 276;
@@ -115,7 +115,7 @@ export function beacon(x: number, y: number): StreetLayer {
       c.scale(2, 2);
       c.strokeStyle = '#bafafc';
       c.lineWidth = 0.8;
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; tidal && i < 9; i++) {
         const f = (t * 0.52 + i * 0.35) % 1;
         c.globalAlpha = 0.7 * Math.sin(Math.PI * f);
         c.beginPath();

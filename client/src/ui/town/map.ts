@@ -1,3 +1,4 @@
+import { sailHarbor } from './soundPlan';
 import { silverRange,tidalGardens } from './reservePlan';
 import { hillside } from './hillPlan';
 import { southBeach } from './southBeachPlan';
@@ -1691,8 +1692,8 @@ export function cityMap(
   }
   function showDistrict(id: string) {
     cancelWheel();
-    if(id==='southBeach'||id==='hillside'||id==='silverRange'||id==='tidalGardens'){
-      const {x,y,w,h}={silverRange,tidalGardens,hillside,southBeach}[id];
+    if(id==='sailHarbor'||id==='southBeach'||id==='hillside'||id==='silverRange'||id==='tidalGardens'){
+      const {x,y,w,h}={silverRange,tidalGardens,hillside,southBeach,sailHarbor}[id];
       frameDestination({x:x*2,y:y*2,w:w*2,h:h*2},48,3.8);
       return;
     }

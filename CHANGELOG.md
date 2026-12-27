@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — abre Sail Harbor no calçadão com clube náutico, farol, píeres e barcos. Acrescenta vegetação costeira na enseada do aeroporto e ao redor do estádio.
 - Cidade — amplia a serra ao norte com lago e trilhas e acrescenta três ilhas ao sul com lagoas, passarelas, cultivos, moinhos e aves.
 - Cidade — liga Hillside à via expressa oeste por túnel, com tráfego nos dois sentidos e travessias de pedestres nos acessos.
 - Cidade — cria Hillside com 16 casas visitáveis, seis quadras, praça com fonte, iluminação, travessias e passarela sobre o riacho. Inclui o bairro na busca e no minimapa.

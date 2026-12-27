@@ -126,7 +126,8 @@ export const gardenEntries = (['farm','garden'] as const).map(id=>{
   return {x,y,width:width*gardenGateWidth/384,end:id==='farm'?636:1040};
 });
 // Connect both stadium gates to the airport bus loop and the farm.
-export const stadiumCircuit = 'M4060 64H4112Q4132 64 4132 44V40Q4132 16 4156 16H4496Q4532 16 4532 52V324Q4532 364 4492 364H4160Q4128 364 4128 396 M4532 112V-12Q4532 -460 4980 -460H6060Q6508 -460 6508 -12V340Q6508 784 6060 784H4980Q4532 784 4532 340V260'+' '+southRoad;
+export const stadiumRing='M4532 112V-12Q4532 -460 4980 -460H6060Q6508 -460 6508 -12V340Q6508 784 6060 784H4980Q4532 784 4532 340V260';
+export const stadiumCircuit = 'M4060 64H4112Q4132 64 4132 44V40Q4132 16 4156 16H4496Q4532 16 4532 52V324Q4532 364 4492 364H4160Q4128 364 4128 396 '+stadiumRing+' '+southRoad;
 export const northConcourse=[4592,192,4592,12,4672,-172,4840,-324,5032,-400,6008,-400,6200,-324,6368,-172,6452,12,6452,192];
 const stadiumSeats=[[5392,748],[5648,748],[4188,320],[4464,320]] as const;
 export const stadiumWalks = [

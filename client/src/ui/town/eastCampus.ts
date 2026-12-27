@@ -1,7 +1,9 @@
+import { track } from './streetTrack';
+import { mulberry32 } from '../../../../shared/hash';
 import { crossings } from './southBeachPlan';
 import { jet } from '../../art/town/flight';
 import { tools } from '../../world/render/drawingTools';
-import { coveWalks, stadiumCircuit } from './expansion';
+import { coveWalks, stadiumCircuit, stadiumRing, stadiumWalks, northConcourse } from './expansion';
 import { jetty } from './gardenWater';
 import { nationalStadium, stadiumLife, onOval, arena, ovalLength } from './nationalStadium';
 import { coconut } from './palm';
@@ -37,6 +39,91 @@ function planting(c:C,x:number,y:number,i:number){
     const p=streetProp('tree',x,y);
     c.drawImage(p.canvas,x-p.ax,y-p.ay,p.width,p.height);
   }
+}
+
+// Keep runway thresholds clear. The exposed edges use low stone and scrub,
+// rising into irregular woods in the lee of the inlet and the arena.
+export function coastalBelt(c:C,shore:Path2D){
+  const {oval,box}=tools(c);
+  const m=c.getTransform();
+  const road=new Path2D(stadiumCircuit);
+  c.save();
+  c.clip(shore);
+  for(let y=-550;y<760;y+=11){
+    if(m.f+(y+12)*m.d<0||m.f+(y-60)*m.d>c.canvas.height)continue;
+    for(let x=2450;x<6620;x+=13){
+      if(m.e+x*m.a< -40||m.e+x*m.a>c.canvas.width+32)continue;
+      const rand=mulberry32(51827+x+8192*y);
+      const a=x+rand()*12,b=y+rand()*10;
+      if(a>2562 && a<3984 && b> -496)continue;
+      if(a<4100 && b> -166)continue;
+      if(a>4100 && a<4532 && b> -10)continue;
+      const p=new DOMPoint(a,b).matrixTransform(m);
+      if(p.x< -24||p.x>c.canvas.width+24||!c.isPointInPath(shore,p.x,p.y))continue;
+      c.lineWidth=86;
+      if(c.isPointInStroke(road,p.x,p.y))continue;
+      if(a>4532 && a<6508 && b> -460 && b<784){
+        const dx=Math.max(0,Math.abs(a-5520)-540);
+        const dy=Math.max(0,Math.abs(b-162)-172);
+        if(dx*dx+dy*dy<481*481)continue;
+      }
+      c.lineWidth=38;
+      const fringe=c.isPointInStroke(shore,p.x,p.y);
+      if(fringe || (a<4100&&Math.abs(b+438)<46)){
+        if(rand()<.38)continue;
+        const r=2+rand()*6;
+        oval(a,b,r,3,'#574d45');oval(a,b-2,r,3,'#948674');
+        oval(a-1,b-3,r*.72,1.7,'#d7c299');
+        for(let j=0;j<4;j++)box(a+j*1.6,b-4-rand()*3,1,4,'#52703c');
+        continue;
+      }
+      if(rand()<.24+.19*Math.sin(a/32+b/40))continue;
+      const s=streetProp(rand()<.38?'pine':'tree',a,b),k=.48+rand()*.53;
+      c.drawImage(s.canvas,a-s.ax*k,b-s.ay*k,s.width*k,s.height*k);
+    }
+  }
+  c.restore();
+}
+
+// The ring road is squared off at the ends. Offset its actual tangents
+// so curb gardens stay parallel through the bends.
+const ringSamples=track(stadiumRing);
+function arenaVerge(c:C){
+  const paths=new Path2D();
+  for(const [x,y,...rest] of [northConcourse,...stadiumWalks]){
+    paths.moveTo(x,y);
+    for(let i=0;i<rest.length;i+=2)paths.lineTo(rest[i],rest[i+1]);
+  }
+  const m=c.getTransform(),road=new Path2D(stadiumCircuit);
+  c.save();
+  c.lineCap=c.lineJoin='round';
+  for(let i=0;i<ringSamples.length;i+=17){
+    const {x,y,angle}=ringSamples[i];
+    const a=x-32*Math.sin(angle),b=y+32*Math.cos(angle)+4;
+    if(Math.abs(a-arena.x)<78||Math.abs(b-192)<46||i%11===0)continue;
+    const u=a*m.a+m.e,v=b*m.d+m.f;
+    if(u< -16||u>c.canvas.width+16||v<0||v>c.canvas.height+16)continue;
+    c.lineWidth=35;
+    if(c.isPointInStroke(paths,u,v)||c.isPointInStroke(paths,u,v-10*m.d))continue;
+    c.lineWidth=46;
+    if(c.isPointInStroke(road,u,v)||c.isPointInStroke(road,u,v-9*m.d))continue;
+    const s=streetProp(i%4===0?'flowers':'bush',a,b,i);
+    c.drawImage(s.canvas,a-s.ax*.61,b-s.ay*.61,s.width*.61,s.height*.61);
+  }
+  for(let i=0;i<230;i++){
+    const r=583+Math.sin(i*.65)*8;
+    const p=onOval(i/230*ovalLength(r),r);
+    const x=arena.x+p.x,y=arena.y+p.y;
+    if(Math.abs(x-arena.x)<88||Math.abs(y-192)<46)continue;
+    const u=x*m.a+m.e,v=y*m.d+m.f;
+    if(u< -24||u>c.canvas.width+24||v<0||v>c.canvas.height+44)continue;
+    c.lineWidth=64;
+    if(c.isPointInStroke(road,u,v)||c.isPointInStroke(road,u,v-20*m.d))continue;
+    c.lineWidth=40;
+    if(c.isPointInStroke(paths,u,v)||c.isPointInStroke(paths,u,v-16*m.d))continue;
+    c.save();c.translate(x,y);c.scale(.66,.66);c.translate(-x,-y);planting(c,x,y,i);c.restore();
+  }
+  c.restore();
 }
 
 function airfield(c:C){
@@ -113,6 +200,7 @@ export function eastCampus(c:C){
     if(view.f+700*view.d<c.canvas.height)cove(c);
     if(view.e+4600*view.a<c.canvas.width){
       nationalStadium(c);
+      arenaVerge(c);
       // Keep trunks clear of the north and south pedestrian approaches.
       for(let i=0;i<196;i++){
         const r=557+9*Math.sin(i*1.6);

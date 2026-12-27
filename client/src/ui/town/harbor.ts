@@ -1,3 +1,5 @@
+import { harborSeats, harborTrails } from './soundPlan';
+import { buildSailHarbor, sailHarborLife } from './sailHarbor';
 import { buildDelta, reserveLife } from './reserve';
 import { deltaSeats,deltaTrails } from './reservePlan';
 import { hillWalks, hillCircuit, hillApproach } from './hillPlan';
@@ -122,6 +124,7 @@ const gardenSeats = [
 const refugeSeat = {x:1204, y:568};
 export const benches = [
   ...ridgeBenches,
+  ...harborSeats.map(([x,y])=>[x*2,y*2] as const),
   ...deltaSeats.map(([x,y])=>[x*2,y*2] as const),
   ...birdSeats,
   [344, 552],
@@ -619,6 +622,7 @@ for(const points of greenhouseWalks) trace(routes,northRows,points);
 trace(routes,northRows,northConcourse);
 for(const points of beachWalks) trace(routes,northRows,points);
 for (const points of ridgePaths) trace(routes, northRows, points);
+for (const points of harborTrails) trace(routes,northRows,points);
 for (const points of deltaTrails) trace(routes,northRows,points);
 for (const points of hillWalks) trace(routes, northRows, points);
 // The ten-unit ridge paths fit a second four-unit return beside the seats
@@ -748,6 +752,7 @@ function* buildHarbor() {
     const stamp = settledPaint(x - 16, y - 17, 33, 20, c => seat(c, x, y, finish));
     layers.push({ x, y, paint: (c) => stamp(c) });
   }
+  const paintSound=yield* buildSailHarbor(layers);
   layers.sort((a, b) => elevationSortKey((a.x ?? 0) / 2, (a.y ?? 0) / 2, a.y ?? 0) - elevationSortKey((b.x ?? 0) / 2, (b.y ?? 0) / 2, b.y ?? 0));
   const water = ocean();
   const { tile: rim, drawTrees, disposeForest } = yield* headlands();
@@ -762,6 +767,7 @@ function* buildHarbor() {
     paintCoast(ctx);
     paintDelta(ctx);
     ctx.save();ctx.scale(2,2);drawDistrict(ctx);roadPortals(ctx);ctx.restore();
+    paintSound(ctx);
   }
   // Resample the large coast once per settled camera. Keep the water behind
   // its transparent shoreline and all animated layers on their original clocks.
@@ -826,6 +832,7 @@ function* buildHarbor() {
     c.scale(2, 2);
 
     sea(c, t);
+    if(visible(3280,1200,3900,1420))sailHarborLife(c,t,night);
     if(visible(170,930,2840,1650))reserveLife(c,t,false,night);
     if (visible(springSite.x-14, springSite.y-18, springSite.x+14, springSite.y+18)) cascade(c, t);
     c.save();c.translate(1584,156);
