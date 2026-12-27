@@ -3,7 +3,8 @@ import { tools } from '../../world/render/drawingTools';
 import { speciesHeight } from '../../art/town/cityScale';
 import { groundPitch } from '../../art/town/projection';
 import { silhouette } from '../../art/town/silhouette';
-import { crown, gable, ledge, returns } from '../../art/town/roofForms';
+import { crown, gable, ledge } from '../../art/town/roofForms';
+import { windowFrame } from './windowFrame';
 import { wildlife } from './wildlife';
 // Keep the little masonry courses and animal silhouettes aligned at every map zoom.
 const plots = new Map<string, { canvas: HTMLCanvasElement; frame: number }>();
@@ -233,47 +234,60 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     crossAt(x, base - size * 2 - 5, '#ffcd72');
   }
 
+  // The tower faces share a jamb line and a single sill datum. Keep
+  // candlelight inside the leaded glass, below the crown's cast shadow.
+  const {box}=tools(c);
+  function lancet(x:number,y:number,width:number,height:number) {
+    windowFrame(c,'chapel',x-width/2,y,width,height,(u,v,w,h)=>{
+      box(u,v,w,h,'#55437a');
+      const light=.5+.5*Math.sin(t*3+x);
+      box(u+.15*w,v,.7*w,h,light>.5?'#f4af64':'#e79557');
+      box(x-.17*w,v+.36*h,.34*w,h*(.42+.18*light),sun);
+      box(u,v+h*.72,w,.35,ink);
+    });
+  }
   oval(40, 39, 20, 3, '#29494c');
-  for (const x of [26, 54]) {
-    r(x - 4, 19, 9, 21, ink);
-    r(x - 3, 20, 7, 18, stone);
-    r(x - 3, 21, 1, 17, trim);
-    r(x - 1, 23, 3, 9, slate);
-    const flicker = Math.sin(t * 3 + x);
-    oval(x + 0.5, 27, 4, 6, '#ffb55933');
-    r(x, 24, 1, 6, flicker > 0 ? '#fff1aa' : '#ffc272');
-    spire(x, 18, 5);
+  for (const x of [26,54]) {
+    const centre=x+.5;
+    r(x-4,19,9,21,ink);
+    r(x-3,20,7,18,stone);
+    r(x-3,21,1,17,trim);
+    r(x+3,21,1,17,slate);
+    lancet(centre,22,4.5,9);
+    lancet(centre,32,4.5,4.5);
+    ledge(c,x-5,37,11,1,slate,trim);
+    spire(x,18,5);
   }
-  r(30, 21, 21, 19, ink);
-  r(31, 22, 19, 16, stone);
-  for (let j = 0; j < 5; j++) {
-    r(31, 23 + 3 * j, 19, 1, '#7b7489');
-    r(32 + 3 * (j % 2), 24 + 3 * j, 3, 1, trim);
+  // The nave sits in front of both towers. Its gable meets the wall
+  // directly, without a second side return across the right tower.
+  r(30,19,21,21,ink);
+  r(31,20,19,19,stone);
+  for(let j=0;j<6;j++){
+    r(31,21+3*j,19,1,'#7b7489');
+    r(32+3*(j%2),22+3*j,3,1,trim);
   }
-  returns(c,30,21,21,18,3);
+  for(const x of [33,48])lancet(x,25,3,10);
   gable(c,29,4,23,16,'#68548c','#362e55',stone,trim,4);
   crossAt(40,0,'#ffd57b');
-  ledge(c,34,32,13,3,slate,trim);
-  oval(40, 23, 4, 4, ink);
+  // Radial tracery leaves a full course of stone above the entry arch.
+  const {oval:disc}=tools(c);
+  disc(40.5,24,3.8,3.8,ink);
+  disc(40.5,24,3.2,3.2,trim);
+  disc(40.5,24,2.8,2.8,slate);
   for(let i=0;i<6;i++) {
     const a=i*Math.PI/3;
-    oval(40+Math.cos(a)*2,23+Math.sin(a)*2,1,1,i%2?'#cb8df5':'#e16485');
+    disc(40.5+Math.cos(a)*1.8,24+Math.sin(a)*1.8,.78,.78,i%2?'#cb8df5':'#e16485');
   }
-  for(const x of [25,53]){
-    ledge(c,x-4,38,11,2,slate,trim);
-    r(x,31,3,5,ink);
-    r(x+1,32,1,3,'#fdc778');
+  disc(40.5,24,.8,.8,sun);
+  for(const [radius,base,color] of [[5,33,trim],[4,33,ink],[3.5,33,'#683650']] as const){
+    disc(40.5,base,radius,radius,color);
+    box(40.5-radius,base,radius*2,39-base,color);
   }
-  r(40, 20, 1, 7, slate);
-  r(37, 23, 7, 1, slate);
-  oval(40, 23, 1, 1, sun);
-  for (let j = 0; j <= 4; j++) {
-    r(39 - j, 28 + j, 2 * j + 3, 7, trim);
-    r(40 - j, 29 + j, 2 * j + 1, 8, ink);
-  }
-  for (const x of [37, 41]) {
-    r(x, 33, 3, 6, '#804455');
-    r(x + 1, 35, 1, 1, '#ffc66a');
+  for(const x of [37,41]){
+    box(x,32,3,7,'#994b50');
+    lancet(x+1.5,32,2.5,3);
+    box(x+.4,36.5,2.2,2,'#633245');
+    box(x===37?39:41,35.5,1,.75,'#ffda79');
   }
   for (let i = 0; i < 3; i++) {
     r(34 - i, 39 + 2 * i, 13 + 2 * i, 2, slate);
