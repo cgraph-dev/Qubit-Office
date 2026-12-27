@@ -25,10 +25,13 @@ export function cityLighting(lots: Record<string, number[]>, layers: Layer[], st
     if (night > .01) {
       const { a, d, e, f } = c.getTransform();
       for (const layer of luminous) {
-        if (layer.x === undefined) continue;
-        const x = e + layer.x * a, y = f + layer.y * d;
-        if (x < -100*a || x > c.canvas.width + 100*a ||
-            y < -60*d || y > c.canvas.height + 120*d) continue;
+        const y = f + layer.y * d;
+        if (y < -60*d || y > c.canvas.height + 120*d) continue;
+        // Moving craft cull their own horizontal extent at the current time.
+        if (layer.x !== undefined) {
+          const x = e + layer.x * a;
+          if (x < -100*a || x > c.canvas.width + 100*a) continue;
+        }
         layer.glow?.(c, clock, night);
       }
     }

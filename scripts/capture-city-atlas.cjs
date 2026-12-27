@@ -138,6 +138,11 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           }
           if(states.size!==3)throw Error(name+' repeated harbor door pose');
         }
+        for(const [index,t] of [8.4,8.7,9.2,9.7,10].entries()){
+          c.reset();
+          paint(2808,266,t,'none',23,4,false);
+          frames['launch-'+index]=canvas.toDataURL();
+        }
         views.catchRow=[865,686];
         views.gardenRow=[865,741];
         views.stallCrowd=[884,686,702];
