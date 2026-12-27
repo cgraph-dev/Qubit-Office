@@ -1,3 +1,4 @@
+import { insignia } from './signage';
 import {roofFixture, roofMount, returnWall, streetJoin, roofPlane} from './blockDepth';
 import {cutPane} from './windows';
 
@@ -183,7 +184,6 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
     for(let i=0;i<rows;i++){
       const v=y+7+i*floor;
       rect(x+1,v,face-2,floor-1,style==='glass'?ink:stone);
-      if(id==='bank')rect(w*bankPier.left/100,v,w*(bankPier.right-bankPier.left)/100,floor,metal);
       for(let j=0;j<bays;j++){
         const {u,pitch}=id==='bank'?bankBay(w,edges[0],edges[bays],j,bays):
           {u:edges[j],pitch:edges[j+1]-edges[j]};
@@ -272,6 +272,15 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
           rect(pier-.8,v,.45,floor,accent);
         }
       }
+    }
+    if(id==='bank'){
+      // Anchor the seal to the exposed pier, independent of podium height.
+      const left=w*bankPier.left/100,width=w*(bankPier.right-bankPier.left)/100;
+      const top=y+7, height=base-top-2;
+      rect(left,top,width,height,stone);
+      rect(left+.7,top,width-1.4,height,ink);
+      rect(left+1,top+.6,width-2,height-1.2,metal);
+      insignia(c,id,left+width/2,top+height/2,Math.min(width-2,height-2)/2,1);
     }
     if(style==='marquee'){
       for(const u of [x+1,x+face-3]) {
