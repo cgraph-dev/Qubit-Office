@@ -841,3 +841,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   Typecheck, 145 tests in 14 files, build and diff check passed.
 - [ ] The contact sheets do not verify each prop at street zoom, every
   animation instant, every weather combination or physical devices.
+
+### Entertainment fronts and waterfront market
+- [x] Fit studio and club glazing to floor edges, divide cinema and cabaret arches above the sash, and seat the beacon and market rotors on shared mounting points. Separate the waterfront market lettering from the awning pattern.
+- [x] CITY_VENUES=1 in scripts/capture-city-atlas.cjs. Compared with fd25f671 in ~/Projects/Qubit-City-Review/window-frames/venues/ using 21 baseline captures and 21 per engine in Chromium, Firefox and WebKit. Inspected review.jpg, roofs.jpg, weather.jpg and motion.jpg, then plate.jpg and detail.jpg after refining the market sign and fan proportions. Typecheck, 171 tests in 15 files, build and diff check passed.
+- [ ] Other exterior ornaments, physical devices and exhaustive motion and weather combinations remain open.

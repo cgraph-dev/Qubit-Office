@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — ajusta as vitrines, os arcos e as sacadas dos espaços de entretenimento. Alinha a luz da antena do estúdio e as hélices e a placa do mercado da orla.
 - Cidade — ajusta as vitrines e as varandas da orla, os pilares das torres e o acabamento dos caixilhos. Os reflexos e as partículas acompanham os vidros iluminados. Remove luzes soltas sobre as fachadas.
 - Cidade — amplia os vãos das casas do leste e do norte, separa as grades dos vidros e alinha as sacadas e os peitoris às fachadas residenciais.
 - Cidade — alinha as janelas e as molduras das garagens do depósito e dos bombeiros. A cornija deixa livres os vidros acima das portas móveis.
