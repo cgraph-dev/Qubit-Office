@@ -20,7 +20,13 @@ import { streetProp } from './streetProps';
 // Same four-unit lattice as the station and ferry approaches.
 export const greenhouseWalks = greenhouseGates.map(({x,y}) =>
   y===484 ? [x,y,x,504] : [x,y,x,592,1368,592]);
+// Set the loop outside the 20 by 15 fountain bowl. Both ends meet the
+// existing east-west promenade. The north leg stays below the cycleway.
+export const theatreSeats = [225,352,390] as const;
+const fountainWalk = [272,104,272,52,336,52,336,104];
 export const squareWalks = [
+  fountainWalk,
+  [200,104,172,104,172,144],
   [736,716,992,716,992,744,1008,744],
   [304,144,304,104,200,104,200,144],
   [304,104,420,104,420,144],
@@ -71,7 +77,11 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       box(x-1,y-20,.6,21,'#ffd39a');
     }
   }
-  floor(170,40,266,96,'civic');
+  // Keep the surrounding sidewalk bond continuous between the theatre,
+  // woodland and civic avenue. The new paths divide the planted banks.
+  const fountainBanks = [[166,96],[346,88]] as const;
+  for(const [x,w] of fountainBanks)lotFloor(c,'grass',x,51,w,43,6);
+  for(const x of theatreSeats)lotFloor(c,'grass',x-17,114,34,20,4);
   // Keep the beds off the path edges, even at the orchard's four corners.
   for(const x of [1336,1404,1480,1552])
     for(const y of [484,572])floor(x-26,y-54,52,64,'grove');
@@ -329,12 +339,40 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       houseLights(g,house,t,n,doors.get(address));
     });
   }
-  // Theatre promenade with a fountain between the tree crowns.
-  for(const x of [224,262,350,393]){
-    tree(x,88);
-    bed(c,x-14,93,28,2);
+  // The low hedge returns along each bank, leaving the basin visible from
+  // both directions. Set the trunks back from the walking surface.
+  function shrub(x:number,y:number,k:number){
+    const s=streetProp('bush',x,y,x+y);
+    c.drawImage(s.canvas,x-s.ax*k,y-s.ay*k,s.width*k,s.height*k);
+  }
+  for(const [x,w] of fountainBanks){
+    for(let i=7;i<w-3;i+=10)shrub(x+i,60,.55);
+    for(const fraction of [.17,.5,.83]){
+      const u=Math.round(x+w*fraction);
+      tree(u,83,fraction===.5 ? .78 : .66);
+      bed(c,u-11,91,22,fraction===.5?1:2);
+    }
+    butterflies(x+w/2,80);
+  }
+  for(const x of theatreSeats){
     seat(c,x,131);
   }
+  // Bollards sit in the planting strip on the promenade side of each turn.
+  for(const x of [258,350]){
+    live(x,94,[[0,-8,13,.75]],(g)=>{
+      const {box}=tools(g);
+      box(-2,-1,4,2,'#303342');
+      box(-1,-8,2,7,'#2d4253');
+      box(-1,-6,.6,5,'#87a5ab');
+      box(-2,-10,4,4,'#293048');
+      box(-1.5,-9.5,3,2.6,'#ffe7a4');
+      box(-2,-10.5,4,.7,'#bb8d58');
+    });
+  }
+  // Keep the florist's side wall and the bench at the crossing unobstructed.
+  lotFloor(c,'grass',269,413,14,38,5);
+  tree(276,436,.45);
+  shrub(276,446,.58);
   basin(c,304,73);
   live(304,73,[[0,-5,20,.75,'ice']],fountain);
   elevation(120,409,43,50,[[-32.5,-15,12,.7],[32.5,-15,12,.7]],(g,pane)=>{

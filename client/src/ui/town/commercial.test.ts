@@ -1,3 +1,4 @@
+import { theatreSeats } from './publicSquares';
 import { districtJoin } from './districtRoofs';
 import { setback } from "../../art/town/forecourt";
 import { expect, it } from "vitest";
@@ -351,4 +352,30 @@ it('links the T1 platforms along a clear aisle and joins the forest walk',()=>{
 
 it('keeps the station deck and zebra connected on one continuous walking axis',()=>{
   for(let y=292;y<=344;y+=4)expect(network.walkable(108/4,y/4),String(y)).toBe(true);
+});
+
+it('connects both theatre garden entrances to the fountain without routing through the basin',()=>{
+  const walk=(x:number,y:number)=>network.walkable(x/4,y/4);
+  for(let x=272;x<=336;x+=4){
+    expect(walk(x,52)).toBe(true);
+    expect(walk(x,104)).toBe(true);
+  }
+  for(const x of [272,336])for(let y=52;y<=104;y+=4)expect(walk(x,y)).toBe(true);
+  for(let y=104;y<=144;y+=4)expect(walk(172,y)).toBe(true);
+  for(let y=60;y<=88;y+=4)for(let x=284;x<=324;x+=4){
+    if(Math.hypot((x-304)/20,(y-73)/15)<1)expect(walk(x,y)).toBe(false);
+  }
+  for(const x of [172,420]){
+    const path:number[]=[];
+    expect(finder.find(x/4,144/4,304/4,52/4,path)).toBe(true);
+    expect(path.slice(-2)).toEqual([76,13]);
+  }
+});
+
+it('keeps the theatre seats clear of through routes',()=>{
+  for(const centre of theatreSeats){
+    for(let x=Math.ceil((centre-15)/4);x<=(centre+15)/4;x++){
+      for(let y=116;y<=132;y+=4)expect(network.walkable(x,y/4),[x*4,y].join(',')).toBe(false);
+    }
+  }
 });

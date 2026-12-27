@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — abre um circuito a pé em torno da fonte do teatro e liga os jardins à alameda oeste. Acrescenta árvores, canteiros e iluminação no parque.
 - Cidade — conecta dois mirantes de madeira à calçada norte de Hillside e integra jardins laterais, bosques e canteiros às quadras residenciais.
 - Cidade — abre Sail Harbor no calçadão com clube náutico, farol, píeres e barcos. Acrescenta vegetação costeira na enseada do aeroporto e ao redor do estádio.
 - Cidade — amplia a serra ao norte com lago e trilhas e acrescenta três ilhas ao sul com lagoas, passarelas, cultivos, moinhos e aves.
