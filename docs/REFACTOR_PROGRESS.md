@@ -429,3 +429,18 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   Evidence in ~/Projects/Qubit-City-Review/window-frames/weather-final/
   (comparison.png, beach.png and review.jpg).
 - [ ] Remaining small assets outside these six views need individual review.
+
+### Neighborhood glass and porch lighting — 2026-12-27
+
+- [x] One room per casement, with cat and blind motion behind the frame.
+  Aligned terrace returns, shelter glass, refuge sashes and eastern bays.
+- [x] Added the map's missing transit-stop layer to neighborhood captures.
+  The night inspection revealed a floor-level lamp. Moved its source to
+  the two porch fixtures and attached warm glass to the swinging leaves.
+- [x] Build 808c24ac417a passed typecheck and 110 tests across 13 files.
+  Chromium audit passed 34 facades by day, dusk and night. Reviewed
+  CITY_NEIGHBORHOOD=1 captures from scripts/capture-city-atlas.cjs.
+  ~/Projects/Qubit-City-Review/window-frames/porches/doors.png shows
+  before, closed, half open and open. review.jpg covers nine views.
+- [ ] Other small exterior assets and all animation/weather combinations
+  have not been individually verified.

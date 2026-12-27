@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — unifica os caixilhos residenciais, alinha a luz às arandelas e portas móveis e corrige vidros dos abrigos, do refúgio e das fachadas do leste.
 - Cidade — encaixa as janelas superiores das estufas e do cais nas coberturas e limita reflexos e iluminação das vitrines aos vidros.
 - Cidade — alinha as vitrines das galerias e os caixilhos laterais, incluindo lojas da marina, praças e celeiro.
 - Cidade — unifica os caixilhos das janelas externas, alinha as laterais aos pisos e corrige o canto da cobertura do metrô.
