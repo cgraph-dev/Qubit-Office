@@ -187,7 +187,14 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           const [x,y,,h]=lots[site];
           views[site]=[x/2,y/2-h*.44];
         }
-        const zooms={fishHall:3.3,shippingOffice:3.3,customs:3.3,bellCourt:5,islandGarden:4.7,coffeeCounter:4,florist:4.7,coffeeRoom:4.5,clockPavilion:4.8,
+        const stopViews={};
+        for(const [x,y,site] of town.shelters){
+          if(![2056,1756,692,2324,1680].includes(x))continue;
+          const name='stop-'+site+'-'+x;
+          views[name]=[x,y-8];
+          stopViews[name]=10;
+        }
+        const zooms={...stopViews,fishHall:3.3,shippingOffice:3.3,customs:3.3,bellCourt:5,islandGarden:4.7,coffeeCounter:4,florist:4.7,coffeeRoom:4.5,clockPavilion:4.8,
           palms:5,orchids:5,ferns:5,nursery:5,clubsailing:3.5,clubrental:6,clubrescue:6,catchRow:2,gardenRow:2,
           chapel:5.8,kioskCivic:8,wheel:3.25,carousel:4,ring:6,westCrane:6,eastCrane:6,
           cable:6,pool:4,football:4,court:4,barn:4,beacon:4,campus:3,terraceCafe:3};

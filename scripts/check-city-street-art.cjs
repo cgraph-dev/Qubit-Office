@@ -34,6 +34,18 @@ async function review(){
       const fx=document.createElement('canvas');
       fx.width=160;fx.height=160;
       const ctx=fx.getContext('2d');
+      // Sweep a daylight reflection across the right bay, sampling the
+      // solid screen and light bank independently of the remaining glass.
+      for(const [x,y,header,lower] of [[2056,576,true,true],[2056,344,false,true],[1756,140,false,false]]){
+        if(!shelters.some(([u,v])=>u===x && v===y))throw Error('Missing stop '+x+'/'+y);
+        ctx.reset();
+        ctx.setTransform(4,0,0,4,64-x*8,148-y*8);
+        cityArt.shelterEffects(ctx,x*2,y*2,82.5-x*.034-y*.046);
+        const painted=(v,h)=>ctx.getImageData(48,148+v*4,44,h*4).data.some(Boolean);
+        if(painted(-29,4)!==header || painted(-23,10)!==lower)
+          throw Error('Reflection crossed a fixture or missed glazing at '+x+'/'+y);
+      }
+      ctx.reset();
       const squares=cityArt.publicSquares(ctx);
       // Accumulate a whole orbit, including both shadow passes. Read pixels
       // once per pass so transparent frames cannot hide earlier intersections.
