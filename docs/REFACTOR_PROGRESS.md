@@ -893,3 +893,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Share the airport bay calculation with the eastern blocks. Reserve jambs before cutting glass and derive display posts from the same grid. Recess trailer windows, estate dormers and waterfront market glass clear of the canopy trim.
 - [x] Added shop frame clearance regression and CITY_EASTERN=1 capture mode. Compared 15 baseline frames at aed769d2 with 45 current frames across Chromium, Firefox and WebKit. Inspected review.jpg, weather.jpg and detail.png under ~/Projects/Qubit-City-Review/window-frames/eastern/. Typecheck, 196 tests in 16 files, build and diff check passed.
 - [ ] Remaining exterior ornaments, physical devices and full motion coverage remain open.
+
+### Roof equipment and ventilation
+- [x] Solid projected metal returns for shared roof fixtures. Market condensers and vent now sit on the roof above a continuous framed gallery. Barracks air intakes align with the garage bays.
+- [x] CITY_EASTERN=1 includes the base and three rotor phases. Compared against 02044cbb under ~/Projects/Qubit-City-Review/window-frames/fixtures/ (review.jpg, fans.png, weather.jpg). Captured 21 baseline and 63 current frames across Chromium, Firefox and WebKit. Inspected five elevations and three market animation samples. Typecheck, 197 tests in 16 files, build and diff check passed.
+- [ ] Other roof fixture sites beyond the sampled elevations, full motion and physical devices still need review.
