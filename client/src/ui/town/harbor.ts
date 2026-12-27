@@ -850,7 +850,20 @@ function* buildHarbor() {
         if (Math.hypot(cx-bx,cy-by)<38) occupied |= 2 << (line*2);
         railCar(c, path, u, j, ay === by, train.opening, j === 0 ? passengers[line] : 0, train.dir);
       }
-      // Light falls off along the last carriage length beneath the arch.
+      // Fade the carriage into the bore before the masonry occludes it.
+      // On the bend only the west entrance faces sideways.
+      for (let end=0;end<(ay===by?2:1);end++){
+        if(!(occupied & (1 << (line*2+end))))continue;
+        const lip=end?bx:ax;
+        const exit=lip+(end?-18:18);
+        const shade=c.createLinearGradient(lip,0,exit,0);
+        shade.addColorStop(0,'#0c1123');
+        shade.addColorStop(.24,'#0c1123ed');
+        shade.addColorStop(.62,'#14223d66');
+        shade.addColorStop(1,'#14223d00');
+        c.fillStyle=shade;
+        c.fillRect(Math.min(lip,exit),ay-17,18,24);
+      }
       if (ay !== by) {
         const shade = c.createLinearGradient(0,by,0,by+20);
         shade.addColorStop(0,'#090d21');

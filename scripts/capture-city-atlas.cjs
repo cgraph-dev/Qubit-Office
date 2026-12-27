@@ -112,7 +112,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         for(const [i,[x,y]] of town.portals.entries()){
           const line=Math.floor(i/2);
           const base=i%2 ? town.railLines[line].period/2 : 0;
-          for(const offset of [.25,.65,1.05]){
+          // T1's return trip starts farther behind the curved portal.
+          for(const offset of (i===1?[1.3,1.7,2.1]:[.25,.65,1.05])){
             c.reset();
             paint(x,y-8,base+offset,'none',13,5,false);
             frames['portal-'+i+'-'+offset]=canvas.toDataURL();
