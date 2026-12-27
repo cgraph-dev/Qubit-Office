@@ -24,3 +24,14 @@ it('matches only the boarding platform in either direction',()=>{
     expect(train.index+railLines[line].origin).toBe(platforms[line][i].x);
   }));
 });
+
+it('seats both sign supports and end bays on the platform clear of the track',()=>{
+  for(const {sign,foot,deck,top,depth,edge,side} of platforms.flat()){
+    expect(sign.x).toBeGreaterThan(deck.left);
+    expect(sign.x+sign.width).toBeLessThan(deck.right);
+    expect(foot.x).toBe(sign.x+sign.width/2);
+    expect(foot.y).toBeGreaterThan(top);
+    expect(foot.y).toBeLessThan(top+depth);
+    expect((foot.y-edge)*side).toBeGreaterThan(2);
+  }
+});

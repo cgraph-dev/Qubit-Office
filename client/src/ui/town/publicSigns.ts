@@ -13,10 +13,13 @@ export const platforms = railLines.map(line => line.stops.map(([x,y,site])=>{
   // occupies the north edge, so use the open east end of that platform.
   const sign={
     x:x+(site==='station'?24:site==='theatre'?-15:-20),
-    y:side<0 ? Math.min(y,line.y-24) : top+4,
+    y:side<0 ? Math.min(y,line.y-24) : top+2,
     width:15,height:8,
   };
-  return {x,y,side,edge,top,depth:Math.abs(edge-y),sign,code:line.code};
+  // Include the entire sign footing, including Metro's east extension.
+  const deck={left:Math.min(x-21,sign.x-1),right:Math.max(x+21,sign.x+sign.width+1)};
+  const foot={x:sign.x+sign.width/2,y:sign.y+sign.height+3};
+  return {x,y,side,edge,top,depth:Math.abs(edge-y),deck,foot,sign,code:line.code};
 }));
 
 function projected(x:number,y:number,width:number,height:number){
@@ -30,24 +33,45 @@ export const publicSigns=[
 ];
 
 export function drawPlatform(c:CanvasRenderingContext2D,platform:typeof platforms[number][number],boarding:boolean){
-  const {x,edge,side,top,depth,sign}=platform;
+  const {x,edge,side,top,depth,sign,deck,foot}=platform;
+  const {left,right}=deck;
+  const width=right-left;
+  const stripe=edge+(side>0?1:-2);
   c.save();
   c.fillStyle='#28354b';
-  c.fillRect(x-21,top,42,depth);
-  c.fillStyle='#cec4b4';
-  c.fillRect(x-20,top+1,40,depth-2);
-  c.fillStyle='#a49d98';
-  for(let k=-12;k<20;k+=8)c.fillRect(x+k,top+1,.5,depth-2);
-  c.fillStyle='#ffd45e';
-  for(let k=-19;k<20;k+=5)c.fillRect(x+k,edge+(side>0?1:-2),4,1);
-  c.translate(sign.x,sign.y);
-  if(side<0){
-    c.fillStyle='#22263f';
-    c.fillRect(6,8,2,2);
-    c.fillRect(4,10,6,1);
+  c.fillRect(left,top,width,depth);
+  c.fillStyle='#c6bda8';
+  c.fillRect(left+1,top+1,width-2,depth-2);
+  // Joint spacing stays continuous through the sign bay. The tactile
+  // warning strip follows the rail, independently of the boarding centre.
+  for(let u=left+1;u<right-1;u+=8){
+    const span=Math.min(8,right-1-u);
+    c.fillStyle='#e7dcc4';
+    c.fillRect(u,top+1,span,.55);
+    c.fillStyle='#928f8b';
+    c.fillRect(u+span-.5,top+1,.5,depth-2);
   }
+  c.fillStyle='#514940';
+  c.fillRect(left+1,stripe-.25,width-2,1.5);
+  for(let u=left+1;u<right-1;u+=4){
+    c.fillStyle='#ffcb59';
+    c.fillRect(u,stripe,Math.min(3.6,right-1-u),1);
+  }
+  c.fillStyle='#28354b';
+  for(const u of [x-5,x+4])c.fillRect(u,stripe+side*1.65,1,1);
+  // Mount the enamel panel on the platform, on both sides of the line.
+  c.fillStyle='#24345055';
+  c.fillRect(foot.x-4,foot.y-.8,8,1.5);
+  c.fillStyle='#22263f';
+  c.fillRect(foot.x-1,sign.y+sign.height,2,3);
+  c.fillRect(foot.x-3,foot.y-1,6,1);
+  c.fillStyle='#8fa4af';
+  c.fillRect(foot.x-1,sign.y+sign.height,.6,2);
+  c.translate(sign.x,sign.y);
   c.fillStyle='#152842';
   c.fillRect(0,0,sign.width,sign.height);
+  c.fillStyle='#50718a';
+  c.fillRect(1.5,sign.height-.7,sign.width-1.5,.5);
   routeFace(c,platform,boarding);
   c.restore();
 }
