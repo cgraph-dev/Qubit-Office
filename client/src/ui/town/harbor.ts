@@ -842,7 +842,10 @@ function* buildHarbor() {
       if (ay === by) c.rect(ax, ay - 18, bx - ax, 36);
       else c.rect(ax, by, bx - ax + 18, ay - by + 18);
       c.clip();
-      for (let j = 0; j < rail.cars; j++) {
+      // The bent track rises as path indices increase. Paint from its
+      // north end toward the viewer, retaining each car's actual identity.
+      for (let order = 0; order < rail.cars; order++) {
+        const j = ay !== by && train.dir < 0 ? rail.cars - 1 - order : order;
         const u = train.index - train.dir * j * 34;
         if (!path[u]) continue;
         const {x:cx,y:cy}=path[u];
@@ -853,7 +856,8 @@ function* buildHarbor() {
       // Fade the carriage into the bore before the masonry occludes it.
       // On the bend only the west entrance faces sideways.
       for (let end=0;end<(ay===by?2:1);end++){
-        if(!(occupied & (1 << (line*2+end))))continue;
+        // The lip casts the same shadow on empty track. Occupancy changes
+        // the signal only, so no rectangular flash appears on approach.
         const lip=end?bx:ax;
         const exit=lip+(end?-18:18);
         const shade=c.createLinearGradient(lip,0,exit,0);
