@@ -63,3 +63,17 @@ export function tossAt(t: number) {
   const start = turn%2 ? 10 : -10, end = ((turn+1)%3 - 1)*10;
   return {x:start+(end-start)*u, y:8-12*u-60*u*(1-u), hit:u===1, player:turn%2};
 }
+
+// All coordinates are relative to the axle. Use the same snapped hinge
+// for the car, its roof lamp and the gap in the rim's emissive pass.
+export const wheelCentre={x:281,y:-76};
+export const wheelLights=Array.from({length:32},(_,i)=>({
+  x:30*Math.cos(i*Math.PI/16),y:30*Math.sin(i*Math.PI/16),i,
+}));
+export function wheelCars(cabins:ReturnType<typeof fairgroundAt>['cabins']){
+  return cabins.map(({x,y,seed})=>({x:Math.round(x),y:Math.round(y),seed}));
+}
+export function exposedBulbs(cars:readonly {x:number;y:number}[]){
+  return wheelLights.filter(light=>!cars.some(car=>
+    Math.abs(light.x-car.x)<9 && light.y>car.y-9 && light.y<car.y+10));
+}

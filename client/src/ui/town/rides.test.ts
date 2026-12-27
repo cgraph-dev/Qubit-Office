@@ -1,5 +1,6 @@
 import { it, expect } from 'vitest';
-import { fairgroundAt, carouselAt, tossAt } from '../../art/town/rides';
+import { paintedLights } from './windowFrame';
+import { exposedBulbs, wheelCars, fairgroundAt, carouselAt, tossAt } from '../../art/town/rides';
 
 it('keeps six distinct local visitors on one continuous loop', () => {
   for (let t = 0; t < 48; t += 0.125) {
@@ -40,4 +41,15 @@ it('alternates throwers and lands on all three pegs', () => {
   expect([2,5,8].map(t=>tossAt(t).x)).toEqual([0,10,-10]);
   expect(tossAt(0).player).not.toBe(tossAt(3).player);
   expect(tossAt(.6).y).toBeLessThan(-5);
+});
+
+it('keeps the moving rim lamps outside the observation glass for a full turn',()=>{
+  expect(paintedLights('wheelCabin',13,8)).toHaveLength(1);
+  for(let step=0;step<16*30;step++){
+    const cars=wheelCars(fairgroundAt(step/30).cabins);
+    const lights=exposedBulbs(cars);
+    expect(lights.length).toBeGreaterThan(0);
+    expect(lights.every(light=>cars.every(car=>
+      Math.abs(light.x-car.x)>7 || light.y<car.y-5 || light.y>car.y+8))).toBe(true);
+  }
 });

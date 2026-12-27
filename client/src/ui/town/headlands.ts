@@ -348,7 +348,7 @@ export function* headlands() {
   return { tile, drawTrees, disposeForest: canopy.dispose };
 }
 
-export function ridgeLife(c: CanvasRenderingContext2D, t: number) {
+export function ridgeLife(c: CanvasRenderingContext2D, t: number, night=0) {
   // Paint on the moving layer so the marquee and blooms resolve at camera scale.
   c.save();
   c.fillStyle = '#42243b';
@@ -385,7 +385,7 @@ export function ridgeLife(c: CanvasRenderingContext2D, t: number) {
     bed(c, 0, 0, w, x % 3);
     c.restore();
   }
-  fairground(c, t);
+  fairground(c, t, night);
   c.fillStyle = '#c0f9f8';
   for (let i = 0; i < 14; i++) {
     const y = (i * 17 + t * 7) % 29;

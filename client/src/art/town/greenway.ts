@@ -3,7 +3,8 @@ import { silhouette } from './silhouette';
 import { midway } from './midway';
 import { groundPitch } from './projection';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
-import { fairgroundAt } from './rides';
+import { windowFrame } from '../../ui/town/windowFrame';
+import { fairgroundAt, exposedBulbs, wheelCentre, wheelCars, wheelLights } from './rides';
 import { joggerAt } from './gardenPaths';
 import { tools } from '../../world/render/drawingTools';
 import { bed, turf } from './horticulture';
@@ -124,7 +125,7 @@ export function parkLife(c: C, t: number) {
 // Cabins hang vertically from pivots on the rotating rim.
 // Full-height rides live on the upper promenade, outside the compressed
 // pond canvas. Bases face the southern footpath, leaving its lane clear.
-export function fairground(c: C, t: number) {
+export function fairground(c: C, t: number, exteriorNight?:number) {
   const { box, oval, stroke } = tools(c);
   const ink = '#382844', brass = '#ffc559', cream = '#fff3ce';
   const { cabins, swings, walkers } = fairgroundAt(t);
@@ -174,6 +175,13 @@ export function fairground(c: C, t: number) {
         c.fill();
       } else {
         const pulse = Math.cos(t * 3 - j) * .5 + .5;
+        if(exteriorNight){
+          c.save();
+          c.globalAlpha*=exteriorNight*(.48+.38*pulse);
+          oval(x,y+1.5,5,5,'#ffb75744');
+          oval(x,y+1.5,2.7,2.7,'#ffcc7488');
+          c.restore();
+        }
         oval(x, y + 1.5, 3 + pulse, 3 + pulse, '#ffe67c44');
         oval(x, y + 1.5, 1.4, 1.6, pulse > .45 ? cream : brass);
       }
@@ -182,7 +190,7 @@ export function fairground(c: C, t: number) {
   c.restore();
   midway(c,t,visitor);
   c.save();
-  c.translate(281, -76);
+  c.translate(wheelCentre.x,wheelCentre.y);
   oval(0,39,28,5,'#24334d66');
   for(const [w,color] of [[6,ink],[4,'#c64448'],[1,cream]] as const)
     stroke('M-20 40L0 0L20 40',w,color);
@@ -193,10 +201,8 @@ export function fairground(c: C, t: number) {
     c.lineWidth=3;c.strokeStyle=ink;c.stroke();
     c.lineWidth=1;c.strokeStyle=radius===28?'#52cbd2':brass;c.stroke();
   }
-  for(let i=0;i<32;i++){
-    const a=i*Math.PI/16;
-    oval(30*Math.cos(a),30*Math.sin(a),1.2,1.2,(i+Math.floor(t*4))%4?brass:cream);
-  }
+  for(const {x,y,i} of wheelLights)
+    oval(x,y,1.2,1.2,(i+Math.floor(t*4))%4?brass:cream);
   for (const { x, y } of cabins) {
     c.beginPath();
     c.moveTo(0, 0);
@@ -204,10 +210,39 @@ export function fairground(c: C, t: number) {
     c.strokeStyle = cream;
     c.stroke();
   }
-  cabins.forEach(({ x, y, seed }, i) => {
-    x = Math.round(x);
-    y = Math.round(y);
+  wheelCars(cabins).forEach(({ x, y, seed }, i) => {
     const paint = ['#e24952',brass,'#32a397','#cd5796'][i%4];
+    if(exteriorNight!==undefined){
+      // A seated rider stays behind a single sheet of glass. Trim and
+      // the sill are painted after the passenger, never through the face.
+      box(x-1,y-7,2,3,ink);
+      oval(x,y-6,1.3,1.3,brass);
+      box(x-7,y-5,14,13,ink);
+      box(x-6.5,y-4.5,13,12,paint);
+      box(x-6,y-4,12,1,cream);
+      windowFrame(c,'wheelCabin',x-6.5,y-3,13,8,(u,v,w,h)=>{
+        box(u,v,w,h,'#376480');
+        box(u,v,w,h*.48,'#81bdd0');
+        if(exteriorNight){
+          c.save();
+          c.globalAlpha*=exteriorNight*.76;
+          box(u,v,w,h,'#ffb45c');
+          box(u,v,w,h*.34,'#ffe9a7');
+          c.restore();
+        }
+        if(seed!==undefined){
+          c.save();
+          c.beginPath();c.rect(u,v,w,h);c.clip();
+          visitor(seed,x,y+8);
+          c.restore();
+        }
+        box(u+w*.08,v,w*.12,h,'#eeffff66');
+        box(u+w*.85,v,w*.06,h,'#eeffff44');
+      });
+      box(x-6,y+5,12,2,paint);
+      box(x-3,y+5.5,6,.65,cream);
+      return;
+    }
     box(x-1,y-6,2,4,ink);
     box(x-7,y-5,14,13,ink);
     box(x-6,y-4,12,10,'#80cbd8');
@@ -289,14 +324,9 @@ export function fairNeon(c:C,t:number,night:number){
     c.globalAlpha=night*glow;
     oval(x,y,5,5,color+'22');oval(x,y,2.6,2.6,color+'55');oval(x,y,1,1,color);
   }
-  for(let i=0;i<32;i++)bulb(281+30*Math.cos(i*Math.PI/16),-76+30*Math.sin(i*Math.PI/16),i);
-  fairgroundAt(t).cabins.forEach(({x,y},i)=>bulb(281+x,-80+y,i));
-  for(const [l,r,y] of [[177,248,-102],[313,354,-104],[388,440,-98]]){
-    const n=Math.round((r-l)/6);
-    for(let i=0;i<=n;i++){
-      const u=i/n;
-      bulb(l+(r-l)*u,y+32*u*(1-u)+1,i);
-    }
-  }
+  c.translate(wheelCentre.x,wheelCentre.y);
+  const cars=wheelCars(fairgroundAt(t).cabins);
+  for(const {x,y,i} of exposedBulbs(cars))bulb(x,y,i);
+  cars.forEach(({x,y},i)=>bulb(x,y-6,i));
   c.restore();
 }

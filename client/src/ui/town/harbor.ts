@@ -795,7 +795,7 @@ function* buildHarbor() {
     if (view.f > 0) {
       c.save();
       c.scale(2, 2);
-      ridgeLife(c, t);
+      ridgeLife(c, t, night);
       c.restore();
     }
     c.beginPath();

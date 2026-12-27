@@ -13,12 +13,19 @@ export function frameGrid(profile:Profile,w:number,h:number) {
   return {edge,sill,columns,rail:h>w*.72 ? (profile === 'sash' ? .49 : .27) : 0};
 }
 
+function openingGrid(id:string,w:number,h:number){
+  const grid=frameGrid(frameProfile(id),w,h);
+  // Keep the rider visible behind one sheet of observation glass.
+  if(id==='wheelCabin')return {...grid,columns:1,rail:0};
+  return grid;
+}
+
 // A cached room needs an aperture. Painted and projected bays instead
 // supply the glass pass, always beneath the shared beads and bars.
 type GlassPass = (x:number,y:number,w:number,h:number)=>void;
 export function windowFrame(c:CanvasRenderingContext2D,id:string,x:number,y:number,w:number,h:number,paint?:GlassPass) {
   const profile=frameProfile(id);
-  const {edge:e,sill,columns,rail}=frameGrid(profile,w,h);
+  const {edge:e,sill,columns,rail}=openingGrid(id,w,h);
   const metal=profile==='curtain'?'#477490':profile==='sash'?'#89553b':'#506079';
   const rim=profile==='curtain'?'#b8e3ee':profile==='sash'?'#ffdda0':'#e5d7b8';
   const ink='#11243d';
@@ -56,7 +63,7 @@ export function windowFrame(c:CanvasRenderingContext2D,id:string,x:number,y:numb
 // A later light pass runs over an already baked elevation. Split its mask
 // at the same bar edges that windowFrame paints, including the fixed sash.
 export function paintedLights(id:string,w:number,h:number){
-  const {edge:e,sill,columns,rail}=frameGrid(frameProfile(id),w,h);
+  const {edge:e,sill,columns,rail}=openingGrid(id,w,h);
   const pitch=(w-2*e)/columns, height=h-e-sill;
   const split=e+height*rail;
   const lights:{x:number;y:number;w:number;h:number}[]=[];
