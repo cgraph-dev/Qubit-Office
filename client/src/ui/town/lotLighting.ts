@@ -1,4 +1,3 @@
-import { benchLamps } from '../../art/town/gardenPaths';
 import { barn, lightBarnGlass } from './barn';
 import { freightLanes, shippingOffice } from './quayPlan';
 import { fieldWidth, fieldHeight, floodColumns, floodFeet, bulbRise } from './sportGeometry';
@@ -110,12 +109,6 @@ export function lotLighting(c:C,lots:Record<string,number[]>,time:number,night:n
       }
     } else {
       c.scale(w/384,h/224);
-      if(id==='park'||id==='farm'||id==='garden'){
-        for(const {x,head} of benchLamps){
-          lamp(c,x,head,17,.47,'amber');
-          lamp(c,x,head,6,.83,'amber');
-        }
-      }
       if(id==='farm'){
         lightBarnGlass(c);
         for(const x of barn.lanterns)lamp(c,x,62,15,.8);

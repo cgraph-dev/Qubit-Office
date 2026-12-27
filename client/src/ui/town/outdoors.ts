@@ -1,3 +1,4 @@
+import { lamp } from '../../art/town/lamp';
 import { shopWindow } from './facadeGlass';
 import { ambientAt } from '../../world/render/daylight';
 import type { GroundSpace } from '../../art/town/surfaces';
@@ -832,7 +833,16 @@ export function outdoorsScene(
       if (id !== 'park' && ((id !== 'farm' && x < 159) || x > 222)) prop('tree', x, 41);
     }
     if(onMap) {
-      for(const {x,y,seed} of benchLamps) prop('lamp',x,y,seed);
+      // A seafront roof can hide the park bench. Draw the spill at
+      // fixture depth so it cannot shine through a nearer guest room.
+      const night=ambientAt(cityHour).night;
+      for(const {x,y,seed,head} of benchLamps){
+        prop('lamp',x,y,seed);
+        if(night>.02){
+          lamp(c,x,head,17,.57*night,'amber');
+          lamp(c,x,head,6,.95*night,'amber');
+        }
+      }
     } else {
       for(const x of gardenSeats) prop('lamp', x + (id === 'farm' ? 20 : 16), benchRow);
     }
