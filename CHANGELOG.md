@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — amplia as janelas das casas, redesenha os telhados das estufas e as vitrines do cais e atualiza os cafés e o pavilhão de leitura.
 - Cidade — mantém os postes visíveis durante o dia e afasta as luminárias das ciclovias, fachadas, paradas e bancos da marina.
 - Cidade — reposiciona o banco atrás dos bombeiros com seu acesso, separa claraboias e jardineiras das chaminés e prioriza semáforos visíveis junto aos telhados.
 - Cidade — separa a ventilação das claraboias da garagem, alinha a sinalização e os caixilhos da torre dos bombeiros e corrige as coberturas do cinema e do estúdio.
