@@ -6,6 +6,7 @@ const fs=require('node:fs');
 const out=process.env.CITY_FRAMES||'/tmp/street-surfaces';
 const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   resolveDir:process.cwd()+'/client/src/ui/town',contents:`
+    export {residences} from './residential';
     export {roadTransit,shelters} from './transit';
     export {policePatrol} from './policeFlight';
     export {rescue} from './rescue';
@@ -51,7 +52,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const lightStreets=town.streetLighting();
       const lightCity=town.cityLighting(lots,city.layers,lightStreets);
       const landings=town.thresholdLights(lots);
-      function paint(x,y,time,theme,hour,zoom,expand=false,sky=''){
+      function paint(x,y,time,theme,hour,zoom,expand=false,sky='',openings=new Map()){
         town.choose(sky);
         const ambient={...town.outdoorAmbient(hour),solar:hour};
         const {night}=ambient;
@@ -72,7 +73,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         for(const layer of city.layers){
           while(birds.length && birds[0].depth < layer.y) birds.shift().paint();
           while(i<cars.length && cars[i].y<=layer.y)town.paintVehicle(c,cars[i++],night);
-          const visible=expand && layer.skyline ? layer.skyline() : layer; mask ??= visible.streetMask; if(visible.streetCutout)cutouts.push(visible.streetCutout); visible.paint(c,time,new Map(),night,undefined,new Map(),undefined,theme,town.dispatchAt("fire",time).lift,true);
+          const visible=expand && layer.skyline ? layer.skyline() : layer; mask ??= visible.streetMask; if(visible.streetCutout)cutouts.push(visible.streetCutout); visible.paint(c,time,openings,night,undefined,new Map(),undefined,theme,town.dispatchAt("fire",time).lift,true);
         }
         while(i<cars.length)town.paintVehicle(c,cars[i++],night);
         while(birds.length) birds.shift().paint(); town.flights(c,time,night);town.trailGate(c,time,night,true);
@@ -101,6 +102,12 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
             paint(x,y,t,'none',hour,name==='terrace'?1.65:2.2,false,sky);
             frames[name+'-'+key]=canvas.toDataURL();
           }
+        }
+        for(const amount of [0,.5,1]){
+          c.reset();
+          const openings=new Map(town.residences.map(({x,y})=>['home/'+x+'/'+y,amount]));
+          paint(558,-36,12,'none',23,2.2,false,'',openings);
+          frames['door-'+amount]=canvas.toDataURL();
         }
         return frames;
       }

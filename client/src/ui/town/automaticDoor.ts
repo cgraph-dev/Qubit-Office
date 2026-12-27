@@ -28,7 +28,7 @@ export function streetMechanism(id:string): Mechanism {
 // Fit the HQ double threshold inside the existing elevation's aperture.
 // The closed pose is baked into the building. Only moving doors repaint.
 export function streetDoor(c: CanvasRenderingContext2D,id:string,x:number,y:number,
-  half:number,height:number,open:number) {
+  half:number,height:number,open:number,night=0) {
   const style=districtStyle(id);
   const w=TILE*2,h=30;
   c.save();
@@ -41,13 +41,36 @@ export function streetDoor(c: CanvasRenderingContext2D,id:string,x:number,y:numb
   c.drawImage(streetRoom(id,'door'),0,0,w,h);
   const kind=streetMechanism(id);
   doorLeaves(c,w,h,style,kind,open,true);
-  reflectEntrance(c,w,h,kind,open);
+  reflectEntrance(c,w,h,kind,open,night);
+  c.restore();
+}
+
+const swingGlass={inset:3,top:6,depth:8};
+function warmGlass(c:CanvasRenderingContext2D,width:number,night:number){
+  const {inset,top,depth}=swingGlass;
+  c.save();
+  c.globalAlpha*=night*.56;
+  c.fillStyle='#ffba61';
+  c.fillRect(inset,top,width-2*inset,depth);
+  c.fillStyle='#fff0b4';
+  c.fillRect(inset,top,width-2*inset,depth*.34);
+  c.restore();
+}
+
+// A closed door is already in the sprite. Only tint its two glass inserts.
+export function closedSwingLight(c:CanvasRenderingContext2D,x:number,y:number,half:number,height:number,night:number){
+  c.save();
+  c.translate(x-half,y-height);
+  c.scale(half/TILE,height/30);
+  warmGlass(c,TILE,night);
+  c.translate(TILE,0);
+  warmGlass(c,TILE,night);
   c.restore();
 }
 
 // Work in the same leaf coordinates as doorLeaves. The revealed room must
 // stay untouched, even when only a sliver of the moving leaf remains.
-function reflectEntrance(c:CanvasRenderingContext2D,w:number,h:number,kind:Mechanism,open:number) {
+function reflectEntrance(c:CanvasRenderingContext2D,w:number,h:number,kind:Mechanism,open:number,night:number) {
   const slide=kind==='slide', span=w/2;
   const n=Math.round(span*(slide ? 1-open : Math.cos(open*Math.PI/2)));
   if(n<=0)return;
@@ -71,7 +94,7 @@ function reflectEntrance(c:CanvasRenderingContext2D,w:number,h:number,kind:Mecha
       for(let x=0;x<n;x+=4)box(x,7,1,h-9,'#b9e8ff99');
       for(const y of [9,h-6])box(0,y,n,.65,'#fff6ca');
     }else if(slide||n>7){
-      const width=slide?span:n, y=slide?4:6, depth=slide?h-12:8;
+      const width=slide?span:n, y=slide?4:swingGlass.top, depth=slide?h-12:swingGlass.depth;
       const glass=c.createLinearGradient(0,y,0,y+depth);
       glass.addColorStop(0,'#defaff');
       glass.addColorStop(.15,'#77c1db');
@@ -88,6 +111,7 @@ function reflectEntrance(c:CanvasRenderingContext2D,w:number,h:number,kind:Mecha
         box(i,y+depth*(.68-t*.63),1,depth*.16,'#e1ffff8c');
         box(i,y+depth*(.9-t*.63),1,.6,'#fffefa99');
       }
+      if(!slide && night>0)warmGlass(c,width,night);
       box(3,y,.7,depth,'#d4faff');
       box(width-3,y,1,depth,'#122438');
       if(slide){

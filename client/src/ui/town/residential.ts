@@ -8,7 +8,7 @@ import { beginWindows, cutPane, paintWindows } from './windows';
 import { soffit } from '../../art/town/facadeLights';
 import { cityScale, porchScale } from '../../art/town/cityScale';
 import { bed, seat } from '../../art/town/horticulture';
-import { streetDoor } from './automaticDoor';
+import { closedSwingLight, streetDoor } from './automaticDoor';
 import { residentialRoof } from './materials';
 import { ledge } from '../../art/town/roofForms';
 import type { StreetLayer } from './frontage';
@@ -406,14 +406,10 @@ export function residentialLayers(): StreetLayer[] {
         c.drawImage(sprite, -20, 8-spriteHeight, 40, spriteHeight);
         c.scale(0.36, 0.36);
         c.translate(-50, -100);
-        if (night > 0) {
-          c.globalAlpha = night * 0.8;
-          c.fillStyle = '#fff1aa';
-          for (const x of [43, 52]) c.fillRect(50+(x-50)*porchScale(width), 100 - houseEntry(house), 5*porchScale(width), 5);
-          c.globalAlpha = 1;
-        }
         const open=openings.get('home/' + x + '/' + y) ?? 0;
-        if(open>0) streetDoor(c,house.district,50,96,13*porchScale(width),houseEntry(house),open);
+        const half=13*porchScale(width),entry=houseEntry(house);
+        if(open>0)streetDoor(c,house.district,50,96,half,entry,open,night);
+        else if(night>0)closedSwingLight(c,50,96,half,entry,night);
         if (i % 3 !== 0) {
           for (let k = 0; k < 3; k++) {
             const p = (phase * 2 + k / 3) % 1;
