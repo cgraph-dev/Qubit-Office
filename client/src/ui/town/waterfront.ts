@@ -55,32 +55,215 @@ export function tide(c: C, w: number, h: number, t: number) {
 }
 const sheds=[freightLanes[0],shippingOffice.x,freightLanes[1]];
 
-export function dockLights():StreetLayer[] {
-  const layers:StreetLayer[]=sheds.map(x=>({
-    x:x*2, y:shippingOffice.sill*2,
-    paint(c:C,t:number,doors:Map<string,number>,night=0){
-      c.save();
-      c.scale(2,2);
-      for(const side of [-1,1]){
-        const u=x+side*23;
-        quayGlass(c,u-7,704,t+u*.14,night);
-        sconce(c,x+side*14,708,night);
-      }
-      if(x===shippingOffice.x)for(const dx of dormerOffsets)
-        dormerGlass(c,x+dx,683,t+x*.14,night);
-      if(x===72)for(const d of [-12,0,12])iceGlass(c,x+d-5,663,t+d*.15,night);
-      if(x===240){
-        c.fillStyle='#fff9b8';
-        c.fillRect(x-13+Math.floor(t*2)%7*4,697,2,1);
-      }
-      const open=doors.get('port') ?? 0;
-      if(x===shippingOffice.x && open>0){
-        const {sill,half,rise}=shippingOffice;
-        streetDoor(c,'port',x,sill,half,rise,open);
-      }
-      c.restore();
+const roofTop=(x:number)=>x===72?672:x===240?668:678;
+const shedWidth=80, shedTop=654, shedHeight=80;
+
+// Cache the opaque masonry at its own threshold depth, separate from the
+// receiving yard. Shutters, glass and flags are drawn in the same pass.
+type PaneLight=(c:C,t:number,n:number)=>void;
+function shedShell(x:number){
+  const image=document.createElement('canvas');
+  image.width=shedWidth*3;
+  image.height=shedHeight*3;
+  const c=image.getContext('2d')!;
+  c.scale(3,3);
+  c.translate(shedWidth/2-x,-shedTop);
+  const lights:PaneLight[]=[];
+  paintShed(c,x,lights);
+  return {image,lights};
+}
+
+function paintShed(c:C,x:number,lights:PaneLight[]){
+  const r=pen(c);
+
+
+  r(x - 36, 683, 72, 48, ink);
+  r(x - 35, 685, 70, 44, x===72?'#30747b':x===240?'#aa8054':'#985449');
+  masonry(c,x-35,685,70,44,4);
+  for (const d of [-1, 1]) {
+    const u = x + d * 23;
+    const display=streetRoom(x===72?'market':x===148?'port':'police','window');
+    windowFrame(c,'port',u-7,704,14,13,(left,top,w,h)=>{
+      c.drawImage(display,d<0?0:display.width/2,0,display.width/2,display.height,left,top,w,h);
+      r(left,top,w,h,'#81dffa33');
+    });
+    const [edge,panel,gold,light]=finishes[x===72?'coast':x===148?'hearth':'transit'];
+    r(u-8,717,16,6,edge);
+    r(u-7,718,14,4,panel);
+    r(u-8,717,16,1,gold);
+    for(const a of [-6,-1,4]){
+      r(u+a,719,2,2,gold);
+      r(u+a,719,1,1,light);
     }
-  }));
+    r(u-7,703,14,1,gold);
+    r(u-7,723,14,1,'#291c314d');
+  }
+  if(x===shippingOffice.x) officeEntry(c);
+  else {
+    r(x-13,703,26,28,ink);
+    c.drawImage(streetRoom(x===72?'market':'depot','door'),x-11,704,22,24);
+    r(x-11,727,22,3,'#635b63');
+    for(const d of [-1,1]){
+      for(let j=0;j<4;j++)r(x+d*12-1,719+3*j,2,1.5,sun);
+    }
+  }
+  for (const dx of [-33, 30]) {
+    r(x + dx, 693, 3, 37, '#573240');
+    r(x + dx, 694, 1, 35, '#e78f64');
+    for (let i = 0; i < 6; i++) r(x + dx - 1, 696 + i * 6, 4, 2, '#c99473');
+  }
+
+  r(x - 35, 690, 70, 9, '#301e3699');
+  const fish=x===72, customs=x===240;
+  const top=roofTop(x);
+  const finish=fish?'#255464':customs?'#794535':'#623c43';
+  const face=roofGallery(c,x-36,top,72,693,731,finish,sun,!customs);
+  const count=fish?6:customs?4:8;
+  const pitch=(face-4)/count;
+  for(let i=0;i<count;i++){
+    // The centre four bays are solid masonry behind the stepped gable.
+    if(x===shippingOffice.x && i>=2 && i<count-2)continue;
+    const left=x-34+i*pitch;
+    const shine=displayGlazing('port',pitch-1,687-top);
+    lights.push((g,t,n)=>shine(g,left,top+3,t+x*.07,n*.48));
+    windowFrame(c,'port',left,top+3,pitch-1,687-top,(u,v,w,h)=>{
+      r(u,v,w,h,fish?'#61a9ba':'#48708a');
+      r(u,v,w,h*.22,pale);
+      r(u,v,w*.18,h,'#adefff44');
+    });
+  }
+  ledge(c,x-36,694,72,3,'#574453','#dfb277');
+  if(x===72){
+    // Fish hall with a scalloped awning and a raised ice house.
+    roofGallery(c,x-19,660,38,672,672,'#2c6e7c','#dcfcfe',true);
+    for(let j=0;j<14;j++)r(x-35+j*5,694,5,8+j%2,j%2?'#307586':'#f9efce');
+    for(const u of [-12,0,12]){
+      windowFrame(c,'port',x+u-5,663,10,8,(a,b,w,h)=>r(a,b,w,h,'#a5e5e9'));
+    }
+    return;
+  }
+  if(x===240){
+    // A screened loading gallery and suspended cargo scale.
+    for(let j=0;j<=count;j++){
+      const post=x-35+j*pitch;
+      r(post,669,1,22,ink);
+      r(post,669,.45,21,sun);
+    }
+    r(x-17,690,34,11,ink);r(x-16,691,32,8,'#376578');
+    for(let j=0;j<7;j++)r(x-13+j*4,692,2,j%3===0?5:3,'#ffdd9e');
+    return;
+  }
+  // Stepped brick gables let the hoist beam project over the loading door.
+  const tiers = 7;
+  for(let i=0;i<tiers;i++){
+    const u=x-17+i*2, y=694-i*4, w=34-i*4;
+    r(u+3,y+1,w,5,'#11143355');
+    r(u,y-5,w,6,ink);
+    r(u+1,y-4,w-2,6,i%2?'#a45040':'#b55e43');
+    r(u,y-5,w,1.3,'#f3ce92');
+    r(u+2,y-2,w-4,.65,'#663743');
+  }
+  for(const dx of dormerOffsets){
+    windowFrame(c,'port',x+dx,683,5,9,(u,v,w,h)=>{
+      c.fillStyle='#376085';
+      c.fillRect(u,v,w,h);
+      c.fillStyle='#93c4d2';
+      c.fillRect(u,v,w,h*.26);
+    });
+  }
+  r(x-1,676,3,9,ink);
+  r(x-1,677,2,5,'#d99956');
+  r(x-2,682,5,2,ink);
+  r(x - 12, 695, 24, 7, ink);
+  for (let i = 0; i < 3; i++) r(x - 10 + i * 7, 696, 6, 4, i === 1 ? '#fff5b4' : sun);
+}
+
+function pennant(c:C,x:number,t:number){
+  const r=pen(c), mast=x-28, base=roofTop(x)-1;
+  r(mast,base-17,1.5,17,ink);
+  r(mast-.5,base-18,2.5,2,sun);
+  r(mast-1,base-1,3.5,1.5,ink);
+  for(let i=0;i<12;i++){
+    const y=base-15+Math.sin(x/32+t*3-i/3)*i/8;
+    r(mast+1+i,y,1.1,7-i*.46,i<3?pale:x===shippingOffice.x?'#e95235':'#327ca3');
+  }
+}
+
+function cart(c:C,t:number,{x,y,loaded}:{x:number;y:number;loaded:boolean}) {
+  const r=pen(c);
+  r(x - 6, y, 13, 2, '#20233960');
+  r(x - 5, y - 3, 11, 4, ink);
+  r(x - 6, y - 5, 13, 4, ink);
+  r(x - 5, y - 4, 11, 2, sun);
+  r(x + 3, y - 4, 2, 1, Math.sin(t * 5 + x) > 0 ? '#99ffe7' : '#247875');
+  if (!loaded) return;
+  r(x - 4, y - 11, 9, 7, ink);
+  r(x - 3, y - 10, 7, 5, '#ba7953');
+  r(x - 3, y - 10, 7, 2, '#ffcb88');
+  r(x, y - 10, 1, 5, pale);
+}
+
+function loadingBay(c:C,lane:number,t:number){
+  const r=pen(c);
+  const route = freightAt(lane, t);
+  // Translate the whole shutter through the header, never into the cart.
+  c.save();
+  c.beginPath();
+  c.rect(lane-11,704,22,24);
+  c.clip();
+  c.translate(lane-11,704-24*route.lift);
+  const trim=lane===72?'#287381':'#955133';
+  for(let i=0;i<6;i++){
+    r(0,i*4,22,4,ink);
+    r(.5,i*4,21,3.3,i===5?trim:'#728aa0');
+    r(.5,i*4,21,.7,'#c7e4eb');
+    r(1,i*4+1,20,.5,'#ffffff33');
+  }
+  for(const u of [2,8.5,15]){
+    r(u,8.5,5,2.7,ink);
+    r(u+.5,9,4,1.4,'#87cfdb');
+  }
+  r(8,21,6,1,sun);
+  c.restore();
+  cart(c,t,route);
+}
+
+export function dockLights():StreetLayer[] {
+  const layers:StreetLayer[]=sheds.map(x=>{
+    const {image,lights}=shedShell(x);
+    return {
+      x:x*2, y:shippingOffice.sill*2,
+      paint(c:C,t:number,doors:Map<string,number>,night=0){
+        c.save();
+        c.scale(2,2);
+        c.drawImage(image,x-shedWidth/2,shedTop,shedWidth,shedHeight);
+        pennant(c,x,t);
+        for(const shine of lights)shine(c,t,night);
+        for(const side of [-1,1]){
+          const u=x+side*23;
+          quayGlass(c,u-7,704,t+u*.14,night);
+          c.save();
+          c.translate(x+side*14,708);
+          c.scale(.55,.85);
+          sconce(c,0,0,night);
+          c.restore();
+        }
+        if(x===shippingOffice.x)for(const dx of dormerOffsets)
+          dormerGlass(c,x+dx,683,t+x*.14,night);
+        if(x===72)for(const d of [-12,0,12])iceGlass(c,x+d-5,663,t+d*.15,night);
+        if(x===240){
+          c.fillStyle='#fff9b8';
+          c.fillRect(x-13+Math.floor(t*2)%7*4,697,2,1);
+        }
+        const open=doors.get('port') ?? 0;
+        if(x===shippingOffice.x){
+          const {sill,half,rise}=shippingOffice;
+          streetDoor(c,'port',x,sill,half,rise,open,night);
+        }else loadingBay(c,x,t);
+        c.restore();
+      }
+    };
+  });
   for(const {x,dir} of cranes)layers.push({
     x:x*2,y:(cab.base+cab.top+cab.height)*2,
     paint(c,t,_doors,night=0){
@@ -119,7 +302,6 @@ function officeEntry(c:C) {
     r(u-1.5,sill-3,3,.6,light);
   }
   ledge(c,x-half-4,top-5,2*half+8,3,face,gold);
-  streetDoor(c,'port',x,sill,half,rise,0);
   entranceSteps(c,'port',x,step,half+1);
 }
 
@@ -167,106 +349,7 @@ export function dock(c: C) {
     r(office+d*10,step,1,756-step,ink);
     r(office+d*9,step,1,756-step,'#ffd382');
   }
-  for (const x of sheds) {
-    r(x - 37, 691, 76, 45, '#46304255');
-    r(x - 36, 683, 72, 48, ink);
-    r(x - 35, 685, 70, 44, x===72?'#30747b':x===240?'#aa8054':'#985449');
-    masonry(c,x-35,685,70,44,4);
-    for (const d of [-1, 1]) {
-      const u = x + d * 23;
-      const display=streetRoom(x===72?'market':x===148?'port':'police','window');
-      windowFrame(c,'port',u-7,704,14,13,(left,top,w,h)=>{
-        c.drawImage(display,d<0?0:display.width/2,0,display.width/2,display.height,left,top,w,h);
-        r(left,top,w,h,'#81dffa33');
-      });
-      const [edge,panel,gold,light]=finishes[x===72?'coast':x===148?'hearth':'transit'];
-      r(u-8,717,16,6,edge);
-      r(u-7,718,14,4,panel);
-      r(u-8,717,16,1,gold);
-      for(const a of [-6,-1,4]){
-        r(u+a,719,2,2,gold);
-        r(u+a,719,1,1,light);
-      }
-      r(u-7,703,14,1,gold);
-      r(u-7,723,14,1,'#291c314d');
-    }
-    if(x===shippingOffice.x) officeEntry(c);
-    else {
-      r(x-13,703,26,28,ink);
-      c.drawImage(streetRoom(x===72?'market':'depot','door'),x-11,704,22,24);
-      r(x-11,727,22,3,'#635b63');
-      for(const d of [-1,1]){
-        for(let j=0;j<4;j++)r(x+d*12-1,719+3*j,2,1.5,sun);
-        r(x+d*14-1,705,2,6,ink);
-        r(x+d*14-.6,706,1.2,4,pale);
-      }
-    }
-    for (const dx of [-33, 30]) {
-      r(x + dx, 693, 3, 37, '#573240');
-      r(x + dx, 694, 1, 35, '#e78f64');
-      for (let i = 0; i < 6; i++) r(x + dx - 1, 696 + i * 6, 4, 2, '#c99473');
-    }
-
-    r(x - 35, 690, 70, 9, '#301e3699');
-    const fish=x===72, customs=x===240;
-    const top=fish?672:customs?668:678;
-    const finish=fish?'#255464':customs?'#794535':'#623c43';
-    const face=roofGallery(c,x-36,top,72,693,731,finish,sun,!customs);
-    const count=fish?6:customs?4:8;
-    const pitch=(face-4)/count;
-    for(let i=0;i<count;i++){
-      const left=x-34+i*pitch;
-      windowFrame(c,'port',left,top+3,pitch-1,687-top,(u,v,w,h)=>{
-        r(u,v,w,h,fish?'#61a9ba':'#48708a');
-        r(u,v,w,h*.22,pale);
-        r(u,v,w*.18,h,'#adefff44');
-      });
-    }
-    ledge(c,x-36,694,72,3,'#574453','#dfb277');
-    if(x===72){
-      // Fish hall with a scalloped awning and a raised ice house.
-      roofGallery(c,x-19,660,38,672,672,'#2c6e7c','#dcfcfe',true);
-      for(let j=0;j<14;j++)r(x-35+j*5,694,5,8+j%2,j%2?'#307586':'#f9efce');
-      for(const u of [-12,0,12]){
-        windowFrame(c,'port',x+u-5,663,10,8,(a,b,w,h)=>r(a,b,w,h,'#a5e5e9'));
-      }
-      continue;
-    }
-    if(x===240){
-      // A screened loading gallery and suspended cargo scale.
-      for(let j=0;j<=count;j++){
-        const post=x-35+j*pitch;
-        r(post,669,1,22,ink);
-        r(post,669,.45,21,sun);
-      }
-      r(x-17,690,34,11,ink);r(x-16,691,32,8,'#376578');
-      for(let j=0;j<7;j++)r(x-13+j*4,692,2,j%3===0?5:3,'#ffdd9e');
-      continue;
-    }
-    // Stepped brick gables let the hoist beam project over the loading door.
-    const tiers = 7;
-    for(let i=0;i<tiers;i++){
-      const u=x-17+i*2, y=694-i*4, w=34-i*4;
-      r(u+3,y+1,w,5,'#11143355');
-      r(u,y-5,w,6,ink);
-      r(u+1,y-4,w-2,6,i%2?'#a45040':'#b55e43');
-      r(u,y-5,w,1.3,'#f3ce92');
-      r(u+2,y-2,w-4,.65,'#663743');
-    }
-    for(const dx of dormerOffsets){
-      windowFrame(c,'port',x+dx,683,5,9,(u,v,w,h)=>{
-        c.fillStyle='#376085';
-        c.fillRect(u,v,w,h);
-        c.fillStyle='#93c4d2';
-        c.fillRect(u,v,w,h*.26);
-      });
-    }
-    r(x-1,676,3,9,ink);
-    r(x-1,677,2,5,'#d99956');
-    r(x-2,682,5,2,ink);
-    r(x - 12, 695, 24, 7, ink);
-    for (let i = 0; i < 3; i++) r(x - 10 + i * 7, 696, 6, 4, i === 1 ? '#fff5b4' : sun);
-  }
+  for(const x of sheds)r(x-37,691,76,45,'#46304255');
   for (const [x,y,i] of cargoStacks) {
     r(x + 2, y + 3, 26, 13, '#442e4077');
     r(x, y, 26, 14, ink);
@@ -346,53 +429,7 @@ export function dock(c: C) {
 function quayLife(c: C, t: number) {
   // Automated transfer carts leave the pedestrian routes to visiting sessions.
   const r = pen(c);
-  function cart(x: number, y: number, loaded: boolean) {
-    r(x - 6, y, 13, 2, '#20233960');
-    r(x - 5, y - 3, 11, 4, ink);
-    r(x - 6, y - 5, 13, 4, ink);
-    r(x - 5, y - 4, 11, 2, sun);
-    r(x + 3, y - 4, 2, 1, Math.sin(t * 5 + x) > 0 ? '#99ffe7' : '#247875');
-    if (!loaded) return;
-    r(x - 4, y - 11, 9, 7, ink);
-    r(x - 3, y - 10, 7, 5, '#ba7953');
-    r(x - 3, y - 10, 7, 2, '#ffcb88');
-    r(x, y - 10, 1, 5, pale);
-  }
-  const transfer=transferAt(t);
-  cart(transfer.x,transfer.y,transfer.loaded);
-  // A wind front travels east across the three warehouse pennants.
-  for (const x of sheds) {
-    const mast = x - 28;
-    r(mast, 652, 1.5, 17, ink);
-    r(mast - 0.5, 651, 2.5, 2, sun);
-    for (let i = 0; i < 12; i++) {
-      const y = 654 + Math.sin(x / 32 + t * 3 - i / 3) * i / 8;
-      r(mast + 1 + i, y, 1.1, 7 - i * 0.46, i < 3 ? pale : x === 148 ? '#e95235' : '#327ca3');
-    }
-  }
-  for (const lane of freightLanes) {
-    const route = freightAt(lane, t);
-    // Translate the whole shutter through the header, never into the cart.
-    c.save();
-    c.beginPath();
-    c.rect(lane-11,704,22,24);
-    c.clip();
-    c.translate(lane-11,704-24*route.lift);
-    const trim=lane===72?'#287381':'#955133';
-    for(let i=0;i<6;i++){
-      r(0,i*4,22,4,ink);
-      r(.5,i*4,21,3.3,i===5?trim:'#728aa0');
-      r(.5,i*4,21,.7,'#c7e4eb');
-      r(1,i*4+1,20,.5,'#ffffff33');
-    }
-    for(const u of [2,8.5,15]){
-      r(u,8.5,5,2.7,ink);
-      r(u+.5,9,4,1.4,'#87cfdb');
-    }
-    r(8,21,6,1,sun);
-    c.restore();
-    cart(route.x, route.y, route.loaded);
-  }
+  cart(c,t,transferAt(t));
   for (const {x,dir:d} of cranes) {
     const cycle = t * 0.62 + d;
     const u = x + d * (14 + 4 * Math.sin(cycle)),

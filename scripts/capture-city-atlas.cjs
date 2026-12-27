@@ -106,6 +106,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         for(const {kind,x,face} of town.clubDecks)
           views['club'+kind]=[x,face-(kind==='sailing'?34:19)];
         Object.assign(views,{
+          fishHall:[72,695,729],shippingOffice:[148,695,729],customs:[240,695,729],
           bellCourt:[2871,504],islandGarden:[3538,222],
           schoolCounter:[3388,546,566],plantCounter:[3440,548,566],coffeeCounter:[3756,426,452],
           florist:[236,369],coffeeRoom:[120,387],clockPavilion:[551,69],
@@ -125,6 +126,18 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           }
           if(poses.size!==3)throw Error(room+' door pose repeated');
         }
+        for(const [name,x,start] of [['fish',72,7],['office',148,0],['customs',240,0]]){
+          const states=new Set();
+          for(const [index,amount] of [0,.5,1].entries()){
+            c.reset();
+            const t=name==='office'?11:start+[4,2.18,1][index];
+            paint(x,717,t,'none',13,6,false,'',new Map([['port',amount]]));
+            frames[name+'-bay-'+index]=canvas.toDataURL();
+            const pixels=c.getImageData(410,200,140,130);
+            states.add(new Uint32Array(pixels.data.buffer).join());
+          }
+          if(states.size!==3)throw Error(name+' repeated harbor door pose');
+        }
         views.catchRow=[865,686];
         views.gardenRow=[865,741];
         views.stallCrowd=[884,686,702];
@@ -142,7 +155,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           const [x,y,,h]=lots[site];
           views[site]=[x/2,y/2-h*.44];
         }
-        const zooms={bellCourt:5,islandGarden:4.7,coffeeCounter:4,florist:4.7,coffeeRoom:4.5,clockPavilion:4.8,
+        const zooms={fishHall:3.3,shippingOffice:3.3,customs:3.3,bellCourt:5,islandGarden:4.7,coffeeCounter:4,florist:4.7,coffeeRoom:4.5,clockPavilion:4.8,
           palms:5,orchids:5,ferns:5,nursery:5,clubsailing:3.5,clubrental:6,clubrescue:6,catchRow:2,gardenRow:2,
           chapel:5.8,kioskCivic:8,wheel:3.25,carousel:4,ring:6,westCrane:6,eastCrane:6,
           cable:6,pool:4,football:4,court:4,barn:4,beacon:4,campus:3,terraceCafe:3};
