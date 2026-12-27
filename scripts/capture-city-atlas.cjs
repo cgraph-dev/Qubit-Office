@@ -9,6 +9,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {visibleStreetLayer} from './streetVisibility';
     export {appearanceFromSeed,characterSprite} from '../../art';
     export {residences} from './residential';
+    export {railLines,railCalls} from './railSchedule';
     export {labPlatform,hallPlatform} from './commercialPlan';
     export {venueStop} from './entertainmentBlock';
     export {roadTransit,shelters} from './transit';
@@ -45,10 +46,10 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     await page.goto('about:blank');
     await page.evaluate(()=>{let seed=123;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)});
     await page.addScriptTag({content:code});
-    const result=await page.evaluate(({civic,weather,neighborhood,upper})=>{
+    const result=await page.evaluate(({civic,weather,neighborhood,upper,rail})=>{
       const {harbor,width,height,lots}=town;
       const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
-      if(neighborhood || upper){
+      if(neighborhood || upper || rail){
         // The map adds the stop sprites after constructing the harbor.
         const rides=town.roadTransit(document.createElement('dialog'),document.createElement('select'),
           [],document.createElement('input'),()=>{});
@@ -106,6 +107,19 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
 
       const frames={};
       canvas.width=960;canvas.height=540;
+      if(rail){
+        for(const [line,service] of town.railLines.entries()){
+          for(const [index,[x,y,site]] of service.stops.entries()){
+            const t=town.railCalls[line][index].departure;
+            for(const [phase,hour,offset] of [['clear',13,5],['boarding',13,-.1],['night',23,-.1]]){
+              c.reset();
+              paint(x,(service.y+y)/2,t+offset,'none',hour,4,false);
+              frames[site+'-'+phase]=canvas.toDataURL();
+            }
+          }
+        }
+        return frames;
+      }
       if(upper){
         // Compare narrow edge crops with an uncropped render at the
         // same camera, including a cart at the far end of its run.
@@ -330,7 +344,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         }
       }
       return frames;
-    },{civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1',neighborhood:process.env.CITY_NEIGHBORHOOD==='1',upper:process.env.CITY_UPPER==='1'});
+    },{rail:process.env.CITY_RAIL==='1',civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1',neighborhood:process.env.CITY_NEIGHBORHOOD==='1',upper:process.env.CITY_UPPER==='1'});
     for(const [id,data] of Object.entries(result)) fs.writeFileSync(out+'/'+id+'.png',Buffer.from(data.split(',')[1],'base64'));
   }finally{await browser.close()}
 })();

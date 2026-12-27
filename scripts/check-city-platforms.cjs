@@ -60,7 +60,9 @@ for(const record of window.platformDemo.history??[]){
   await server.listen();
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   try {
-    const page=await browser.newPage({viewport:{width:1440,height:910},serviceWorkers:'block'});
+    const touch=process.argv.includes('--touch');
+    const page=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1440,height:910},
+      hasTouch:touch,isMobile:touch,deviceScaleFactor:touch?2:1,serviceWorkers:'block'});
     const errors=[];
     page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
     await page.goto(server.resolvedUrls.local[0]+'?mock=1&city=demo&speed=0.001&sessions=24&lang=en&seed=2&hora=13');
@@ -76,6 +78,32 @@ for(const record of window.platformDemo.history??[]){
       await page.evaluate(n=>window.platformDemo.aim(n),i);
       await page.waitForTimeout(450);
     };
+    if(touch){
+      for(const [width,height] of [[390,844],[844,390],[768,1024]]){
+        await page.setViewportSize({width,height});
+        for(const [i,key] of keys.entries()){
+          await aim(i);
+          const stop=page.locator('[data-platform="'+key+'"]');
+          const box=await stop.boundingBox();
+          const name=width+'-'+i;
+          await page.screenshot({path:out+'/map-'+name+'.png'});
+          await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+          const panel=page.locator('.city-departures[open]');
+          await panel.waitFor({timeout:4000});
+          assert.equal(await panel.getAttribute('aria-label'),await stop.getAttribute('aria-label'));
+          await panel.locator('summary').tap();
+          const bounds=await panel.boundingBox();
+          assert(bounds.x>=0 && bounds.y>=0 && bounds.x+bounds.width<=width && bounds.y+bounds.height<=height);
+          assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth));
+          await page.screenshot({path:out+'/dialog-'+name+'.png'});
+          await panel.locator('button').last().tap();
+          await panel.waitFor({state:'detached'});
+          console.log(name,key,'touch passed');
+        }
+      }
+      assert.deepEqual(errors,[]);
+      return;
+    }
     for(const [i,key] of keys.entries()){
       await aim(i);
       const stop=page.locator('[data-platform="'+key+'"]');
