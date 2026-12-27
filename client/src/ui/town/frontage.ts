@@ -76,7 +76,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     }, rise);
     // A recessed return wall behind the street elevation. Its joints run
     // towards the back of the lot and meet the base of each pier.
-    if (!cityRise(id) && id !== 'castle' && id !== 'restaurant') {
+    if (!cityRise(id) && id !== 'prison' && id !== 'castle' && id !== 'restaurant') {
       g.save();
       g.globalCompositeOperation = 'destination-over';
       g.translate(w * 0.95, h * 0.97);
@@ -192,6 +192,8 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       c.translate(x, y);
       c.scale(1, m.a / m.d);
       paintWindows(c, sprite, left - x, top - y, width, height, t, night, id === 'prison' ? undefined : visitors?.get(id), theme === 'christmas');
+      // Occupants share the room layer under the permanent frame and grille.
+      if (id === 'prison') prisonWindows(c, w, h, t, visitors?.get(id));
       c.drawImage(m.a<.45?overview:sprite, left - x, top - y, width, height);
       if (id === 'brokerage' || id === 'cabaret') {
         live.resetTransform(); live.clearRect(0, 0, liveOverlay.width, liveOverlay.height);
@@ -207,7 +209,6 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       if (cityRise(id) && !districts[id]) roofSignals(c,id,w,h,rise,t);
       else roofLife(c, id, w, h, t, rise);
       if (!['tower','tech','hospital','police'].includes(id)) roofAtmosphere(c, id, w, h, t, night);
-      if (id === 'prison') prisonWindows(c, w, h, t, visitors?.get(id));
       streetLife(c, id, t, w, h, fireLift, bypass);
       if (lamp) {
         c.save();

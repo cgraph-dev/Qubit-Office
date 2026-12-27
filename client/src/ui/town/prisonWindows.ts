@@ -1,17 +1,19 @@
-import { tools } from '../../world/render/drawingTools';
 import { characterSprite, appearanceFromSeed } from '../../art';
 import type { WindowVisit } from './windows';
 import { tr } from '../../../../shared/i18n';
 
 // Normalized coordinates on the two masonry towers, in the same 100×100
 // elevation as architecture.ts. This cast never borrows a work identity.
-const windows = [12, 88];
+export const towerCentres = [12, 88] as const;
+export const cellRows = [27,49,71] as const;
+export const cellSpan = 12;
+export const cellBars = [-4,-2.5,2.5,4] as const;
 export function windowCall(t: number) {
   const phase = t % 32;
   const turn = Math.floor(phase / 4);
   if (turn > 1 || phase % 4 >= 3.5) return;
   const speaker = turn ^ (Math.floor(t / 32) % 2);
-  return { speaker, x: windows[speaker], turn, second: Math.floor(t / 64) % 2 === 1 };
+  return { speaker, x: towerCentres[speaker], turn, second: Math.floor(t / 64) % 2 === 1 };
 }
 
 export function windowLine(call: NonNullable<ReturnType<typeof windowCall>>) {
@@ -22,12 +24,10 @@ export function windowLine(call: NonNullable<ReturnType<typeof windowCall>>) {
 export function prisonWindows(c: CanvasRenderingContext2D, w: number, h: number, t: number, visit?: WindowVisit) {
   if (!visit || visit.atWork) return;
   const call = windowCall(t);
-  const ink = '#241f35';
   c.save();
   c.scale(w / 50, h / 50);
   c.translate(-50, -100);
-  const { box: rect } = tools(c);
-  windows.forEach((x,i) => {
+  towerCentres.forEach((x,i) => {
     const speaking = call?.speaker === i;
     const occupant = i ? visit.companion : visit.agent;
     if (!occupant) return;
@@ -37,20 +37,15 @@ export function prisonWindows(c: CanvasRenderingContext2D, w: number, h: number,
     });
     c.save();
     c.beginPath();
-    c.rect(x - 6, 27, 12, 14);
+    c.rect(x - cellSpan/2, cellRows[0], cellSpan, cellSpan);
     c.clip();
-    rect(x-6,27,12,14,'#302c45');
-    c.save();
-    c.translate(x, 47);
-    c.scale(.69, .69);
+    // Seat the head just below the top bead, keeping the sprite upright
+    // even when the facade is wider than it is tall.
+    const scale = cellSpan / sprite.ay;
+    c.translate(x, cellRows[0] + cellSpan * 1.14);
+    c.scale(scale * h / w, scale);
     c.imageSmoothingEnabled = false;
     c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
-    c.restore();
-    for (const dx of [-5,-3,3,5]) {
-      rect(x+dx-.5,27,1,14,ink);
-      rect(x+dx-.4,27,.4,14,'#cebca7');
-    }
-
     c.restore();
   });
   c.restore();

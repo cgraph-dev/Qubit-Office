@@ -36,7 +36,7 @@ export function registerFacadeOccluder(c: C, x:number, y:number, w:number, h:num
 
 // Record apertures in backing pixels so nested scales, inset walls and the
 // eastern courtyards use exactly the same transform as the painted mullions.
-export function cutPane(c: C, x: number, y: number, w: number, h: number, warm: boolean, small = false) {
+export function cutPane(c: C, x: number, y: number, w: number, h: number, warm: boolean, small = false, profile?: 'barredCell') {
   const facade = facades.get(c.canvas);
   if (!facade || !(w>0 && h>0)) return;
   const m = c.getTransform();
@@ -56,7 +56,7 @@ export function cutPane(c: C, x: number, y: number, w: number, h: number, warm: 
   if (duplicate) return;
   c.save();
   c.resetTransform();
-  const glass=windowFrame(c,facade.id,sx,sy,sw,sh);
+  const glass=windowFrame(c,profile ?? facade.id,sx,sy,sw,sh);
   const light=recordLight(c,glass.x,glass.y,glass.w,glass.h,warm,false,glass.meetingRail,glass.railDepth);
   c.restore();
   // Fix each view to the building and bay, independent of camera or time.

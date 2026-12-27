@@ -9,3 +9,22 @@ it('alternates speakers between actual barred windows, with a pause after each r
   expect(windowCall(32)?.x).toBe(88);
   expect(windowCall(64)?.second).toBe(true);
 });
+
+it('leaves one continuous sightline behind the fixed grille on every floor',async()=>{
+  const {cellSpan,cellBars,cellRows,towerCentres}=await import('./prisonWindows');
+  const {paintedLights}=await import('./windowFrame');
+  const panes=paintedLights('barredCell',cellSpan,cellSpan);
+  expect(panes).toHaveLength(1);
+  for(const bar of cellBars){
+    expect(Math.abs(bar)+.45).toBeLessThan(panes[0].w/2);
+    expect(Math.abs(bar)-.45).toBeGreaterThan(2);
+  }
+  for(const x of towerCentres){
+    expect(x-cellSpan/2).toBeGreaterThan(0);
+    expect(x+cellSpan/2).toBeLessThan(100);
+  }
+  for(const [i,y] of cellRows.entries()){
+    if(i)expect(y).toBeGreaterThan(cellRows[i-1]+cellSpan+3);
+    expect(y+cellSpan+3).toBeLessThan(95);
+  }
+});

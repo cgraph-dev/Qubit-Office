@@ -18,6 +18,9 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {policePatrol} from './policeFlight';
     export {rescue} from './rescue';
     export {policeHeight} from './harbor';
+    export {prisonHeight} from './harbor';
+    export {frontageWidth} from '../../art/town/projection';
+    export {setback} from '../../art/town/forecourt';
     export {frontage} from './frontage';
     export {dispatch,dispatchAt} from './dispatch';
     export {cityLighting} from './cityLighting';
@@ -48,7 +51,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     await page.goto('about:blank');
     await page.evaluate(()=>{let seed=123;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)});
     await page.addScriptTag({content:code});
-    const result=await page.evaluate(({civic,weather,neighborhood,upper,rail,fleet,husbandry})=>{
+    const result=await page.evaluate(({civic,weather,neighborhood,upper,rail,fleet,husbandry,prison})=>{
       const {harbor,width,height,lots}=town;
       const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
       if(neighborhood || upper || rail){
@@ -62,7 +65,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const lightStreets=town.streetLighting();
       const lightCity=town.cityLighting(lots,city.layers,lightStreets);
       const landings=town.thresholdLights(lots);
-      function paint(x,y,time,theme,hour,zoom,expand=false,sky='',openings=new Map(),counter,culling=true){
+      function paint(x,y,time,theme,hour,zoom,expand=false,sky='',openings=new Map(),counter,culling=true,visitors=new Map()){
         town.choose(sky);
         const ambient={...town.outdoorAmbient(hour),solar:hour};
         const {night}=ambient;
@@ -91,7 +94,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           while(birds.length && birds[0].depth < layer.y) birds.shift().paint();
           while(i<cars.length && cars[i].y<=layer.y)town.paintVehicle(c,cars[i++],night);
           if(culling && !town.visibleStreetLayer(layer,view.e,view.f,view.a,view.d,canvas.width,canvas.height))continue;
-          const visible=expand && layer.skyline ? layer.skyline() : layer; mask ??= visible.streetMask; if(visible.streetCutout)cutouts.push(visible.streetCutout); visible.paint(c,time,openings,night,undefined,new Map(),undefined,theme,town.dispatchAt("fire",time).lift,true);
+          const visible=expand && layer.skyline ? layer.skyline() : layer; mask ??= visible.streetMask; if(visible.streetCutout)cutouts.push(visible.streetCutout); visible.paint(c,time,openings,night,undefined,visitors,undefined,theme,town.dispatchAt("fire",time).lift,true);
         }
         while(i<cars.length)town.paintVehicle(c,cars[i++],night);
         while(birds.length) birds.shift().paint(); town.flights(c,time,night);town.trailGate(c,time,night,true);
@@ -109,6 +112,40 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
 
       const frames={};
       canvas.width=960;canvas.height=540;
+      if(prison){
+        const [cx,base,span]=lots.prison;
+        const w=town.frontageWidth('prison',span/2), h=town.prisonHeight;
+        const cy=base/2-town.setback('prison')-h*.5/town.groundPitch;
+        const guests=new Map([['prison',{agent:{seed:15},companion:{seed:32},elapsed:1}]]);
+        for(const [label,hour,sky,t] of [['day',13,'',1],['night',23,'',5],['rain',18.6,'rain',2]]){
+          const zoom=Math.min(4,240/h);
+          for(const [name,x,y,z] of [['gate',cx/2,cy,zoom],
+            ['west',cx/2-.38*w,cy-.17*h/town.groundPitch,8],
+            ['east',cx/2+.38*w,cy-.17*h/town.groundPitch,8]]){
+            let empty;
+            for(const occupied of [false,true]){
+              c.reset();
+              paint(x,y,t,'none',hour,z,false,sky,new Map(),undefined,true,occupied?guests:new Map());
+              frames[name+'-'+label+(occupied?'-visit':'')]=canvas.toDataURL();
+              // A new occupant may change the room, never the metalwork.
+              if(name==='gate' || sky)continue;
+              const pixels=c.getImageData(380,170,200,200).data;
+              if(!occupied){empty=pixels;continue}
+              let changed=0, spill=0, sample=[];
+              for(let i=0;i<pixels.length;i+=4){
+                if(Math.abs(pixels[i]-empty[i])+Math.abs(pixels[i+1]-empty[i+1])+
+                   Math.abs(pixels[i+2]-empty[i+2])<36)continue;
+                const dx=Math.abs(i/4%200-99.5)/(2*z*w/100);
+                const dy=Math.abs(Math.floor(i/800)-99.5)/(2*z*h/100);
+                if(dx>5.5 || dy>5.5 || Math.abs(dx-2.5)<.2 || Math.abs(dx-4)<.2){spill++;if(sample.length<8)sample.push([dx,dy]);}
+                changed++;
+              }
+              if(changed<100 || spill)throw Error(name+' '+label+' changed='+changed+' outside glass='+spill+JSON.stringify(sample));
+            }
+          }
+        }
+        return frames;
+      }
       if(husbandry){
         for(const [name,x,y,zoom] of [['barn',4419,474,2.65],['tractor',4380,498,6],['coop',4460,498,6]]){
           for(const [label,hour,sky] of [['day',13,''],['night',23,''],['rain',18.6,'rain']]){
@@ -396,7 +433,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         }
       }
       return frames;
-    },{husbandry:process.env.CITY_FARM==='1',fleet:process.env.CITY_FLEET==='1',rail:process.env.CITY_RAIL==='1',civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1',neighborhood:process.env.CITY_NEIGHBORHOOD==='1',upper:process.env.CITY_UPPER==='1'});
+    },{prison:process.env.CITY_PRISON==='1',husbandry:process.env.CITY_FARM==='1',fleet:process.env.CITY_FLEET==='1',rail:process.env.CITY_RAIL==='1',civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1',neighborhood:process.env.CITY_NEIGHBORHOOD==='1',upper:process.env.CITY_UPPER==='1'});
     for(const [id,data] of Object.entries(result)) fs.writeFileSync(out+'/'+id+'.png',Buffer.from(data.split(',')[1],'base64'));
   }finally{await browser.close()}
 })();

@@ -10,7 +10,8 @@ import { soffit } from '../../art/town/facadeLights';
 import {pot} from './roomPlants';
 import { civicDeck, civicBuilding } from './civicDeck';
 import { deckSlope } from '../../art/town/deckSlope';
-import { roofGallery } from './blockDepth';
+import { roofPlane, returnWall, streetJoin } from './blockDepth';
+import { cellBars, cellRows, cellSpan, towerCentres } from './prisonWindows';
 import { gable, crown, cupola, ledge, returns } from '../../art/town/roofForms';
 import { insignia, lettering, signFace } from './signage';
 import { cutPane } from './windows';
@@ -601,9 +602,11 @@ export function building(
         }
       }
     }
-    if (!station) for (let j = 0; j < 6; j++) {
+    if (secure) {
+      // Leave the projecting watchtowers and their returns clear.
+      for (let j=0;j<4;j++) glass(26+j*13,28,10,12,j===2);
+    } else if (!station) for (let j = 0; j < 6; j++) {
       if (fire && (j===2 || j===3)) continue;
-      if (secure && (j===0 || j===5)) continue;
       glass(7 + j * 15, 28, 12, 12, j % 3 === 0);
     }
     const core=station?'#124763':fire?'#8a2235':secure?'#637793':'#225470';
@@ -621,16 +624,38 @@ export function building(
 
     if (secure) {
       // Towers project forward of the lower limestone curtain wall.
-      for (const x of [2, 78]) {
+      for (const centre of towerCentres) {
+        const x=centre-10;
+        // Project in actual facade units. The return follows the cell
+        // courses and starts beyond the front wall, never over the bars.
+        const u=w/100, v=h/100;
+        const edge=(centre+10)*u;
+        const join=streetJoin(x*u,edge,edge+2*u,4*v,95*v);
+        c.save();
+        c.scale(1/u,1/v);
+        returnWall(c,edge,4*v,95*v,join.run,join.lift,cream,0,
+          cellRows.map(y=>[y*v,cellSpan*v]));
+        roofPlane(c,x*u,4*v,join,'#916656',cream);
+        c.restore();
         box(x, 8, 20, 87, '#796978');
         masonry(c, x + 1, 19, 18, 74, 5);
-        for (const y of [26, 48, 70]) {
-          box(x+3,y,14,16,'#192a47');
-          cutPane(c,x+4,y+1,12,12,y===48,true);
-          for (let k = 0; k < 4; k++) r(x + 5 + k * 3, y + 1, 1, 13, '#c7b9a2');
-          box(x + 1, y + 15, 18, 3, '#b4a195');
+        // Snap the grille to the backing pixels. Fractional coverage
+        // otherwise lets moving faces tint the thin metal at street zoom.
+        const {a,e}=c.getTransform();
+        const snap=(value:number)=>(Math.round(a*value+e)-e)/a;
+        for (const y of cellRows) {
+          box(x+3,y-1,14,16,'#192a47');
+          cutPane(c,centre-cellSpan/2,y,cellSpan,cellSpan,y===cellRows[1],true,'barredCell');
+          for(const dx of cellBars){
+            const left=snap(centre+dx-.45),right=snap(centre+dx+.45);
+            r(left,y,right-left,cellSpan,ink);
+            r(left,y,(right-left)/3,cellSpan,'#cebca7');
+          }
+          box(x+1,y+14,18,3,'#b4a195');
         }
-        roofGallery(c,x-1,4,20,21,95,'#916656',cream);
+        box(x,4,20,17,ink);
+        r(x+1,5,18,15,'#916656');
+        r(x+1,5,18,.8,cream);
         glass(x + 2, 7, 16, 10, true);
         for (const v of [0, 7, 14]) {
           box(x + v, 1, 5, 4, '#716477');
@@ -1081,7 +1106,8 @@ export function building(
       }
   }
   // Corner returns and contact shade give the front a recessed center.
-  if (!districts[id] && id !== 'tower' && id !== 'castle') {
+  // The watchtowers already provide corner piers around the lowest cells.
+  if (!districts[id] && id !== 'tower' && id !== 'castle' && id !== 'prison') {
     const a = civic ? 41 : 26;
     for (let i = 0; i < 5; i++) {
       r(4 + i, a, 1, 96 - a, '#ffe7b224');
