@@ -11,10 +11,11 @@ export const attractions = [
   [247,-114,68,81], [355,-82,32,45], [178,-117,60,57], [398,-104,40,52],
 ] as const;
 
-let stall: HTMLCanvasElement|undefined;
-function tossStall(){
-  if(stall) return stall;
-  stall=document.createElement('canvas');
+const stalls=new Map<boolean,HTMLCanvasElement>();
+function tossStall(outside:boolean){
+  const cached=stalls.get(outside);
+  if(cached)return cached;
+  const stall=document.createElement('canvas');
   stall.width=176;
   stall.height=152;
   const c=stall.getContext('2d')!;
@@ -31,11 +32,32 @@ function tossStall(){
   }
   ledge(c,-19,0,38,3,'#9b5062',pearl);
   ledge(c,-20,-18,40,8,teal,gilt);
-  for(let x=-18;x<19;x+=6)box(x,-18,3,4,pearl);
+  if(outside){
+    // Ledge projects to the right. Hang the valance only on its front
+    // fascia and return the right post along the same plane.
+    const left=-20,front=40*(1-.17);
+    box(left,-18,front,3,navy);
+    for(let i=0;i<10;i++){
+      const x=left+i*front/10;
+      box(x,-17.8,front/10,2.4,i%2?teal:pearl);
+      box(x,-15.4,front/10,.35,gilt);
+    }
+    for(const x of [-18,13]){
+      box(x,-15,2,13,navy);
+      box(x+.4,-15,.6,12,gilt);
+    }
+    box(-18,2,36,6,navy);
+    for(let i=0;i<8;i++){
+      box(-17+4.25*i,2,4,5,i%2?'#96543d':'#b96c46');
+      box(-17+4.25*i,2,.5,5,'#e0a266');
+    }
+    box(-18,7,36,1,gilt);
+  }else for(let x=-18;x<19;x+=6)box(x,-18,3,4,pearl);
+  stalls.set(outside,stall);
   return stall;
 }
 
-export function midway(c:C,t:number,visitor:Rider) {
+export function midway(c:C,t:number,visitor:Rider,exteriorNight?:number) {
   const {box,oval,stroke}=tools(c);
   c.save();
   c.translate(208,-72);
@@ -82,7 +104,16 @@ export function midway(c:C,t:number,visitor:Rider) {
 
   c.save();
   c.translate(418,-73);
-  c.drawImage(tossStall(),-22,-28,44,38);
+  c.drawImage(tossStall(exteriorNight!==undefined),-22,-28,44,38);
+  if(exteriorNight){
+    c.save();
+    c.globalCompositeOperation='screen';
+    for(let i=-1;i<=1;i++){
+      c.globalAlpha=exteriorNight*(.42+.18*Math.cos(3*t+i));
+      oval(10*i,-11,3,3,'#ffcb71');
+    }
+    c.restore();
+  }
   const shot=tossAt(t);
   for(let j=0;j<2;j++)visitor(2981+j,j?10:-10,18,'up',shot.player===j&&!shot.hit?'raise_hand':'stand');
   c.strokeStyle=shot.hit?'#ffffa4':'#ffb434';

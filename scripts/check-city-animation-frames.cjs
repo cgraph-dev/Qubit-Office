@@ -101,7 +101,7 @@ async function run(){
       inspect('Fountain',(c,t)=>{c.translate(90,65);c.scale(2,2);a.basin(c,0,0);a.fountain(c,t,1)});
       inspect('Dragon',(c,t)=>a.dragon(c,90,50,t,1,t));
       for(const [name,x] of [['Carousel',208],['Ring toss',418]])
-        inspect(name,(c,t)=>{c.translate(90,72);c.scale(1.4,1.4);c.translate(-x,72);a.midway(c,t,()=>{})});
+        inspect(name,(c,t)=>{c.translate(90,72);c.scale(1.4,1.4);c.translate(-x,72);a.midway(c,t,()=>{},1)});
       return results;
     });
     if(process.argv[2])await page.screenshot({path:process.argv[2],fullPage:true});

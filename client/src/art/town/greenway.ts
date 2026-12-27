@@ -188,7 +188,7 @@ export function fairground(c: C, t: number, exteriorNight?:number) {
     }
   }
   c.restore();
-  midway(c,t,visitor);
+  midway(c,t,visitor,exteriorNight);
   c.save();
   c.translate(wheelCentre.x,wheelCentre.y);
   oval(0,39,28,5,'#24334d66');
@@ -201,8 +201,13 @@ export function fairground(c: C, t: number, exteriorNight?:number) {
     c.lineWidth=3;c.strokeStyle=ink;c.stroke();
     c.lineWidth=1;c.strokeStyle=radius===28?'#52cbd2':brass;c.stroke();
   }
-  for(const {x,y,i} of wheelLights)
-    oval(x,y,1.2,1.2,(i+Math.floor(t*4))%4?brass:cream);
+  if(exteriorNight===undefined){
+    for(let i=0;i<32;i++){
+      const a=i*Math.PI/16;
+      oval(30*Math.cos(a),30*Math.sin(a),1.2,1.2,(i+Math.floor(t*4))%4?brass:cream);
+    }
+  }else for(const {x,y,i} of wheelLights)
+    oval(x,y,1,1,(i+Math.floor(t*4))%4?brass:cream);
   for (const { x, y } of cabins) {
     c.beginPath();
     c.moveTo(0, 0);
@@ -326,7 +331,15 @@ export function fairNeon(c:C,t:number,night:number){
   }
   c.translate(wheelCentre.x,wheelCentre.y);
   const cars=wheelCars(fairgroundAt(t).cabins);
+  // Clip the soft halo as well as the lamp core, including at the
+  // loading stop. Cabin silhouettes are disjoint throughout a turn.
+  c.save();
+  c.beginPath();
+  c.rect(-42,-42,84,84);
+  for(const {x,y} of cars)c.rect(x-7,y-5,14,13);
+  c.clip('evenodd');
   for(const {x,y,i} of exposedBulbs(cars))bulb(x,y,i);
+  c.restore();
   cars.forEach(({x,y},i)=>bulb(x,y-6,i));
   c.restore();
 }
