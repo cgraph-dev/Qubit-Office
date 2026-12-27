@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — separa a ventilação das claraboias da garagem, alinha a sinalização e os caixilhos da torre dos bombeiros e corrige as coberturas do cinema e do estúdio.
 - Cidade — reposiciona os ventiladores do mercado sobre a cobertura, mantém as laterais dos equipamentos em metal e alinha as grelhas da base aos portões.
 - Cidade — ajusta as janelas dos quarteirões orientais, dos trailers, da mansão e do mercado junto ao cais para respeitar toldos, pilares e guarda-corpos.
 - Cidade — ajusta os caixilhos do terminal, da torre de controle e dos hangares e corrige o desaparecimento das fachadas do aeroporto no WebKit.

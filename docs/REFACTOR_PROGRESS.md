@@ -898,3 +898,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Solid projected metal returns for shared roof fixtures. Market condensers and vent now sit on the roof above a continuous framed gallery. Barracks air intakes align with the garage bays.
 - [x] CITY_EASTERN=1 includes the base and three rotor phases. Compared against 02044cbb under ~/Projects/Qubit-City-Review/window-frames/fixtures/ (review.jpg, fans.png, weather.jpg). Captured 21 baseline and 63 current frames across Chromium, Firefox and WebKit. Inspected five elevations and three market animation samples. Typecheck, 197 tests in 16 files, build and diff check passed.
 - [ ] Other roof fixture sites beyond the sampled elevations, full motion and physical devices still need review.
+
+### Depot, fire lookout, studio and cinema
+- [x] Moved the extraction equipment to opaque roof ends, shared the louver design with the studio, aligned the lookout panes and separated its beacon from the background bench. Replaced the overlapping stepped caps under the cinema side domes with single supporting drums.
+- [x] CITY_ROOFS=1. Compared 16 baseline captures from c8cde241 with 48 current frames across Chromium, Firefox and WebKit. Inspected review.jpg, weather.jpg, detail.jpg and the recaptured tower.jpg in ~/Projects/Qubit-City-Review/window-frames/roofgear/. Typecheck, 198 tests across 16 files, build and diff check passed.
+- [ ] The pavement bench still lines up with the fire roof behind the tower. Other roof sites, full motion and physical devices remain open.
