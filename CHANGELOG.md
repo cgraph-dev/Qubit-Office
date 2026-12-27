@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — ajusta as bases das cúpulas da Prefeitura e do Mercado, alinha as janelas dos telhados residenciais e separa os emblemas dos vidros nas estufas perto de Iron Borough.
 - Cidade — adiciona cestas interativas às bancas do cais, ajusta as cúpulas do Mercado e da Prefeitura e alinha emblemas e coberturas da sede, do laboratório e do café.
 - Cidade — amplia as janelas das casas, redesenha os telhados das estufas e as vitrines do cais e atualiza os cafés e o pavilhão de leitura.
 - Cidade — mantém os postes visíveis durante o dia e afasta as luminárias das ciclovias, fachadas, paradas e bancos da marina.

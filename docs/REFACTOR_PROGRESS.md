@@ -924,3 +924,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Add six produce drawings, mixed trays and local reversible baskets at twelve stalls. Place the basket below the stall after the first capture exposed sign overlap. Refit HQ, lab, Market, City Hall and campus café roof details.
 - [x] CITY_CROWNS=1 CITY_COUNTERS=1 in scripts/capture-city-atlas.cjs. Compared f0c104ca and current render in nine views, day, night and rain (27 baseline, 81 current). Inspected review.jpg, counter-weather.jpg and baskets.jpg under ~/Projects/Qubit-City-Review/window-frames/crowns/. Pointer add/remove, Escape reset and Enter cycling passed in Chromium, Firefox and WebKit on the carrot counter in the isolated terrain harness. Typecheck, 242 tests in 20 files, build and diff check passed.
 - [ ] Physical touch, full live map input and unsampled buildings remain unverified. Baskets are local previews without inventory or currency effects.
+
+### Dome transitions and residential eaves
+- [x] Match City Hall’s curved sill to its nine facets and the Market’s level sill to four pairs of panes. Align paired and triple dormers on seven eastern terraces. Reserve solid emblem panels in the four glasshouses near Iron Borough.
+- [x] Compared against 2a2a7650 with CITY_CROWNS and CITY_MINIS. Inspected review.jpg and weather.jpg under ~/Projects/Qubit-City-Review/window-frames/drums/ and roofmini/ plus individual Chromium close-ups. Captured day, night and rain with Chromium, Firefox and WebKit. Typecheck, 244 tests across 20 files, build and diff check passed.
+- [ ] Physical devices and continuous zoom transitions were outside the capture matrix.
