@@ -91,7 +91,6 @@ function paintStall(c:Brush,{goods,x,style}:Stall){
   const {box,oval}=tools(c);
   const [base,trim,gold]=finishes[style],dye=colors[goods];
   c.save();
-
   oval(0,0,16,2, '#29163050');
   box(-15,awning-3,30,-awning+3,ink);
   for(let i=-14;i<14;i+=4)box(i,awning,3.5,-awning-5,base);
@@ -124,7 +123,6 @@ function paintStall(c:Brush,{goods,x,style}:Stall){
       ledge(c,-11,-10,22,3,trim,gold);break;
     default: gable(c,-17,-14,34,15,dye,base,'#cd814a',cream);
   }
-  for(let i=0;i<7;i++)box(-16+i*4.5,0,4.6,2,i%2?cream:dye);
   oval(0,-5,6,5,ink);oval(0,-5,5.4,4.4,gold);oval(0,-5,4.8,3.9,base);
   c.translate(0,-5);product(c,goods);
   c.restore();
@@ -134,8 +132,10 @@ export function stallMotion(c:Brush,{x,y,goods,style}:Stall,t:number,night:numbe
   const {box}=tools(c);
   const wind=t*2.7+x*.07+y;
   for(let i=0;i<7;i++){
+    // A single strip from the fascia to the swinging hem avoids a
+    // sampling seam between the cached and animated portions.
     const length=1.6+.65*Math.sin(wind+i*.72);
-    box(-16+i*4.5,awning,4.6,length,i%2?cream:colors[goods]);
+    box(-16+i*4.5,awning-2,4.6,length+2,i%2?cream:colors[goods]);
     box(-16+i*4.5,awning+length,4.6,.45,'#f3bf6b');
   }
   for(const side of [-1,1]){
