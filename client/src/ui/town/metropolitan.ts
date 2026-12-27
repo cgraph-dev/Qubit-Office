@@ -3,7 +3,7 @@ import { cupola } from '../../art/town/roofForms';
 import {districts} from './districtRoofs';
 import { roofFixture, officeReturn, returnWall, streetJoin, roofPlane } from './blockDepth';
 import { groundPitch } from '../../art/town/projection';
-import { cutPane } from './windows';
+import { cutPane, recessedSash } from './windows';
 
 // Each elevation is a section through its own street block. The skyline
 // and the projected light exclusions both follow the same staggered roofs.
@@ -62,7 +62,14 @@ export function commercialBays(id:string,a:number,d:number,count:number,e:number
   const inset=id==='tower'&&a===28?5:id==='exchange'?4:e>40?3.7:3;
   const pier=id==='exchange'?2:1;
   const bay=(d-2*inset)/count;
-  return {inset,pier,bay};
+  // Reserve a shared central web between the two opposing reveals.
+  return {inset,pier,bay,lip:Math.min(.7,pier*.4)};
+}
+
+export function exchangeCrown(face:number) {
+  const half=face/2;
+  const radius=Math.min(6,half*.42);
+  return {half,radius,steps:Math.ceil(radius+3)};
 }
 
 // Upper floors are above the local origin. Every clearance is relative
@@ -109,7 +116,7 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     const {face:d,run:depth,exposed,lift}=join;
     const floors=Math.max(1,Math.round((lobby-roof-3)/bayHeight[id]));
     const pitch=(lobby-roof-3)/floors;
-    const {inset,pier,bay}=commercialBays(id,a,d,count,e);
+    const {inset,pier,bay,lip}=commercialBays(id,a,d,count,e);
     const terrace = (id==='tower' && a!==28) || (id==='brokerage' && a===61) ||
       (id==='tech' && a===1);
     const hasPlanter=(j:number)=>terrace && pitch>=9 && rise>0 && j>=1 && (floors-1-j)%3===0;
@@ -164,13 +171,12 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
       for(let i=0;i<count;i++){
         const u=x+inset+pier/2+i*bay;
         const warm=(j*19+i*7+a)%9<2;
-        cutPane(c,u,head,bay-pier,sill-head,warm,j!==floors-1);
-        r(u,sill+.05,bay-pier,.45,id==='arcade'?'#ff96c0':accent);
+        recessedSash(c,u,head,bay-pier,sill-head,warm,stone,lip,j!==floors-1);
         if(i>0){
-          r(u-pier,head,pier,sill-head,metal);
-          r(u-pier,head,.3,sill-head,stone);
+          r(u-pier+lip,head,pier-2*lip,sill-head,metal);
         }
       }
+      r(x+1,y+pitch-1.25,d-2,1.25,metal);
       r(x+1,y+pitch-1,d-2,.6,j%3===2?stone:'#8aa2c3');
     }
     for(const u of [x+1,x+d-3]){
@@ -262,15 +268,32 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
       for(let j=0;j<6;j++)r(mid+1+j,cy+1+j,2.6,2.6,'#ffd57b');
     }
     if(id==='exchange' && a===34){
-      for(let j=0;j<10;j++){
-        r(x+d/2-j*2.2,roof-7+j,j*4.4,1.1,ink);
-        if(j>2)r(x+d/2-j*2.2+3,roof-7+j,j*4.4-6,1.1,stone);
+      const {half,radius,steps}=exchangeCrown(d);
+      const mid=x+half,cy=roof+2;
+      for(let j=1;j<=steps;j++){
+        const span=half*j/steps;
+        const y=cy-steps+j;
+        r(mid-span,y,2*span,1.05,ink);
+        // The reveal must clear the full tread, even on a wide wing.
+        const tread=half/steps;
+        const inner=span-tread-.45;
+        if(inner>0){
+          r(mid-inner,y,2*inner,1.05,stone);
+          r(mid-inner,y,.7,1.05,lit);
+          r(mid+inner-.75,y,.75,1.05,accent);
+        }
       }
-      disc(x+d/2,roof+2,6,ink);
-      disc(x+d/2,roof+2,5,accent);
-      disc(x+d/2,roof+2,4,lit);
-      r(x+d/2,roof-1,.8,4,ink);
-      r(x+d/2-2,roof+2,3,.8,ink);
+      r(x,cy+1,d,.75,metal);
+      disc(mid,cy,radius,ink);
+      disc(mid,cy,radius*.84,accent);
+      disc(mid,cy,radius*.7,lit);
+      for(let k=0;k<12;k++){
+        const a=k*Math.PI/6;
+        disc(mid+radius*.59*Math.cos(a),cy+radius*.59*Math.sin(a),k%3?.14:.24,metal);
+      }
+      r(mid-.3,cy-radius*.48,.6,radius*.48,ink);
+      r(mid-radius*.35,cy-.3,radius*.35,.6,ink);
+      disc(mid,cy,.5,ink);
     }
     if(id==='market' && a===27){
       // Glazed market lantern with a closed crown and copper flashing.
@@ -280,16 +303,6 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
       r(mid-2,roof-14,4,2,stone);
       r(mid-1,roof-15,2,1,accent);
       r(x,roof+1,d,1,accent);
-    }
-    if(id==='brokerage' && a===3){
-      r(x+4,roof+6,d-8,20,ink);
-      for(let j=0;j<12;j++){
-        const price=Math.round(7+Math.sin(j*1.4)*3+j*.5);
-        const u=x+6+j*(d-12)/12;
-        const tint=j%4===0?'#ff8b76':accent;
-        r(u,roof+24-price,.8,6,tint);
-        r(u-.6,roof+25-price,2,3,tint);
-      }
     }
     if(id==='arcade' && a===3){
       r(x+3,roof+5,d-6,26,ink);
@@ -323,7 +336,12 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     r(u,lobby+7,width,21,ink);
     if(id==='tower') cutPane(c,u+2.35,lobby+14,width-4.7,11,true,true);
     else if(id==='tech') cutPane(c,u+1,lobby+13,width-2,12,false,true);
-    else cutPane(c,u+1,lobby+8,width-2,17,true);
+    else if(id==='brokerage'||id==='exchange'){
+      // The FX canopy bottom is at +12. The exchange has a narrower
+      // central marquee, leaving space for a taller storefront.
+      const head=id==='brokerage'?13:9;
+      recessedSash(c,u+1.5,lobby+head,width-3,25-head,true,stone,.8,false);
+    }else cutPane(c,u+1,lobby+8,width-2,17,true);
     if(id==='market'){
       for(let j=0;j<2;j++){
         r(u,lobby+20+j*4,width,2,'#633042');
@@ -370,7 +388,7 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     }else if(id==='brokerage'){
       // Four panes of sloped glass above each display, supported by brass
       // brackets. Keep the centre bay clear for the animated public doors.
-      r(u-1,lobby+10,width+2,5,'#13223c80');
+      r(u-1,lobby+10,width+2,3,'#13223c80');
       for(let step=0;step<5;step++){
         const spread=step*.4;
         r(u-spread,lobby+5+step,width+spread*2,1.1,ink);

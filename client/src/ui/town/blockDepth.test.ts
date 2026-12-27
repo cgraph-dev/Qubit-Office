@@ -193,11 +193,13 @@ it('fits commercial glazing between the projected corner posts and crown ribs',a
     const wings=frontagePalette(id).wings;
     for(const [i,[a,b,e,count]] of wings.entries()){
       const {face}=commercialJoin(100,90,a,b,-e,wings[i+1]?.[2]);
-      const {inset,pier,bay}=commercialBays(id,a,face,count,e);
+      const {inset,pier,bay,lip}=commercialBays(id,a,face,count,e);
       const post=id==='tower'&&a===28?5:3;
       expect(inset+pier/2).toBeGreaterThan(post);
       expect(inset+bay*count-pier/2).toBeLessThan(face-post);
       expect(bay-pier).toBeGreaterThan(2);
+      expect(2*lip).toBeLessThan(pier);
+      expect(inset+pier/2-lip).toBeGreaterThanOrEqual(post);
     }
   }
 });
@@ -234,5 +236,15 @@ it('joins the Metro barrel to the end wall on a single projected tangent',async(
     expect(-ry*Math.cos(tangent)/(rx*Math.sin(tangent))).toBeCloseTo(dy/dx);
     expect(50+rx+dx).toBeCloseTo(100);
     expect(vaultEdge.spring+dy).toBeCloseTo(37-vaultEdge.run*lift);
+  }
+});
+
+it('keeps the exchange clock and coping on the centre wing above the glazing',async()=>{
+  const {exchangeCrown,glazingHead}=await import('./metropolitan');
+  for(const face of [22,30,37,48]){
+    const {half,radius}=exchangeCrown(face);
+    expect(2*half).toBe(face);
+    expect(radius).toBeLessThan(half);
+    expect(2+radius).toBeLessThan(glazingHead('exchange',34,3,0,23));
   }
 });

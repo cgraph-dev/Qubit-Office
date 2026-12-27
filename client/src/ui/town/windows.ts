@@ -36,8 +36,9 @@ export function registerFacadeOccluder(c: C, x:number, y:number, w:number, h:num
 
 // A masonry reveal surrounds one sash. Keep the shadow on the wall
 // and cut the live aperture last so it never inherits the reveal tint.
-export function recessedSash(c:C,x:number,y:number,w:number,h:number,warm:boolean,stone:string) {
-  const lip=Math.min(1.2,w*.07,h*.09);
+export function recessedSash(c:C,x:number,y:number,w:number,h:number,warm:boolean,stone:string,
+  maxLip=1.2,small=true) {
+  const lip=Math.min(maxLip,w*.07,h*.09);
   c.save();
   c.fillStyle='#13243c';
   c.fillRect(x-lip,y-lip,w+2*lip,h+2*lip);
@@ -50,7 +51,7 @@ export function recessedSash(c:C,x:number,y:number,w:number,h:number,warm:boolea
   c.fillStyle='#42536a';
   c.fillRect(x+w,y,lip,h);
   c.restore();
-  cutPane(c,x,y,w,h,warm,true);
+  cutPane(c,x,y,w,h,warm,small);
 }
 
 // Record apertures in backing pixels so nested scales, inset walls and the
