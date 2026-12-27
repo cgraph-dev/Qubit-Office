@@ -60,7 +60,9 @@ function kiosk(cx:number,base:number,trim:string,scale=2):StreetLayer {
     });
     for(let j=0;j<10;j++)box(-20+j*4,-8,3,7,'#c1865b');
     ledge(c,-23,counter,46,2,shade,'#ffd181');
-    furnish(c,'coffee_machine',-10,counter);
+    const machine=furnitureSprites('coffee_machine',undefined,0,{seed:227}).base.canvas;
+    const height=counter-top,width=height*machine.width/machine.height;
+    c.drawImage(machine,-9-width/2,top,width,height);
     furnish(c,'plant_small',-16,counter,'flower');
     gable(c,-24,valance-17,48,13,trim,shade,'#c6774b','#ffdd96',8);
     for(let j=0;j<9;j++){
