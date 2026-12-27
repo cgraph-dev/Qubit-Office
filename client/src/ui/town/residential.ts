@@ -163,6 +163,13 @@ export function terraceFloor(pitch:number,balcony:boolean){
   return {head:3,height:sill-3,rail};
 }
 
+// Measured at the cap in elevation coordinates, before the street projection.
+export function flueOutlet(house: House, variant: number) {
+  if (house.district === 'suburb') return { x: 23.5, y: 5 * .86 };
+  if (variant % 3 !== 1) return null;
+  return { x: 10.5, y: -100 * house.upper / house.height };
+}
+
 function elevation(house: House, variant: number) {
   const sprite = document.createElement('canvas');
   // Cache a high-resolution elevation. One 100-unit facade spans the
@@ -192,17 +199,6 @@ function elevation(house: House, variant: number) {
   const entrance = houseEntry(house);
   r(4, 32, 92, 65, ink);
   r(5, 33, 90, 62, wall);
-  if (cottage) {
-    // Board-and-batten siding beneath the gable.
-    for (let u = 9; u < 94; u += 5) {
-      r(u, 44, .9, 50, '#633f4a80');
-      r(u + 1, 44, .8, 50, '#fffada96');
-    }
-  } else for (let v = 38; v < 94; v += 5) {
-    r(5, v, 90, 0.9, '#633f4a80');
-    r(5, v + 1, 90, 0.8, '#fffada96');
-    for (let u = 8 + (v % 2) * 6; u < 94; u += 12) r(u, v + 1, .7, 4, '#633f4a66');
-  }
   // Continue the mansard return down to the plinth. The six-unit
   // reveal stays within the sprite margin, leaving the lot unchanged.
   const extra=100*house.upper/house.height;
@@ -218,10 +214,19 @@ function elevation(house: House, variant: number) {
         r(3,v,94,pitch+2,ink);
         r(5,v,87,pitch,wall);
         r(92,v,4,pitch,shade);
+        // Bonded brick reveals and stone piers run between the sash openings.
+        for (const x of [5, 33, 61, 89]) {
+          r(x,v,3,pitch,shade);
+          r(x,v,1,pitch,cream);
+          for (let y=v+4; y<v+pitch; y+=5) r(x+1,y,2,.75,'#160d3277');
+        }
         for(const x of [9,37,65]){
           const balcony=(x===37)!==(variant%2===0);
           const {head,height,rail}=terraceFloor(pitch,balcony);
           r(x-1,v+1,25,pitch-2,shade);
+          r(x,v+1,23,1,cream);
+          r(x,v+2,1,pitch-4,'#ffecba88');
+          r(x+22,v+2,1,pitch-4,'#17244199');
           recessedSash(c,x+1,v+head,21,height,(x+j+variant)%3===0,cream);
           if(balcony){
             for(let k=0;k<6;k++) r(x+1+k*4,v+rail,1,4,ink);
@@ -244,6 +249,8 @@ function elevation(house: House, variant: number) {
     }
     const dormers=variant%3===0?[17,61]:[10,39,68];
     for(const u of dormers){
+      // Recess the dormer into the slates without running its cap over the sash.
+      r(u+2,18,23,24,'#17163285');
       r(u,16,22,25,ink);
       r(u+2,18,18,22,cream);
       recessedSash(c,u+2,20,18,17,variant%3!==0,cream);
@@ -252,7 +259,7 @@ function elevation(house: House, variant: number) {
           r(u+9-i*2,10+i,4+i*4,1.3,ink);
           r(u+10-i*2,11+i,2+i*4,1,cream);
         }
-      }else frontLedge(c,u-1,17,24,3,shade,cream);
+      }else frontLedge(c,u-1,15,24,3,shade,cream);
       r(u-1,39,24,2,'#efb162');
     }
     const join=streetJoin(2,98,104,7,46);
@@ -264,6 +271,10 @@ function elevation(house: House, variant: number) {
         r(x,0,9,10,ink);
         r(x+1,2,7,6,'#ad543b');
         r(x+1,2,7,1,cream);
+        r(x+5,3,2,5,'#672d38');
+        r(x+1,5,7,1,'#efa579');
+        r(x-1,0,11,2,ink);
+        r(x,0,9,.7,cream);
       }
     }
     frontLedge(c,1,43,98,4,cap,cream);
@@ -298,6 +309,19 @@ function elevation(house: House, variant: number) {
   const trim=cottage?'#efae64':'#ffdba2';
   r(4,44,92,52,facing);
   r(7,46,86,44,cottage?wall:'#367b98');
+  // Texture the exposed surface after the porch backing, before its trim.
+  if (cottage) {
+    for (let x=9; x<94; x+=5) {
+      r(x,46,.9,47,'#633f4a80');
+      r(x+1,46,.8,47,'#fffada96');
+    }
+  } else {
+    for (let y=48; y<92; y+=5) {
+      r(7,y,86,.8,'#17254080');
+      r(7,y+1,86,.65,'#fffada55');
+      for (let x=8+(y%2)*6; x<93; x+=12) r(x,y+1,.7,4,'#17254077');
+    }
+  }
   const bounce = c.createLinearGradient(7, 0, 93, 0);
   bounce.addColorStop(0, '#ffefab26');
   bounce.addColorStop(0.42, '#ffdb9700');
@@ -344,7 +368,12 @@ function elevation(house: House, variant: number) {
     r(x-1,60,7,11,ink);
     r(x,fixtureTop,fixtureWidth,fixtureHeight,'#ef9846');
     r(x+1,61,3,6,'#fffabc');
-    r(x-2,59,9,2,trim);
+    r(x,63,5,.75,'#995332');
+    r(x+4,61,1,7,'#994021');
+    r(x-1,59,7,2,trim);
+    r(x,59,5,.8,cream);
+    r(x,68,5,1,trim);
+    r(x+1,71,3,1,facing);
   }
   c.restore();
   if (cottage) {
@@ -410,6 +439,7 @@ export function residentialLayers(): StreetLayer[] {
   return residences.map((house, i) => {
     const { x, y, width, height } = house;
     const sprite = elevation(house, i);
+    const outlet = flueOutlet(house, i);
     const spriteHeight=sprite.height/6;
     return {
       x: x * 2,
@@ -433,13 +463,13 @@ export function residentialLayers(): StreetLayer[] {
         const half=13*porchScale(width),entry=houseEntry(house);
         if(open>0)streetDoor(c,house.district,50,96,half,entry,open,night);
         else if(night>0)closedSwingLight(c,50,96,half,entry,night);
-        if (i % 3 !== 0) {
+        if (outlet && i % 3 !== 0) {
           for (let k = 0; k < 3; k++) {
             const p = (phase * 2 + k / 3) % 1;
-            c.globalAlpha = 0.52 * (1 - p);
+            c.globalAlpha = 0.36 * (1 - p);
             c.fillStyle = '#e5e9f2';
             c.beginPath();
-            c.ellipse(23 + p * 12, 4 - house.upper*100/height - p * 22, 2 + p * 4, 2 + p * 2, 0, 0, 2 * Math.PI);
+            c.ellipse(outlet.x + p * (10 + 3 * Math.sin(t+i)), outlet.y - 2 - p * 22, 2 + p * 4, 2 + p * 2, 0, 0, 2 * Math.PI);
             c.fill();
           }
         }

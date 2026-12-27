@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { directions, lots, walking } from './harbor';
-import { terraceFloor, residences, porchLights, terraceGardens } from './residential';
+import { flueOutlet, terraceFloor, residences, porchLights, terraceGardens } from './residential';
 import { groundPitch } from '../../art/town/projection';
 
 for (const district of ['suburb', 'homes'] as const) {
@@ -87,4 +87,17 @@ it('reserves the balcony before sizing every occupied terrace floor',()=>{
     expect(open.head+open.height).toBeLessThanOrEqual(pitch-3);
     expect(open.height).toBeGreaterThan(balcony.height);
   }
+});
+
+it('vents only from chimney caps and follows the stepped east roofline', () => {
+  residences.forEach((house, variant) => {
+    const outlet = flueOutlet(house, variant);
+    if (house.district === 'suburb') {
+      expect(outlet?.x).toBeCloseTo(23.5);
+      expect(outlet?.y).toBeCloseTo(4.3);
+    } else if (variant % 3 === 1) {
+      expect(outlet?.x).toBeCloseTo(10.5);
+      expect(outlet!.y + house.upper * 100 / house.height).toBeCloseTo(0);
+    } else expect(outlet).toBeNull();
+  });
 });
