@@ -1,8 +1,7 @@
 import { streetOptics } from './streetOptics';
 import { groundPitch } from '../../art/town/projection';
-import { commercialLots, tradingRow } from "./commercialPlan";
+import { commercialLots, passages, tradingRow } from "./commercialPlan";
 import { frontageWidth } from "../../art/town/projection";
-import { setback } from "../../art/town/forecourt";
 import { ledge } from "../../art/town/roofForms";
 import { grid } from "../../art/town/worldStyle";
 import { roofPlane, returnWall, streetJoin } from './blockDepth';
@@ -11,19 +10,7 @@ import { tools } from "../../world/render/drawingTools";
 import type { StreetLayer } from "./frontage";
 import { drawElevation, beginWindows, cutPane, paintWindows } from "./windows";
 
-// Surveyed strips beside the through walks. These are extensions of their
-// parent storefront, with display windows rather than a second public door.
-function wing(site: keyof typeof commercialLots, side: -1 | 1, w: number) {
-  const [center, gate, width] = commercialLots[site];
-  const join = center + side * frontageWidth(site,width)/2;
-  return {site,side,w,x:join+side*(w/2+1),y:gate-setback(site)};
-}
-
-export const passages = [
-  {...wing("market",-1,20), floors:2, finish:"hearth",kind:"bakery"},
-  {...wing("brokerage",-1,22),floors:4,finish:"studio",kind:"studio"},
-  {...wing("exchange",1,23),floors:4,finish:"civic",kind:"gallery"},
-] as const;
+export { passages } from './commercialPlan';
 
 export function passageLayers(): StreetLayer[] {
   return passages.map(({ site, x, y, w, side, floors, kind }) => {

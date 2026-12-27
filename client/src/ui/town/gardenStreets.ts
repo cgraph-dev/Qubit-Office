@@ -59,3 +59,28 @@ export function campusYards(c:C){
   }
   c.restore();
 }
+
+// Narrow planted strips between parallel sidewalks. Keep tree anchors in
+// plan coordinates so moving foliage sorts against pedestrians as usual.
+export const cityBorders = [
+  {x:524,top:452,bottom:516,width:12,roots:[474,493,508]},
+  {x:1229,top:364,bottom:404,width:12,roots:[384,398]},
+];
+
+export function plantedBorders(c:C){
+  c.save();
+  for(const {x,top,bottom,width} of cityBorders){
+    const left=x-width/2;
+    lotFloor(c,'grass',left,top,width,bottom-top,3);
+    gardenFence(c,left+1,left+width-1,top+3);
+    gardenFence(c,left+1,left+width-1,bottom);
+    for(const side of [left+2,left+width-2]){
+      for(let y=top+7;y<bottom-5;y+=6){
+        const s=streetProp('bush',side,y,side+y);
+        c.drawImage(s.canvas,side-s.ax*.28,y-s.ay*.28,s.width*.28,s.height*.28);
+      }
+    }
+    bed(c,left+2,bottom-4,width-4,x%4);
+  }
+  c.restore();
+}

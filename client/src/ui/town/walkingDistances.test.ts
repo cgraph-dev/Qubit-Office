@@ -4,7 +4,7 @@ import { directions, lots } from './harbor';
 it('keeps walks between every pair of doors connected and bounds detours in both directions', () => {
   const localLinks = new Set([
     'forest station', 'park station', 'station theatre', 'depot zoo',
-    'castle cemetery', 'cemetery police', 'hall hotel', 'bank cafe', 'beach prison', 'homes police', 'cafe restaurant',
+    'castle cemetery', 'cemetery police', 'hall hotel', 'arcade cafe', 'beach prison', 'homes police', 'cafe restaurant',
   ]);
   const ids = Object.keys(lots).sort();
   for (const from of ids) {

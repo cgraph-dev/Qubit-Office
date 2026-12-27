@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — reúne o banco, a corretora e a bolsa no distrito financeiro. Leva o fliperama à praça do café e abre duas calçadas ao redor de um jardim entre o mercado e o restaurante.
 - Cidade — transfere a fazenda para as terras agrícolas do sul, reúne as quadras e a piscina junto à praia e leva o parque à entrada do estádio. Abre cinco casas com jardins cercados perto da escola e altera o litoral.
 - Cidade — abre um circuito a pé em torno da fonte do teatro e liga os jardins à alameda oeste. Acrescenta árvores, canteiros e iluminação no parque.
 - Cidade — conecta dois mirantes de madeira à calçada norte de Hillside e integra jardins laterais, bosques e canteiros às quadras residenciais.

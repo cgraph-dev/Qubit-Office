@@ -1,3 +1,4 @@
+import { cityBorders } from './gardenStreets';
 import { harborSeats, harborTrails } from './soundPlan';
 import { buildSailHarbor, sailHarborLife } from './sailHarbor';
 import { buildDelta, reserveLife } from './reserve';
@@ -9,7 +10,7 @@ import { entertainmentLots, venueStop } from './entertainmentBlock';
 import { drawPlatform, platforms, stationDeck } from './publicSigns';
 import { cityRise, inspectionHeight } from './metropolitan';
 import { setback } from '../../art/town/forecourt';
-import { commercialLots, commercialWalks, tradingRow } from './commercialPlan';
+import { commercialLots, commercialWalks, passages, tradingRow } from './commercialPlan';
 import { shippingOffice } from './quayPlan';
 import { dockWalks, quayWalks } from './marinaPlan';
 import { bikePaths } from './bikePaths';
@@ -60,6 +61,7 @@ export const width = 6624 * 2,
   height = 1704 * 2;
 const mainland: Record<string, Lot> = {
   ...commercialLots,
+  restaurant: [456,504,94,58],
   hall: [532, 260, 112, 94],
   hotel: [652, 260, 110, 96],
   police: [996, 284, 120, 75],
@@ -76,10 +78,8 @@ const mainland: Record<string, Lot> = {
   cabaret: entertainmentLots.cabaret,
   alley: entertainmentLots.alley,
 
-  bank: [440, 432, 70, 88],
 
   studio: entertainmentLots.studio,
-  restaurant: [460, 504, 93, 58],
   square: [540, 420, 112, 112],
   garden: [1444, 588, 280, 168],
   pingpong: [608, 592, 84, 31],
@@ -343,7 +343,7 @@ for (const {
 } of courtyards)
   street(x / 2, y / 2, x / 2, walk);
 
-street(108, 292, 108, 344, 288, 344, 292, 356, 292, 416, 332, 416, 332, 448, 400, 524, 516, 524, 532, 524, 532, 420);
+street(108, 292, 108, 344, 288, 344, 292, 356, 292, 416, 332, 416, 332, 448, 400, 524, 512, 524, 536, 524, 536, 444);
 // Pass east of the rail curve. Cross the street beyond the station portal.
 street(332,416,332,348,356,348,356,340,420,340,420,276,424,276);
 street(120, 460, 120, 472, 128, 472);
@@ -355,9 +355,10 @@ street(128, 472, 276, 472, 276, 408);
 street(236, 400, 236, 404, 292, 404);
 street(276, 416, 292, 416);
 street(332, 448, 368, 448, 408, 448, 408, 440, 440, 440);
-street(440, 432, 440, 440, 480, 440, 516, 444, 516, 524);
-street(460, 504, 460, 524);
+street(440, 440, 480, 440, 512, 444, 512, 524);
+street(512, 444, 536, 444);
 street(600, 316, 604, 316, 604, 324, 756, 324, 772, 324, 772, 412, 756, 412, 600, 412);
+street(456,504,456,524);
 for (const walk of commercialWalks) street(...walk);
 street(772, 360, 820, 360, 824, 320);
 street(820, 360, 820, 376, 940, 376, 940, 352);
@@ -369,7 +370,7 @@ street(968, 556, 968, 580);
 
 street(1120, 248, 1120, 288, 1120, 356, 1120, 424, 1076, 424, 1008, 480);
 street(1076, 424, 1104, 424, 1104, 472, 1104, 516, 1164, 516);
-street(532, 524, 656, 524, 656, 504);
+street(536, 524, 656, 524, 656, 504);
 // Use the east sidewalk of the marina junction. Cross at the zebra stripes.
 street(568, 524, 568, 552, 552, 552, 552, 600, 800, 600, 816, 580);
 street(736, 600, 736, 632);
@@ -455,6 +456,15 @@ function connect() {
     plan.fill(l, top, Math.floor((x + w / 2) / 4) - l + 1, y / 4 - top, BLOCKED);
   }
   for(const left of [1364,1472])plan.fill(left/4,55,23,33,BLOCKED);
+  for(const {x,top,bottom,width} of cityBorders){
+    const left=Math.ceil((x-width/2)/4);
+    plan.fill(left,top/4,Math.floor((x+width/2)/4)-left+1,(bottom-top)/4+1,BLOCKED);
+  }
+  // Projecting shop wings extend beyond the main parcel. Reserve their returns too.
+  for(const {x,y,w} of passages){
+    const left=Math.round((x-w/2-2)/4),right=Math.round((x+w/2+2)/4);
+    plan.fill(left,Math.round((y-5)/4),right-left+1,2,BLOCKED);
+  }
   // A widened sidewalk must stop at a residential wall.
   for(const {x,y,width,height} of residences){
     if(y<0)continue;

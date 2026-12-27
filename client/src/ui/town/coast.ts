@@ -1,3 +1,4 @@
+import { cityBorders, plantedBorders } from './gardenStreets';
 import { pondFootprint } from './koiCrossing';
 import { roadClearance } from './streetTrack';
 import { coversCrane } from './quayPlan';
@@ -137,6 +138,9 @@ export function* coast(
   // Surveyed tree wells have their own clearance and must not consume
   // the random stream for the rest of the city.
   for (const [x,y] of terraceTrees) foliage(streetProp('tree', x, y), x, y, .29);
+  for(const {x,width,roots} of cityBorders){
+    for(const y of roots) foliage(streetProp("tree",x,y),x,y,width/37);
+  }
   function prop(kind: StreetProp, x: number, y: number, k = 0.55) {
     const s = streetProp(kind,x,y,rand(100));
     if (x > 878 && x < 980 && y < 94) return; // Clearing for the herd and hare tracks.
@@ -717,6 +721,7 @@ export function* coast(
       }
     }
   }
+  plantedBorders(c);
   // Terraced pocket garden east of the exchange, divided by a through path.
   for (const [x, w] of [
     [830, 58],

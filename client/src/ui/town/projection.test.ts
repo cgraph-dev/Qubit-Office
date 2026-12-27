@@ -12,7 +12,7 @@ it('keeps projected roofs clear of the steps immediately north of them', () => {
   for (const [id, north] of [
     ['castle', 'airport'],
     ['school', 'airport'],
-    ['restaurant', 'bank'],
+    ['restaurant', 'arcade'],
     ['exchange', 'tower'], ['tower','hotel'],
   ]) {
     const h = facadeHeight(id, sites);
@@ -37,9 +37,9 @@ it('walks from each public gate to its painted door and back', () => {
 
 it('fits expanded storefronts between neighbouring entrances', () => {
   for (const [left, right] of [
-    ['cafe', 'bank'],
+    ['cafe', 'arcade'],
     ['tech', 'tower'],
-    ['brokerage', 'arcade'],
+    ['brokerage', 'bank'],
     ['studio', 'cinema'],
     ['cabaret', 'alley'],
     ['school', 'football'],

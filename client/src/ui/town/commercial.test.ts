@@ -174,7 +174,7 @@ it('frames the full street elevation and approach without enlarging hit areas', 
 it('steps back the west plaza towers from the tunnel and fountain approaches',async()=>{
   const {behindUpperFloors,cityRise}=await import('./metropolitan');
   const {groundPitch,frontageWidth}=await import('../../art/town/projection');
-  for(const id of ['bank','cafe']){
+  for(const id of ['arcade','cafe']){
     const [x,y,width]=doors[id];
     const base=y-setback(id),w=frontageWidth(id,width),h=facadeHeight(id,doors);
     const rear=(u:number,v:number)=>behindUpperFloors(id,x,base,w,h,{x:u*2,y:v*2});
@@ -188,7 +188,7 @@ it('steps back the west plaza towers from the tunnel and fountain approaches',as
 it('keeps west arcade caps south of the connector and its near sidewalk even at full rise',async()=>{
   const {cityRise}=await import('./metropolitan');
   const {groundPitch}=await import('../../art/town/projection');
-  for(const id of ['bank','cafe']){
+  for(const id of ['arcade','cafe']){
     const peak = doors[id][1]-setback(id)-(facadeHeight(id,doors)+cityRise(id))/groundPitch;
     // 319 is the through lane, 344 includes the curb and pedestrian strip.
     expect(peak,id).toBeGreaterThanOrEqual(344);
@@ -276,8 +276,9 @@ it('fits the council dome and west arcade between the public walks', async()=>{
   expect(a+b).toBe(100);
   expect((b-a)*frontageWidth('hall',doors.hall[2])/100).toBeGreaterThan(45);
   expect(edge('hotel',-1)-edge('hall',1)).toBeGreaterThanOrEqual(8);
-  expect(edge('bank',1)).toBeLessThanOrEqual(480-4);
-  expect(edge('restaurant',1)).toBeLessThanOrEqual(516-4);
+  expect(edge('arcade',1)).toBeLessThanOrEqual(480-4);
+  expect(edge('bank',-1)).toBeGreaterThan(920);
+  expect(edge('restaurant',1)).toBeLessThanOrEqual(512-4);
   expect(edge('restaurant',-1)).toBeGreaterThan(400);
 });
 
@@ -377,5 +378,21 @@ it('keeps the theatre seats clear of through routes',()=>{
     for(let x=Math.ceil((centre-15)/4);x<=(centre+15)/4;x++){
       for(let y=116;y<=132;y+=4)expect(network.walkable(x,y/4),[x*4,y].join(',')).toBe(false);
     }
+  }
+});
+
+it('routes both sides of the shopping garden and keeps planted strips off the walking grid', async()=>{
+  const {cityBorders}=await import('./gardenStreets');
+  for(const {x,top,bottom,width} of cityBorders){
+    for(let u=Math.ceil((x-width/2)/4);u<=(x+width/2)/4;u++){
+      for(let v=Math.ceil(top/4);v<=bottom/4;v++)
+        expect(network.walkable(u,v),[u*4,v*4].join(',')).toBe(false);
+    }
+  }
+  for(const x of [512,536]){
+    for(let y=444;y<=524;y+=4)expect(network.walkable(x/4,y/4)).toBe(true);
+  }
+  for(const y of [444,524]){
+    for(let x=512;x<=536;x+=4)expect(network.walkable(x/4,y/4)).toBe(true);
   }
 });

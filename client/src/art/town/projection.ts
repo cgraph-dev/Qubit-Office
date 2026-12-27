@@ -8,8 +8,8 @@ export const groundPitch = 0.86;
 // Keep the original lot and entrance for navigation and hit testing.
 const rearLimit: Record<string,number> = {
   station:218, // Reserve the Firefly Woods entry behind the vault and its copper rim.
-  tower:334, market:432, hall:166, hotel:166, police:211, cafe:369, bank:360,
-  exchange:449, brokerage:427, tech:334, arcade:447, suburb:45, homes:192,
+  tower:334, market:432, hall:166, hotel:166, police:211, cafe:369, bank:447,
+  exchange:449, brokerage:427, tech:334, arcade:370, suburb:45, homes:192,
   depot:517, prison:630, fire:630,
   studio:205, cinema:205, cabaret:396, alley:396,
 };

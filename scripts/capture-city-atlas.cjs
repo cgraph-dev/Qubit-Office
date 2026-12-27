@@ -127,7 +127,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       canvas.width=960;canvas.height=540;
       if(campus==='west'){
         // Close views of the arts district and both station approaches.
-        const views=[['theatrePark',304,99,1.56],['transfer',200,393,1.55],['bluff',172,-466,1.42],['bay',612,-456,1.46],['west',1150,348,.2],['arts',266,169,.78],['lane',1176,326,.78],
+        const views=[['finance',874,508,1.22],['retail',496,448,1.39],['islands',3300,560,.066],['theatrePark',304,99,1.56],['transfer',200,393,1.55],['bluff',172,-466,1.42],['bay',612,-456,1.46],['west',1150,348,.2],['arts',266,169,.78],['lane',1176,326,.78],
           ['civicPark',564,222,.76],['stationPlaza',168,298,1.36],['pierPark',1074,584,.8],
           ['eastBlocks',1944,380,.45],['hillside',404,-352,.5],['waterwalk',568,502,.8]];
         for(const [name,x,y,z] of views){
