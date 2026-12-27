@@ -278,3 +278,20 @@ it('keeps the lowest pair of hotel suites clear of the entrance sign',async()=>{
     }
   }
 });
+
+it('reserves the retail rail, screen and sill outside the live windows',async()=>{
+  const {shopReveal,coffeeCounters,cupOffsets}=await import('./districtRoofs');
+  for(const [id,pier,post] of [['cafe',.65,0],['bank',1.5,1.3],['restaurant',1.1,1]] as const){
+    for(const pitch of [8,12,16]){
+      const {lip,width,height,jamb}=shopReveal(id,pitch,pier,8);
+      expect(jamb-lip).toBeGreaterThanOrEqual(post-1e-8);
+      expect(width).toBeGreaterThan(3);
+      expect(width+jamb*2).toBeCloseTo(pitch);
+      expect(height+2*lip).toBeCloseTo(8);
+    }
+  }
+  for(const x of coffeeCounters)for(const offset of cupOffsets){
+    expect(x+offset-4).toBeGreaterThanOrEqual(x);
+    expect(x+offset+4.5).toBeLessThanOrEqual(x+18);
+  }
+});

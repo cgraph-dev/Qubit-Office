@@ -120,6 +120,18 @@ export function bankBay(width:number,left:number,right:number,index:number,count
   return {u:start+(index%half)*pitch,pitch};
 }
 
+// Limit the reveal to the actual pier. Keep the inner sash away from
+// the casting above it and the handrail below it, even on a short tier.
+export function shopReveal(id:string,pitch:number,inset:number,height:number){
+  const post=id==='bank'?1.3:id==='restaurant'?1:0;
+  const lip=Math.min(.55,inset*.65,height*.1);
+  const jamb=Math.min(pitch*.32,Math.max(post+lip,inset));
+  return {lip,jamb,width:pitch-2*jamb,height:height-2*lip};
+}
+
+export const coffeeCounters=[8,74] as const;
+export const cupOffsets=[4.5,13] as const;
+
 // Dedicate two whole bays to the cup, including their awnings and rails.
 export function cafePanel(edges:number[],top:number,bottom:number){
   const first=(edges.length-3)/2;
@@ -240,7 +252,11 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
         const clear=id==='hotel'?suiteHeight(j,head,opening,h):opening;
         rect(u,v+.6,pitch-.3,floor-2,ink);
         const warm=(i*3+j+a)%5<2;
-        if(id==='hall'||id==='theatre'||id==='hotel'){
+        if(id==='bank'||id==='restaurant'||id==='cafe'){
+          const sash=shopReveal(id,pitch,inset,clear);
+          recessedSash(c,u+sash.jamb,head+sash.lip,sash.width,sash.height,warm,stone,sash.lip);
+          rect(u+inset,head+clear,pitch-2*inset,.5,accent);
+        }else if(id==='hall'||id==='theatre'||id==='hotel'){
           // Keep the reveal clear of the suite piers and balcony rail.
           const pad=id==='hotel'?.5:0;
           if(clear>2*pad)recessedSash(c,u+inset+pad,head+pad,pitch-2*(inset+pad),clear-2*pad,
@@ -269,6 +285,8 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
           }
         } else if (id === 'bank') {
           rect(u,v+1,1.3,floor-1,'#fff4d5');
+          rect(u+.75,v+1,.55,floor-1,'#b38962');
+          rect(u-.15,v+floor-2,1.6,.8,accent);
           rect(u-.6,v,2.4,1.6,'#ad8056');
         } else if (id === 'cafe') {
           for(let k=0;k<4;k++)rect(u+k*pitch/4,v,pitch/4,2,k%2 ? '#fceabf' : '#ac4237');
@@ -401,7 +419,10 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       c.restore();
       const flue=flueMount(id,w,h).x;
       rect(flue-2,deckY-6,4,6,ink);
-      rect(flue-1.5,deckY-5,2.5,4,'#c8794c');
+      rect(flue-1.5,deckY-5,2.7,4.6,'#c8794c');
+      rect(flue+.45,deckY-5,.9,4.6,'#854232');
+      for(const row of [-4,-2])rect(flue-1.5,deckY+row,2.7,.35,'#f3bf85');
+      rect(flue-2.5,deckY-1,5,1,metal);
       rect(flue-2.5,deckY-7,5,1.5,metal);
       rect(flue-2.5,deckY-7,5,.5,accent);
     } else if(style==='balcony'){

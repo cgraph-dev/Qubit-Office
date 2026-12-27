@@ -1,4 +1,4 @@
-import { hotelSignTop, podiums, venueRows, districtRoof, districts, diningGallery } from './districtRoofs';
+import { coffeeCounters, cupOffsets, hotelSignTop, podiums, venueRows, districtRoof, districts, diningGallery } from './districtRoofs';
 import { metropolis } from './metropolitan';
 import { commercialRoof } from './commercial';
 import { entranceSteps } from '../../art/town/forecourt';
@@ -111,8 +111,14 @@ export function building(
   // so don't mount the residential window kit inside the same aperture.
   function displayBay(x:number,y:number,width:number,height:number,lit:boolean) {
     r(x,y,width,height,ink);
-    cutPane(c,x+.6,y+.7,width-1.2,height-1.4,lit);
-    r(x,y+height,width,.65,cream);
+    if(id==='bank'||id==='cafe'||id==='restaurant'){
+      recessedSash(c,x+1,y+1,width-2,height-2,lit,cream,.7,false);
+      r(x,y+height,width,.85,ink);
+      r(x,y+height,width,.4,gold);
+    }else{
+      cutPane(c,x+.6,y+.7,width-1.2,height-1.4,lit);
+      r(x,y+height,width,.65,cream);
+    }
   }
   function glass(x: number, y: number, w: number, h: number, lit: boolean) {
     const light = lit ? '#efa650' : '#396b91';
@@ -504,51 +510,40 @@ export function building(
     frontLedge(c,inner,canopy,100-inner*2,1.5,frame,gold);
     soffit(c, inner + 1, canopy + 4, 98 - inner * 2);
     door();
-  } else if (retail) {
-    const color = id === 'market' ? '#407955' : red;
-    const start=id==='cafe'?23:16;
-    box(4,start,92,97-start,'#e98c49');
-    masonry(c,5,start+1,90,94-start,3);
-    if (id === 'cafe') {
-      r(4,21,92,3,'#255767');
-      ledge(c,2,24,96,2,'#85403c',cream);
-    } else commercialRoof(c,id);
+  } else if (id==='cafe') {
+    box(4,23,92,74,'#e98c49');
+    masonry(c,5,24,90,71,3);
+    r(4,21,92,3,'#255767');
+    frontLedge(c,3,24,94,2,'#85403c',cream);
     for(const x of [11,31,56,76]){
       displayBay(x,28,13,11,(x+28)%3!==0);
-      box(x-1,41,15,4,'#34764e');
-      for(let j=0;j<4;j++)disc(x+2+j*3,41,1.2,j%2?'#ff8b89':cream);
+      c.save();
+      c.translate(x-1,46);
+      c.scale(.5,.4);
+      bed(c,0,0,30,x<50?2:1);
+      c.restore();
     }
-    {
-      const signY = facadeSignY(w,h,49,id);
-      banner(names[id], color, signY);
-      ledge(c, 30, signY + 12, 40, 3, '#542b30', gold);
-      for (const x of [4, 68]) awning(x, signY + 12, 28, 7, color);
-    }
-    if (retail) {
-      for (const x of [8, 74]) {
-        displayBay(x, 71, 18, 12, true);
-        box(x - 1, 84, 20, 10, '#63362c');
-        for (let j = 0; j < 5; j++) r(x + j * 4, 85, 3, 8, '#ae6943');
-        ledge(c, x - 2, 83, 22, 2, '#76412d', gold);
-        if (id === 'market') {
-          for (let j = 0; j < 5; j++) {
-            const u = x + j * 3.6 + 1.8;
-            const v = 81 - (j % 2);
-            oval(u + 1, v - 2, 1.5, 0.8, '#46712c');
-            disc(u, v, 2, x === 8 ? '#ec533b' : '#f29827');
-            disc(u - 0.6, v - 0.6, 0.7, cream);
-          }
-          r(x, 82, 18, 1, '#ffc375');
-        } else {
-          for (const u of [x + 4, x + 13]) {
-            disc(u + 3, 80, 1.6, cream);
-            disc(u + 3, 80, 0.8, ink);
-            oval(u, 82, 4, 0.8, cream);
-            r(u - 2.5, 78, 5, 4, '#ffd9a5');
-            oval(u, 78, 2.6, 1, cream);
-            oval(u, 78, 2, 0.6, '#63362c');
-          }
-        }
+    const signY=facadeSignY(w,h,49,id);
+    banner(names[id],red,signY);
+    frontLedge(c,30,signY+12,40,2,'#542b30',gold);
+    for(const x of coffeeCounters){
+      awning(x-4,signY+12,26,7,red);
+      displayBay(x,71,18,12,true);
+      box(x-1,84,20,10,'#63362c');
+      for(let j=0;j<5;j++){
+        r(x+j*4,85,3,8,'#ae6943');
+        r(x+j*4,85,.55,8,'#e79b66');
+      }
+      frontLedge(c,x-1,83,20,1,'#76412d',gold);
+      for(const offset of cupOffsets){
+        const u=x+offset;
+        disc(u+3,80,1.5,cream);
+        disc(u+3,80,.75,ink);
+        oval(u,82,4,.8,cream);
+        r(u-2.5,78,5,4,'#ffd9a5');
+        r(u-2,78,.75,3,cream);
+        oval(u,78,2.6,1,cream);
+        oval(u,78,2,.6,'#63362c');
       }
     }
     door();
@@ -787,8 +782,9 @@ export function building(
     box(4,podium,93,97-podium,'#73342c');
     for(let x=7;x<95;x+=3) r(x,podium,1,96-podium,'#a85737');
     for(const x of [9,67]){
-      displayBay(x,74,24,16,true);
       awning(x-3,66,30,12,red);
+      displayBay(x,75,24,15,true);
+      frontLedge(c,x-.5,90,25,1,'#6e3740',gold);
       box(x-1,91,26,5,'#502c27');
     }
     for(const x of [5,36,61,93]) box(x,podium,3,97-podium,'#b15533');
@@ -807,80 +803,34 @@ export function building(
       for (const y of [-8,6]) box(-3,y,6,2,gold);
       c.restore();
     }
-  } else if (id === 'bank' || id === 'exchange' || id === 'brokerage') {
-    // The projected door stays human-sized even on the short stock-market
-    // block. Reserve its entire lintel before laying out the upper storey.
-    const signY = facadeSignY(w,h,49,id);
-    const bank = id === 'bank';
-    const exchange = id === 'exchange';
-    const stone = bank ? '#f5dba5' : exchange ? '#3461a4' : '#167f8c';
-    const edge = bank ? '#804e39' : exchange ? '#254360' : '#164150';
-    const start=bank?23:17;
-    box(4,start,92,97-start,stone);
-    masonry(c,5,start+2,90,93-start,bank ? 4 : 5);
-    if (exchange) commercialRoof(c,id);
-    else if (!bank) roofDeck(c,id);
-
-    // Recessed ground floor with a continuous cap and a clear central aisle.
-    ledge(c,4,signY+12,92,4,edge,cream);
-    for (const x of [10,70]) {
+  } else if (id==='bank') {
+    const signY=facadeSignY(w,h,49,id);
+    const stone='#f5dba5',edge='#804e39';
+    box(4,23,92,74,stone);
+    masonry(c,5,25,90,70,4);
+    frontLedge(c,4,signY+12,92,3,edge,cream);
+    for(const x of [10,70]){
       box(x,signY+17,20,78-signY,edge);
-      if(bank){
-        displayBay(x+2,signY+19,16,71-signY,true);
-      }else{
-        const top=signY+18;
-        r(x+1,top,18,91-top,'#146e9e');
-        for(const d of [1,7,13]){
-          cutPane(c,x+d,top,5.3,90-top,d===7,true);
-        }
-        r(x+1,top+4,18,1,gold);
-        ledge(c,x-1,top,22,3,edge,'#8bd9f9');
-      }
-      ledge(c,x-1,91,22,3,stone,gold);
-      for (const u of [x-5,x+20]) {
-        box(u,signY+16,5,80-signY,bank ? cream : stone);
+      displayBay(x+2,signY+19,16,71-signY,true);
+      frontLedge(c,x,91,20,1.5,stone,gold);
+      for(const u of [x-5,x+20]){
+        box(u,signY+16,5,80-signY,cream);
         r(u+1,signY+18,1,74-signY,gold);
+        r(u+3,signY+18,.65,74-signY,'#aa7857');
         box(u-1,92,7,4,edge);
       }
     }
-    if (bank) {
-      ledge(c,3,23,94,4,edge,cream);
-      for (const x of [15,39,69]) {
-        const span = x === 39 ? 22 : 16;
-        displayBay(x,30,span,signY-33,x===39);
-        ledge(c,x-1,signY-2,span+2,2,edge,cream);
-      }
-      for (const x of [7,32,62,86]) {
-        box(x,27,7,signY-11,cream);
-        for (const u of [2,4]) r(x+u,30,1,signY-18,'#b48662');
-        box(x-1,26,9,4,gold);
-        box(x-1,signY+9,9,4,cream);
-      }
-    } else if (exchange) {
-      // Fit both ends of each candle inside the measured display.
-      const displayHeight = signY - 23;
-      box(9,23,82,displayHeight,'#132b43');
-      for(let j=0;j<20;j++){
-        const u=12+j*3.85;
-        const value=.48+.22*Math.sin(j*.71)+.24*Math.cos(j*.33);
-        const v=24+value*(displayHeight-8);
-        r(u,24,.5,displayHeight-2,'#35506a');
-        r(u+1,v,.7,6,'#adbec7');
-        r(u,v+1,2.8,4,j%3 ? '#66d8b8' : '#ff9166');
-      }
-      for (const x of [5,91]) box(x,24,4,signY-9,gold);
-    } else {
-      glass(35,26,30,signY-28,false);
-      for (const x of [10,69]) {
-        box(x,13,21,signY+1,edge);
-        crown(c,x-2,0,25,13,'#317d72','#ffdf95');
-        for (let i=0;i<4;i++) {
-          const y=16+i*10;
-          glass(x+3,y,15,8,i===2);
-          r(x+2,y+8,17,1,gold);
-        }
-        ledge(c,x-2,signY+10,25,3,edge,gold);
-      }
+    frontLedge(c,3,23,94,3,edge,cream);
+    for(const x of [15,40,69]){
+      const span=x===40?20:16;
+      displayBay(x,30,span,signY-33,x===40);
+      frontLedge(c,x,signY-2,span,1,edge,cream);
+    }
+    for(const x of [7,32,61,86]){
+      box(x,27,7,signY-11,cream);
+      for(const u of [2,4])r(x+u,30,1,signY-18,'#b48662');
+      box(x-1,26,9,4,gold);
+      box(x-1,signY+9,9,4,cream);
     }
     banner(names[id],edge,signY);
     door();

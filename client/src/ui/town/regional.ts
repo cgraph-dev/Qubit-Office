@@ -1,7 +1,7 @@
 import { civicPad } from './civicDeck';
-import { districts, districtJoin, flueMount, studioMast } from './districtRoofs';
+import { coffeeCounters, cupOffsets, districts, districtJoin, flueMount, studioMast } from './districtRoofs';
 import { tools } from '../../world/render/drawingTools';
-import { crown, frontLedge, ledge, returns } from '../../art/town/roofForms';
+import { frontLedge, ledge, returns } from '../../art/town/roofForms';
 import { displayCases, residentialElevation } from '../../art/town/cityScale';
 import { cutPane, recessedSash } from './windows';
 // Painted in the building's local 100 x 100 space, before its sign and door
@@ -425,33 +425,6 @@ export function neighbourhood(c: C, id: string) {
       }
       eaves(c, x + 1, 60, 28, 6, 2);
     }
-  } else if (id === 'cafe' || id === 'market') {
-    // Mansard dormers flank the cup. Iron scrollwork casts a shadow below
-    // the flower boxes and above the painted sign.
-    for (const x of [18, 82]) {
-      if (id==='market') {
-        bar(x - 6, 10, 14, 11, '#1e193956');
-        bar(x - 6, 9, 12, 11, ink);
-        bar(x - 5, 10, 10, 9, '#e4b47d');
-        bar(x - 4, 10, 8, 8, '#364e63');
-        bar(x - 3, 11, 6, 5, '#a3c6d2');
-        bar(x, 11, 1, 6, ink);
-        crown(c, x - 8, 1, 16, 8, '#466988', cream);
-      }
-      const left = x < 50 ? 8 : 54;
-      c.save();
-      if(id==='cafe')c.translate(0,3);
-      bar(left, 42, 37, 4, '#301b3977');
-      bar(left, 42, 37, 2, ink);
-      bar(left, 37, 37, 1, ink);
-      for (let j = 0; j < 10; j++) {
-        bar(left + 4 * j, 37, 1, 6, ink);
-        bar(left + 4 * j, 36, 1, 1, '#ffc264');
-        if (j < 9) bar(left + 1 + j * 4, 39, 3, 1, '#362e40');
-      }
-      c.restore();
-    }
-
   }
 }
 
@@ -630,6 +603,22 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number, rise
   }
   if (id !== 'suburb' && id !== 'cafe') return;
   c.save();
+  if(id==='cafe'){
+    c.save();
+    c.translate(-w,-2*h);
+    c.scale(w/50,h/50);
+    c.fillStyle='#fff9dc';
+    for(const x of coffeeCounters)for(const offset of cupOffsets){
+      const phase=t*.6+(x+offset)*.17;
+      for(let i=0;i<4;i++){
+        const age=(phase+i/4)%1;
+        const drift=Math.sin(age*7+phase*3)*age;
+        c.globalAlpha=.85*(1-age);
+        c.fillRect(x+offset-.45+drift,76.9-age*4.6,.9+age*.5,1.35);
+      }
+    }
+    c.restore();
+  }
   const top=flueMount(id,w,h);
   c.translate(2*top.x-w,2*(top.y-h-7));
   c.scale(w / 50, h / 50);
