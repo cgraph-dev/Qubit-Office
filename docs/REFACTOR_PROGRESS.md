@@ -993,3 +993,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Typecheck, build, diff check and 405 tests across 50 suites passed after correcting the farm bypass, walk distances, transfer bays and lamp clearance. Updated coordinate-specific tests to the relocated lots and added a two-way bridge check.
 - [x] CITY_CAMPUS=1 captured 88 frames per engine. Inspected selected renders at ~/Projects/Qubit-City-Review/map-audit/relocation/{compare,details,browsers,crossing}.jpg including the ferry under the bridge. Chromium recaptured after the last lamp clearance correction. Firefox and WebKit comparisons predate that correction.
 - [ ] The city is still wider than the reference. The western commercial and civic blocks, airport and stadium arrangement and remaining residential streets need further replotting. Live interactive route selection and performance remain unverified.
+
+### Western shopping loop and spring terraces | c4e0045e, 00c1b6b5
+- [x] Move the Bank and its transit stop into the financial row. Move the Arcade beside the Café, shift the restaurant and split the walk around the garden. Share shop projection dimensions with the navigation grid.
+- [x] Add fenced terrace entrances and a shared spring courtyard. Trim planting to keep diagonal routes and the spring approach open.
+- [x] 407 tests in 51 suites, typecheck, production build and diff check passed. Captured 32 frames per browser in Chromium, Firefox and WebKit. Inspected selected day and night views in ~/Projects/Qubit-City-Review/map-audit/downtown/compare.jpg and the overview in chromium/islands-day.png.
+- [ ] Replot the civic and remaining residential blocks and the airport and stadium arrangement. The overall island silhouette is still elongated. Live route selection and performance remain unverified.
