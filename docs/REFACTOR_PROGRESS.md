@@ -846,3 +846,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Fit studio and club glazing to floor edges, divide cinema and cabaret arches above the sash, and seat the beacon and market rotors on shared mounting points. Separate the waterfront market lettering from the awning pattern.
 - [x] CITY_VENUES=1 in scripts/capture-city-atlas.cjs. Compared with fd25f671 in ~/Projects/Qubit-City-Review/window-frames/venues/ using 21 baseline captures and 21 per engine in Chromium, Firefox and WebKit. Inspected review.jpg, roofs.jpg, weather.jpg and motion.jpg, then plate.jpg and detail.jpg after refining the market sign and fan proportions. Typecheck, 171 tests in 15 files, build and diff check passed.
 - [ ] Other exterior ornaments, physical devices and exhaustive motion and weather combinations remain open.
+
+### Residential siding and roof fixtures
+- [x] Paint timber and brick after the backing fill, separate dormer caps from glass, and give piers and porch lights depth. Align smoke to the cottage or terrace chimney and suppress it on roofs without a flue.
+- [x] CITY_HOUSES=1 compared 0cb1cba7 with 72 new captures in Chromium, Firefox and WebKit. Inspected review.jpg and weather.jpg under ~/Projects/Qubit-City-Review/window-frames/porches/. Typecheck, 172 focused tests in 15 files, build and diff check passed.
+- [ ] Other facade families and continuous motion on physical devices remain open.
