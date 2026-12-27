@@ -117,14 +117,18 @@ function paintStall(c:Brush,{goods,x,style}:Stall){
     case 'crab': case 'grapes': case 'squid':
       crown(c,-17,-14,34,14,dye,gold);break;
     case 'salmon': case 'carrot': case 'melon':
-      box(-14,-10,28,10,ink);
-      box(-13,-9,26,8,trim);
+      box(-14,-12,28,12,ink);
+      box(-13,-11,26,10,trim);
       ledge(c,-17,0,34,3,dye,gold);
-      ledge(c,-11,-10,22,3,trim,gold);break;
+      ledge(c,-11,-12,22,3,trim,gold);break;
     default: gable(c,-17,-14,34,15,dye,base,'#cd814a',cream);
   }
-  oval(0,-5,6,5,ink);oval(0,-5,5.4,4.4,gold);oval(0,-5,4.8,3.9,base);
-  c.translate(0,-5);product(c,goods);
+  // The badge ends half a unit above the top of the striped fabric.
+  c.translate(0,-7.5);
+  oval(0,0,6,5,ink);
+  oval(0,0,5.4,4.4,gold);
+  oval(0,0,4.8,3.9,base);
+  product(c,goods);
   c.restore();
 }
 
