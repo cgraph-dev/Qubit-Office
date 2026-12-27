@@ -563,3 +563,14 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   34 sites each at day, dusk and night).
 - [ ] Live crowd routing, remaining small structures and sustained device
   comparisons are outside these staged views.
+
+### 2026-12-27 — Cemetery chapel
+- [x] Replaced painted slots with shared window frames, limited flicker
+  to the glass, joined the gable to the nave and cleared the entry arch.
+- [x] Compared 9a6f56a6 (left) with cdbb3238 (right) in Chromium at
+  960 × 540 in daylight, night and rain. Inspected full roof and entry in
+  ~/Projects/Qubit-City-Review/window-frames/chapel/comparison.jpg.
+- [x] Typecheck, 187 tests across 20 files, build, animation frame checks
+  and facade checks passed. The chapel was inspected visually, separately
+  from the automated 34-site facade sample.
+- [ ] Other small structures, live crowd routing and extended device tests.
