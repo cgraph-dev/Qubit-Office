@@ -333,3 +333,21 @@ it('keeps trunks and overhanging crowns clear of through roads and bends',async(
   expect(bend(160,75,3,0)).toBe(true);
   expect(bend(130,75,3,12)).toBe(false);
 });
+
+it('separates workshop intakes from skylights and lookout glass from its piers',async()=>{
+  const {workshopRoof,lookoutRow,districtJoin}=await import('./districtRoofs');
+  for(const w of [96,116,122,160]){
+    const face=districtJoin(w,76,4,96,30).face;
+    const {intakes:[left,right],width}=workshopRoof(face);
+    expect(left+width).toBeLessThan(face*.19);
+    expect(right).toBeGreaterThan(face*.81);
+    expect(right+width).toBeLessThan(face);
+    const tower=districtJoin(w,75,35,65,41,21);
+    const panes=lookoutRow(tower.face);
+    for(const [i,pane] of panes.entries()){
+      expect(pane.width).toBeGreaterThan(3);
+      expect(pane.x-.4).toBeGreaterThan(i?panes[i-1].x+panes[i-1].width+.4:2);
+      expect(pane.x+pane.width+.4).toBeLessThan(tower.face-2);
+    }
+  }
+});

@@ -75,6 +75,19 @@ export function flagMount(id:string,w:number,h:number){
   return roofMount(a*w/100,5-height,join,.6,.35);
 }
 
+// Keep the extraction gear in the opaque ends of the deck. The central
+// skylight occupies 19–81% of the face in roofPlane.
+export function workshopRoof(face:number){
+  const width=Math.min(14,face*.16);
+  return {intakes:[1,face-width-1],width};
+}
+
+export function lookoutRow(face:number){
+  const count=Math.max(2,Math.round((face-4)/6));
+  const pitch=(face-4)/count;
+  return Array.from({length:count},(_,i)=>({x:2+i*pitch+.6,width:pitch-1.2}));
+}
+
 // A single roof-space anchor for the broadcast mast and its live beacon.
 export function studioMast(w:number,h:number){
   const [a,b,height]=districts.studio.wings[1];
@@ -157,6 +170,16 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
   function rect(x:number,y:number,d:number,h:number,color:string){
     c.fillStyle=color;
     c.fillRect(x,y,d,h);
+  }
+  function intake(left:number,foot:number,width:number,run:number){
+    roofFixture(c,left,foot,width,6,run,metal,stone);
+    rect(left+.9,foot-5.3,width-1.8,4.6,ink);
+    for(let i=0;i<3;i++){
+      const v=foot-5+i*1.35;
+      rect(left+1.4,v,width-2.8,.85,'#526780');
+      rect(left+1.4,v,width-2.8,.32,'#b3c9d6');
+    }
+    for(const u of [left+.5,left+width-1])rect(u,foot-1.2,.45,.45,accent);
   }
   // The council chamber is a circular drum. Its side bays follow the
   // same foreshortening as the roof rather than a rectangular office tier.
@@ -496,7 +519,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       rect(x+1,y-3,face-2,8,ink);
       for(let i=2;i<face-3;i+=2)rect(x+i,y-2,1,6,'#354169');
     }
-    if(style==='marquee'){
+    if(style==='marquee' && (id!=='cinema' || height===high)){
       const trim=id==='cinema'?4:3;
       for(let i=0;i<trim;i++){
         const d=face*(1-i*.19);
@@ -512,7 +535,10 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       }
     }
     if(id==='cinema' && height!==high){
-      // Copper side pavilions with ribs following the curved roof.
+      // A single short drum supports the copper dome, clear of the glass.
+      roofFixture(c,x,y+5,face,5,side*.8,metal,accent);
+      for(let i=1;i<6;i++)rect(x+face*i/6-.4,y+1,.8,3,stone);
+      rect(x,y+4,face,.6,accent);
       for(let j=0;j<=7;j++){
         const half=face*.49*Math.sqrt(1-(j/8)**2),mid=x+face/2;
         rect(mid-half,y-j,2*half,1.25,ink);
@@ -524,28 +550,22 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       rect(x+face/2-1,y-9,2,2,accent);
     }
     if(id==='fire' && height===high){
-      // A projecting observation gallery caps the hose tower.
-      roofFixture(c,x,y+6,face,6,side,metal,accent);
-      for(let u=1;u<face-1;u+=3){
-        rect(x+u,y+2,2,3,'#87cfeb');
-        rect(x+u,y+2,2,.8,'#e4faff');
+      // Set the lookout on the deck edge, above the top floor cornice.
+      const foot=y+5;
+      roofFixture(c,x,foot,face,8,side,metal,accent);
+      for(const sash of lookoutRow(face)){
+        recessedSash(c,x+sash.x,foot-6.5,sash.width,5,false,stone,.4);
       }
-      rect(x-1,y+6,face+2,1,accent);
-      rect(x+face/2,y-6,1,7,ink);
-      rect(x+face/2-1,y-6,3,2,'#ff6944');
+      rect(x,foot-1,face,.7,accent);
+      const post=roofMount(x,foot-8,join,.78,.5);
+      rect(post.x-1.5,post.y-.6,3,1,ink);
+      rect(post.x-.5,post.y-4,1,4,ink);
+      rect(post.x-1,post.y-4,2,1.3,'#ff6944');
     }
     if(id==='depot' && height===high){
-      // Paired extraction housings on one continuous workshop roof.
-      for(const u of [mount.x+6,mount.x+22]){
-        roofFixture(c,u,deckY,13,7,side*.5,'#61748b',stone);
-        for(let l=0;l<3;l++)rect(u+2,deckY-5+l*1.4,9,.8,'#243653');
-
-      }
-      for(const u of [mount.x+face-9,mount.x+face-5]){
-        rect(u,y-7,3,10,ink);
-        rect(u+.5,y-6,1.8,8,stone);
-        rect(u+.5,y-4,2,1,'#faf1d8');
-        rect(u-.4,y-7,3.8,1.2,ink);
+      const equipment=workshopRoof(face);
+      for(const offset of equipment.intakes){
+        intake(mount.x+offset,deckY,equipment.width,side*.5);
       }
     }
     if(id==='studio' && height===high){
@@ -562,9 +582,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       }
       for(const i of [3,6])rect(post-i*.3,mast.tip+i,i*.6,.7,accent);
       rect(post-1.25,mast.tip,2.5,1.1,ink);
-      const u=mount.x+1;
-      roofFixture(c,u,deckY,face*.43,5,side*.5,metal,stone);
-      for(let k=1;k<face*.43-1;k+=2)rect(u+k,deckY-3.5,.8,2.5,'#7494ac');
+      intake(mount.x+1,deckY,face*.43,side*.5);
     }
   }
 }
