@@ -7,7 +7,7 @@ import type { StreetLayer } from './frontage';
 import { lamp } from './lamplight';
 
 const sites=[
-  {kind:'bell',x:2871,base:524,post:14,rise:26,half:23,roof:16},
+  {kind:'bell',x:2871,base:524,post:17,rise:26,half:23,roof:16},
   {kind:'island',x:3538,base:244,post:20,rise:22,half:29,roof:18},
 ] as const;
 type Site=typeof sites[number];

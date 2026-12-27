@@ -8,6 +8,7 @@ async function run(){
     resolveDir: process.cwd()+'/client/src',
     contents:`
       export {fairground,fairNeon} from './art/town/greenway';
+      export {gardenPavilions} from './ui/town/gardenPavilions';
       export {beacon} from './ui/town/beacon';
       export {gondolas} from './ui/town/ridgeWildlife';
       export {dockLights} from './ui/town/waterfront';
@@ -60,6 +61,17 @@ async function run(){
         a.fairground(c,3+t,night);
         c.restore();
         a.fairNeon(c,3+t,night);
+      });
+      const [bell]=a.gardenPavilions();
+      inspect('Cloister bell',(c,t)=>{
+        c.translate(90,95);
+        c.translate(-bell.x,-bell.y);
+        bell.paint(c,(.5+t)*Math.PI/1.5,new Map(),1);
+        // Transparent gaps between the swinging bronze rim and both feet.
+        for(const x of [63,116]){
+          const gap=c.getImageData(x,78,1,11).data;
+          for(let i=3;i<gap.length;i+=4)if(gap[i])throw Error('Bell touches post at '+t);
+        }
       });
       const tower=a.beacon(0,0);
       inspect('Lighthouse',(c,t)=>{
