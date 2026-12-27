@@ -480,7 +480,7 @@ function bayLife(c: C, t: number) {
     view.f + (y + h) * view.d >= 0 && view.f + (y - h) * view.d < c.canvas.height;
 
   // Low coral banks outside the shipping lanes. Stagger the surf and the fronds.
-  for (const [x, y] of [[384, 923], [1486, 949], [2260, 817]]) {
+  for (const [x, y] of [[352, 923], [1486, 949], [2260, 817]]) {
     if (!visible(x, y, 62, 70)) continue;
     for (const [j, color] of ['#278f9e', '#53cebc', '#bcf6dc', '#d99956', '#f9d488', '#ffe9ac'].entries()) {
       for (let i = -12; i <= 12; i++) {

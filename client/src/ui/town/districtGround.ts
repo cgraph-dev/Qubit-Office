@@ -1,4 +1,4 @@
-import { campusYards, hedge, gardenFence } from './gardenStreets';
+import { campusYards, hedge, gardenFence, grove } from './gardenStreets';
 import { southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
 import { coastalBelt, eastCampus, stadiumCrossings, raceDay } from './eastCampus';
 import { campusBuildings } from './campusBuildings';
@@ -150,10 +150,7 @@ export function districtGround(layers: StreetLayer[]) {
     c.restore();
     const [fx,fy,fw,fh]=expanded.park;
     lotFloor(c,'grass',fx-fw/2-14,fy-fh-14,fw+28,fh+28,14);
-    for(const x of [4416,4456,4496]){
-      const tree=streetProp('tree',x,683);
-      c.drawImage(tree.canvas,x-tree.ax,683-tree.ay,tree.width,tree.height);
-    }
+    grove(c,4400,652,4510,690);
     c.restore();
     southBeachGround(c);
     coastalBelt(c,shore);
@@ -179,7 +176,11 @@ export function districtGround(layers: StreetLayer[]) {
           hedge(c,side,y+76,side,y+109);
         }
         gardenFence(c,x+3,x+w-3,y+4);
-        for (const offset of [18,43,89,110]) {
+        for(const a of [x+1,x+w-20]){
+          grove(c,a,y+2,a+19,y+36);
+          grove(c,a,y+71,a+19,y+101);
+        }
+        for (const offset of [43,110]) {
           bed(c, x + 8, y + offset, 18, 2);
           bed(c, x + w - 26, y + offset, 18, 2);
         }

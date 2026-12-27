@@ -1,4 +1,4 @@
-import { gardenFence, hedge } from './gardenStreets';
+import { gardenFence, hedge, grove } from './gardenStreets';
 import { returnWall } from './blockDepth';
 import { windowFrame } from './windowFrame';
 import { glazing } from './facadeGlass';
@@ -188,7 +188,12 @@ export function neighborhoodSquare(c:C) {
       }
       box(mid-1,284,2,2,'#5e3a37');
     }
-    for(const dx of [-32,32])furnish(c,'plant_tall',x+dx,274,'ficus');
+    grove(c,x-45,218,x+45,239);
+    for(const dx of [-38,38]){
+      hedge(c,x+dx,247,x+dx,278);
+      grove(c,x+dx-9,239,x+dx+9,279);
+    }
+    for(const dx of [-43,11])gardenFence(c,x+dx,x+dx+32,350);
   }
 }
 

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — concentra árvores em bosques junto às casas, pátios e praças, com copas em alturas diferentes e cercas vivas entre os lotes.
 - Cidade — liga o farol à lagoa por um píer e dois caminhos no novo promontório arborizado.
 - Cidade — redesenha as margens entre o aeroporto e o estádio, liga a trilha costeira às quadras por uma passarela e duas faixas de pedestres. Abre caminhos junto ao teatro e acrescenta cercas vivas às casas.
 - Cidade — integra a nascente ao pátio residencial e alinha cercas, jardins e árvores às entradas das casas.

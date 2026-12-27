@@ -66,18 +66,36 @@ export function hedge(c:C,x:number,y:number,u:number,v:number){
   c.restore();
 }
 
-export function campusYards(c:C){
-  c.save();
-  function plant(x:number,y:number,k:number){
-    const s=streetProp('tree',x,y,x+y);
+// Two staggered rows read as one mass of foliage. Bounds apply to the
+// whole crown, not just the trunk, keeping the public walk unobstructed.
+export function grove(c:C,left:number,top:number,right:number,bottom:number){
+  const rand=mulberry32(7919*left+17*top);
+  const width=right-left,height=bottom-top;
+  const scale=Math.min(.82,width/36,height/48);
+  const trees=[];
+  for(let row=0;row<2;row++){
+    const step=scale*21;
+    const rows=Math.max(1,Math.ceil((height-34*scale)/step));
+    const cols=Math.max(1,Math.ceil((width-20*scale)/step));
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+      const k=scale*(row===0?.81+.19*rand():.55+.24*rand());
+      const x=left+18*k+(width-36*k)*(i+.2+row*.43+.16*rand())/cols;
+      const y=top+45*k+(height-48*k)*(j+.26+row*.55+.16*rand())/rows;
+      trees.push({x,y,k,pine:rand()<.23});
+    }
+  }
+  for(const {x,y,k,pine} of trees.sort((a,b)=>a.y-b.y)){
+    const s=streetProp(pine?'pine':'tree',x,y);
     c.drawImage(s.canvas,x-s.ax*k,y-s.ay*k,s.width*k,s.height*k);
   }
+}
+
+export function campusYards(c:C){
+  c.save();
   for(const {left,right,doors} of courts){
     lotFloor(c,'grass',left,400,right-left,118,5);
     gardenFence(c,left+2,right-2,408);
-    for(let x=left+12;x<right-5;x+=21){
-      plant(x,425+2*Math.sin(x),.56+.13*Math.cos(x));
-    }
+    grove(c,left+2,395,right-2,429);
     lotFloor(c,'promenade',left,gardenLane-6,right-left,12);
     if(left<crossLane && right>crossLane)
       lotFloor(c,'promenade',crossLane-6,gardenLane+6,12,518-gardenLane-6);
@@ -89,8 +107,7 @@ export function campusYards(c:C){
         continue;
       }
       hedge(c,u,448,u,510);
-      plant(u,461,.66);
-      plant(u,494,.57);
+      grove(c,u-10,444,u+10,505);
     }
     for(const {x,y,lane} of campusHomes.filter(h=>doors.includes(h.x))){
       lotFloor(c,'promenade',x-7,y-2,14,lane-y+2);

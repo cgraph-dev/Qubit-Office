@@ -1,3 +1,4 @@
+import { grove } from './gardenStreets';
 import { pond } from './koiCrossing';
 import { greenhouseGates, conservatory, houseLights } from './conservatory';
 export { greenhouseGates } from './conservatory';
@@ -349,10 +350,10 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     c.drawImage(s.canvas,x-s.ax*k,y-s.ay*k,s.width*k,s.height*k);
   }
   for(const [x,w] of fountainBanks){
-    for(let i=7;i<w-3;i+=10)shrub(x+i,60,.55);
+    grove(c,x,48,x+w,83);
     for(const fraction of [.17,.5,.83]){
       const u=Math.round(x+w*fraction);
-      tree(u,83,fraction===.5 ? .78 : .66);
+
       bed(c,u-11,91,22,fraction===.5?1:2);
     }
     butterflies(x+w/2,80);

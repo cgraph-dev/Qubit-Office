@@ -1,3 +1,5 @@
+import { lagoonPier } from "./geography";
+import { pier } from "./waterfront";
 import { paintCycleways } from './cycleways';
 import { drawStall,quayStalls,stallMotion } from './quayMarket';
 import { refuge } from './highlands';
@@ -169,6 +171,8 @@ export function* buildDelta(){
       c.fillStyle=i%4?'#98c256':'#ffb0ac';c.fillRect(u-1,v-2,3,2);
     }
   }
+  // Continue the boardwalk over the opaque sand and grass of this tile.
+  pier(c,...lagoonPier);
   const draw=yield* groundTiles(tile);
   return (ctx:C)=>{
     ctx.save();ctx.translate(0,1848);draw(ctx);ctx.restore();
