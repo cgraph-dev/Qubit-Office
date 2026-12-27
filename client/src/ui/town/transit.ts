@@ -1,3 +1,4 @@
+import { venueStop } from './entertainmentBlock';
 import { windowFrame } from './windowFrame';
 import { displayGlazing } from './facadeGlass';
 import { reroute, type StreetPoint } from './diversions';
@@ -51,8 +52,33 @@ export function stopBounds(x:number,y:number){
   return size ? [-15,-size[1],size[0]+5,size[1]+1] as const : [-23,-38,48,41] as const;
 }
 
+// Keep each stop's fixed fittings and animated glazing on the same grid.
+// A solid crest panel separates the two transoms on the left.
 const shelterPanes=[[-19,-30,13,5],[-19,-15,13,4],[-5,-30,13,19]] as const;
 const shelterGlass=shelterPanes.map(([,,w,h])=>displayGlazing('station',w,h));
+const studioPane=[-5,-25,13,14] as const;
+const studioGlass=displayGlazing('station',studioPane[2],studioPane[3]);
+const studioStop=venueStop('studio');
+function panelAt(x:number,y:number) {
+  if(x===studioStop[0] && y===studioStop[1])return 'studio';
+  if(x===1756 && y===140)return 'screen';
+  return 'glass';
+}
+
+const canopyPaths=new Map<string,Path2D>();
+function canopyPath(profile='222222222'){
+  const cached=canopyPaths.get(profile);
+  if(cached)return cached;
+  const contour=new Path2D();
+  contour.moveTo(-23,-30);
+  for(let i=0;i<=8;i++){
+    contour.lineTo(-23+i*37/8,-34-Number(profile[i]));
+  }
+  contour.lineTo(14,-30);
+  contour.closePath();
+  canopyPaths.set(profile,contour);
+  return contour;
+}
 
 export function shelter(c: C, x: number, y: number, night = 0, site='station', location=0, curb=0) {
   const district = districtStyle(site);
@@ -75,6 +101,16 @@ export function shelter(c: C, x: number, y: number, night = 0, site='station', l
       r(-15,-h,width,h-6,ink);
       r(-14,1-h,width-2,h-8,fascia);
       r(-14,1-h,width-2,1,accent);
+      // Narrow interchanges carry their displays on the bench back.
+      if(location===692){
+        for(let j=0;j<7;j++)r(-12+j*3,-9-j%3,2,2+j%3,j%2?'#ee9061':'#78ffe1');
+      }else if(location===1680){
+        for(let j=0;j<8;j++)r(-14+j*3,2-h,3,3+j%2,j%2?'#fff5cf':'#be5d40');
+      }else if(location===2324){
+        r(-13,2-h,width-4,h-9,ink);
+        for(let j=0;j<3;j++)r(-12+j*8,4-h,6,h-13,'#e28e92');
+        for(const v of [3-h,-9])for(let u=-12;u<11;u+=3)r(u,v,1.5,1,light);
+      }
     }
     return;
   }
@@ -84,7 +120,11 @@ export function shelter(c: C, x: number, y: number, night = 0, site='station', l
   r(-19, -31, 28, 27, '#578a9b');
   // The left panel carries the route crest. Reserve its centre and
   // reflect only in the two clear strips above and below the plate.
-  for(const [u,v,w,h] of shelterPanes){
+  const panel=panelAt(location,curb);
+  r(-19,-25,13,10,trim);
+  for(const [index,pane] of shelterPanes.entries()){
+    if(index===2 && panel==='screen')continue;
+    const [u,v,w,h]=index===2 && panel==='studio'?studioPane:pane;
     windowFrame(c,'station',x+u,y+v,w,h,(a,b,width,height)=>{
       c.fillStyle='#78b3c1';
       c.fillRect(a,b,width,height);
@@ -101,41 +141,46 @@ export function shelter(c: C, x: number, y: number, night = 0, site='station', l
   }
   // The roof profile stays inside the same 38-unit vertical clearance.
   const profile=canopies[location+'/'+curb];
-  for(let i=0;i<37;i++){
-    const k=Math.min(7,Math.floor(i/4.5)),t=i/4.5-k;
-    const rise=profile?Math.round(+profile[k]*(1-t)+ +profile[k+1]*t):2;
-    r(i-23,-34-rise,1,4+rise,ink);
-    r(i-23,-33-rise,1,2+rise,fascia);
-    r(i-23,-33-rise,1,1,light);
-    if(i%5===1) r(i-23,-32-rise,1,1+rise,accent);
+  // Sample a continuous eave so seams do not open between columns at
+  // fractional zoom. The front beam meets both posts at the glass head.
+  const contour=canopyPath(profile);
+  c.save();
+  c.translate(x,y);
+  c.clip(contour);
+  for(const [dy,color] of [[0,ink],[1,light],[1.6,fascia]] as const){
+    c.save();
+    c.translate(0,dy);
+    c.fillStyle=color;
+    c.fill(contour);
+    c.restore();
   }
-  r(-22,-32,35,1,accent);
+  c.restore();
+  for(let i=1;i<37;i+=5){
+    const sample=i*8/37,k=Math.floor(sample),t=sample-k;
+    const rise=profile?Math.round(+profile[k]*(1-t)+ +profile[k+1]*t):2;
+    r(i-23,-32-rise,.7,1+rise,accent);
+  }
+  r(-23,-32,37,2,ink);
+  r(-22,-32,35,.75,accent);
   for(const u of [-20,9]){
     r(u,-29,1,23,trim);
     r(u-1,-27,3,2,accent);
     r(u-1,-6,3,2,accent);
   }
-  // Individual interchange fittings distinguish the second stop for a venue.
-  switch(location){
-    case 692: // ticker glass facing the civic exchange
-      r(-5,-26,13,10,ink);
-      for(let j=0;j<5;j++)r(-4+j*2,-20-j%3,1,2+j%3,j%2?'#ee9061':'#78ffe1');
-      break;
-    case 1756: // timber rain screen
-      for(const u of [-5,-1,3,7])r(u,-29,1.5,17,'#915439');
-      r(-5,-25,13,2,'#ffc478');
-      break;
-    case 1680: // market interchange awning
-      for(let j=0;j<8;j++)r(-20+4*j,-31,4,5+j%2,j%2?'#fff5cf':'#be5d40');
-      break;
-    case 2056:
-      if(site!=='studio') break; // soundstage light banks
-      for(let j=0;j<4;j++){r(-4+3*j,-28,3,5,ink);r(-3.5+3*j,-27,2,2,'#ffe992');}
-      break;
-    case 2324: // film strip at the terminal transfer
-      r(-5,-27,12,12,ink);r(-3,-25,8,7,'#e28e92');
-      for(const v of [-26,-17])for(let u=-4;u<7;u+=3)r(u,v,1.5,1,light);
-      break;
+  if(panel==='screen'){
+    r(-5,-30,13,19,ink);
+    for(const u of [-4,-1,2,5]){
+      r(u,-29,2,17,'#915439');
+      r(u,-29,.6,17,'#e9ad77');
+    }
+    for(const v of [-29,-14])r(-4,v,11,1.5,'#ffc478');
+  }else if(panel==='studio'){
+    // Hang the lamps from the header, above the clear pane.
+    r(-5,-30,13,5,ink);
+    for(let j=0;j<4;j++){
+      r(-4.5+3*j,-29,2.5,3,trim);
+      r(-4+3*j,-28,1.5,1.5,'#ffe992');
+    }
   }
   const crest=crests[site as keyof typeof crests];
   if(crest){
@@ -180,9 +225,11 @@ export function shelterEffects(c:C,x:number,y:number,t:number,night=0) {
   }
   for(let i=0;i<shelterPanes.length;i++){
     // The second panel can carry a timber screen or an illuminated sign.
-    if(i===2 && [692,1756,2056,2324].includes(x/2))continue;
-    const [u,v]=shelterPanes[i];
-    shelterGlass[i](c,x+u,y+v,phase,night*.6);
+    const panel=i===2?panelAt(x/2,y/2):'glass';
+    if(panel==='screen')continue;
+    const [u,v]=panel==='studio'?studioPane:shelterPanes[i];
+    const glass=panel==='studio'?studioGlass:shelterGlass[i];
+    glass(c,x+u,y+v,phase,night*.6);
   }
   c.fillStyle=Math.sin(phase*2)>.4?'#87ffd4':'#34ac9f';
   c.fillRect(x+20,y-22,1.5,1.5);
