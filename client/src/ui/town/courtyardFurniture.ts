@@ -1,3 +1,5 @@
+import { windowFrame } from './windowFrame';
+import { glazing } from './facadeGlass';
 import { waitingBays } from './railSchedule';
 import { bicycle } from './cycling';
 import { groundPitch } from '../../art/town/projection';
@@ -26,34 +28,48 @@ function cafe(c:C,x:number,y:number) {
   furnish(c,'cafe_chair',x+10,y,'left');
   furnish(c,'cafe_table',x,y+1);
 }
-function kiosk(c:C,x:number,y:number,trim:string) {
-  const {box}=tools(c);
-  const shade='#173953';
-  box(x-21,y-20,47,23,'#21214147');
-  box(x-22,y-25,44,25,shade);
-  box(x-20,y-22,40,18,'#743d36');
-  for(const u of [x-22,x+18]){
-    box(u,y-20,4,20,trim);
-    box(u+.5,y-20,1,18,'#ffc177');
-  }
-  for(const v of [y-16,y-11]){
-    for(let i=0;i<6;i++){
-      const u=x-1+i*3;
-      box(u,v-4,2,4,['#77dfd2','#ffbd5a','#fb8066'][i%3]);
-      box(u,v-4,2,1,'#ffecb4');
+// Keep the awning, case and counter in one local elevation. Draw the
+// glass before the bars and foreground props, including during nightfall.
+function kiosk(cx:number,base:number,trim:string,scale=2):StreetLayer {
+  const x=cx*2,y=base*2;
+  return {x,y,paint(c,time,_openings,night=0){
+    c.save();
+    c.translate(x,y);
+    c.scale(scale,scale);
+    const {box}=tools(c);
+    const shade='#173953';
+    const counter=-9, valance=-20;
+    box(-21,-20,47,23,'#21214147');
+    box(-22,-25,44,25,shade);
+    box(-20,-22,40,18,'#743d36');
+    for(const u of [-22,18]){
+      box(u,valance,4,-valance,trim);
+      box(u+.5,valance,1,18,'#ffc177');
     }
-    box(x-1,v,18,1,'#ffc584');
-  }
-  for(let j=0;j<10;j++) box(x-20+j*4,y-8,3,7,'#c1865b');
-  ledge(c,x-23,y-9,46,2,shade,'#ffd181');
-  gable(c,x-24,y-34,48,13,trim,shade,'#c6774b','#ffdd96',8);
-  for(let j=0;j<9;j++){
-    const u=x-22.5+j*5;
-    box(u,y-22,5,4,j%2?'#ffebc1':trim);
-    box(u,y-18,5,1,j%2?'#e4b979':'#334456');
-  }
-  furnish(c,'coffee_machine',x-10,y-9);
-  furnish(c,'plant_small',x+12,y-9,'flower');
+    const top=valance+.5;
+    windowFrame(c,'shop',-1,top,18,counter-top,(u,v,w,h)=>{
+      box(u,v,w,h,'#224159');
+      for(let i=0;i<6;i++){
+        const left=u+w*(i+.5)/6;
+        const height=h*(i%2?.62:.72);
+        box(left-.45,v+h-height, .9,height,'#ffecb4');
+        box(left-.86,v+h-height+1,1.72,height-1,['#77dfd2','#ffbd5a','#fb8066'][i%3]);
+        box(left-.86,v+h-3,1.72,1,'#ffecb4');
+      }
+      glazing(c,u,v,w,h,time+cx,night*.55);
+    });
+    for(let j=0;j<10;j++)box(-20+j*4,-8,3,7,'#c1865b');
+    ledge(c,-23,counter,46,2,shade,'#ffd181');
+    furnish(c,'coffee_machine',-10,counter);
+    furnish(c,'plant_small',-16,counter,'flower');
+    gable(c,-24,valance-17,48,13,trim,shade,'#c6774b','#ffdd96',8);
+    for(let j=0;j<9;j++){
+      const left=-22.5+j*5;
+      box(left,valance-5,5,4,j%2?'#ffebc1':trim);
+      box(left,valance-1,5,1,j%2?'#e4b979':'#334456');
+    }
+    c.restore();
+  }};
 }
 export function courtyardFurniture(c:C) {
   // Planted quadrangles stop six units short of the through walks.
@@ -102,7 +118,6 @@ export function courtyardFurniture(c:C) {
     bed(c,x-14,672,28,2);
     for(const dx of [-9,9]) furnish(c,'plant_tall',x+dx,595,'bonsai');
   }
-  kiosk(c,3092,585,'#c45544');
   cafe(c,3092,607);
   bed(c,3062,603,12,2);
   bed(c,3110,602,14,1);
@@ -116,8 +131,7 @@ export function neighborhoodSquare(c:C) {
     lotFloor(c,'grass',x-48,222,96,132,11);
     lotFloor(c,'grove',x-38,245,76,86,9);
     for(const y of [241,344])bed(c,x-27,y,54,1);
-    if(x===1410) kiosk(c,x,277,'#386f79');
-    else basin(c,x,272);
+    if(x===1518) basin(c,x,272);
     for(const dx of [-19,19])cafe(c,x+dx,307);
     for(const dx of [-32,32])furnish(c,'plant_tall',x+dx,274,'ficus');
   }
@@ -160,17 +174,11 @@ export function civicPockets(c:C):StreetLayer[] {
   lotFloor(c,'grass',366,156,37,33,6);
   bed(c,375,186,22,1);
   seat(c,386,170);
-  layers.push({
-    x:774,y:428,
-    paint(g){
-      g.save();
-      g.translate(774,428);
-      g.scale(1.24,1.24);
-      kiosk(g,0,0,'#a43548');
-      g.restore();
-    },
-    glow(g,_t,n){lamp(g,774,412,27,n*.75);}
-  });
+  layers.push(
+    kiosk(387,214,'#a43548',1.24),
+    kiosk(1410,277,'#386f79'),
+    kiosk(3092,585,'#c45544'),
+  );
 
   bed(c,1050,239,9,2);
   const {box,oval}=tools(c);
