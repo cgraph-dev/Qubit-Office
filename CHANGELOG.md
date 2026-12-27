@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — mantém a cafeteria, a floricultura, os pavilhões e as cargas do cais visíveis até saírem por completo da tela ao mover ou ampliar o mapa.
 - Cidade — corrige janelas, mastros, portas e a ordem de desenho dos galpões do porto. As luzes da lancha acompanham a proa e desaparecem sob as pontes.
 - Cidade — ajusta vitrines, máquinas e luminárias nos balcões do campus. Separa os pavilhões do piso e anima o sino sem encostar nos pilares.
 - Cidade — alinha as vitrines da cafeteria, da floricultura e do pavilhão do relógio. Corrige a ordem dos pedestres e a iluminação das quatro estufas e remove a camada duplicada das portas.

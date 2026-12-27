@@ -637,3 +637,20 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   comparisons, street-art checks (152 effects), 24 aperture cases, 41 distinct
   room views and 34 facade sites each at day, dusk and night passed.
 - [ ] Other small structures, live crowd routing and extended device tests.
+
+### 2026-12-27 — Camera edges and live crowd
+
+- [x] Use layer-specific drawing bounds for campus buildings, public squares,
+  marina and waterfront. Include moving freight travel in the bounds.
+- [x] Typecheck, 243 tests across 25 files and production build passed.
+  Rechecked the exterior atlas after tightening the capture positions.
+  The café, florist, freight and pennant matched uncropped renders within
+  eight levels per channel. Inspected comparison.jpg in
+  ~/Projects/Qubit-City-Review/window-frames/edges/ with legacy bounds
+  simulated on the left and the current renderer on the right.
+- [x] Seeded 60-session desktop mock at 1440 × 910 passed. All four selected
+  visitors reached Tech Hub. Recall left the second occupant in place and the
+  camera bounds were identical on return. No page errors. Inspected crowd.jpg
+  and crowd.log alongside comparison.jpg. Browser animation callbacks had
+  a 16.8 ms p95 during zoom. This does not measure game render throughput.
+- [ ] Remaining small structures and extended device and weather coverage.
