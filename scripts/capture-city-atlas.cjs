@@ -53,7 +53,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     await page.goto('about:blank');
     await page.evaluate(()=>{let seed=123;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)});
     await page.addScriptTag({content:code});
-    const result=await page.evaluate(({civic,weather,neighborhood,upper,rail,fleet,husbandry,prison,tickets,shops,houses,seaside,fronts,venues})=>{
+    const result=await page.evaluate(({civic,weather,neighborhood,upper,rail,fleet,husbandry,prison,tickets,shops,houses,seaside,fronts,venues,services})=>{
       const {harbor,width,height,lots}=town;
       const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
       if(neighborhood || upper || rail){
@@ -105,7 +105,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         town.dispatch(c,time,true,undefined,true);
         lightCity(c,'auto',ambient,time,null,true,mask,cutouts);
         town.sky(c,time,width,height);
-        if(civic){
+        if(civic||services){
           town.policePatrol(c,time,lots,town.policeHeight);
           town.rescue(c,time,lots);
         }
@@ -116,6 +116,21 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
 
       const frames={};
       canvas.width=960;canvas.height=540;
+      if(services){
+        const chart=Object.fromEntries(Object.entries(lots).map(([id,lot])=>[id,lot.map(n=>n/2)]));
+        for(const id of ['hospital','police']){
+          const [x,y,width]=chart[id],base=y-town.setback(id);
+          const h=town.facadeHeight(id,chart)+town.cityRise(id);
+          for(const [key,hour,t,sky] of [['day',13,11,''],['night',23,11,''],['rain',18.6,14,'rain'],['deck',13,0,'']]){
+            c.reset();
+            const roof=key==='deck';
+            paint(x,base-h*(roof?.89:.54)/town.groundPitch,t,'none',hour,
+              roof?395/width:Math.min(390/width,215/h),false,sky);
+            frames[id+'-'+key]=canvas.toDataURL();
+          }
+        }
+        return frames;
+      }
       if(venues){
         const chart=Object.fromEntries(Object.entries(lots).map(([id,lot])=>[id,lot.map(n=>n/2)]));
         for(const id of ['studio','cinema','cabaret','alley','vice']){
@@ -552,7 +567,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         }
       }
       return frames;
-    },{venues:process.env.CITY_VENUES==='1',fronts:process.env.CITY_FRONTS==='1',seaside:process.env.CITY_SEASIDE==='1',houses:process.env.CITY_HOUSES==='1',shops:process.env.CITY_SHOPS==='1',tickets:process.env.CITY_TICKETS==='1',prison:process.env.CITY_PRISON==='1',husbandry:process.env.CITY_FARM==='1',fleet:process.env.CITY_FLEET==='1',rail:process.env.CITY_RAIL==='1',civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1',neighborhood:process.env.CITY_NEIGHBORHOOD==='1',upper:process.env.CITY_UPPER==='1'});
+    },{services:process.env.CITY_SERVICES==='1',venues:process.env.CITY_VENUES==='1',fronts:process.env.CITY_FRONTS==='1',seaside:process.env.CITY_SEASIDE==='1',houses:process.env.CITY_HOUSES==='1',shops:process.env.CITY_SHOPS==='1',tickets:process.env.CITY_TICKETS==='1',prison:process.env.CITY_PRISON==='1',husbandry:process.env.CITY_FARM==='1',fleet:process.env.CITY_FLEET==='1',rail:process.env.CITY_RAIL==='1',civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1',neighborhood:process.env.CITY_NEIGHBORHOOD==='1',upper:process.env.CITY_UPPER==='1'});
     for(const [id,data] of Object.entries(result)) fs.writeFileSync(out+'/'+id+'.png',Buffer.from(data.split(',')[1],'base64'));
   }finally{await browser.close()}
 })();

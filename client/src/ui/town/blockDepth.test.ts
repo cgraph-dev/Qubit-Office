@@ -211,3 +211,16 @@ it('retains the upper glass above the street origin and below the insignia',asyn
     expect(glazingHead('exchange',34,roof+3,roof,23)).toBe(roof+9);
   }
 });
+
+it('balances the ward and office bays around the landing core', async () => {
+  const {civicWings}=await import('./civicDeck');
+  for(const id of ['hospital','police'] as const){
+    for(const width of [90,110,130]){
+      const {wings:[[a,b],[d,e]],depth,pad}=civicWings(id,width,100);
+      expect(b-a).toBeCloseTo(e-d);
+      expect(d-b).toBeCloseTo(pad.width);
+      expect(a).toBeCloseTo(depth);
+      expect(e+depth).toBeCloseTo(width);
+    }
+  }
+});
