@@ -1,10 +1,11 @@
+import { windowFrame } from './windowFrame';
 import { roofGallery } from './blockDepth';
 import { clearOfJoint } from './pierJoints';
 import { riverCurrent, shelves } from './fireflyRiver';
 import { tools } from '../../world/render/drawingTools';
 import { streetRoom } from './streetRooms';
 import { groundFinish } from '../../art/town/surfaces';
-import { glazing, sconce } from './facadeGlass';
+import { displayGlazing, sconce } from './facadeGlass';
 import type { StreetLayer } from './frontage';
 import { finishes } from '../../world/layout/roomStyle';
 import { coconut } from './palm';
@@ -31,6 +32,9 @@ function pen(c: C) {
     c.fillRect(x, y, w, h);
   };
 }
+const quayGlass=displayGlazing('port',14,13);
+const iceGlass=displayGlazing('port',10,8);
+
 export function tide(c: C, w: number, h: number, t: number) {
   const r = pen(c);
   for (let y = 0; y < h; y += 8) {
@@ -56,12 +60,10 @@ export function dockLights():StreetLayer[] {
       c.scale(2,2);
       for(const side of [-1,1]){
         const u=x+side*23;
-        for(let j=0;j<3;j++)for(let k=0;k<2;k++){
-          glazing(c,u-6+j*4,705+k*6,3,5,t+u*.14+j*.32,night);
-        }
+        quayGlass(c,u-7,704,t+u*.14,night);
         sconce(c,x+side*14,708,night);
       }
-      if(x===72)for(const d of [-12,0,12])glazing(c,x+d-4,664,8,5,t+d*.15,night);
+      if(x===72)for(const d of [-12,0,12])iceGlass(c,x+d-5,663,t+d*.15,night);
       if(x===240){
         c.fillStyle='#fff9b8';
         c.fillRect(x-13+Math.floor(t*2)%7*4,697,2,1);
@@ -145,13 +147,11 @@ export function dock(c: C) {
     masonry(c,x-35,685,70,44,4);
     for (const d of [-1, 1]) {
       const u = x + d * 23;
-      r(u - 7, 704, 14, 13, ink);
-      // Glaze the fish hall, shipping office and customs records room.
       const display=streetRoom(x===72?'market':x===148?'port':'police','window');
-      c.drawImage(display,d<0?0:display.width/2,0,display.width/2,display.height,u-6,705,12,11);
-      r(u-6,705,12,11,'#81dffa33');
-      for(const dx of [-3,1,5])r(u+dx,705,1,11,ink);
-      r(u-6,710,12,1,ink);
+      windowFrame(c,'port',u-7,704,14,13,(left,top,w,h)=>{
+        c.drawImage(display,d<0?0:display.width/2,0,display.width/2,display.height,left,top,w,h);
+        r(left,top,w,h,'#81dffa33');
+      });
       const [edge,panel,gold,light]=finishes[x===72?'coast':x===148?'hearth':'transit'];
       r(u-8,717,16,6,edge);
       r(u-7,718,14,4,panel);
@@ -201,7 +201,7 @@ export function dock(c: C) {
       ledge(c,x-23,672,46,6,'#2c6e7c','#dcfcfe');
       for(let j=0;j<14;j++)r(x-35+j*5,694,5,8+j%2,j%2?'#307586':'#f9efce');
       for(const u of [-12,0,12]){
-        r(x+u-5,663,10,8,ink);r(x+u-4,664,8,5,'#a5e5e9');
+        windowFrame(c,'port',x+u-5,663,10,8,(a,b,w,h)=>r(a,b,w,h,'#a5e5e9'));
       }
       continue;
     }

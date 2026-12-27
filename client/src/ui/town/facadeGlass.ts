@@ -1,4 +1,4 @@
-import { windowFrame } from './windowFrame';
+import { paintedLights, windowFrame } from './windowFrame';
 import { finishes, type Finish } from '../../world/layout/roomStyle';
 import { motif } from '../../world/render/districtArt';
 
@@ -16,10 +16,15 @@ export function enamel(c:C, style:Finish, x:number, y:number) {
   motif(c,style,x-3.5,y-3.5,light);
 }
 
+function sweeping(phase:number){
+  const sweep=(phase%8)*.6-1;
+  return sweep>=-.5 && sweep<=1.4;
+}
+
 // Draw only the inside of a pane. Leave its mullions and sill in front.
 export function glazing(c:C,x:number,y:number,w:number,h:number,phase:number,night:number) {
   const sweep = (phase % 8) * 0.6 - 1;
-  if (night <= 0 && (sweep < -0.5 || sweep > 1.4)) return;
+  if (night <= 0 && !sweeping(phase)) return;
   c.save();
   if (night > 0) {
     c.globalAlpha *= night * (.66 + .09 * Math.sin(phase*1.3));
@@ -65,4 +70,19 @@ export function shopWindow(c:C,x:number,y:number,w:number,h:number,phase:number,
     c.fillRect(u+width*.1,v,width*.12,height);
     glazing(c,u,v,width,height,phase,night);
   });
+}
+
+// Keep one continuous sweep across the entire display while shielding its
+// bars. Reuse the local mask for all instances of the same shop module.
+export function displayGlazing(id:string,w:number,h:number){
+  const lights=paintedLights(id,w,h);
+  return (c:C,x:number,y:number,phase:number,night:number)=>{
+    if(night<=0 && !sweeping(phase))return;
+    c.save();
+    c.beginPath();
+    for(const light of lights)c.rect(x+light.x,y+light.y,light.w,light.h);
+    c.clip();
+    glazing(c,x,y,w,h,phase,night);
+    c.restore();
+  };
 }

@@ -1,5 +1,5 @@
 import {expect, it} from 'vitest';
-import {frameGrid,frameProfile,windowFrame} from './windowFrame';
+import {paintedLights,frameGrid,frameProfile,windowFrame} from './windowFrame';
 
 it.each(['tower','tech','exchange','homes','suburb','hospital','police','station'])(
   'keeps the %s frame and clear opening inside each surveyed bay',id=>{
@@ -47,3 +47,27 @@ it.each(['tower','shop','farm'])('keeps painted %s lights opaque and behind the 
   expect(order.slice(order.indexOf('glass')+1)).toEqual(Array(6).fill('frame'));
   expect(pane.meetingRail).toBe(0);
 });
+
+it.each([[14,13],[10,8],[13,14],[26,6],[26,16]])(
+  'keeps late lighting inside every %dx%d painted opening',(w,h)=>{
+    const bars:number[][]=[];
+    let glazed=false;
+    const c={fillRect:(...r:number[])=>{if(glazed)bars.push(r)}} as unknown as CanvasRenderingContext2D;
+    const glass=windowFrame(c,'shop',0,0,w,h,()=>{glazed=true});
+    const lights=paintedLights('shop',w,h);
+    const {columns,rail}=frameGrid('recess',w,h);
+    expect(lights).toHaveLength(columns*(rail?2:1));
+    for(const light of lights){
+      expect(light.x).toBeGreaterThanOrEqual(glass.x);
+      expect(light.y).toBeGreaterThanOrEqual(glass.y);
+      expect(light.x+light.w).toBeLessThanOrEqual(glass.x+glass.w+.0001);
+      expect(light.y+light.h).toBeLessThanOrEqual(glass.y+glass.h+.0001);
+      expect(Math.min(light.w,light.h)).toBeGreaterThan(0);
+      // The first two strokes are the inset shadows on the glass.
+      for(const [x,y,a,b] of bars.slice(2)){
+        const overlapX=Math.min(light.x+light.w,x+a)-Math.max(light.x,x);
+        const overlapY=Math.min(light.y+light.h,y+b)-Math.max(light.y,y);
+        expect(Math.min(overlapX,overlapY)).toBeLessThan(.0001);
+      }
+    }
+  });

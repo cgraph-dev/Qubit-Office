@@ -36,7 +36,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     await page.goto('about:blank');
     await page.evaluate(()=>{let seed=123;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)});
     await page.addScriptTag({content:code});
-    const result=await page.evaluate((civic)=>{
+    const result=await page.evaluate(({civic,weather})=>{
       const {harbor,width,height,lots}=town;
       const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
       const lightStreets=town.streetLighting();
@@ -81,6 +81,19 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
 
       const frames={};
       canvas.width=960;canvas.height=540;
+      if(weather){
+        const views={quay:[155,694],glasshouses:[1444,502],plaza:[180,370],
+          rentals:[3191,743],promenade:[3576,743],suites:[3961,743]};
+        for(const [name,[x,y]] of Object.entries(views)){
+          for(const [key,hour,sky] of [['day',13,''],['night',23,''],['rain',18.6,'rain'],
+            ['snow',13,'snow'],['fog',8,'fog'],['clouds',16,'clouds']]){
+            c.reset();
+            paint(x,y,11,'none',hour,1.22,false,sky);
+            frames[name+'-'+key]=canvas.toDataURL();
+          }
+        }
+        return frames;
+      }
       if(civic){
         for(const id of ['tower','tech','police']){
           const layer=town.frontage(id,300,300,100,90);
@@ -124,7 +137,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         }
       }
       return frames;
-    },process.env.CITY_CIVIC==='1');
+    },{civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1'});
     for(const [id,data] of Object.entries(result)) fs.writeFileSync(out+'/'+id+'.png',Buffer.from(data.split(',')[1],'base64'));
   }finally{await browser.close()}
 })();

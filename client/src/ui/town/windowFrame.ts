@@ -52,3 +52,20 @@ export function windowFrame(c:CanvasRenderingContext2D,id:string,x:number,y:numb
   // out of the permanent frame and the visitor visibility probe.
   return {...glass,meetingRail:!paint && profile==='sash'?rail:0};
 }
+
+// A later light pass runs over an already baked elevation. Split its mask
+// at the same bar edges that windowFrame paints, including the fixed sash.
+export function paintedLights(id:string,w:number,h:number){
+  const {edge:e,sill,columns,rail}=frameGrid(frameProfile(id),w,h);
+  const pitch=(w-2*e)/columns, height=h-e-sill;
+  const split=e+height*rail;
+  const lights:{x:number;y:number;w:number;h:number}[]=[];
+  for(let i=0;i<columns;i++){
+    const x=e+i*pitch+(i ? .46*e:0);
+    const right=e+(i+1)*pitch-(i+1<columns ? .46*e:0);
+    const bottom=rail ? split-.4*e : h-sill;
+    lights.push({x,y:e,w:right-x,h:bottom-e});
+    if(rail)lights.push({x,y:split+.4*e,w:right-x,h:h-sill-split-.4*e});
+  }
+  return lights;
+}

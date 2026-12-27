@@ -1,10 +1,13 @@
+import { windowFrame } from './windowFrame';
 import { tools } from '../../world/render/drawingTools';
 import { cupola, gable, ledge } from '../../art/town/roofForms';
 import { streetRoom } from './streetRooms';
 import { streetDoor } from './automaticDoor';
-import { glazing } from './facadeGlass';
+import { displayGlazing } from './facadeGlass';
 import { pot } from './roomPlants';
 
+// The lintel ends at -19 and the planter sill starts at -5.
+const greenhouseGlass=displayGlazing('garden',13,14);
 export const greenhouseGates = [
   {x:1480,y:484,room:'palms',plant:'palm',frame:'#236568'},
   {x:1552,y:484,room:'orchids',plant:'flower',frame:'#873f62'},
@@ -26,11 +29,10 @@ export function conservatory(c:Brush, {x,y,room,plant,frame}:House) {
   const view=streetRoom(room,'window');
   for(const side of [-1,1]){
     const left=side<0?-21:8;
-    box(left-1,-22,15,19,ink);
-    c.drawImage(view,side<0?0:view.width/2,0,view.width/2,view.height,left,-21,13,16);
-    box(left,-21,13,16,'#82e9fc22');
-    box(left+6,-21,1,16,frame);
-    box(left,-18,13,1,gold);
+    windowFrame(c,'garden',left,-19,13,14,(u,v,w,h)=>{
+      c.drawImage(view,side<0?0:view.width/2,0,view.width/2,view.height,u,v,w,h);
+      box(u,v,w,h,'#82e9fc22');
+    });
     box(left,-5,13,1,gold);
     pot(c,side*15,0,plant==='flower'||plant==='fern'?12:10,plant,x+side);
   }
@@ -58,14 +60,8 @@ export function houseLights(g:Brush,house:House,t:number,n:number,open=0){
   if(open)streetDoor(g,house.room,0,0,6.5,21,open);
   const {box}=tools(g);
   for(const left of [-21,8]){
-    if(n>0){
-      g.save();
-      g.globalAlpha*=n*.28;
-      box(left,-17,13,12,'#ffc471');
-      g.restore();
-    }
     const phase=t+house.x*.03+left*.07;
-    for(const dx of [0,7])glazing(g,left+dx,-21,6,3,phase,n);
+    greenhouseGlass(g,left,-19,phase,n*.48);
     const level=.45+.35*Math.sin(phase*1.6);
     box(left+2,-24,9,.7,'rgba(255,235,156,'+level+')');
   }

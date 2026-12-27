@@ -1,3 +1,4 @@
+import { windowFrame } from './windowFrame';
 import { groundPitch } from '../../art/town/projection';
 import { roofGallery } from './blockDepth';
 import { beginWindows, cutPane, paintWindows } from './windows';
@@ -8,7 +9,7 @@ import { streetRoom } from './streetRooms';
 import { streetDoor } from './automaticDoor';
 import { furnish } from './courtyardFurniture';
 import { beachTide, roofHalf, suiteRise, seafront, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
-import { enamel, glazing, sconce } from './facadeGlass';
+import { enamel, displayGlazing, sconce } from './facadeGlass';
 import type { StreetLayer } from './frontage';
 import { finishes } from '../../world/layout/roomStyle';
 import { motif } from '../../world/render/districtArt';
@@ -156,6 +157,9 @@ export function parasol(c: C, x: number, y: number, index:number) {
 }
 
 // Surf rental, provisions, observatory, nursery, café and visitor desk.
+const transomLight=displayGlazing('shop',26,6);
+const suiteLight=displayGlazing('shop',26,16);
+const serviceHatch=(style:number)=>style===0||style===4;
 const shopRooms=['beach','market','tech','garden','cafe','hotel'] as const;
 export function pavilion(c: C, x: number, style:number) {
   const [frame,color,brass,glint]=finishes[styles[style]];
@@ -202,17 +206,16 @@ export function pavilion(c: C, x: number, style:number) {
   // lanterns and door, and put merchandise only in the west display.
   for(const side of [-1,1]){
     const a=x+side*33;
-    const openFront=style===0||style===4;
+    const openFront=serviceHatch(style);
     box(a-15,47,30,27,frame);
     box(a-14,48,28,25,openFront?'#965433':brass);
-    c.drawImage(display,a-13,49,26,22);
-    box(a-13,49,26,5,'#77c5d555');
-    for(let k=0;k<10;k++){
-      box(a+5-k,55+k,4,1,'#b5efff45');
-      box(a+10-k,55+k,1,1,'#ffffff5c');
+    if(side<0 || openFront)c.drawImage(display,a-13,49,26,22);
+    if(side<0 || !openFront){
+      windowFrame(c,'shop',a-13,49,26,6,(u,v,w,h)=>{
+        box(u,v,w,h,'#4e8ca4');
+        box(u,v,w,h*.4,'#a5e5e9');
+      });
     }
-    box(a-13,54,26,1,frame);
-    for(const d of [-7,0,7])box(a+d,49,1,5,brass);
     box(a-15,71,30,2,frame);
     box(a-15,72,30,1,brass);
     if(side===1){
@@ -227,7 +230,10 @@ export function pavilion(c: C, x: number, style:number) {
           box(a+d,60,4,1,brass);
         }
       }else{
-        for(const d of [-6,5])box(a+d,55,1,16,frame);
+        windowFrame(c,'shop',a-13,55,26,16,(u,v,w,h)=>{
+          const crop=display.height*6/22;
+          c.drawImage(display,0,crop,display.width,display.height-crop,u,v,w,h);
+        });
         ledge(c,a-15,72,30,2,frame,brass);
       }
       continue;
@@ -532,9 +538,11 @@ export function resortLights():StreetLayer[] {
     const rise=suiteRise(i);
     paintWindows(c,sprite,-108,-sill-rise,216,104+rise,t+u*.06,n);
     c.drawImage(sprite,-108,-sill-rise,216,104+rise);
-    for(const dx of [-46,20]){
-      glazing(c,dx,49-sill,26,5,t+u*.06,n);
-      if(dx>0 && i!==0 && i!==4)for(const d of [0,8,19])glazing(c,dx+d,55-sill,d===8?10:7,16,t+u*.06,n*.55);
+    const phase=t+u*.06;
+    transomLight(c,-46,49-sill,phase,n);
+    if(!serviceHatch(i)){
+      transomLight(c,20,49-sill,phase,n);
+      suiteLight(c,20,55-sill,phase,n*.55);
     }
     const {x,y}=beachGates[i];
     const open=doors.get('home/'+x+'/'+y);
