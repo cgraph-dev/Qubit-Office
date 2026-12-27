@@ -1,3 +1,4 @@
+import { southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
 import { eastCampus, stadiumCrossings, raceDay } from './eastCampus';
 import { campusBuildings } from './campusBuildings';
 import { marinaDecks, marinaFronts } from './marinaFront';
@@ -69,6 +70,7 @@ export function districtGround(layers: StreetLayer[]) {
       c.scale(2, 2);
       districtLife(c, t, night ?? 0);
       raceDay(c,t,night??0);
+      southBeachLife(c,t);
       c.restore();
     },
   });
@@ -86,7 +88,7 @@ export function districtGround(layers: StreetLayer[]) {
     for(let i=0;i<rest.length;i+=2) cloisters.lineTo(rest[i],rest[i+1]);
   }
   // Construct once in local coordinates, outside the per-tile paint callback.
-  const approach = streetSurface(4344,1320,ctx=>{
+  const approach = streetSurface(4344,1520,ctx=>{
     ctx.translate(-2280,500);
     // The parallel shuttle tracks are 20 units apart. Unite their inner
     // edges before tracing the curb, including the two U-turns.
@@ -136,7 +138,7 @@ export function districtGround(layers: StreetLayer[]) {
     }
     c.save();
     c.clip(shore);
-    turf(c,2280,-584,4344,1696);
+    turf(c,2280,-584,4344,2288);
     // Tint only the inland shoulder, after the opaque meadow. Painting
     // this below turf used to erase the transition across the whole island.
     c.save();
@@ -152,6 +154,7 @@ export function districtGround(layers: StreetLayer[]) {
       c.drawImage(tree.canvas,x-tree.ax,683-tree.ay,tree.width,tree.height);
     }
     c.restore();
+    southBeachGround(c);
     eastCampus(c);
     const stone = districtStyle('castle');
     lotFloor(c,stone,...estate);
@@ -327,7 +330,7 @@ export function districtGround(layers: StreetLayer[]) {
     }
     c.save();
     c.beginPath();
-    c.rect(2280,-500,4344,1320);
+    c.rect(2280,-500,4344,1520);
     c.clip();
     paintCycleways(c,true);
     paintSurface(c,airportRoads,pavement,true);
@@ -353,6 +356,7 @@ export function districtGround(layers: StreetLayer[]) {
     // centre lines. The parking spur used to be hidden under the road fill.
 
     stadiumCrossings(c);
+    southBeachDeck(c);
     paintCircle(c,terminalCircle);
 
     c.save();

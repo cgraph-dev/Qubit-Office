@@ -1,3 +1,4 @@
+import { crossings } from './southBeachPlan';
 import { jet } from '../../art/town/flight';
 import { tools } from '../../world/render/drawingTools';
 import { coveWalks, stadiumCircuit } from './expansion';
@@ -138,10 +139,16 @@ export function eastCampus(c:C){
 export function stadiumCrossings(c:C){
   c.save();
   c.lineWidth=1.2;c.strokeStyle=white;c.setLineDash([9,8]);
-  c.stroke(new Path2D(stadiumCircuit));c.setLineDash([]);
+  const keep=new Path2D();
+  keep.rect(0,-600,6700,2400);
+  for(const x of crossings)for(const y of [784,968])keep.rect(x-11,y-18,22,36);
+  for(const x of [4992,6048])keep.rect(x-18,766,36,36);
+  c.save();c.clip(keep,'evenodd');
+  c.stroke(new Path2D(stadiumCircuit));c.restore();c.setLineDash([]);
   c.fillStyle=white;
   for(let i=-6;i<=6;i+=3){
     c.fillRect(4517,192+i,30,1.6);
+    for(const x of crossings)for(const y of [784,968])c.fillRect(x+i,y-15,1.6,30);
     for(const x of [4160,4428])c.fillRect(x+i,349,1.6,30);
   }
   c.restore();

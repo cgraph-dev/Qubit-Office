@@ -1,3 +1,4 @@
+import { southBeach, surfPoints, surfY } from './southBeachPlan';
 import { arena } from './nationalStadium';
 import { marinaSpans } from './marinaPlan';
 import { weatherLabel } from '../../world/climate';
@@ -40,7 +41,7 @@ export function wayfinder(
   recent.setAttribute('aria-label', tr('Destinos recentes'));
   box.append(info, chart, input, results, rail, recent);
   tools.prepend(box);
-  const displayName = (id:string) => id==='stadium'?'Qubit Stadium':names.get(id);
+  const displayName = (id:string) => id==='stadium'?'Qubit Stadium':id==='southBeach'?'South Beach':names.get(id);
   const remember = (id: string) => {
     if (!displayName(id)) return;
     for (const b of Array.from(recent.children)) if (b.getAttribute('data-recent') === id) b.remove();
@@ -99,6 +100,8 @@ export function wayfinder(
     rail.hidden = !rail.querySelector('button:not([hidden])');
     recent.hidden = !!query;
     if (!query) return;
+    if ('south beach praia sul plaja playa'.includes(query))
+      results.append(choice('South Beach',()=>jump('southBeach')));
     if ('qubit stadium estadio stadion'.includes(query))
       results.append(choice('Qubit Stadium',()=>jump('stadium')));
     for (const [site, name] of names) {
@@ -126,6 +129,7 @@ export function wayfinder(
   const sites = Array.from(names.keys());
   function closest(x: number, y: number) {
     if(Math.abs(x/2-arena.x)<988 && Math.abs(y/2-arena.y)<620)return 'stadium';
+    if(Math.abs(x/2-southBeach.x)<960 && y/2>810 && y/2<surfY(x/2)+80)return 'southBeach';
     let best = '', distance = Infinity;
     for (const id of sites) {
       const [a,b,,h] = lots[id];
@@ -148,6 +152,11 @@ export function wayfinder(
     c.setTransform(k*2,0,0,k*2,px(0),py(0));
     c.fillStyle = '#285a53';
     for(const land of [ridgeLand, shoreline, districtShore]) c.fill(new Path2D(land));
+    c.fillStyle='#edcb8c';
+    c.beginPath();c.moveTo(4560,1060);
+    for(const [x,y] of surfPoints)c.lineTo(x,y);
+    c.lineTo(6480,1060);c.fill();
+    c.fillStyle='#285a53';
     for(const {left,right} of marinaSpans) c.fillRect(left,174,right-left,143);
     c.beginPath();
     c.ellipse(3512,229,102,26,0,0,Math.PI*2);

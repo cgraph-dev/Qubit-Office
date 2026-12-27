@@ -126,7 +126,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const frames={};
       canvas.width=960;canvas.height=540;
       if(campus){
-        for(const [name,x,y,z] of [['islands',3300,270,.14],['arena',5520,160,.24],['stands',5520,632,1.3],['tennis',4320,180,.72],['apron',3284,-180,.28],['ridge',1240,-204,.47],['cove',4400,866,.63],['runners',5220,-160,1.6]]){
+        for(const [name,x,y,z] of [['islands',3300,560,.132],['south',5520,1176,.21],['marketwalk',5328,1100,1.55],['jetty',5520,1460,.69],['southroad',5160,888,.75],['dunes',6000,1300,.9],['arena',5520,160,.24],['stands',5520,632,1.3],['tennis',4320,180,.72],['apron',3284,-180,.28],['ridge',1240,-204,.47],['cove',4400,866,.63],['runners',5220,-160,1.6]]){
           canvas.width=name==='islands'?1920:960;
           for(const [label,hour,t] of [['day',12,1],['night',22,4]]){
             c.reset();paint(x,y,t,'none',hour,z);

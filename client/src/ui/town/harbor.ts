@@ -52,7 +52,7 @@ import { elevationSortKey } from './elevation';
 
 // Art coordinates are authored against a 1620 x 800 proof, doubled for Office sprites.
 export const width = 6624 * 2,
-  height = 1112 * 2;
+  height = 1704 * 2;
 const mainland: Record<string, Lot> = {
   ...commercialLots,
   hall: [532, 260, 112, 94],

@@ -1,3 +1,4 @@
+import { southBeach } from './southBeachPlan';
 import { visibleActivity, visibleStreetLayer } from './streetVisibility';
 import { layoutCaptions, type StreetCaption } from './captionLayout';
 import { walkerTrace } from './trackedWalker';
@@ -1688,6 +1689,11 @@ export function cityMap(
   }
   function showDistrict(id: string) {
     cancelWheel();
+    if(id==='southBeach'){
+      const {x,y,w,h}=southBeach;
+      frameDestination({x:x*2,y:y*2,w:w*2,h:h*2},48,3.8);
+      return;
+    }
     if(id==='stadium'){
       frameDestination({x:2*arena.x,y:2*arena.y,w:4040,h:2600},48,3.8);
       return;
