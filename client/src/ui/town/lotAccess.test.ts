@@ -375,3 +375,25 @@ it('keeps waterfront windows clear of shop signs, awnings and balcony rails',()=
     });
   });
 });
+
+it('crosses the koi deck both ways while keeping both pools and rails impassable',async()=>{
+  const {pond,pondFootprint}=await import('./koiCrossing');
+  const {x,y,landing,ry}=pond;
+  for(let u=x-landing;u<=x+landing;u+=4){
+    for(let v=y-ry;v<=y+ry;v+=4){
+      if(!pondFootprint(u,v))continue;
+      const pass=Math.abs(v-y)<=4;
+      expect(network.walkable(u/4,v/4),[u,v].join(',')).toBe(pass);
+      expect(walking.walkable(u/4,v/4)).toBe(pass);
+    }
+  }
+  for(const d of [-1,1]){
+    const from=x+d*landing,to=x-d*landing;
+    const steps=directions(from*2,y*2,to*2,y*2);
+    expect(steps.slice(-2)).toEqual([to*2,y*2]);
+    expect(steps).toContain(x*2);
+    for(let i=1;i<steps.length;i+=2)expect(steps[i]).toBe(y*2);
+    const route=directions(lots.tower[0],lots.tower[1],from*2,y*2);
+    expect(route.slice(-2)).toEqual([from*2,y*2]);
+  }
+});

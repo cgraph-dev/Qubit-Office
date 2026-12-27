@@ -1,3 +1,4 @@
+import { connectPond } from './koiCrossing';
 import { waitingBays } from "./railSchedule";
 import { entertainmentLots, venueStop } from './entertainmentBlock';
 import { drawPlatform, platforms, stationDeck } from './publicSigns';
@@ -604,6 +605,7 @@ for (const x of [1048, 1096, 1192, 1240]) {
   street(x, 712, x, 720, centre, 720);
 }
 linkApproaches(network,reserved);
+connectPond(network);
 // Preserve saved city coordinates and the original coastline mesh.
 export const northRows = Math.ceil(margin.north / 4);
 const routes = new WalkGrid(network.w, network.h + northRows);

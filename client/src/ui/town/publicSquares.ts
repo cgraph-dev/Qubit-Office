@@ -1,7 +1,8 @@
+import { pond } from './koiCrossing';
 import { greenhouseGates, conservatory, houseLights } from './conservatory';
 export { greenhouseGates } from './conservatory';
 import { sidewalkStone } from './streetMaterials';
-import { coffeeStand, patioTable, koiBridge, koi } from './courtDetails';
+import { coffeeStand, patioTable, koiBridge, koiRail, koi } from './courtDetails';
 import { quayStalls, drawStall, stallMotion } from './quayMarket';
 import { fountain, basin } from './fountain';
 import { finishes } from '../../world/layout/roomStyle';
@@ -267,15 +268,26 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   }
   seat(c,1074,397,'hearth');
   koiBridge(c);
-  for(const d of [-1,1])live(1163,470+d*13,[[0,0,19,.62,'ice']],(g,t)=>{
-    const {oval}=tools(g);
-    for(let i=0;i<3;i++){
-      const a=i*2.1+t*.7;
-      const x=Math.sin(a)*14,y=Math.cos(a)*2;
-      koi(g,x,y,Math.atan2(-2*Math.sin(a),14*Math.cos(a)),t*6+i,i===1);
-      oval(x+3,y+2,2+.8*Math.cos(a),.35,'#c9ffff');
-    }
-  });
+  const {x:cx,y:cy,rail}=pond;
+  for(const d of [-1,1]){
+    live(cx,cy+d*21,[[0,0,32,.46,'ice']],(g,t)=>{
+      const {oval}=tools(g);
+      for(let i=0;i<5;i++){
+        const a=i*1.257+t*.38*d;
+        const x=Math.sin(a)*36,y=Math.cos(a)*4;
+        koi(g,x,y,Math.atan2(-4*d*Math.sin(a),36*d*Math.cos(a)),t*6+i,i%2===1);
+        oval(x,y+2,2+.8*Math.cos(a),.3,'#c9ffff99');
+      }
+      for(let i=0;i<8;i++){
+        const p=(t*.35+i*.37)%1;
+        g.beginPath();g.ellipse(i*10-35,3*Math.sin(i*9),1+p*4,.5+p*1.6,0,0,Math.PI*2);
+        g.strokeStyle='rgba(196,255,255,'+.45*(1-p)+')';g.lineWidth=.4;g.stroke();
+      }
+    },{halfWidth:112,above:22,below:22});
+    live(cx,cy+d*rail,[[-72,-10,14,.86],[72,-10,14,.86]],g=>{
+      koiRail(g,0);
+    },{halfWidth:156,above:32,below:6});
+  }
   for(const stall of quayStalls){
     live(stall.x,stall.y,[[-13,-16.5,11,.72],[13,-16.5,11,.72]],(g,t,n)=>{
       drawStall(g,stall);

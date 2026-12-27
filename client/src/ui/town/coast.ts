@@ -1,3 +1,4 @@
+import { pondFootprint } from './koiCrossing';
 import { roadClearance } from './streetTrack';
 import { coversCrane } from './quayPlan';
 import { finishPiers } from './pierJoints';
@@ -147,6 +148,7 @@ export function* coast(
     if (Math.abs(x - 111) < 18 && Math.abs(y - 179) < 15) return;
     if (kind === 'tree' || kind === 'pine' || kind === 'flowers' || kind === 'bush') {
       if (residentialPlot(x, y)) return;
+      if (pondFootprint(x,y)) return;
       // The trunk may be outside the fire ring while the crown hides a seat.
       if (Math.abs(x-133)<18+k*s.width/2 && y>126 && y-s.ay*k/groundPitch<162) return;
       if (Math.abs(x-1464)<106+s.width*k/2 && y>215 && y-s.ay*k/groundPitch<354) return;

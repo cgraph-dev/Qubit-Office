@@ -1,3 +1,4 @@
+import { pond } from './koiCrossing';
 import { windowFrame } from './windowFrame';
 import { tools } from '../../world/render/drawingTools';
 import { bed } from '../../art/town/horticulture';
@@ -67,36 +68,69 @@ export function patioTable(c:C,x:number,y:number){
 
 export function koiBridge(c:C){
   const {box,oval}=tools(c);
-  c.save();c.translate(1163,470);
-  for(const [w,h,tone] of [[37,25,'#4c4541'],[36,24,'#c89c6d'],[34,22,'#f1d7a1'],[32,21,'#174965'],[30,19,'#217c88'],[28,17,'#329ca1']] as const)
-    oval(0,0,w,h,tone);
-  for(let i=0;i<36;i++){
-    const a=i*Math.PI/18;
-    oval(34*Math.cos(a),22*Math.sin(a),1.2,1,i%3?'#ac8669':'#fff1c8');
+  const {x,y,rx,ry,landing,rail}=pond;
+  c.save();c.translate(x,y);
+  oval(1,2,rx+1,ry+1,'#36284355');
+  for(const [inset,tone] of [[0,'#443440'],[.7,'#b67b50'],[2,'#ffe7b0'],[4,'#655562'],[5,'#183b55']] as const)
+    oval(0,0,rx-inset,ry-inset,tone);
+  for(let i=0;i<64;i++){
+    const a=i*Math.PI/32;
+    c.beginPath();c.ellipse(0,0,rx-2.6,ry-2.6,0,a,a+.089);
+    c.strokeStyle=['#eac490','#d89b6d','#f6d5aa','#fff2c3'][i%4];
+    c.lineWidth=2.7;c.stroke();
   }
+  const water=c.createLinearGradient(0,-ry,0,ry);
+  water.addColorStop(0,'#0f3958');water.addColorStop(.29,'#237a89');
+  water.addColorStop(.57,'#105271');water.addColorStop(.85,'#2ca6a5');water.addColorStop(1,'#83dac5');
+  c.fillStyle=water;c.beginPath();c.ellipse(0,1,rx-6,ry-7,0,0,2*Math.PI);c.fill();
   for(const d of [-1,1]){
-    for(let j=0;j<4;j++){
-      const x=d*(17+j*2),y=d*(13-j*1.6);
-      oval(x,y,3,1.8,'#1f6259');oval(x,y-.8,2.4,1.4,'#90bd65');
-      if(j===1)oval(x,y-2,1.7,1.1,'#ffb4bc');
-    }
-    bed(c,d*31-6,23,12,d<0?2:1);
-  }
-  for(let i=-9;i<=9;i++){
-    const x=i*4,y=-7+i*i*.061;
-    box(x-2,y+2,4,13,'#26394686');box(x-2,y,4,11,'#653836');
-    box(x-2,y,3.55,10,i%2?'#c88045':'#de9959');
-    box(x-1.6,y+1,1,8,'#ffe7a676');
-    for(const v of [-1,10]){
-      box(x-2,y+v,4,1.6,'#a33135');
-      if(i%3===0){
-        box(x-1,y+v-4,2,6,'#76293a');box(x-1.6,y+v-4,3.2,1.4,'#ffdd7d');
+    for(const side of [-1,1]){
+      const u=side*48,v=d*16;
+      for(let j=0;j<6;j++){
+        const a=u+Math.cos(j*2.4)*6,b=v+Math.sin(j*2.4)*3;
+        oval(a,b+1,3.8,2,'#12394788');
+        oval(a,b,3.4,1.9,'#285d4f');oval(a,b-.5,3,1.6,j%2?'#6da750':'#92c35f');
+        if(j===2||j===4){
+          for(let k=-1;k<=1;k++)oval(a+k,b-1.6-Math.cos(k),.92,1.25,k?'#ff8b98':'#ffe6c0');
+          oval(a,b-1.5,.65,.5,'#ffcb51');
+        }
       }
+      bed(c,side*61-8,d*25+4,16,side===d?2:1);
     }
+  }
+  box(-landing,-rail,landing*2,rail*2+5,'#1b243759');
+  box(-landing,-rail,landing*2,rail*2+2,'#542c30');
+  for(let i=-19;i<19;i++){
+    const u=i*4;
+    box(u,-rail,3.75,rail*2,['#dca465','#cd8653','#e2af6c','#ce9256'][i&3]);
+    box(u+.25,-rail,.45,rail*2,'#fff0ad88');
+    box(u+1.9,-6+(i&3),.4,7,'#76393444');
+    for(const v of [-7,6])box(u+1.4,v,.8,.8,'#673834');
   }
   c.restore();
 }
 
+// Front rail has its own depth, so pedestrians pass behind its balusters.
+export function koiRail(c:C,v:number){
+  const {box}=tools(c);
+  const {landing}=pond;
+  box(-landing,v-1,landing*2,2,'#612938');
+  for(let u=-72;u<=72;u+=4){
+    box(u-.55,v-5,1.1,5,'#7d2934');
+    box(u-.5,v-5,.4,4,'#ff9456');
+  }
+  box(-landing,v-6,landing*2,2.4,'#67233b');
+  box(-landing,v-5.8,landing*2,1.2,'#e5503d');
+  box(-landing,v-6,landing*2,.5,'#ffbd67');
+  for(let u=-72;u<=72;u+=24){
+    box(u-1.65,v-8,3.3,9,'#49263b');box(u-1,v-7,1.75,7,'#ac3930');
+    box(u-2,v-8,4,1.4,'#ffd16a');box(u-2,v-1,4,1,'#ed9354');
+    if(Math.abs(u)===72){
+      box(u-2,v-13,4,5,'#2b2940');box(u-1.4,v-12,2.8,3.5,'#ffdf84');
+      box(u-2.5,v-13,5,1,'#1c344b');box(u-1,v-14,2,1,'#b46c3d');
+    }
+  }
+}
 export function koi(c:C,x:number,y:number,angle:number,phase:number,white:boolean){
   c.save();c.translate(x,y);c.rotate(angle);
   const {oval}=tools(c);
