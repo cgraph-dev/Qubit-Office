@@ -46,3 +46,14 @@ it('keeps HQ vehicle clearance and keeps stall windows outside the door frame',a
   expect(barn.windows[0]+22).toBeLessThan(barn.centre-barn.width/2-4);
   expect(barn.windows[1]-2).toBeGreaterThan(barn.centre+barn.width/2+4);
 });
+
+it('fits the shed returns inside the farm stage and below both window sills',async()=>{
+  const {farmWings,shedRun,shedRise}=await import('./harvest');
+  const {barn}=await import('./barn');
+  for(const {x,width,beam} of farmWings){
+    expect(x+width+1+shedRun).toBeLessThanOrEqual(384);
+    expect(beam-shedRise).toBeGreaterThan(barn.glassTop+20);
+  }
+  expect(farmWings[0].beam+2).toBeLessThan(97);
+  expect(farmWings[1].beam+2).toBeLessThan(100);
+});

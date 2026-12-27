@@ -37,8 +37,9 @@ import { ghostOffset } from './effects';
 // One transparent scenery layer per site, kept separate from animated tree
 // crowns, residents and the hand-picked carrot. Only three IDs reach here.
 const scenery = new Map<string, HTMLCanvasElement>();
-function landscape(id: string) {
-  const cached = scenery.get(id);
+function landscape(id: string, onMap: boolean) {
+  const key = onMap && id === 'farm' ? 'farm-map' : id;
+  const cached = scenery.get(key);
   if (cached) return cached;
   const sprite = document.createElement('canvas');
   sprite.width = 384 * 3;
@@ -183,7 +184,7 @@ function landscape(id: string) {
     }
     rail(13, 42, 132);
     rail(13, 12, 132);
-    farmBuildings(c);
+    farmBuildings(c, onMap);
     // Irrigation channels feed four terraced beds from the west sluice.
     for (let row = 0; row < 4; row++) {
       const y = 60 + row * 20;
@@ -276,7 +277,7 @@ function landscape(id: string) {
     piano(c);
     for (const x of [222, 336]) roses(x, 84, 12, 0);
   }
-  scenery.set(id, sprite);
+  scenery.set(key, sprite);
   return sprite;
 }
 
@@ -846,7 +847,7 @@ export function outdoorsScene(
     } else {
       for(const x of gardenSeats) prop('lamp', x + (id === 'farm' ? 20 : 16), benchRow);
     }
-    c.drawImage(landscape(id), 0, 0, 384, 224);
+    c.drawImage(landscape(id, onMap), 0, 0, 384, 224);
     if (id === 'farm') {
       pasture(c, t, onMap ? size : undefined);
       farmMarket(c, t, actor);
