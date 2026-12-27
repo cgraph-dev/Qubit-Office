@@ -1,6 +1,6 @@
 import { windowFrame } from './windowFrame';
 import { groundPitch } from '../../art/town/projection';
-import { roofGallery, returnWall, streetJoin } from './blockDepth';
+import { roofFixture, roofGallery, returnWall, streetJoin } from './blockDepth';
 import { drawElevation, beginWindows, recessedSash, paintWindows } from './windows';
 import { masonry } from './materials';
 import { entranceSteps } from '../../art/town/forecourt';
@@ -16,7 +16,7 @@ import { motif } from '../../world/render/districtArt';
 import { mulberry32 } from '../../../../shared/hash';
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat } from '../../art/town/horticulture';
-import { crown, cupola, gable, frontLedge, ledge } from '../../art/town/roofForms';
+import { crown, lanternDome, gable, frontLedge, ledge } from '../../art/town/roofForms';
 import { groundFinish, lotFloor } from '../../art/town/surfaces';
 import { expanded, beachGates } from './expansion';
 import { coconut } from './palm';
@@ -318,8 +318,28 @@ export function pavilion(c: C, x: number, style:number) {
   const left=x-eave;
   if(style===0){
     gable(c,left,11,eave*2,34,'#5794a2','#245461','#cfa356',linen,10);
+    // Flush solar glass follows the standing seams on both pitches.
+    for(const side of [-1,1]){
+      c.save();
+      c.translate(x,15);
+      c.transform(side,34*.42/eave,0,1,0,0);
+      box(9,0,30,10,frame);
+      for(let j=0;j<5;j++){
+        box(10+j*5.8,1,5.1,8,side<0?'#346289':'#233c60');
+        box(10+j*5.8,1,5.1,1,'#9ccde2');
+        box(10+j*5.8,4.7,5.1,.55,'#6993aa');
+      }
+      c.restore();
+    }
   }else if(style===3){
     crown(c,left,10,eave*2,34,'#28515e','#ffba51');
+    // Narrow copper seams fan out along the front hip.
+    for(const k of [-2,-1,1,2]){
+      c.beginPath();c.moveTo(x+k*1.6,18);c.lineTo(x+k*eave*.18,43);
+      c.strokeStyle=k<0?'#ffe9a380':'#81aeb896';c.lineWidth=.65;c.stroke();
+    }
+    roofFixture(c,x-4,14,8,6,2,color,brass);
+    for(const u of [-2,0,2])box(x+u-.5,9,1,3,linen);
   }else{
     // One occupied roof gallery per block, with a continuous sill.
     const top=style===2?24:style===5?16:21;
@@ -337,16 +357,57 @@ export function pavilion(c: C, x: number, style:number) {
     }
     box(left,42,eave*2,2,frame);
     box(left,42,eave*2,.7,brass);
-    if(style===2)cupola(c,x,24,24,20,'#b3efe8','#377f93','#234359',linen);
-    if(style===1)for(const dx of [-35,26]){
-      box(x+dx,10,8,10,frame);
-      box(x+dx+1,11,6,8,wall);
-      box(x+dx-1,10,10,2,brass);
+    const mid=left+2+face/2;
+    if(style===2){
+      // Both side vents and the lantern share the upper gallery parapet.
+      const span=face*.57;
+      lanternDome(c,mid,top,span,20,'#b3efe8','#377f93','#234359',linen,8);
+      for(const side of [-1,1]){
+        const u=mid+side*face*.39-5;
+        roofFixture(c,u,top,10,3.8,2,metal,brass);
+        for(let j=0;j<4;j++)box(u+1+j*2,top-2.7,1,1.8,frame);
+      }
     }
-    if(style===5)for(let k=-3;k<=3;k++){
-      const height=10-2*Math.abs(k);
-      box(x+k*5-2,16-height,4,height,frame);
-      box(x+k*5-1,17-height,2,height-1,brass);
+    if(style===1||style===4){
+      // A low standing-seam roof behind the front coping. Stop the
+      // skylight one full bay short of each paired masonry stack.
+      const span=face-4;
+      const ridge=top-10;
+      box(mid-span/2,ridge,span,10,frame);
+      for(let j=0;j<bays;j++){
+        const w=span/bays,u=mid-span/2+j*w;
+        box(u+.6,ridge+1,w-1.2,8,metal);
+        box(u+1,ridge+1,w-2,1,'#ffecaf77');
+        box(u+1,ridge+5,w-2,.7,'#431f3d66');
+        if(j>1 && j<bays-2){
+          box(u+1,ridge+2,w-2,6,frame);
+          box(u+2,ridge+2.7,w-4,4.4,'#598ba2');
+          box(u+2,ridge+2.7,w-4,1.3,'#b0e3de');
+          box(u+w/2-.4,ridge+2,.8,6,frame);
+        }
+      }
+      for(const side of [-1,1]){
+        const u=mid+side*span/3-4;
+        roofFixture(c,u,top-2,8,9,2,wall,brass);
+        for(let j=0;j<2;j++){
+          box(u+1,top-8+j*3,6,.6,metal);
+          box(u+2+j%2*3,top-7+j*3,.5,2,metal);
+        }
+        box(u-1,top-11,10,2,frame);box(u,top-11,8,.7,linen);
+        box(u-.5,top-3,9,1,brass);
+      }
+      box(left+1,top-1,face+2,1.5,frame);
+      box(left+2,top-.8,face,.5,brass);
+    }
+    if(style===5){
+      const step=face/17;
+      for(let k=-3;k<=3;k++){
+        const height=11-2*Math.abs(k);
+        const u=mid+k*step-step*.45;
+        roofFixture(c,u,top,step*.9,height,1.2,metal,brass);
+        box(u+1,top-height+1,step*.9-2,height-1,brass);
+        box(u+1,top-height+1,.6,height-1,linen);
+      }
     }
   }
   c.restore();
