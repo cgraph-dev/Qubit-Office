@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — conecta South Beach ao estádio e à enseada com travessias, calçadão, feira, vôlei de praia e píer. Corrige o desaparecimento de texturas, árvores e fachadas no WebKit.
 - Cidade — adiciona o Qubit Stadium em escala humana, pista de atletismo, quadras de tênis, circuito viário, nova enseada, pátio de aviação e montanhas ao norte. Mantém os campos escolares.
 - Cidade — reduz floreiras e luminárias do aeroporto, renova a cobertura e sincroniza o relógio com a cidade. Adiciona portas às lojas e ao posto da marina, corrige os limites das quadras e diferencia as jogadas de futebol e basquete.
 - Cidade — amplia o lago de carpas ao lado do Arcade, conecta as calçadas pela ponte iluminada e renova as coberturas dos seis prédios à beira-mar.
