@@ -15,7 +15,7 @@ import { linkApproaches, joinVerges, widenPromenades } from './sidewalks';
 import { garageCrossingY } from './dispatch';
 import { greenhouseWalks, squareWalks } from './publicSquares';
 import {groundPitch} from '../../art/town/projection';
-import { campusWalks, estateWalks, zooLinks, zooDecks, beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
+import { northConcourse, campusWalks, estateWalks, zooLinks, zooDecks, beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
 import { districtGround } from './districtGround';
 import { exteriorDistrict } from '../../art/town/exteriorPlans';
 import {track} from './streetTrack';
@@ -51,7 +51,7 @@ import { paintThroughTram } from './throughTram';
 import { elevationSortKey } from './elevation';
 
 // Art coordinates are authored against a 1620 x 800 proof, doubled for Office sprites.
-export const width = 4592 * 2,
+export const width = 6624 * 2,
   height = 1112 * 2;
 const mainland: Record<string, Lot> = {
   ...commercialLots,
@@ -612,6 +612,7 @@ const routes = new WalkGrid(network.w, network.h + northRows);
 routes.cells.set(network.cells, northRows * network.w);
 // One-way-in shop aisles terminate at doors, off the through street grid.
 for(const points of greenhouseWalks) trace(routes,northRows,points);
+trace(routes,northRows,northConcourse);
 for(const points of beachWalks) trace(routes,northRows,points);
 for (const points of ridgePaths) trace(routes, northRows, points);
 // The ten-unit ridge paths fit a second four-unit return beside the seats

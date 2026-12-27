@@ -1,3 +1,4 @@
+import { eastCampus, stadiumCrossings, raceDay } from './eastCampus';
 import { campusBuildings } from './campusBuildings';
 import { marinaDecks, marinaFronts } from './marinaFront';
 import { eastLots } from './eastLots';
@@ -20,7 +21,7 @@ import { groundFinish, groundTransition, lotFloor } from '../../art/town/surface
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat, turf } from '../../art/town/horticulture';
 import { gardenPavilions } from './gardenPavilions';
-import { parkingRows, gardenEntries, campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
+import { northConcourse, stadiumCircuit, parkingRows, gardenEntries, campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { memorialGarden } from './sanctuary';
@@ -67,12 +68,13 @@ export function districtGround(layers: StreetLayer[]) {
       c.save();
       c.scale(2, 2);
       districtLife(c, t, night ?? 0);
+      raceDay(c,t,night??0);
       c.restore();
     },
   });
   const shore = new Path2D(districtShore);
   const walks = new Path2D();
-  for (const [x, y, ...rest] of avenues) {
+  for (const [x, y, ...rest] of [...avenues,northConcourse]) {
     // The bridge apron stops at the sidewalk. A round cap centred on
     // the crossing at 148 previously covered the expressway's north lane.
     walks.moveTo(x === 2260 && y === 556 ? 2302 : x, x === 2260 && y === 148 ? 132 : y);
@@ -84,8 +86,8 @@ export function districtGround(layers: StreetLayer[]) {
     for(let i=0;i<rest.length;i+=2) cloisters.lineTo(rest[i],rest[i+1]);
   }
   // Construct once in local coordinates, outside the per-tile paint callback.
-  const approach = streetSurface(2120,704,ctx=>{
-    ctx.translate(-2280,0);
+  const approach = streetSurface(4344,1320,ctx=>{
+    ctx.translate(-2280,500);
     // The parallel shuttle tracks are 20 units apart. Unite their inner
     // edges before tracing the curb, including the two U-turns.
     ctx.lineWidth=roadspec.median.width;
@@ -104,6 +106,8 @@ export function districtGround(layers: StreetLayer[]) {
     ctx.stroke(new Path2D(`M${terminalApron.left} 368H${terminalApron.right}`));
     ctx.lineWidth=roadspec.access.width;
     ctx.stroke(new Path2D(airportLink));
+    ctx.lineWidth=roadspec.local.width;
+    ctx.stroke(new Path2D(stadiumCircuit));
     // Fill the spine between opposite tracks before extracting the curb.
     ctx.lineWidth=roadspec.median.width;
     ctx.stroke(new Path2D('M4048 368H4092Q4118 368 4118 394V640Q4118 670 4148 670H4356'));
@@ -114,7 +118,7 @@ export function districtGround(layers: StreetLayer[]) {
   // airport/service join cannot smooth into a triangular sidewalk wedge.
   },4,false);
   const airportRoads = new Path2D();
-  airportRoads.addPath(approach,new DOMMatrix().translate(2280,0));
+  airportRoads.addPath(approach,new DOMMatrix().translate(2280,-500));
   return (c: C) => {
     const m = c.getTransform();
     if (2250 * m.a + m.e > c.canvas.width) return;
@@ -132,7 +136,7 @@ export function districtGround(layers: StreetLayer[]) {
     }
     c.save();
     c.clip(shore);
-    turf(c,2280,-308,2312,1420);
+    turf(c,2280,-584,4344,1696);
     // Tint only the inland shoulder, after the opaque meadow. Painting
     // this below turf used to erase the transition across the whole island.
     c.save();
@@ -148,6 +152,7 @@ export function districtGround(layers: StreetLayer[]) {
       c.drawImage(tree.canvas,x-tree.ax,683-tree.ay,tree.width,tree.height);
     }
     c.restore();
+    eastCampus(c);
     const stone = districtStyle('castle');
     lotFloor(c,stone,...estate);
     lotFloor(c,'grass',2500,400,440,292,20);
@@ -322,7 +327,7 @@ export function districtGround(layers: StreetLayer[]) {
     }
     c.save();
     c.beginPath();
-    c.rect(2280,0,2120,704);
+    c.rect(2280,-500,4344,1320);
     c.clip();
     paintCycleways(c,true);
     paintSurface(c,airportRoads,pavement,true);
@@ -347,6 +352,7 @@ export function districtGround(layers: StreetLayer[]) {
     // Reserve the entire crossing and turning envelope before painting any
     // centre lines. The parking spur used to be hidden under the road fill.
 
+    stadiumCrossings(c);
     paintCircle(c,terminalCircle);
 
     c.save();
