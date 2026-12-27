@@ -1113,11 +1113,10 @@ function estate(c: C) {
     box(x, 30, 54, 4, '#381b3166');
     for (let i = 0; i < 3; i++) {
       const a = x + 4 + i * 16;
-      glass(a, 31, 14, 22, i === 1);
+      glass(a+2, 32, 12, 21, i === 1);
       panel(a - 2, 30, 4, 28, marble, '#af835c');
       box(a - 3, 30, 6, 2, ivory);
       box(a - 3, 55, 6, 2, ivory);
-      box(a + 2, 43, 12, 1, blue);
     }
     // Azure tile band and scalloped stone reveals above the shaded loggia.
     panel(x - 3, 56, 60, 4, marble);
@@ -1226,7 +1225,7 @@ function alley(c: C) {
 
   returnWall(c,4+deck.face,12,88,deck.run,deck.lift,gold,14);
   roofPlane(c,4,12,deck,'#794452',gold,true);
-  for(const u of [4,33,40,89,115,121]){
+  for(const u of [6,33,40,86,126]){
     cutPane(c,u,14,5,6,false,true);
   }
   for (const x of [22, 104]) {
@@ -1276,7 +1275,7 @@ function alley(c: C) {
   c.restore();
   panel(87,56,39,30,'#203150');
   for(const x of [89,101,113]){
-    cutPane(c,x,60,10,19,false,true);
+    cutPane(c,x,63,10,16,false,true);
   }
   ledge(c,87,80,39,3,'#176373',gold);
   for (const x of [7, 87]) {

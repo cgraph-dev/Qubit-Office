@@ -6,6 +6,7 @@ const fs=require('node:fs');
 const out=process.env.CITY_FRAMES||'/tmp/street-surfaces';
 const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   resolveDir:process.cwd()+'/client/src/ui/town',contents:`
+    export {roadTransit,shelters} from './transit';
     export {policePatrol} from './policeFlight';
     export {rescue} from './rescue';
     export {policeHeight} from './harbor';
@@ -39,6 +40,14 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     const result=await page.evaluate(({civic,weather,neighborhood})=>{
       const {harbor,width,height,lots}=town;
       const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
+      if(neighborhood){
+        // The map adds the stop sprites after constructing the harbor.
+        const rides=town.roadTransit(document.createElement('dialog'),document.createElement('select'),
+          [],document.createElement('input'),()=>{});
+        const world=document.createElement('div');
+        rides.stops(world,city.layers,width,height);
+        if(!town.shelters.length || world.childElementCount!==town.shelters.length)throw Error('Missing transit stops');
+      }
       const lightStreets=town.streetLighting();
       const lightCity=town.cityLighting(lots,city.layers,lightStreets);
       const landings=town.thresholdLights(lots);
@@ -84,8 +93,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       if(neighborhood){
         const views={west:[558,-36],east:[742,-36],lane:[1256,246],terrace:[1167,355],
           refuge:[1010,38],boarding:[604,510],transfer:[1756,135],
-          estate:[lots.island[0]/2,lots.island[1]/2-55],
-          alley:[lots.vice[0]/2,lots.vice[1]/2-55]};
+          estate:[lots.island[0]/2,lots.island[1]/2-112],
+          alley:[lots.vice[0]/2,lots.vice[1]/2-80]};
         for(const [name,[x,y]] of Object.entries(views)){
           for(const [key,hour,t,sky] of [['day',13,10,''],['night',23,12,''],['rain',18.6,14,'rain']]){
             c.reset();
