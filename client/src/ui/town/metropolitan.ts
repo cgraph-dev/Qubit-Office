@@ -3,8 +3,6 @@ import { cupola } from '../../art/town/roofForms';
 import {districts} from './districtRoofs';
 import { roofFixture, officeReturn, returnWall, streetJoin, roofPlane } from './blockDepth';
 import { groundPitch } from '../../art/town/projection';
-import { paneDetail } from '../../world/render/architectureDetails';
-import { districtStyle } from '../../world/layout/roomStyle';
 import { cutPane } from './windows';
 
 // Each elevation is a section through its own street block. The skyline
@@ -78,7 +76,6 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
   c.save();
   c.scale(100/w,100/h);
   const lobby=h-32;
-  const style=districtStyle(id);
   const bayHeight: Record<string,number>={exchange:20,market:16,tech:11,brokerage:12,arcade:19,tower:15};
   const disc=(x:number,y:number,d:number,color:string)=>{
     c.fillStyle=color;
@@ -304,8 +301,8 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
   for(const u of [w*.05,w*.7]){
     const width=w*.25;
     r(u,lobby+7,width,21,ink);
-    const display=id==='tech'||id==='tower';
-    if(display) paneDetail(c,style,u+1,lobby+8,width-2,17);
+    if(id==='tower') cutPane(c,u+2.35,lobby+14,width-4.7,11,true,true);
+    else if(id==='tech') cutPane(c,u+1,lobby+13,width-2,12,false,true);
     else cutPane(c,u+1,lobby+8,width-2,17,true);
     if(id==='market'){
       for(let j=0;j<2;j++){
@@ -314,10 +311,6 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
           ['#ef654a','#ffd477','#7cba51'][(Math.floor(i/2.5)+j)%3]);
       }
     }
-    if(display){
-      for(let j=0;j<=4;j++)r(u+width*j/4-0.6,lobby+7,1.2,20,stone);
-      r(u,lobby+12,width,1,ink);
-    }
     r(u-1,lobby+26,width+2,1.4,stone);
     if(id==='tech'){
       // Recessed specimen cabinets. Keep the centre bay free for the door.
@@ -325,7 +318,7 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
       r(u,lobby+6,width,1,accent);
       r(u,lobby+9,width,4,'#102d527d');
       for(let j=0;j<3;j++){
-        const px=u+width*(j+1)/4;
+        const px=u+1+(width-2)*(j+.5)/3;
         const tint=['#8de1ff','#5de4be','#e9bbff'][j];
         r(px-2,lobby+21,4,2,ink);
         r(px-1.6,lobby+14,3.2,7,'#162f47');
