@@ -118,7 +118,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
             paint(x,y-11,11,'none',23,8,false,'',new Map([['home/'+x+'/'+y,amount]]));
             const png=canvas.toDataURL();
             frames[room+'-door-'+amount]=png;
-            const pixels=c.getImageData(canvas.width/2-40,canvas.height/2-40,80,80);
+            const pixels=c.getImageData(canvas.width/2-100,canvas.height/2-40,200,80);
             poses.add(new Uint32Array(pixels.data.buffer).join());
           }
           if(poses.size!==3)throw Error(room+' door pose repeated');
