@@ -956,3 +956,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Typecheck, 351 tests in 38 focused suites, production build and diff checks passed. Updated crossing checks to include the northern walking grid and added a stop/restart regression for a local car.
 - [x] CITY_CAMPUS=1 captured 102 current frames via scripts/capture-city-atlas.cjs. Inspected selected views against d6abbb81 in ~/Projects/Qubit-City-Review/map-audit/hills/compare.jpg across Chromium, Firefox and WebKit.
 - [ ] The hill circuit carries local vehicles only. Through-driving to the mainland, live search interaction, sustained performance, physical devices and the remaining island layout are unverified or unfinished.
+
+### Hillside expressway | b882e920
+- [x] Connect both directions of the mainland expressway via the west tunnel. Add priority at both intersections, two pedestrian crossings, cuttings, trees and approach lighting. Preserve existing homes, creek and fairground.
+- [x] Typecheck, 353 tests in 38 suites, production build and diff checks passed. Anchored the diversion regression to its original mainland location after extending the lane.
+- [x] Inspected before/after approaches and five simulated traffic positions in Chromium, Firefox and WebKit using CITY_CAMPUS=1 and scripts/capture-city-atlas.cjs. Evidence in ~/Projects/Qubit-City-Review/map-audit/link/compare.jpg and passage.jpg. The tracked vehicle and its beams disappear below the ridge and reappear at the mainland mouth.
+- [ ] Local loop traffic stays on its circuit. Cross-district turning routes, live map search, performance and the wider island rebuild remain open.
