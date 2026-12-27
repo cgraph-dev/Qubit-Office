@@ -909,3 +909,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Split planting at the suburban chimney and hotel flag base. Fit café and restaurant skylights to deck space beside flues. Prefer valid signal positions clear of projected wings while preserving fallback posts.
 - [x] CITY_ROOFS=1 against 2b4c45b4, 37 baseline and 111 current captures across Chromium, Firefox and WebKit. Inspected review.jpg, detail.jpg and crossing.jpg in ~/Projects/Qubit-City-Review/window-frames/roofgardens/. Both signal heads remain visible on the east edge of the homes crossing. Typecheck, 223 tests in 18 files, build and diff check passed.
 - [ ] Other street fixtures, full motion and physical devices still need review.
+
+### Street fixtures and marina clearance
+- [x] Cache unlit road and path fixtures independently of the emissive pass. Share projected wings with signals. Reserve shelter, bench, cycleway and quay furniture clearance for lamp placement.
+- [x] CITY_LAMPS=1 in scripts/capture-city-atlas.cjs. Inspected 24 baseline captures from eaf56a45 and a contact sheet of 72 final captures across eight views in Chromium, Firefox and WebKit. First pass exposed poles inside the marina cycleway. Rechecked lane.jpg after moving fixtures into the clear paving between the trees and decks. Evidence in ~/Projects/Qubit-City-Review/window-frames/lamps/ (review.jpg, lane.jpg, final.jpg). Typecheck, 238 tests across 20 files, build and diff check passed.
+- [ ] Other fixtures outside the sampled views, continuous weather transitions and physical devices still need review.
