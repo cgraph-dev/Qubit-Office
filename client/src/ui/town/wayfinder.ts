@@ -1,3 +1,4 @@
+import { arena } from './nationalStadium';
 import { marinaSpans } from './marinaPlan';
 import { weatherLabel } from '../../world/climate';
 import { createAvatar, updateAvatar } from '../avatar';
@@ -162,6 +163,9 @@ export function wayfinder(
     c.lineWidth=15;
     c.strokeStyle='#c9d8d0';
     for(const lane of [...roadHierarchy.primary,shuttleRoad]) c.stroke(new Path2D(lane));
+    c.fillStyle='#c37c69';
+    c.beginPath();c.roundRect(arena.x-880,arena.y-530,1760,1060,530);c.fill();
+    c.fillStyle='#6ec487';c.fillRect(arena.x-arena.length/2,arena.y-arena.width/2,arena.length,arena.width);
     c.fillStyle='#cc9559';
     for(const [a,b,y] of footbridges) c.fillRect(a,y-4,b-a,8);
     c.resetTransform();

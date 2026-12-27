@@ -12,7 +12,10 @@ export function connectPond(grid:WalkGrid){
   // Route the former paths through the water around both banks.
   for(let u=x-landing;u<=x+landing;u+=4){
     for(let v=y-ry-8;v<=y+ry+8;v+=4){
-      if(pondFootprint(u,v))grid.set(u/4,v/4,BLOCKED);
+      // Close single-cell slivers between the outer path and the pool.
+      // Widening the map can change which side the approach finder takes.
+      const inner=u+Math.sign(x-u)*4;
+      if(pondFootprint(u,v) || (Math.abs(u-x)===landing-4 && pondFootprint(inner,v)))grid.set(u/4,v/4,BLOCKED);
       if(Math.abs(u-x)===landing || Math.abs(v-y)===ry+8 || Math.abs(v-y)<=4)
         grid.set(u/4,v/4,FREE);
     }

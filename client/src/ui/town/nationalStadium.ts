@@ -18,6 +18,8 @@ export function onOval(distance:number,r:number) {
   return {x:side*(half+r*Math.sin(angle)),y:-side*r*Math.cos(angle),dx:side*Math.cos(angle),dy:side*Math.sin(angle)};
 }
 
+export const ovalLength=(r:number)=>2*(straight+Math.PI*r);
+
 function loop(r:number){
   const path=new Path2D();
   path.roundRect(-half-r,-r,straight+2*r,2*r,r);
@@ -118,6 +120,20 @@ export function stadiumLife(c:C,t:number,night:number){
   const view=c.getTransform();
   if(view.a*4600+view.e>c.canvas.width||view.a*6440+view.e<0)return;
   c.save();c.translate(arena.x,arena.y);
+  // A timed passing drill uses the same actor scale as the street crowd.
+  const stations=[[-260,60],[-128,-104],[96,-134],[270,40],[134,150],[-85,112]];
+  const pass=t/2.6, index=Math.floor(pass)%stations.length;
+  const points=stations.map(([x,y],i)=>({x:x+23*Math.sin(t*.86+i),y:y+18*Math.cos(t*1.1+i)}));
+  const from=points[index],to=points[(index+1)%points.length];
+  const phase=Math.min(1,(pass%1)*1.25);
+  for(const [i,p] of points.entries()){
+    const s=characterSprite({appearance:appearanceFromSeed(40+i,{}),pose:'walk',dir:Math.cos(t*.86+i)>0?'right':'left',frame:Math.floor(6*t+i)%4});
+    c.save();c.translate(p.x,p.y);c.scale(.5,.5/groundPitch);
+    c.drawImage(s.canvas,-s.ax,-s.ay);c.restore();
+  }
+  c.save();c.translate(from.x+(to.x-from.x)*phase,from.y+(to.y-from.y)*phase);
+  c.fillStyle=navy;c.beginPath();c.arc(0,0,2,0,2*Math.PI);c.fill();
+  c.fillStyle=white;c.beginPath();c.arc(0,-1.2,1.6,0,2*Math.PI);c.fill();c.restore();
   for(let i=0;i<6;i++){
     const r=radius+lane*(i+.5);
     const {x,y,dx,dy}=onOval(m(t*(6+i*.09)+i*4),r);

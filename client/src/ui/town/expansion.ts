@@ -127,14 +127,16 @@ export const gardenEntries = (['farm','garden'] as const).map(id=>{
 // Connect both stadium gates to the airport bus loop and the farm.
 export const stadiumCircuit = 'M4060 64H4112Q4132 64 4132 44V40Q4132 16 4156 16H4496Q4532 16 4532 52V324Q4532 364 4492 364H4160Q4128 364 4128 396 M4532 112V-12Q4532 -460 4980 -460H6060Q6508 -460 6508 -12V340Q6508 784 6060 784H4980Q4532 784 4532 340V260';
 export const northConcourse=[4592,192,4592,12,4672,-172,4840,-324,5032,-400,6008,-400,6200,-324,6368,-172,6452,12,6452,192];
+const stadiumSeats=[[5392,748],[5648,748],[4188,320],[4464,320]] as const;
 export const stadiumWalks = [
+  ...stadiumSeats.map(([x,y])=>[x,y,x,y===748?740:332]),
   [4100,332,4508,332,4508,40,4160,40,4160,332],
   [4428,332,4428,400],
   [4160,400,4160,332],
   [4376,40,4376,332],
   [4376,304,4508,304],
   [4508,192,4592,192,4592,300,4640,476,4800,652,4980,740,6060,740,6240,652,6400,476,6452,300,6452,192],
-  [5520,740,5520,704],
+  [5520,740,5520,732],
 ];
 export const coveWalks = [
   [4144,804,4464,804,4464,872,4304,872,4304,804],
@@ -204,6 +206,7 @@ export const estateWalks = [
   [2704,672,2704,704],
 ];
 export const publicSeats = [
+  ...stadiumSeats,
   islandSeat,
   ...quaySeats,
   ...estateSeats,

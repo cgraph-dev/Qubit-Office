@@ -2,7 +2,7 @@ import { jet } from '../../art/town/flight';
 import { tools } from '../../world/render/drawingTools';
 import { coveWalks, stadiumCircuit } from './expansion';
 import { jetty } from './gardenWater';
-import { nationalStadium, stadiumLife } from './nationalStadium';
+import { nationalStadium, stadiumLife, onOval, arena, ovalLength } from './nationalStadium';
 import { coconut } from './palm';
 import { parasol } from './resort';
 import { asphalt, sidewalkStone } from './streetMaterials';
@@ -105,7 +105,7 @@ function cove(c:C){
     for(let i=0;i<rest.length;i+=2)c.lineTo(rest[i],rest[i+1]);
     c.stroke();
   }
-  jetty(c,4384,880,1076,20);
+  jetty(c,4384,872,1076,20);
 }
 
 export function eastCampus(c:C){
@@ -118,10 +118,17 @@ export function eastCampus(c:C){
     if(view.f+700*view.d<c.canvas.height)cove(c);
     if(view.e+4600*view.a<c.canvas.width){
       nationalStadium(c);
+      // Keep trunks clear of the north and south pedestrian approaches.
+      for(let i=0;i<196;i++){
+        const r=557+9*Math.sin(i*1.6);
+        const {x,y}=onOval(i/196*ovalLength(r),r);
+        if(Math.abs(y)<56 || Math.abs(x)<100 || y>0 && Math.abs(x)<460)continue;
+        planting(c,arena.x+x,arena.y+y,i);
+      }
       for(let j=0;j<48;j++){
         const x=4900+j*26;
-        planting(c,x,-352+Math.sin(j*.5)*14,j);
-        if(Math.abs(x-5520)>95 && x>4980 && x<6060)planting(c,x,710,j);
+        if(x<5060 || x>5980)planting(c,x,-340+Math.sin(j*.5)*9,j);
+        if(Math.abs(x-5520)>95 && x>5060 && x<5980)planting(c,x,727,j);
       }
     }
   }
