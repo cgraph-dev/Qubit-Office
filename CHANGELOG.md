@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — ajusta os caixilhos do terminal, da torre de controle e dos hangares e corrige o desaparecimento das fachadas do aeroporto no WebKit.
 - Cidade — verifica as copas das árvores contra o traçado das ruas para evitar vegetação sobre as pistas no WebKit.
 - Cidade — ajusta as janelas da escola, alinha as galerias da base militar às garagens e encaixa as janelas da prisão entre as torres.
 - Cidade — ajusta as vitrines e as molduras do banco, do restaurante e do café, com floreiras e vapor nas xícaras.

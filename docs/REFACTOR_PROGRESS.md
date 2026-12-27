@@ -882,3 +882,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] CITY_INSTITUTIONS=1 in scripts/capture-city-atlas.cjs. Inspected review.jpg and weather.jpg against 6ea62fad under ~/Projects/Qubit-City-Review/window-frames/institutions/. Corrected the clipped western gallery opening and inspected towers.jpg after recapture. 12 baseline and 36 current frames in Chromium, Firefox and WebKit. Typecheck, 181 focused tests across 15 files, build and diff check passed.
 - [x] Added indexed road clearance to coast foliage placement. Verified the base approach in Chromium, Firefox and WebKit against the original WebKit failure in ~/Projects/Qubit-City-Review/window-frames/clearance/roads.jpg. Typecheck, 182 tests in 15 files, build and diff check passed.
 - [ ] Other exterior families, remaining street views and physical-device motion checks remain open.
+
+### Airport control tower and terminal · 891206fc
+- [x] Fit recessed frames to terminal piers, lift landings and service door openings. Keep reflections inside the glazing and flash the tower beacons at their fixtures.
+- [x] Fix missing static airport walls on WebKit by requesting CPU backing for the oversized cache. Added daylight steel coverage check to CITY_AIRFIELD=1 in scripts/capture-city-atlas.cjs.
+- [x] Compared against 1cc36140 in ~/Projects/Qubit-City-Review/window-frames/airfield/ (review.jpg, weather.jpg). Inspected five views across daylight, night, rain and winter, 20 captures per engine in Chromium, Firefox and WebKit. Typecheck, 195 tests in 16 files, build and diff check passed.
+- [ ] Other exterior ornaments, physical devices and exhaustive motion and weather combinations remain open.
