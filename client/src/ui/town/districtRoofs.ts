@@ -64,13 +64,24 @@ export function flueMount(id:string,w:number,h:number){
 // Reserve the opaque head and sill courses before opening the glass.
 // Both the street face and its return must follow the same floor bands.
 export function districtBand(id:string,style:Style,floor:number,row:number) {
-  const head=id==='hotel'||id==='cinema'?4:
+  const head=id==='cabaret'||id==='hotel'||id==='cinema'?4:
     id==='restaurant'?3.3:id==='cafe'||(id==='suburb'&&row===0)?3:1.6;
   const foot=id==='cabaret'||id==='restaurant'?5:
     style==='balcony'||id==='studio'||id==='alley'?4:
     style==='works'?3:2.4;
   const scale=Math.min(1,floor*.62/(head+foot));
   return {top:head*scale,height:floor-(head+foot)*scale};
+}
+
+// The bank emblem occupies 43–57% of the elevation. Keep one
+// continuous roof and distribute the lights on either side of its pier.
+export const bankPier={left:43,right:57};
+export function bankBay(width:number,left:number,right:number,index:number,count:number){
+  const half=count/2;
+  const start=index<half?left:width*bankPier.right/100;
+  const end=index<half?width*bankPier.left/100:right;
+  const pitch=(end-start)/half;
+  return {u:start+(index%half)*pitch,pitch};
 }
 
 export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:number, podium=podiums[id], section=districts[id]){
@@ -172,8 +183,10 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
     for(let i=0;i<rows;i++){
       const v=y+7+i*floor;
       rect(x+1,v,face-2,floor-1,style==='glass'?ink:stone);
+      if(id==='bank')rect(w*bankPier.left/100,v,w*(bankPier.right-bankPier.left)/100,floor,metal);
       for(let j=0;j<bays;j++){
-        const u=edges[j], pitch=edges[j+1]-u;
+        const {u,pitch}=id==='bank'?bankBay(w,edges[0],edges[bays],j,bays):
+          {u:edges[j],pitch:edges[j+1]-edges[j]};
         const pier=style==='stone'||id==='cinema'||id==='alley'?1.5:
           id==='hotel'||id==='restaurant'?1.1:.65;
         const inset=Math.min(pier,pitch*.23);
@@ -341,13 +354,14 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
         const v=y+7+i*floor;
         for(let j=0;j<bays;j++){
           const left=edges[j],width=edges[j+1]-left;
+          const drop=(bands[i][0]-v)/6;
           for(let k=0;k<5;k++){
             const d=(5-k)*width/11;
-            rect(left,v+k,d,1.1,k%2?'#8f214f':'#bd3861');
-            rect(left+width-d,v+k,d,1.1,k%2?'#591b43':'#98224e');
+            rect(left,v+k*drop,d,drop+.08,k%2?'#8f214f':'#bd3861');
+            rect(left+width-d,v+k*drop,d,drop+.08,k%2?'#591b43':'#98224e');
           }
-          rect(left,v+5,1.7,1,'#ffd77c');
-          rect(left+width-1.7,v+5,1.7,1,'#ffd77c');
+          rect(left,v+5*drop,1.7,drop,'#ffd77c');
+          rect(left+width-1.7,v+5*drop,1.7,drop,'#ffd77c');
         }
       }
       if(height===high){

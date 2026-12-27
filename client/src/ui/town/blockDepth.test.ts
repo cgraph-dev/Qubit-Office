@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { roofJoin } from './blockDepth';
-import { districtBand, districts } from './districtRoofs';
+import { bankBay, bankPier, districtBand, districts } from './districtRoofs';
 
 it('keeps roof and wall projection constant for narrow wings and wide blocks',()=>{
   for(const width of [12,25,60,130]){
@@ -114,6 +114,18 @@ it('keeps projected lights inside the head and sill courses on every district el
         if(id==='cinema'||id==='hotel')expect(top).toBeGreaterThanOrEqual(4);
         if(id==='cabaret')expect(top+height).toBeLessThanOrEqual(floor-5);
       }
+    }
+  }
+});
+
+it('keeps the bank seal on a solid pier at each scale',()=>{
+  const count=districts.bank.wings[0][3];
+  for(const w of [70,140,210]){
+    for(let i=0;i<count;i++){
+      const {u,pitch}=bankBay(w,.04*w+1.5,.97*w-1.5,i,count);
+      expect(pitch).toBeGreaterThan(3);
+      if(i<count/2)expect(u+pitch).toBeLessThanOrEqual(w*bankPier.left/100+.0001);
+      else expect(u).toBeGreaterThanOrEqual(w*bankPier.right/100);
     }
   }
 });

@@ -1,4 +1,4 @@
-import { podiums, districtRoof, districts, diningGallery } from './districtRoofs';
+import { bankPier, podiums, districtRoof, districts, diningGallery } from './districtRoofs';
 import { metropolis } from './metropolitan';
 import { commercialRoof } from './commercial';
 import { entranceSteps } from '../../art/town/forecourt';
@@ -827,7 +827,7 @@ export function building(
     }
     if (bank) {
       // A brass seal on the centre pier leaves the upper windows visible.
-      box(43,9,14,14,edge);
+      box(bankPier.left,9,bankPier.right-bankPier.left,14,edge);
       insignia(c,id,50,16,5,w/h);
       ledge(c,3,23,94,4,edge,cream);
       for (const x of [15,39,69]) {

@@ -6,7 +6,9 @@ import { finishes, districtStyle } from '../../world/layout/roomStyle';
 import { campusFronts } from './expansion';
 import type { StreetLayer } from './frontage';
 import { beginWindows, cutPane, paintWindows } from './windows';
-import { enamel, sconce } from './facadeGlass';
+import { streetRoom } from './streetRooms';
+import { windowFrame } from './windowFrame';
+import { enamel, glazing, sconce } from './facadeGlass';
 import { lamp } from './lamplight';
 import { masonry } from './materials';
 import { furnish } from './courtyardFurniture';
@@ -14,6 +16,7 @@ import { furnish } from './courtyardFurniture';
 type Site = typeof campusFronts[number];
 const pad=4;
 const ivory='#fff0c7';
+const counterHalf=(room:Site['room'])=>room==='cafe'?19:13;
 
 // The cached mask contains the trim and real Office fittings. Leave the
 // openings transparent for the same room lighting pass used by the school.
@@ -65,11 +68,11 @@ function elevation({room,half,height}:Site){
     gable(c,-18,-height,36,13,'#586a87','#293b56',face,brass,7);
     for(const x of [-14,-4,6])windowBay(x,-24,8,7,true);
   }
-  const span=dining?19:13;
+  const span=counterHalf(room);
   box(-span-1,-16,2*span+2,14,ink);
   // The awning ends at -13 and the counter begins at -5. Keep the
   // shared live display entirely between those courses.
-  cutPane(c,-span,-13,2*span,8,dining,true);
+  windowFrame(c,room,-span,-13,2*span,8);
   for(const d of [-1,1]){
     const x=(span+2)*d;
     box(x-1,-24,2,23,trim);
@@ -91,7 +94,7 @@ function elevation({room,half,height}:Site){
 export function campusBuildings():StreetLayer[]{
   return campusFronts.map(site=>{
     const {x,y,half,height,room}=site;
-    const lamps=room==='cafe'?21:15;
+    const span=counterHalf(room),lamps=span+2;
     const width=2*(half+pad), h=height+2*pad;
     let sprite:HTMLCanvasElement|undefined;
     return {
@@ -103,6 +106,10 @@ export function campusBuildings():StreetLayer[]{
         c.translate(x*2,y*2);
         c.scale(2,2/groundPitch);
         paintWindows(c,sprite,-width/2,pad-h,width,h,t,n);
+        // Keep the full display in view. The generic bottom crop of a
+        // narrow opening cuts off bookshelves and tall plants.
+        c.drawImage(streetRoom(room,'window'),-span,-13,span*2,8);
+        glazing(c,-span,-13,span*2,8,t+x*.07,n*.52);
         c.drawImage(sprite,-width/2,pad-h,width,h);
         for(const d of [-1,1])sconce(c,d*lamps,-11,n);
         c.restore();
