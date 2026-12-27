@@ -29,6 +29,14 @@ export function lightSites() {
   // across the charging bays.
   for(const path of [...terminalAccess, ...beachRescue.split(/ (?=M)/), terminalParking, farmRoad])for(const p of track(path))occupied.add(key(p.x,p.y));
   const gates = Object.values(expanded);
+  // These opaque stages are painted between fixtures and their cached glow.
+  // Reserve the entire head and stem, even away from the centre entrance.
+  const stages = [expanded.football, expanded.court, expanded.pool, expanded.park];
+  function crossesStage(x:number,y:number,path:boolean) {
+    const top=y-(path?11:17);
+    return stages.some(([cx,base,w,h])=>
+      Math.abs(x-cx)<w/2+3 && y+2>base-h && top<base);
+  }
   // The emissive pass runs after roofs. Exclude hidden path lamps so
   // their glow cannot shine through the occupied seaside floors.
   const [centre,base,width,height]=expanded.beach;
@@ -39,6 +47,7 @@ export function lightSites() {
   const venues=venueClearances();
   const badges=platforms.flat().map(p=>p.sign);
   function place(x:number,y:number,path:boolean) {
+    if(crossesStage(x,y,path))return;
     const head=y-(path?9:15);
     if(venues.some(area=>x>=area.left-5 && x<=area.right+5 &&
       y>=area.top-5 && head<=area.bottom+5))return;
@@ -90,7 +99,14 @@ export function lightSites() {
   for(const line of avenues) for(let i=2;i<line.length;i+=2){
     const x=line[i-2],y=line[i-1],dx=line[i]-x,dy=line[i+1]-y;
     const length=Math.hypot(dx,dy);
-    for(let d=38;d<length-14;d+=78)place(x+(dx*d-8*dy)/length,y+(dy*d+8*dx)/length,true);
+    for(let d=38;d<length-14;d+=78){
+      const u=x+dx*d/length, v=y+dy*d/length;
+      const offsetX=-8*dy/length, offsetY=8*dx/length;
+      // Try the opposite verge before giving up a walking light. Both
+      // sides still have to pass crossing, rail and furniture clearances.
+      const side=crossesStage(u+offsetX,v+offsetY,true)?-1:1;
+      place(u+side*offsetX,v+side*offsetY,true);
+    }
   }
   for(const [x,y,a,b] of boardwalks){
     const dx=a-x,dy=b-y,length=Math.hypot(dx,dy);

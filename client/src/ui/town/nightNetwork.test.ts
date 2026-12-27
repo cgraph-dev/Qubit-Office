@@ -8,7 +8,7 @@ import { it, expect } from 'vitest';
 import { lightSites } from './nightNetwork';
 import { railLanes, vehicleLanes } from './geography';
 import { track } from './streetTrack';
-import { beachRescue, terminalParking, farmRoad, shuttleRoad } from './expansion';
+import { expanded, beachRescue, terminalParking, farmRoad, shuttleRoad } from './expansion';
 
 it('keeps poles out of traffic and serves the campus and central streets',()=>{
   const sites=lightSites();
@@ -90,4 +90,15 @@ it('keeps projected light heads clear of both railway alignments',()=>{
 it('keeps projected lamp heads clear of the garage crossing',()=>{
   expect(lightSites().filter(({x,y,path})=>Math.abs(x-receivingBay.x)<19 &&
     y-(path?11:17)<garageCrossingY+12 && y>garageCrossingY-11)).toEqual([]);
+});
+
+it('keeps the complete lamp silhouette outside opaque recreation stages',()=>{
+  const poles=lightSites();
+  for(const name of ['football','court','pool','park']){
+    const [x,y,w,h]=expanded[name];
+    expect(poles.filter(p=>Math.abs(p.x-x)<w/2+3 && p.y+2>y-h &&
+      p.y-(p.path?11:17)<y),name).toEqual([]);
+  }
+  const [x,y,w]=expanded.football;
+  expect(poles.some(p=>p.path && Math.abs(p.x-x)<w/2 && p.y>y+11 && p.y<y+32)).toBe(true);
 });

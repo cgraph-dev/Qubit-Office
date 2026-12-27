@@ -92,8 +92,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const frames={};
       canvas.width=960;canvas.height=540;
       if(upper){
-        const views={campus:[3414,548],terraceCafe:[3756,420]};
-        for(const site of ['pool','football']){
+        const views={quay:[148,695],barn:[4419,481],parkGate:[3750,671],campus:[3414,548],terraceCafe:[3756,420]};
+        for(const site of ['pool','football','court']){
           const [x,y,,h]=lots[site];
           views[site]=[x/2,(y-(site==='pool'?.87:.09)*h)/2];
         }
@@ -104,7 +104,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         for(const [name,[x,y]] of Object.entries(views)){
           for(const [label,hour,sky] of [['day',13,''],['night',23,''],['rain',18.6,'rain']]){
             c.reset();
-            paint(x,y,11,'none',hour,name==='pool'||name==='football'?4:name==='campus'||name==='terraceCafe'?3:1.55,false,sky);
+            paint(x,y,11,'none',hour,['pool','football','court','barn'].includes(name)?4:name==='campus'||name==='terraceCafe'?3:1.55,false,sky);
             frames[name+'-'+label]=canvas.toDataURL();
           }
         }
