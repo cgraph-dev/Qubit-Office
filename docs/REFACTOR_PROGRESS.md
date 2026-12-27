@@ -402,3 +402,16 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   Chromium review in ~/Projects/Qubit-City-Review/window-frames/review.png
   and atlas-day.png. Static painted details outside cutPane are not covered
   by the live-window audit.
+
+### Exterior frames and shop returns — 2026-12-27
+
+- [x] Shared frame pass for painted glazing, projected side walls, barn,
+  marina and square shops. Removed duplicate rails from live elevations.
+- [x] Reserved the display storey beside QX, FX and Market after inspecting
+  the first capture. Compared the trading block before and after in
+  ~/Projects/Qubit-City-Review/window-frames/static/comparison.png.
+- [x] At e28b9e96 typecheck, 66 focused tests, build and the 34-facade
+  Chromium audit at day, dusk and night passed. Day/night contact sheet
+  in ~/Projects/Qubit-City-Review/window-frames/static/review.jpg.
+- [ ] Individual checks for every small painted asset and weather state
+  remain outside the 34-facade audit.
