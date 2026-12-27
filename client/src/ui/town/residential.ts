@@ -170,6 +170,11 @@ export function flueOutlet(house: House, variant: number) {
   return { x: 10.5, y: -100 * house.upper / house.height };
 }
 
+const terraceWindows=[9,37,65] as const;
+export function dormerStarts(paired:boolean){
+  return terraceWindows.filter(x=>!paired||x!==37).map(x=>x+.5);
+}
+
 function elevation(house: House, variant: number) {
   const sprite = document.createElement('canvas');
   // Cache a high-resolution elevation. One 100-unit facade spans the
@@ -220,7 +225,7 @@ function elevation(house: House, variant: number) {
           r(x,v,1,pitch,cream);
           for (let y=v+4; y<v+pitch; y+=5) r(x+1,y,2,.75,'#160d3277');
         }
-        for(const x of [9,37,65]){
+        for(const x of terraceWindows){
           const balcony=(x===37)!==(variant%2===0);
           const {head,height,rail}=terraceFloor(pitch,balcony);
           r(x-1,v+1,25,pitch-2,shade);
@@ -245,20 +250,24 @@ function elevation(house: House, variant: number) {
     r(4,8,92,34,cap);
     for(let v=11;v<42;v+=5){
       r(4,v,92,1,'#19264299');
-      r(4,v+1,92,1,'#fffada40');
+      r(4,v+1,92,.65,'#fffada40');
+      for(let u=v%2?7:13;u<95;u+=12)r(u,v-3,.6,3,'#15193166');
     }
-    const dormers=variant%3===0?[17,61]:[10,39,68];
+    const dormers=dormerStarts(variant%3===0);
+    // Fold the end flashing onto the side return, above the wall piers.
+    for(const u of [4,92]){
+      r(u,8,2,34,ink);r(u,9,.7,32,cream);
+    }
     for(const u of dormers){
       // Recess the dormer into the slates without running its cap over the sash.
-      r(u+2,18,23,24,'#17163285');
+      r(u+1,18,24,24,'#17163285');
+      returnWall(c,u+22,16,40,2.4,1.5,shade,0);
       r(u,16,22,25,ink);
-      r(u+2,18,18,22,cream);
+      r(u+1,17,20,22,wall);
       recessedSash(c,u+2,20,18,17,variant%3!==0,cream);
+      for(const post of [u+.7,u+20.4])r(post,19,.9,19,cream);
       if(variant%3===0){
-        for(let i=0;i<7;i++){
-          r(u+9-i*2,10+i,4+i*4,1.3,ink);
-          r(u+10-i*2,11+i,2+i*4,1,cream);
-        }
+        gable(c,u-1,9,24,9,cap,shade,wall,cream,4);
       }else frontLedge(c,u-1,15,24,3,shade,cream);
       r(u-1,39,24,2,'#efb162');
     }
@@ -277,7 +286,11 @@ function elevation(house: House, variant: number) {
         r(x,0,9,.7,cream);
       }
     }
-    frontLedge(c,1,43,98,4,cap,cream);
+    r(3,41,94,5,ink);
+    frontLedge(c,2,43,96,4,cap,cream);
+    for(const post of [5,33,61,89]){
+      r(post,43,3,2,shade);r(post,43,3,.65,cream);
+    }
     c.restore();
   } else {
     c.save();

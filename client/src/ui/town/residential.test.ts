@@ -130,3 +130,10 @@ it('picks the item drawn in each produce tray and removes it independently',asyn
   expect([0,1,2].map(i=>trayGoods('carrot',i))).toEqual(['radish','carrot','pepper']);
   expect(toggleTray(toggleTray(toggleTray(0,0),2),0)).toBe(4);
 });
+
+it('centres both dormer arrangements over the terrace window piers',async()=>{
+  const {dormerStarts}=await import('./residential');
+  const centres=(pair:boolean)=>dormerStarts(pair).map(u=>u+11);
+  expect(centres(false)).toEqual([20.5,48.5,76.5]);
+  expect(centres(true)).toEqual([20.5,76.5]);
+});

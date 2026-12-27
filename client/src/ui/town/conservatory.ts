@@ -1,7 +1,7 @@
 import { roofGallery, returnWall } from './blockDepth';
 import { windowFrame } from './windowFrame';
 import { tools } from '../../world/render/drawingTools';
-import { cupola, gable, frontLedge } from '../../art/town/roofForms';
+import { lanternDome, gable, frontLedge } from '../../art/town/roofForms';
 import { streetRoom } from './streetRooms';
 import { streetDoor } from './automaticDoor';
 import { displayGlazing } from './facadeGlass';
@@ -50,18 +50,25 @@ export function conservatory(c:Brush, {x,y,room,frame}:House) {
   const spring=room==='palms'?-33:room==='ferns'?-38:-34;
   roofGallery(c,-23,spring,46,-25,-25,frame,gold);
   returnWall(c,23,-25,0,3,1.875,gold,0,[[-19,14]]);
-  const bays=room==='ferns'?5:7;
-  const pitch=42/bays;
-  for(let i=0;i<bays;i++){
-    const u=-21+i*pitch;
-    windowFrame(c,'garden',u,spring+2,pitch-.45,-spring-27.5,(a,b,w,h)=>{
+  // Continue the storefront piers through the upper glazing. The centre
+  // is a solid sign panel, with no glass or reflected light behind the badge.
+  for(const left of gardenBays){
+    windowFrame(c,'garden',left,spring+2,13,-spring-27.5,(a,b,w,h)=>{
       box(a,b,w,h,'#42677c');
       box(a,b,w,h*.48,'#a4dfde');
       box(a+.25,b,w*.25,h,'#ecffff66');
     });
+    for(const u of [left-.8,left+13]){
+      box(u,spring+2,.8,-spring-27,ink);
+      box(u,spring+2,.35,-spring-27,gold);
+    }
   }
+  box(-7,spring+1.6,14,-spring-26,ink);
+  box(-6.5,spring+2,13,-spring-27,metal);
+  for(const side of [-1,1])for(let i=0;i<3;i++)
+    box(side*5.2-1,-30+i*1.35,2,.48,i===1?gold:frame);
   if(room==='palms'){
-    cupola(c,0,spring,20,14,'#d7ffff',frame,metal,gold);
+    lanternDome(c,0,spring-1,44,12,'#d7ffff',frame,metal,gold,8);
   }else if(room==='orchids'){
     for(const u of [-24,0])gable(c,u,-47,24,13,'#ca7680',frame,'#ffded5',gold,4);
   }else if(room==='ferns'){
@@ -74,10 +81,16 @@ export function conservatory(c:Brush, {x,y,room,frame}:House) {
   box(-7.5,-22,15,23,ink);
   frontLedge(c,-8,-23,16,2,metal,gold);
   // Enamel leaf on the lintel, never over the opening.
-  oval(0,-26,3.8,3.4,ink);
-  oval(0,-26,3.2,2.8,gold);
-  oval(0,-26,2.7,2.4,frame);
-  for(let i=0;i<3;i++)box(-1.5+i,-25.5-i,1.5,1.5,'#c7ebac');
+  const cy=-28.5;
+  oval(0,cy+.55,4,3.55,ink);
+  oval(0,cy,3.7,3.35,gold);
+  oval(0,cy,3.15,2.8,frame);
+  c.save();
+  c.translate(0,cy);
+  c.rotate(-.64);
+  oval(0,0,2.25,1.3,'#8dc665');
+  box(-2.45,-.18,4.4,.36,'#fff7b4');
+  c.restore();
   for(const u of [-20,9]){
     box(u,-21,11,1.4,ink);
     box(u,-4,11,.8,gold);
