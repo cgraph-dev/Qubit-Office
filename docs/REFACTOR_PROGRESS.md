@@ -460,3 +460,15 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   and review.jpg record the comparisons and weather views.
 - [ ] Other small assets and simultaneous weather and animation states
   beyond the captured views still need individual verification.
+
+### Exterior glazing and night emission — 2026-12-27
+
+- [x] Cache glass masks from finished sprites. Use the same framed apertures for
+  the HQ lobby and lab cabinets. Keep the fanlights, posts and vials in front.
+- [x] Typecheck, build and 138 focused tests passed at 816b8ecf. Chromium
+  checked 24 aperture cases, 41 distinct displays and 34 sites at day,
+  dusk and night. Compared HQ, Lab, civic and hotel night views with
+  7e7262b8. Evidence in ~/Projects/Qubit-City-Review/window-frames/emission/
+  includes comparison.jpg (before on left), civic.jpg and lobby.png.
+- [ ] Remaining small props, combinations of moving visitors and weather,
+  and sustained frame cost of the new mask cache need separate coverage.

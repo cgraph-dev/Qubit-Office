@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — restringe a iluminação noturna ao vidro visível e integra as vitrines da sede e do laboratório aos caixilhos das fachadas.
 - Cidade — reserva espaço para cornijas e letreiros antes de abrir janelas, centraliza o emblema do banco e enquadra as vitrines do campus.
 - Cidade — unifica os caixilhos residenciais, alinha a luz às arandelas e portas móveis e corrige vidros dos abrigos, do refúgio e das fachadas do leste.
 - Cidade — encaixa as janelas superiores das estufas e do cais nas coberturas e limita reflexos e iluminação das vitrines aos vidros.
