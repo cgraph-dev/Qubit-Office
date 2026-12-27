@@ -800,3 +800,15 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   Typecheck, 101 tests in ten files, build and diff check passed.
 - [ ] Detailed garage trim inspection, other exteriors and physical device
   coverage remain open. No changes to interiors or city layout.
+
+### Service garage elevations
+- [x] Derived transoms and office recesses from the animated bay guides.
+  Removed duplicate wing trim and mirrored the upper row inside corner posts.
+- [x] CITY_SHOPS=1 in scripts/capture-city-atlas.cjs. Inspected review.jpg
+  against ffb42117 and motion.jpg under ~/Projects/Qubit-City-Review/window-frames/garage/.
+  Five dispatch samples per building across Chromium, Firefox and WebKit.
+  The first check caught a fire station cap collision. A shared lintel now
+  clears the upper sill. Typecheck, 126 tests in 12 files, build and diff
+  check passed after correction.
+- [ ] Return journeys, physical devices, other exteriors and exhaustive
+  combinations of weather and overlays remain outside this check.

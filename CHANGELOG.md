@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — alinha as janelas e as molduras das garagens do depósito e dos bombeiros. A cornija deixa livres os vidros acima das portas móveis.
 - Cidade — corrige os caixilhos do banco, do café e do restaurante. A xícara ocupa um painel próprio e a placa de lámen fica abaixo da galeria.
 - Cidade — alinha a abóbada, as janelas e a marquise do metrô. Corrige os balcões do teatro e prende as bandeiras de cinco edifícios às coberturas, sem encobrir vidros ou lanternas.
 - Cidade — corrige as janelas e as laterais das torres da prisão. Os visitantes aparecem atrás das grades fixas e as luminárias deixam de cobrir as celas inferiores.
