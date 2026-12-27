@@ -224,8 +224,8 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     }
   });
   for(const stall of quayStalls){
-    drawStall(c,stall);
-    live(stall.x,stall.y,[[-13,-11,11,.72],[13,-11,11,.72]],(g,t,n)=>{
+    live(stall.x,stall.y,[[-13,-14.5,11,.72],[13,-14.5,11,.72]],(g,t,n)=>{
+      drawStall(g,stall);
       stallMotion(g,stall,t,n);
     });
   }

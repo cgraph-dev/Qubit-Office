@@ -68,16 +68,35 @@ function product(c:Brush,goods:Goods){
   }
 }
 
-export function drawStall(c:Brush,{goods,x,y,style}:Stall){
+// Keep the goods, roof and live valance at one depth. Cache the static
+// painting at the same density as the other small waterfront structures.
+const stalls=new Map<Goods,HTMLCanvasElement>();
+export function drawStall(c:Brush,stall:Stall){
+  let image=stalls.get(stall.goods);
+  if(!image){
+    image=document.createElement('canvas');
+    image.width=36*3;
+    image.height=40*3;
+    const g=image.getContext('2d')!;
+    g.scale(3,3);
+    g.translate(18,36);
+    paintStall(g,stall);
+    stalls.set(stall.goods,image);
+  }
+  c.drawImage(image,-18,-36,36,40);
+}
+
+const awning=-18;
+function paintStall(c:Brush,{goods,x,style}:Stall){
   const {box,oval}=tools(c);
   const [base,trim,gold]=finishes[style],dye=colors[goods];
   c.save();
-  c.translate(x,y);
+
   oval(0,0,16,2, '#29163050');
-  box(-15,-18,30,18,ink);
-  for(let i=-14;i<14;i+=4)box(i,-16,3.5,11,base);
+  box(-15,awning-3,30,-awning+3,ink);
+  for(let i=-14;i<14;i+=4)box(i,awning,3.5,-awning-5,base);
   for(const u of [-15,13]){
-    box(u,-15,2,14,'#975639');box(u,-15,.6,14,gold);
+    box(u,awning,2,-awning-1,'#975639');box(u,awning,.6,-awning-1,gold);
   }
   box(-15,-7,30,7,ink);
   box(-15,-7,30,1,gold);
@@ -92,19 +111,22 @@ export function drawStall(c:Brush,{goods,x,y,style}:Stall){
       c.save();c.translate(u,-9);c.rotate(u*.018);product(c,goods);c.restore();
     }
   }
+  c.translate(0,awning+2);
   switch(goods){
     case 'scallop': case 'flowers':
-      cupola(c,0,-16,16,13,'#fff5dc',dye,ink,gold);break;
+      cupola(c,0,0,16,13,'#fff5dc',dye,ink,gold);break;
     case 'crab': case 'grapes': case 'squid':
-      crown(c,-17,-30,34,14,dye,gold);break;
+      crown(c,-17,-14,34,14,dye,gold);break;
     case 'salmon': case 'carrot': case 'melon':
-      ledge(c,-17,-16,34,11,dye,gold);
-      ledge(c,-11,-26,22,3,trim,gold);break;
-    default: gable(c,-17,-30,34,15,dye,base,'#cd814a',cream);
+      box(-14,-10,28,10,ink);
+      box(-13,-9,26,8,trim);
+      ledge(c,-17,0,34,3,dye,gold);
+      ledge(c,-11,-10,22,3,trim,gold);break;
+    default: gable(c,-17,-14,34,15,dye,base,'#cd814a',cream);
   }
-  for(let i=0;i<7;i++)box(-16+i*4.5,-16,4.6,2,i%2?cream:dye);
-  oval(0,-21,6,5,ink);oval(0,-21,5.4,4.4,gold);oval(0,-21,4.8,3.9,base);
-  c.translate(0,-21);product(c,goods);
+  for(let i=0;i<7;i++)box(-16+i*4.5,0,4.6,2,i%2?cream:dye);
+  oval(0,-5,6,5,ink);oval(0,-5,5.4,4.4,gold);oval(0,-5,4.8,3.9,base);
+  c.translate(0,-5);product(c,goods);
   c.restore();
 }
 
@@ -113,12 +135,12 @@ export function stallMotion(c:Brush,{x,y,goods,style}:Stall,t:number,night:numbe
   const wind=t*2.7+x*.07+y;
   for(let i=0;i<7;i++){
     const length=1.6+.65*Math.sin(wind+i*.72);
-    box(-16+i*4.5,-14,4.6,length,i%2?cream:colors[goods]);
-    box(-16+i*4.5,-14+length,4.6,.45,'#f3bf6b');
+    box(-16+i*4.5,awning,4.6,length,i%2?cream:colors[goods]);
+    box(-16+i*4.5,awning+length,4.6,.45,'#f3bf6b');
   }
   for(const side of [-1,1]){
     c.save();
-    c.translate(side*13,-14);
+    c.translate(side*13,awning);
     c.rotate(.12*Math.sin(wind+side*.4));
     c.scale(.29,.29);
     pendant(c,style,-1,5,night>.2);

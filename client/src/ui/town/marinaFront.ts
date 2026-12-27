@@ -68,27 +68,32 @@ function clubhouse(c:C,{kind,half}:Club,time:number,night:number){
     box(1-half,y,half*2-2,.7,cream);
   }
   function pane(x:number,y:number,w:number,h:number){
-    shopWindow(c,x-1,y-1,w+2,h+1,time+x*.13+half,night);
-    box(x-1,y+h,w+2,1,brass);
+    shopWindow(c,x,y,w,h-1,time+half,night);
+    box(x,y+h-1,w,1,brass);
   }
   if(high){
-    for(let k=-2;k<=2;k++) pane(k*9-3.5,-37,7,11);
+    // End the sill above the balcony rail, leaving one post per bay.
+    for(let k=-2;k<=2;k++) pane(k*9-4,-39,8,11);
     ledge(c,-half-1,-22,2*half+2,3,color,brass);
     for(let x=-half;x<=half;x+=2)box(x,-28,.7,5,ink);
     box(-half,-28,half*2,1,cream);
     // A continuous watch gallery under the pennant, clear of the aisles.
     const face=roofGallery(c,-half,-55,half*2,-40,0,color,brass,true);
     const bay=(face-4)/4;
-    for(let i=0;i<4;i++)pane(2-half+i*bay,-51,bay-2,8);
+    for(let i=0;i<4;i++)pane(2-half+i*bay,-52,bay-1,10);
     box(-half,-41,2*half,1,brass);
-    box(-.6,-72,1.2,15,ink);
-    box(-2,-59,4,3,cream);
+    box(-.6,-72,1.2,17,ink);
+    box(-2,-58,4,3,cream);
     for(let i=0;i<10;i++)box(i,-72+i*.2+Math.sin(time*3-i*.5)*.8,1,5-i*.43,'#e85443');
-    for(const d of [-1,1])pane(d*15-5,-17,10,13);
-    pane(-6,-18,12,17);
-    box(-3,-8,6,1,brass);
-    box(-1,-18,2,17,ink);
-    box(-6,-3,12,1,brass);
+    for(const d of [-1,1]){
+      pane(d*15-5,-18,10,15);
+      // A pair of framed leaves replaces the additional bar over the
+      // middle of a single divided display window.
+      const left=d<0?-7:0;
+      box(left,-18,7,17,color);
+      pane(left+.5,-17,6,14);
+      box(d*1.5-.35,-9,.7,3,brass);
+    }
     for(const d of [-1,1]){
       box(d*8-1,-20,2,19,color);
       box(d*8-1,-4,2,3,brass);
@@ -98,11 +103,11 @@ function clubhouse(c:C,{kind,half}:Club,time:number,night:number){
       gable(c,-half-2,-38,2*half+4,15,'#38a298',color,brass,cream);
     }else{
       const face=roofGallery(c,-half,-34,half*2,-23,0,color,cream);
-      for(const d of [2,face-10])pane(d-half,-31,8,6);
-      box(-2,-40,4,5,ink);
+      for(const d of [2,face-11])pane(d-half,-32,9,8);
+      box(-2,-40,4,6,ink);
       box(-1,-39,2,3,Math.sin(time*4)>.65?'#fff5cd':'#ed5049');
     }
-    pane(-half+4,-18,2*half-8,11);
+    pane(-half+4,-18,2*half-8,10);
     box(-half+3,-8,2*half-6,7,color);
     ledge(c,-half+2,-7,2*half-4,2,ink,brass);
     if(kind==='rental'){
@@ -126,7 +131,11 @@ function clubhouse(c:C,{kind,half}:Club,time:number,night:number){
   }
   for(const d of [-1,1]){
     box(d*(half-2)-1,-22,2,21,color);
-    sconce(c,d*(half-2),-12,night);
+    c.save();
+    c.translate(d*(half-2),-12);
+    c.scale(.56,.75);
+    sconce(c,0,0,night);
+    c.restore();
   }
   for(let i=0;i<8;i++)box(-half+i*half/4,-22,half/4,3,i%2?cream:color);
 }
