@@ -13,7 +13,7 @@ import { ledge } from '../../art/town/roofForms';
 import { buoys, marker } from './seaLife';
 import { harborFleet } from './harborFleet';
 import { swimmer } from './summer';
-import { cranes, cab, cargoStacks, freightAt, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
+import { cranes, cab, cargoStacks, freightAt, freightEnd, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
 import { streetDoor } from './automaticDoor';
 import { entranceSteps } from '../../art/town/forecourt';
 import { masonry } from './materials';
@@ -231,6 +231,9 @@ export function dockLights():StreetLayer[] {
     const {image,lights}=shedShell(x);
     return {
       x:x*2, y:shippingOffice.sill*2,
+      // Include the mast above the shell and the full cart run to the pier.
+      extent:{halfWidth:shedWidth,above:2*(shippingOffice.sill-roofTop(x)+19),
+        below:2*((x===shippingOffice.x?shippingOffice.step:freightEnd+2)-shippingOffice.sill)},
       paint(c:C,t:number,doors:Map<string,number>,night=0){
         c.save();
         c.scale(2,2);

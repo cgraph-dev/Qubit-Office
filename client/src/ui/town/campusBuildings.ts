@@ -106,6 +106,7 @@ export function campusBuildings():StreetLayer[]{
     let sprite:HTMLCanvasElement|undefined;
     return {
       x:x*cityScale.plan,y:y*cityScale.plan,
+      extent:{halfWidth:width,above:2*(height+pad)/groundPitch,below:2*pad/groundPitch},
       signBounds:room==='cafe'?[{x:x*2-14,y:y*2*groundPitch-56,width:28,height:28}]:[],
       paint(c,t,_doors,n=0){
         sprite??=elevation(site);

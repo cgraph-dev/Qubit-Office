@@ -7,6 +7,7 @@ import { fountain, basin } from './fountain';
 import { finishes } from '../../world/layout/roomStyle';
 import { shopWindow, displayGlazing } from './facadeGlass';
 import { lamp } from './lamplight';
+import type { StreetExtent } from './streetVisibility';
 import type { StreetLayer } from './frontage';
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat } from '../../art/town/horticulture';
@@ -38,8 +39,8 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   const layers:StreetLayer[]=[];
   // Art is in landscape units. The sorted street layer and actors use double units.
   type Bulb = [dx:number,dy:number,radius:number,power:number,hue?:Parameters<typeof lamp>[5]];
-  function live(x:number,y:number,bulbs:Bulb[],draw:(g:CanvasRenderingContext2D,t:number,n:number,doors:Map<string,number>)=>void){
-    layers.push({x:x*2,y:y*2,paint(g,t,_doors,n=0){
+  function live(x:number,y:number,bulbs:Bulb[],draw:(g:CanvasRenderingContext2D,t:number,n:number,doors:Map<string,number>)=>void,extent?:StreetExtent){
+    layers.push({x:x*2,y:y*2,extent,paint(g,t,_doors,n=0){
       g.save();
       g.translate(x*2,y*2);
       g.scale(2,2);
@@ -111,7 +112,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       g.drawImage(image,-half,-height,half*2,height+6);
       for(const shine of lights)shine(g,t,n);
       detail?.(g,t,n,doors);
-    });
+    },{halfWidth:half*2,above:height*2,below:12});
   }
   // Two equal pairs flank the sign pier. Both the painted frames and
   // the live reflections stop before the emblem and the awning.

@@ -143,6 +143,7 @@ function clubhouse(c:C,{kind,half}:Club,time:number,night:number){
 export function marinaFronts():StreetLayer[]{
   return clubDecks.map(site=>({
     x:site.x*2,y:site.face*2,
+    extent:{halfWidth:2*(site.half+4),above:site.kind==='sailing'?148:84,below:12},
     paint(c,t,_doors,n=0){
       c.save();
       c.translate(site.x*2,site.face*2);

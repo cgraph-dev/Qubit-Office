@@ -10,15 +10,18 @@ export const shippingOffice = {
 export const freightLanes = [72, 240] as const;
 export const freightHalfWidth = 16;
 
+const freightStart=734, freightDistance=72;
+export const freightEnd=freightStart+freightDistance;
+
 export function freightAt(lane: number, clock: number) {
   const phase = (clock + (lane === 72 ? 7 : 0)) % 14;
   const fraction = Math.max(0, Math.min(1, (phase - 1) / 5, (13 - phase) / 5));
   const inward = lane < shippingOffice.x ? 1 : -1;
   // Ease shut only after the load has cleared the sill on either leg.
-  const u = Math.min(1, Math.max(0, (fraction * 72 - 10) / 14));
+  const u = Math.min(1, Math.max(0, (fraction * freightDistance - 10) / 14));
   return {
     x: lane - inward * 4, workerX: lane + inward * 8,
-    y: 734 + fraction * 72, loaded: phase < 7,
+    y: freightStart + fraction * freightDistance, loaded: phase < 7,
     moving: fraction > 0 && fraction < 1,
     lift: 1 - u * u * (3 - 2 * u),
   };

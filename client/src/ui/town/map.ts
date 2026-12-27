@@ -1,3 +1,4 @@
+import { visibleStreetLayer } from './streetVisibility';
 import { layoutCaptions, type StreetCaption } from './captionLayout';
 import { walkerTrace } from './trackedWalker';
 import { publicSigns } from './publicSigns';
@@ -2541,15 +2542,7 @@ export function cityMap(
         }
         if (layers[depth].y > y) break;
         const layer = layers[depth++];
-        // A wide wing or tall roof can remain on screen after its
-        // entrance leaves the viewport. Bounds already include pitch.
-        const bounds=layer.occluder;
-        if(bounds && !classic){
-          if(ox+(bounds.left+bounds.width)*scale<0 || ox+bounds.left*scale>canvas.width ||
-             oy+(bounds.top+bounds.height)*scale<0 || oy+bounds.top*scale>canvas.height)continue;
-        }else if(layer.x!==undefined &&
-          (ox+(layer.x+60)*scale<0 || ox+(layer.x-60)*scale>canvas.width ||
-           oy+(layer.y+20)*groundY<0 || oy+(layer.y-128)*groundY>canvas.height))continue;
+        if(!visibleStreetLayer(layer,ox,oy,scale,groundY,canvas.width,canvas.height))continue;
         const visibleLayer = (approachPoint && layer.reveal?.(approachPoint)) ?? layer;
         if (visibleLayer.occluder) trace.behind(visibleLayer.occluder);
         if(visibleLayer.patrolPadHidden)patrolPadHidden=true;

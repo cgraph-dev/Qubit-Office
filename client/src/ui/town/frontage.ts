@@ -1,3 +1,4 @@
+import type { StreetExtent } from './streetVisibility';
 import type { Occluder } from './trackedWalker';
 import { deckSlope } from '../../art/town/deckSlope';
 import {districts, flueMount} from './districtRoofs';
@@ -26,6 +27,7 @@ export type StreetLayer = {
   groundPass?: GroundPass;
   signBounds?: {x:number; y:number; width:number; height:number}[];
   occluder?: Occluder;
+  extent?: StreetExtent;
   patrolPadHidden?: boolean;
   streetMask?: Path2D;
   streetCutout?: Path2D;
