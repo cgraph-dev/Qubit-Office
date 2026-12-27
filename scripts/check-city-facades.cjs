@@ -17,6 +17,48 @@ import {lots} from './harbor';
 import {isEast,eastArt} from './eastArt';
 import {facadeHeight,groundPitch} from '../../art/town/projection';
 
+import {beginWindows,cutPane,paintWindows,registerFacadeOccluder} from './windows';
+import {prepareLights,illuminate} from '../../art/town/facadeLights';
+
+window.checkEmission=()=>{
+  let checks=0;
+  for(const id of ['tower','homes','bank']){
+    const sprite=document.createElement('canvas'), screen=document.createElement('canvas');
+    sprite.width=screen.width=240;
+    sprite.height=screen.height=60;
+    const g=sprite.getContext('2d'), ctx=screen.getContext('2d',{willReadFrequently:true});
+    beginWindows(sprite,id);
+    g.fillStyle='#19273b';
+    g.fillRect(0,0,240,60);
+    const bays=[[4,16],[28,48],[84,100],[194,40]];
+    for(const [x,w] of bays) cutPane(g,x,10,w,40,true);
+    g.fillRect(37,8,7,44);
+    registerFacadeOccluder(g,194,10,40,40);
+    const mask=g.getImageData(0,0,240,60).data;
+    for(const t of [11,23]){
+      ctx.reset();
+      prepareLights(ctx);
+      paintWindows(ctx,sprite,0,0,240,60,t,1);
+      ctx.drawImage(sprite,0,0);
+      const before=ctx.getImageData(0,0,240,60).data;
+      illuminate(ctx,t,1);
+      const after=ctx.getImageData(0,0,240,60).data;
+      for(const [x,w] of bays){
+        let lit=0;
+        for(let y=0;y<60;y++) for(let col=x;col<x+w;col++){
+          const i=4*(y*240+col);
+          if(before[i]===after[i] && before[i+1]===after[i+1] && before[i+2]===after[i+2]) continue;
+          if(mask[i+3]===255 || x===194) throw Error(id+' light leaked at '+col+','+y);
+          lit++;
+        }
+        if(x!==194 && !lit) throw Error(id+' missing emission at '+x);
+        checks++;
+      }
+    }
+  }
+  return checks;
+};
+
 const doors=Object.fromEntries(Object.entries(lots).map(([id,d])=>[id,d.map(x=>x/2)]));
 const outdoors=new Set('square garden park beach forest farm zoo cemetery court football pingpong marina pool cave dungeon'.split(' '));
 const sites=Object.keys(lots).filter(k=>!outdoors.has(k));
@@ -138,6 +180,7 @@ window.inspectFacades=(night,save)=>{
   try {
     const p = await b.newPage();
     await p.evaluate(renderer);
+    console.log('Night aperture checks',await p.evaluate(()=>window.checkEmission()));
     const houses=await p.evaluate(()=>window.houses());
     if(process.env.CITY_SHEET)writeFileSync(process.env.CITY_SHEET+'-glass.png',Buffer.from(houses.split(',')[1],'base64'));
     const rooms=await p.evaluate(()=>window.rooms());

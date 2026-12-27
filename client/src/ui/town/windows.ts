@@ -57,7 +57,7 @@ export function cutPane(c: C, x: number, y: number, w: number, h: number, warm: 
   c.save();
   c.resetTransform();
   const glass=windowFrame(c,facade.id,sx,sy,sw,sh);
-  const light=recordLight(c,glass.x,glass.y,glass.w,glass.h,warm);
+  const light=recordLight(c,glass.x,glass.y,glass.w,glass.h,warm,false,glass.meetingRail,glass.railDepth);
   c.restore();
   // Fix each view to the building and bay, independent of camera or time.
   const slot=facade.panes.length+Math.round(facade.phase*100)+Math.round((m.f+m.d*y)/16);
@@ -170,6 +170,7 @@ export function paintWindows(
   const [frame,trim,brass]=finishes[windows.style];
   let phase = windows.phase;
   for (const pane of windows.panes) {
+    if (pane.light) pane.light.intensity=0;
     if (windows.occluders.some(o => pane.x < o.x + o.w && pane.x + pane.w > o.x && pane.y < o.y + o.h && pane.y + pane.h > o.y)) continue;
     const { x, y, w, h, warm, small } = pane;
     phase += 2.39996;

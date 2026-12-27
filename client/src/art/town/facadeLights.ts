@@ -2,11 +2,13 @@ import { districtStyle, finishes } from '../../world/layout/roomStyle';
 import { lamp } from './lamp';
 
 type C = CanvasRenderingContext2D;
-type Source = { x:number; y:number; w:number; h:number; warm:boolean; roof:boolean; intensity:number };
+type Tile = { left:number; top:number; width:number; height:number; u:number; v:number };
+type Source = { tile?:Tile; meetingRail:number; railDepth:number; x:number; y:number; w:number; h:number; warm:boolean; roof:boolean; intensity:number };
 type Elevation = {
   id:string;
   sources:Source[];
   visible?:Source[];
+  glass?:HTMLCanvasElement;
 };
 const elevations = new WeakMap<HTMLCanvasElement, Elevation>();
 const passes = new WeakMap<C, { elevation:Elevation; matrix:DOMMatrix }[]>();
@@ -15,14 +17,14 @@ export function registerElevation(sprite: HTMLCanvasElement, id:string) {
   elevations.set(sprite, { id, sources:[] });
 }
 
-export function recordLight(c:C,x:number,y:number,w:number,h:number,warm:boolean,roof=false) {
+export function recordLight(c:C,x:number,y:number,w:number,h:number,warm:boolean,roof=false,meetingRail=0,railDepth=0) {
   const elevation = elevations.get(c.canvas);
   if (!elevation) return;
   const m = c.getTransform();
   if (m.b || m.c || m.a <= 0 || m.d <= 0) return;
   // The occlusion probe samples backing pixels. backlight() also runs
   // under the sprite-to-world transform, so keep the same units as cutPane.
-  const source = {x:m.e+x*m.a,y:m.f+y*m.d,w:w*m.a,h:h*m.d,warm,roof,intensity:1};
+  const source = {x:m.e+x*m.a,y:m.f+y*m.d,w:w*m.a,h:h*m.d,warm,roof,meetingRail,railDepth,intensity:1};
   elevation.sources.push(source);
   return source;
 }
@@ -66,6 +68,49 @@ function unobstructed(sprite:HTMLCanvasElement,sources:Source[]) {
   });
 }
 
+// Pack just the apertures, in backing pixels. The finished sprite is the
+// negative mask, including anything installed after the glass was cut.
+function cacheGlass(sprite:HTMLCanvasElement,elevation:Elevation) {
+  let u=0,v=0,row=0,extent=0;
+  for(const s of elevation.sources) {
+    if(s.roof) continue;
+    const left=Math.max(0,Math.ceil(s.x)),top=Math.max(0,Math.ceil(s.y));
+    const width=Math.min(sprite.width,Math.floor(s.x+s.w))-left;
+    const height=Math.min(sprite.height,Math.floor(s.y+s.h))-top;
+    if(width<1 || height<1) continue;
+    if(u && u+width>512) { v+=row+2; u=row=0; }
+    s.tile={left,top,width,height,u,v};
+    extent=Math.max(extent,u+width);
+    u+=width+2;
+    row=Math.max(row,height);
+  }
+  if(!extent) return;
+  const atlas=document.createElement('canvas');
+  atlas.width=extent;
+  atlas.height=v+row;
+  const g=atlas.getContext('2d')!;
+  for(const s of elevation.sources) {
+    if(!s.tile) continue;
+    const {left,top,width,height,u,v}=s.tile;
+    const glow=g.createLinearGradient(0,v,0,v+height);
+    glow.addColorStop(0,s.warm?'#ffdc92aa':'#addfff91');
+    glow.addColorStop(1,s.warm?'#ed924333':'#589bcc28');
+    g.fillStyle=glow;
+    g.fillRect(u,v,width,height);
+    g.globalCompositeOperation='destination-out';
+    g.drawImage(sprite,left,top,width,height,u,v,width,height);
+    g.globalCompositeOperation='source-over';
+    // Moving sashes live behind the sprite. A visitor disables emission
+    // while lifting one, so only the closed position needs masking.
+    if(s.meetingRail) {
+      const rail=s.y+s.h*s.meetingRail-top;
+      const start=Math.floor(rail-s.railDepth/2);
+      g.clearRect(u,v+Math.max(0,start),width,Math.min(height,Math.ceil(rail+s.railDepth/2))-Math.max(0,start));
+    }
+  }
+  elevation.glass=atlas;
+}
+
 export function prepareLights(c:C) {
   const queue=passes.get(c);
   if (queue) queue.length=0;
@@ -79,7 +124,11 @@ export function backlight(c:C,sprite:HTMLCanvasElement,night:number) {
   for(const s of elevation.sources) if(s.roof)c.fillRect(s.x-.5,s.y-.5,s.w+1,s.h+1);
   const queue=passes.get(c);
   if(!queue || night<=.02) return;
-  elevation.visible ??= unobstructed(sprite,elevation.sources);
+  if(!elevation.visible) {
+    cacheGlass(sprite,elevation);
+    const lenses=new Set(unobstructed(sprite,elevation.sources.filter(s=>s.roof)));
+    elevation.visible=elevation.sources.filter(s=>s.tile || lenses.has(s));
+  }
   if(elevation.visible.length) queue.push({elevation,matrix:c.getTransform()});
 }
 
@@ -104,7 +153,7 @@ export function illuminate(c:C,t:number,night:number,streetMask?:Path2D) {
       const hue=style==='theatre'?'rose':style==='grove'?'mint':'ice';
       c.setTransform(matrix);
       let phase=elevation.id.length;
-      for(const {x,y,w,h,warm,roof,intensity} of elevation.visible!) {
+      for(const {x,y,w,h,warm,roof,intensity,tile} of elevation.visible!) {
         phase+=2.39996;
         if(intensity<.2)continue;
         const u=x+w/2,v=y+h/2;
@@ -112,14 +161,16 @@ export function illuminate(c:C,t:number,night:number,streetMask?:Path2D) {
            matrix.d*v+matrix.f < -32 || matrix.d*v+matrix.f > c.canvas.height+32)continue;
         const pulse = .5+.5*Math.sin(t*(roof?1.8:.62)+phase);
         c.globalAlpha=night*intensity*(roof ? .95 : .72)*(.76+.24*pulse);
-        c.fillStyle=warm?brass:accent;
-        if(roof)c.fillRect(x,y,w,h);
-        else {
-          for(const offset of [.08,.56]) c.fillRect(x+w*offset,y+h*.23,w*.34,h*.6);
+        if(tile) {
+          const {left,top,width,height,u:tx,v:ty}=tile;
+          c.drawImage(elevation.glass!,tx,ty,width,height,left,top,width,height);
+          continue;
         }
+        c.fillStyle=warm?brass:accent;
+        c.fillRect(x,y,w,h);
         if(w*matrix.a>1.3) {
           c.globalAlpha=night*intensity;
-          lamp(c,u,v,roof?w*2.9:Math.min(w,h)*1.28,roof ? .46+.42*pulse : .46,warm?'amber':hue);
+          lamp(c,u,v,w*2.9,.46+.42*pulse,warm?'amber':hue);
         }
       }
     }
