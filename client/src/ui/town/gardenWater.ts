@@ -1,4 +1,4 @@
-import { sailings, vessel } from './harborFleet';
+import { model, sailings, vessel } from './harborFleet';
 import { docks, marinaSpans, fairway, marinaLaunch } from './marinaPlan';
 import { tools } from '../../world/render/drawingTools';
 import { silhouette } from '../../art/town/silhouette';
@@ -95,7 +95,7 @@ export function waterFeatures():StreetLayer[]{
     },'ice');
   }
   const launch = sailings.find(([kind])=>kind==='launch')!;
-  layers.push({y:fairway[1]*2,paint(g,t){
+  function drawLaunch(g:C,t:number,spill?:number){
     const {x,y,heading}=marinaLaunch(t);
     const m=g.getTransform();
     if ((x+24)*2*m.a+m.e<0 || (x-24)*2*m.a+m.e>g.canvas.width) return;
@@ -108,9 +108,19 @@ export function waterFeatures():StreetLayer[]{
     g.clip('evenodd');
     g.translate(x,y);
     g.scale(.38,.38);
-    vessel(g,launch,heading,t);
+    if(spill===undefined)vessel(g,launch,heading,t);
+    else{
+      const at=model(heading);
+      for(const side of [-1,1]){
+        const [u,v]=at(11,side*7,11);
+        lamp(g,u,v,10,spill*.78,side<0?'rose':'mint');
+      }
+    }
     g.restore();
-  }});
+  }
+  layers.push({y:fairway[1]*2,paint:(g,t)=>drawLaunch(g,t),
+    glow:(g,t,n)=>{if(n>0)drawLaunch(g,t,n);}});
+
   // Small lateral marks pick out the passage under the bridges.
   for(const {right} of marinaSpans) for(const [i,y] of fairway.entries()){
     at(right+7,y,(g,t)=>{

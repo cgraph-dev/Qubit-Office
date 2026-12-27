@@ -6,6 +6,7 @@ const assert=require('node:assert/strict');
 async function review(){
   const bundle=buildSync({bundle:true,write:false,globalName:'cityArt',stdin:{
     resolveDir:process.cwd()+'/client/src/ui/town',contents:`
+      export {marinaLaunch,marinaSpans} from './marinaPlan';
       export {waterFeatures} from './gardenWater';
       export {flights} from './ridgeWildlife';
       export {shoreFlock} from './seaLife';
@@ -88,10 +89,23 @@ async function review(){
         ...shelters.map(([x,y])=>({x:x*2,y:y*2,paint(c,t,_,night){
           cityArt.shelterEffects(c,x*2,y*2,t,night);
         }}))];
+      const moving=water.find(layer=>layer.x===undefined);
+      if(!moving)throw Error('Missing marina launch');
+      for(const {left,right} of cityArt.marinaSpans){
+        const t=((left+right)/2-cityArt.marinaLaunch(0).x)/40;
+        ctx.reset();
+        ctx.translate(80-left-right,80-2*cityArt.marinaLaunch(t).y);
+        moving.paint(ctx,t,new Map(),1);
+        moving.glow(ctx,t,1);
+        if(ctx.getImageData(80+left-right,0,2*(right-left),160).data.some(Boolean))
+          throw Error('Launch or light through bridge '+left);
+      }
+      // The clock, florist and steam have no external light fixture.
+      const unlit=new Set(['1102,180','472,778','240,840']);
       for(const layer of layers){
         const frame=(time,night,spill=true)=>{
           ctx.reset();
-          ctx.translate(80-layer.x,110-layer.y);
+          ctx.translate(80-(layer===moving?2*cityArt.marinaLaunch(0).x:layer.x),110-layer.y);
           layer.paint(ctx,time,new Map(),night);
           if(night && spill)layer.glow?.(ctx,time,night);
           return fx.toDataURL();
@@ -99,11 +113,11 @@ async function review(){
         const key=layer.x+','+layer.y;
         const lit=frame(0,1);
         if(squares.includes(layer)||water.includes(layer)){
-          if(lit===frame(0,1,false))throw Error('Missing post-tint glow at '+key);
+          if((lit===frame(0,1,false))!==unlit.has(key))throw Error('Missing post-tint glow at '+key);
           const day=frame(0,0);
           if(![.5,1,1.5,2,3,4,5,6,7,8].some(t=>frame(t,0)!==day))throw Error('Static daylight square at '+key);
         }
-        if(lit===frame(0,0))throw Error('Missing night lighting at '+key);
+        if(key!=='240,840' && lit===frame(0,0))throw Error('Missing night lighting at '+key);
         if(![.5,1,1.5,2].some(t=>frame(t,1)!==lit))throw Error('Static animation at '+key);
         if(lit!==frame(0,1))throw Error('Drift with paused clock at '+key);
       }
@@ -188,9 +202,9 @@ async function review(){
     const {image,birdSheet,homeSheet,...counts}=result;
     if(process.argv[4])await fs.writeFile(process.argv[4],Buffer.from(homeSheet.split(',')[1],'base64'));
     if(process.argv[3])await fs.writeFile(process.argv[3],Buffer.from(birdSheet.split(',')[1],'base64'));
-    assert.equal(counts.water,24);
+    assert.equal(counts.water,38);
     assert.equal(counts.squares,33);
-    assert.equal(counts.effects,counts.stops+6+28+6+counts.squares+counts.water);
+    assert.equal(counts.effects,counts.stops+6+28+5+counts.squares+counts.water);
     assert.equal(counts.canopies,counts.stops);
     assert.equal(counts.shadeShapes,28);
     assert.equal(counts.unique,counts.stops+22+28+6);

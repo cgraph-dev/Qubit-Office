@@ -75,8 +75,6 @@ function shedShell(x:number){
 
 function paintShed(c:C,x:number,lights:PaneLight[]){
   const r=pen(c);
-
-
   r(x - 36, 683, 72, 48, ink);
   r(x - 35, 685, 70, 44, x===72?'#30747b':x===240?'#aa8054':'#985449');
   masonry(c,x-35,685,70,44,4);
@@ -107,7 +105,7 @@ function paintShed(c:C,x:number,lights:PaneLight[]){
       for(let j=0;j<4;j++)r(x+d*12-1,719+3*j,2,1.5,sun);
     }
   }
-  for (const dx of [-33, 30]) {
+  for (const dx of [-34, 31]) {
     r(x + dx, 693, 3, 37, '#573240');
     r(x + dx, 694, 1, 35, '#e78f64');
     for (let i = 0; i < 6; i++) r(x + dx - 1, 696 + i * 6, 4, 2, '#c99473');
