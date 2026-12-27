@@ -5,11 +5,16 @@ import { tools } from '../../world/render/drawingTools';
 import type { Dir, Pose } from '../../art';
 import { expanded } from './expansion';
 import { streetRoom } from './streetRooms';
+import { frameGrid, windowFrame } from './windowFrame';
 import { glazing } from './facadeGlass';
 import { masonry } from './materials';
 
 type C=CanvasRenderingContext2D;
 const ink='#382637', cream='#ffedc5';
+const paneWidth=19,paneHeight=17;
+const {edge,sill:lip,rail}=frameGrid('sash',paneWidth,paneHeight);
+const upperWidth=paneWidth/2-edge*1.46;
+const upperHeight=(paneHeight-edge-lip)*rail-edge*.4;
 const [,,width,height]=expanded.farm;
 export const barn={
   centre:287, sill:119,
@@ -39,9 +44,9 @@ export function barnWall(c:C){
   for(const [i,x] of barn.windows.entries()){
     box(x-2,y-2,23,21,ink);
     box(x-1,y-1,21,19,cream);
-    c.drawImage(view,i*view.width/2,0,view.width/2,view.height,x,y,19,17);
-    box(x+9,y,1,17,ink);
-    box(x,y+6,19,1,ink);
+    windowFrame(c,'farm',x,y,paneWidth,paneHeight,(u,v,w,h)=>{
+      c.drawImage(view,i*view.width/2,0,view.width/2,view.height,u,v,w,h);
+    });
     box(x-3,y+18,25,2,'#edc78d');
     for(const u of [x-6,x+21]){
       box(u,y-1,4,19,ink);
@@ -84,8 +89,9 @@ export function feedingRound(c:C,t:number,actor:(x:number,y:number,pose:Pose,dir
   const {box,stroke}=tools(c);
   const {centre,sill,width,height}=barn;
   const {open,feet,feeding,returning}=feedingAt(t);
-  for(const x of barn.windows)for(const d of [0,10])
-    glazing(c,x+d,barn.glassTop,9,6,t+x*.07,0);
+  // Reflect the sky within the upper lights, clear of the meeting rail.
+  for(const x of barn.windows)for(const d of [edge,paneWidth-edge-upperWidth])
+    glazing(c,x+d,barn.glassTop+edge,upperWidth,upperHeight,t+x*.07,0);
   c.save();
   c.translate(centre,sill);
   c.beginPath();

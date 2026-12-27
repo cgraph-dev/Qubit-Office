@@ -1,3 +1,4 @@
+import { windowFrame } from './windowFrame';
 import { finishes, type Finish } from '../../world/layout/roomStyle';
 import { motif } from '../../world/render/districtArt';
 
@@ -50,4 +51,18 @@ export function sconce(c:C,x:number,y:number,night:number) {
   c.fillRect(x-2,y+2,4,1);
   c.fillStyle=night>0?'#fff7c0':'#ffce87';
   c.fillRect(x-1.5,y-2,3,4);
+}
+
+// Small shopfronts have no room sprite. Paint the entire opening on the
+// street layer so the moving highlight cannot wash over the joinery.
+export function shopWindow(c:C,x:number,y:number,w:number,h:number,phase:number,night:number){
+  windowFrame(c,'shop',x,y,w,h,(u,v,width,height)=>{
+    c.fillStyle='#325a74';
+    c.fillRect(u,v,width,height);
+    c.fillStyle='#78b3bf';
+    c.fillRect(u,v,width,height*.3);
+    c.fillStyle='#aadfe755';
+    c.fillRect(u+width*.1,v,width*.12,height);
+    glazing(c,u,v,width,height,phase,night);
+  });
 }

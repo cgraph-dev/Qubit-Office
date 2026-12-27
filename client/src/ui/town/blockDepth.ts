@@ -1,3 +1,4 @@
+import { windowFrame } from './windowFrame';
 import { deckSlope } from '../../art/town/deckSlope';
 // A bay's return occupies the last part of its surveyed width. Only the
 // exposed storeys above the neighbouring setback have a visible side wall.
@@ -25,23 +26,28 @@ export function returnWall(c:CanvasRenderingContext2D, edge:number, top:number, 
   for(const [head,size] of bands){
     const y=head-top;
     if(size<2 || width<2)continue;
-    const count=Math.max(1,Math.floor(width/3)), pitch=(width-1)/count;
-    c.fillStyle='#142238';
-    c.fillRect(0,y,width,size);
-    for(let i=0;i<count;i++){
-      const x=.5+i*pitch;
-      c.fillStyle='#416286';
-      c.fillRect(x,y+.6,pitch-.45,size-1.2);
-      c.fillStyle='#88b3ca';
-      c.fillRect(x,y+.6,.3,size-1.2);
-      c.fillStyle='#223556';
-      c.fillRect(x,y+size*.28,pitch-.45,.45);
-    }
+    sideLights(c,width,y,size,Math.max(1,Math.floor(width/3)));
     c.fillStyle=trim;
     c.fillRect(0,y+size,width,.55);
   }
   corner(c,width,height);
   c.restore();
+}
+
+// Paint in the wall's local plane. A shallow return may only expose
+// one pane. Do not clear the backing sprite through a skew transform.
+function sideLights(c:CanvasRenderingContext2D,width:number,y:number,h:number,count:number){
+  const pitch=width/count;
+  for(let i=0;i<count;i++){
+    windowFrame(c,'tower',i*pitch,y,pitch,h,(x,v,w,height)=>{
+      c.fillStyle='#395977';
+      c.fillRect(x,v,w,height);
+      c.fillStyle='#6791ad';
+      c.fillRect(x,v,w,height*.28);
+      c.fillStyle='#bcf3ff55';
+      c.fillRect(x,v,w*.23,height);
+    });
+  }
 }
 
 // Shared vertical corner reveal, set back from the sunlit front face.
@@ -75,14 +81,7 @@ export function officeReturn(c:CanvasRenderingContext2D, edge:number, roof:numbe
   c.fillStyle='#10152c94';
   c.fillRect(0,0,run,exposed);
   const slab=(top:number,height:number)=>{
-    c.fillStyle='#12203a';
-    c.fillRect(0,top,run,height);
-    c.fillStyle='#355578';
-    c.fillRect(.45,top+1,run-.95,height-2);
-    c.fillStyle='#78b3ce';
-    c.fillRect(.5,top+1,.45,height-2);
-    c.fillStyle='#162541';
-    c.fillRect(0,top+1+(height-2)*.27,run,.55);
+    sideLights(c,run,top,height,1);
     c.fillStyle=stone;
     c.fillRect(0,top+height,run,.55);
   };

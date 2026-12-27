@@ -91,6 +91,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         const centre=([x,y])=>[x/2,y/2-65];
         const closeups={
           civic:[910,196],hq:[673,301],crown:[673,175],finance:[563,430],
+          shops:[180,370],farm:[4344,520],marina:[630,670],
           trading:[745,505],metro:centre(lots.station),housing:centre(lots.homes)
         };
         for(const [name,[x,y]] of Object.entries(closeups)){

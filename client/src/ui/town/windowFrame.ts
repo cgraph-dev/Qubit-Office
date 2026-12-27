@@ -13,9 +13,10 @@ export function frameGrid(profile:Profile,w:number,h:number) {
   return {edge,sill,columns,rail:h>w*.72 ? (profile === 'sash' ? .49 : .27) : 0};
 }
 
-// Baked into the opaque sprite once. The only transparent area left for the
-// live room, reflections and emission is the opening inside the glazing bead.
-export function windowFrame(c:CanvasRenderingContext2D,id:string,x:number,y:number,w:number,h:number) {
+// A cached room needs an aperture. Painted and projected bays instead
+// supply the glass pass, always beneath the shared beads and bars.
+type GlassPass = (x:number,y:number,w:number,h:number)=>void;
+export function windowFrame(c:CanvasRenderingContext2D,id:string,x:number,y:number,w:number,h:number,paint?:GlassPass) {
   const profile=frameProfile(id);
   const {edge:e,sill,columns,rail}=frameGrid(profile,w,h);
   const metal=profile==='curtain'?'#477490':profile==='sash'?'#89553b':'#506079';
@@ -33,10 +34,11 @@ export function windowFrame(c:CanvasRenderingContext2D,id:string,x:number,y:numb
   rect(.35*e,h-sill+.18*e,w-.7*e,.38*e,rim);
   rect(0,h-.3*e,w,.3*e,ink);
   const glass={x:x+e,y:y+e,w:w-2*e,h:h-e-sill};
-  c.clearRect(glass.x,glass.y,glass.w,glass.h);
+  if(paint)paint(glass.x,glass.y,glass.w,glass.h);
+  else c.clearRect(glass.x,glass.y,glass.w,glass.h);
   rect(e,e,glass.w,e*.65,'#08183366');
   rect(e,e,e*.4,glass.h,'#10203852');
-  if(rail && profile!=='sash'){
+  if(rail && (paint || profile!=='sash')){
     const v=e+rail*glass.h;
     rect(e,v-e*.4,glass.w,e*.8,ink);
     rect(e,v-e*.35,glass.w,e*.24,rim);
@@ -48,5 +50,5 @@ export function windowFrame(c:CanvasRenderingContext2D,id:string,x:number,y:numb
   }
   // A residential meeting rail travels with the opening sash. Keep it
   // out of the permanent frame and the visitor visibility probe.
-  return {...glass,meetingRail:profile==='sash'?rail:0};
+  return {...glass,meetingRail:!paint && profile==='sash'?rail:0};
 }

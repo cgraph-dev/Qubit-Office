@@ -1,6 +1,7 @@
 import { tools } from '../../world/render/drawingTools';
 import { soffit } from '../../art/town/facadeLights';
-import { cutPane } from './windows';
+import { shopWindow } from './facadeGlass';
+import { cutPane, hasLiveWindows } from './windows';
 type C = CanvasRenderingContext2D;
 // Draw courses in the local coordinates of either the street study or city facade.
 export function masonry(c: C, x: number, y: number, w: number, h: number, unit: number) {
@@ -272,19 +273,10 @@ export function windowBay(c: C, x: number, y: number, w: number, h: number, lit 
   panel(0, 0, 30, 31, frame, lit ? '#ffc382' : '#58a1a0');
   r(3, 3, 24, 23, ink);
   for (const u of [4, 16]) {
-    r(u, 4, 10, 20, lit ? '#ffdb88' : '#8dc9dc');
-    r(u, 4, 10, 5, lit ? '#db803f' : '#5279a0');
-    r(u, 18, 10, 6, lit ? '#efab55' : '#759db7');
-    for (let a = 0; a < 6; a++) r(u + 6 - a, 9 + a, 2, 1, lit ? '#fff7c0' : '#cde9e6');
+    r(u, 4, 10, 3, lit ? '#db803f' : '#5279a0');
   }
-  r(2, 7, 26, 2, ink);
-  r(3, 8, 24, 1, lit ? '#bd7354' : '#539094');
-  cutPane(c, 3, 8, 24, 18, lit);
-  // Recessed transom, sill flashing and a narrow shadow cast by the lintel.
-  r(3,8,24,2.1,'#0b214b70');
-  r(3,10,1,16,'#a9eeff99');
-  r(26,9,1,17,'#16265085');
-  r(3,25,24,1,lit?'#ffcd76':'#8bdcff');
+  if(hasLiveWindows(c))cutPane(c,3,8,24,18,lit);
+  else shopWindow(c,3,8,24,18,0,lit?1:0);
   r(1,27,28,2,ink);
   for(const u of [2,24])r(u,27,4,1,cream);
   panel(surround ? -3 : -1, 29, surround ? 36 : 32, 5, cream);

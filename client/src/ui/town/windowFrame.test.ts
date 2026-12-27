@@ -31,3 +31,19 @@ it('keeps rails aligned under uniform sprite scaling and omits splits in narrow 
     expect(frameGrid(profile,36,12).columns).toBe(3);
   }
 });
+
+it.each(['tower','shop','farm'])('keeps painted %s lights opaque and behind the frame bars',id=>{
+  const order:string[]=[];
+  const c={fillRect(){order.push('frame')}} as unknown as CanvasRenderingContext2D;
+  const pane=windowFrame(c,id,2,7,19,17,(x,y,w,h)=>{
+    expect(x).toBeGreaterThan(2);
+    expect(y).toBeGreaterThan(7);
+    expect(x+w).toBeLessThan(21);
+    expect(y+h).toBeLessThan(24);
+    order.push('glass');
+  });
+  expect(order.filter(pass=>pass==='glass')).toHaveLength(1);
+  // Two reveals, horizontal bar and vertical bar, with their highlights.
+  expect(order.slice(order.indexOf('glass')+1)).toEqual(Array(6).fill('frame'));
+  expect(pane.meetingRail).toBe(0);
+});

@@ -41,8 +41,6 @@ function elevation({room,half,height}:Site){
   function windowBay(x:number,y:number,w:number,h:number,warm:boolean){
     box(x-1,y-1,w+2,h+2,ink);
     cutPane(c,x,y,w,h,warm,true);
-    box(x,y+3,w,.8,trim);
-    box(x+w/2-.45,y,.9,h,ink);
     box(x-1,y+h,w+2,1,brass);
     box(x-1,y-1.6,w+2,.65,ivory);
   }
@@ -52,8 +50,6 @@ function elevation({room,half,height}:Site){
       const x=d*35;
       ledge(c,x-14,-25,28,10,'#245069',brass);
       windowBay(x-10,-22,20,16,true);
-      box(x-10,-12,20,.75,ink);
-      for(const u of [-5,5])box(x+u,-22,1,16,ink);
       for(let j=0;j<8;j++)box(x-12+3*j,-24,3,4,j%2?'#26685e':ivory);
     }
     wall(-23,46,41);

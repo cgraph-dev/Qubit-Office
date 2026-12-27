@@ -28,9 +28,6 @@ export function civicDeck(c:CanvasRenderingContext2D,w:number,h:number,medical:b
     const x=5*u+i*pitch;
     box(x,10*v,pitch-.45,eave-10*v,frame);
     cutPane(c,x+.6,11*v,pitch-1.6,(medical?11:6)*v,i%5===1,true);
-    box(x,13*v,pitch-.45,.65,ink);
-    box(x+.25,10*v,.48,eave-10*v,trim);
-    if(!medical)box(x+pitch/2,11*v,.7,6*v,ink);
   }
   roofPlane(c,3*u,eave,join,frame,trim);
   box(3*u,eave,93*u,2,ink);

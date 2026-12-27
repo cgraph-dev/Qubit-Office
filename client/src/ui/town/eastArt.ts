@@ -318,7 +318,6 @@ function terminal(c: C) {
       const u=x+1+i*step;
       if(u+step>244 && u<300)continue;
       cutPane(c,u,top-6,step-.8,5,i%5===1,true);
-      box(u,top-6,.5,5,'#bee9eb');
     }
     ledge(c,x,top,width,2,slate,brass);
     for(const u of [x+1,x+width-4]){
@@ -501,7 +500,6 @@ function depot(c: C) {
     for(let i=0;i<5;i++){
       const u=x+2+i*6;
       cutPane(c,u,13,5,7,i===1,true);
-      box(u,14,5,.75,'#badfe8');
     }
     box(x,20,33,1,brass);
   }
@@ -520,7 +518,6 @@ function depot(c: C) {
     for(let i=0;i<4;i++){
       const u=x+10+i*4.5;
       cutPane(c,u,26,3.8,8,i===2,true);
-      box(u,26,3.8,1,'#c7ffff99');
     }
     vent(x+12,35);
     serviceDoor(c,'base',bay);
@@ -594,7 +591,6 @@ function park(c: C) {
     for(const dx of [2,25]){
       panel(x+dx,46,10,11,ink);
       cutPane(c,x+dx+1,47,8,9,dx===2);
-      box(x+dx+4.5,47,.65,9,'#335477');
       ledge(c,x+dx-.5,46,11,2,stripe,ivory);
       for(let j=0;j<4;j++)box(x+dx+j*2.5,46,2.4,1.8,j%2?ivory:stripe);
     }
@@ -897,7 +893,6 @@ function block(c:C,id:'borough'|'redstreet') {
       const u=7+i*10.6;
       panel(u,14,9,18,rim);
       cutPane(c,u+1,15,7,16,(i+1)%4===0,true);
-      box(u+1,19,7,1,brass);
       box(u-.5,32,10,1.3,face);
     }
     ledge(c,6,11,136,2,face,brass);
@@ -915,9 +910,7 @@ function block(c:C,id:'borough'|'redstreet') {
         for(let i=0;i<4;i++){
           const u=x+4+i*8.5;
           cutPane(c,u,y,7.5,13,(i+y)%3===1,true);
-          box(u,y,.75,13,'#a0def8');
         }
-        box(x+4,y+4,34,1,rim);
       }
       if(neon){
         // Wrapped brass balcony with inset end lights.
@@ -1007,8 +1000,6 @@ function block(c:C,id:'borough'|'redstreet') {
     for(let j=0;j<3;j++){
       const u=x+2+j*12;
       cutPane(c,u,126,11,13,neon || j===1,true);
-      box(u,126,.8,13,light);
-      box(u,126,11,2,'#10234775');
     }
     ledge(c,x-1,125,41,2,face,brass);
     panel(x+1,116,37,8,neon?'#6f163b':'#233950',rim);
@@ -1289,8 +1280,6 @@ function alley(c: C) {
   panel(87,56,39,30,'#203150');
   for(const x of [89,101,113]){
     cutPane(c,x,60,10,19,false,true);
-    box(x,61,10,2,'#60d5f073');
-    box(x,65,10,1,ink);
   }
   ledge(c,87,80,39,3,'#176373',gold);
   for (const x of [7, 87]) {

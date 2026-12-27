@@ -2,7 +2,7 @@ import { roofGallery } from './blockDepth';
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat } from '../../art/town/horticulture';
 import { gable, ledge } from '../../art/town/roofForms';
-import { glazing, sconce } from './facadeGlass';
+import { shopWindow, sconce } from './facadeGlass';
 import { lamp } from './lamplight';
 import type { StreetLayer } from './frontage';
 import { clubDecks, fairway, quaySeats } from './marinaPlan';
@@ -68,13 +68,7 @@ function clubhouse(c:C,{kind,half}:Club,time:number,night:number){
     box(1-half,y,half*2-2,.7,cream);
   }
   function pane(x:number,y:number,w:number,h:number){
-    box(x-1,y-1,w+2,h+2,ink);
-    box(x,y,w,h,'#376889');
-    box(x,y,w,3,'#82cbd7');
-    glazing(c,x,y,w,h,time+x*.13+half,night);
-    for(let i=0;i<4;i++)box(x+w-2-i,y+1+i,1.5,1,'#e1fbff77');
-    box(x,y+3,w,.75,ink);
-    box(x+w/2-.45,y,.9,h,ink);
+    shopWindow(c,x-1,y-1,w+2,h+1,time+x*.13+half,night);
     box(x-1,y+h,w+2,1,brass);
   }
   if(high){

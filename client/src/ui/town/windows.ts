@@ -13,6 +13,8 @@ export type WindowVisit = { agent: AgentInfo; elapsed: number; companion?: Agent
 
 const facades = new WeakMap<HTMLCanvasElement, Windows>();
 
+export function hasLiveWindows(c:C){ return facades.has(c.canvas); }
+
 // Only the street sprites have a dynamic backing. Other consumers of windowBay
 // (including the street study and thumbnails) retain their complete static glass.
 export function beginWindows(sprite: HTMLCanvasElement, id: string) {

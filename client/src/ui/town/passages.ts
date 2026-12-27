@@ -43,7 +43,8 @@ export function passageLayers(): StreetLayer[] {
     // includes six units on either side for the return and the party wall.
     const run=frontageWidth(site,commercialLots[site][2])*.04;
     const join=streetJoin(0,w,w+run,9,height-2);
-    returnWall(c,w,9,height-2,run,join.lift,wall,pitch);
+    returnWall(c,w,9,height-2,run,join.lift,wall,pitch,
+      Array.from({length:floors},(_,i)=>[13+i*pitch,14]));
     if(side===1){
       box(-3,12,4,height-14,ink);
       box(-2,13,2,height-16,metal);
@@ -57,8 +58,6 @@ export function passageLayers(): StreetLayer[] {
           span = (w - 7) / 2;
         box(u - 0.5, v + 2, span + 1, 16, ink);
         cutPane(c, u, v + 3, span, 14, kind === "bakery" || i === j, true);
-        box(u, v + 6, span, 0.6, ink);
-        box(u + 0.4, v + 3, 0.6, 14, "#ffffff60");
         box(u, v + 17, span, 0.6, metal);
       }
       for (const u of [1, w - 2]) box(u, v, 1, 20, metal);
@@ -170,35 +169,14 @@ export function tradingGallery(): StreetLayer {
   const c=sprite.getContext('2d')!;
   c.scale(4,4);
   const {box}=tools(c);
-  const ink='#19263e',gold='#ffd48b',stone='#dfc5a1',jade='#20636b',ice='#a5e5e9';
+  const ink='#19263e',gold='#ffd48b',stone='#dfc5a1',jade='#20636b';
   beginWindows(sprite,'exchange');
   const face=w-8, bay=face/4;
   const tiers=[[0,25,-10],[25,75,0],[75,100,-10]];
   // One projected volume. Carry the shop windows, spandrels and stone
   // courses around the corner at their exact front elevations.
   const deck=streetJoin(0,face,w,17,h);
-  c.save();
-  c.translate(face,0);
-  c.transform(1,-deck.lift/deck.run,0,1,0,0);
-  const side=deck.run;
-  box(0,17,side,h-17,ink);
-  box(0,18,side-.6,h-20,'#284358');
-  for(const [top,size] of [[21,11],[36,11],[55,14]]){
-    box(0,top-1,side-.5,size+2,ink);
-    for(const u of [.8,3.2,5.6]){
-      box(u,top,1.8,size,'#436983');
-      box(u,top,1.8,1,'#93bfd4');
-      box(u,top+3,1.8,.75,ink);
-      box(u,top+4,.45,size-4,'#a5e8ff55');
-    }
-    box(0,top+size,side-.3,.85,'#91a7af');
-  }
-  for(const y of [17,32,48,70]){
-    box(0,y,side,2,ink);
-    box(0,y,side,.75,y===32?'#b0a599':'#c89145');
-  }
-  box(side-1.6,17,1.6,h-17,'#121d3473');
-  c.restore();
+  returnWall(c,face,17,h,deck.run,deck.lift,stone,15,[[21,11],[36,11],[55,14]]);
   roofPlane(c,0,17,deck,'#305962',stone);
   box(0,17,face,h-17,ink);
   for(let i=0;i<4;i++){
@@ -208,9 +186,6 @@ export function tradingGallery(): StreetLayer {
       const size=y===55?14:11;
       box(u+1,y-1,bay-2,size+2,ink);
       cutPane(c,u+2,y,bay-4,size,(i+y)%3===0,y!==55);
-      box(u+2,y,bay-4,1,'#fff6ca99');
-      box(u+bay/2-.5,y,1,size,ink);
-      box(u+2,y+3,bay-4,.75,ink);
       box(u+1,y+size,bay-2,1,stone);
     }
     // Projecting brass fins tie the clerestory to the workshop displays.
@@ -242,9 +217,6 @@ export function tradingGallery(): StreetLayer {
   for(let k=0;k<5;k++){
     const x=bay+1+k*step;
     cutPane(c,x,6,step-.8,8,k===2,true);
-    box(x,7,step-.8,.6,ice);
-    box(x,9,step-.8,.55,ink);
-    box(x,10,.5,4,'#dcfaff88');
   }
   box(bay,15,span,1,gold);
   for(const x of [4,face-11]){

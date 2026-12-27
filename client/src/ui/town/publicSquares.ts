@@ -5,7 +5,7 @@ import { coffeeStand, patioTable, koiBridge, koi } from './courtDetails';
 import { quayStalls, drawStall, stallMotion } from './quayMarket';
 import { fountain, basin } from './fountain';
 import { finishes } from '../../world/layout/roomStyle';
-import { glazing } from './facadeGlass';
+import { shopWindow } from './facadeGlass';
 import { lamp } from './lamplight';
 import type { StreetLayer } from './frontage';
 import { tools } from '../../world/render/drawingTools';
@@ -101,14 +101,8 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     for(let i=0;i<6;i++) {
       const u=x+2+i*pitch;
       box(u,eave+2,pitch-1,12,'#172337');
-      box(u+1,eave+3,pitch-3,10,'#40768a');
-      box(u+1,eave+3,pitch-3,2,'#83bdc6');
       live(u,eave+13,[],(g,t,n)=>{
-        glazing(g,1,-10,pitch-3,10,t+i*.31,n);
-        const {box}=tools(g);
-        box(1,-8,pitch-3,.7,'#162b41');
-        box(pitch/2-1,-10,.8,10,'#203349');
-        box(1,-10,.55,10,'#cff5eb88');
+        shopWindow(g,0,-11,pitch-1,12,t+i*.31,n);
       });
     }
     for(const u of [x,x+width-2]){
@@ -124,8 +118,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     box(x-1,368,22,17,'#3b3040');
     box(x,369,20,14,'#438195');
     live(x+10,383,[[0,-8,14,.83]],(g,t,n)=>{
-      glazing(g,-10,-14,20,10,t+i,n);
-      tools(g).box(-.5,-14,1,10,'#543443');
+      shopWindow(g,-10,-14,20,10,t+i,n);
     });
     bed(c,x-3,390,26,i+1);
   }
@@ -135,10 +128,8 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   box(230,383,12,1,'#edc586');
   box(231,385,10,1,'#19404b');
   live(236,389,[[0,-13,10,.5]],(g,t,n)=>{
-    glazing(g,-5,-19,10,11,t,n);
+    shopWindow(g,-5,-19,10,11,t,n);
     const {box}=tools(g);
-    box(-.4,-19,.8,11,'#213848');
-    box(-5,-16,10,.65,'#213848');
     box(3,-7,2,1,'#ffd57f');
   });
   box(226,388,20,2,'#674650');
@@ -166,10 +157,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     box(x,62,14,25,'#855036');
     box(x+1,63,12,22,'#1d334c');
     live(x+1,85,[[6,-9,10,.53]],(g,t,n)=>{
-      glazing(g,0,-22,12,22,t+x,n);
-      const {box}=tools(g);
-      for(const y of [-18,-11,-4])box(0,y,12,1,'#243553');
-      box(5.5,-22,1,22,'#345064');
+      shopWindow(g,0,-21,12,21,t+x,n);
     });
   }
   box(542,67,17,23,'#b67d50');
