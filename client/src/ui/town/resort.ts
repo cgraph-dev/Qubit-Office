@@ -1,14 +1,14 @@
 import { windowFrame } from './windowFrame';
 import { groundPitch } from '../../art/town/projection';
-import { roofGallery } from './blockDepth';
-import { beginWindows, cutPane, paintWindows } from './windows';
+import { roofGallery, returnWall, streetJoin } from './blockDepth';
+import { beginWindows, recessedSash, paintWindows } from './windows';
 import { masonry } from './materials';
 import { entranceSteps } from '../../art/town/forecourt';
 import { streetRoom } from './streetRooms';
 
 import { streetDoor } from './automaticDoor';
 import { furnish } from './courtyardFurniture';
-import { beachTide, wingBays, roofHalf, suiteRise, seafront, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
+import { beachTide, wingLights, suiteBays, roofHalf, suiteRise, seafront, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
 import { enamel, displayGlazing, sconce } from './facadeGlass';
 import type { StreetLayer } from './frontage';
 import { finishes } from '../../world/layout/roomStyle';
@@ -16,7 +16,7 @@ import { motif } from '../../world/render/districtArt';
 import { mulberry32 } from '../../../../shared/hash';
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat } from '../../art/town/horticulture';
-import { crown, cupola, gable, ledge } from '../../art/town/roofForms';
+import { crown, cupola, gable, frontLedge, ledge } from '../../art/town/roofForms';
 import { groundFinish, lotFloor } from '../../art/town/surfaces';
 import { expanded, beachGates } from './expansion';
 import { coconut } from './palm';
@@ -173,18 +173,18 @@ export function pavilion(c: C, x: number, style:number) {
     const span=extent-50;
     box(left,wingTop,span,77-wingTop,frame);
     box(left+1,wingTop+1,span-2,74-wingTop,wall);
-    ledge(c,left-1,wingTop,span+2,8,frame,brass);
+    frontLedge(c,left-1,wingTop,span+1,3,frame,brass);
     box(left,72,span,4,frame);
     box(left,72,span,1,brass);
   }
-  for(const {inner,outer,top,bottom} of wingBays(style)){
-    const width=outer-inner-4;
-    for(const side of [-1,1]){
-      const u=x+(side<0?-outer:inner)+2;
-      cutPane(c,u,top+4,width,bottom-top-7,side<0,true);
-      box(u-1,bottom-3,width+2,1.5,frame);
-      box(u-1,bottom-3,width+2,.65,brass);
-    }
+  const wing=streetJoin(x-extent,x+extent,x+extent+3,wingTop,77);
+  returnWall(c,x+extent,wingTop,77,wing.run,wing.lift,frame,0);
+  const pier=extent-52;
+  box(x-extent+1,43,pier-2,29,frame);
+  box(x-extent+2,45,pier-4,25,color);
+  for(const {side,left,top,width,height} of wingLights(style)){
+    recessedSash(c,x+left,top,width,height,side<0,brass);
+    frontLedge(c,x+left-1,top+height+1,width+2,1.2,frame,brass);
   }
   box(x-52,37,104,42,ink);
   box(x-51,38,102,39,wall);
@@ -284,30 +284,33 @@ export function pavilion(c: C, x: number, style:number) {
     box(left,y,span,30,frame);
     box(left+1,y+1,span-2,27,wall);
     masonry(c,left+1,y+1,span-2,27,4);
-    const bays=Math.floor(span/23);
-    const pitch=(span-4)/bays;
-    for(let i=0;i<bays;i++){
-      const centre=left+2+pitch*(i+.5);
-      box(centre-10,y+3,20,22,frame);
-      box(centre-8,y+4,16,19,brass);
-      // One shared frame owns the mullions. Allow for the shade above
-      // and the balcony handrail below before cutting the opening.
-      const head=style===1 || style===4 ? 6 : 5;
-      const sill=style===2 ? 22 : 19;
-      cutPane(c,centre-7,y+head,14,sill-head,(i+style+floor)%3!==0,true);
-      box(centre-10,y+2,20,2,linen);
-      if(style===1 || style===4){
-        for(let k=0;k<6;k++)box(centre-10+k*3.4,y+2,3.4,4,k%2?linen:color);
-        if((floor+i)%2===0)bed(c,centre-8,y+26,16,i%3);
+    const join=streetJoin(left,left+span,left+span+3,y,y+29);
+    returnWall(c,left+span,y,y+29,join.run,join.lift,frame,0);
+    const bays=suiteBays(style,floor);
+    for(const [i,{centre,width,head,height,shaded}] of bays.entries()){
+      const u=x+centre-width/2;
+      box(u-2,y+2,width+4,25,frame);
+      box(u-1,y+2,width+2,24,color);
+      recessedSash(c,u,y+head,width,height,(i+style+floor)%3!==0,brass);
+      if(shaded){
+        const stripe=(width+4)/6;
+        for(let k=0;k<6;k++)box(u-2+k*stripe,y+2,stripe,3,k%2?linen:color);
       }
     }
     if(style!==2){
-      for(let d=0;d<span;d+=3)box(left+d,y+20,1,7,frame);
-      box(left-1,y+19,span+2,2,frame);
-      box(left,y+19,span,.6,brass);
+      for(let d=0;d<span;d+=3)box(left+d,y+21,1,6,frame);
+      box(left,y+20,span,1.5,frame);
+      box(left,y+20,span,.6,brass);
+      for(const [i,{centre,shaded}] of bays.entries()){
+        if(!shaded||(floor+i)%2||(!floor&&Math.abs(centre)<14))continue;
+        c.save();
+        c.translate(x+centre,y+27);
+        c.scale(.75,.38);
+        bed(c,-10,0,20,i%3);
+        c.restore();
+      }
     }
-    ledge(c,left-2,y+28,span+4,3,color,brass);
-    if(floor+1<floors.length)ledge(c,left-1,y+1,span+2,5,frame,linen);
+    frontLedge(c,left-1,y+28,span+2,2,color,brass);
   }
   c.save();
   c.translate(0,-suiteRise(style));
@@ -319,7 +322,7 @@ export function pavilion(c: C, x: number, style:number) {
     crown(c,left,10,eave*2,34,'#28515e','#ffba51');
   }else{
     // One occupied roof gallery per block, with a continuous sill.
-    const top=style===2?27:style===5?16:21;
+    const top=style===2?24:style===5?16:21;
     const metal=style===4?'#a84f3a':style===5?'#413858':color;
     const face=roofGallery(c,left+2,top,eave*2-4,44,73,metal,brass,style!==2);
     const bays=style===4?8:6;
@@ -327,12 +330,14 @@ export function pavilion(c: C, x: number, style:number) {
     for(let j=0;j<bays;j++){
       const u=left+4+j*pitch;
       box(u,top+3,pitch-1,39-top,frame);
-      cutPane(c,u+1,top+4,pitch-3,37-top,j%3===0,true);
+      // Allow the curved base of the observatory dome to clear the glass.
+      const head=top+(style===2?6:5);
+      recessedSash(c,u+1,head,pitch-3,40-head,j%3===0,brass);
       if(style===4)box(u,top+2,pitch-1,2,j%2?linen:'#ed8254');
     }
     box(left,42,eave*2,2,frame);
     box(left,42,eave*2,.7,brass);
-    if(style===2)cupola(c,x,27,24,20,'#b3efe8','#377f93','#234359',linen);
+    if(style===2)cupola(c,x,24,24,20,'#b3efe8','#377f93','#234359',linen);
     if(style===1)for(const dx of [-35,26]){
       box(x+dx,10,8,10,frame);
       box(x+dx+1,11,6,8,wall);
@@ -348,7 +353,7 @@ export function pavilion(c: C, x: number, style:number) {
   // Window shades sit outside the central door canopy.
   for(const u of [x-49,x+19]){
     if(style===2 || style===5){
-      ledge(c,u,48,30,4,'#16496d',brass);
+      frontLedge(c,u,48,30,2,'#16496d',brass);
       for(let i=0;i<5;i++)box(u+i*6,45,1,3,'#9bdeec');
       continue;
     }
@@ -359,7 +364,7 @@ export function pavilion(c: C, x: number, style:number) {
       box(u+i*5,47,5,1,i%2?brass:frame);
     }
   }
-  ledge(c, x - 22, 48, 44, 12, ink, '#faca72');
+  frontLedge(c,x-20,48,40,4,ink,'#faca72');
   for (let i = -20; i < 20; i += 5) box(x + i, 49, 5, 4, i % 2 ? linen : color);
   const {sill,half,height}=shopEntry;
   box(x-12,53,24,sill-53,frame);
@@ -371,7 +376,7 @@ export function pavilion(c: C, x: number, style:number) {
     box(x+d+1,47,2,30,color);
     for(const v of [47,72,75])box(x+d,v,4,1,brass);
   }
-  enamel(c,styles[style],x,42);
+  enamel(c,styles[style],x,43);
   tradeSign(c,x-60,style);
   for (const u of [-45, 28]) bed(c, x + u, 84, 17, style%4);
   entranceSteps(c,shopRooms[style],x,sill+6,half+1,2);

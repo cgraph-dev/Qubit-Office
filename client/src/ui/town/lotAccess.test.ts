@@ -1,4 +1,4 @@
-import { wingBays, seafront, shopPassages, deckY } from './resortLayout';
+import { wingLights, suiteBays, wingBays, seafront, shopPassages, deckY } from './resortLayout';
 import { clubDecks, quaySeats, docks, marinaSpans, fairway, marinaLaunch, launchPeriod } from './marinaPlan';
 import { traceStreet } from './pavement';
 import { zooWest } from './zooPath';
@@ -348,5 +348,30 @@ it('keeps resort wing glazing within the exposed wall at every setback',()=>{
         expect(inner).toBe(floors[floor] ?? 52);
       }
     }
+  });
+});
+
+it('keeps waterfront windows clear of shop signs, awnings and balcony rails',()=>{
+  seafront.forEach(({floors,half},style)=>{
+    const lights=wingLights(style);
+    expect(lights.some(light=>light.side===1)).toBe(true);
+    for(const light of lights){
+      expect(light.left).toBeGreaterThan(-half);
+      expect(light.left+light.width).toBeLessThan(half);
+      if(light.side<0)expect(light.top+light.height).toBeLessThan(43);
+    }
+    floors.forEach((extent,floor)=>{
+      let edge=-extent;
+      for(const {centre,width,head,height,shaded} of suiteBays(style,floor)){
+        expect(centre-width/2-edge).toBeGreaterThanOrEqual(4);
+        expect(head).toBeGreaterThan(shaded?5:2);
+        expect(width/height).toBeLessThan(1.25);
+        expect(height).toBeGreaterThanOrEqual(12);
+        expect(head+height).toBeLessThan(style===2?24:20);
+        if(!floor && Math.abs(centre)<width/2+6)expect(15+head+height).toBeLessThan(37);
+        edge=centre+width/2;
+      }
+      expect(edge).toBeLessThan(extent);
+    });
   });
 });

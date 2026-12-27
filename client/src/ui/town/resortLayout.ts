@@ -35,6 +35,35 @@ export function wingBays(style:number){
   return rows.filter(row=>row.outer-row.inner>=9 && row.bottom-row.top>=12);
 }
 
+// The west sign pier owns the entire storefront level. A merged
+// wing can still have exposed glass above the sign's support beam.
+export function wingLights(style:number){
+  return wingBays(style).flatMap(({inner,outer,top,bottom})=>
+    ([-1,1] as const).flatMap(side=>{
+      const sill=side<0?Math.min(bottom,43):bottom;
+      if(sill-top<14)return [];
+      return [{side,left:(side<0?-outer:inner)+2,top:top+4,
+        width:outer-inner-4,height:sill-top-7}];
+    }));
+}
+
+// Measure the glass between the shade and the rail. One upper slab per
+// setback, with a solid spandrel behind the shop's centre badge.
+export function suiteBays(style:number,floor:number){
+  const half=seafront[style].floors[floor];
+  const count=Math.floor((2*half-4)/20);
+  const pitch=(2*half-4)/count;
+  const shaded=style===1||style===4;
+  const head=shaded?6:4;
+  const sill=style===2?23:19;
+  return Array.from({length:count},(_,i)=>{
+    const centre=-half+2+pitch*(i+.5);
+    const width=Math.min(16,pitch-6);
+    const end=floor===0 && Math.abs(centre)<width/2+6?Math.min(sill,20):sill;
+    return {centre,width,head,height:end-head,shaded};
+  });
+}
+
 export const shops=seafront.map(site=>site.centre);
 
 // All walking axes are local multiples of the four-unit routing grid.
