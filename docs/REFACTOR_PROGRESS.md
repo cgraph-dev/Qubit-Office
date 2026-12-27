@@ -607,3 +607,17 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   change ba8e07ca. All 24 night apertures, 41 distinct room views and 34 sites
   at day, dusk and night passed.
 - [ ] Other small structures, live crowd routing and extended device tests.
+
+### 2026-12-27 — Campus counters and garden pavilions
+- [x] Fit campus café equipment to the display height, share the HQ sprite
+  sizing helper with kiosks, and anchor campus lights to the counter posts.
+- [x] Draw the cloister and marina pavilions at their post bases. Place
+  the dome behind the ridge and attach the swinging bell to the crossbeam.
+- [x] Chromium 960 × 540 comparison from 64ffaa87 to cf8f91ee in
+  ~/Projects/Qubit-City-Review/window-frames/pavilions/ includes comparison.jpg,
+  weather.jpg and bell.png. Reviewed all five sites in day, night and rain.
+  The three campus counters use staged front and rear walker samples.
+- [x] Typecheck, 223 tests in 23 files, production build, 33 animation
+  comparisons including bell clearance and fixed-time repeat, 24 aperture
+  cases, 41 distinct room views and 34 facade sites per lighting pass passed.
+- [ ] Other small structures, live crowd routing and extended device tests.
