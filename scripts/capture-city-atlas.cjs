@@ -118,7 +118,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         for(const [name,[x,y,counter]] of Object.entries(views)){
           for(const [label,hour,sky] of [['day',13,''],['night',23,''],['rain',18.6,'rain']]){
             c.reset();
-            paint(x,y,11,'none',hour,name==='chapel'?7:counter?(x===387?8:5):name==='wheel'?3.25:name==='carousel'?4:['ring','westCrane','eastCrane','cable'].includes(name)?6:['pool','football','court','barn','beacon'].includes(name)?4:name.startsWith('resort')?2:name==='campus'||name==='terraceCafe'?3:1.55,false,sky,undefined,counter);
+            paint(x,y,11,'none',hour,name==='chapel'?5.8:counter?(x===387?8:5):name==='wheel'?3.25:name==='carousel'?4:['ring','westCrane','eastCrane','cable'].includes(name)?6:['pool','football','court','barn','beacon'].includes(name)?4:name.startsWith('resort')?2:name==='campus'||name==='terraceCafe'?3:1.55,false,sky,undefined,counter);
             frames[name+'-'+label]=canvas.toDataURL();
           }
         }

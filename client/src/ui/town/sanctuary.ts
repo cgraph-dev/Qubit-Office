@@ -241,7 +241,7 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     windowFrame(c,'chapel',x-width/2,y,width,height,(u,v,w,h)=>{
       box(u,v,w,h,'#55437a');
       const light=.5+.5*Math.sin(t*3+x);
-      box(u+.15*w,v,.7*w,h,light>.5?'#f4af64':'#e79557');
+      box(u+.15*w,v,.7*w,h,'#e79557');
       box(x-.17*w,v+.36*h,.34*w,h*(.42+.18*light),sun);
       box(u,v+h*.72,w,.35,ink);
     });
@@ -264,7 +264,7 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
   r(31,20,19,19,stone);
   for(let j=0;j<6;j++){
     r(31,21+3*j,19,1,'#7b7489');
-    r(32+3*(j%2),22+3*j,3,1,trim);
+    if(j===0)r(32,22,3,1,trim);
   }
   for(const x of [33,48])lancet(x,25,3,10);
   gable(c,29,4,23,16,'#68548c','#362e55',stone,trim,4);
