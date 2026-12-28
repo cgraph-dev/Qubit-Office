@@ -196,3 +196,7 @@ it('keeps the entertainment garden beds outside walking lanes',async()=>{
       for(let y=Math.ceil(top/4);y<=bottom/4;y++)
         expect(walking.walkable(x,y),[x*4,y*4].join(',')).toBe(false);
 });
+
+it('keeps the cafe frontage connected to the ridge and relocated hotel crossing',()=>{
+  for(let x=588;x<=684;x+=4)expect(walking.walkable(x/4,120/4),String(x)).toBe(true);
+});
