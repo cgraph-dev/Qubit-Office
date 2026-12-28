@@ -1248,3 +1248,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Rounded both inlet and outlet banks. Shared their footprint with the lake reflections and vegetation checks. Separated visible edges from the continuous river centreline after the connectivity test detected isolated summit water.
 - [x] Final mainland check, typecheck, production build and 235 tests in 30 suites passed. Inspected six day/night frames and the enlarged outlet. Compare the first two rows in ~/Projects/Qubit-City-Review/map-audit/verges/valley-banks-review.png. The projecting bank fragment is gone. A fine join remains on the east rim at double magnification.
 - [ ] Continue the island-wide road, fence, vegetation and shoreline overlap review.
+
+### Valley shoreline and trail decks | 5af73c4a
+- [x] Painted each bank material across the lake and river together. Extended three decks to dry land, reserved canopy and water highlight clearance, and continued the east trail across the city tile.
+- [x] The new deck sampling assertion caught a north crossing mismatch at grid cell 464,-92. Aligned the route and deck. Final 235 tests in 30 suites, typecheck, production build, mainland, sidewalks and geography passed. Geography covered 39 paths, 53,412 walking cells, 49 sites and 117 footprints.
+- [x] Inspected the outlet seam at 3x and 12 day/night captures including all three bridge approaches. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/crossings-review.png, crossings/ and crossings-*.log.
+- [ ] Continue the wider road border, building fence, shoreline and vegetation audit outside the valley.
