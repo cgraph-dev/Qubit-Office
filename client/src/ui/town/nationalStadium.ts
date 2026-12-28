@@ -1,7 +1,5 @@
 import { stadiumCentre, stadiumScale } from './stadiumPlan';
-import { appearanceFromSeed, characterSprite } from '../../art';
 import { planMetres as m } from '../../art/town/cityScale';
-import { groundPitch } from '../../art/town/projection';
 
 type C = CanvasRenderingContext2D;
 export const arena = {...stadiumCentre, length:m(105),width:m(68),radius:m(36.5),straight:m(84.39),lane:m(1.22)};
@@ -147,29 +145,13 @@ export function stadiumLife(c:C,t:number,night:number){
   const view=c.getTransform();
   if(view.a*(arena.x-940)+view.e>c.canvas.width||view.a*(arena.x+940)+view.e<0)return;
   c.save();c.translate(arena.x,arena.y);c.scale(stadiumScale,stadiumScale);
-  // A timed passing drill uses the same actor scale as the street crowd.
-  const stations=[[-260,60],[-128,-104],[96,-134],[270,40],[134,150],[-85,112]];
-  const pass=t/2.6, index=Math.floor(pass)%stations.length;
-  const points=stations.map(([x,y],i)=>({x:x+23*Math.sin(t*.86+i),y:y+18*Math.cos(t*1.1+i)}));
-  const from=points[index],to=points[(index+1)%points.length];
-  const phase=Math.min(1,(pass%1)*1.25);
-  for(const [i,p] of points.entries()){
-    const s=characterSprite({appearance:appearanceFromSeed(40+i,{}),pose:'walk',dir:Math.cos(t*.86+i)>0?'right':'left',frame:Math.floor(6*t+i)%4});
-    c.save();c.translate(p.x,p.y);c.scale(.5/stadiumScale,.5/stadiumScale/groundPitch);
-    c.drawImage(s.canvas,-s.ax,-s.ay);c.restore();
-  }
-  c.save();c.translate(from.x+(to.x-from.x)*phase,from.y+(to.y-from.y)*phase);
-  c.fillStyle=navy;c.beginPath();c.arc(0,0,2,0,2*Math.PI);c.fill();
-  c.fillStyle=white;c.beginPath();c.arc(0,-1.2,1.6,0,2*Math.PI);c.fill();c.restore();
-  for(let i=0;i<6;i++){
-    const r=radius+lane*(i+.5);
-    const {x,y,dx,dy}=onOval(m(t*(6+i*.09)+i*4),r);
-    const dir=Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up';
-    const actor=characterSprite({appearance:appearanceFromSeed(158+i,{}),pose:'walk',dir,frame:Math.floor(10*t+i)%4});
-    c.save();c.translate(x,y);c.scale(.5/stadiumScale,.5/stadiumScale/groundPitch);
-    c.drawImage(actor.canvas,-actor.ax,-actor.ay);c.restore();
-  }
   for(const x of [-560,560])for(const y of [-445,445]){
+    if(night>0){
+      const pool=c.createRadialGradient(x,y-48,0,x,y-48,186);
+      pool.addColorStop(0,'#fff6d2');pool.addColorStop(1,'#ffecaa00');
+      c.save();c.globalAlpha=night*(.46+.025*Math.sin(t*2+x));
+      c.fillStyle=pool;c.fillRect(x-186,y-234,372,372);c.restore();
+    }
     c.fillStyle=navy;c.fillRect(x-4,y-56,8,56);c.fillRect(x-34,y-80,68,28);
     for(let j=0;j<12;j++){
       c.fillStyle=night>.25?'#fffbd9':'#b1cfdb';c.fillRect(x-32+j%6*11,y-77+Math.floor(j/6)*12,9,10);

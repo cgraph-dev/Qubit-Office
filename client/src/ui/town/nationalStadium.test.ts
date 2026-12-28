@@ -120,3 +120,33 @@ it('links the six lakeside doors to the coastal walk at the marked crossings',as
     expect(bars).toEqual([lakeCrossings[x<5200?0:1]]);
   }
 });
+
+import {entrance,sessionLength,stadiumFrame,stadiumGame} from './stadiumGame';
+it('routes real visitors to the pitch and releases recalled players',()=>{
+  const path=directions(lots.tower[0],lots.tower[1],...entrance);
+  expect(path.slice(-2)).toEqual([...entrance]);
+  const game=stadiumGame();
+  expect(game.join('one',10)).toBe(true);
+  expect(game.join('two',11)).toBe(true);
+  expect(game.join('three',12)).toBe(false);
+  game.leave('one',20);
+  expect([...game.seats]).toEqual([['two',1]]);
+  expect(game.expired(20+sessionLength)).toBe(true);
+});
+it('keeps players inside the pitch, switches possession and records completed shots',()=>{
+  for(const sides of [[0],[1],[0,1]]){
+    const first=stadiumFrame(0,sides,1);
+    expect(first.players[0].y).toBe(entrance[1]);
+    for(let i=8;i<80;i+=.25){
+      const f=stadiumFrame(i,sides,1);
+      expect(sides).toContain(f.owner);
+      for(const p of f.players){
+        expect(Math.abs(p.x-2*arena.x)).toBeLessThan(arena.length*stadiumScale);
+        expect(Math.abs(p.y-2*arena.y)).toBeLessThan(arena.width*stadiumScale);
+      }
+    }
+    const last=stadiumFrame(sessionLength,sides,1);
+    expect(last.score[0]+last.score[1]).toBe(5);
+    expect(last.players[0].y).toBe(entrance[1]);
+  }
+});
