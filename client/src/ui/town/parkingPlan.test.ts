@@ -1,3 +1,4 @@
+import { lightSites } from './nightNetwork';
 import { expect,it } from 'vitest';
 import { carParks,nearParking } from './parkingPlan';
 import { directions,walking } from './harbor';
@@ -16,4 +17,9 @@ it('connects each parking walk to the fairground and keeps cars off the walk gri
       }
     }
   }
+});
+
+it('keeps light poles and their lanterns clear of parking bays and entrances',()=>{
+  const conflicts=lightSites().filter(({x,y,path})=>nearParking(x,y,8,path?11:17));
+  expect(conflicts).toEqual([]);
 });

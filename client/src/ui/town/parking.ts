@@ -1,4 +1,4 @@
-import { type CarPark } from './parkingPlan';
+import type { CarPark } from './parkingPlan';
 import { asphalt,sidewalkStone } from './streetMaterials';
 import { streetProp } from './streetProps';
 import { roadVehicle } from './vehicles';
@@ -15,7 +15,7 @@ export function paintParking(c:C,lot:CarPark){
   walk.moveTo(route[0],route[1]);
   for(let i=2;i<route.length;i+=2)walk.lineTo(route[i],route[i+1]);
   c.lineCap=c.lineJoin='round';
-  c.strokeStyle='#756656';c.lineWidth=13;c.stroke(walk);
+  if(road===-480){c.strokeStyle='#756656';c.lineWidth=13;c.stroke(walk);}
   c.strokeStyle=paving;c.lineWidth=11;c.stroke(walk);
   const end=Math.abs(back-road)-7, aisle=end-34, lip=aisle-22;
   const box=(x:number,d:number,w:number,h:number,color:string|CanvasPattern)=>{
@@ -34,9 +34,10 @@ export function paintParking(c:C,lot:CarPark){
     const x=left+10+i*20;
     box(x-6,end-3,12,2,'#262738');
     box(x-6,end-4,12,1.6,'#efb756');
-    if((i*3+Math.abs(left+back))%7<2)continue;
+    const seed=left/4+side*11+Math.abs(road);
+    if((i*3+seed)%7<2)continue;
     c.save();c.translate(x,road+side*(aisle+16));
-    roadVehicle(c,[1,3,7,2,4,0][(i+left/4+Number(side>0))%6],side*Math.PI/2,0,false,true);
+    roadVehicle(c,[1,3,7,2,4,0][(i+seed)%6],side*Math.PI/2,0,false,true);
     c.restore();
   }
   // Low planted refuge between driveways, behind the public sidewalk.
@@ -48,7 +49,7 @@ export function paintParking(c:C,lot:CarPark){
     }
   }
   // Enamel parking sign on the end kerb, drawn upright on either bank.
-  const x=left+26,y=road+side*(lip+3);
+  const x=left+26,y=road+side*(lip-2)+(side>0?4:0);
   c.fillStyle='#252b44';c.fillRect(x-1,y-12,2,12);c.fillRect(x-5,y-19,10,11);
   c.fillStyle='#2875ab';c.fillRect(x-4,y-18,8,9);
   c.fillStyle='#fff4d7';c.fillRect(x-2,y-17,1.5,7);
