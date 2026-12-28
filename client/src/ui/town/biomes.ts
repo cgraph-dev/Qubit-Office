@@ -69,10 +69,10 @@ export function snowfield(c: C, north: boolean) {
 const trees = new Map<string, HTMLCanvasElement>();
 // Draw the canopy at three samples per sprite pixel. Its world footprint
 // and foot anchor stay fixed for culling, wind and door clearance.
-export function regionalTree(s: Sprite, pine: boolean, x: number, y: number) {
+export function regionalTree(s: Sprite, pine: boolean, x: number, y: number, irrigated=false) {
   const n = Math.abs(Math.sin(x * 13.42 + y * 38.1) * 4331) % 1;
   const depth = snowDepth(x, y);
-  if (aridity(x, y) > .12 + n * .7) return datePalm(s, n > .5 ? 1 : -1);
+  if (!irrigated && aridity(x, y) > .12 + n * .7) return datePalm(s, n > .5 ? 1 : -1);
   const frost = depth > 4 + 16 * n;
   const variant = Math.floor(n * 7);
   const kind = pine ? (frost ? 'snow' : 'fir') :

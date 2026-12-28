@@ -15,10 +15,10 @@ export type StreetProp = keyof typeof anchors;
 const ink='#242437', gold='#ffc56a', light='#fff5cf';
 const cache = new Map<string,HTMLCanvasElement>();
 
-export function streetProp(kind:StreetProp,x:number,y:number,seed=0) {
+export function streetProp(kind:StreetProp,x:number,y:number,seed=0,irrigated=false) {
   const [width,height,ax,ay]=anchors[kind];
   if(kind==='tree'||kind==='pine'){
-    const canvas=regionalTree({canvas:{width,height},ax,ay},kind==='pine',x,y);
+    const canvas=regionalTree({canvas:{width,height},ax,ay},kind==='pine',x,y,irrigated);
     return {canvas,width,height,ax,ay};
   }
   const variation=Math.abs(Math.floor(seed))%4;

@@ -1,4 +1,4 @@
-import { cityBorders, plantedBorders } from './gardenStreets';
+import { cityBorders, plantedBorders, grove, hedge, gardenFence } from './gardenStreets';
 import { pondFootprint } from './koiCrossing';
 import { roadClearance } from './streetTrack';
 import { coversCrane } from './quayPlan';
@@ -37,7 +37,7 @@ import { courtyards } from './courtyards';
 import { sideCar } from './vehicles';
 import { plaza } from './plaza';
 import { memorial, sanctuary } from './sanctuary';
-import { eastSignBounds, eastStreetCutout } from './eastLots';
+import { eastSignBounds, eastStreetCutout, eastYards, eastBacks } from './eastLots';
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from '../../art/town/greenway';
 import { wind, turf } from '../../art/town/horticulture';
@@ -412,6 +412,8 @@ export function* coast(
     }
   }
   yield;
+  // Wild planting belongs to the forest and uplands. Paved blocks use
+  // surveyed gardens instead of isolated random trees and flower pots.
   for (let row = 0; row < 780; row += 11) {
     yield;
     for (let col = rand(14); col < cityWidth; col += 14) {
@@ -433,9 +435,8 @@ export function* coast(
       )
         continue;
       if (network.nearestWalkable(Math.round(x / 4), Math.round(y / 4), 2)) continue;
-      if (x < 165 || y < 130 || x > 1040 || rand(3) === 0)
-        prop(y < 160 || (x > 1020 && rand(4)) ? 'pine' : 'tree', x, y, 0.4 + rand(30) / 100);
-      else prop(rand(2) ? 'flowers' : 'bush', x, y);
+      if (x<165 || y<130)
+        prop(y<160?'pine':'tree',x,y,.4+rand(30)/100);
     }
   }
   for (const x of [368, 412]) {
@@ -722,6 +723,21 @@ export function* coast(
     }
   }
   plantedBorders(c);
+  for(const {left,right,top,bottom} of eastBacks){
+    lotFloor(c,'grass',left,top,right-left,bottom-top,5);
+    grove(c,left,top,right,bottom);
+  }
+  for(const {left,right,top,bottom} of eastYards){
+    lotFloor(c,'grass',left,top,right-left,bottom-top,3);
+    const mid=(left+right)/2;
+    if(right-left<8){
+      hedge(c,mid,top+4,mid,bottom-2);
+      continue;
+    }
+    hedge(c,mid,top+6,mid,bottom-5);
+    grove(c,left,top,right,bottom-10);
+    gardenFence(c,left+1,right-1,bottom);
+  }
   // Terraced pocket garden east of the exchange, divided by a through path.
   for (const [x, w] of [
     [830, 58],

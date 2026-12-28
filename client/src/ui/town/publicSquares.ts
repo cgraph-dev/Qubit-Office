@@ -275,8 +275,9 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   floor(1040,353,68,63,'grove');
   lotFloor(c,'civic',1067,392,14,39,3);
   lotFloor(c,'civic',1050,387,48,15,3);
+  grove(c,1041,349,1107,385);
   for(const x of [1058,1090]){
-    tree(x,381,.82);
+
     bed(c,x-9,414,18,x===1058?2:1);
     butterflies(x,410);
   }

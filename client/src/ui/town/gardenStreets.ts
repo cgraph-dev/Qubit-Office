@@ -68,10 +68,11 @@ export function hedge(c:C,x:number,y:number,u:number,v:number){
 
 // Two staggered rows read as one mass of foliage. Bounds apply to the
 // whole crown, not just the trunk, keeping the public walk unobstructed.
-export function grove(c:C,left:number,top:number,right:number,bottom:number){
+export function groveTrees(left:number,top:number,right:number,bottom:number){
   const rand=mulberry32(7919*left+17*top);
   const width=right-left,height=bottom-top;
   const scale=Math.min(.82,width/36,height/48);
+  if(scale<=0)return [];
   const trees=[];
   for(let row=0;row<2;row++){
     const step=scale*21;
@@ -84,8 +85,12 @@ export function grove(c:C,left:number,top:number,right:number,bottom:number){
       trees.push({x,y,k,pine:rand()<.23});
     }
   }
-  for(const {x,y,k,pine} of trees.sort((a,b)=>a.y-b.y)){
-    const s=streetProp(pine?'pine':'tree',x,y);
+  return trees.sort((a,b)=>a.y-b.y);
+}
+
+export function grove(c:C,left:number,top:number,right:number,bottom:number){
+  for(const {x,y,k,pine} of groveTrees(left,top,right,bottom)){
+    const s=streetProp(pine?'pine':'tree',x,y,0,true);
     c.drawImage(s.canvas,x-s.ax*k,y-s.ay*k,s.width*k,s.height*k);
   }
 }

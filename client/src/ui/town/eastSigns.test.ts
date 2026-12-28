@@ -20,3 +20,31 @@ it.each([['borough',2],['redstreet',2],['vice',1],['base',2],['airport',8]] as c
       expect(signs[1].x).toBeGreaterThan(2*x);
     }
   });
+
+it('separates the eastern side gardens from public routes',async()=>{
+  const {eastYards,eastBacks}=await import('./eastLots');
+  const {walking}=await import('./harbor');
+  for(const {left,right,top,bottom} of [...eastYards,...eastBacks]){
+    for(let i=Math.ceil(left/4);i<=right/4;i++)for(let j=Math.ceil(top/4);j<=bottom/4;j++)
+      expect(walking.walkable(i,j),[i*4,j*4].join(',')).toBe(false);
+  }
+});
+
+it('keeps layered crowns inside their planted boundaries and in depth order',async()=>{
+  const {groveTrees}=await import('./gardenStreets');
+  const {eastYards,eastBacks}=await import('./eastLots');
+  for(const {left,top,right,bottom} of [...eastYards,...eastBacks]){
+    if(right-left<8)continue;
+    const trees=groveTrees(left,top,right,bottom);
+    expect(trees.length).toBeGreaterThan(1);
+    let last=top;
+    for(const {x,y,k} of trees){
+      expect(x-18*k).toBeGreaterThanOrEqual(left);
+      expect(x+18*k).toBeLessThanOrEqual(right);
+      expect(y-45*k).toBeGreaterThanOrEqual(top);
+      expect(y+3*k).toBeLessThanOrEqual(bottom);
+      expect(y).toBeGreaterThanOrEqual(last);
+      last=y;
+    }
+  }
+});

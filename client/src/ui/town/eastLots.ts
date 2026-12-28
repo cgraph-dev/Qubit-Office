@@ -26,10 +26,10 @@ export const eastLots: Record<string, Plot> = {
   vice: entrance([1664, 732, 162, 112],[136, 94],68,88 * marketScale),
   island: entrance([2016, 944, 288, 150],[224, 108],112,67),
   airport: entrance(expanded.airport,[544,132],272,117),
-  base: entrance([1904,340,158,138],[148,140],74,guardLane.sill),
-  trailers: entrance([1712,332,156,142],[148,128],camp.doors[1],camp.sill,cityScale.homeOpening),
-  borough: entrance([1712, 552, 156, 164],[148, 150],74,144),
-  redstreet: entrance([1904, 552, 154, 164],[148, 150],74,144),
+  base: entrance([1904,340,144,128],[148,140],74,guardLane.sill),
+  trailers: entrance([1712,332,124,122],[148,128],camp.doors[1],camp.sill,cityScale.homeOpening),
+  borough: entrance([1712, 552, 124, 142],[148, 150],74,144),
+  redstreet: entrance([1904, 552, 124, 142],[148, 150],74,144),
 };
 export function eastThreshold(site:string) {
   const [x,y]=eastLots[site].door;
@@ -238,3 +238,18 @@ export function eastStreetCutout(id:string){
   }
   return mask;
 }
+
+// Keep the existing street frontage as a planted setback when a building
+// recedes. Stop before the public lane, parade gate and bus approaches.
+export const eastBacks=['borough','redstreet'].map(id=>{
+  const [x,y,,h]=eastLots[id].lot;
+  return {left:x-77,right:x+77,top:y-h-12,bottom:y-h+17};
+});
+export const eastYards=['trailers','base','borough','redstreet'].flatMap(id=>{
+  const [x,y,w,h]=eastLots[id].lot;
+  return [-1,1].map(side=>({
+    left:side<0?x-77:x+w/2,
+    right:side<0?x-w/2:x+77,
+    top:y-h,bottom:y-8,
+  }));
+});

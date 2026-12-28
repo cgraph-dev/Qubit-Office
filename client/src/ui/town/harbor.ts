@@ -30,7 +30,7 @@ import { facadeHeight } from '../../art/town/projection';
 import type { Lane, Lot } from '../../world/town/catalog';
 import { residences, terracePaths } from './residential';
 import { zooAnnex } from './zoo';
-import { eastLots } from './eastLots';
+import { eastLots, eastYards, eastBacks } from './eastLots';
 import { groundTiles } from './groundTiles';
 import { serviceLots } from './serviceDoors';
 import { trainAt, railLines } from './railSchedule';
@@ -455,6 +455,10 @@ function connect() {
     plan.fill(l, top, Math.floor((x + w / 2) / 4) - l + 1, y / 4 - top, BLOCKED);
   }
   for(const left of [1364,1472])plan.fill(left/4,55,23,33,BLOCKED);
+  for(const {left,right,top,bottom} of [...eastYards,...eastBacks]){
+    const start=Math.ceil(left/4),row=Math.ceil(top/4);
+    plan.fill(start,row,Math.floor(right/4)-start+1,Math.floor(bottom/4)-row+1,BLOCKED);
+  }
   for(const {x,top,bottom,width} of cityBorders){
     const left=Math.ceil((x-width/2)/4);
     plan.fill(left,top/4,Math.floor((x+width/2)/4)-left+1,(bottom-top)/4+1,BLOCKED);
