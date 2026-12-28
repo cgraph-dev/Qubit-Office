@@ -41,12 +41,19 @@ function westGarden() {
   // Vary the coping and planting with the habitat, from ice to savanna.
   for (const [i,[x,y]] of overlooks.entries()) {
     const trim=habitatTrim[i];
-    oval(x,y-20,38,22,'#253843');
-    oval(x,y-21,37,21,trim);
-    oval(x,y-21,36,20,'#3b5552');
+    g.fillStyle='#192e374d';g.beginPath();g.roundRect(x-39,y-55,79,61,12);g.fill();
+    g.fillStyle=i<2?'#467761':'#819449';g.beginPath();g.roundRect(x-40,y-61,79,64,10);g.fill();
+    for(const d of [-1,1])for(let n=0;n<3;n++){
+      const u=x+d*(32-n*4),v=y-49-3*n;
+      oval(u,v,6,6,'#244a45');oval(u-1,v-1,5,4,i===0?'#84b0bb':'#64964d');
+      oval(u-1,v-3,3,1,i===0?'#eefbff':'#bcdb78');
+    }
+    oval(x,y-30,41,31,'#253843');
+    oval(x,y-31,40,30,trim);
+    oval(x,y-31,39,29,'#3b5552');
     for(let j=0;j<20;j++){
       const a=j*Math.PI/10;
-      const u=x+35*Math.cos(a), v=y-21+19*Math.sin(a);
+      const u=x+37*Math.cos(a), v=y-31+27*Math.sin(a);
       if(u>-21 || v>y-8)continue;
       if(i===0){
         stroke(`M${u-2} ${v}l2 -3 2 3`,2,'#d7f8ff');
@@ -61,12 +68,12 @@ function westGarden() {
     }
   }
   g.lineCap='butt';
-  const route = `M${boardwalkX} 394V584 `+overlooks.map(([x,y])=>`M${boardwalkX} ${y}H${x}`).join(' ');
+  const route = `M${boardwalkX} 360V584 `+overlooks.map(([x,y])=>`M${boardwalkX} ${y}H${x}`).join(' ');
   for(const [w,col] of [[12,ink],[11,'#926352'],[9,'#fed89c'],[8,'#ce9965']] as const) stroke(route,w,col);
-  for(let y=394;y<584;y+=3){
+  for(let y=360;y<584;y+=3){
     r(boardwalkX-4,y,8,.55,'#986053');
     r(boardwalkX-4,y+.55,8,.4,'#ffdea2');
-    if ((y-394)%12===0) {
+    if ((y-360)%12===0) {
       r(boardwalkX+4,y-3,2,4,ink); r(boardwalkX+4,y-3,2,1.5,ivory);
     }
   }
@@ -84,15 +91,15 @@ function westGarden() {
 export function zooAnnex(c: C, t: number, stop?:number, elapsed=0, night=0) {
   const m=c.getTransform();
   if (180*m.a+m.e<0 || zooWest.x*2*m.a+m.e>c.canvas.width ||
-      760*m.d+m.f>c.canvas.height || 1170*m.d+m.f<0) return;
+      zooWest.y*2*m.d+m.f>c.canvas.height || 1170*m.d+m.f<0) return;
   const {box:r,stroke,oval}=tools(c);
   c.save();
   c.scale(2,2);
   c.drawImage(westGarden(),zooWest.x,zooWest.y,zooWest.w,zooWest.h);
   for(const [i,[x,y]] of overlooks.entries()){
     c.save();
-    c.translate(x,y-21);
-    c.scale(.38,.39);
+    c.translate(x,y-31);
+    c.scale(.431,.593);
     const rim=new Path2D('M-80 -8 Q-83 -36 -45 -37 Q30 -52 68 -28 Q99 -1 70 28 Q53 46 -18 40 Q-89 41 -80 -8Z');
     c.lineWidth=9;c.strokeStyle='#263c37';c.stroke(rim);
     c.lineWidth=5;c.strokeStyle=habitatTrim[i];c.stroke(rim);
@@ -101,7 +108,7 @@ export function zooAnnex(c: C, t: number, stop?:number, elapsed=0, night=0) {
     animals(c,i,t,i===stop?feedingRail(i, elapsed).progress:0,true);
     c.restore();
     for(let j=-4;j<=4;j++){
-      const u=x+j*5, v=y-4-j*j*.23;
+      const u=x+j*6, v=y-4-j*j*.35;
       r(u-2.6,v-3,5.3,1.6,'#53383b');
       r(u-2.6,v-3,5.3,.5,'#ffdf97');
       r(u-1,v-4,2,5,ink);

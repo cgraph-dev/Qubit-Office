@@ -75,7 +75,7 @@ it('keeps walkers on both sides of each frontage and returns open air visitors w
       if (id === 'zoo' && pt.x < -w / 2) {
         const u=(x+pt.x)/2-annexOffset[0], v=((y+pt.y)/2-annexOffset[1])/annexPitch;
         const bridge = Math.abs(v-bridgeY)<1e-6 && u>=boardwalkX;
-        const spine = Math.abs(u-boardwalkX)<1e-6 && v>=bridgeY && v<=overlooks[3][1];
+        const spine = Math.abs(u-boardwalkX)<1e-6 && v>=overlooks[0][1] && v<=overlooks[3][1];
         const branch = overlooks.some(([a,b])=>Math.abs(v-b)<1e-6 && u>=a && u<=boardwalkX);
         expect(bridge || spine || branch, 'western habitat walk').toBe(true);
       } else if (id === 'cemetery' && pt.y > 0) {

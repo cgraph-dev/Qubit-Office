@@ -1,14 +1,14 @@
 // Half-scale landscape coordinates, shared by the west path and the visitor route.
 // The bridge meets the viewing walk at the giraffe enclosure.
-export const zooWest = { x: -88, y: 386, w: 86, h: 198 };
+export const zooWest = { x: -98, y: 296, w: 96, h: 288 };
 export const bridgeY = 432.5;
 export const boardwalkX = -12;
 export const zooDeckRise = 52;
 export const overlooks = [
-  [-49, bridgeY],
-  [-44, 480],
-  [-50, 528],
-  [-45, 576],
+  [-57, 360],
+  [-56, bridgeY],
+  [-57, 504],
+  [-56, 576],
 ] as const;
 
 // Leave the keeper on the public deck, outside both rows of enclosures.

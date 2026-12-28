@@ -13,8 +13,8 @@ import type { Lot } from '../../world/town/catalog';
 export const expanded: Record<string, Lot> = {
   farm: [1080, 1452, 304, 184],
   airport: [terminalGate, terminalY, terminalSpan, terminalDepth],
-  castle: [2656, 580, 80, 96],
-  cemetery: [2752, 580, 84, 84],
+  castle: [2656, 580, 84, 100],
+  cemetery: [2752, 580, 88, 110],
   garden: [2744, 1020, 496, 294],
   zoo: [3228, 596, 248, 192],
   school: [3416, 516, 96, 86],
@@ -33,7 +33,7 @@ const deck = expanded.zoo[1]-zooDeckRise;
 // The two paths around the fountain avoid the benches. The timber section
 // below them is drawn by the zoo, so only its landings need stone.
 export const zooLinks = [
-  [spine,388,spine,416,3000,416,3000,480,spine,480,spine,516],
+  [spine,388,spine,416,spine,480,spine,516],
   [spine,416,3052,416,3052,480,spine,480],
   [spine,668,spine,684],
   [3344,deck,3360,deck],

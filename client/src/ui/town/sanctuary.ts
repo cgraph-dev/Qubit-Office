@@ -247,6 +247,8 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
       box(u,v+h*.72,w,.35,ink);
     });
   }
+  c.save();
+  c.translate(40.5,44);c.scale(1.34,1);c.translate(-40.5,-44);
   oval(40, 39, 20, 3, '#29494c');
   for (const x of [26,54]) {
     const centre=x+.5;
@@ -266,6 +268,11 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
   for(let j=0;j<6;j++){
     r(31,21+3*j,19,1,'#7b7489');
     if(j===0)r(32,22,3,1,trim);
+  }
+  for(const side of [-1,1]){
+    const x=side<0?31:48;
+    r(x,21,2,17,slate);r(x,21,1,16,trim);
+    ledge(c,x-1,35,4,2,slate,trim);
   }
   for(const x of [33,48])lancet(x,25,3,10);
   gable(c,29,4,23,16,'#68548c','#362e55',stone,trim,4);
@@ -294,6 +301,7 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     r(34 - i, 39 + 2 * i, 13 + 2 * i, 2, slate);
     r(34 - i, 39 + 2 * i, 13 + 2 * i, 1, trim);
   }
+  c.restore();
   for (const side of [-1, 1]) {
     // Drift along the yews, outside the two reading spots.
     const x = mid + side * 32 + Math.sin(t * 0.92) * 1.8;

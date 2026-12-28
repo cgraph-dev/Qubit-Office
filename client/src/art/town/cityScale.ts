@@ -69,7 +69,7 @@ const skyline: Record<string, [number, number]> = {
   market: [2, 2.4], cafe: [3, 3], restaurant: [1, 2.8], station: [2, 2],
   bank: [3, 3], exchange: [2, 3.6], brokerage: [2, 3.6], tech: [3, 3.6],
   arcade: [3, 2.1], police: [3, 1.5], prison: [3, 2.7], school: [2, 5],
-  homes: [2, 3.6], suburb: [2, 4.2], castle: [2, 5.8],
+  homes: [2, 3.6], suburb: [2, 4.2], castle: [3, 5.2],
 };
 export function elevationTarget(id: string) {
   const section = skyline[id];

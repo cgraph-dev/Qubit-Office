@@ -399,7 +399,12 @@ function westPoint(x: number, y: number): Point {
 }
 const crossing = drivePath([[-124, -2*zooDeckRise], westPoint(boardwalkX, bridgeY)]);
 const westSpine = drivePath([westPoint(boardwalkX, bridgeY), westPoint(boardwalkX, overlooks[3][1])]);
-const stops = overlooks.map(([x, y]) => drivePath([westPoint(boardwalkX, y), westPoint(x, y)]));
+// The penguin shelf is north of the bridge. Return to the junction
+// before continuing down the south spine, using the same timed walk.
+const spineDistance=(y:number)=>Math.max(0,y-bridgeY)*2*annexPitch;
+const stops = overlooks.map(([x, y]) => drivePath([
+  ...(y<bridgeY?[westPoint(boardwalkX,bridgeY)]:[]),westPoint(boardwalkX,y),westPoint(x,y)
+]));
 const feeding = 4;
 const westStart = 6.2 + promenades.get('zoo')!.walk + yards.zoo.seconds;
 const westDuration = (crossing.length + westSpine.length + stops.reduce((n, d) => n + d.length, 0)) * 2 /
@@ -408,7 +413,7 @@ const westDuration = (crossing.length + westSpine.length + stops.reduce((n, d) =
 // seconds since arrival so the feeding rail and map agree on contact.
 const feedTimes = stops.map((path, i) => {
   const prior = stops.slice(0, i).reduce((sum, p) => sum + 2 * p.length / walkingSpeed + feeding, 0);
-  const approach = crossing.length + 2 * annexPitch * (overlooks[i][1] - bridgeY) + path.length;
+  const approach = crossing.length + spineDistance(overlooks[i][1]) + path.length;
   return westStart + prior + approach / walkingSpeed;
 });
 
@@ -429,7 +434,7 @@ export function zooTour(age: number) {
   if (t < cross) return { elapsed: age, feet: position(crossing,t,false) };
   t -= cross;
   for (const [index, path] of stops.entries()) {
-    const start = (overlooks[index][1] - bridgeY) * 2 * annexPitch / walkingSpeed;
+    const start = spineDistance(overlooks[index][1]) / walkingSpeed;
     if (t < start) return { elapsed: age, feet: position(westSpine,t,false) };
     const walk = path.length / walkingSpeed;
     if (t < start + walk) return { elapsed: age, feet: position(path,t-start,false) };

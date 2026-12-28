@@ -423,6 +423,17 @@ export function building(
       crown(c, d - 3, v, 30, 32, '#734597', '#fac587');
       for (const y of d === 38 ? [57] : [v + 36, v + 53]) glass(d + 8, y, 8, 12, true);
     }
+    // Deep copper string courses separate the tower storeys. The mullions
+    // sit inside the recess rather than across the spire or the rose window.
+    for(const x of [5,71]){
+      for(const y of [48,65,84]){
+        ledge(c,x-1,y,26,2,'#483755','#dba769');
+        for(let i=0;i<5;i++)r(x+1+i*5,y+2,2,1.3,'#372741');
+      }
+      for(const u of [x+2,x+20]){
+        r(u,49,1,35,'#c7ab9d');box(u-1,85,4,6,'#998698');
+      }
+    }
     disc(50, 45, 11, ink);
     disc(50, 45, 10, gold);
     disc(50, 45, 9, '#522869');

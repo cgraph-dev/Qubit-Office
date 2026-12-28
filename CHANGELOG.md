@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- Agentes disponíveis podem ir ao Qubit Stadium, treinar e disputar partidas com placar. As trilhas ganharam curvas, o rio ganhou reflexos, o zoológico tem recintos maiores e a capela e o castelo ganharam novas fachadas.
+
 - Os pinheiros da costa norte preservam as pontas sobre a areia. A mata a leste da Masmorra atravessa a junção das encostas sem cortes diagonais.
 
 - As entradas da caverna e da masmorra se unem à rocha da serra. O rio ganhou reflexos e espuma sob as pontes. As copas das árvores deixam de ser cortadas nas bordas da imagem e da câmera.

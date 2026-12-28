@@ -34,12 +34,12 @@ type C = CanvasRenderingContext2D;
 // A walled fountain court and a separate timber picnic deck at the aviary.
 function zooCourts(c:C){
   const {box}=tools(c);
-  lotFloor(c,'grove',2958,404,138,88,9);
-  for(const x of [2964,3060]){
+  lotFloor(c,'grove',2954,400,142,272,10);
+  for(const x of [3060]){
     seat(c,x+15,454);
     for(const y of [424,484])bed(c,x,y,30,2);
   }
-  basin(c,3027,448);
+  basin(c,2992,416);
   lotFloor(c,'hearth',3072,630,126,42,5);
   for(const x of [3080,3120,3160]){
     box(x,644,28,14,'#573a44');
@@ -54,7 +54,7 @@ function zooCourts(c:C){
   }
 }
 export function districtGround(layers: StreetLayer[]) {
-  layers.push(...gardenPavilions(), ...campusBuildings(), ...readingLights(), fountainLayer(402,-288), fountainLayer(3027,448), ...resortLights(), ...waterFeatures(), ...marinaFronts());
+  layers.push(...gardenPavilions(), ...campusBuildings(), ...readingLights(), fountainLayer(402,-288), fountainLayer(2992,416), ...resortLights(), ...waterFeatures(), ...marinaFronts());
   // Bake just the shrine and its paths. The coast and boulevards stay vector.
   const tile = document.createElement('canvas');
   tile.width = estate[2] * 3;
@@ -243,7 +243,7 @@ export function districtGround(layers: StreetLayer[]) {
 
     // A sheltered orchard outside the keep and an evergreen buffer behind
     // the chapel. Leave both sides of the crosswalk open at the memorial.
-    for(const [x,y,w,h] of [[2622,594,72,32],[2622,646,72,16],[2716,406,72,30],[2716,458,72,28]]){
+    for(const [x,y,w,h] of [[2622,594,72,32],[2622,646,72,16],[2716,406,72,30],[2716,458,72,8]]){
       gardenFence(c,x,x+w,y+h);
       hedge(c,x,y+h-4,x+w,y+h-4);
       grove(c,x,y,x+w,y+h-6);
