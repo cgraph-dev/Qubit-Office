@@ -15,11 +15,13 @@ export const campusHomes=courts.flatMap(({doors})=>doors.map((x,i)=>({
   x,y:i===1?488:496,lane:532,district:i===1?'homes' as const:'suburb' as const,
 })));
 const gardenLane=436;
-const crossLane=3936;
+// Snap each shared passage to the same four-unit lattice as the walkers.
+export const gardenPassages=courts.flatMap(({doors})=>
+  doors.slice(1).map((x,i)=>4*Math.round((x+doors[i])/8)));
 export const homeWalks=[
   ...campusHomes.map(({x,y,lane})=>[x,y,x,lane]),
   ...courts.map(({west,east})=>[west,gardenLane,east,gardenLane]),
-  [crossLane,gardenLane,crossLane,532],
+  ...gardenPassages.map(x=>[x,gardenLane,x,532]),
 ];
 
 export function gardenFence(c:C,left:number,right:number,y:number){
@@ -134,21 +136,18 @@ export function campusYards(c:C){
     grove(c,left+2,395,right-2,424);
     railing(c,left+2,right-2,429);
     lotFloor(c,'promenade',left,gardenLane-6,right-left,12);
-    if(left<crossLane && right>crossLane)
-      lotFloor(c,'promenade',crossLane-6,gardenLane+6,12,518-gardenLane-6);
-    const seams=[left,...doors.slice(1).map((x,i)=>(x+doors[i])/2),right];
-    for(const [i,x] of seams.entries()){
-      const u=x+(i===0?8:i===doors.length?-8:0);
-      if(u===crossLane){
-        for(const dx of [-11,11])hedge(c,u+dx,449,u+dx,507);
-        continue;
-      }
-      hedge(c,u,448,u,510);
-      grove(c,u-10,444,u+10,505);
+    for(const u of gardenPassages){
+      if(u<=left || u>=right)continue;
+      lotFloor(c,'promenade',u-6,gardenLane+6,12,518-gardenLane-6);
+      for(const dx of [-11,11])hedge(c,u+dx,451,u+dx,505);
+    }
+    for(const u of [left+8,right-8]){
+      hedge(c,u,452,u,508);
+      grove(c,u-8,447,u+8,500);
     }
     for(const {x,y,lane} of campusHomes.filter(h=>doors.includes(h.x))){
       lotFloor(c,'promenade',x-7,y-2,14,lane-y+2);
-      gatedFront(c,x-30,x+30,517,x,9);
+      gatedFront(c,x-28,x+28,516,x,9);
       for(const dx of [-28,11])bed(c,x+dx,513,17,Math.abs(x+dx)%4);
     }
   }
