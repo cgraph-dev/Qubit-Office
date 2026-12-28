@@ -1025,3 +1025,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] 442 tests passed in 54 focused suites. Updated the old 17-crossing inventory to 20 with explicit checks of the new locations and two-direction yielding. Typecheck, production build and diff check passed.
 - [x] Captured 72 frames per browser in Chromium, Firefox and WebKit. Inspected selected terminal, apron, interchange, and overview frames. Split the tree beds around the access lane and included bus shelters in the captures. Evidence at ~/Projects/Qubit-City-Review/map-audit/terminal/{changes,compare}.jpg.
 - [ ] The airport remains west of the stadium. Continue compacting the wider island and landscaping remaining blocks. The additional stands are static. Interactive minimap, live boarding, full frame inspection and performance remain unverified.
+
+### Stadium above the airport | 743a05fa
+- [x] Move the full oval and floodlights north of the runways, rebuild the ring and forecourt, extend the island north, and open the old site to the sea above the lake. Retain the beach pier and school sports lots.
+- [x] Connect both terminal flanks to the stadium loop. Correct the western turn caught by the runway clearance test and replace the path cap covering the stadium entrance. Exercise the airport parking route with the east half of the stadium ring blocked.
+- [x] 444 tests passed in 54 focused suites. Typecheck, production build and diff check passed. Captured 78 frames per browser in Chromium, Firefox and WebKit. Inspected selected island, stadium, gate, day/night and runway approach views. See ~/Projects/Qubit-City-Review/map-audit/north-bowl/{changes,compare}.jpg.
+- [ ] The city remains asymmetric with a long eastern beach and a narrow western core. Continue the western relief and district layout. Interactive navigation, real-time boarding, performance and exhaustive frame review remain unverified.
