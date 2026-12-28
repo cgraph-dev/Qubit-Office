@@ -1062,3 +1062,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Typecheck, build, diff check and 456 tests in 55 focused suites passed with a 15 second test timeout. Mainland connectivity and 11,520 fleet samples passed.
 - [x] Captured 22 frames each in Chromium, WebKit and Firefox. Reviewed selected day and night views including the repaired sand join. See ~/Projects/Qubit-City-Review/map-audit/compact-bay/{comparison.png,engines.png,tests.log,checks.log,build.log}.
 - [ ] Verify older sessions with displaced lake addresses and live indoor transitions. The western civic layout and final visual approval remain open.
+
+### Western civic link and mountain gates | 6825e18d, 09fa5103
+- [x] Connect the theatre crossing and civic doors. Set City Hall and Hotel back within their plots, preserve tram coordinates and keep the planted beds clear of the walking lane.
+- [x] Move Crystal Cave and the Dungeon to opposite sides of the mountain lake. Connect both gates to the ridge circuit and relocate the ritual court. Move the castle and chapel onto a shared walk with a realigned memorial and garden plots. Preserve destination order for resident dispatch.
+- [x] Typecheck, production build, diff check and 458 tests in 55 focused suites passed. Mainland connectivity and 11,520 fleet samples passed. Chromium opened all four venues and traversed the tunnel both ways. Two staged Dungeon reloads retained both residents and inventory.
+- [x] Captured nine day/night pairs per browser and reviewed selected frames from Chromium, Firefox and WebKit. Evidence in ~/Projects/Qubit-City-Review/map-audit/civic-links includes comparison.png, gates.png, engines.png, tests.log, checks.log, gates.log, resume.log and build.log.
+- [ ] Verify older saves that predate the moves, including lake addresses. Full island visual approval remains open.
