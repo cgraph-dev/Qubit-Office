@@ -1089,3 +1089,11 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared the same camera positions before and after at the north and west shores and the diagonal terrain join. Inspected selected frames from 60 new captures across Chromium, Firefox and WebKit. Evidence in ~/Projects/Qubit-City-Review/map-audit/canopy includes comparison.png, engines.png, sites.png, tests.log, checks.log and build.log.
 - [x] Typecheck, production build, diff checks, 463 tests across 56 suites, mainland connectivity and 11,520 fleet samples passed.
 - [ ] The sampled cameras do not verify every lot or zoom.
+
+### Watershed, venue scale and stadium play | 49f66370 through 996a878e
+- [x] Repair the northern shoreline splice, river mouths and bank shading. Join the ridge paths and move seating off the crossing. Extend the forest beyond the campus seam. Fit avenue guides along each lane between setbacks.
+- [x] Expand four small habitats and the visitor walk, enlarge the castle and chapel within their existing blocks. The comparison uses wider framing for the enlarged sites.
+- [x] Route idle roster members to solo training or a timed two-player match. On a local production build in demo mode, two players scored a combined one goal before the check clicked a painted marker and confirmed the selected ID stayed followed. Run scripts/check-city-stadium.cjs with CITY_URL and CHROMIUM_PATH.
+- [x] Typecheck and production build, diff checks, 467 tests in 56 suites, then 60 tests in 7 overlapping road suites passed. Mainland connectivity and 11,520 fleet samples passed. Inspected selected frames from 84 terrain and venue captures across three engines and 12 further Chromium road captures.
+- [x] Evidence in ~/Projects/Qubit-City-Review/map-audit/watershed includes comparison.png, sites.png, engines.png, flow.png, roads.png, demo.png, live-field.log, tests.log, paint.log, checks.log and qubit-island-build.log.
+- [ ] Unsampled road and canopy joins, other zoom and weather combinations, and stadium use with live connected sessions remain unverified.
