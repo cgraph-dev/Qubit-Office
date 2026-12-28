@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { directions, lots, walking } from './harbor';
-import { flueOutlet, terraceFloor, residences, porchLights, terraceGardens } from './residential';
+import { porchEnd, flueOutlet, terraceFloor, residences, porchLights, terraceGardens } from './residential';
 import { groundPitch } from '../../art/town/projection';
 
 for (const district of ['suburb', 'homes'] as const) {
@@ -147,4 +147,17 @@ it('routes each cottage to its own gate and keeps the upper path clear of roofs'
     for(const side of [-1,1])expect(walking.walkable(x/4+side*6,(lane-8)/4),[x+side*24,lane-8].join(",")).toBe(false);
   }
   for(let x=548;x<=652;x+=4)expect(walking.walkable(x/4,-20),String(x)).toBe(true);
+});
+
+it('ends northern porch boards at the sidewalk while keeping every entrance walkable',async()=>{
+  const {valleyHomes}=await import('./valley');
+  const {hillHomes}=await import('./hillPlan');
+  for(const homes of [valleyHomes,hillHomes,cottages]){
+    for(const home of homes){
+      const {x,y,lane}=home;
+      expect(porchEnd(home)).toBe(lane-(homes===valleyHomes?8.5:7));
+      expect(porchEnd(home)).toBeGreaterThan(y);
+      for(let v=y;v<=lane;v+=4)expect(walking.walkable(x/4,v/4),[x,v].join(',')).toBe(true);
+    }
+  }
 });
