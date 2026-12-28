@@ -137,3 +137,14 @@ it('centres both dormer arrangements over the terrace window piers',async()=>{
   expect(centres(false)).toEqual([20.5,48.5,76.5]);
   expect(centres(true)).toEqual([20.5,76.5]);
 });
+
+it('routes each cottage to its own gate and keeps the upper path clear of roofs',async()=>{
+  const {cottages}=await import('./residential');
+  expect(cottages.filter(h=>h.lane===-80)).toHaveLength(2);
+  expect(cottages.filter(h=>h.lane===-12)).toHaveLength(6);
+  for(const {x,y,lane} of cottages){
+    for(let v=y;v<=lane;v+=4)expect(walking.walkable(x/4,v/4),[x,v].join(',')).toBe(true);
+    for(const side of [-1,1])expect(walking.walkable(x/4+side*6,(lane-8)/4),[x+side*24,lane-8].join(",")).toBe(false);
+  }
+  for(let x=548;x<=652;x+=4)expect(walking.walkable(x/4,-20),String(x)).toBe(true);
+});

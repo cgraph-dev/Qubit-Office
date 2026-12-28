@@ -31,7 +31,7 @@ import {track} from './streetTrack';
 import { settledPaint } from './settledPaint';
 import { facadeHeight } from '../../art/town/projection';
 import type { Lane, Lot } from '../../world/town/catalog';
-import { residences, terracePaths } from './residential';
+import { cottages, residences, terracePaths } from './residential';
 import { zooAnnex } from './zoo';
 import { eastLots, eastYards, eastBacks } from './eastLots';
 import { groundTiles } from './groundTiles';
@@ -641,8 +641,7 @@ for (const points of summitPaths) trace(routes, northRows, points);
 // The ten-unit ridge paths fit a second four-unit return beside the seats
 // and cottage thresholds. Keep the creek bridge on its existing deck.
 for (const [x,y] of [[788,-156],[740,-144],[216,-116],[172,-108],[332,-80],
-  [208,-60],[420,-56],[244,-36],[280,-36],[580,-28],[720,-28],
-  [492,-24],[536,-24],[624,-24],[676,-24],[764,-24],[808,-24]]) {
+  [208,-60],[420,-56],[244,-36],[280,-36],...cottages.map(({x,y})=>[x,y])]) {
   trace(routes,northRows,[x,y,x+4,y,x+4,y+4,x,y+4]);
 }
 for (const [x,y] of [[364,-40],[276,-12],[484,-4]]) {

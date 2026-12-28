@@ -1,5 +1,5 @@
 import { summitHomes } from './summitPlan';
-import { campusHomes, gardenFence, hedge } from './gardenStreets';
+import { campusHomes, gardenFence, hedge, grove } from './gardenStreets';
 import { hillHomes } from './hillPlan';
 import { paintedLights } from './windowFrame';
 import { returnWall, streetJoin, roofPlane } from './blockDepth';
@@ -19,10 +19,13 @@ import { groundPitch } from '../../art/town/projection';
 
 // Thresholds live on the same four-unit grid as the two district entrances.
 // Both districts use the same ground-floor module.
-const cottages = [492, 536, 580, 624, 676, 720, 764, 808].map((x, i) => ({
-  x,
-  y: i % 3 === 2 ? -28 : -24,
-  lane: -12,
+// Two houses face the orchard walk. The others have side gardens
+// between their gables and a common path to the avenue crossing.
+export const cottages = [
+  [496,-28],[552,-28],[564,-96],[608,-28],
+  [620,-96],[692,-28],[748,-32],[804,-28],
+].map(([x,y])=>({
+  x,y,lane:y< -60?-80:-12,
   width: cityScale.cottage,
   district: 'suburb' as const,
 }));
@@ -139,12 +142,28 @@ export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
       }
     }
   }
+  if(north){
+    for(const {x,y,lane} of cottages){
+      const front=lane-7;
+      lotFloor(c,'grass',x-26,y-37,52,front-y+37,3);
+      gardenFence(c,x-25,x+25,y-36);
+      for(const side of [-1,1]){
+        const edge=x+side*24;
+        hedge(c,edge,y-32,edge,front-3);
+        gardenFence(c,Math.min(edge,x+side*9),Math.max(edge,x+side*9),front);
+      }
+    }
+    for(const [left,right] of [[518,530],[574,586],[586,598],[630,644],[661,670],[714,726],[770,782],[826,836]]){
+      const upper=left===586;
+      grove(c,left,upper?-134:-62,right,upper?-94:-27);
+    }
+  }
   for(const {x,y,lane,width,height} of residences) {
     if((y<0)!==north || x>3000)continue;
     const inset=width/2+1;
     const bottom=Math.min(lane-tile/2,y+tile);
     const rear=y-height*.68;
-    if(north || x===1244)lotFloor(c,'grass',x-inset,rear,2*inset,bottom-rear);
+    if((north && y< -180) || x===1244)lotFloor(c,'grass',x-inset,rear,2*inset,bottom-rear);
     if(!north && width===cityScale.terrace){
       const gate=tile+2;
       for(const side of [-1,1]){
@@ -161,7 +180,7 @@ export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
 export function residentialPlot(x: number, y: number) {
   if (y < -182 && x > -84 && x < 858 || x>242 && x<278 && y< -92) return true;
   if (terraceGardens.some(([u,v,w,h]) => x >= u-5 && x <= u+w+5 && y >= v-5 && y <= v+h+5)) return true;
-  return y < 0 ? x >= 442 && x <= 838 && y >= -88 : residences.some(h => Math.abs(x-h.x) <= h.width/2+9 && y >= h.y-(h.height+h.upper)/groundPitch-6 && y <= h.y+32);
+  return y < 0 ? x >= 442 && x <= 838 && (y >= -88 || (x>=532 && x<=652 && y>=-144)) : residences.some(h => Math.abs(x-h.x) <= h.width/2+9 && y >= h.y-(h.height+h.upper)/groundPitch-6 && y <= h.y+32);
 }
 
 const schemes = [

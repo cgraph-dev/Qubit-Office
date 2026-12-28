@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Duas das oito casas da avenida passaram para a trilha do pomar. Novos jardins laterais, sebes e cercas separam os quintais.
+
 - O cinema fica ao lado dos bairros residenciais e o estúdio junto ao acesso ao aeroporto. Os quatro espaços de entretenimento ganharam recuos verdes, cercas e acessos às paradas.
 
 - As quatro estufas agora abrem para o mesmo passeio, diante de dois pomares cercados com alamedas até a orla.
