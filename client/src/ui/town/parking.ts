@@ -1,5 +1,5 @@
 import { exitBay,ridgeParking } from './parkingPlan';
-import { terminalRows,avenueRows,terminalParkingWalk,avenueParkingWalk } from './parkingPlan';
+import { terminalHead,terminalRows,avenueRows,terminalParkingWalk,avenueParkingWalk } from './parkingPlan';
 import type { CarPark } from './parkingPlan';
 import { asphalt,sidewalkStone } from './streetMaterials';
 import { streetProp } from './streetProps';
@@ -91,7 +91,7 @@ function row(c:C,{x,y,n,side}:{x:number;y:number;n:number;side:number}){
     const seed=Math.abs(x+y)+i*3;
     if(seed%7<2)continue;
     c.save();c.translate(u+10,y+side*18);
-    roadVehicle(c,[0,1,2,3,4,7][seed%5],-side*Math.PI/2,0,false,true);
+    roadVehicle(c,[0,1,2,3,4,7][(seed+i*2)%6],-side*Math.PI/2,0,false,true);
     c.restore();
   }
 }
@@ -116,7 +116,7 @@ function path(c:C,line:number[]){
 export function airportParking(c:C){
   c.save();
   path(c,terminalParkingWalk);
-  apron(c,[[2708,-731,208,92],[2708,-714,96,180],[2626,-697,140,24],[2626,-596,140,24]]);
+  apron(c,[terminalHead,[2708,-714,96,180],[2632,-697,134,24],[2632,-596,134,24]]);
   for(const y of [-685,-584]){
     c.fillStyle=asphalt(c);c.fillRect(2619,y-12,26,24);
     c.fillStyle='#fff4d7';

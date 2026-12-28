@@ -24,7 +24,7 @@ it('keeps light poles and their lanterns clear of parking bays and entrances',()
   expect(conflicts).toEqual([]);
 });
 
-import { terminalParkingWalk,avenueParkingWalk,terminalRows,avenueRows,campusParking,exitBay } from './parkingPlan';
+import { terminalHead,terminalParkingWalk,avenueParkingWalk,terminalRows,avenueRows,campusParking,exitBay } from './parkingPlan';
 import { parkingTraffic } from './parkingTraffic';
 
 it('connects both new courts to the main walking grid and keeps parked rows clear',()=>{
@@ -62,4 +62,14 @@ it('waits for a pedestrian in the parking exit then resumes',()=>{
   expect(sim.fleet()[0].y).toBe(car.y);
   sim.advance(1);
   expect(sim.fleet()[0].y).toBeGreaterThan(car.y);
+});
+
+it('keeps terminal bays inside both kerbs with room for a through aisle',()=>{
+  const [x,,width]=terminalHead;
+  const [north,south]=terminalRows;
+  for(const row of [north,south]){
+    expect(row.x).toBeGreaterThanOrEqual(x+4);
+    expect(row.x+20*row.n).toBeLessThanOrEqual(x+width-4);
+  }
+  expect(south.y-north.y-2*33).toBeGreaterThanOrEqual(24);
 });

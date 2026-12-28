@@ -32,8 +32,9 @@ export function nearParking(x:number,y:number,width:number,height:number){
 // existing walks at both ends, including the terminal zebra at x=2992.
 export const terminalParkingWalk=[2684,-740,2960,-740,2960,-748];
 export const avenueParkingWalk=[1236,128,1236,12,1360,12,1360,128];
+export const terminalHead=[2708,-731,208,92];
 export const terminalRows=[
-  {x:2724,y:-730,n:10,side:1},
+  {x:terminalHead[0]+(terminalHead[2]-200)/2,y:-730,n:10,side:1},
   {x:2824,y:-640,n:4,side:-1},
   {x:2716,y:-598,n:3,side:-1},
   {x:2716,y:-570,n:3,side:1},
