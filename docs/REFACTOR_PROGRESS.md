@@ -1076,3 +1076,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Build, typecheck, 460 focused tests in 56 suites, mainland connectivity, 11,520 fleet samples and diff checks passed. Inspected selected frames from 45 captures across Chromium, Firefox and WebKit. Each waterfall crop changed by over 2,800 pixels between daytime samples 350 ms apart.
 - [x] Evidence in ~/Projects/Qubit-City-Review/map-audit/peak includes comparison.png, details.png, engines.png, animation.log, tests.log, checks.log, legacy.log and build.log.
 - [ ] Review remaining island districts and evaluate real pre-move saves beyond the staged fixtures. Full-island visual approval remains open.
+
+### Lakeside terrace and portal spurs | daa2c414, e538f0d6
+- [x] Carry ice and violet rock to both entrances. Connect the lantern deck and its two seats to the mountain circuit, move the lift supports clear and continue the gravel surface into the saddle.
+- [x] Correct pitched forest bounds and cached crowns. Sample cached pine and broadleaf edges across four latitudes in three browsers.
+- [x] Typecheck, production build, diff checks, 462 focused tests across 56 suites, mainland connectivity and 11,520 fleet samples passed.
+- [x] Captured 69 frames across Chromium, Firefox and WebKit and inspected selected views. Day samples 350 ms apart changed over 1,100 pixels in the river crop and over 13,900 in each portal crop in all three engines. Evidence in ~/Projects/Qubit-City-Review/map-audit/terrace includes comparison.png, engines.png, edges.png, details.png, animation.log, tests.log, checks.log and build.log.
+- [ ] Individual tree placement across every lot and zoom remains unverified.
