@@ -1,4 +1,4 @@
-import { nearParking } from './parkingPlan';
+import { nearParking,pickupLights } from './parkingPlan';
 import { duneWalk, duneLights } from './southBeachPlan';
 import { expressY } from './terminalPlan';
 import { stadiumCentre, ringSouth, gateWalk, lakeReturns, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
@@ -272,6 +272,10 @@ export function streetLighting(lots?:Record<string,Lot>,benches?:Seats){
       if(m.e+2*(x+radius)*m.a<0 || m.e+2*(x-radius)*m.a>width ||
         m.f+2*(top+radius)*m.d<0 || m.f+2*(top-radius)*m.d>height)continue;
       c.drawImage(canvas,x-radius,top-radius,radius*2,radius*2);
+    }
+    for(const {x,y} of pickupLights){
+      lamp(c,x,y,10,.53,'amber');
+      lamp(c,x,y,3,.94,'amber');
     }
     for(const {x,y} of porchLights)lamp(c,x,y,8,.52,'amber');
     c.restore();

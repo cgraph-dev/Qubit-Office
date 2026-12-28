@@ -79,19 +79,23 @@ it('keeps terminal bays inside both kerbs with room for a through aisle',()=>{
 
 it('holds at both pickup kerbs and returns to the same reserved space',()=>{
   const sim=parkingTraffic(),seconds=[0,0];
-  for(let frame=0;frame<60*30;frame++){
+  const returned=new Set<number>();
+  for(let frame=0;frame<75*30&&returned.size<2;frame++){
     sim.advance(1/30);
     const fleet=sim.fleet();
     pickupStops.forEach(({x,y},i)=>{
       const car=fleet[4+i];
+      if(returned.has(i))return;
+      if(seconds[i]>0 && car.parked){
+        const bay=i===0?terminalBay:avenueBay;
+        expect([car.x,car.y]).toEqual([2*bay.x,2*bay.y]);
+        returned.add(i);
+      }
       if(car.x===2*x&&car.y===2*y&&!car.parked)seconds[i]+=1/30;
     });
   }
   for(const time of seconds)expect(time).toBeCloseTo(7,0);
-  for(const [i,bay] of [terminalBay,avenueBay].entries()){
-    const car=sim.fleet()[4+i];
-    expect([car.x,car.y,car.parked]).toEqual([2*bay.x,2*bay.y,true]);
-  }
+  expect(returned.size).toBe(2);
 });
 
 it('does not pull across the ridge walk until approaching traffic clears',()=>{

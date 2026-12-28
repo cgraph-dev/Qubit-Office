@@ -61,3 +61,7 @@ export const pickupWalks=[
   [2684,-660,2672,-660,2672,-612,2684,-612],
   [1296,128,1296,120,1340,120,1340,128],
 ];
+
+// Flush lamps on the passenger edge, outside the swept wheel path.
+export const pickupLights=pickupStops.flatMap(({x,y,vertical})=>
+  [-15,0,15].map(offset=>({x:x+(vertical?12:offset),y:y+(vertical?offset:11),vertical})));

@@ -1,4 +1,4 @@
-import { exitBay,terminalBay,avenueBay,pickupStops } from './parkingPlan';
+import { exitBay,terminalBay,avenueBay,pickupStops,pickupLights } from './parkingPlan';
 import { terminalHead,terminalRows,avenueRows,terminalParkingWalk,avenueParkingWalk } from './parkingPlan';
 import type { CarPark } from './parkingPlan';
 import { asphalt,sidewalkStone } from './streetMaterials';
@@ -127,6 +127,13 @@ function pickup(c:C,index:number){
     c.beginPath();c.moveTo(u+2,-3);c.lineTo(u-2,0);c.lineTo(u+2,3);c.stroke();
   }
   c.restore();
+  for(const light of pickupLights){
+    if(light.vertical!==vertical)continue;
+    c.fillStyle='#283948';
+    c.fillRect(light.x-2,light.y-1.6,4,3.2);
+    c.fillStyle='#fff4c7';
+    c.fillRect(light.x-1.4,light.y-1,2.8,1.8);
+  }
 }
 export function airportParking(c:C){
   c.save();

@@ -193,7 +193,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['peakParking','cityCourt','airportWest'].includes(name));
         if(pickups.length){
           let frame=0;
-          for(const second of [1,14,20,30,44]){
+          for(const second of [1,14,20,30,44,62]){
             while(frame<second*30){
               city.vehicles.advance(1/30,[]);
               city.parking.advance(1/30,[]);
