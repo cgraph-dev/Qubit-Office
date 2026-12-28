@@ -70,7 +70,8 @@ export function roadTransitGuides() {
 
 export function paintRoadDashes(c:CanvasRenderingContext2D) {
   c.save();
-  c.lineCap='butt';
+  c.lineCap='round';
+  c.lineJoin='round';
   c.setLineDash([]);
   const paths={primary:new Path2D(), collector:new Path2D(), local:new Path2D()};
   for(const {kind,points} of roadDashes()){

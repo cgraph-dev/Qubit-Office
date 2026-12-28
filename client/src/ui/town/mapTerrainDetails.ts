@@ -12,6 +12,17 @@ function meadowPattern(c: CanvasRenderingContext2D) {
   g.scale(3, 3);
   const rand = mulberry32(42817);
   const [ink, jade, gold, lime] = finishes.grove;
+  // Overlapping patches use a periodic repeat so no tile edge cuts the light.
+  const shade=mulberry32(376);
+  for(let i=0;i<50;i++){
+    const x=shade()*384,y=shade()*384,r=12+shade()*64;
+    for(const u of [x-384,x,x+384])for(const v of [y-384,y,y+384]){
+      if(u+r<0||u-r>384||v+r<0||v-r>384)continue;
+      const light=g.createRadialGradient(u,v,0,u,v,r);
+      light.addColorStop(0,i%3?'#285c3644':'#e9ef8055');
+      light.addColorStop(1,'#659a4a00');g.fillStyle=light;g.fillRect(u-r,v-r,r*2,r*2);
+    }
+  }
   for (let i = 0; i < 1750; i++) {
     const x = Math.floor(4 + rand() * 376),
       y = Math.floor(4 + rand() * 376);

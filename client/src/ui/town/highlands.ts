@@ -56,6 +56,15 @@ export function highlands(c: Context, peaks: readonly [number,number,number][]) 
     }
     polygon(shade[3],crest,-height,crest+3,-height*.68,-3,-32,5,-15,2,7,-6,-16);
     polygon('#dbf3ff',crest,-height,crest+2,-height*.83,crest-3,-height*.66,crest-7,-height*.78);
+    // Broken strata follow the fall line on each face instead of a
+    // horizontal seam across the snow. Use an independent detail seed.
+    const frost=mulberry32(x+31*y);
+    for(let i=0;i<78;i++){
+      const side=i%2?-1:1,depth=.32+.63*frost();
+      const u=crest*(1-depth)+side*depth*(2+33*frost()),v=-height*(1-depth);
+      const n=.3+frost()*.85;
+      polygon(side<0?'#d8f4ff4a':'#0c183866',u,v,u+side*n,v+n,u+side*n*.3,v+4*n);
+    }
     // Talus descends into the forest in uneven clusters, without a flat shelf.
     for(let j=0;j<90;j++){
       const u=random()*108-54;

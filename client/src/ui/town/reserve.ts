@@ -1,3 +1,4 @@
+import { ridgeTrail, trailPath } from './ridgeTrail';
 import { lagoonPier } from "./geography";
 import { pier } from "./waterfront";
 import { paintCycleways } from './cycleways';
@@ -45,6 +46,11 @@ export function mountainWater(c:C){
   c.fillStyle=deep;c.fill(pool);
   edge(c,stream,[[34,'#485a45'],[31,'#aaa47a'],[25,'#9ae6d3'],[21,'#388ea1']]);
   c.fillStyle=deep;c.fill(pool);
+  c.save();c.clip(pool);
+  for(const [w,col] of [[22,'#1b385545'],[12,'#66c7b855'],[4,'#ceffda85']] as const){
+    c.strokeStyle=col;c.lineWidth=w;c.stroke(pool);
+  }
+  c.restore();
 }
 export function ridgeDecks(c:C){
   bridge(c,[1848,-372,1912,-378]);
@@ -111,11 +117,7 @@ export function* buildDelta(){
   c.scale(3,3);c.translate(0,-600);
   c.lineJoin=c.lineCap='round';
   const land=new Path2D(deltaShore.join(' ')),water=new Path2D(lagoons.join(' '));
-  const walk=new Path2D();
-  for(const [x,y,...rest] of deltaTrails){
-    walk.moveTo(x,y);
-    for(let i=0;i<rest.length;i+=2)walk.lineTo(rest[i],rest[i+1]);
-  }
+  const walk=trailPath(deltaTrails);
   c.save();
   // Both necks continue under the city. Sand belongs on the exposed banks.
   c.clip(new Path2D('M0 600 H720 V810 H1000 V600 H1808 V980 H2268 V1360 H2880 V1684 H0Z'));
@@ -135,8 +137,11 @@ export function* buildDelta(){
   }
   yield;
   edge(c,water,[[19,'#486f41'],[12,'#baae6f'],[6,'#acf2ce']]);
-  c.fillStyle='#2e9196';c.fill(water);
-  edge(c,walk,[[17,'#896d49'],[15,'#ffdc96'],[12,'#d8ae71']]);
+  const tide=c.createLinearGradient(0,1210,0,1440);
+  tide.addColorStop(0,'#1a536e');tide.addColorStop(.52,'#217f8a');tide.addColorStop(1,'#58b8a2');
+  c.fillStyle=tide;c.fill(water);
+  c.save();c.clip(water);edge(c,water,[[26,'#7adcc033'],[11,'#8de7bf55'],[3,'#daffe5aa']]);c.restore();
+  ridgeTrail(c,walk,deltaTrails,.74);
   paintCycleways(c,'delta');
   // Orchard windbreaks line the farm lane between the quay and the mill.
   for(const x of [834,902])for(let y=854;y<1160;y+=22){
@@ -256,6 +261,34 @@ export function reserveLife(c:C,t:number,north:boolean,night:number){
       c.fillStyle=i%2?'#a1f2de':'#77cfc9';
       c.fillRect(x+Math.cos(i*37)*w+Math.sin(t+i)*4,y+Math.sin(i*82)*h,4+2*Math.cos(t+i),1);
     }
+  }
+  c.restore();
+}
+
+
+let lakeMask:Path2D, marshMask:Path2D, channel:Path2D;
+export function valleyReflections(c:C,t:number,night:number,north:boolean){
+  c.save();
+  if(north){
+    channel??=new Path2D(alpineRiver);
+    c.save();
+    // Exclude the two bridge decks and the lake's interior.
+    c.clip(new Path2D('M1900 -242H2070V-208H1900Z M1880 -176H2096V-12H1880Z M2128 -130H2440V-20H2128Z'));
+    for(let i=-1;i<=1;i++){
+      c.save();c.translate(0,i*5);c.setLineDash([6,19,2,14+i]);
+      c.lineDashOffset=-t*(10+i*2);c.lineWidth=1;c.strokeStyle='#c2fbf38a';c.stroke(channel);c.restore();
+    }
+    c.restore();
+  }
+  const mask=north?(lakeMask??=new Path2D(alpineLake)):(marshMask??=new Path2D(lagoons.join(' ')));
+  c.clip(mask);
+  for(let i=0;i<(north?94:290);i++){
+    const x=(north?1800:i%2?1840:250)+i*137%(north?312:410);
+    const y=(north?-339:1202)+i*37%(north?99:244);
+    const phase=t*1.25+i*2.7;
+    c.globalAlpha=(.28+.18*Math.sin(phase))*(1-night*.54);
+    c.fillStyle=i%4?'#b8ffff':'#0a3761';
+    c.fillRect(x+Math.sin(phase*.67)*5,y,3+i%11,.7+i%2*.55);
   }
   c.restore();
 }

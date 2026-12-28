@@ -1,4 +1,5 @@
-import { ridgeTrail } from './ridgeTrail';
+import { alpineRiver } from './reservePlan';
+import { ridgeTrail, trailPath } from './ridgeTrail';
 import { bluffReturn, surfWest, surfY } from './southBeachPlan';
 import { mulberry32 } from '../../../../shared/hash';
 import { meadowMaterial } from './mapTerrainDetails';
@@ -8,8 +9,8 @@ import { groundTiles } from './groundTiles';
 type C=CanvasRenderingContext2D;
 // Open ends lie inland. Only exposed banks get surf, so an old shore
 // cannot leave a pair of sand stripes running through the new woodland.
-const northBank='M2072 -1124 C2216 -848 2380 -892 2448 -1136 Q2504 -1224 2540 -1340';
-const inletBank='Q2456 -24 2428 -76 Q2396 -132 2320 -112';
+const northBank='M2072 -1124 C2116 -914 2364 -876 2448 -1136 Q2482 -1270 2540 -1340';
+const inletBank='C2450 -72 2410 -132 2340 -104 Q2290 -84 2250 -82';
 // A single southern bluff backs the four slips. The yacht club and
 // lighthouse form its two outer points, with open sea between them.
 const westBank='M2672 1392 C2780 1332 2844 1528 2984 1516';
@@ -24,7 +25,7 @@ export const southLinks=[
 ];
 export const landJoins=[
   northBank+' L2560 -1000 L2560 -344 L2512 -148 '+inletBank+
-    ' Q2184 -148 2148 -364 L2032 -476 Q1860 -532 1820 -664 L1932 -808 Q2000 -860 2020 -1060Z',
+    ' Q2230 -136 2200 -252 L2224 -330 L2160 -420 L2032 -476 Q1860 -532 1820 -664 L1932 -808 Q2000 -860 2020 -1060Z',
   westBank+' L3164 1340 L3232 1196 '+marinaLip.substring(marinaLip.indexOf('Q'))+' L4100 1272 L4224 1292 '+beachBank.substring(beachBank.indexOf('C'))+
     bluffReturn+'L4144 1044 V1078 H3016 V1056 H2828 L2828 1300Z',
 ];
@@ -46,17 +47,13 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
     const c=source.getContext('2d',{willReadFrequently:true})!;
     c.scale(2,2);c.translate(-x,-y);
     const land=new Path2D(landJoins[index]),shore=new Path2D(edges.join(' '));
-    const trail=new Path2D();
-    for(const [u,v,...rest] of paths){
-      trail.moveTo(u,v);
-      for(let j=0;j<rest.length;j+=2)trail.lineTo(rest[j],rest[j+1]);
-    }
+    const trail=trailPath(paths);
     if(index===0){
       // The saddle covers the end of the upper circuit at the tile join.
       trail.moveTo(1800,-756);trail.lineTo(1960,-640);trail.lineTo(1712,-608);
       // Cross the last strip of woodland to meet the west zebra.
       trail.moveTo(2520,-468);trail.lineTo(2568,-468);
-      trail.moveTo(2180,-288);trail.lineTo(2168,-288);
+      trail.moveTo(2144,-368);trail.lineTo(2180,-288);trail.lineTo(2152,-196);
     }
     const stroke=(p:Path2D,width:number,color:string)=>{
       c.lineWidth=width;c.strokeStyle=color;c.stroke(p);
@@ -86,8 +83,16 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       c.save();c.beginPath();c.rect(1820,y,w,h);c.clip();
       ridgeTrail(c,trail,[...paths,[1800,-756,1960,-640,1712,-608]]);
       c.restore();
-    }else {
-      stroke(trail,19,'#705a42');stroke(trail,16,'#ffe3aa');stroke(trail,13,'#d7aa6e');
+    }else ridgeTrail(c,trail,paths,.8);
+    if(index===0){
+      // Carve the outlet after the joining ground. Both banks follow the
+      // very same river centreline used by the headland and minimap.
+      c.save();c.beginPath();c.rect(2200,-180,318,168);c.clip();
+      const stream=new Path2D(alpineRiver);
+      c.lineCap='round';
+      stroke(stream,34,'#485a45');stroke(stream,31,'#aaa47a');
+      stroke(stream,25,'#9ae6d3');stroke(stream,21,'#388ea1');
+      c.restore();
     }
     const trees:SaddleTree[]=[];
     if(index===0){
@@ -107,7 +112,7 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
         c.lineWidth=46;
         if(c.isPointInStroke(trail,px,py)||c.isPointInStroke(trail,px,py-40)||
            c.isPointInStroke(shore,px,py))continue;
-        if(index===0 && (u<1990&&v< -710 || u<2210&&v> -420 || u>2652&&v> -530))continue;
+        if(index===0 && (v> -142 || u<1990&&v< -710 || u<2210&&v> -420 || u>2652&&v> -530))continue;
         if(index===1 && (u<2820 && v<1344 || v<1100))continue;
         if(index===0 && u>2120 && Math.sin(u/56+v/75)+Math.cos(v/46)<.36)continue;
         if(random()<.18+.28*Math.sin(u/42+v/75)+.2*Math.cos(v/31))continue;

@@ -6,7 +6,7 @@ import { stadiumTrails } from './stadiumPlan';
 import { cityBorders } from './gardenStreets';
 import { harborSeats, harborTrails } from './soundPlan';
 import { buildSailHarbor, sailHarborLife } from './sailHarbor';
-import { buildDelta, reserveLife } from './reserve';
+import { buildDelta, reserveLife, valleyReflections } from './reserve';
 import { deltaSeats,deltaTrails } from './reservePlan';
 import { hillWalks, hillCircuit, hillApproach } from './hillPlan';
 import { connectPond } from './koiCrossing';
@@ -832,12 +832,15 @@ function* buildHarbor() {
     c.save();
     c.scale(2, 2);
     drawTerrainFx(c, t);
-    drawTrees(c, t);
+
     // Bounds are in half-scale art coordinates. Cull only entire effects
     // including the widest drift, keeping the global phase on re-entry.
     const visible = (x: number, y: number, right: number, bottom: number) =>
       view.e + right * 2 * view.a >= 0 && view.e + x * 2 * view.a < w &&
       view.f + bottom * 2 * view.d >= 0 && view.f + y * 2 * view.d < h;
+    if(visible(1800,-350,2450,0))valleyReflections(c,t,night,true);
+    if(visible(240,1180,2260,1460))valleyReflections(c,t,night,false);
+    drawTrees(c,t);
     if (visible(455,-149,531,-74)) orchard(c,t);
     if (visible(650,-908,892,-632)) gondolas(c,t,night);
     if (visible(870,-9,980,80)) alpineLife(c,t);

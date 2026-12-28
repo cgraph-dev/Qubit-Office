@@ -818,9 +818,11 @@ export function ocean() {
     const right = left+c.canvas.width/view.a, bottom = top+c.canvas.height/view.d;
     if(left>380 && right<2180 && top>40 && bottom<590)return;
     const f = Math.floor(t * 7) % tiles.length;
-    const g = c.createLinearGradient(0, 633, 0, cityHeight);
-    g.addColorStop(0, '#31c8c0');
-    g.addColorStop(0.42, '#0e99c7');
+    const g = c.createLinearGradient(0,-1950,0,cityHeight);
+    g.addColorStop(0,'#176896');
+    g.addColorStop(.31,'#188fa7');
+    g.addColorStop(.66,'#31c8c0');
+    g.addColorStop(.91, '#0e99c7');
     g.addColorStop(1, '#095caa');
     c.fillStyle = g;
     const bounds = [

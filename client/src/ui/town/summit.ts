@@ -1,5 +1,5 @@
 import { landJoins, type SaddleTree } from './mainland';
-import { ridgeTrail } from './ridgeTrail';
+import { ridgeTrail, trailPath } from './ridgeTrail';
 import { bed } from '../../art/town/horticulture';
 import { snowfield } from './biomes';
 import { mulberry32 } from '../../../../shared/hash';
@@ -49,11 +49,7 @@ export function* buildSummit(layers: StreetLayer[]){
   c.scale(density,density);c.translate(0,-top);
   c.lineJoin=c.lineCap='round';
   const land=new Path2D(summitShore), lake=new Path2D(summitLake), river=new Path2D(meltwater);
-  const trail=new Path2D();
-  for(const [x,y,...rest] of summitPaths){
-    trail.moveTo(x,y);
-    for(let i=0;i<rest.length;i+=2)trail.lineTo(rest[i],rest[i+1]);
-  }
+  const trail=trailPath(summitPaths);
   // Keep the connection to the saddle free of trees on both tiles.
   trail.moveTo(1960,-640);trail.lineTo(2112,-720);
   function bands(path:Path2D,colors:[number,string][]){

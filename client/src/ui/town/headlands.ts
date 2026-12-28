@@ -1,3 +1,4 @@
+import { ridgeTrail, trailPath } from './ridgeTrail';
 import { forestBounds, forestCacheBounds } from './forestBounds';
 import { gardenFence, hedge } from './gardenStreets';
 import { valleyHomes, valleyRows } from './valley';
@@ -79,29 +80,23 @@ export function* headlands() {
   yield;
   dryCoast(c);
   const river = new Path2D(ridgeRiver);
-  const trail = new Path2D();
-  for (const [x, y, ...rest] of ridgePaths) {
-    trail.moveTo(x, y);
-    for (let i = 0; i < rest.length; i += 2) trail.lineTo(rest[i], rest[i + 1]);
-  }
+  const trail=trailPath(ridgePaths);
   stroke(river, 32, '#476958');
   stroke(river, 26, '#96dad1');
   stroke(river, 21, '#3089ac');
   c.lineCap = 'round';
   const cascade=new Path2D(meltwater);
-  stroke(cascade,46,'#466942');
-  stroke(cascade,40,'#d7c281');
-  stroke(cascade,35,'#8de6ca');
-  stroke(cascade,29,'#298fa1');
+  stroke(cascade,66,'#466942');
+  stroke(cascade,60,'#d7c281');
+  stroke(cascade,54,'#8de6ca');
+  stroke(cascade,48,'#298fa1');
   mountainWater(c);
   const alpine=new Path2D(alpineRiver+' '+alpineLake), pool=new Path2D(alpineLake);
   // Both terrain caches must carry the same approaches across their seam.
   for(const x of [224,672,1024]){
     trail.moveTo(x,-584);trail.lineTo(x,x===1024?-448:-528);
   }
-  stroke(trail, 14, '#766c4a');
-  stroke(trail, 13, '#c5ad70');
-  stroke(trail, 10, '#dbc587');
+  ridgeTrail(c,trail,ridgePaths,.68);
   ridgeDecks(c);
   for (const [x, y] of ridgeBenches) {
     c.fillStyle = '#dbc587';
