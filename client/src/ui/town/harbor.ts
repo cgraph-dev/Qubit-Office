@@ -485,6 +485,8 @@ function connect() {
   }
   // Reserve the warehouse side returns and crane rails beyond the catalog parcel.
   plan.fill(7, 165, 65, 20, BLOCKED);
+  // Preserve the single public corridor before routing and flood filling the decks.
+  trace(plan, 0, quayEntrance);
   // Reserve the entire masonry footprint and the turning track up to the platform.
   const [mouth, lip] = portals[1];
   plan.fill((mouth - 16) / 4, (lip - 28) / 4, 9, 15, BLOCKED);
@@ -507,7 +509,7 @@ function connect() {
   for (let row = 168; row < plan.h; row++)
     for (let col = 0; col < 128; col++)
       if ((row >= 194 || col >= 80) && plan.cells[row * plan.w + col] === SEAT) plan.set(col, row, BLOCKED);
-  const routed = [mainland.vice, mainland.island, mainland.garden, mainland.beach, mainland.prison, mainland.fire];
+  const routed = [mainland.port, mainland.vice, mainland.island, mainland.garden, mainland.beach, mainland.prison, mainland.fire];
   const routing = new PathFinder(plan);
   const path: number[] = [];
   for (const [x, y] of [
