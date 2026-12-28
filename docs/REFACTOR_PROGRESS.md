@@ -1056,3 +1056,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Typecheck, production build and diff checks passed. After the all-pairs walking test timed out at five seconds, direct Vitest with a 15 second timeout passed 456 tests in 55 suites. Dry ground connects downtown to the entire sea walk and six doors. Fleet checks reported no hits or missing vessels across 11,520 frames.
 - [x] Inspected selected Chromium day and night views. Evidence in ~/Projects/Qubit-City-Review/map-audit/east-coast includes comparison.png, details.png, ten frames and logs.
 - [ ] The city remains longer east to west than the target. Cross-browser and saved-session checks and manual entry into all six houses remain open.
+
+### Compact eastern bay | 734a700c
+- [x] Reduce world width from 6624 to 5984 plan units and move the lake and pier axis 320 units west. Reconnect six addresses, gates, seats and the coast walk. Keep twelve stalls and four volleyball courts at existing scale. Align the bluff and beach return and clear loungers from court run-off.
+- [x] Typecheck, build, diff check and 456 tests in 55 focused suites passed with a 15 second test timeout. Mainland connectivity and 11,520 fleet samples passed.
+- [x] Captured 22 frames each in Chromium, WebKit and Firefox. Reviewed selected day and night views including the repaired sand join. See ~/Projects/Qubit-City-Review/map-audit/compact-bay/{comparison.png,engines.png,tests.log,checks.log,build.log}.
+- [ ] Verify older sessions with displaced lake addresses and live indoor transitions. The western civic layout and final visual approval remain open.
