@@ -1,5 +1,5 @@
 import { terminalSpan, terminalDepth, terminalGate, terminalY, terminalWalks, terminalCrossings, expressY, arrivalsCurve } from './terminalPlan';
-import { lakeShore, lakeCrossings, lakeHomes, seaWalk, lakeWalks, stadiumRing, stadiumAccess } from './stadiumPlan';
+import { lakeShore, lakeCrossings, lakeGardens, lakeHomes, seaWalk, lakeWalks, stadiumRing, stadiumAccess } from './stadiumPlan';
 import { homeWalks } from './gardenStreets';
 import { duneWalk, eastTide, parkTurn, southRoad, southSeats, southShore, southWalks } from './southBeachPlan';
 import { inlet, islandSeat, quaySeats } from './marinaPlan';
@@ -245,6 +245,7 @@ export const estateWalks = [
 export const publicSeats = [
   ...southSeats,
   ...stadiumSeats,
+  ...lakeGardens.flatMap(g=>g.seats),
   islandSeat,
   ...quaySeats,
   ...estateSeats,

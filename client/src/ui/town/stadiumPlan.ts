@@ -32,7 +32,17 @@ export const lakeCrossings=[lakeAxis-208,lakeAxis+208];
 export const lakeEnds=[4532,5868];
 export const eastLimit=5984;
 export const lakeReturns=[4752,5648].map(x=>[x,308,x,552]);
+// Keep a full sidewalk between each row of homes and its public garden.
+export const lakeGardens=lakeCrossings.map(gate=>{
+  const side=Math.sign(gate-lakeAxis),turn=gate+side*196,aisle=672;
+  return {gate,side,turn,aisle,
+    seats:[64,132].map(d=>[gate+side*d,aisle-12] as const)};
+});
 export const lakeWalks = [
+  ...lakeGardens.flatMap(({gate,turn,aisle,seats})=>[
+    [turn,552,turn,aisle,gate,aisle],
+    ...seats.map(([x,y])=>[x,y,x,aisle]),
+  ]),
   ...lakeReturns,
   [4592,192,4720,296,4752,308,4856,lakeGate,5544,lakeGate,5648,308,5680,296,5812,192],
   ...[...lakeCrossings,lakeAxis].map(x=>[x,lakeGate,x,740]),

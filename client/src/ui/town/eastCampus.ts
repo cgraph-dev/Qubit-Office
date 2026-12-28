@@ -7,7 +7,7 @@ import { lotFloor } from '../../art/town/surfaces';
 import { trailPath } from './ridgeTrail';
 import { landJoins, ridgeLinks } from './mainland';
 import { airfieldScale, airfieldTop, terminalGate, terminalSpan, runwayShift, terminalY, terminalDepth, taxiways } from './terminalPlan';
-import { eastLimit, lakeHomes, stadiumScale, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
+import { eastLimit, lakeGardens, lakeHomes, stadiumScale, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { gardenFence, hedge, grove, groveTrees } from './gardenStreets';
 import { track } from './streetTrack';
 import { mulberry32 } from '../../../../shared/hash';
@@ -395,8 +395,7 @@ function lakePark(c:C){
   c.restore();
   // Stagger groups on both sides of the walks between the park and track.
   for(const side of [-1,1]){
-    for(const [offset,y,w,h] of [[470,364,44,94],[326,396,76,20],[240,390,56,22],
-      [264,600,108,68],[396,574,32,48],[72,378,72,32],[44,682,84,29]]){
+    for(const [offset,y,w,h] of [[470,364,44,94],[72,378,72,32],[44,682,84,29]]){
       const x=lakeAxis+side*offset-(side<0?w:0);
       if(m.e+x*m.a>c.canvas.width||m.e+(x+w)*m.a<0)continue;
       for(const tree of groveTrees(x,y,x+w,y+h)){
@@ -409,12 +408,36 @@ function lakePark(c:C){
       }
     }
   }
+  // Frame the seating bays with a common back rail and two planted
+  // wings. The main walk and both bench spurs are paved by districtGround.
+  for(const {gate,turn,side,seats,aisle} of lakeGardens){
+    const l=Math.min(gate,turn)+21,r=Math.max(gate,turn)-21;
+    const back=580,front=aisle-29;
+    hedge(c,l,back,l,front);
+    hedge(c,r,back,r,front);
+    hedge(c,l,back,r,back);
+    for(const [x] of seats){
+      grove(c,x-29,back+2,x+29,front-10);
+      bed(c,x-16,front,32,x>lakeAxis?2:1);
+    }
+    const mid=(l+r)/2;
+    hedge(c,mid,back+4,mid,front-2);
+    gardenFence(c,l,r,front+4);
+    for(const offset of [26,98,170]){
+      const x=gate+side*offset;
+      bed(c,x-7,front+1,14,offset===98?3:0);
+    }
+  }
   // Paint a single lawn per bank before the shared boundaries. Leave the
   // sidewalk outside the railings and a clear gate around each porch walk.
   for(const side of [-1,1]){
     const row=lakeHomes.filter(h=>(h.x-lakeAxis)*side>0).sort((a,b)=>a.x-b.x);
     const left=row[0].x-34,right=row[row.length-1].x+34;
     const top=row[0].y-96,front=row[0].lane-17;
+    // A continuous shelterbelt follows the rear property line. Each
+    // crown fits below the upper promenade and above the private yards.
+    for(const {x} of row)grove(c,x-34,top-52,x+34,top-3);
+    gardenFence(c,left+3,right-3,top-1);
     lotFloor(c,'grass',left,top,right-left,front-top,4);
     hedge(c,left+4,top+6,right-4,top+6);
     hedge(c,right-4,top+6,right-4,front-3);
