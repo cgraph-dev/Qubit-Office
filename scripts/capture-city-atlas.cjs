@@ -163,6 +163,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['signalCampus',3464,368,1.5],['signalFire',1184,605,1.65],['signalEast',1216,165,1.68],
           ['precinctGuide',1000,190,1.9],['eastGuide',2140,367,1.5],
           ['lightOrchard',1512,1100,1.35],['lightEstate',2220,954,1.25],
+          ['zooShore',-72,336,1.34],['rescueCurb',4100,514,.99],
           ['creekLoop',48,-59,2.1],['creekBirds',144,-78,2.1],['creekNorth',262,-151,1.9],['creekFair',228,-107,.86],['bluffFirst',201,-525,1.85],['bluffSecond',644,-525,1.85],['bluffShore',12,-124,1.08],['ridgeQuarters',370,-344,.43],
           ['cargoWide',158,743,1.24],['cargoWest',76,785,2.35],['cargoEast',221,784,2.35],['cargoGate',148,761,2.05],['fireBridge',65,24,2.25],['fireTrail',116,168,2.05],['fireBasin',66,207,1.64],['fireWide',78,114,1.15],
           ['lightJetty',424,760,1.9],['lightSpan',432,886,1.24],['lightFork',444,1030,1.4],['lightNorth',278,1216,1.6],['lightSouth',520,1460,1.6],['lightPool',422,1330,.62],

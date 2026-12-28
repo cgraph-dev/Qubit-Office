@@ -53,6 +53,7 @@ export const terminalApron = { left:2750, right:2850, radius:22 } as const;
 // forecast checks. The shuttle loop has two lanes with no central refuge.
 export const causeways = [2800,3712] as const;
 export { terminalGate } from './terminalPlan';
+export const promenadeX = 4092;
 export const rescueWalk = 4072;
 export const parkingRows = [92,156,216,280] as const;
 // Paint in road coordinates. The bars run parallel to traffic and repeat
@@ -181,7 +182,7 @@ export const avenues = [
   ...southWalks,
   ...stadiumWalks,
   ...coveWalks,
-  [2260, 148, 2260, 132, 2480, 132, 2480, 388, 2720, 388, 2720, 392, 2880, 392, 2880, 388, 4092, 388, 4092, 684, 3008, 684, 3008, 704, 2480, 704, 2480, 388],
+  [2260, 148, 2260, 132, 2480, 132, 2480, 388, 2720, 388, 2720, 392, 2880, 392, 2880, 388, promenadeX, 388, promenadeX, 684, 3008, 684, 3008, 704, 2480, 704, 2480, 388],
   [2260, 556, 2480, 556],
   [2540, 164, 2540, 328],
   // Campus side streets stop at the public concourse, clear of the runway.
@@ -211,7 +212,7 @@ export const avenues = [
   // onto the stadium transfer loop and the rescue crossing.
   [3872,532,3872,684],
   [3360, 532, 4160, 532, 4160, 636, 4520, 636, 4520, 400, 4160, 400, 4160, 532],
-  [4092, 684, 4092, 636, 4160, 636],
+  [promenadeX, 684, promenadeX, 636, 4160, 636],
   [4312,636,4312,648,4336,648,4336,636],
   [3008, 1040, 3008, 1080, 4144, 1080, 4144, 684, 4100, 684],
 ];
