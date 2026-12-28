@@ -1172,3 +1172,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] 94 tests across 16 suites, typecheck, production build, land/sea connectivity and sidewalk checks (7,937 wide and 2,352 pairs) passed. The secondary entrance simulation now passes the persistent vacancy tracker used in city mode. Without it six lake homes went unvisited. No change to runtime dispatch.
 - [x] Reviewed ten day/night Chromium captures. Evidence under ~/Projects/Qubit-City-Review/map-audit/verges includes garden-review.png (first two rows before left, after right), garden/ and garden- logs.
 - [ ] Island-wide overlap review and prior strict composite road visibility findings remain open. No new composite road audit this pass.
+
+### School and lake homes | aaa01cc8
+- [x] Three campus passages and two lake paths connect rear and front walks. Shared lawns, continuous hedges and inset fences leave porch access open. Moved lights off hedges after inspecting the first captures.
+- [x] Reviewed 12 day/night views in ~/Projects/Qubit-City-Review/map-audit/verges/rows-review.png. First two rows compare prior views on left with changes on right. Full frames in rows/ and logs alongside. Typecheck, build, mainland/water connectivity and sidewalk checks (7937 wide, 2352 pairs) passed. Door distances timed out during concurrent build and capture. All 130 tests in 20 suites passed on rerun at unchanged timeout.
+- [ ] Continue the island-wide road marking, shoreline and vegetation overlap review. Prior strict composite visibility findings remain open.
