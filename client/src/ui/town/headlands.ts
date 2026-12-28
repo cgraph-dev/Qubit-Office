@@ -9,7 +9,7 @@ import { forestBounds, forestCacheBounds } from './forestBounds';
 import { gardenFence, hedge, grove as plantGrove } from './gardenStreets';
 import { valleyHomes, valleyRows, valleyPaving } from './valley';
 import { mountainWater, ridgeDecks, reserveLife } from './reserve';
-import { alpineLake,alpineRiver } from './reservePlan';
+import { alpineLake,alpineRiver,valleyDecks } from './reservePlan';
 import { hillGround,hillPlanting } from './hillside';
 import { coversCrane } from './quayPlan';
 import { fairLettering, fairSign } from './publicSigns';
@@ -279,6 +279,7 @@ export function* headlands() {
     for(let i=0;i<rest.length;i+=2)trail.lineTo(rest[i],rest[i+1]);
   }
   const edges=new Path2D();
+  for(const [x,y,u,v] of valleyDecks)edges.rect(x-14,Math.min(y,v)-14,u-x+28,Math.abs(v-y)+28);
   for(const x of bluffGates)edges.rect(x-12,-584,24,56);
   for(const [x,y] of creekBays)edges.rect(x-14,y-17,28,26);
   for(const {x,y,length,vertical} of creekDecks){

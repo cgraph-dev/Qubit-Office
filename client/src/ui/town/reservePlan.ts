@@ -79,8 +79,14 @@ const valleyBend=' C2072 -88 1928 -68 2024 -48 Q2184 -22 2272 -76 C2324 -110 240
 // Split its painted edges at t=.3 and tuck the stroke under the lake fill.
 export const alpineRiver='M1952 -286 C1872 -198 2072 -196 2028 -142'+valleyBend;
 export const valleyOutflow='M1939 -229.2 L1941.452 -226.294 C1970.04 -192.12 2058.8 -179.8 2028 -142'+valleyBend;
+// End both rails beyond the outer bank, including the oblique crossing.
+export const valleyDecks=[
+  [1832,-366,1928,-378],
+  [1936,-192,2044,-192],
+  [2112,-68,2112,-12],
+] as const;
 export const alpineTrails=[
   ...valleyPaths,
-  [2092,136,2092,8,2112,-32,2112,-124,2152,-196,2180,-288,2144,-368,2052,-384,1880,-376,1784,-352,1748,-252,1804,-192,1920,-192,2112,-192,2152,-196],
+  [2092,136,2092,8,2112,-12,2112,-124,2152,-196,2180,-288,2144,-368,2052,-384,1880,-376,1784,-352,1748,-252,1804,-192,1920,-192,2112,-192,2152,-196],
   [1804,-192,1776,-120,1852,-84,1920,-124,1920,-192],
 ];

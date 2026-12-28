@@ -14,7 +14,7 @@ import { groundTiles } from './groundTiles';
 import { streetProp } from './streetProps';
 import { datePalm } from './regional';
 import { gull } from './seaLife';
-import { farmMills as mills, valleyOutflow,alpineBanks,alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,lagoonRails,farmLights,deltaTrails,deltaShore,lagoons } from './reservePlan';
+import { farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,lagoonRails,farmLights,deltaTrails,deltaShore,lagoons } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -22,7 +22,7 @@ function edge(c:C,path:Path2D,bands:[number,string][]){
     c.strokeStyle=hue;c.lineWidth=w;c.stroke(path);
   }
 }
-export function bridge(c:C,[x,y,u,v]:number[]){
+export function bridge(c:C,[x,y,u,v]:readonly number[]){
   c.save();
   c.translate(x,y);
   c.rotate(Math.atan2(v-y,u-x));
@@ -57,11 +57,15 @@ export function mountainWater(c:C){
   // The downstream bank is owned by the saddle. Stop the opaque
   // upstream stroke inside the overlap, before the translucent estuary.
   c.save();c.lineCap='butt';c.beginPath();c.rect(1700,-420,570,460);c.clip();
-  edge(c,stream,[[34,'#485a45'],[31,'#aaa47a'],[25,'#9ae6d3'],[21,'#388ea1']]);
-  c.restore();
-  c.save();
-  c.lineCap='butt';
-  edge(c,banks,[[13,'#485a45'],[10,'#aaa47a'],[4,'#9ae6d3']]);
+  // Finish each material across both paths before starting the next.
+  // Otherwise the bank cap darkens the stream's already painted shallows.
+  const width=21;
+  for(const [rim,color] of [[13,'#485a45'],[10,'#aaa47a'],[4,'#9ae6d3']] as const){
+    c.strokeStyle=color;
+    c.lineWidth=width+rim;c.stroke(stream);
+    c.lineWidth=rim;c.stroke(banks);
+  }
+  c.lineWidth=width;c.strokeStyle='#388ea1';c.stroke(stream);
   c.fillStyle=deep;c.fill(pool);
   c.clip(pool);
   // Taper the shallows before the current narrows under the crossing.
@@ -72,10 +76,6 @@ export function mountainWater(c:C){
     c.strokeStyle=surf;c.lineWidth=w;c.stroke(banks);
   }
   c.restore();
-  // Paint the wet channel last at the join so neither bank cap can
-  // project into the current. Keep the distant estuary untouched.
-  c.save();c.beginPath();c.rect(1910,-240,80,40);c.clip();
-  c.lineCap='butt';edge(c,stream,[[21,'#388ea1']]);c.restore();
   // Ripple fans soften the drop into deep water without crossing the bank.
   c.save();
   c.clip(pool);
@@ -91,9 +91,7 @@ export function mountainWater(c:C){
   c.restore();
 }
 export function ridgeDecks(c:C){
-  bridge(c,[1848,-372,1912,-378]);
-  bridge(c,[1956,-192,2020,-192]);
-  bridge(c,[2112,-68,2112,-32]);
+  for(const span of valleyDecks)bridge(c,span);
 }
 function canopy(c:C,x:number,y:number,k:number,palm=false){
   const s=streetProp('tree',x,y);
@@ -333,7 +331,12 @@ export function valleyReflections(c:C,t:number,night:number,north:boolean){
     channel??=new Path2D(alpineRiver);
     c.save();
     // Exclude the two bridge decks and the lake's interior.
-    c.clip(new Path2D('M1900 -242H2070V-208H1900Z M1880 -176H2096V-12H1880Z M2128 -130H2440V-20H2128Z'));
+    c.beginPath();c.rect(1880,-242,560,230);c.clip();
+    for(const [x,y,u,v] of valleyDecks){
+      if(y < -242)continue;
+      c.rect(x-14,y-14,u-x+28,v-y+28);
+    }
+    c.clip('evenodd');
     for(let i=-1;i<=1;i++){
       c.save();c.translate(0,i*5);c.setLineDash([6,19,2,14+i]);
       c.lineDashOffset=-t*(10+i*2);c.lineWidth=1;c.strokeStyle='#c2fbf38a';c.stroke(channel);c.restore();
