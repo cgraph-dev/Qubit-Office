@@ -9,8 +9,17 @@ export const summitShore=
   'C2144 -560 2160 -320 1980 -292 Q1612 -208 1388 -268 '+
   'C1200 -268 1072 -254 896 -268 Q524 -324 332 -392 '+
   'C148 -384 100 -462 96 -540 Q82 -652 112 -696Z';
-export const summitLake='M992 -1064 C938 -1184 1148 -1216 1212 -1156 C1272 -1100 1396 -1220 1440 -1092 C1488 -976 1292 -900 1192 -960 Q1028 -956 992 -1064Z';
-export const meltwater='M1240 -1000 C1244 -884 1300 -916 1300 -804 C1300 -732 1200 -752 1264 -640 Q1304 -596 1360 -568 C1328 -440 1480 -452 1600 -476 S1840 -472 1880 -376 Q1900 -316 1948 -292';
+const basin='Q1028 -956 992 -1064 C938 -1184 1148 -1216 1212 -1156 C1272 -1100 1396 -1220 1440 -1092';
+export const summitLake='M1192 -960 '+basin+' C1488 -976 1292 -900 1192 -960Z';
+// Open at the bridge. Fill closes beneath the planks while the stroke
+// follows both banks without painting a sill across the current.
+export const outletBanks='M1276 -804 C1276 -880 1240 -886 1224 -928 '+
+  'Q1216 -951 1192 -956 '+basin+
+  ' C1474 -1010 1384 -951 1308 -941 C1286 -938 1275 -929 1286 -913 '+
+  'C1307 -883 1324 -862 1324 -804';
+const downstream=' C1300 -732 1200 -752 1264 -640 Q1304 -596 1360 -568 C1328 -440 1480 -452 1600 -476 S1840 -472 1880 -376 Q1900 -316 1948 -292';
+export const lowerStream='M1300 -804'+downstream;
+export const meltwater='M1240 -1000 C1244 -884 1300 -916 1300 -804'+downstream;
 export const lodge={x:544,y:-824};
 export const lodgeSteps=[lodge.x,lodge.y+8] as const;
 export const summitHomes=Array.from({length:6},(_,i)=>({

@@ -15,7 +15,7 @@ import { streetProp } from './streetProps';
 import { frontage, type StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { groundPitch } from '../../art/town/projection';
-import { lodge, terrace, liftBase, mountainLots, meltwater,summitBridges,summitHomes,summitLake,summitPaths,summitShore } from './summitPlan';
+import { lodge, terrace, liftBase, mountainLots, lowerStream, outletBanks, meltwater,summitBridges,summitHomes,summitLake,summitPaths,summitShore } from './summitPlan';
 
 type C=CanvasRenderingContext2D;
 const top=-1924;
@@ -51,7 +51,7 @@ export function* buildSummit(layers: StreetLayer[]){
   const c=tile.getContext('2d',{willReadFrequently:true})!;
   c.scale(density,density);c.translate(0,-top);
   c.lineJoin=c.lineCap='round';
-  const land=new Path2D(summitShore), lake=new Path2D(summitLake), river=new Path2D(meltwater);
+  const land=new Path2D(summitShore), lake=new Path2D(outletBanks), river=new Path2D(lowerStream);
   const trail=trailPath(summitPaths);
   // Keep the connection to the saddle free of trees on both tiles.
   trail.moveTo(1960,-640);trail.lineTo(2112,-720);
@@ -69,28 +69,29 @@ export function* buildSummit(layers: StreetLayer[]){
   c.restore();
   // The headlands continue this channel to the lower lake.
   c.lineCap='butt';
-  // Paint from soil to shallows across the entire confluence. A later
-  // parcel must never write a soil outline through another parcel's surf.
-  const throat=new Path2D('M1176 -991 C1226 -956 1211 -938 1258 -896 L1290 -903 Q1260 -951 1344 -958Z');
   for(const [w,color] of [[22,'#142d3c42'],[18,'#466942'],[12,'#d7c281'],[6,'#8de6ca']] as const){
     bands(river,[[48+w,color]]);
     bands(lake,[[w,color]]);
-    bands(throat,[[w,color]]);
   }
-  // Use one depth gradient through the outlet. Repaint the river mouth
-  // over the lake rim so no horizontal line spans the open channel.
   const deep=c.createRadialGradient(1210,-1060,30,1210,-1060,246);
   deep.addColorStop(0,'#15416c');deep.addColorStop(.52,'#206e95');
   deep.addColorStop(.8,'#31a3ac');deep.addColorStop(1,'#298fa1');
   c.fillStyle=deep;c.fill(lake);
   c.strokeStyle=deep;c.lineWidth=48;c.stroke(river);
   c.save();c.clip(lake);
-  c.strokeStyle='#9cfde541';c.lineWidth=19;c.stroke(lake);
-  c.strokeStyle='#befbee61';c.lineWidth=6;c.stroke(lake);c.restore();
-  c.strokeStyle=deep;c.lineWidth=48;c.stroke(river);
+  for(const [width,alpha] of [[19,'41'],[6,'61']] as const){
+    const surf=c.createLinearGradient(0,-946,0,-816);
+    surf.addColorStop(0,'#acfbe5'+alpha);
+    surf.addColorStop(1,'#acfbe500');
+    c.strokeStyle=surf;c.lineWidth=width;c.stroke(lake);
+  }
+  c.restore();
   const channel=c.createLinearGradient(0,-968,0,-580);
   channel.addColorStop(0,'#153f7500');channel.addColorStop(.36,'#13376473');channel.addColorStop(1,'#153f7500');
   c.fillStyle=deep;c.fill(throat);
+  c.save();c.clip(lake);
+  const flow=new Path2D(meltwater);
+  c.strokeStyle=channel;c.lineWidth=32;c.stroke(flow);c.restore();
   c.strokeStyle=channel;c.lineWidth=32;c.stroke(river);
   c.save();c.clip(land);
   c.lineCap='round';

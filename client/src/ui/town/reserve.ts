@@ -30,13 +30,19 @@ export function bridge(c:C,[x,y,u,v]:number[]){
   const span=Math.hypot(u-x,v-y);
   c.fillStyle='#15364e88';c.fillRect(4,-8,span,21);
   c.fillStyle='#51373b';c.fillRect(0,-10,span,20);
-  for(let i=0;i<span;i+=4){
-    c.fillStyle=i%12?'#b97d4a':'#c88951';c.fillRect(i,-9,3.8,18);
+  // Fit whole boards and equal railing bays even on diagonal spans.
+  const boards=Math.max(1,Math.round(span/4)),pitch=span/boards;
+  for(let n=0;n<boards;n++){
+    const i=n*pitch;
+    c.fillStyle=n%3?'#b97d4a':'#c88951';c.fillRect(i,-9,pitch-.2,18);
     c.fillStyle='#edb775';c.fillRect(i,-8,.6,16);
   }
+  const bays=Math.max(1,Math.round(span/16));
   for(const side of [-9,9]){
-    c.fillStyle='#ffcf80';c.fillRect(0,side-1,span,1);
-    for(let i=0;i<=span;i+=16){
+    c.fillStyle='#683c33';c.fillRect(0,side-1,span,2);
+    c.fillStyle='#ffcf80';c.fillRect(0,side-1,span,.8);
+    for(let n=0;n<=bays;n++){
+      const i=n*span/bays;
       c.fillStyle='#412d36';c.fillRect(i-1.6,side-2,3.3,4);
       c.fillStyle='#ffce81';c.fillRect(i-1,side-2,2,1.5);
     }
