@@ -2,7 +2,7 @@ import { canopyClearance } from './canopyClearance';
 import { hillRoad } from './hillPlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { forestBounds, forestCacheBounds } from './forestBounds';
-import { gardenFence, hedge, grove } from './gardenStreets';
+import { gardenFence, hedge, grove as plantGrove } from './gardenStreets';
 import { valleyHomes, valleyRows, valleyPaving } from './valley';
 import { mountainWater, ridgeDecks, reserveLife } from './reserve';
 import { alpineLake,alpineRiver } from './reservePlan';
@@ -233,7 +233,7 @@ export function* headlands() {
       c.fillStyle='#729449';
       c.fillRect(left,top,right-left,bottom-top);
       hedge(c,left,top,right,top);
-      grove(c,left,top+1,right,bottom===-94 ? -113 : bottom-3);
+      plantGrove(c,left,top+1,right,bottom===-94 ? -113 : bottom-3);
       gardenFence(c,left,right,bottom);
     }
     bed(c,left,-106,right-left,1);
