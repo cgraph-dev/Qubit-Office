@@ -226,6 +226,15 @@ export function* headlands() {
       if([1232,1512,1576].every(u=>Math.abs(x-u)>9))c.fillRect(x,lane-6,1,12);
     }
   }
+  // Continue the slab joints down the side lanes, stopping before
+  // intersections and the two accessible bench landings.
+  for(const x of [956,1232,1512,1576,1636]){
+    for(let y=-196;y<=-92;y+=12){
+      if(x>=1512 && Math.abs(y+144)<10)continue;
+      c.fillRect(x-6,y,12,1);
+    }
+  }
+  for(const x of [1526,1538,1564,1588,1614,1626])c.fillRect(x,-150,1,12);
   // Each corner bed faces the shared path. Leave the two seat bays open.
   for(const left of [1525,1587]){
     const right=left+36;
@@ -233,10 +242,10 @@ export function* headlands() {
       c.fillStyle='#729449';
       c.fillRect(left,top,right-left,bottom-top);
       hedge(c,left,top,right,top);
-      plantGrove(c,left,top+1,right,bottom===-94 ? -113 : bottom-3);
+      if(bottom===-170)plantGrove(c,left,top+3,right,bottom-3);
       gardenFence(c,left,right,bottom);
     }
-    bed(c,left,-106,right-left,1);
+    bed(c,left,-104,right-left,left<1576?1:2);
   }
   c.restore();
   hillGround(c);
