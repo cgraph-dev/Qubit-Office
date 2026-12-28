@@ -147,6 +147,15 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
 
       const frames={};
       canvas.width=960;canvas.height=540;
+      // A regular sweep includes the spaces between landmark cameras.
+      // At .49 zoom each view covers 980 by 641 plan units with overlap.
+      if(selectedViews.includes('islandSweep')){
+        for(let row=0;row<6;row++)for(let col=0;col<7;col++){
+          c.reset();paint(295+col*904,-1610+row*600,6,'none',12,.49);
+          frames['sector-'+row+'-'+col]=canvas.toDataURL();
+        }
+        return frames;
+      }
       if(campus==='west'){
         // Close views of the arts district and both station approaches.
         const views=[
