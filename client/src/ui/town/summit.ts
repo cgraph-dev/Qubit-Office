@@ -1,3 +1,4 @@
+import { nearParking } from './parkingPlan';
 import { canopyClearance } from './canopyClearance';
 import { ridgeLand } from "./headlands";
 import { landJoins, type SaddleTree } from './mainland';
@@ -112,6 +113,7 @@ export function* buildSummit(layers: StreetLayer[]){
   for(let row=-1845;row< -368;row+=16){
     for(let col=64;col<2200;col+=19){
       const x=col+Math.floor(rand()*11),y=row+Math.floor(rand()*8);
+      if(y> -630 && nearParking(x,y,46,54))continue;
       if(clearings.some(([cx,gate,w,h])=>Math.abs(x-cx)<w/2+12 && y>gate-h-8 && y<gate+30))continue;
       // Keep the lift towers clear between the last cottage and the lookout.
       if(y>=upperY-22 && y<=lowerY+28 &&

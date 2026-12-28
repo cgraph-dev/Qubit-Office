@@ -1,3 +1,5 @@
+import { paintParking } from './parking';
+import { campusParking } from './parkingPlan';
 import { dunePaving, duneWalk } from './southBeachPlan';
 import { expressArrows } from './roadMarkings';
 import { terminalY,terminalCrossings,airportStop } from './terminalPlan';
@@ -417,6 +419,7 @@ export function districtGround(layers: StreetLayer[]) {
     // centre lines. The parking spur used to be hidden under the road fill.
 
     stadiumCrossings(c);
+    for(const lot of campusParking)paintParking(c,lot);
     southBeachDeck(c);
     paintCircle(c,terminalCircle);
 

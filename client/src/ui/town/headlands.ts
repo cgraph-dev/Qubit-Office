@@ -1,3 +1,5 @@
+import { paintParking } from './parking';
+import { ridgeParking,nearParking } from './parkingPlan';
 import { creekChannel, creekTimber, creekLife, creekDecks } from './creek';
 import { bridgeKerb } from './fireflyRiver';
 import { canopyClearance } from './canopyClearance';
@@ -252,6 +254,7 @@ export function* headlands() {
   // beyond the land mask and must keep their whole silhouette.
   c.restore();
   hillPlanting(c);
+  paintParking(c,ridgeParking);
   c.clip(land);
   // The northern half of the expressway crosses the terrain cache seam.
   // Continue the same pavement to its curb on the ridge side.
@@ -337,6 +340,7 @@ export function* headlands() {
         if (b> -340 && stand<.64) continue;
         if (b<=-340 && stand<-.85) continue;
       }
+      if (b< -440 && nearParking(a,b,s.width*k,height))continue;
       if(!room(a,b,k*s.width+height*.09,height))continue;
       const density = canvas.width / s.width;
       forest.push({ x: a, y: b, k: k / density, ax: s.ax * density, ay: s.ay * density, canvas });

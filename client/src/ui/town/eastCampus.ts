@@ -1,3 +1,4 @@
+import { nearParking } from './parkingPlan';
 import { campusDashes, campusPairs, campusZebras } from './campusMarkings';
 import { paintLaneArrows } from './roadMarkings';
 import { roadspec } from './roadProfiles';
@@ -106,6 +107,7 @@ export function coastalBelt(c:C,shore:Path2D){
       if(m.e+(x+52)*m.a<0||m.e+(x-40)*m.a>c.canvas.width)continue;
       const rand=mulberry32(51827+x+8192*y);
       const a=x+rand()*12,b=y+rand()*10;
+      if(nearParking(a,b,42,52))continue;
       if(Math.abs(a-terminalGate)<terminalSpan/2+15 && b>airfieldTop-12 && b<terminalY+30)continue;
       if(a<4100 && b> -24)continue;
       if(a>4030 && a<4592 && b> -166)continue;

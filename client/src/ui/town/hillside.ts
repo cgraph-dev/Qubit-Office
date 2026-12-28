@@ -171,7 +171,7 @@ function bluffShore(c:C,tree:(x:number,y:number,pine:boolean,k:number)=>void,
       shrub(x+4,y+2,.54);
     }
   }
-  for(const [left,right] of [[16,62],[282,534],[706,746]]){
+  for(const [left,right] of [[16,62],[282,294],[514,534],[706,746]]){
     for(let x=left;x<right;x+=13){
       const offset=4*Math.sin(x);
       tree(x,-522+offset,x%3===0,.49+.16*Math.cos(x));
@@ -180,7 +180,7 @@ function bluffShore(c:C,tree:(x:number,y:number,pine:boolean,k:number)=>void,
   }
   // Low rock outcrops on the wider western bank, below the view from the bench.
   for(const [x,y,k] of [[99,-541,.66],[105,-539,.4],[124,-544,.5],[208,-542,.61],
-    [215,-541,.42],[246,-543,.72],[251,-540,.43],[327,-534,.63],[346,-533,.55]]){
+    [215,-541,.42],[246,-543,.72],[251,-540,.43]]){
     const rock=streetProp('rock',x,y,x);
     c.drawImage(rock.canvas,x-rock.ax*k,y-rock.ay*k,rock.width*k,rock.height*k);
     shrub(x-6,y+1,.36);
