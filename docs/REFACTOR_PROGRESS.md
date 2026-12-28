@@ -999,3 +999,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Add fenced terrace entrances and a shared spring courtyard. Trim planting to keep diagonal routes and the spring approach open.
 - [x] 407 tests in 51 suites, typecheck, production build and diff check passed. Captured 32 frames per browser in Chromium, Firefox and WebKit. Inspected selected day and night views in ~/Projects/Qubit-City-Review/map-audit/downtown/compare.jpg and the overview in chromium/islands-day.png.
 - [ ] Replot the civic and remaining residential blocks and the airport and stadium arrangement. The overall island silhouette is still elongated. Live route selection and performance remain unverified.
+
+### Planted blocks and coastal connections | 5d3ce3f2 through 6a37b43f
+- [x] Reshape the stadium inlet, link its deck and two tennis crossings to the walking grid, connect the lighthouse to a wooded cape and two paths down to the lagoon. Correct the deck disappearing underneath sand and move the palm cay clear of it.
+- [x] Open garden lanes beside the school and a loop beside the theatre. Group crowns and hedges around hillside homes, the school neighborhood, venue gardens and the eastern estate. Recess four eastern lots while retaining the military service bay scale. Route pedestrians around both financial gardens.
+- [x] 437 tests in 54 focused suites passed without changing timeouts. The door distance test exceeded five seconds while running concurrently with builds and capture and passed on the separate run. Typecheck, production build and diff check passed.
+- [x] Captured 56 frames each in Chromium, Firefox and WebKit. Inspected selected renders at ~/Projects/Qubit-City-Review/map-audit/gateway/{changes,compare}.jpg and close-ups of the deck, homes, financial gardens and eastern lots. School housing baseline from the earlier relocation capture.
+- [ ] The city still has an elongated silhouette. Replot the western civic and transport blocks and the relative positions of the airport and stadium. Extend planted setbacks to remaining blocks. Interactive route selection, performance and exhaustive visual coverage remain open.
