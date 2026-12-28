@@ -56,19 +56,19 @@ export function mountainWater(c:C){
   deep.addColorStop(.67,'#277e96');deep.addColorStop(1,'#388ea1');
   // The downstream bank is owned by the saddle. Stop the opaque
   // upstream stroke inside the overlap, before the translucent estuary.
-  c.save();c.beginPath();c.rect(1700,-420,570,460);c.clip();
+  c.save();c.lineCap='butt';c.beginPath();c.rect(1700,-420,570,460);c.clip();
   edge(c,stream,[[34,'#485a45'],[31,'#aaa47a'],[25,'#9ae6d3'],[21,'#388ea1']]);
   c.restore();
   c.save();
   c.lineCap='butt';
-  edge(c,banks,[[19,'#525c40'],[15,'#beb582'],[8,'#9de2ca']]);
+  edge(c,banks,[[13,'#485a45'],[10,'#aaa47a'],[4,'#9ae6d3']]);
   c.fillStyle=deep;c.fill(pool);
   c.clip(pool);
   // Taper the shallows before the current narrows under the crossing.
   for(const [w,col] of [[22,'#1b385545'],[12,'#66c7b855'],[4,'#ceffda85']] as const){
     const surf=c.createLinearGradient(0,-367,0,-235);
     surf.addColorStop(0,'transparent');surf.addColorStop(.3,col);
-    surf.addColorStop(.85,col);surf.addColorStop(1,'transparent');
+    surf.addColorStop(.68,col);surf.addColorStop(1,'transparent');
     c.strokeStyle=surf;c.lineWidth=w;c.stroke(banks);
   }
   c.restore();

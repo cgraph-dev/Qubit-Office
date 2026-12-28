@@ -17,7 +17,9 @@ export const outletBanks='M1276 -804 C1276 -880 1240 -886 1224 -928 '+
   'Q1216 -951 1192 -956 '+basin+
   ' C1474 -1010 1384 -951 1308 -941 C1286 -938 1275 -929 1286 -913 '+
   'C1307 -883 1324 -862 1324 -804';
-const downstream=' C1300 -732 1200 -752 1264 -640 Q1304 -596 1360 -568 C1328 -440 1480 -452 1600 -476 S1840 -472 1880 -376 Q1900 -316 1948 -292';
+const toLake=' C1300 -732 1200 -752 1264 -640 Q1304 -596 1360 -568 C1328 -440 1480 -452 1600 -476 S1840 -472 1880 -376';
+const downstream=toLake+' Q1900 -316 1948 -292';
+export const valleyInlet='M1300 -804'+toLake;
 export const lowerStream='M1300 -804'+downstream;
 export const meltwater='M1240 -1000 C1244 -884 1300 -916 1300 -804'+downstream;
 export const lodge={x:544,y:-824};

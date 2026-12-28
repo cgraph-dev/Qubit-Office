@@ -74,7 +74,9 @@ const eastBank='C1939 -239 1938 -266 1967 -255 '+
   'C1924 -304 1922 -325 1902 -385';
 export const alpineBanks=westBank+' M1949.5 -233 '+eastBank;
 export const alpineLake=westBank+' L1949.5 -233 '+eastBank+'Z';
-export const alpineRiver='M1952 -286 C1872 -198 2072 -196 2028 -142 S1928 -68 2024 -48 Q2184 -22 2272 -76 C2324 -110 2404 -106 2400 -42 L2398 -12';
+const valleyBend=' C2072 -88 1928 -68 2024 -48 Q2184 -22 2272 -76 C2324 -110 2404 -106 2400 -42 L2398 -12';
+// De Casteljau split at t=.3 keeps the downstream bend and tangent intact.
+export const alpineRiver='M1941.452 -226.294 C1970.04 -192.12 2058.8 -179.8 2028 -142'+valleyBend;
 export const alpineTrails=[
   ...valleyPaths,
   [2092,136,2092,8,2112,-32,2112,-124,2152,-196,2180,-288,2144,-368,2052,-384,1880,-376,1784,-352,1748,-252,1804,-192,1920,-192,2112,-192,2152,-196],
