@@ -1,4 +1,4 @@
-import { paintParking } from './parking';
+import { airportParking,paintParking } from './parking';
 import { campusParking } from './parkingPlan';
 import { dunePaving, duneWalk } from './southBeachPlan';
 import { expressArrows } from './roadMarkings';
@@ -420,6 +420,7 @@ export function districtGround(layers: StreetLayer[]) {
 
     stadiumCrossings(c);
     for(const lot of campusParking)paintParking(c,lot);
+    airportParking(c);
     southBeachDeck(c);
     paintCircle(c,terminalCircle);
 

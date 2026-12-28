@@ -23,7 +23,25 @@ export const campusParking=[
 export const carParks=[ridgeParking,...campusParking];
 export type CarPark=typeof ridgeParking;
 export function nearParking(x:number,y:number,width:number,height:number){
-  return carParks.some(({left,right,road,side,back,route})=>
+  return extraParking(x,y,width,height)||carParks.some(({left,right,road,side,back,route})=>
     x+width/2>=Math.min(left-12,route[0]) && x-width/2<=Math.max(right+12,route[0]) &&
     y>=Math.min(road+side*12,back)-7 && y-height<=Math.max(road+side*12,back)+7);
+}
+
+// Airport west forecourt and North Avenue. The extra footpaths join
+// existing walks at both ends, including the terminal zebra at x=2992.
+export const terminalParkingWalk=[2684,-740,2960,-740,2960,-748];
+export const avenueParkingWalk=[1236,128,1236,12,1360,12,1360,128];
+export const terminalRows=[
+  {x:2724,y:-730,n:10,side:1},
+  {x:2824,y:-662,n:5,side:-1},
+  {x:2716,y:-598,n:3,side:-1},
+  {x:2716,y:-570,n:3,side:1},
+];
+export const avenueRows=[{x:1248,y:22,n:5,side:1}];
+export function extraParking(x:number,y:number,width:number,height:number){
+  const overlaps=(l:number,t:number,r:number,b:number)=>
+    x+width/2>=l && x-width/2<=r && y>=t && y-height<=b;
+  return overlaps(2680,-748,2968,-648)||overlaps(2612,-710,2812,-526)||
+    overlaps(1228,4,1370,136);
 }

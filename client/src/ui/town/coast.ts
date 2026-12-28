@@ -1,3 +1,5 @@
+import { cityParking } from './parking';
+import { extraParking } from './parkingPlan';
 import { venueGardens } from './entertainmentBlock';
 import { civicLots, hallBeds, civicGardens, theatreBanks, financeGardens } from './commercialPlan';
 import { railing, cityBorders, plantedBorders, grove, hedge, gardenFence } from './gardenStreets';
@@ -155,6 +157,7 @@ export function* coast(
   }
   function prop(kind: StreetProp, x: number, y: number, k = 0.55) {
     const s = streetProp(kind,x,y,rand(100));
+    if(extraParking(x,y,s.width*k,s.ay*k/groundPitch))return;
     if (x > 878 && x < 980 && y < 94) return; // Clearing for the herd and hare tracks.
     if (near(driveways, x, y, 32) || near(emergency,x,y,32)) return;
     if (aprons.some((site) =>
@@ -856,6 +859,7 @@ export function* coast(
   }
   finishPiers(c);
   lake(c);
+  cityParking(c);
   c.save();
   c.lineCap='round';
   for(const [w,hue] of [[14,'#766c4a'],[13,'#c5ad70'],[10,'#dbc587']] as const){

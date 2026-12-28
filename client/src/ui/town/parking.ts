@@ -1,3 +1,4 @@
+import { terminalRows,avenueRows,terminalParkingWalk,avenueParkingWalk } from './parkingPlan';
 import type { CarPark } from './parkingPlan';
 import { asphalt,sidewalkStone } from './streetMaterials';
 import { streetProp } from './streetProps';
@@ -65,5 +66,72 @@ export function paintParking(c:C,lot:CarPark){
   c.fillStyle='#fff4d7';c.fillRect(x-2,y-17,1.5,7);
   for(const dy of [-17,-14])c.fillRect(x-1,y+dy,3,1.3);
   c.fillRect(x+1,y-17,1.4,4);
+  c.restore();
+}
+
+// Union the apron, aisles and driveways before stroking the kerb. Each
+// entrance is reopened only to the asphalt edge of the adjoining street.
+function apron(c:C,rects:number[][]){
+  const surface=new Path2D();
+  for(const [x,y,w,h] of rects)surface.roundRect(x,y,w,h,6);
+  c.lineJoin='round';
+  c.strokeStyle='#514859';c.lineWidth=6;c.stroke(surface);
+  c.strokeStyle='#f8e3b8';c.lineWidth=4;c.stroke(surface);
+  c.fillStyle=asphalt(c);c.fill(surface);
+}
+function row(c:C,{x,y,n,side}:{x:number;y:number;n:number;side:number}){
+  for(let i=0;i<=n;i++){
+    const u=x+i*20;
+    c.fillStyle='#ffedcd';c.fillRect(u-.55,y,1.1,side*33);
+    if(i===n)continue;
+    c.fillStyle='#28283a';c.fillRect(u+4,y+2*side,12,2*side);
+    c.fillStyle='#ffbe56';c.fillRect(u+4,y+3*side,12,1.5*side);
+    const seed=Math.abs(x+y)+i*3;
+    if(seed%7<2)continue;
+    c.save();c.translate(u+10,y+side*18);
+    roadVehicle(c,[0,1,2,3,4,7][seed%5],-side*Math.PI/2,0,false,true);
+    c.restore();
+  }
+}
+function marker(c:C,x:number,y:number){
+  c.fillStyle='#28273b';c.fillRect(x-1,y-14,2,14);
+  c.fillRect(x-6,y-23,12,13);c.fillStyle='#296697';c.fillRect(x-5,y-22,10,11);
+  c.fillStyle='#fff4d7';c.fillRect(x-2,y-21,1.5,9);
+  for(const dy of [-21,-17])c.fillRect(x-1,y+dy,4,1.4);
+  c.fillRect(x+2,y-21,1.4,5);
+}
+function path(c:C,line:number[]){
+  c.strokeStyle=sidewalkStone(c);c.lineWidth=12;c.lineJoin=c.lineCap='round';
+  c.beginPath();c.moveTo(line[0],line[1]);
+  for(let i=2;i<line.length;i+=2)c.lineTo(line[i],line[i+1]);
+  c.stroke();
+}
+export function airportParking(c:C){
+  c.save();
+  path(c,terminalParkingWalk);
+  apron(c,[[2708,-731,232,70],[2708,-714,96,180],[2626,-697,140,24],[2626,-596,140,24]]);
+  for(const y of [-685,-584]){
+    c.fillStyle=asphalt(c);c.fillRect(2621,y-11,23,22);
+    c.fillStyle='#fff4d7';
+    for(let d=-9;d<=9;d+=3)c.fillRect(2678,y+d,12,1.6);
+    for(let x=2638;x<2698;x+=10)c.fillRect(x,y,5,1);
+  }
+  for(const bay of terminalRows)row(c,bay);
+  for(let x=2828;x<2936;x+=12){
+    c.fillStyle='#ffde89';c.fillRect(x,-696,6,1);
+  }
+  marker(c,2652,-700);marker(c,2652,-556);
+  c.restore();
+}
+export function cityParking(c:C){
+  c.save();
+  path(c,avenueParkingWalk);
+  apron(c,[[1246,21,104,59],[1254,66,28,84]]);
+  c.fillStyle=asphalt(c);c.fillRect(1254,140,28,9);
+  for(const bay of avenueRows)row(c,bay);
+  c.fillStyle='#fff0c8';
+  for(let x=1256;x<1282;x+=3)c.fillRect(x,122,1.5,12);
+  for(let y=88;y<119;y+=10)c.fillRect(1267,y,1,6);
+  marker(c,1291,113);
   c.restore();
 }

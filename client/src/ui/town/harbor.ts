@@ -1,4 +1,4 @@
-import { carParks } from './parkingPlan';
+import { carParks,terminalParkingWalk,avenueParkingWalk } from './parkingPlan';
 import { passingRows } from './creek';
 import { shorelinePainter } from "./shoreUnderlay";
 import { paintLifts } from "./tideGates";
@@ -648,6 +648,7 @@ for(const points of greenhouseWalks) trace(routes,northRows,points);
 for(const path of avenues)if(path.some((n,i)=>i%2===1 && n<0))trace(routes,northRows,path);
 for(const path of stadiumTrails)trace(routes,northRows,path);
 for(const {route} of carParks)trace(routes,northRows,route);
+for(const route of [terminalParkingWalk,avenueParkingWalk])trace(routes,northRows,route);
 trace(routes,northRows,lookoutWalk);
 for(const points of beachWalks) trace(routes,northRows,points);
 for (const points of ridgePaths) trace(routes, northRows, points);
