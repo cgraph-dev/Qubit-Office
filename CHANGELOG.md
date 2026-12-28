@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Alargamos a passarela do farol, alinhamos as grades e luminárias e afastamos bancos e palmeiras das trilhas da lagoa.
 - Ligamos os dois moinhos à feira, separamos a ciclovia do passeio e suavizamos as enseadas da fazenda. Ajustamos as cercas, as luzes e os acessos aos bancos da serra.
 - Ajustamos as margens da marina sul, abrimos as grades nos quatro píeres e afastamos a vegetação dos caminhos do clube e do farol.
 - Conectamos o estacionamento de integração ao acesso do aeroporto e alinhamos as duas faixas ao caminho entre as ilhas de recarga. A entrada da trilha ficou livre de postes.
