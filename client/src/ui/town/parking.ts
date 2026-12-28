@@ -1,3 +1,4 @@
+import { exitBay,ridgeParking } from './parkingPlan';
 import { terminalRows,avenueRows,terminalParkingWalk,avenueParkingWalk } from './parkingPlan';
 import type { CarPark } from './parkingPlan';
 import { asphalt,sidewalkStone } from './streetMaterials';
@@ -35,6 +36,7 @@ export function paintParking(c:C,lot:CarPark){
     const x=left+10+i*20;
     box(x-6,end-3,12,2,'#262738');
     box(x-6,end-4,12,1.6,'#efb756');
+    if(lot!==ridgeParking && x===exitBay(lot))continue;
     const seed=left/4+side*11+Math.abs(road);
     if((i*3+seed)%7<2)continue;
     c.save();c.translate(x,road+side*(aisle+16));

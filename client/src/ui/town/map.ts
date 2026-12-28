@@ -290,10 +290,10 @@ export function cityMap(
   const {
     ground: terrain,
     disposeForest,
-    passingCars, cyclists,
+    parking, passingCars, cyclists,
     layers,
     vehicles,
-  } = classic ? { ground: landscape(), disposeForest: undefined, layers: [], vehicles: undefined, passingCars: undefined, cyclists: undefined } : prepared ?? bay.harbor();
+  } = classic ? { ground: landscape(), disposeForest: undefined, layers: [], vehicles: undefined, parking:undefined, passingCars: undefined, cyclists: undefined } : prepared ?? bay.harbor();
   // The camera is the only zoom transform. A seated or moving agent
   // occupies the same world units as an actor in the activity layers.
   const streetScale = cityScale.person;
@@ -2096,6 +2096,7 @@ export function cityMap(
       }
     }
     const bypass=cargo.advance(clock);
+    parking?.advance(quiet.checked?0:dt,pedestrians);
     const incident = classic ? null : fire.advance(clock, pedestrians, scheduled);
     const waiting = vehicles?.advance(quiet.checked ? 0 : dt, pedestrians, scheduled,
       seconds => rides.forecast(clock + seconds), incident !== null, stationWarning(clock));

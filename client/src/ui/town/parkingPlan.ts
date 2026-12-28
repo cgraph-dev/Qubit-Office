@@ -45,3 +45,8 @@ export function extraParking(x:number,y:number,width:number,height:number){
   return overlaps(2680,-748,2968,-648)||overlaps(2612,-710,2812,-526)||
     overlaps(1228,4,1370,136);
 }
+
+// Reverse into the end bay aligned with the outgoing driveway.
+export function exitBay(lot:CarPark){
+  return lot.side>0?lot.left+10:lot.right-10;
+}

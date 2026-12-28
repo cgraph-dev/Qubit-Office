@@ -1,3 +1,4 @@
+import { parkingTraffic } from './parkingTraffic';
 import { carParks,terminalParkingWalk,avenueParkingWalk } from './parkingPlan';
 import { passingRows } from './creek';
 import { shorelinePainter } from "./shoreUnderlay";
@@ -754,6 +755,7 @@ export async function prepareHarbor() {
 
 function* buildHarbor() {
   const { vehicles, paths } = streetFleet();
+  const parking=parkingTraffic();
   const { tile, layers, arrows } = yield* coast(mainland, lanes, network, vehicles);
   const drawDistrict = districtGround(layers);
   layers.push(...landingLights());
@@ -975,7 +977,7 @@ function* buildHarbor() {
     return Array.from({length:6}, (_, i) => cyclistAt(tour, t + duration * i / 6));
   }
   function passingCars() {
-    const cars: StreetVehicle[] = [];
+    const cars: StreetVehicle[] = parking.fleet();
     for (const [i, fleet] of vehicles.fleets.entries()) {
       for (const [j, car] of fleet.entries()) {
         const path = car.lane.points;
@@ -993,7 +995,7 @@ function* buildHarbor() {
     }
     return cars;
   }
-  return { ground, layers, arrows, vehicles, passingCars, cyclists, disposeForest };
+  return { ground, layers, arrows, vehicles, parking, passingCars, cyclists, disposeForest };
 }
 
 // Merge foreground props with pedestrians at their ground contact, not sprite center.

@@ -132,7 +132,7 @@ export const gardenEntries = (['farm','garden'] as const).map(id=>{
 });
 // Connect both stadium gates to the airport bus loop and park.
 export { stadiumRing, northConcourse } from './stadiumPlan';
-const lakeRoad='M4532 112Q4532 64 4580 64H4640C4752 64 4720 272 4880 272H5480C5664 272 5608 88 5780 88Q5868 88 5868 176'+parkTurn+'H4856Q4532 784 4532 340';
+export const lakeRoad='M4532 112Q4532 64 4580 64H4640C4752 64 4720 272 4880 272H5480C5664 272 5608 88 5780 88Q5868 88 5868 176'+parkTurn+'H4856Q4532 784 4532 340';
 const circuitCentre = 'M4060 64H4112Q4132 64 4132 44V40Q4132 16 4156 16H4496Q4532 16 4532 52V324Q4532 364 4492 364H4160Q4128 364 4128 396 '+stadiumRing+' '+lakeRoad;
 // The return overlaps the west stem to weld the asphalt, but only one
 // dash sequence should occupy that shared stretch.

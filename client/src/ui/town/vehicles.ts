@@ -446,6 +446,7 @@ export type StreetVehicle = {
   braking: boolean;
   index: number;
   stationHold?: boolean;
+  parked?:boolean;
   bus?: { line: number; seats: number; countOnboard: number; stop: string };
   north?: boolean;
   signal?: number;
@@ -499,7 +500,7 @@ export function paintVehicle(c: C, v: StreetVehicle|Rider, night=0) {
   }
   c.translate(v.x, v.y);
   c.scale(2, 2);
-  if(night>.02){
+  if(!v.parked&&night>.02){
     c.save();
     c.scale(1,.86);
     c.rotate(v.angle);
