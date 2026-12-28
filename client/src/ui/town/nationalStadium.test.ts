@@ -183,3 +183,21 @@ it('keeps the campus passages and outer lake walks open between both sidewalks',
     expect(directions(x*2,y*2,x*2,end*2).slice(-2)).toEqual([x*2,end*2]);
   }
 });
+
+it('links both lake gardens to the home sidewalks with seating off the through route',async()=>{
+  const {lakeGardens}=await import('./stadiumPlan');
+  const {publicSeats}=await import('./expansion');
+  const {walking}=await import('./harbor');
+  expect(lakeGardens).toHaveLength(2);
+  for(const {gate,turn,aisle,seats} of lakeGardens){
+    for(let y=552;y<=aisle;y+=4)expect(walking.walkable(turn/4,y/4)).toBe(true);
+    for(let x=Math.min(gate,turn);x<=Math.max(gate,turn);x+=4)
+      expect(walking.walkable(x/4,aisle/4)).toBe(true);
+    expect(seats).toHaveLength(2);
+    for(const [x,y] of seats){
+      expect(publicSeats).toContainEqual([x,y]);
+      expect(aisle-y).toBeGreaterThanOrEqual(12);
+      expect(directions(2*gate,1104,2*x,2*y).slice(-2)).toEqual([2*x,2*y]);
+    }
+  }
+});
