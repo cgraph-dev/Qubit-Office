@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Ajustamos as margens da marina sul, abrimos as grades nos quatro píeres e afastamos a vegetação dos caminhos do clube e do farol.
 - Conectamos o estacionamento de integração ao acesso do aeroporto e alinhamos as duas faixas ao caminho entre as ilhas de recarga. A entrada da trilha ficou livre de postes.
 - Alinhamos as faixas do circuito esportivo, separamos as linhas nos entroncamentos e pintamos setas nas vias do lago, do estádio e do mercado.
 - A calçada iluminada liga o mirante ao mercado da praia. Corrigimos o recorte da areia e afastamos as palmeiras e espreguiçadeiras da curva.
