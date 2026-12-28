@@ -169,3 +169,17 @@ it('returns the ball without a jump at each change of possession',()=>{
     }
   }
 });
+
+it('keeps the campus passages and outer lake walks open between both sidewalks', async()=>{
+  const {gardenPassages,campusHomes}=await import('./gardenStreets');
+  const {lakeReturns}=await import('./stadiumPlan');
+  const {walking}=await import('./harbor');
+  expect(gardenPassages).toHaveLength(3);
+  expect(lakeReturns).toHaveLength(2);
+  for(const x of gardenPassages)
+    expect(Math.min(...campusHomes.map(h=>Math.abs(x-h.x)))).toBeGreaterThanOrEqual(34);
+  for(const [x,y,,end] of [...lakeReturns,...gardenPassages.map(x=>[x,436,x,532])]){
+    for(let v=y;v<=end;v+=4)expect(walking.walkable(x/4,v/4),[x,v].join(',')).toBe(true);
+    expect(directions(x*2,y*2,x*2,end*2).slice(-2)).toEqual([x*2,end*2]);
+  }
+});
