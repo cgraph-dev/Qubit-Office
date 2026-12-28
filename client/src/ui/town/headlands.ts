@@ -1,3 +1,4 @@
+import { bridgeKerb } from './fireflyRiver';
 import { canopyClearance } from './canopyClearance';
 import { hillRoad } from './hillPlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
@@ -268,11 +269,7 @@ export function* headlands() {
   c.strokeStyle = asphalt(c);
   c.lineWidth = 40;
   c.stroke(north);
-  const [west, mid, east] = riverBridge;
-  c.fillStyle = '#242437';
-  c.fillRect(west, mid-23, east-west, 3);
-  c.fillStyle = '#fff0c8';
-  for(let x=west;x<east;x+=5)c.fillRect(x, mid-23, 4, 2);
+  bridgeKerb(c,riverBridge,-1);
   c.restore();
   // The saddle trail is painted by the adjoining terrain tile.
   for(const [x,y,...rest] of ridgeLinks){

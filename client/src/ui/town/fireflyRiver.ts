@@ -27,6 +27,27 @@ export const shelves = [42, 59].map((y) => ({
 }));
 
 type C = CanvasRenderingContext2D;
+// The two edges of the bridge belong to different terrain tiles.
+export function bridgeKerb(c:C,span:readonly number[],side:-1|1){
+  const [west,mid,east]=span;
+  const length=east-west;
+  c.save();
+  c.translate(west,mid+side*20);
+  c.scale(1,side);
+  c.fillStyle='#19273f';
+  c.fillRect(0,0,length,3.5);
+  c.fillStyle='#556780';
+  c.fillRect(0,.5,length,2);
+  c.fillStyle='#e3b476';
+  c.fillRect(0,1,length,.7);
+  for(let i=0;i<=length;i+=10){
+    c.fillStyle='#202c46';c.fillRect(i-1.6,0,3.2,4.2);
+    c.fillStyle='#b9c9cb';c.fillRect(i-1,.5,2,2.7);
+    c.fillStyle='#fff3c4';c.fillRect(i-1,.5,2,1.2);
+  }
+  c.restore();
+}
+
 export function riverBed(c: C, water: Path2D) {
   c.save();
   c.lineCap = 'round';
@@ -48,6 +69,12 @@ export function riverBed(c: C, water: Path2D) {
     c.arc(pool.x, pool.y, radius, 0, Math.PI * 2);
     c.fill();
   }
+  // Cast from the southern lip onto the stream, inside the banks.
+  c.save();c.beginPath();c.rect(0,39,150,13);c.clip();
+  const shade=c.createLinearGradient(0,39,0,52);
+  shade.addColorStop(0,'#142d5699');
+  shade.addColorStop(1,'#142d5600');
+  c.strokeStyle=shade;c.lineWidth=24;c.stroke(water);c.restore();
   for (const reach of [1, 2] as const) {
     for (let i = 1; i < 17; i++) {
       const seed = (i * 73 + reach * 29 + i * i * 7) % 97;

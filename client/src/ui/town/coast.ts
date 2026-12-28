@@ -6,7 +6,8 @@ import { roadClearance } from './streetTrack';
 import { coversCrane } from './quayPlan';
 import { finishPiers } from './pierJoints';
 import { coversTramDeck } from './throughTram';
-import { riverBed } from './fireflyRiver';
+import { canopyClearance } from './canopyClearance';
+import { bridgeKerb, riverBed } from './fireflyRiver';
 import { passageLayers, tradingGallery } from './passages';
 import { planBlocks } from '../../art/town/blocks';
 import { roadspec } from './roadProfiles';
@@ -102,6 +103,15 @@ export function* coast(
   const driveways = accessLanes();
   const emergency = new Path2D(hospitalEmergency);
   const water = new Path2D(river);
+  const [gateX,gateY]=doors.forest;
+  const clearing=new Path2D(`M${gateX} ${gateY+6} C${gateX} ${gateY-4} 116 196 113 176 Q108 154 133 146`);
+  const campEdge=new Path2D();
+  campEdge.arc(133,146,19,0,Math.PI*2);
+  campEdge.rect(86,170,10,16);
+  campEdge.rect(108,186,38,16);
+  const woodRoom=canopyClearance(c,[
+    {path:water,radius:18},{path:clearing,radius:8},{path:campEdge,radius:1,solid:true},
+  ]);
   const probe = terrainProbe(c);
   const blocksRoad=roadClearance(centerlines);
   function near(path: Path2D, x: number, y: number, width: number) {
@@ -153,6 +163,7 @@ export function* coast(
     )) return;
     if (Math.abs(x - 111) < 18 && Math.abs(y - 179) < 15) return;
     if (kind === 'tree' || kind === 'pine' || kind === 'flowers' || kind === 'bush') {
+      if (x<185 && y<265 && !woodRoom(x,y,k*(s.width+.1*s.ay),s.ay*k/groundPitch))return;
       if (residentialPlot(x, y)) return;
       if (pondFootprint(x,y)) return;
       // The trunk may be outside the fire ring while the crown hides a seat.
@@ -583,11 +594,7 @@ export function* coast(
     for (let i = 0; i < 6; i++) r(x - 7.5 + i * 2.7, 133, 1.5, 8, cream);
     r(x - 7, 130, 6, 1, cream);
   }
-  const [west, mid, east] = riverBridge;
-  for (const v of [mid - 23, mid + 20]) {
-    r(west, v, east - west, 3, ink);
-    for (let i = west; i < east; i += 5) r(i, v, 4, 2, cream);
-  }
+  bridgeKerb(c,riverBridge,1);
   for (const [x, y] of [...verticalCrossings, ...crossings]) {
     const vertical = verticalCrossings.some(([u, v]) => u === x && v === y);
     c.save();
@@ -914,7 +921,9 @@ export function* coast(
       // The meadow and river are already painted. The trail, gate and fire
       // ring use world coordinates, while fireflies roam within the lot.
       c.lineCap = 'round';
-      const clearing = new Path2D(`M${x} ${y+6} C${x} ${y-4} 116 196 113 176 Q108 154 133 146`);
+      // Return the station's timber boundary to the outside of the gate.
+      hedge(c,123,193,142,193);
+      gardenFence(c,119,147,200);
       // Recess the path into the meadow with a gravel shoulder and
       // staggered stone courses matching the station approach.
       line(clearing, 15, '#476740');
