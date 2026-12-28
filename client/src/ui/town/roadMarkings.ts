@@ -89,6 +89,16 @@ export function roadTransitGuides() {
   return guides;
 }
 
+export function paintLaneArrows(c:CanvasRenderingContext2D,arrows:ReturnType<typeof laneArrows>){
+  c.fillStyle='#ffefd0';
+  const symbol=new Path2D('M-6 -0.75H1V-2.6L6 0L1 2.6V0.75H-6Z');
+  for(const {x,y,angle} of arrows){
+    c.save(); c.translate(x,y); c.rotate(angle);
+    c.fill(symbol);
+    c.restore();
+  }
+}
+
 export function paintRoadDashes(c:CanvasRenderingContext2D,arrows:ReturnType<typeof laneArrows>) {
   c.save();
   c.lineCap='round';
@@ -110,12 +120,7 @@ export function paintRoadDashes(c:CanvasRenderingContext2D,arrows:ReturnType<typ
   }
   // Lane arrows follow each sampled tangent. Keep short links, transit
   // lanes and the last turning length before each crossing clear.
-  c.fillStyle='#ffefd0';
-  for(const {x,y,angle} of arrows){
-    c.save(); c.translate(x,y); c.rotate(angle);
-    c.fill(new Path2D('M-6 -0.75H1V-2.6L6 0L1 2.6V0.75H-6Z'));
-    c.restore();
-  }
+  paintLaneArrows(c,arrows);
   const transit = new Path2D();
   for (const points of roadTransitGuides()) {
     transit.moveTo(points[0].x, points[0].y);

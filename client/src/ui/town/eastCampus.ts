@@ -1,16 +1,19 @@
+import { campusPairs, campusZebras } from './campusMarkings';
+import { paintLaneArrows } from './roadMarkings';
+import { roadspec } from './roadProfiles';
 import { bed } from '../../art/town/horticulture';
 import { lotFloor } from '../../art/town/surfaces';
 import { trailPath } from './ridgeTrail';
 import { landJoins, ridgeLinks } from './mainland';
 import { airfieldScale, airfieldTop, terminalGate, terminalSpan, runwayShift, terminalY, terminalDepth, taxiways } from './terminalPlan';
-import { eastLimit, lakeEnds, lakeHomes, lakeCrossings, stadiumScale, ringSouth, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails, stadiumCrosswalks } from './stadiumPlan';
+import { eastLimit, lakeHomes, stadiumScale, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { gardenFence, hedge, grove, groveTrees } from './gardenStreets';
 import { track } from './streetTrack';
 import { mulberry32 } from '../../../../shared/hash';
 import { crossings, beachTurns } from './southBeachPlan';
 import { jet } from '../../art/town/flight';
 import { tools } from '../../world/render/drawingTools';
-import { strokeStadiumRoads, airportLink, channelDeck, lookoutGates, lookoutWalk, coveWalks, stadiumCircuit, stadiumRing, stadiumWalks } from './expansion';
+import { circuitDividers, strokeStadiumRoads, airportLink, channelDeck, lookoutWalk, coveWalks, stadiumCircuit, stadiumRing, stadiumWalks } from './expansion';
 import { jetty } from './gardenWater';
 import { nationalStadium, stadiumLife, onOval, arena, ovalLength } from './nationalStadium';
 import { coconut } from './palm';
@@ -317,30 +320,38 @@ export function stadiumCrossings(c:C){
   c.lineWidth=1.2;c.strokeStyle=white;c.setLineDash([9,8]);
   const keep=new Path2D();
   keep.rect(0,-headlandNorth,eastLimit,1800+headlandNorth);
-  for(const x of stadiumCrosswalks)for(const y of [ringSouth,arena.y-300])keep.rect(x-11,y-18,22,36);
+  for(const {x,y,vertical} of campusZebras){
+    if(vertical)keep.rect(x-18,y-13,36,26);
+    else keep.rect(x-13,y-18,26,36);
+  }
+  // The lake loop shares the west leg with the tennis circuit. Stop both
+  // divider traces before the curves meet, including the coincident tail.
+  keep.rect(4514,48,54,64);
+  keep.rect(4488,319,62,64);
   // The access arms overlap the circuit and the narrower express lane.
   // Reserve the entire intersection before stroking either centre line.
   for(const x of [2848,3744])keep.rect(x-18,arena.y-18,36,36);
   for(const x of [2612,3948])keep.rect(x-9,arena.y-18,18,36);
   for(const x of [2684,3880])keep.rect(x-11,arena.y-18,22,36);
-  for(const x of lakeCrossings)keep.rect(x-11,254,22,36);
-  for(const x of lakeEnds)keep.rect(x-18,181,36,22);
-  for(const x of lookoutGates)keep.rect(x-10,-2,20,36);
-  for(const x of crossings)for(const y of [784,968])keep.rect(x-11,y-18,22,36);
   for(const x of beachTurns)keep.rect(x-18,766,36,36);
   c.save();c.clip(keep,'evenodd');
-  c.stroke(new Path2D(stadiumCircuit));c.restore();c.setLineDash([]);
+  c.stroke(new Path2D(circuitDividers));c.restore();c.setLineDash([]);
   c.fillStyle=white;
-  for(let i=-6;i<=6;i+=3){
-    for(const x of stadiumCrosswalks)for(const y of [ringSouth,arena.y-300])c.fillRect(x+i,y-15,1.6,30);
-    for(const x of [2684,3880])c.fillRect(x+i,arena.y-15,1.6,30);
-    c.fillRect(2604,-468+i,16,1.6);
-    for(const x of lakeCrossings)c.fillRect(x+i,257,1.6,30);
-    for(const x of lookoutGates)c.fillRect(x+i,1,1.6,30);
-    for(const x of lakeEnds)c.fillRect(x-15,192+i,30,1.6);
-    for(const x of crossings)for(const y of [784,968])c.fillRect(x+i,y-15,1.6,30);
-    for(const x of [4160,4428])c.fillRect(x+i,349,1.6,30);
+  const lane=roadspec.local.lane;
+  for(const {x,y,vertical} of campusZebras){
+    c.save();c.translate(x,y);
+    if(vertical)c.rotate(Math.PI/2);
+    for(let i=-6;i<=6;i+=3)c.fillRect(i-.8,1-lane,1.6,2*lane-2);
+    c.fillRect(-12,1,1.4,lane-2);
+    c.fillRect(10.6,1-lane,1.4,lane-2);
+    c.restore();
   }
+  // The narrow express lane has its own one-way zebra.
+  for(let i=-6;i<=6;i+=3)c.fillRect(2604,-468+i,16,1.6);
+  paintLaneArrows(c,campusPairs.flatMap(({x,y,vertical})=>[-1,1].map(side=>({
+    x:x-(vertical?side*lane/2:0),y:y+(vertical?0:side*lane/2),
+    angle:(vertical?Math.PI/2:0)+(side<0?Math.PI:0),
+  }))));
   c.restore();
 }
 
