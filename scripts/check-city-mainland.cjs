@@ -15,8 +15,9 @@ const assert = require('node:assert/strict');
         import { landJoins } from './mainland';
         import { deltaShore,lagoons,alpineLake,alpineRiver } from './reservePlan';
         import { headlands } from './soundPlan';
-        import { stadiumCentre,lakeOutline } from './stadiumPlan';
+        import { seaWalk,lakeHomes,stadiumCentre,lakeOutline } from './stadiumPlan';
         import { terminalGate,terminalY } from './terminalPlan';
+        export { seaWalk,lakeHomes };
         export const terrain=[shoreline,ridgeLand,districtShore,summitShore,...landJoins,...deltaShore,...headlands];
         export const lakes=[...lagoons,alpineLake,summitLake,lakeOutline];
         export const streams=[river,ridgeRiver,meltwater,alpineRiver];
@@ -53,10 +54,21 @@ const assert = require('node:assert/strict');
           }
         }
       }
+      for(const {x,y} of chart.lakeHomes)if(!seen[at(x,y)])return ['door',x,y];
+      const walk=chart.seaWalk;
+      for(let i=2;i<walk.length;i+=2){
+        const x=walk[i-2],y=walk[i-1],dx=walk[i]-x,dy=walk[i+1]-y;
+        const steps=Math.ceil(Math.hypot(dx,dy)/4);
+        for(let k=0;k<=steps;k++){
+          for(const [u,v] of [[0,0],[12,0],[-12,0],[0,12],[0,-12]]){
+            if(!seen[at(x+dx*k/steps+u,y+dy*k/steps+v)])return ['promenade',x,y,k];
+          }
+        }
+      }
       return Object.keys(chart.gates).filter(id=>!seen[at(...chart.gates[id])]);
     });
     assert.deepEqual(disconnected,[]);
-    console.log('All 10 landmarks connected by land to downtown');
+    console.log('Land connected to downtown at all landmarks, six lake homes and the full promenade');
   } finally {
     await browser.close();
   }

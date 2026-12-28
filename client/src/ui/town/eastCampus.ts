@@ -1,7 +1,7 @@
 import { ridgeLinks } from './mainland';
 import { airfieldScale, airfieldTop, terminalGate, terminalSpan, runwayShift, terminalY, terminalDepth, taxiways } from './terminalPlan';
-import { stadiumScale, ringSouth, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails, stadiumCrosswalks } from './stadiumPlan';
-import { grove, groveTrees } from './gardenStreets';
+import { lakeHomes, lakeCrossings, stadiumScale, ringSouth, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails, stadiumCrosswalks } from './stadiumPlan';
+import { gardenFence, hedge, grove, groveTrees } from './gardenStreets';
 import { track } from './streetTrack';
 import { mulberry32 } from '../../../../shared/hash';
 import { crossings } from './southBeachPlan';
@@ -121,6 +121,12 @@ export function coastalBelt(c:C,shore:Path2D){
         oval(a-1,b-3,r*.72,1.7,'#d7c299');
         for(let j=0;j<4;j++)box(a+j*1.6,b-4-rand()*3,1,4,'#52703c');
         continue;
+      }
+      if(a>4560 && b<270){
+        // Keep the seaward view open along the promenade. Plant in
+        // shelter belts on the two points and leave the beach side low.
+        const stand=Math.sin(a/59+b/45)+Math.cos(a/37-b/52);
+        if(stand<.75 || b>176)continue;
       }
       if(rand()<.24+.19*Math.sin(a/32+b/40))continue;
       const s=streetProp(rand()<.38?'pine':'tree',a,b),k=.48+rand()*.53;
@@ -287,7 +293,8 @@ export function stadiumCrossings(c:C){
   keep.rect(0,-headlandNorth,6700,1800+headlandNorth);
   for(const x of stadiumCrosswalks)for(const y of [ringSouth,arena.y-300])keep.rect(x-11,y-18,22,36);
   for(const x of [2684,3880])keep.rect(x-11,arena.y-18,22,36);
-  for(const x of [5144,5896])keep.rect(x-11,254,22,36);
+  for(const x of lakeCrossings)keep.rect(x-11,254,22,36);
+  for(const x of [4532,6508])keep.rect(x-18,181,36,22);
   for(const x of lookoutGates)keep.rect(x-10,-2,20,36);
   for(const x of crossings)for(const y of [784,968])keep.rect(x-11,y-18,22,36);
   for(const x of [4992,6048])keep.rect(x-18,766,36,36);
@@ -298,9 +305,9 @@ export function stadiumCrossings(c:C){
     for(const x of stadiumCrosswalks)for(const y of [ringSouth,arena.y-300])c.fillRect(x+i,y-15,1.6,30);
     for(const x of [2684,3880])c.fillRect(x+i,arena.y-15,1.6,30);
     c.fillRect(2604,-468+i,16,1.6);
-    for(const x of [5144,5896])c.fillRect(x+i,257,1.6,30);
+    for(const x of lakeCrossings)c.fillRect(x+i,257,1.6,30);
     for(const x of lookoutGates)c.fillRect(x+i,1,1.6,30);
-    c.fillRect(4517,192+i,30,1.6);
+    for(const x of [4532,6508])c.fillRect(x-15,192+i,30,1.6);
     for(const x of crossings)for(const y of [784,968])c.fillRect(x+i,y-15,1.6,30);
     for(const x of [4160,4428])c.fillRect(x+i,349,1.6,30);
   }
@@ -357,7 +364,7 @@ function lakePark(c:C){
   c.restore();
   // Stagger groups on both sides of the walks between the park and track.
   for(const side of [-1,1]){
-    for(const [offset,y,w,h] of [[740,340,104,75],[666,470,78,43],[425,692,60,31],[415,386,222,132],[408,580,172,80],[508,638,103,63],
+    for(const [offset,y,w,h] of [[740,340,104,75],[666,470,78,43],[425,692,60,31],[415,380,222,32],[408,580,172,80],[508,638,103,63],
       [672,362,99,93],[55,377,151,35],[260,374,83,42],[303,666,46,46],[67,680,71,39]]){
       const x=lakeAxis+side*offset-(side<0?w:0);
       if(m.e+x*m.a>c.canvas.width||m.e+(x+w)*m.a<0)continue;
@@ -370,6 +377,22 @@ function lakePark(c:C){
         c.drawImage(sprite.canvas,tree.x-sprite.ax*k,tree.y-sprite.ay*k,sprite.width*k,sprite.height*k);
       }
     }
+  }
+  // Fences stop short of the through path. The street pavement pass
+  // draws each front walk from the same entrance used by the agents.
+  for(const {x,y} of lakeHomes){
+    box(x-34,y-96,68,112,'#91b963');
+    hedge(c,x-33,y-95,x+33,y-95);
+    hedge(c,x-33,y-95,x-33,y+14);
+    if(x===5092||x===6084)hedge(c,x+33,y-95,x+33,y+14);
+    for(const side of [-1,1]){
+      const u=x+side*22;
+      gardenFence(c,u-10,u+10,y+14);
+      const bush=streetProp('flowers',u,y+9,x);
+      c.drawImage(bush.canvas,u-bush.ax*.55,y+9-bush.ay*.55,bush.width*.55,bush.height*.55);
+    }
+    const tree=streetProp('tree',x,y-74,0,true);
+    c.drawImage(tree.canvas,x-16-tree.ax*.72,y-74-tree.ay*.72,tree.width*.72,tree.height*.72);
   }
   c.restore();
 }

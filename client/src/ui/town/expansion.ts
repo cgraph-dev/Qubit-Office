@@ -1,5 +1,5 @@
 import { terminalSpan, terminalDepth, terminalGate, terminalY, terminalWalks, terminalCrossings, expressY, arrivalsCurve } from './terminalPlan';
-import { lakeWalks, stadiumRing, stadiumAccess } from './stadiumPlan';
+import { lakeShore, lakeCrossings, lakeHomes, seaWalk, lakeWalks, stadiumRing, stadiumAccess } from './stadiumPlan';
 import { homeWalks } from './gardenStreets';
 import { southRoad, southSeats, southShore, southWalks } from './southBeachPlan';
 import { inlet, islandSeat, quaySeats } from './marinaPlan';
@@ -153,11 +153,9 @@ export const stadiumWalks = [
   [4376,304,4508,304],
   [4508,192,4592,192,4592,300,4640,476,4800,652,4980,740,6060,740,6240,652,6400,476,6452,300,6452,192],
   ...lakeWalks,
-  [4472,-72,4612,-104,4728,-316,4920,-396,5064,-592,5232,-580,5344,-408,5504,-260,5720,-328,5968,-168,6024,32,5904,184,5896,352],
-  [4920,-396,5008,-168,5192,-64,5216,96,5144,352],
-  [5064,-592,4884,-648,4728,-520,4728,-316],
-  [5232,-580,5448,-696,5664,-576,5720,-328],
-  [5664,-576,5868,-504,6032,-400,5968,-168],
+  seaWalk,
+  ...lakeCrossings.map(x=>[x,seaWalk[seaWalk.indexOf(x)+1],x,352]),
+  ...lakeHomes.map(({x,y,lane})=>[x,y,x,lane]),
 ];
 export const coveWalks = [
   [4144,804,4464,804,4464,872,4304,872,4304,804],
@@ -268,7 +266,7 @@ export function shoreActivity([x,y,w,h]:readonly number[]) {
 }
 
 export const districtShore =
-  'M2460 112 Q2376 -96 2444 -312 C2512 -476 2392 -592 2520 -884 Q2472 -1216 2540 -1340 C2692 -1520 2856 -1392 3060 -1440 Q3260 -1520 3392 -1464 C3676 -1464 3912 -1472 3944 -1200 C3984 -992 3812 -872 4032 -764 Q4212 -684 4160 -548 Q4124 -456 4164 -344 C4124 -272 4220 -324 4252 -244 C4292 -144 4208 -152 4228 -84 Q4240 -44 4280 -48 C4336 -56 4368 -6 4400 -80 C4428 -144 4344 -198 4416 -268 Q4504 -322 4564 -184 C4684 -408 4420 -680 4692 -776 Q4896 -844 5044 -776 C5208 -716 5220 -948 5480 -832 Q5588 -764 5688 -792 C5940 -884 5904 -632 6128 -588 Q6352 -548 6324 -364 C6280 -192 6452 -208 6496 12 Q6612 72 6592 156 Q6568 260 6600 374 C6624 524 6584 570 6592 636 ' + southShore + 'L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 ' + inlet + 'Z';
+  'M2460 112 Q2376 -96 2444 -312 C2512 -476 2392 -592 2520 -884 Q2472 -1216 2540 -1340 C2692 -1520 2856 -1392 3060 -1440 Q3260 -1520 3392 -1464 C3676 -1464 3912 -1472 3944 -1200 C3984 -992 3812 -872 4032 -764 Q4212 -684 4160 -548 Q4124 -456 4164 -344 C4124 -272 4220 -324 4252 -244 C4292 -144 4208 -152 4228 -84 Q4240 -44 4280 -48 C4336 -56 4368 -6 4400 -80 C4428 -144 4344 -198 4416 -268 Q4504 -322 4564 -184 ' + lakeShore + 'Q6612 72 6592 156 Q6568 260 6600 374 C6624 524 6584 570 6592 636 ' + southShore + 'L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 ' + inlet + 'Z';
 
 export const airportLink = 'M2520 144H4036 M2800 144V358 M3712 144V358 M2800 144'+arrivalsCurve;
 

@@ -12,7 +12,7 @@ import { weatherLabel } from '../../world/climate';
 import { createAvatar, updateAvatar } from '../avatar';
 import type { AgentInfo } from '../../../../shared/types';
 import { tr } from '../../../../shared/i18n';
-import { districtShore, farmRoad, beachRescue, terminalAccess, shuttleRoad, stadiumCircuit,airportLink, terminalParking, footbridges } from './expansion';
+import { stadiumWalks, districtShore, farmRoad, beachRescue, terminalAccess, shuttleRoad, stadiumCircuit,airportLink, terminalParking, footbridges } from './expansion';
 import { ridgeLand, ridgeRiver } from './headlands';
 import { shoreline, river, roadHierarchy } from './geography';
 
@@ -189,7 +189,7 @@ export function wayfinder(
     c.stroke(new Path2D(meltwater));
     c.fillStyle='#11324b';c.fill(new Path2D([summitLake,alpineLake,...lagoons].join(' ')));
     c.strokeStyle='#c9a76e';c.lineWidth=7;
-    for(const points of [...ridgeLinks,...southLinks,...summitPaths,...stadiumTrails,...deltaTrails,...alpineTrails,...harborTrails]){
+    for(const points of [...ridgeLinks,...southLinks,...summitPaths,...stadiumWalks,...stadiumTrails,...deltaTrails,...alpineTrails,...harborTrails]){
       c.beginPath();
       for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
       c.stroke();

@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- A orla leste acompanha a curva da avenida do lago. Duas travessias ligam o passeio à beira-mar às seis casas novas nas margens do lago.
+
 - A serra ficou mais próxima da cidade. Dezoito casas com quintais cercados ligam o bairro da encosta à trilha do lago.
 
 - O caminho da fazenda agora passa por terra. A nova orla liga o jardim ao clube náutico e as embarcações circulam na enseada.

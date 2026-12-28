@@ -35,3 +35,19 @@ export const lakeWalks = [
   [5896,552,6120,552,6240,652],
 ];
 export const lakeOutline = 'M5212 520 C5256 401 5370 380 5472 440 Q5520 468 5580 424 C5690 359 5812 432 5834 532 C5852 612 5750 691 5640 650 Q5532 611 5440 668 C5324 732 5164 641 5212 520Z';
+
+// A narrow headland follows the approach bends, opening onto the sea
+// between the two marked crossings. The inner path serves both banks.
+export const lakeShore =
+  'C4636 -104 4756 -188 4848 -76 C4912 4 4960 118 5104 92 '+
+  'C5232 72 5308 174 5440 144 C5592 112 5644 184 5776 120 '+
+  'C5952 32 6016 124 6124 68 C6232 12 6384 -116 6496 12 ';
+export const seaWalk=[
+  4472,-72,4588,-48,4720,-48,4800,-20,4900,112,5000,188,
+  5144,196,5328,212,5520,204,5708,216,5896,188,6060,188,
+  6152,152,6264,36,6332,8,6396,4,6456,20,6508,60,6544,120,6552,160,6552,192,6452,192,
+];
+export const lakeCrossings=[5144,5896];
+export const lakeHomes=[4956,5024,5092,5948,6016,6084].map((x,i)=>({
+  x,y:524,lane:552,district:i%2?'homes' as const:'suburb' as const,
+}));

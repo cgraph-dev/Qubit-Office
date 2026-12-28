@@ -103,3 +103,20 @@ it('crosses the wooded saddle on foot without the southern city bridge',async()=
     for(let i=1;i<path.length;i+=2)expect(path[i]).toBeLessThan(0);
   }
 });
+
+it('links the six lakeside doors to the coastal walk at the marked crossings',async()=>{
+  const {lakeHomes,lakeCrossings,seaWalk}=await import('./stadiumPlan');
+  const {walking}=await import('./harbor');
+  expect(lakeHomes).toHaveLength(6);
+  for(let i=0;i<seaWalk.length;i+=2)
+    expect(walking.walkable(seaWalk[i]/4,seaWalk[i+1]/4)).toBe(true);
+  for(let x=6452;x<=6552;x+=4)expect(walking.walkable(x/4,192/4)).toBe(true);
+  for(const {x,y} of lakeHomes){
+    const path=directions(x*2,y*2,5520*2,204*2);
+    expect(path.slice(-2)).toEqual([11040,408]);
+    const bars=[];
+    for(let i=0;i<path.length;i+=2)
+      if(path[i+1]===272*2)bars.push(path[i]/2);
+    expect(bars).toEqual([lakeCrossings[x<5520?0:1]]);
+  }
+});

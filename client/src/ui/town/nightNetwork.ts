@@ -8,9 +8,9 @@ import { clubDecks, quaySeats, quayFurniture } from './marinaPlan';
 import { seafront, suiteRise, shopEntry } from './resortLayout';
 import { pierEntrances } from './landingLights';
 import { boardwalks, roads, railLanes, vehicleLanes } from './geography';
-import { track } from './streetTrack';
+import { roadClearance, track } from './streetTrack';
 import { zebras } from './yielding';
-import { expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, terminalParking, avenues, shuttleRoad, terminalAccess } from './expansion';
+import { stadiumCircuit, expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, terminalParking, avenues, shuttleRoad, terminalAccess } from './expansion';
 import { lamp } from './lamplight';
 import { lampPool } from './lampPool';
 import { shelters, stopBounds } from './transit';
@@ -36,6 +36,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   const sites: Point[] = [];
   const paths = [...vehicleLanes.map(lane => track(lane.path)), track(shuttleRoad),
     ...roads.flatMap(line=>line.split(/(?=M)/).filter(Boolean).map(segment=>track(segment.trim())))];
+  const campusRoad=roadClearance([stadiumCircuit]);
   const rails=railLanes.map(lane=>track(lane.path));
   const occupied = new Set<number>();
   const key = (x:number,y:number) => Math.round(x/4)+2048*Math.round(y/4);
@@ -78,6 +79,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     }
     if(crossesStage(x,y,path))return;
     const cap=y-(path?11:17);
+    if(campusRoad(x,y,18,y-cap))return;
     if(bikes.some(b=>x>=b.left-4 && x<=b.right+4 && cap<=b.y+3 && y+2>=b.y-3))return;
     if(wings.some(b=>x>=b.left && x<=b.right && y+2>=b.top && cap<=b.bottom))return;
     if(stops.some(b=>x+4>=b.left && x-4<=b.right && y+2>=b.top && cap<=b.bottom))return;
