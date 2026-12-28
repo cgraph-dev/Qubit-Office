@@ -1104,3 +1104,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] 494 tests in 59 suites, typecheck, production build, diff checks, mainland connectivity and 11,520 fleet samples passed. Captured ten day and night views in Chromium, Firefox and WebKit. Inspected selected frames including both access junctions and the ridge.
 - [x] Evidence in ~/Projects/Qubit-City-Review/map-audit/ridge-express includes comparison.png (first pass and corrected joins), engines.png, sites.png, tests.log, checks.log and build.log.
 - [ ] Other road and canopy joins, weather and zoom combinations and live connected stadium sessions still lack exhaustive verification.
+
+### Alpine lodge and estate channel | 63a12cb2 and 5c1fdc74
+- [x] Move the chalet, stags, fawns and hares off the city road. Route walks from the summit circuit to the steps and back. Remove the former driveway.
+- [x] Open the river mouth, estate channel and southern exit. Retain the passenger shuttle and run a separate coastal yacht under two pedestrian bridges. Connect the farm by land and keep swimmers within the coves beside the pier.
+- [x] 503 tests in 61 suites, typecheck, production build and diff checks passed. The terrain audit checked land and water independently. The fleet audit sampled 11,520 fleet poses and 2,760 coastal poses including hull edges and separation from the scheduled crossing.
+- [x] Reviewed selected frames from 84 Chromium, Firefox and WebKit captures. WebKit passed on a standalone retry. Evidence in ~/Projects/Qubit-City-Review/map-audit/estuary includes overview.png, motion.png, engines.png, tests.log, checks.log and build.log.
+- [ ] The seagoing yacht is scenery. Passenger boarding remains on the original two-stop crossing. No exhaustive weather, overlay or connected-session verification.
