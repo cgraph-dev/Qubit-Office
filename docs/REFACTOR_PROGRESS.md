@@ -1161,3 +1161,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Replaced the overlapping estuary fan with a channel traced between the two shore curves. Matched the incoming sand and shallows widths after checking the first close-up. Blended the alpine lake inlet and clipped surface ripples to the pool.
 - [x] Passed 50 tests across nine suites, Chromium land and sea connectivity, typecheck, production build and diff checks. Inspected shoreline details and both open bridge spans with the yacht passing. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges includes shoal-review.png, shoal-detail.png and shoal- logs.
 - [ ] Island-wide clearance remains open. Check the vegetation boundary by the airport and subtle rectangular grass change southeast of the lower lake. No changes to the earlier road visibility findings.
+
+### Lower lake meadow and airport vegetation | e5226533
+- [x] Wrapped seeded shade, grass, flowers, sand and rock details across texture edges and corners. Added corner, edge and interior regression cases. Varied the height and density of the low shrub fringe with distance from the airport apron.
+- [x] 53 tests across ten suites, mainland and sea connectivity, typecheck, production build and diff checks passed. Inspected twelve Chromium captures covering the lower lake, saddle and both airport margins by day and night. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges includes grove-review.png (first two rows before left, after right), grove/ and grove- logs.
+- [ ] The island-wide overlap audit remains open. This pass did not address or rerun the previous composite road visibility failures.
