@@ -14,7 +14,7 @@ import { groundTiles } from './groundTiles';
 import { streetProp } from './streetProps';
 import { datePalm } from './regional';
 import { gull } from './seaLife';
-import { farmMills as mills, alpineBanks,alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,lagoonRails,farmLights,deltaTrails,deltaShore,lagoons } from './reservePlan';
+import { farmMills as mills, valleyOutflow,alpineBanks,alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,lagoonRails,farmLights,deltaTrails,deltaShore,lagoons } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -49,7 +49,7 @@ export function bridge(c:C,[x,y,u,v]:number[]){
   c.restore();
 }
 export function mountainWater(c:C){
-  const pool=new Path2D(alpineLake),stream=new Path2D(alpineRiver);
+  const pool=new Path2D(alpineLake),stream=new Path2D(valleyOutflow);
   const banks=new Path2D(alpineBanks);
   const deep=c.createLinearGradient(0,-367,0,-234);
   deep.addColorStop(0,'#298fa1');deep.addColorStop(.33,'#1f556a');
