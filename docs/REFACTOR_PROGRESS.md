@@ -1254,3 +1254,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] The new deck sampling assertion caught a north crossing mismatch at grid cell 464,-92. Aligned the route and deck. Final 235 tests in 30 suites, typecheck, production build, mainland, sidewalks and geography passed. Geography covered 39 paths, 53,412 walking cells, 49 sites and 117 footprints.
 - [x] Inspected the outlet seam at 3x and 12 day/night captures including all three bridge approaches. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/crossings-review.png, crossings/ and crossings-*.log.
 - [ ] Continue the wider road border, building fence, shoreline and vegetation audit outside the valley.
+
+### Lake park residential frontages | cca2db31
+- [x] Connected both rows of homes to garden walks, registered four public seats and added rear fences, trees, hedges and flower beds. Verified routing to the benches and the through sidewalks.
+- [x] The first capture showed clipped crowns and lights in hedges. Resized the verge planting and excluded the hedge footprint from lamp placement. Inspected 12 final day/night captures in ~/Projects/Qubit-City-Review/map-audit/verges/hedgerows-review.png with originals in hedgerows/ and hedgerows-*.log alongside.
+- [x] Final typecheck, production build and 236 tests across 30 suites passed. Mainland, sidewalk and geography checks passed on the new routes before the final tree and light adjustments (53,588 walking cells, 39 paths, 49 sites and 117 footprints).
+- [ ] Continue road borders, fence and vegetation clearance and shoreline checks beyond the lake neighborhood.

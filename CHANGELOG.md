@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Ligamos as seis casas junto ao lago a dois jardins com quatro bancos públicos. Ajustamos as cercas, as árvores e os postes de luz para manter os passeios livres.
 - Corrigimos a emenda da margem na saída do lago, prolongamos três pontes até terra firme e alinhamos os percursos dos agentes com os tabuleiros.
 - Arredondamos as margens do lago inferior junto à ponte e na saída do rio, mantendo o curso de água ligado ao mar.
 - Suavizamos a saída do lago da montanha, corrigimos as faixas de margem que atravessavam o rio no lago inferior e ajustamos as tábuas e os postes das pontes ao comprimento da travessia.
