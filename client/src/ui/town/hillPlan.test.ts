@@ -131,3 +131,35 @@ it('keeps the valley garden lanes continuous and the seat approaches open',async
     expect(directions(x*2,y*2,...from).slice(-2)).toEqual(from);
   }
 });
+
+it('keeps three continuous walking lines inside each fairground bridge',async()=>{
+  const {creekDecks,creekHalfWidth,creekPoint}=await import('./creek');
+  for(const {x,y,length,vertical} of creekDecks){
+    for(const offset of [-4,0,4]){
+      expect(Math.abs(offset)+4).toBeLessThan(creekHalfWidth);
+      for(let d=0;d<=length;d+=4){
+        const a=x+(vertical?offset:d),b=y+(vertical?d:offset);
+        expect(walking.walkable(a/4,b/4),[a,b].join(',')).toBe(true);
+      }
+    }
+    // Both abutments must be out of the 35-unit stream bed.
+    for(const d of [0,length]){
+      const ax=x+(vertical?0:d),ay=y+(vertical?d:0);
+      let nearest=Infinity;
+      for(const reach of [0,1] as const)for(let i=0;i<=500;i++){
+        const p=creekPoint(reach,i/500);
+        nearest=Math.min(nearest,Math.hypot(ax-p.x,ay-p.y));
+      }
+      expect(nearest).toBeGreaterThan(17.5);
+    }
+  }
+});
+
+it('leaves an open rail and walkable approach at both mountain gates',async()=>{
+  const {bluffGates}=await import('./summitPlan');
+  const {bluffRails}=await import('./hillPlan');
+  for(const [i,x] of bluffGates.entries()){
+    for(const [left,right] of bluffRails(i))expect(right<=x-10||left>=x+10).toBe(true);
+    for(let y=-688;y<=-528;y+=4)expect(walking.walkable(x/4,y/4)).toBe(true);
+  }
+});
