@@ -27,6 +27,7 @@ export type StreetLayer = {
   groundPass?: GroundPass;
   signBounds?: {x:number; y:number; width:number; height:number}[];
   occluder?: Occluder;
+  facadeId?: string;
   extent?: StreetExtent;
   patrolPadHidden?: boolean;
   streetMask?: Path2D;
@@ -167,6 +168,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   return {
     groundPass: rise ? streetOptics(x,y,w,h,roofSection(id),overview,pad) : undefined,
     signBounds,
+    facadeId: id,
     occluder: built ? {source:sprite,left,top:y*groundPitch+top-y,width,height} : undefined,
     patrolPadHidden: id==='police' && !rise,
     streetMask: id === 'tower' ? cutout : undefined,

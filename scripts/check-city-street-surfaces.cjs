@@ -234,7 +234,12 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const foreground=groundOnly?[]:fixturesOnly?city.layers.filter(l=>!l.occluder):city.layers;
       // Probe actual cached road paint with facades and fixed props present.
       // Batch nearby samples so this never allocates a world-sized framebuffer.
-      const bins=new Map(),paintMisses=[];
+      const bins=new Map(),paintMisses=[],coverage=[];
+      // Check the actual projected silhouette at each missing mark, including
+      // transparent corners and glazing. Never exempt a miss by bounding box.
+      const isolated=document.createElement('canvas');
+      isolated.width=960;isolated.height=600;
+      const ink=isolated.getContext('2d',{willReadFrequently:true});
       const totals={divider:0,arrow:0,cycle:0};
       function probe(x,y,kind){
         if(x<0 || y<0 || x>town.cityWidth && kind!=='cycle')return;
@@ -258,6 +263,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         for(const layer of foreground)layer.paint(c,0,new Map(),0,undefined,new Map(),undefined,'none',0);
         c.restore();
         const pixels=c.getImageData(0,0,960,600).data;
+        const hidden=[];
         for(const {x,y,kind} of checks){
           const u=Math.floor(20+3*(x-300*i)),v=Math.floor(20+3*pitch*(y-192*j));
           let found=false;
@@ -267,8 +273,36 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
             if(kind==='cycle'?g>108 && g-r>50 && blue>65:r>202 && g>164 && blue>92)found=true;
           }
           totals[kind]++;
-          if(!found)paintMisses.push([kind,Math.round(x),Math.round(y)]);
+          if(!found){
+            paintMisses.push([kind,Math.round(x),Math.round(y)]);
+            hidden.push({x,y,kind,u,v,layers:[]});
+          }
         }
+        if(!hidden.length)continue;
+        const panel=document.createElement('canvas');
+        panel.width=960;panel.height=600;
+        const view=panel.getContext('2d');
+        view.drawImage(canvas,0,0);
+        for(const layer of foreground){
+          const b=layer.occluder;
+          if(!b)continue;
+          const local=hidden.filter(({x,y})=>2*x>=b.left && 2*x<=b.left+b.width &&
+            2*y*pitch>=b.top && 2*y*pitch<=b.top+b.height);
+          if(!local.length)continue;
+          ink.reset();ink.setTransform(c.getTransform());
+          layer.paint(ink,0,new Map(),0,undefined,new Map(),undefined,'none',0);
+          for(const {u,v,layers} of local){
+            const alpha=ink.getImageData(u,v,1,1).data[3];
+            if(alpha)layers.push([layer.facadeId??('layer-'+foreground.indexOf(layer)),alpha]);
+          }
+        }
+        for(const {u,v,layers} of hidden){
+          view.strokeStyle=layers.some(([,a])=>a===255)?'#ffcd39':'#ff3066';
+          view.lineWidth=2;view.strokeRect(u-6,v-6,12,12);
+        }
+        coverage.push(...hidden);
+        crops['marks-'+i+'-'+j]=panel.toDataURL();
+
       }
       // Check the paint after the complete static ground pass. Exclude
       // vehicles and people that can legitimately cross the stripes.
@@ -401,7 +435,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           }
         }
       city.disposeForest();
-      return {groundOnly,fixturesOnly,crops,totals,paintMisses,blocked,nightSamples,minContrast,stripeSamples,easternSamples,covered,samples:samples.size,paths:routes.length,misses:[...misses],combinations};
+      return {groundOnly,fixturesOnly,crops,coverage,totals,paintMisses,blocked,nightSamples,minContrast,stripeSamples,easternSamples,covered,samples:samples.size,paths:routes.length,misses:[...misses],combinations};
     },{groundOnly:process.argv.includes('--ground'),fixturesOnly:process.argv.includes('--fixtures')});
     const {crops,...stats}=result;
     for(const [name,image] of Object.entries(crops))
