@@ -528,8 +528,15 @@ export function districtGround(layers: StreetLayer[]) {
     lotFloor(c,'hearth',3460,219,104,30,4);
     seat(c,...islandSeat,'coast');
     oval(3538,243,25,4,'#221b3955');
-    for(const {stripes} of resortCrossings)
-      for(const [x,y,w,h] of stripes)box(x,y,w,h,'#fff2cd');
+    // Lower the kerb through each crossing. The landing spans the same
+    // envelope as the pedestrian reservation, including the airport ramps.
+    for(const {x,y,stripes,verticalRoad,reach} of resortCrossings){
+      const half=(verticalRoad?stripes[0][3]:stripes[0][2])/2+1;
+      const dx=verticalRoad?reach:half,dy=verticalRoad?half:reach;
+      c.fillStyle=pavement;
+      c.fillRect(x-dx,y-dy,2*dx,2*dy);
+      for(const [u,v,w,h] of stripes)box(u,v,w,h,'#fff2cd');
+    }
     for(const x of campusCrossings)
       for(const y of [345,386])box(x-7,y,14,2,'#f1bb59');
     lotFloor(c,'transit',4300,638,48,13,3);

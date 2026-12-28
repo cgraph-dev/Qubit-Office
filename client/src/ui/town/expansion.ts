@@ -261,10 +261,10 @@ const viaduct = "M2312 88 H2496 Q2520 88 2520 112 V332 Q2520 358 2546 358 ";
 const shuttleReturn = " H2530 Q2500 378 2500 348 V130 Q2500 108 2478 108 H2312 Q2298 108 2298 98 Q2298 88 2312 88";
 export const shuttleRoad = viaduct + "H4048 Q4066 358 4066 368 Q4066 378 4048 378" + shuttleReturn;
 const outward='H4092 Q4128 358 4128 394 V616';
-const inward='V394 Q4128 378 4112 378 H4048';
+const inward='V394 Q4108 378 4092 378 H4048';
 const loadingLoop='V644 Q4128 660 4148 660 H4352 Q4368 660 4368 670 Q4368 680 4352 680 H4148 Q4108 680 4108 644 V616';
 export const farmRoad='M4128 616 '+loadingLoop;
-export const beachRescue='M4048 358 '+outward+' M4128 616 '+inward;
+export const beachRescue='M4048 358 '+outward+' M4108 616 '+inward;
 export const terminalExpress = viaduct + "H2776 Q2800 358 2800 334 V144 "+arrivalsCurve+" V334 Q3712 358 3736 358 "+outward+' '+loadingLoop+' '+inward+shuttleReturn;
 
 // World coordinates. Keep the surf line at 3/4 depth while bounding the
