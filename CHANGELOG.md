@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Ajustamos as coberturas da oficina, dos bombeiros e do estúdio de TV. A travessia do hotel agora passa entre o laboratório e a sede.
 - Quatro travessias ganharam acessos mais visíveis na serra, no hotel, na avenida leste e na escola.
 - A ciclovia do cinema agora passa pela orla do lago, com espaço para a faixa de pedestres, a ponte e o ponto de ônibus.
 - Calçadas e vias ganharam meios-fios contínuos. Grades deixam as entradas livres, e o plantio leva em conta a copa das árvores nas trilhas e na orla.
