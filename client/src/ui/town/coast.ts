@@ -1,4 +1,4 @@
-import { financeGardens } from './commercialPlan';
+import { civicGardens, theatreBanks, financeGardens } from './commercialPlan';
 import { cityBorders, plantedBorders, grove, hedge, gardenFence } from './gardenStreets';
 import { pondFootprint } from './koiCrossing';
 import { roadClearance } from './streetTrack';
@@ -441,7 +441,6 @@ export function* coast(
     }
   }
   for (const x of [368, 412]) {
-    for (const y of [168, 194, 220]) prop('tree', x, y, 0.63);
     prop('lamp', x, 256, 0.56);
   }
   c.restore();
@@ -724,11 +723,11 @@ export function* coast(
     }
   }
   plantedBorders(c);
-  for(const {left,right,top,bottom} of eastBacks){
+  for(const {left,right,top,bottom} of [...eastBacks,...theatreBanks]){
     lotFloor(c,'grass',left,top,right-left,bottom-top,5);
     grove(c,left,top,right,bottom);
   }
-  for(const {left,right,top,bottom} of eastYards){
+  for(const {left,right,top,bottom} of [...eastYards,...civicGardens]){
     lotFloor(c,'grass',left,top,right-left,bottom-top,3);
     const mid=(left+right)/2;
     if(right-left<8){

@@ -2,6 +2,32 @@ import { frontageWidth } from '../../art/town/projection';
 import { setback } from '../../art/town/forecourt';
 import type { Lot } from '../../world/town/catalog';
 
+// Keep the station and tram axes fixed. Give the theatre two planted
+// returns and set the hotel entrance directly on the avenue crossing.
+export const civicLots = {
+  theatre: [256,252,150,101],
+  hall: [532,260,104,94],
+  hotel: [656,260,92,96],
+} satisfies Record<string, Lot>;
+
+const edge = (id:keyof typeof civicLots, side:1|-1) => {
+  const [x,,w] = civicLots[id];
+  return x + side * frontageWidth(id,w)/2;
+};
+export const theatreBanks = [
+  {left:178,right:194,top:112,bottom:134},
+  {left:242,right:295,top:112,bottom:134},
+  {left:313,right:335,top:112,bottom:134},
+];
+export const civicGardens = [
+  {left:39,right:56,top:392,bottom:449},
+  {left:165,right:177,top:369,bottom:448},
+  {left:168,right:edge('theatre',-1)-1,top:153,bottom:244},
+  {left:edge('theatre',1)+2,right:349,top:153,bottom:244},
+  {left:edge('hall',1)+3,right:edge('hotel',-1)-3,top:186,bottom:248},
+  {left:365,right:377,top:153,bottom:210},
+];
+
 // Centre, public entrance, width and ground depth in the harbour plan.
 // The plaza opens onto a north arcade and a south exchange boulevard.
 export const commercialLots = {

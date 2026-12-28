@@ -161,7 +161,7 @@ it('projects ticket canopies along the street axis on wide and tall facades',asy
 
 it('seats flagpoles on the exposed wing and clears its windows at maximum flutter',async()=>{
   const {flagMount,districtJoin,districts}=await import('./districtRoofs');
-  for(const [id,w] of [['fire',124],['hall',110],['school',104],['theatre',183],['hotel',110]] as const){
+  for(const [id,w] of [['fire',124],['hall',110],['school',104],['theatre',183],['hotel',110],['hall',104],['theatre',150],['hotel',92]] as const){
     const {wings}=districts[id];
     const [a,b,height]=wings[wings.length-1];
     const mount=flagMount(id,w,96);

@@ -10,7 +10,7 @@ import { entertainmentLots, venueStop } from './entertainmentBlock';
 import { drawPlatform, platforms, stationDeck } from './publicSigns';
 import { cityRise, inspectionHeight } from './metropolitan';
 import { setback } from '../../art/town/forecourt';
-import { commercialLots, commercialWalks, financeGardens, passages, tradingRow } from './commercialPlan';
+import { civicGardens, theatreBanks, civicLots, commercialLots, commercialWalks, financeGardens, passages, tradingRow } from './commercialPlan';
 import { shippingOffice } from './quayPlan';
 import { dockWalks, quayWalks } from './marinaPlan';
 import { bikePaths } from './bikePaths';
@@ -62,11 +62,9 @@ export const width = 6624 * 2,
 const mainland: Record<string, Lot> = {
   ...commercialLots,
   restaurant: [456,504,94,58],
-  hall: [532, 260, 112, 94],
-  hotel: [652, 260, 110, 96],
+  ...civicLots,
   police: [996, 284, 120, 75],
   hospital: [824, 268, 132, 108],
-  theatre: [256, 252, 183, 101],
   station: [108, 292, 100, 65],
   cafe: [368, 448, 65, 98],
   court: [224, 472, 80, 64],
@@ -244,15 +242,16 @@ street(
   1124,
   108,
 );
-street(152, 276, 152, 200, 196, 160, 332, 160, 352, 144, 448, 144, 456, 120, 468, 120, 468, 276);
+street(152, 200, 164, 200);
+street(356, 144, 448, 144, 456, 120, 468, 120, 468, 276);
 street(92, 196, 92, 208, 144, 208, 152, 200);
 // Both sides of the theatre lead to the park. The west walk also serves
 // the station forecourt without cutting through its platform.
 street(304, 136, 304, 144, 356, 144, 356, 276);
-street(304, 144, 160, 144, 160, 276);
+street(304, 144, 164, 144, 164, 276, 160, 276);
 // Keep transfers on the landward edge of T1, clear of the track at 308.
 street(160, 292, 256, 292);
-street(144, 208, 160, 208);
+street(144, 208, 164, 208);
 street(468, 120, 480, 120, 480, 36, 684, 36, 684, 120, 732, 120);
 street(480, 120, 572, 120, 640, 120, 684, 120, 684, 156, 712, 156, 712, 272);
 street(556, 108, 556, 120);
@@ -328,8 +327,7 @@ street(1216, 416, 1216, 556, 1184, 556, 1184, 624);
 street(1184, refugeSeat.y, refugeSeat.x, refugeSeat.y);
 street(1164, 516, 1216, 516);
 street(1216, 712, 1216, 728, 1072, 728, 1072, 712);
-street(532, 260, 652, 260);
-street(652, 260, 656, 260, 656, 324, 756, 324);
+street(532, 260, 656, 260, 656, 324, 756, 324);
 street(824, 268, 824, 284);
 street(996, 284, 996, 304);
 street(996, 304, 996, 340, 1120, 340);
@@ -348,8 +346,8 @@ street(332,416,332,348,356,348,356,340,420,340,420,276,424,276);
 street(120, 460, 120, 472, 128, 472);
 for (const path of terracePaths) street(...path);
 street(1168, 252, 1216, 252, 1216, 344);
-street(188, 404, 276, 404, 276, 416);
-street(128, 472, 276, 472, 276, 408);
+
+street(128, 472, 276, 472, 276, 404);
 // The deck has its own dry-side entrance and a bypass to the pool crossing.
 street(236, 400, 236, 404, 292, 404);
 street(276, 416, 292, 416);
@@ -456,7 +454,7 @@ function connect() {
     plan.fill(l, top, Math.floor((x + w / 2) / 4) - l + 1, y / 4 - top, BLOCKED);
   }
   for(const left of [1364,1472])plan.fill(left/4,55,23,33,BLOCKED);
-  for(const {left,right,top,bottom} of [...eastYards,...eastBacks,...financeGardens]){
+  for(const {left,right,top,bottom} of [...eastYards,...eastBacks,...theatreBanks,...civicGardens,...financeGardens]){
     const start=Math.ceil(left/4),row=Math.ceil(top/4);
     plan.fill(start,row,Math.floor(right/4)-start+1,Math.floor(bottom/4)-row+1,BLOCKED);
   }

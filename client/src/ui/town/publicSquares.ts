@@ -38,11 +38,12 @@ export const squareWalks = [
   [1292,504,1592,504],
   [1368,416,1368,608],
   [1516,416,1516,608],
-  [108,344,108,360,180,360,180,472],
+  [184,344,184,360],
+  [108,344,108,360,184,360,184,472],
   // Loop around the coffee terrace and meet the southbound harbor walk.
-  [108,360,64,360,64,456,180,456],
+  [108,360,64,360,64,456,184,456],
   [120,460,120,416,124,416,124,456],
-  [180,400,236,400],
+  [184,400,236,400],
 ];
 
 export function publicSquares(c: CanvasRenderingContext2D) {
@@ -188,7 +189,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   butterflies(214,383);
   // A shaded rest area across the footpath from the florist.
   floor(190,409,68,58,'grove');
-  tree(224,440,.76);
+  grove(c,191,409,257,442);
   seat(c,224,459,'hearth');
   for(const u of [195,242])bed(c,u,460,11,1);
   butterflies(247,456);
@@ -374,10 +375,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       box(-2,-10.5,4,.7,'#bb8d58');
     });
   }
-  // Keep the florist's side wall and the bench at the crossing unobstructed.
-  lotFloor(c,'grass',269,413,14,38,5);
-  tree(276,436,.45);
-  shrub(276,446,.58);
+  for(const x of [198,250])shrub(x,446,.58);
   basin(c,304,73);
   live(304,73,[[0,-5,20,.75,'ice']],fountain);
   elevation(120,409,43,50,[[-32.5,-15,12,.7],[32.5,-15,12,.7]],(g,pane)=>{

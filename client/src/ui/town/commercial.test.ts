@@ -414,3 +414,16 @@ it('takes the finance promenade around both gardens to the quay crossing', async
   }
   for(let x=816;x<=968;x+=4)expect(network.walkable(x/4,147),String(x)).toBe(true);
 });
+
+it('reserves the civic groves while keeping both theatre walks open to the tram', async()=>{
+  const {civicGardens,theatreBanks}=await import('./commercialPlan');
+  for(const {left,right,top,bottom} of [...civicGardens,...theatreBanks]){
+    expect(right-left).toBeGreaterThanOrEqual(12);
+    for(let x=Math.ceil(left/4);x<=right/4;x++)
+      for(let y=Math.ceil(top/4);y<=bottom/4;y++)
+        expect(network.walkable(x,y),[x*4,y*4].join(',')).toBe(false);
+  }
+  for(let y=344;y<=472;y+=4)expect(network.walkable(184/4,y/4),String(y)).toBe(true);
+  for(const x of [164,356])for(let y=144;y<=276;y+=4)
+    expect(network.walkable(x/4,y/4),[x,y].join(',')).toBe(true);
+});
