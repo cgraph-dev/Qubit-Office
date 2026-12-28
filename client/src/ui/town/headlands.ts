@@ -1,3 +1,5 @@
+import { gardenFence, hedge } from './gardenStreets';
+import { valleyHomes, valleyRows } from './valley';
 import { mountainWater, ridgeDecks, reserveLife } from './reserve';
 import { alpineLake,alpineRiver } from './reservePlan';
 import { hillGround,hillPlanting } from './hillside';
@@ -92,6 +94,10 @@ export function* headlands() {
   stroke(cascade,29,'#298fa1');
   mountainWater(c);
   const alpine=new Path2D(alpineRiver+' '+alpineLake), pool=new Path2D(alpineLake);
+  // Both terrain caches must carry the same approaches across their seam.
+  for(const x of [224,672,1024]){
+    trail.moveTo(x,-584);trail.lineTo(x,x===1024?-448:-528);
+  }
   stroke(trail, 14, '#766c4a');
   stroke(trail, 13, '#c5ad70');
   stroke(trail, 10, '#dbc587');
@@ -196,6 +202,33 @@ export function* headlands() {
     }
   }
 
+  // Reserve the entire frontage, including the back fences, before
+  // scattering any forest. The thresholds share the walking grid.
+  c.save();
+  c.fillStyle='#8dad58';
+  for(const {x,y} of valleyHomes)c.fillRect(x-30,y-89,60,101);
+  for(const {x,y,lane} of valleyHomes){
+    hedge(c,x-30,y-88,x+30,y-88);
+    hedge(c,x-30,y-84,x-30,y+10);
+    gardenFence(c,x-28,x-9,y+10);
+    gardenFence(c,x+9,x+28,y+10);
+    c.fillStyle='#ba8f5a';c.fillRect(x-8,y,16,lane-y);
+    c.fillStyle='#f6d69d';
+    for(let v=y;v<lane-8;v+=4)c.fillRect(x-7,v,14,3);
+  }
+  for(const {lane,doors} of valleyRows){
+    const span=doors[doors.length-1]-948+68;
+    c.fillStyle='#9e835e';c.fillRect(948,lane-9,span,18);
+    c.fillStyle='#eed9b0';c.fillRect(948,lane-8,span,16);
+    c.fillStyle='#d5bc94';
+    for(let x=948;x<948+span;x+=12)c.fillRect(x,lane-8,1,16);
+    for(const x of doors){
+      const tree=streetProp('tree',x-14,lane-87,0,true);
+      c.drawImage(tree.canvas,x-14-tree.ax*.67,lane-87-tree.ay*.67,tree.width*.67,tree.height*.67);
+    }
+    for(const x of [1222,doors[doors.length-1]+30])hedge(c,x,lane-112,x,lane-14);
+  }
+  c.restore();
   hillGround(c);
   residentialGround(c,true);
   hillPlanting(c);
@@ -268,6 +301,13 @@ export function* headlands() {
       if (probe(north, px, py) || probe(north, px, py - s.ay*k)) continue;
       c.lineWidth = 24 + k * s.width;
       if (a > 2260 && (probe(viaduct, px, py) || probe(viaduct, px, py - s.ay*k))) continue;
+      if (a>858 && b<0) {
+        if (a>958 && a<1632 && b>=-340 && b< -32) continue;
+        // A riparian belt behind the houses, with gaps on the city side.
+        const stand=Math.sin(a/61+b/38)+Math.cos(a/44-b/50);
+        if (b> -340 && stand<.64) continue;
+        if (b<=-340 && stand<-.85) continue;
+      }
       const density = canvas.width / s.width;
       forest.push({ x: a, y: b, k: k / density, ax: s.ax * density, ay: s.ay * density, canvas });
     }

@@ -1,7 +1,7 @@
 // Track distances stay in metres. Only the site projection is compressed.
 export const stadiumScale=.42;
 export const stadiumCentre={x:3296,y:-348};
-export const headlandNorth=2384; // Includes the higher western peaks.
+export const headlandNorth=2084; // Includes the higher western peaks.
 export const stadiumGate=-92;
 export const ringSouth=-48;
 export const stadiumCrosswalks=[3144,3424];

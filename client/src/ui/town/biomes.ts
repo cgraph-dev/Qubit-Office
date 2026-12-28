@@ -12,7 +12,7 @@ type Sprite = { canvas: {width:number;height:number}; ax: number; ay: number };
 export function snowDepth(x: number, y: number) {
   const west = 418 + 26 * Math.sin(y / 51) + 10 * Math.cos(y / 13) + 0.035 * y;
   const east = 1972 + 0.03 * Math.min(y, 0) + 32 * Math.cos(y / 32);
-  const foot = -1360 + 65 * Math.cos(x / 108) + 21 * Math.sin(x / 23);
+  const foot = -1060 + 65 * Math.cos(x / 108) + 21 * Math.sin(x / 23);
   return Math.min(foot - y, x - west, east - x);
 }
 
@@ -25,7 +25,7 @@ export function aridity(x: number, y: number) {
 // A small field of stepped colour and ice shelves, rendered once below
 // paving. Sample only the high shoulder of the northern range.
 export function snowfield(c: C) {
-  const first = -1740, end = -1220;
+  const first = -1440, end = -920;
   const palette = ['#6f9c6955','#7aaf993b', '#93b4a857', '#98bfb898', '#b6d2d3cd', '#bedbe5', materials.snow.base];
   for (let y = first; y < end; y += 4) {
     let last = -1, start = 300;

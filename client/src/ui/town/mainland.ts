@@ -6,7 +6,7 @@ import { groundTiles } from './groundTiles';
 type C=CanvasRenderingContext2D;
 // Open ends lie inland. Only exposed banks get surf, so an old shore
 // cannot leave a pair of sand stripes running through the new woodland.
-const northBank='M2100 -1284 C2216 -1124 2340 -1220 2448 -1220 Q2504 -1224 2540 -1340';
+const northBank='M2072 -1124 C2216 -848 2380 -892 2448 -1136 Q2504 -1224 2540 -1340';
 const inletBank='Q2456 -24 2428 -76 Q2396 -132 2320 -112';
 // A single southern bluff backs the four slips. The yacht club and
 // lighthouse form its two outer points, with open sea between them.
@@ -21,12 +21,12 @@ export const southLinks=[
 ];
 export const landJoins=[
   northBank+' L2560 -1000 L2560 -344 L2512 -148 '+inletBank+
-    ' Q2184 -148 2148 -364 L2032 -476 Q1860 -532 1820 -664 L1932 -808 Q2056 -860 2020 -1112Z',
+    ' Q2184 -148 2148 -364 L2032 -476 Q1860 -532 1820 -664 L1932 -808 Q2000 -860 2020 -1060Z',
   westBank+' L3164 1340 L3232 1196 '+marinaLip.substring(marinaLip.indexOf('Q'))+' L4100 1272 L4224 1292 '+beachBank.substring(beachBank.indexOf('C'))+
     ' L4560 1024 Q4400 908 4144 1008 V1078 H3016 V1056 H2828 L2828 1300Z',
 ];
 export const ridgeLinks=[
-  [1960,-940,2112,-932,2272,-1048,2412,-960,2456,-808,2520,-680,2520,-468],
+  [1960,-640,2112,-720,2272,-804,2412,-844,2456,-808,2520,-680,2520,-468],
   [2180,-288,2272,-336,2296,-492,2232,-688,2456,-808],
 ];
 const joinTiles=[
@@ -48,6 +48,8 @@ export function* buildMainland(){
       for(let j=0;j<rest.length;j+=2)trail.lineTo(rest[j],rest[j+1]);
     }
     if(index===0){
+      // The saddle covers the end of the upper circuit at the tile join.
+      trail.moveTo(1800,-756);trail.lineTo(1960,-640);trail.lineTo(1712,-608);
       // Cross the last strip of woodland to meet the west zebra.
       trail.moveTo(2520,-468);trail.lineTo(2568,-468);
       trail.moveTo(2180,-288);trail.lineTo(2168,-288);
@@ -70,6 +72,7 @@ export function* buildMainland(){
            c.isPointInStroke(shore,px,py))continue;
         if(index===0 && (u<2020&&v< -710 || u<2210&&v> -420 || u>2652&&v> -530))continue;
         if(index===1 && (u<2820 && v<1344 || v<1100))continue;
+        if(index===0 && Math.sin(u/56+v/75)+Math.cos(v/46)<.36)continue;
         if(random()<.18+.28*Math.sin(u/42+v/75)+.2*Math.cos(v/31))continue;
         const k=.62+.52*random();
         const s=streetProp(random()<(index===0?.48:.12)?'pine':'tree',u,v,0,true);

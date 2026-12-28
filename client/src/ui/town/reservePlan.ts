@@ -1,3 +1,4 @@
+import { valleyPaths } from './valley';
 import { lagoonPier } from './geography';
 // Plan units, shared between the coast, navigation mesh and chart.
 export const silverRange={x:1960,y:-242,w:884,h:572};
@@ -32,11 +33,7 @@ export const deltaSeats=[[232,1224],[592,1472],[920,1440],[1344,1216],[1392,1520
 export const alpineLake='M1808 -284 C1810 -352 1920 -300 1972 -332 C2044 -374 2160 -306 2080 -256 Q2020 -232 1952 -260 C1912 -276 1800 -196 1808 -284Z';
 export const alpineRiver='M1952 -286 C1872 -198 2072 -196 2028 -142 S1928 -68 2024 -48 Q2184 -22 2272 -76 T2432 -60';
 export const alpineTrails=[
-  // One continuous walking loop through the former snowfield, south
-  // of the meltwater, between Hillside and the lake's western path.
-  [800,-400,896,-400,980,-324,1120,-328,1232,-388,1356,-336,1480,-340,1588,-272,1748,-252],
-  [896,-400,956,-208,1100,-144,1240,-192,1400,-132,1588,-272],
-  [1120,-328,1196,-264,1240,-192],
+  ...valleyPaths,
   [2092,136,2092,8,2112,-32,2112,-124,2152,-196,2180,-288,2144,-368,2052,-384,1880,-376,1784,-352,1748,-252,1804,-192,1920,-192,2112,-192,2152,-196],
   [1804,-192,1776,-120,1852,-84,1920,-124,1920,-192],
 ];

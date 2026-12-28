@@ -242,7 +242,7 @@ const cables = new Map<number, Path2D>();
 export function gondolas(c: C, t: number, night=0) {
   c.save();
   c.lineJoin = 'round';
-  const point = (u: number) => [672 + 184 * u, -722 - 464 * u + 10 * Math.abs(Math.sin(u * Math.PI * 2))];
+  const point = (u: number) => [672 + 184 * u, -722 - 164 * u + 10 * Math.abs(Math.sin(u * Math.PI * 2))];
   for (const u of [0, 0.5, 1]) {
     const [x, y] = point(u);
     oval(c, x, y + 34, 12, 3, '#33477766');

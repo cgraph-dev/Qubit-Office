@@ -80,7 +80,19 @@ it('links the six ridge homes, both river spans and the back trails to Hillside'
       expect(walking.walkable(path[i]/4,path[i+1]/4),path.slice(i,i+2).join(',')).toBe(true);
     }
   }
-  for(const {x,y} of [...summitHomes,{x:484,y:-1304},{x:1960,y:-940}]){
+  for(const {x,y} of [...summitHomes,{x:484,y:-1004},{x:1960,y:-640}]){
     expect(directions(520,-208,2*x,2*y).slice(-2)).toEqual([2*x,2*y]);
+  }
+});
+
+it('connects the valley streets to town and the ridge without a hillside detour',async()=>{
+  const {valleyHomes}=await import('./valley');
+  expect(valleyHomes).toHaveLength(18);
+  for(const {x,y} of valleyHomes){
+    for(const [u,v] of [[844,-68],[1024,-604]]){
+      const trip=directions(x*2,y*2,u*2,v*2);
+      expect(trip.slice(-2)).toEqual([u*2,v*2]);
+      expect(trip.every((n,i)=>i%2===1||n>=844*2)).toBe(true);
+    }
   }
 });
