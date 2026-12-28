@@ -425,10 +425,11 @@ function riverLight(c:C,t:number){
   stream??=new Path2D(meltwater);
   c.save();
   c.beginPath();
-  c.rect(1180,-946,226,126);
-  c.rect(1180,-788,226,132);
-  c.rect(1180,-624,226,40);
-  c.clip();
+  // Begin in the open lake and preserve the planks and their cast
+  // shadows even if either crossing moves.
+  c.rect(1180,-980,226,396);
+  for(const [x,y,u] of summitBridges)c.rect(x-2,y-11,u-x+8,24);
+  c.clip('evenodd');
   c.lineCap='round';
   for(let i=0;i<5;i++){
     c.save();
@@ -436,7 +437,11 @@ function riverLight(c:C,t:number){
     c.setLineDash([2+i,19+i*2,1,13+i]);
     c.lineDashOffset=-t*(10+i*2)-i*9;
     c.lineWidth=i%2?.85:1.35;
-    c.strokeStyle=i===0||i===4?'#b9ffdf88':'#bdeeff66';
+    const shimmer=c.createLinearGradient(0,-980,0,-584);
+    const hue=i===0||i===4?'#b9ffdf':'#bdeeff';
+    shimmer.addColorStop(0,hue+'00');shimmer.addColorStop(.12,hue+'81');
+    shimmer.addColorStop(.92,hue+'61');shimmer.addColorStop(1,hue+'00');
+    c.strokeStyle=shimmer;
     c.stroke(stream);
     c.restore();
   }

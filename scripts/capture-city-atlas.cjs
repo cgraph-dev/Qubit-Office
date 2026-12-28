@@ -163,6 +163,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['signalCampus',3464,368,1.5],['signalFire',1184,605,1.65],['signalEast',1216,165,1.68],
           ['precinctGuide',1000,190,1.9],['eastGuide',2140,367,1.5],
           ['lightOrchard',1512,1100,1.35],['lightEstate',2220,954,1.25],
+          ['airportWest',2790,-670,1.21],['cityCourt',1298,92,1.86],['outlet',1256,-942,2.1],['meltHigh',1300,-804,2],['meltLow',1264,-640,2],
           ['peakParking',406,-516,1.52],['westParking',2760,-348,1.24],['eastParking',3812,-348,1.24],['airParking',3280,-682,1.38],['lakeParking',5190,300,.79],['alpineGroves',1070,-774,.29],['upperPines',1084,-1448,.228],['valleyGroves',1310,-416,.38],
           ['zooShore',3010,520,1.34],['rescueCurb',4100,514,.99],
           ['creekLoop',48,-59,2.1],['creekBirds',144,-78,2.1],['creekNorth',262,-151,1.9],['creekFair',228,-107,.86],['bluffFirst',201,-525,1.85],['bluffSecond',644,-525,1.85],['bluffShore',12,-124,1.08],['ridgeQuarters',370,-344,.43],
@@ -191,6 +192,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         for(const [name,x,y,z] of views){
           if(selectedViews.length && !selectedViews.includes(name))continue;
           for(const [label,hour,t] of [['day',12,1],['night',22,4]]){
+            if(name.endsWith('Parking')||name==='airportWest'||name==='cityCourt')city.parking.advance(3,[]);
             c.reset();paint(x,y,t,'none',hour,z);
             frames[name+'-'+label]=canvas.toDataURL();
             if(label==='day' && ['ridgeLodge','estateSailing','tideGate','lowerGate','soundExit'].includes(name)){
