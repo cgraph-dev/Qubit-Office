@@ -846,7 +846,7 @@ function* buildHarbor() {
       c.save();
       c.scale(2, 2);
       ridgeLife(c, t, night);
-      if (visible(960,-1510,1470,-1220)) lakeLife(c,t);
+      if (visible(700,-1340,1820,-760)) lakeLife(c,t,night);
       c.restore();
     }
     c.beginPath();
@@ -858,9 +858,11 @@ function* buildHarbor() {
     if(visible(3280,1200,3900,1420))sailHarborLife(c,t,night);
     if(visible(170,812,2840,1650))reserveLife(c,t,false,night);
     if (visible(springSite.x-14, springSite.y-18, springSite.x+14, springSite.y+18)) cascade(c, t);
-    c.save();c.translate(1584,156);
-    for (const x of [1068, 1093, 1138, 1168]) {
-      const y = x > 1100 ? 355 : 420;
+    c.save();
+    const [keep,lane]=expanded.castle;
+    const [chapel]=expanded.cemetery;
+    for (const x of [keep+16,keep+36,chapel-36,chapel-16]) {
+      const y = lane+11;
       c.fillStyle = '#ffae4180';
       c.beginPath();
       c.arc(x, y - 5, 3 + Math.sin(t * 5 + x), 0, Math.PI * 2);
@@ -868,8 +870,8 @@ function* buildHarbor() {
       c.fillStyle = '#fff9ab';
       c.fillRect(x - 0.7, y - 7, 1.4, 3);
     }
-    const bx = 1148 + Math.sin(t * 1.5) * 28,
-      by = 284 + Math.cos(t * 2) * 6;
+    const bx = keep + Math.sin(t * 1.5) * 28,
+      by = lane-100 + Math.cos(t * 2) * 6;
     for (const d of [-1, 1])
       for (let i = 0; i < 7; i++) {
         c.fillStyle = '#291935';

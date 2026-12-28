@@ -428,6 +428,7 @@ export function ridgeLife(c: CanvasRenderingContext2D, t: number, night=0) {
     const y = (i * 17 + t * 7) % 29;
     c.fillRect(57 + (i % 5) * 3 + Math.sin(y / 7), -32 + y, 2, 0.6);
   }
+  c.save();
   c.translate(536, -174);
   const light = c.createRadialGradient(0, -3, 1, 0, -3, 17 + Math.sin(t * 7));
   light.addColorStop(0, '#ffb329aa');
@@ -455,4 +456,5 @@ export function ridgeLife(c: CanvasRenderingContext2D, t: number, night=0) {
     c.fillStyle='#ffec84';
     c.fillRect(i*4+Math.sin(i+t*2)*2,-7-((t*8+i*7+14)%15),.75,1.2);
   }
+  c.restore();
 }

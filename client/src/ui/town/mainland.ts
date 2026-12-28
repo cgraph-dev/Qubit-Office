@@ -61,6 +61,11 @@ export function* buildMainland(){
     };
     stroke(shore,30,'#a4eee0');stroke(shore,24,'#c58651');stroke(shore,20,'#ffe19f');
     meadowMaterial(c,land);
+    if(index===0){
+      const slope=c.createLinearGradient(0,-1650,0,-800);
+      slope.addColorStop(0,'#426969');slope.addColorStop(.55,'#325840bb');slope.addColorStop(1,'#69953400');
+      c.fillStyle=slope;c.fill(land);
+    }
     if(index===1){
       // A low rocky spit separates the planted bank from the sand.
       const stones=mulberry32(1684);
@@ -83,9 +88,9 @@ export function* buildMainland(){
         c.lineWidth=46;
         if(c.isPointInStroke(trail,px,py)||c.isPointInStroke(trail,px,py-40)||
            c.isPointInStroke(shore,px,py))continue;
-        if(index===0 && (u<2020&&v< -710 || u<2210&&v> -420 || u>2652&&v> -530))continue;
+        if(index===0 && (u<1990&&v< -710 || u<2210&&v> -420 || u>2652&&v> -530))continue;
         if(index===1 && (u<2820 && v<1344 || v<1100))continue;
-        if(index===0 && Math.sin(u/56+v/75)+Math.cos(v/46)<.36)continue;
+        if(index===0 && u>2120 && Math.sin(u/56+v/75)+Math.cos(v/46)<.36)continue;
         if(random()<.18+.28*Math.sin(u/42+v/75)+.2*Math.cos(v/31))continue;
         const k=.62+.52*random();
         const s=streetProp(random()<(index===0?.48:.12)?'pine':'tree',u,v,0,true);

@@ -1,152 +1,68 @@
 import { windowFrame } from './windowFrame';
 import { tools } from '../../world/render/drawingTools';
-import { finishes } from '../../world/layout/roomStyle';
+import { mulberry32 } from '../../../../shared/hash';
 type Context = CanvasRenderingContext2D;
 
-// Carved snow faces on the northern ridge. Keep the trail at y=128 open.
-export function highlands(c: Context, peaks?: readonly [number, number, number][]) {
-  function face(color: string, ...points: number[]) {
-    c.fillStyle = color;
+// North faces share the portals' mineral colours. Each buttress runs from a
+// skyline vertex to a point on the curved toe, so neighbouring facets meet.
+export function highlands(c: Context, peaks: readonly [number,number,number][]) {
+  const polygon=(fill:string,...points:number[])=>{
     c.beginPath();
-    for (let i = 0; i < points.length; i += 2) c.lineTo(points[i], points[i + 1]);
-    c.closePath();
-    c.fill();
-  }
-  for (const [x, y, scale] of peaks ?? [
-    [1037, 86, 0.79],
-    [1171, 84, 0.76],
-    [1246, 98, 1],
-    [1318, 85, 0.95],
-    [1206, 111, 0.63],
-    [1293, 110, 0.7],
-    [1346, 113, 0.5],
-  ]) {
-    c.save();
-    c.translate(x, y);
-    c.scale(scale, scale);
-    // Wind-scoured snow banks pick up the blue shadow of each ridge.
-    for (let i = 0; i < 5; i++) {
-      c.fillStyle = '#455f7b19';
-      c.beginPath();
-      c.ellipse(4, -1, 66 - i * 4, 10 - i * 1.6, 0, 0, Math.PI * 2);
-      c.fill();
-    }
-    // Each summit has its own skyline. The intermediate notches feed
-    // continuous ribs of rock down to the snow apron, with colder east faces.
-    let seed = Math.abs(113 * x + 17 * y) + 1;
-    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    random(); // Scramble neighbouring coordinates before choosing the silhouette.
-    const summit = Math.round(random() * 34 - 17);
-    const height = 72 + Math.round(random() * 21);
-    const high = y < -155;
-    const cold = high ? ['#897b78','#756c6c','#5a535b','#443f4b','#373945'] : ['#849bd2', '#6169a6', '#484b88', '#393567', finishes.crystal[0]];
-    const warm = high ? ['#fae1bf','#d3b392','#af907c','#856f64','#635556'] : ['#ffeacd', '#dbcbe3', '#b5b4df', '#8a8fc7', '#585788'];
-    face('#48639544', -39, -6, 9, -33, 75, 2, 45, 8, -20, 6);
-    for (const d of [-1, 1]) {
-      const rock = d === 1 ? cold : warm;
-      const rise = 0.58 + random() * 0.36;
-      const crag = 0.24 + random() * 0.2;
-      const shoulder = 0.72 + random() * 0.23;
-      const ridge = [
-        [0, 1],
-        [crag * 0.48, shoulder],
-        [crag * 0.74, rise - 0.12],
-        [crag, rise],
-        [crag + 0.16, rise - 0.25],
-        [0.65, 0.37 + random() * 0.14],
-        [0.76, 0.23],
-        [0.85, 0.19 + random() * 0.11],
-        [1, 0],
-      ].map(([u, v]) => [Math.round(summit + (d * 60 - summit) * u), -Math.round(height * v)]);
-      face('#253759', ...ridge.flat(), summit - d * 2, 0);
-      // Broken buttresses. The lit flank has cooler blue slivers under each shelf.
-      for (let k = ridge.length - 2; k >= 0; k--) {
-        const [u, v] = ridge[k],
-          [a, b] = ridge[k + 1];
-        const foot = u + d * (4 + random() * 13);
-        const mid = Math.round((v + b) * 0.34);
-        const spur = u + d * (2 + random() * 5);
-        face(rock[(k % 3) + 1], u, v + 1, a, b + 1, foot, 0, u - d * 4, 0, spur, mid + 4);
-        face(rock[k % 2], u, v + 1, spur, mid, foot - d * 5, -3, u, mid + 6, u - d * 4, mid - 3);
-        face(rock[4], spur, mid, foot, -3, foot - d * 4, -12, spur - d * 2, mid + 4);
-        // Striations and isolated ribbons of old snow run with the rock.
-        for (let n = 0; n < 7; n++) {
-          const f = random() * 0.72 + 0.13;
-          const px = Math.round(u + (foot - u) * f) + d * Math.round(random() * 5 - 2);
-          const py = Math.round(v * (1 - f));
-          const run = 3 + Math.round(random() * 7);
-          face(n % 3 ? '#25385e55' : '#e5f7ff99', px, py, px + d * 2, py + 1, px + d * 3, py + run);
+    for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+    c.closePath();c.fillStyle=fill;c.fill();
+  };
+  for(const [x,y,size] of peaks){
+    const random=mulberry32(x*313-y);
+    const east=x>=1500;
+    const sun=east?['#c98f80','#a26a73','#825568','#694962']:['#b4d7ed','#82a7ce','#6085b3','#466897'];
+    const shade=east?['#754c65','#523553','#412d50','#30223f']:['#536f9c','#38517e','#283d68','#192947'];
+    const height=77+random()*11, crest= -11+random()*22;
+    const snowLine=east?.36:.52;
+    c.save();c.translate(x,y);c.scale(size,size);
+    const cast=c.createRadialGradient(8,0,3,8,0,69);
+    cast.addColorStop(0,'#101937b0');cast.addColorStop(1,'#111a3700');
+    c.save();c.scale(1,.31);c.fillStyle=cast;c.fillRect(-62,-70,140,140);c.restore();
+    // A solid core stops background pixels shining through subpixel joins.
+    polygon(shade[2],-56,-3,-32,-25,crest,-height,34,-26,56,-4,20,5,-22,5);
+    for(const dir of [-1,1]){
+      const stone=dir<0?sun:shade;
+      const ridge=[1,.82,.71,.74,.54,.39,.43,.22,.17,0].map((h,i)=>{
+        const t=i/9;
+        const u=crest+(dir*60-crest)*t;
+        const v= -height*(h+(i===0||i===9?0:(random()-.5)*.11));
+        const toe=dir*(t*60+Math.sin(t*Math.PI)*4);
+        return {u,v,toe,base:7-10*t+random()*3};
+      });
+      for(let i=ridge.length-2;i>=0;i--){
+        const a=ridge[i],b=ridge[i+1];
+        const mid=(a.u+a.toe)/2+dir*(random()*7-2);
+        const fall=(a.v+a.base)/2;
+        polygon(stone[2],a.u,a.v,b.u,b.v,b.toe,b.base,a.toe,a.base);
+        polygon(stone[0],a.u,a.v,mid,fall,a.toe,a.base,a.toe-dir*2,a.base-5);
+        polygon(stone[3],a.u,a.v,b.u,b.v,mid,fall,a.toe,a.base,b.toe,b.base);
+        polygon(stone[1],a.u,a.v,b.u,b.v,mid,fall);
+        for(let j=1;j<=3;j++){
+          const f=.16+j*.16+random()*.13;
+          const u=a.u+(a.toe-a.u)*f,v=a.v+(a.base-a.v)*f;
+          polygon(j%2?'#101b3933':'#e4faff2f',u,v,u+dir*(2+random()*3),v-1,u+dir*1.5,v+2+random()*4);
         }
-        if (k >= 6) continue;
-        const ice = k === 0 ? 21 : 4 + Math.round(random() * 14);
-        const edge = u + d * (1 + Math.round(random() * 4));
-        face(
-          d < 0 ? '#f5fbff' : '#bedcf1',
-          u,
-          v + 1,
-          a,
-          b + 1,
-          a,
-          b + 5,
-          u + d * 5,
-          v + ice * 0.6,
-          edge,
-          v + ice,
-          u - d * 2,
-          v + 7,
-        );
-        face(d < 0 ? '#fff6db' : '#8db7df', u, v + 1, a, b + 1, u + d * 3, v + 6, edge, v + ice);
+        if(-a.v>height*(1-snowLine)){
+          const d=Math.min(-a.v*.53,4+random()*13);
+          polygon(dir<0?'#f7fdff':'#a6cee9',a.u,a.v,b.u,b.v,b.u-dir*2,b.v+4,
+            a.u+dir*3,a.v+d*.54,a.u+dir,a.v+d,a.u-dir*1.2,a.v+4);
+          polygon('#e6faff',a.u,a.v,b.u,b.v,a.u+dir*2,a.v+4);
+        }
       }
     }
-    // A serpentine central arête separates the sunlit snow from the lee.
-    const tip = -height;
-    face(
-      '#d3eaff',
-      summit,
-      tip + 1,
-      summit + 5,
-      tip + 21,
-      summit + 2,
-      tip + 35,
-      summit + 6,
-      -23,
-      summit - 2,
-      -38,
-      summit - 4,
-      tip + 29,
-      summit - 8,
-      tip + 36,
-    );
-    face('#fffdf0', summit, tip + 1, summit - 2, tip + 16, summit - 10, tip + 28, summit - 7, tip + 14);
-    face('#6d96be', summit, tip + 2, summit + 6, tip + 10, summit + 12, tip + 28, summit + 5, tip + 20);
-    if ((x + y) % 3 === 0) {
-      // Blue icefall under a hanging snowfield, broken by ledges of scree.
-      face('#3f779e', 6, -39, 20, -44, 9, -30, 10, -23, -4, -12, -9, -4, -26, -3, 1, -26, -1, -29);
-      face('#82cce2', 6, -38, 17, -43, 7, -30, 7, -23, -10, -10, -20, -6, 3, -26, 1, -29);
-      for (let k = 0; k < 5; k++) {
-        const u = 7 - k * 3,
-          v = -35 + k * 5;
-        face('#ddf9ff', u, v, u + 7, v - 2, u + 1, v + 2, u - 2, v + 5);
-      }
-    }
-    face('#beddf1', -60, 0, -42, -9, -31, -7, -15, -16, 5, -9, 15, -16, 32, -8, 39, -11, 58, 0);
-    face('#f4fbff', -59, 0, -40, -8, -32, -4, -15, -15, -19, -7, 3, -4, 17, -10, 25, -5, 53, 0);
-    for (let i = 0; i < 38; i++) {
-      const u = Math.round(random() * 96 - 48);
-      const v = -Math.round(random() * 10);
-      const size = 1 + Math.floor(random() * 4);
-      face('#48658b', u, v, u + size, v - size, u + 2 * size, v, u + size, v + 1);
-      face('#aac8dd', u, v, u + size, v - size, u + size, v);
-      c.fillStyle = '#759dc880';
-      c.fillRect(u + 2, v + 1, size * 2, 1);
-    }
-    // Faceted amethyst occurs on the shaded side of the snow apron.
-    if (random() < .6) {
-      for (const [u, h, lean] of [[27, 11, 3], [20, 7, -2], [24, 15, 0]]) {
-        face('#413864', u - 3, -1, u - 2 + lean, 3 - h, u + lean, -h, u + 3, -4, u + 2, 0);
-        face(finishes.crystal[3], u - 2, -2, u + lean, 1 - h, u, -4, u + 2, -1);
-        face('#fff3ef', u + lean, -h, u + lean - 2, 3 - h, u + lean, 5 - h);
-      }
+    polygon(shade[3],crest,-height,crest+3,-height*.68,-3,-32,5,-15,2,7,-6,-16);
+    polygon('#dbf3ff',crest,-height,crest+2,-height*.83,crest-3,-height*.66,crest-7,-height*.78);
+    // Talus descends into the forest in uneven clusters, without a flat shelf.
+    for(let j=0;j<90;j++){
+      const u=random()*108-54;
+      const v=8-Math.abs(u)*.18+random()*6;
+      const s=1+random()*4;
+      polygon(shade[2],u-s,v,u,v-s*1.4,u+s*1.5,v-.4,u+s*.3,v+1);
+      polygon(random()<.18?'#def6ff':sun[1],u-s,v,u,v-s*1.4,u+.3,v-.5);
     }
     c.restore();
   }
@@ -155,7 +71,7 @@ export function highlands(c: Context, peaks?: readonly [number, number, number][
 // Two depths of wind-driven powder, fading before the coast and the road.
 export function flurries(c: Context, t: number, sparse=false) {
   const m=c.getTransform();
-  if (m.f+250*m.d < 0 || m.e+1660*m.a>c.canvas.width || m.e+3500*m.a<0) return;
+  if (m.f-2020*m.d < 0 || m.f-3440*m.d>c.canvas.height || m.e+460*m.a>c.canvas.width || m.e+4020*m.a<0) return;
   c.save();
   c.scale(2,2);
   const squall = (1+Math.sin(.36*t))/2;
@@ -167,9 +83,9 @@ export function flurries(c: Context, t: number, sparse=false) {
     c.strokeStyle='#f9ffff';
     const bands=Array.from({length:8},()=>new Path2D());
     for(let i=0;i<(sparse?124:612);i++){
-      const x=848+((i*137.33+wind+900+layer*151)%880)+3*Math.cos(t+i);
-      const y=-206+((i*37.77+t*(speed+i%6))%323);
-      const fade=Math.min(1,(y+206)/54,(117-y)/36,(x-841)/68,(1733-x)/126,(116-y+(1510-x)*.35)/90);
+      const x=230+((i*137.33+wind+1800+layer*151)%1780)+3*Math.cos(t+i);
+      const y=-1720+((i*37.77+t*(speed+i%6))%710);
+      const fade=Math.min(1,(y+1720)/95,(-1010-y)/110,(x-230)/125,(2010-x)/145,(-1050-y-Math.abs(x-1120)*.51)/125);
       if(fade<=0 || x*2*m.a+m.e < -10 || x*2*m.a+m.e>c.canvas.width) continue;
       if(y*2*m.d+m.f < -10 || y*2*m.d+m.f > c.canvas.height+10) continue;
       const path=bands[Math.ceil(fade*8)-1];
