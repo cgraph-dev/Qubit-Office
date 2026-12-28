@@ -1097,3 +1097,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Typecheck and production build, diff checks, 467 tests in 56 suites, then 60 tests in 7 overlapping road suites passed. Mainland connectivity and 11,520 fleet samples passed. Inspected selected frames from 84 terrain and venue captures across three engines and 12 further Chromium road captures.
 - [x] Evidence in ~/Projects/Qubit-City-Review/map-audit/watershed includes comparison.png, sites.png, engines.png, flow.png, roads.png, demo.png, live-field.log, tests.log, paint.log, checks.log and qubit-island-build.log.
 - [ ] Unsampled road and canopy joins, other zoom and weather combinations, and stadium use with live connected sessions remain unverified.
+
+### Airport approaches and ridge fork | d8c99bb6 and 8c8e5f45
+- [x] Join the wide mountain walk to narrower branches at the fork. Clear the overlapping coastal forest below the saddle and check sprite extents against rounded paths.
+- [x] Use the same termination for paving and asphalt on both stadium access roads. Leave junction centres clear and orient express arrows along the reversed bus route.
+- [x] 494 tests in 59 suites, typecheck, production build, diff checks, mainland connectivity and 11,520 fleet samples passed. Captured ten day and night views in Chromium, Firefox and WebKit. Inspected selected frames including both access junctions and the ridge.
+- [x] Evidence in ~/Projects/Qubit-City-Review/map-audit/ridge-express includes comparison.png (first pass and corrected joins), engines.png, sites.png, tests.log, checks.log and build.log.
+- [ ] Other road and canopy joins, weather and zoom combinations and live connected stadium sessions still lack exhaustive verification.
