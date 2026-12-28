@@ -1,6 +1,6 @@
 import { edgedWalk } from './walkEdges';
 import { gardenFence, grove, hedge } from './gardenStreets';
-import { bluffDecks, hillCircuit,hillEast,hillWest,hillLip,hillAvenue,hillBlocks,hillCrossings,hillHomes,hillRoad,hillWalks } from './hillPlan';
+import { bluffRails, bluffDecks, hillCircuit,hillEast,hillWest,hillLip,hillAvenue,hillBlocks,hillCrossings,hillHomes,hillRoad,hillWalks } from './hillPlan';
 import { streetSurface,paintSurface } from './sidewalks';
 import { asphalt,sidewalkStone } from './streetMaterials';
 import { streetProp } from './streetProps';
@@ -185,7 +185,7 @@ function bluffShore(c:C,tree:(x:number,y:number,pine:boolean,k:number)=>void,
     c.drawImage(rock.canvas,x-rock.ax*k,y-rock.ay*k,rock.width*k,rock.height*k);
     shrub(x-6,y+1,.36);
   }
-  for(const [l,r] of bluffDecks){
+  for(const [index,[l,r]] of bluffDecks.entries()){
     const mid=(l+r)/2;
     const rect=(x:number,y:number,w:number,h:number,color:string)=>{
       c.fillStyle=color;
@@ -203,10 +203,10 @@ function bluffShore(c:C,tree:(x:number,y:number,pine:boolean,k:number)=>void,
       rect(x,top+1,w-.3,-522-top,x%2?'#c08854':'#d99e69');
       rect(x,top+1,.5,-522-top,'#f1bf83');
     }
-    for(const [a,b,y] of [[l-7,mid-23,-535],[mid-23,mid+23,-541],[mid+23,r+7,-535]]){
+    for(const [a,b,y] of bluffRails(index)){
       rect(a,y-2,b-a,2,'#48353a');
       rect(a,y-2,b-a,.6,'#ffc980');
-      for(let x=a;x<b;x+=11){
+      for(let x=a;x<=b-2;x+=11){
         rect(x,y-4,2,6,'#443440');
         rect(x,y-4,2,1.3,'#ffde87');
       }
@@ -217,5 +217,7 @@ function bluffShore(c:C,tree:(x:number,y:number,pine:boolean,k:number)=>void,
     seat(c,0,0);
     c.restore();
     for(let x=l+16;x<=r-16;x+=10)shrub(x,-513,.51);
+    // Two open ramps face the street. The lower rail ends before either one.
+    gardenFence(c,l+10,r-10,-519);
   }
 }

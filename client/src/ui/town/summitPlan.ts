@@ -26,8 +26,10 @@ export const mountainLots = {
   dungeon: [1712,-784,132,174],
 } satisfies Record<string, [number,number,number,number]>;
 const [iceX,iceY]=mountainLots.cave, [vaultX,vaultY]=mountainLots.dungeon;
+export const bluffGates=[224,672] as const;
+const [westGate,eastGate]=bluffGates;
 export const summitPaths=[
-  [224,-528,224,-688,672,-688,672,-528],
+  [westGate,-528,westGate,-688,eastGate,-688,eastGate,-528],
   [224,-688,164,-800,296,-888,484,-1004,672,-944,700,iceY,iceX,iceY,iceX+40,iceY,884,-872,884,-840,972,-808,1072,-772,
     1240,-804,1360,-804,1536,-876,1616,vaultY,vaultX,vaultY,vaultX+48,vaultY,1800,-756,1960,-640,1712,-608,
     1504,-612,1324,-640,1204,-640,1024,-604,832,-604,672,-688],

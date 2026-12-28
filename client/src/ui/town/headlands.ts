@@ -25,7 +25,7 @@ import { bed, wind } from '../../art/town/horticulture';
 import { dryCoast, snowDepth, aridity } from './biomes';
 import { creekBays, ridgePaths, ridgeBenches } from './ridge';
 import { cityWidth, roads, riverBridge } from './geography';
-import { meltwater } from './summitPlan';
+import { bluffGates, meltwater } from './summitPlan';
 import { ridgeLinks } from './mainland';
 import { streetProp } from './streetProps';
 
@@ -92,7 +92,7 @@ export function* headlands() {
   mountainWater(c);
   const alpine=new Path2D(alpineRiver+' '+alpineLake), pool=new Path2D(alpineLake);
   // Both terrain caches must carry the same approaches across their seam.
-  for(const x of [224,672,1024]){
+  for(const x of [...bluffGates,1024]){
     trail.moveTo(x,-584);trail.lineTo(x,x===1024?-448:-528);
   }
   ridgeTrail(c,trail,ridgePaths,.68);
