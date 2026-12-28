@@ -24,7 +24,7 @@ export const shelters = [...new Map(lines.flatMap(({ stops }) =>
 export const stopBenches = shelters.map(([x, y]) => [x * 2 - 6, y * 2] as const);
 // Eave heights at five-unit intervals, west to east. Interchanges use
 // their actual curb coordinates, including the two stops for each line.
-const studioStop=venueStop('studio');
+const studioStop=venueStop('studio'), cinemaStop=venueStop('cinema');
 const canopies:Record<string,string>={
   '420/224':'441232144', '160/352':'123444321', '168/472':'440044004', '460/600':'012343210',
   '788/656':'032103210', '844/656':'104404401', '912/656':'011223344',
@@ -35,7 +35,7 @@ const canopies:Record<string,string>={
   '1516/416':'024202420', '1584/236':'442200224', '1360/212':'001434100',
   '1756/140':'123432100', '1920/140':'444333222', '1932/352':'221414122',
   '1680/344':'332112233', '1728/576':'034303430', '1868/576':'013414310',
-  '2056/576':'142414241', '2188/576':'404222404', '2188/344':'432101234',
+  '2056/576':'142414241', '2188/576':'404222404', [cinemaStop[0]+'/'+cinemaStop[1]]:'432101234',
   [studioStop[0]+'/'+studioStop[1]]:'440330220', '2324/132':'222333444', '2480/260':'014131410',
   '2856/348':'441141144', '2560/348':'024323420', '3320/348':'124212421',
   '3432/348':'012444210', '3572/348':'112343211', '3916/348':'013333310',
@@ -44,6 +44,7 @@ const canopies:Record<string,string>={
 // Narrow pavements have low boarding benches and a luminous route tablet.
 // Width and height are in sprite pixels. Coordinates match the boarding anchor.
 const curbSeats: Record<string,readonly [number,number]> = {
+  [studioStop[0]+"/"+studioStop[1]]:[25,9],
   [labPlatform[0]+'/'+labPlatform[1]]:[25,8],
   '420/224':[21,14],
   '1144/624':[22,6], '160/352':[26,13], '792/444':[23,7], [hallPlatform[0]+'/'+hallPlatform[1]]:[21,7], '1380/416':[24,7],

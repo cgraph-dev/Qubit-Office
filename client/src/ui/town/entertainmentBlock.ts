@@ -4,17 +4,16 @@ import { setback } from '../../art/town/forecourt';
 import { districts } from './districtRoofs';
 
 export const entertainmentLots = {
-  studio: [2080,312,96,104],
-  cinema: [2212,312,88,108],
-  cabaret: [2080,536,96,130],
-  alley: [2212,536,88,122],
+  studio: [2216,316,88,108],
+  cinema: [2080,308,88,100],
+  cabaret: [2080,524,88,118],
+  alley: [2212,532,88,118],
 } satisfies Record<string, Lot>;
 
 export function venueStop(id:keyof typeof entertainmentLots) {
-  const [x,y]=entertainmentLots[id];
-  // Set the studio back from the cabaret crown across the street.
-  const approach={studio:20,cinema:32,cabaret:40,alley:40};
-  return [x-24,y+approach[id],id] as const;
+  const [x]=entertainmentLots[id];
+  const curb={studio:344,cinema:344,cabaret:576,alley:576};
+  return [x-24,curb[id],id] as const;
 }
 
 // Fixture and glow are separate passes. Reject a pole if its head would
@@ -36,3 +35,19 @@ export function venueClearances(){
     ];
   });
 }
+
+// Paired entrance gardens stop at the public forecourt. The northwest
+// frontage has room for a deeper side garden along the cinema wall.
+export const venueGardens=[
+  {left:2025,right:2033,top:203,bottom:301},
+  ...Object.values(entertainmentLots).flatMap(([x,y])=>[-1,1].map(side=>({
+    left:side<0?x-39:x+13,right:side<0?x-13:x+39,
+    top:y+7,bottom:y+(y<368?16:26),
+  }))),
+];
+export const venueWalks=Object.keys(entertainmentLots).map(key=>{
+  const id=key as keyof typeof entertainmentLots;
+  const [x,y]=entertainmentLots[id];
+  const [u,v]=venueStop(id);
+  return [x,y,x,v,u,v];
+});

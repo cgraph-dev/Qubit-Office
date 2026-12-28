@@ -9,7 +9,7 @@ import { deltaSeats,deltaTrails } from './reservePlan';
 import { hillWalks, hillCircuit, hillApproach } from './hillPlan';
 import { connectPond } from './koiCrossing';
 import { waitingBays } from "./railSchedule";
-import { entertainmentLots, venueStop } from './entertainmentBlock';
+import { entertainmentLots, venueGardens, venueWalks } from './entertainmentBlock';
 import { drawPlatform, platforms, stationDeck } from './publicSigns';
 import { cityRise, inspectionHeight } from './metropolitan';
 import { setback } from '../../art/town/forecourt';
@@ -427,12 +427,7 @@ street(2260, 344, 2260, 148);
 street(2032, 344, 2032, 392, 2024, 392, 2024, 576);
 street(2032, 392, 2128, 392, 2128, 576);
 street(2168, 576, 2168, 392, 2260, 392);
-street(2080, 312, 2080, 344);
-const [studioX,studioY]=venueStop('studio');
-street(studioX,344,studioX,studioY,2080,studioY);
-street(2212, 312, 2212, 344);
-street(2080, 536, 2080, 576);
-street(2212, 536, 2212, 576);
+for(const walk of venueWalks)street(...walk);
 // Tie both sidewalks of each new crossing to a through route.
 street(480, 112, 512, 112, 512, 120);
 street(424, 276, 424, 252, 460, 252, 460, 276);
@@ -457,7 +452,7 @@ function connect() {
     plan.fill(l, top, Math.floor((x + w / 2) / 4) - l + 1, y / 4 - top, BLOCKED);
   }
   for(const left of [1364,1472])plan.fill(left/4,55,23,33,BLOCKED);
-  for(const {left,right,top,bottom} of [...eastYards,...eastBacks,...theatreBanks,...civicGardens,...financeGardens]){
+  for(const {left,right,top,bottom} of [...venueGardens,...eastYards,...eastBacks,...theatreBanks,...civicGardens,...financeGardens]){
     const start=Math.ceil(left/4),row=Math.ceil(top/4);
     plan.fill(start,row,Math.floor(right/4)-start+1,Math.floor(bottom/4)-row+1,BLOCKED);
   }

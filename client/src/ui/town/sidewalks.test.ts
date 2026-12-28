@@ -167,8 +167,8 @@ it('retains a bypass to every address with all street seats and planters occupie
 
 it('leaves a direct path from each entertainment door to the stop and keeps the crossing mouths open',()=>{
   for(const [id,x,y,curb] of [
-    ['studio',2080,312,332],['cinema',2212,312,344],
-    ['cabaret',2080,536,576],['alley',2212,536,576],
+    ['studio',2216,316,344],['cinema',2080,308,344],
+    ['cabaret',2080,524,576],['alley',2212,532,576],
   ] as const){
     const [u,v]=shelters.find(([,row,site])=>site===id && row===curb)!;
     const [left,,width]=stopBounds(u,v);
@@ -187,4 +187,12 @@ it('carries the relocated garage zebra all the way across the service lane',()=>
     expect(walking.walkable(x/4,garageCrossingY/4),String(x)).toBe(true);
   }
   expect(walking.walkable(276/4,532/4)).toBe(false);
+});
+
+it('keeps the entertainment garden beds outside walking lanes',async()=>{
+  const {venueGardens}=await import('./entertainmentBlock');
+  for(const {left,right,top,bottom} of venueGardens)
+    for(let x=Math.ceil(left/4);x<=right/4;x++)
+      for(let y=Math.ceil(top/4);y<=bottom/4;y++)
+        expect(walking.walkable(x,y),[x*4,y*4].join(',')).toBe(false);
 });

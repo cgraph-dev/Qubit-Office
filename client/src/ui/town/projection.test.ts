@@ -40,7 +40,7 @@ it('fits expanded storefronts between neighbouring entrances', () => {
     ['cafe', 'arcade'],
     ['tech', 'tower'],
     ['brokerage', 'bank'],
-    ['studio', 'cinema'],
+    ['cinema', 'studio'],
     ['cabaret', 'alley'],
     ['school', 'football'],
   ]) {

@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- O cinema fica ao lado dos bairros residenciais e o estúdio junto ao acesso ao aeroporto. Os quatro espaços de entretenimento ganharam recuos verdes, cercas e acessos às paradas.
+
 - As quatro estufas agora abrem para o mesmo passeio, diante de dois pomares cercados com alamedas até a orla.
 
 - A Serra Norte amplia a ilha oeste com um lago de degelo, seis casas com jardins e trilhas ligadas aos dois mirantes de Hillside.

@@ -1,3 +1,4 @@
+import { venueGardens } from './entertainmentBlock';
 import { civicGardens, theatreBanks, financeGardens } from './commercialPlan';
 import { cityBorders, plantedBorders, grove, hedge, gardenFence } from './gardenStreets';
 import { pondFootprint } from './koiCrossing';
@@ -41,7 +42,7 @@ import { memorial, sanctuary } from './sanctuary';
 import { eastSignBounds, eastStreetCutout, eastYards, eastBacks } from './eastLots';
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from '../../art/town/greenway';
-import { wind } from '../../art/town/horticulture';
+import { wind, bed } from '../../art/town/horticulture';
 import { highlands, spring, refuge } from './highlands';
 import {
   cityWidth,
@@ -676,51 +677,52 @@ export function* coast(
   tunnel(c, false);
   neighborhoodSquare(c);
   layers.push(fountainLayer(1518,272));
-  // Two planted strips separate the music venues from the main road.
-  for (const x of [2038, 2174]) {
-    for (const y of [398, 562]) {
-      for (let j = 0; j < 2; j++) {
-        const left = x + j * 52;
-        // A bike stand and a planted curb leave a gap at the door.
-        if (j === 1) {
-          const u = left + 13,
-            v = y + 6;
-          layers.push({
-            x: u * 2,
-            y: v * 2,
-            paint(ctx) {
-              ctx.save();
-              ctx.scale(2, 2);
-              ctx.translate(u, v);
-              ctx.fillStyle = '#25243c45';
-              ctx.beginPath();
-              ctx.ellipse(0, 0, 12, 2, 0, 0, Math.PI * 2);
-              ctx.fill();
-              for (const a of [-6, 6]) {
-                ctx.beginPath();
-                ctx.arc(a, -3, 3.3, 0, 2 * Math.PI);
-                ctx.strokeStyle = '#1f2136';
-                ctx.lineWidth = 1;
-                ctx.stroke();
-                ctx.lineWidth = 0.5;
-                ctx.strokeStyle = '#e2d9bf';
-                ctx.stroke();
-              }
-              ctx.strokeStyle = x === 2038 ? '#d64531' : '#288cb3';
-              ctx.lineWidth = 1.1;
-              ctx.stroke(new Path2D('M-6 -3L-2 -8L0 -3H-6M0 -3L4 -7L-2 -7M6 -3L3 -10'));
-              ctx.strokeStyle = '#232037';
-              ctx.stroke(new Path2D('M-4 -8H-1M2 -10H6M-1 -3H1'));
-              ctx.restore();
-            },
-          });
-        } else {
-          line(new Path2D('M' + (left + 4) + ' ' + (y + 5) + 'h20'), 9, '#876651');
-          line(new Path2D('M' + (left + 4) + ' ' + (y + 5) + 'h20'), 7, '#569153');
-          for (let i = 0; i < 5; i++) prop(i % 2 ? 'bush' : 'flowers', left + 4 + i * 5, y + 6, 0.46);
-        }
-      }
+  // Front gates flank the walk to the stop. Plant a taller screen only
+  // where the setback is deep enough to keep branches off the marquee.
+  for(const {left,right,top,bottom} of venueGardens){
+    lotFloor(c,'grass',left,top,right-left,bottom-top,2);
+    if(right-left<12){
+      hedge(c,(left+right)/2,top+4,(left+right)/2,bottom-3);
+      grove(c,left,top,right,bottom-6);
+    }else{
+      hedge(c,left+3,top+5,right-3,top+5);
+      if(bottom-top>14)grove(c,left,top,right,bottom-1);
+      else bed(c,left+3,bottom-1,right-left-6,left%3);
     }
+    gardenFence(c,left,right,bottom);
+  }
+  // Keep the cycle racks by the rear walk, outside the garden gates.
+  for (const x of [2038, 2174]) {
+    const u=x+65,v=404;
+    layers.push({
+      x: u * 2,
+      y: v * 2,
+      paint(ctx) {
+        ctx.save();
+        ctx.scale(2, 2);
+        ctx.translate(u, v);
+        ctx.fillStyle = '#25243c45';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 12, 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        for (const a of [-6, 6]) {
+          ctx.beginPath();
+          ctx.arc(a, -3, 3.3, 0, 2 * Math.PI);
+          ctx.strokeStyle = '#1f2136';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.lineWidth = 0.5;
+          ctx.strokeStyle = '#e2d9bf';
+          ctx.stroke();
+        }
+        ctx.strokeStyle = x === 2038 ? '#d64531' : '#288cb3';
+        ctx.lineWidth = 1.1;
+        ctx.stroke(new Path2D('M-6 -3L-2 -8L0 -3H-6M0 -3L4 -7L-2 -7M6 -3L3 -10'));
+        ctx.strokeStyle = '#232037';
+        ctx.stroke(new Path2D('M-4 -8H-1M2 -10H6M-1 -3H1'));
+        ctx.restore();
+      },
+    });
   }
   plantedBorders(c);
   for(const {left,right,top,bottom} of [...eastBacks,...theatreBanks]){

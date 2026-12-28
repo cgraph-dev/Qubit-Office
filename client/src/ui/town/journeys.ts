@@ -64,7 +64,7 @@ export const lines: { path: string; stops: Stop[] }[] = [
     path: 'M1632 368 H2256 Q2284 368 2284 396 V534 Q2284 600 2218 600 H1740 Q1730 600 1710 598 H1648 Q1608 598 1608 560 V392 Q1608 368 1632 368',
     stops: [
       [1728, 576, 'borough'], [1868, 576, 'island'], venueStop('cabaret'),
-      venueStop('alley'), venueStop('cinema'), venueStop('studio'),
+      venueStop('alley'), venueStop('studio'), venueStop('cinema'),
       [1932, 352, 'base'], [1680, 344, 'trailers'],
     ],
   },
