@@ -176,8 +176,13 @@ export function plantedBorders(c:C){
     if(width<10){
       // A single row and metal end rails fit the narrow commercial strips.
       grove(c,left,top+2,left+width,bottom-5);
-      railing(c,left,left+width,top+4);
-      railing(c,left,left+width,bottom);
+      // Fit a full six-unit panel even on the four-unit bank strip.
+      c.save();
+      c.translate(left,0);
+      c.scale(width/6,1);
+      railing(c,0,6,top+4);
+      railing(c,0,6,bottom);
+      c.restore();
       continue;
     }
     gardenFence(c,left+1,left+width-1,top+3);
