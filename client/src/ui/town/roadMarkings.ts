@@ -185,7 +185,8 @@ export function laneArrows(wings:readonly Wing[]=[]){
         const pair=[a,b].map(m=>({...m,x:m.x+p.x-origin.x,y:m.y+p.y-origin.y}));
         const score=Number(hidden(pair[0]))+Number(hidden(pair[1]));
         if(score>=best || pair.some(reserved))continue;
-        if(path.slice(j-16,j+17).some(reserved))continue;
+        // Six units of paint plus four clear of the reserved approach.
+        if(path.slice(j-10,j+11).some(reserved))continue;
         if(marks.some((m,index)=>Math.floor(index/2)!==k&&Math.hypot(m.x-p.x,m.y-p.y)<112))continue;
         [marks[k*2],marks[k*2+1]]=pair;
         best=score;

@@ -127,3 +127,15 @@ it('preserves both lanes and all junction setbacks under staggered rooflines',()
     expect(insideBand(a.x,a.y)||insideBand(b.x,b.y)).toBe(false);
   }
 });
+
+it('fits the north pair between the preceding arrows and the suburban zebra',()=>{
+  const north=laneArrows([
+    {left:677,right:747,top:6,bottom:104},
+    {left:739,right:786,top:21,bottom:104},
+  ]).filter(p=>p.x>600 && p.x<780 && p.y<30);
+  expect(north).toHaveLength(2);
+  for(const arrow of north){
+    expect(arrow.x+6).toBeLessThan(664-14);
+    expect(arrow.x-530).toBeGreaterThanOrEqual(112);
+  }
+});
