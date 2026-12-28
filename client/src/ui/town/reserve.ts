@@ -1,3 +1,5 @@
+import { hedge, gardenFence } from './gardenStreets';
+import { lamp } from '../../art/town/lamp';
 import { canopyClearance } from './canopyClearance';
 import {landJoins} from './mainland';
 import { meltwater } from './summitPlan';
@@ -13,7 +15,7 @@ import { groundTiles } from './groundTiles';
 import { streetProp } from './streetProps';
 import { datePalm } from './regional';
 import { gull } from './seaLife';
-import { farmMills as mills, alpineLake,alpineRiver,tideBridges,farmLane,deltaTrails,deltaShore,lagoons } from './reservePlan';
+import { farmMills as mills, alpineLake,alpineRiver,tideBridges,farmLights,deltaTrails,deltaShore,lagoons } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -123,7 +125,7 @@ function mill(c:C,x:number,y:number){
 }
 function horticulture(c:C){
   const rnd=mulberry32(557);
-  for(const [x,y,w,h] of [[1016,1160,104,40],[1136,1156,80,40],[1280,1260,152,52],[1280,1408,152,48]]){
+  for(const [x,y,w,h] of [[1016,1160,104,40],[1136,1156,80,40],[1280,1260,152,52],[1280,1412,152,44]]){
     c.fillStyle='#534437';c.fillRect(x-2,y-2,w+4,h+4);
     c.fillStyle='#935739';c.fillRect(x,y,w,h);
     for(let v=y+4;v<y+h;v+=8){
@@ -197,6 +199,11 @@ export function* buildDelta(){
     if(Math.abs(y-1088)>26)plant(x,y,.81+Math.sin(y)*.1,false);
   }
   horticulture(c);
+  hedge(c,950,1506,1050,1506);
+  for(const [left,right,y] of [[890,940,1180],[1280,1324,1380],[1380,1424,1380]]){
+    hedge(c,left,y-4,right,y-4);
+    gardenFence(c,left,right,y);
+  }
   const random=mulberry32(793);
   for(let y=828;y<1640;y+=10){
     if(y%50===0)yield;
@@ -229,7 +236,7 @@ export function* buildDelta(){
   }
   // Orchard windbreaks flank the grain rows. Keep both mills and the
   // approaches to the bridges free of branches.
-  for(const [x,y,count] of [[898,1174,3],[1016,1144,4],[1312,1196,7],[1076,1512,7]]){
+  for(const [x,y,count] of [[898,1174,3],[1016,1144,4],[1312,1196,7],[1104,1524,7]]){
     for(let i=0;i<count;i++)plant(x+i*18,y+Math.sin(i)*4,.65+random()*.17,false);
   }
   for(const [x,y] of [[360,1348],[508,1284],[1936,1316],[2136,1292],[2192,1384]]){
@@ -278,14 +285,10 @@ export function reserveLife(c:C,t:number,north:boolean,night:number){
       c.restore();
     }
     for(let i=0;i<5;i++)gull(c,1750+Math.cos(.13*t)*222+19*i,1312+64*Math.sin(t*.26)+i*8,t*7+i,.78);
-    for(const [x,y,u,v] of [farmLane,[2016,992,2016,1160]]){
-      const steps=Math.ceil(Math.hypot(u-x,v-y)/44);
-      for(let i=0;i<=steps;i++){
-        const a=x+(u-x)*i/steps+(x===u?9:0),b=y+(v-y)*i/steps+(y===v?9:0);
-        c.fillStyle='#44333a';c.fillRect(a-1,b-6,2,6);
-        c.fillStyle='#ffe68d';c.fillRect(a-1.5,b-8,3,3);
-        if(night>.1){c.fillStyle='#ffcb6744';c.beginPath();c.arc(a,b-6,7,0,7);c.fill();}
-      }
+    for(const [a,b] of farmLights){
+      c.fillStyle='#44333a';c.fillRect(a-1,b-6,2,6);
+      c.fillStyle='#ffe68d';c.fillRect(a-1.5,b-8,3,3);
+      lamp(c,a,b-6,14,night*.78);
     }
   }
   // Keep the entire motion envelope inside the lagoon coves.

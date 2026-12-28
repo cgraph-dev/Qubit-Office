@@ -25,8 +25,15 @@ export const millWalks=[
   [1248,1392,1464,1392],
   ...farmMills.map(([x,y],i)=>[x,y+4,x,i?1192:1392]),
 ];
+export const orchardLane={from:936,to:1064,y:1488};
+export const farmLights=[
+  ...[828,872,916,960,1004,1048,1120,1164].map(y=>[880,y]),
+  ...[992,1024,1072,1116,1160].map(y=>[2028,y]),
+  [896,1206],[956,1206],[1268,1380],[1436,1380],[936,1502],[1064,1502],
+];
 export const deltaTrails=[
   ...millWalks,
+  [920,1472,orchardLane.from,orchardLane.y,orchardLane.to,orchardLane.y,1080,1472],
   // Two ways round the orchard from the lighthouse down to the lagoon.
   [lagoonPier[2],lagoonPier[3],432,1024,368,1060,352,1140,360,1224],
   [432,1024,508,1044,488,1116,520,1160,576,1184],
