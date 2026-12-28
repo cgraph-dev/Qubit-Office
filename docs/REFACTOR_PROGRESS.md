@@ -1083,3 +1083,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Typecheck, production build, diff checks, 462 focused tests across 56 suites, mainland connectivity and 11,520 fleet samples passed.
 - [x] Captured 69 frames across Chromium, Firefox and WebKit and inspected selected views. Day samples 350 ms apart changed over 1,100 pixels in the river crop and over 13,900 in each portal crop in all three engines. Evidence in ~/Projects/Qubit-City-Review/map-audit/terrace includes comparison.png, engines.png, edges.png, details.png, animation.log, tests.log, checks.log and build.log.
 - [ ] Individual tree placement across every lot and zoom remains unverified.
+
+### Northern forest boundaries | 9d344abd
+- [x] Release the summit shoreline clip before painting trees. Draw trees crossing the eastern saddle once with the connecting forest in foot order. Include upright sprite extents in the overview cache and projected height in path clearances.
+- [x] Compared the same camera positions before and after at the north and west shores and the diagonal terrain join. Inspected selected frames from 60 new captures across Chromium, Firefox and WebKit. Evidence in ~/Projects/Qubit-City-Review/map-audit/canopy includes comparison.png, engines.png, sites.png, tests.log, checks.log and build.log.
+- [x] Typecheck, production build, diff checks, 463 tests across 56 suites, mainland connectivity and 11,520 fleet samples passed.
+- [ ] The sampled cameras do not verify every lot or zoom.
