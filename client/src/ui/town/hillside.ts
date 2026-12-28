@@ -1,3 +1,4 @@
+import { edgedWalk } from './walkEdges';
 import { gardenFence, grove, hedge } from './gardenStreets';
 import { bluffDecks, hillCircuit,hillEast,hillWest,hillLip,hillAvenue,hillBlocks,hillCrossings,hillHomes,hillRoad,hillWalks } from './hillPlan';
 import { streetSurface,paintSurface } from './sidewalks';
@@ -13,16 +14,13 @@ export function hillGround(c:C){
   c.lineCap=c.lineJoin='round';
   const roads=new Path2D(hillRoad);
   const stone=sidewalkStone(c);
-  c.strokeStyle=stone;
-  c.lineWidth=64;
-  c.stroke(new Path2D(hillCircuit+" M28 -352H776 M264 -480V-224 M540 -480V-224"));
+  const verges=new Path2D(hillCircuit+" M28 -352H776 M264 -480V-224 M540 -480V-224");
   const walks=new Path2D();
   for(const [x,y,...rest] of hillWalks){
     walks.moveTo(x,y);
     for(let i=0;i<rest.length;i+=2)walks.lineTo(rest[i],rest[i+1]);
   }
-  c.lineWidth=14;
-  c.stroke(walks);
+  edgedWalk(c,stone,[[verges,64],[walks,14]]);
   const outline=streetSurface(984,392,g=>{
     g.translate(108,536);
     g.lineWidth=24;

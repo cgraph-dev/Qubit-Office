@@ -1,5 +1,6 @@
 import { expressArrows } from './roadMarkings';
 import { stadiumScale, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate } from './stadiumPlan';
+import { edgedWalk } from './walkEdges';
 import { campusYards, hedge, gardenFence, grove } from './gardenStreets';
 import { southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
 import { eastLimit } from './stadiumPlan';
@@ -278,9 +279,14 @@ export function districtGround(layers: StreetLayer[]) {
     c.clip(shore);
     c.lineJoin='round';
     c.lineCap='butt';
-    c.strokeStyle=sidewalkStone(c);
-    c.lineWidth=roadspec.pedestrian.sidewalk*2;
-    c.stroke(walks);
+    const links=new Path2D();
+    for(const [x,y,...rest] of [...zooLinks,...campusWalks]){
+      links.moveTo(x,y);
+      for(let i=0;i<rest.length;i+=2)links.lineTo(rest[i],rest[i+1]);
+    }
+    const paving=sidewalkStone(c);
+    edgedWalk(c,paving,[[walks,roadspec.pedestrian.sidewalk*2],[links,12]]);
+    c.strokeStyle=paving;
     const gateSill=stadiumCentre.y+562*stadiumScale;
     c.fillStyle=c.strokeStyle;
     c.fillRect(stadiumCentre.x-35,gateSill,70,stadiumGate-gateSill);
@@ -291,13 +297,6 @@ export function districtGround(layers: StreetLayer[]) {
     lakeBridge(c);
     c.fillStyle=c.strokeStyle;
     for(const {x,y,width,end} of gardenEntries)c.fillRect(x-width/2,y,width,end-y);
-    c.lineWidth=12;
-    c.beginPath();
-    for(const [x,y,...rest] of [...zooLinks,...campusWalks]){
-      c.moveTo(x,y);
-      for(let i=0;i<rest.length;i+=2)c.lineTo(rest[i],rest[i+1]);
-    }
-    c.stroke();
     c.restore();
     // Carry the footways all the way to the kerb on both sides.
     c.save();c.clip(shore);

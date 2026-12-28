@@ -5,6 +5,7 @@ import {lamp} from '../../art/town/lamp';
 import {tools} from '../../world/render/drawingTools';
 import {windowFrame} from './windowFrame';
 import {meadowMaterial} from './mapTerrainDetails';
+import {ridgeTrail,trailPath} from './ridgeTrail';
 import {jetty} from './gardenWater';
 import {streetProp} from './streetProps';
 import {coconut} from './palm';
@@ -66,14 +67,9 @@ export function* buildSailHarbor(layers:StreetLayer[]){
   c.lineCap=c.lineJoin='round';
   const land=new Path2D(headlands.join(' '));
   meadowMaterial(c,land);
-  const trail=new Path2D();
-  for(const [x,y,...rest] of [...harborTrails,...southLinks]){
-    trail.moveTo(x,y);
-    for(let i=0;i<rest.length;i+=2)trail.lineTo(rest[i],rest[i+1]);
-  }
-  for(const [w,hue] of [[20,'#92643f'],[18,'#ffde98'],[14,'#dbb07b']] as const){
-    c.lineWidth=w;c.strokeStyle=hue;c.stroke(trail);
-  }
+  const paths=[...harborTrails,...southLinks];
+  const trail=trailPath(paths);
+  ridgeTrail(c,trail,paths,.8);
   const rng=mulberry32(7181);
   for(let y=1132;y<1580;y+=12){
     if(y%48===28)yield;

@@ -185,6 +185,13 @@ export function paintSurface(c:CanvasRenderingContext2D,path:Path2D,finish:Canva
     c.strokeStyle=tone;c.lineWidth=width;c.stroke(path);
   }
   c.fillStyle=finish;c.fill(path,'evenodd');
+  if(road){
+    // Use the united asphalt contour at every junction and roundabout.
+    c.clip(path,'evenodd');
+    for(const [width,tone] of [[4.5,'#11183188'],[2.4,'#748290'],[1.2,'#f5e8cb']] as const){
+      c.strokeStyle=tone;c.lineWidth=width;c.stroke(path);
+    }
+  }
   c.restore();
 }
 

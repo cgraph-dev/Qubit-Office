@@ -560,8 +560,7 @@ export function* coast(
   }
   // One final asphalt pass trims every forecourt to the actual curved curb.
   paintSurface(c,carriageway,pavement,true);
-  // Shade the inside of the unified carriageway. A single contour leaves
-  // intersections open and carries the concrete drainage lip through bends.
+  // The shared curb already follows the asphalt union.
   c.save();
   c.clip(carriageway,'evenodd');
   const district = (color:string)=>{
@@ -572,11 +571,6 @@ export function* coast(
   };
   c.fillStyle=district('#11275284');
   c.fillRect(334,45,780,780);
-  for(const [width,color] of [[5,'#12172f99'],[3,'#7c8799'],[1.45,'#ece2c8']] as const){
-    c.lineWidth=width;
-    c.strokeStyle=district(color);
-    c.stroke(carriageway);
-  }
   c.restore();
   paintCircle(c,circle);
   paintCircle(c,entertainmentCircle);
