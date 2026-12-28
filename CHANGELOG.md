@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Corrigimos os acessos de madeira que cobriam as calçadas das casas ao norte. Recuamos as sebes da trilha e plantamos os quintais do vale.
 - Ligamos as seis casas junto ao lago a dois jardins com quatro bancos públicos. Ajustamos as cercas, as árvores e os postes de luz para manter os passeios livres.
 - Corrigimos a emenda da margem na saída do lago, prolongamos três pontes até terra firme e alinhamos os percursos dos agentes com os tabuleiros.
 - Arredondamos as margens do lago inferior junto à ponte e na saída do rio, mantendo o curso de água ligado ao mar.

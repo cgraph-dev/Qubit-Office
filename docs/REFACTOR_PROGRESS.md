@@ -1260,3 +1260,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] The first capture showed clipped crowns and lights in hedges. Resized the verge planting and excluded the hedge footprint from lamp placement. Inspected 12 final day/night captures in ~/Projects/Qubit-City-Review/map-audit/verges/hedgerows-review.png with originals in hedgerows/ and hedgerows-*.log alongside.
 - [x] Final typecheck, production build and 236 tests across 30 suites passed. Mainland, sidewalk and geography checks passed on the new routes before the final tree and light adjustments (53,588 walking cells, 39 paths, 49 sites and 117 footprints).
 - [ ] Continue road borders, fence and vegetation clearance and shoreline checks beyond the lake neighborhood.
+
+### Northern residential entrances | f1c9b2f1
+- [x] Removed the duplicate entrance paint and stopped the private boards at the paving edge. Moved the upper hedges off the ridge trail. Planted all 18 valley back gardens on shared grass.
+- [x] Inspected 16 day/night captures. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/porches-review.png and porches-comparison.png (previous row above current). Typecheck caught a missing test import, fixed before the final build. All 30 focused suites passed, including sidewalk approaches for 18 valley homes, 16 hillside homes and eight orchard cottages. Mainland, sidewalk and geography checks passed with 53,588 walking cells.
+- [ ] Continue commercial and waterfront road borders, fence openings, shoreline and vegetation clearance outside these residential rows.
