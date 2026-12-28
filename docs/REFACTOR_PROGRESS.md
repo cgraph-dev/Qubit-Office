@@ -1197,3 +1197,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Separated dirt trails from timber, aligned both pedestrian lanes under each open railing and curved the shoreline beneath the landings. Set garden fences back from the club and lighthouse paths. Stopped reflected lamp streaks on land and wet sand.
 - [x] Inspected twelve Chromium day/night views in ~/Projects/Qubit-City-Review/map-audit/verges/sound-review.png. Original coastal sectors in blocks/sector-5-3.png and blocks/sector-5-4.png. Final frames in sound/ and logs alongside. Passed 159 tests across 25 suites, typecheck, production build, mainland, sidewalks, fleet (11520 fleet and 2760 coastal frames), citations and diff checks.
 - [ ] Continue the island-wide foliage and shoreline review beyond this basin. Prior strict composite street occlusions are unchanged in scope and were not retested here.
+
+### Orchard and lagoon coast | fe2c0b9b
+- [x] Rounded two coves, connected both mills to the market, added hedge rails and cleared lamps from junctions. Separated riding from walking and indexed lanes centred on grid rows. Added return cells at mill doors and ridge benches after the first routing checks failed.
+- [x] Reviewed twelve final Chromium day/night frames against sectors 5-1 and 5-2 in ~/Projects/Qubit-City-Review/map-audit/verges/orchard-review.png. Full frames in orchard/ and orchard-* logs alongside. Passed 179 tests in 27 suites, typecheck, production build, mainland, sidewalks, fleet (11520 fleet and 2760 coastal frames), citations and diff checks.
+- [ ] Continue west to the lighthouse and lagoon. Island-wide cropping and the prior strict composite road occlusions remain open. No strict composite rerun here.
