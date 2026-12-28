@@ -43,3 +43,30 @@ it('links the lookout crossing directly to the market outside the parkway',()=>{
   expect(route.slice(-2)).toEqual([11280,2032]);
   expect(route.some((x,i)=>i%2===0 && x>5868*2 && route[i+1]>340*2)).toBe(true);
 });
+
+it('keeps the waterfront market aisle continuous through all five entrances',async()=>{
+  const {marketAisle,marketWalk}=await import('./southBeachPlan');
+  const {lightSites}=await import('./nightNetwork');
+  for(let x=marketWalk[0];x<=marketWalk[2];x+=4)
+    expect(network.walkable(x/4,marketAisle/4),String(x)).toBe(true);
+  for(const x of marketSites){
+    const path=directions(x*2,marketAisle*2,pierAxis*2,pierEnd*2);
+    expect(path.slice(-2)).toEqual([pierAxis*2,pierEnd*2]);
+  }
+  for(const {x,y} of lightSites()){
+    if(x>=marketWalk[0] && x<=marketWalk[2])expect(Math.abs(y-marketAisle)).toBeGreaterThan(10);
+  }
+});
+
+it('fits the parkway trees between the crossing sidewalks and the two public paths',async()=>{
+  const {parkGardens,parkWalks}=await import('./southBeachPlan');
+  const {groveTrees}=await import('./gardenStreets');
+  for(const [i,g] of parkGardens.entries()){
+    for(const {x,y,k} of groveTrees(g.left-1,g.top,g.right+1,g.bottom-5)){
+      expect(x-18*k).toBeGreaterThan(crossings[i]+15);
+      expect(x+18*k).toBeLessThan(crossings[i+1]-15);
+      expect(y-45*k).toBeGreaterThan(parkWalks[0]+15);
+      expect(y+3*k).toBeLessThan(parkWalks[1]-15);
+    }
+  }
+});

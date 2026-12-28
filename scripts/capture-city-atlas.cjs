@@ -175,6 +175,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['sailingLanding',3274,1226,2.1],
           ['sailingWest',3104,1292,1.52],['sailingEast',4032,1440,1.55],['sailingDeck',3522,1250,2.1],['sailingBasin',3592,1300,.55],['sailingJoin',3938,1230,2.12],
           ['transferAisle',2188,77,2.1],['transferApproach',2188,130,1.48],
+          ['parkwayWest',4876,870,1.42],['parkwayEast',5524,870,1.42],['fishDeck',4876,1108,1.74],['produceDeck',5304,1108,1.74],['marketGate',5200,1112,2.4],['marketSpan',5200,1094,.46],
           ['tennisMerge',4512,210,.94],['tennisSouth',4300,364,1.33],['lakePaint',5200,272,.92],['marketRoad',5200,876,.84],['ringPaint',3288,-648,1.35],['ringArm',2756,-348,1.55],
           ['duneNorth',5900,270,1.56],['duneTurn',5836,585,1.24],['duneSouth',5670,830,1.15],['duneCoast',5720,553,.41],
           ['schoolEast',3968,466,1.85],['schoolWest',3560,466,1.85],['lakeEast',5512,484,.76],['lakeWest',4888,484,.76],['eastReturn',5648,446,.91],['westReturn',4752,446,.91],
