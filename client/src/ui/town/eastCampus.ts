@@ -139,7 +139,20 @@ export function coastalBelt(c:C,shore:Path2D){
         if(stand<.75 || b>176)continue;
       }
       if(rand()<.24+.19*Math.sin(a/32+b/40))continue;
-      const s=streetProp(rand()<.38?'pine':'tree',a,b),k=.48+rand()*.53;
+      // Break up the squared-off airport corners with a low fringe.
+      // Measure from the apron, so planting retreats with the terminal.
+      const distance=Math.hypot(
+        Math.max(0,Math.abs(a-terminalGate)-terminalSpan/2),
+        Math.max(0,airfieldTop-b,b-terminalY-30),
+      );
+      const fringeWidth=46+14*Math.sin(b/31+a/46)+9*Math.cos(a/18-b/26);
+      const maturity=Math.min(1,distance/fringeWidth);
+      const treeKind=rand()<.38?'pine':'tree';
+      const size=.48+rand()*.53;
+      const low=maturity<1 && rand()>maturity*maturity;
+      const s=streetProp(low?'bush':treeKind,a,b,x+y);
+      const k=low ? .48+size*.38 : size*(.58+.42*maturity);
+      if(distance<Math.max(s.ax,s.width-s.ax)*k+4)continue;
       if(!room(a,b,k*s.width,k*s.ay))continue;
       c.drawImage(s.canvas,a-s.ax*k,b-s.ay*k,s.width*k,s.height*k);
     }
