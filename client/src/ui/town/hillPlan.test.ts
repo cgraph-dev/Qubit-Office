@@ -112,3 +112,22 @@ it('connects both lake seats and keeps lift footings clear of walkers',async()=>
     expect(walking.nearestWalkable(Math.round(x/4),Math.round(y/4),2)).toBeNull();
   }
 });
+
+it('keeps the valley garden lanes continuous and the seat approaches open',async()=>{
+  const {valleyPaving,valleySeats}=await import('./valley');
+  for(const path of valleyPaving){
+    for(let i=2;i<path.length;i+=2){
+      const x=path[i-2],y=path[i-1],dx=path[i]-x,dy=path[i+1]-y;
+      const steps=Math.hypot(dx,dy)/4;
+      for(let j=0;j<=steps;j++){
+        const u=(x+dx*j/steps)/4,v=(y+dy*j/steps)/4;
+        expect(walking.walkable(u,v),u+','+v).toBe(true);
+      }
+    }
+  }
+  for(const [x,y] of valleySeats){
+    const from=[1576*2,-80*2] as const;
+    expect(directions(...from,x*2,y*2).slice(-2)).toEqual([x*2,y*2]);
+    expect(directions(x*2,y*2,...from).slice(-2)).toEqual(from);
+  }
+});
