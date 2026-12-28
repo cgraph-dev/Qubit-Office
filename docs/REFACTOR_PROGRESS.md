@@ -1151,3 +1151,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Replaced the offset hospital spur with a direct shared-curb connection to the ambulance bay. Marked the existing public walk, reserved clearance for planting and signals, and added checks against ambulance and bench positions plus two pavement probes.
 - [x] 359 tests across 30 suites, typecheck, production build and sidewalk checks (7,937 wide and 2,352 pairs) passed. Inspected Chromium day and night views in ~/Projects/Qubit-City-Review/map-audit/verges/medical-review.png. First two rows show before left and after right, last row shows access details. Logs use the medical- prefix.
 - [ ] All 25,319 fixture samples across 44 routes passed. Full composite visibility remains unchanged with 75 stripes sampled behind HQ at (734,272), 52 hidden divider samples and 13 hidden arrow samples. No pavement misses.
+
+### North avenue arrow clearance | 54ceaedc
+- [x] Search both ways on the same straight using oriented arrow bounds and retaining both directions. The first render cleared the centre but clipped the arrowhead. The revised pair fits west of the suburban zebra with the preceding pair still at least 112 units away.
+- [x] 361 tests in 30 suites, typecheck, production build and sidewalk checks (7,937 wide and 2,352 pairs) passed. Reviewed ten day/night Chromium views. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges includes sight-detail.png and sight-review.png (first attempt left, revised right in the first two rows) and sight- logs.
+- [ ] Fixtures passed all 25,319 samples across 44 routes. Strict composite still fails with 12 hidden arrows (previously 13), 52 hidden divider samples and 75 crossing samples behind HQ. No pavement misses.
