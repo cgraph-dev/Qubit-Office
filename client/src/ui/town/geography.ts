@@ -229,6 +229,8 @@ const civic = 'M862 308' + civicFrontage +
 // Painted clearance ring outside the precinct island.
 export const policeRoundabout = 'M911 302 C919 302 919 314 911 314 C903 314 903 302 911 302 Z';
 export const hospitalEmergency = 'M764 282 H784 Q792 282 792 290 V308';
+// Eastern end of the hotel promenade, between the Lab and HQ rooflines.
+export const hotelCrossingX = 684;
 export const hotelParking = 'M610 269 H638 V284 H610 Z M674 269 H702 V284 H674 Z';
 export const precinct =
   'M911 275 V217 Q911 187 942 187 H1040 Q1100 187 1100 253 Q1100 326 1035 326 H974 Q942 326 911 308';
@@ -356,7 +358,7 @@ export const crossings = [
   [1824, 368],
   [532, 284],
   [996, 326],
-  [656, 308],
+  [hotelCrossingX, 308],
   [1224, 165],
   [1364, 165],
   [1184, 605], [1216, 535],

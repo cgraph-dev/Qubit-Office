@@ -54,7 +54,7 @@ import { traffic } from './yielding';
 import { orchard, alpineLife, gondolas } from "./ridgeWildlife";
 import { cascade, springSite } from './highlands';
 import { drivingLine } from './driving';
-import { northAlignment, crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, railLanes, vehicleLanes } from './geography';
+import { northAlignment, hotelCrossingX, crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, railLanes, vehicleLanes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -341,7 +341,7 @@ street(1184, refugeSeat.y, refugeSeat.x, refugeSeat.y);
 street(1164, 516, 1216, 516);
 street(1216, 712, 1216, 728, 1072, 728, 1072, 712);
 for(const walk of civicWalks)street(...walk);
-street(656, 260, 656, 324, 756, 324);
+street(656, 260, 656, 288, hotelCrossingX, 288, hotelCrossingX, 324, 756, 324);
 street(824, 268, 824, 284);
 street(996, 284, 996, 304);
 street(996, 304, 996, 340, 1120, 340);
@@ -490,7 +490,7 @@ function connect() {
     else if (network.cells[i]) plan.cells[i] = FREE;
   }
   // Reserve the lane beneath the hotel except for marked crossings.
-  for (let x = 624; x <= 876; x += 4) if (x !== 656 && x !== 824) plan.fill(x / 4, 75, 1, 5, BLOCKED);
+  for (let x = 624; x <= 876; x += 4) if (x !== hotelCrossingX && x !== 824) plan.fill(x / 4, 75, 1, 5, BLOCKED);
   for (const [cx, cy] of [
     [912, 264],
     [1100, 248],

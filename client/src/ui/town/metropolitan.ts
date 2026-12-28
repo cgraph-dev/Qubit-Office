@@ -16,7 +16,7 @@ const blocks: Record<string,Block> = {
   tower: {stone:'#c8e3f2',metal:'#23457e',accent:'#50e3fa',wings:[[0,28,70,3],[28,78,150,4],[78,100,77,2]]},
   exchange:{stone:'#f7d8ac',metal:'#2c446c',accent:'#ffba65',wings:[[3,34,12,3],[34,71,23,4],[71,97,9,2]]},
   brokerage:{stone:'#c5d6da',metal:'#225769',accent:'#8af3d2',wings:[[1,61,27,4],[61,100,20,3]]},
-  tech:{stone:'#d0e7f2',metal:'#275183',accent:'#67dfff',wings:[[1,37,30,3],[37,84,71,4],[84,100,43,2]]},
+  tech:{stone:'#d0e7f2',metal:'#275183',accent:'#67dfff',wings:[[1,37,30,3],[37,84,71,4],[84,100,9,2]]},
   market:{stone:'#eda769',metal:'#813f38',accent:'#ffe596',wings:[[1,27,6,2],[27,73,19,4],[73,99,9,2]]},
   arcade:{stone:'#ed9c94',metal:'#4a325f',accent:'#fa7bbc',wings:[[3,38,22,2],[38,99,15,4]]},
 };

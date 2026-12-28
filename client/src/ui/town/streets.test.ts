@@ -1,3 +1,4 @@
+import { hotelCrossingX } from "./geography";
 import { it, expect } from 'vitest';
 import { queueEntrances, queueWalkers } from './yielding';
 import { lots, network, directions } from './streets';
@@ -93,7 +94,8 @@ it('crosses below Hotel on the straight and connects the new eastern trails', ()
   const route = bay.directions(x, y, u, v);
   const crossing = [];
   for (let i = 0; i < route.length; i += 2) if (route[i + 1] === 616) crossing.push(route[i]);
-  expect(crossing).toEqual([1312]);
+  expect(hotelCrossingX).toBe(684);
+  expect(crossing).toEqual([2 * hotelCrossingX]);
   const lookouts = bay.benches.filter(([a]) => a > 2400);
   expect(lookouts.filter(([a]) => a < 2704)).toHaveLength(4);
   expect(lookouts.filter(([a]) => a >= 2704 && a < 3500)).toHaveLength(4);
