@@ -73,3 +73,11 @@ it('keeps cycle paths outside motor lanes, turning bays and pedestrian stripes',
     }
   }
 });
+
+it('fits equal transit stripes along the inside and outside of bends',()=>{
+  for(const stripe of roadTransitGuides()){
+    const length=stripe.slice(1).reduce((sum,p,i)=>
+      sum+Math.hypot(p.x-stripe[i].x,p.y-stripe[i].y),0);
+    expect(length).toBeCloseTo(10,1);
+  }
+});

@@ -21,6 +21,44 @@ function reserved({x,y}:Point) {
     verticalCrossings.some(([u,v])=>Math.abs(x-u)<=17 && Math.abs(y-v)<=10);
 }
 
+function fittedRuns(path:Point[],length:number,gap:number) {
+  const runs:Point[][]=[];
+  let start=0;
+  for(let end=0;end<=path.length;end++){
+    if(end<path.length && !reserved(path[end]))continue;
+    const span=end-start-1;
+    // A fixed dash period used to leave most of a dash unpainted at
+    // both ends. Fit the gaps too, especially on short intersection links.
+    const count=span<length ? 0 : Math.floor((span+gap+1)/(length+gap));
+    const spacing=count>1 ? Math.min(gap+2,(span-count*length)/(count-1)) : 0;
+    const inset=(span-count*length-(count-1)*spacing)/2;
+    for(let i=0;i<count;i++){
+      const from=start+Math.round(inset+i*(length+spacing));
+      runs.push(path.slice(from,from+length+1));
+    }
+    start=end+1;
+  }
+  return runs;
+}
+
+// Offsetting a curve stretches the outside lane and compresses the inside.
+// Resample each painted lane independently at the same unit used by track().
+function laneSamples(lane:Point[]) {
+  const samples=[lane[0]];
+  let distance=0;
+  for(let i=1;i<lane.length;i++){
+    const a=lane[i-1], b=lane[i];
+    const dx=b.x-a.x,dy=b.y-a.y;
+    const span=Math.hypot(dx,dy);
+    while(samples.length<=distance+span){
+      const t=(samples.length-distance)/span;
+      samples.push({x:a.x+dx*t,y:a.y+dy*t});
+    }
+    distance+=span;
+  }
+  return samples;
+}
+
 // Fit complete stripes to the usable distance on either side of each crossing.
 // Sampling the traffic curves keeps the dashes tangent through S bends.
 export function roadDashes() {
@@ -29,21 +67,7 @@ export function roadDashes() {
     const {length,gap}=paint[kind];
     for(const road of roadHierarchy[kind])for(const segment of road.split(/(?=M)/)){
       const path=track(segment);
-      let start=0;
-      for(let end=0;end<=path.length;end++){
-        if(end<path.length && !reserved(path[end]))continue;
-        const span=end-start-1;
-        // A fixed dash period used to leave most of a dash unpainted at
-        // both ends. Fit the gaps too, especially on short intersection links.
-        const count=span<length ? 0 : Math.floor((span+gap+1)/(length+gap));
-        const spacing=count>1 ? Math.min(gap+2,(span-count*length)/(count-1)) : 0;
-        const inset=(span-count*length-(count-1)*spacing)/2;
-        for(let i=0;i<count;i++){
-          const from=start+Math.round(inset+i*(length+spacing));
-          dashes.push({kind,points:path.slice(from,from+length+1)});
-        }
-        start=end+1;
-      }
+      for(const points of fittedRuns(path,length,gap))dashes.push({kind,points});
     }
   }
   return dashes;
@@ -59,11 +83,7 @@ export function roadTransitGuides() {
       x: x - side * 11 * Math.sin(angle),
       y: y + side * 11 * Math.cos(angle),
     }));
-    for (let start = 0; start + 10 < lane.length; start += 14) {
-      const points = lane.slice(start, start + 11);
-      if (points.some(reserved)) continue;
-      guides.push(points);
-    }
+    guides.push(...fittedRuns(laneSamples(lane),10,4));
   }
   return guides;
 }
