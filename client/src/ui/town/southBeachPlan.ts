@@ -42,6 +42,15 @@ export const southRoad='M4848 784V916Q4848 968 4900 968H5500Q5552 968 5552 916V7
 export const crossings=[lakeCrossings[0],pierAxis,lakeCrossings[1]];
 export const sandGates=[4760,...crossings,5640];
 export const marketSites=sandGates.slice(1).map((right,i)=>(right+sandGates[i])/2);
+// Keep the taller planting in the wide strip between the two walks.
+export const parkWalks=[848,924] as const;
+export const parkGardens=crossings.slice(1).map((right,i)=>({
+  left:crossings[i]+22,right:right-22,
+  rear:parkBend.bottom+29,front:parkWalks[0]-18,
+  top:parkWalks[0]+18,bottom:parkWalks[1]-18,
+}));
+export const marketAisle=1112;
+export const marketWalk=[sandGates[0],marketAisle,sandGates[sandGates.length-1],marketAisle];
 export const southSeats=[
   [4876,1032],[5096,1032],[5304,1032],[5524,1032],
   [5168,1624],[5232,1624],
@@ -50,7 +59,8 @@ export const southWalks=[
   [4464,804,4520,804,4704,1016,4760,1016,5640,1016],
   [4760,1016,4760,1184,5640,1184,5640,1016],
   ...crossings.map(x=>[x,740,x,1184]),
-  [4992,848,5408,848],[4992,924,5408,924],
+  ...parkWalks.map(y=>[crossings[0],y,crossings[2],y]),
+  marketWalk,
   [pierAxis,1184,pierAxis,pierEnd,5168,pierEnd,5168,1624,5232,1624,5232,pierEnd,pierAxis,pierEnd],
   ...southSeats.slice(0,4).map(([x,y])=>[x,y,x,1016]),
 ];

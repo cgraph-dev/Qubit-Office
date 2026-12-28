@@ -1,6 +1,6 @@
 import { airportParking,paintParking } from './parking';
 import { campusParking } from './parkingPlan';
-import { dunePaving, duneWalk } from './southBeachPlan';
+import { dunePaving, duneWalk, marketWalk } from './southBeachPlan';
 import { expressArrows } from './roadMarkings';
 import { terminalY,terminalCrossings,airportStop } from './terminalPlan';
 import { stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate } from './stadiumPlan';
@@ -87,7 +87,7 @@ export function districtGround(layers: StreetLayer[]) {
   const walks = new Path2D(),porches=new Path2D();
   for (const line of [...avenues,...stadiumTrails]) {
     // The gate has a flush landing instead of a round path cap.
-    if(line===gateWalk)continue;
+    if(line===gateWalk || line===marketWalk)continue;
     if(line===duneWalk){
       for(let i=0;i<dunePaving.length;i+=2)dunePath.lineTo(dunePaving[i],dunePaving[i+1]);
       continue;

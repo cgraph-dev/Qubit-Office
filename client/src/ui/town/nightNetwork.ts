@@ -1,5 +1,5 @@
 import { nearParking,pickupLights } from './parkingPlan';
-import { duneWalk, duneLights } from './southBeachPlan';
+import { duneWalk, duneLights, marketWalk, marketAisle, parkGardens } from './southBeachPlan';
 import { expressY } from './terminalPlan';
 import { stadiumCentre, ringSouth, gateWalk, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
@@ -87,6 +87,9 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     if(crossesStage(x,y,path))return;
     const cap=y-(path?11:17);
     if(nearParking(x,y,8,y-cap))return;
+    if(path && x>=marketWalk[0]-12 && x<=marketWalk[2]+12 && Math.abs(y-marketAisle)<18)return;
+    if(parkGardens.some(g=>x>=g.left-5 && x<=g.right+5 &&
+        ((y>=g.rear && cap<=g.front)||(y>=g.top && cap<=g.bottom))))return;
     if(path && lakeGardens.some(({gate,turn,aisle})=>
       x>=Math.min(gate,turn)+15 && x<=Math.max(gate,turn)-15 &&
       y>=574 && cap<=aisle-23))return;
@@ -154,7 +157,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     const x=line[i-2],y=line[i-1],dx=line[i]-x,dy=line[i+1]-y;
     const length=Math.hypot(dx,dy);
     for(let d=38;d<length-14;d+=78){
-      if(line===gateWalk || line===duneWalk)continue;
+      if(line===gateWalk || line===duneWalk || line===marketWalk)continue;
       const u=x+dx*d/length, v=y+dy*d/length;
       // The inner verge carries the garden hedge on both lake approaches.
       if(lakeReturns.includes(line)){

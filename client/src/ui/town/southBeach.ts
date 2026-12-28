@@ -10,8 +10,8 @@ import { jetty } from './gardenWater';
 import { coconut } from './palm';
 import { drawStall, quayStalls, stallMotion } from './quayMarket';
 import { parasol } from './resort';
-import { streetProp } from './streetProps';
-import { dunePalms, duneShades, eastTide, parkBend, southShore, beachTurns, surfWest, surfEast, crossings, marketSites, pierAxis, pierEnd, sandGates, surfPoints, surfY } from './southBeachPlan';
+import { gardenFence, grove, hedge } from './gardenStreets';
+import { dunePalms, duneShades, eastTide, parkBend, southShore, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, pierEnd, sandGates, surfPoints, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
@@ -91,17 +91,24 @@ export function southBeachGround(c:C){
     coconut(c,x-lean*5*h/36,y+35*h/36,h,lean,0);
   }
   for(const [i,{x,y}] of duneShades.entries())parasol(c,x,y,3+i*3);
-  // Mixed tree belts along the parkway. Reserve the full path at each gate.
-  for(const y of [833,899,949]){
-    for(let x=4660;x<5750;x+=16+rand()*11){
-      if(crossings.some(u=>Math.abs(u-x)<41)||beachTurns.some(u=>Math.abs(u-x)<40))continue;
-      if(y===949 && x>4808)continue;
-      if(y===833 && (x<4704 || x>5504))continue;
-      if((x<4720 || x>5504) && y>880)continue;
-      const base=y-rand()*12,k=.5+rand()*.54;
-      const p=streetProp(rand()<.2?'pine':'tree',x,base);
-      c.drawImage(p.canvas,x-p.ax*k,base-p.ay*k,p.width*k,p.height*k);
+  // The parkway and paths are painted later. Fit the full silhouettes,
+  // including their shadows, between the finished paving edges.
+  for(const {left,right,rear,front,top,bottom} of parkGardens){
+    const step=(right-left)/5;
+    hedge(c,left,rear+7,right,rear+7);
+    for(let i=0;i<5;i++){
+      const x=left+(i+.5)*step;
+      bed(c,x-12,front,24,i%4);
     }
+    grove(c,left-1,top,right+1,bottom-5);
+    gardenFence(c,left,right,bottom);
+  }
+  // Wrap the parkway ends with planted wings inside the return bends.
+  for(const side of [-1,1]){
+    const x=pierAxis+side*264;
+    grove(c,x-36,816,x+36,866);
+    grove(c,x-36,870,x+36,925);
+    gardenFence(c,x-34,x+34,930);
   }
   // Dune rosettes at the edge of the canopy, away from court run-off.
   for(let i=0;i<98;i++){
@@ -123,8 +130,24 @@ export function southBeachGround(c:C){
   for(const [i,x] of marketSites.entries()){
     c.fillStyle='#bf8755';c.fillRect(x-76,1052,152,112);
     for(let j=0;j<27;j++)box(x-75,1053+j*4,150,3,j%3?'#dca266':'#edb575');
+    // Carry the timber aisle through the side openings to the five
+    // paved approaches. The public walk owns the last half-width.
+    for(const side of [-1,1]){
+      const gate=sandGates[side<0?i:i+1];
+      const start=Math.min(gate,x+side*76),width=Math.abs(gate-x)-76;
+      box(start,marketAisle-8,width,16,'#754a37');
+      for(let j=0;j<4;j++)box(start,marketAisle-7+j*4,width,3,j%2?'#dca266':'#edb575');
+      for(const [a,b] of [[1058,marketAisle-10],[marketAisle+10,1162]]){
+        const edge=x+side*75;
+        box(edge-1,a,2,b-a,'#754a37');
+        for(const y of [a,b]){
+          box(edge-2,y-3,4,5,ink);
+          box(edge-1.5,y-3,3,2,'#ffdc90');
+        }
+      }
+    }
     for(let j=0;j<3;j++){
-      c.save();c.translate(x+46*(j-1),1102);c.scale(1.13,1.13);
+      c.save();c.translate(x+46*(j-1),marketAisle-16);c.scale(1.13,1.13);
       drawStall(c,quayStalls[3*i+j]);c.restore();
       parasol(c,x+46*(j-1),1145,24+(i+j)%4);
     }
@@ -162,7 +185,7 @@ export function beachLights(c:C,night:number){
   c.save();
   c.scale(2,2);
   if(visible(c,1030)){
-    for(const x of marketSites)for(const d of [-1,0,1])lamp(c,x+d*46,1085,23,night*.67);
+    for(const x of marketSites)for(const d of [-1,0,1])lamp(c,x+d*46,marketAisle-33,23,night*.67);
     for(let y=1210;y<1620;y+=48)for(const d of [-1,1])lamp(c,pierAxis+d*16,y,10,night*.7);
   }
   c.restore();
@@ -175,7 +198,7 @@ export function southBeachLife(c:C,t:number,night:number){
   for(const [i,x] of marketSites.entries()){
     if((x+90)*view.a+view.e<0||(x-90)*view.a+view.e>c.canvas.width)continue;
     for(let j=0;j<3;j++){
-      c.save();c.translate(x+46*(j-1),1102);c.scale(1.13,1.13);
+      c.save();c.translate(x+46*(j-1),marketAisle-16);c.scale(1.13,1.13);
       stallMotion(c,quayStalls[3*i+j],t,night);c.restore();
     }
   }
