@@ -1,4 +1,4 @@
-import { landJoins,ridgeLinks } from './mainland';
+import { southLinks, landJoins,ridgeLinks } from './mainland';
 import { summitShore,summitLake,meltwater,summitPaths } from './summitPlan';
 import { airfieldScale, northRunwayY, terminalGate, terminalSpan, terminalRunwayY, taxiways } from './terminalPlan';
 import { stadiumScale, lakeAxis, lakeOutline, lakeGate, stadiumTrails } from './stadiumPlan';
@@ -189,7 +189,7 @@ export function wayfinder(
     c.stroke(new Path2D(meltwater));
     c.fillStyle='#11324b';c.fill(new Path2D([summitLake,alpineLake,...lagoons].join(' ')));
     c.strokeStyle='#c9a76e';c.lineWidth=7;
-    for(const points of [...ridgeLinks,...summitPaths,...stadiumTrails,...deltaTrails,...alpineTrails,...harborTrails]){
+    for(const points of [...ridgeLinks,...southLinks,...summitPaths,...stadiumTrails,...deltaTrails,...alpineTrails,...harborTrails]){
       c.beginPath();
       for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
       c.stroke();

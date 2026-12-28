@@ -1,6 +1,6 @@
 import {it,expect} from 'vitest';
 import {directions,walking,lots} from './harbor';
-import {farmBridge,alpineTrails,deltaTrails,deltaSeats,deltaDecks} from './reservePlan';
+import {farmLane,alpineTrails,deltaTrails,deltaSeats} from './reservePlan';
 
 it('connects each island lookout and the alpine circuit to existing sidewalks',()=>{
   for(const [x,y] of [...deltaSeats,[1880,-376],[2152,-196],[1776,-120]]){
@@ -12,13 +12,13 @@ it('keeps the path anchors and bridge decks on the walk mesh',()=>{
   for(const route of [...deltaTrails,...alpineTrails]){
     for(let i=0;i<route.length;i+=2)expect(walking.walkable(route[i]/4,route[i+1]/4),route.slice(i,i+2).join(',')).toBe(true);
   }
-  for(const [x,y,u,v] of deltaDecks){
+  for(const [x,y,u,v] of [farmLane,[2016,944,2016,1184]]){
     for(let a=x;a<=u;a+=4)for(let b=y;b<=v;b+=4)expect(walking.walkable(a/4,b/4)).toBe(true);
   }
 });
 
-it('reaches the working farm over the western span in either direction',()=>{
-  const [axis,start,,end]=farmBridge;
+it('reaches the working farm over the tree-lined farm lane in either direction',()=>{
+  const [axis,start,,end]=farmLane;
   for(const [a,b] of [['tower','farm'],['farm','tower']]){
     const [x,y]=lots[a],[u,v]=lots[b];
     const path=directions(x,y,u,v);

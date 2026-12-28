@@ -9,7 +9,7 @@ import { groundTiles } from './groundTiles';
 import { streetProp } from './streetProps';
 import { datePalm } from './regional';
 import { gull } from './seaLife';
-import { alpineLake,alpineRiver,farmBridge,deltaTrails,deltaDecks,deltaShore,lagoons } from './reservePlan';
+import { alpineLake,alpineRiver,farmLane,deltaTrails,deltaShore,lagoons } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -106,9 +106,9 @@ function horticulture(c:C){
 }
 export function* buildDelta(){
   const tile=document.createElement('canvas');
-  tile.width=3*2880;tile.height=3*760;
+  tile.width=3*2880;tile.height=3*1084;
   const c=tile.getContext('2d',{willReadFrequently:true})!;
-  c.scale(3,3);c.translate(0,-924);
+  c.scale(3,3);c.translate(0,-600);
   c.lineJoin=c.lineCap='round';
   const land=new Path2D(deltaShore.join(' ')),water=new Path2D(lagoons.join(' '));
   const walk=new Path2D();
@@ -116,23 +116,30 @@ export function* buildDelta(){
     walk.moveTo(x,y);
     for(let i=0;i<rest.length;i+=2)walk.lineTo(rest[i],rest[i+1]);
   }
+  c.save();
+  // Both necks continue under the city. Sand belongs on the exposed banks.
+  c.clip(new Path2D('M0 600 H720 V810 H1000 V600 H1808 V980 H2268 V1360 H2880 V1684 H0Z'));
   edge(c,land,[[58,'#13b8be55'],[40,'#69e7d59c'],[32,'#d7fff1'],[29,'#c89465'],[26,'#ffde98'],[8,'#b59f57']]);
+  c.restore();
   meadowMaterial(c,land);
   yield;
   edge(c,water,[[19,'#486f41'],[12,'#baae6f'],[6,'#acf2ce']]);
   c.fillStyle='#2e9196';c.fill(water);
   edge(c,walk,[[17,'#896d49'],[15,'#ffdc96'],[12,'#d8ae71']]);
   paintCycleways(c,'delta');
-  // The high span crosses the shipping channel above the ferry sprites.
-  for(const span of deltaDecks)if(span!==farmBridge)bridge(c,span);
+  // Orchard windbreaks line the farm lane between the quay and the mill.
+  for(const x of [834,902])for(let y=854;y<1160;y+=22){
+    if(Math.abs(y-1088)>26)canopy(c,x,y,.81+Math.sin(y)*.1);
+  }
   horticulture(c);
   const random=mulberry32(793);
-  for(let y=1070;y<1640;y+=10){
+  for(let y=828;y<1640;y+=10){
     if(y%50===0)yield;
     for(let x=78;x<2850;x+=11){
       const a=x+Math.floor(random()*10),b=y+Math.floor(random()*9);
-      const px=3*a,py=3*(b-924);
+      const px=3*a,py=3*(b-600);
       if(!c.isPointInPath(land,px,py)||c.isPointInPath(water,px,py))continue;
+      if(b<1070 && (a<560 || Math.abs(a-868)<58 || a>2440 || (a>1700&&a<2244&&b<998)))continue;
       if(a>894&&a<1500&&b>1120&&b<1490)continue;
       c.lineWidth=39;
       if(c.isPointInStroke(walk,px,py)||c.isPointInStroke(walk,px,py-54))continue;
@@ -150,7 +157,7 @@ export function* buildDelta(){
   c.lineWidth=44;
   for(let y=996;y<1070;y+=10)for(let x=312;x<580;x+=12){
     const a=x+grove()*9,b=y+grove()*8;
-    const px=3*a,py=3*(b-924);
+    const px=3*a,py=3*(b-600);
     if(!c.isPointInPath(land,px,py)||c.isPointInStroke(land,px,py))continue;
     if(c.isPointInStroke(walk,px,py)||c.isPointInStroke(walk,px,py-48))continue;
     if(grove()>.22)canopy(c,a,b,.6+.42*grove(),false);
@@ -176,33 +183,8 @@ export function* buildDelta(){
   pier(c,...lagoonPier);
   const draw=yield* groundTiles(tile);
   return (ctx:C)=>{
-    ctx.save();ctx.translate(0,1848);draw(ctx);ctx.restore();
+    ctx.save();ctx.translate(0,1200);draw(ctx);ctx.restore();
   };
-}
-
-// Only the two side trusses rise above the walkway. Anchor the towers on
-// opposite sides of both shipping lanes and leave the central aisle clear.
-function highSpan(c:C){
-  const [x,start,,end]=farmBridge;
-  bridge(c,farmBridge);
-  for(const side of [-1,1]){
-    const rail=x+side*9;
-    const cable=rail+side*6;
-    for(const y of [start+31,end-94]){
-      c.fillStyle='#21324c';
-      c.fillRect(rail-4,y-8,8,18);
-      c.fillRect(cable-2,y-36,4,36);
-      c.fillStyle='#57818d';
-      c.fillRect(cable-1,y-35,2,34);
-      c.fillStyle='#ffcb74';
-      c.fillRect(cable-2,y-37,4,2);
-      for(const d of [14,28,42,56]){
-        c.strokeStyle='#34435c';c.lineWidth=1.6;
-        c.beginPath();c.moveTo(cable,y-34);c.lineTo(rail,y+d);c.stroke();
-        c.strokeStyle='#eed89b';c.lineWidth=.75;c.stroke();
-      }
-    }
-  }
 }
 
 export function reserveLife(c:C,t:number,north:boolean,night:number){
@@ -213,7 +195,6 @@ export function reserveLife(c:C,t:number,north:boolean,night:number){
     refuge(c,1816,-205,t,night);
     c.restore();
   }else{
-    highSpan(c);
     for(const [i,stall] of quayStalls.slice(6,10).entries()){
       c.save();c.translate(1036+i*45,1229);
       drawStall(c,stall);
@@ -232,7 +213,7 @@ export function reserveLife(c:C,t:number,north:boolean,night:number){
       c.restore();
     }
     for(let i=0;i<5;i++)gull(c,1750+Math.cos(.13*t)*222+19*i,1312+64*Math.sin(t*.26)+i*8,t*7+i,.78);
-    for(const [x,y,u,v] of deltaDecks){
+    for(const [x,y,u,v] of [farmLane,[2016,992,2016,1160]]){
       const steps=Math.ceil(Math.hypot(u-x,v-y)/44);
       for(let i=0;i<=steps;i++){
         const a=x+(u-x)*i/steps+(x===u?9:0),b=y+(v-y)*i/steps+(y===v?9:0);

@@ -8,15 +8,22 @@ type C=CanvasRenderingContext2D;
 // cannot leave a pair of sand stripes running through the new woodland.
 const northBank='M2100 -1284 C2216 -1124 2340 -1220 2448 -1220 Q2504 -1224 2540 -1340';
 const inletBank='Q2456 -24 2428 -76 Q2396 -132 2320 -112';
-const westBank='M2892 1192 Q2864 1092 2928 1036';
-const eastBank='C3052 1112 3104 1076 3148 1176';
-const beachBank='M3956 1200 Q4096 1136 4176 982';
-const pointBank='Q4244 1108 4288 1248';
+// A single southern bluff backs the four slips. The yacht club and
+// lighthouse form its two outer points, with open sea between them.
+const westBank='M2672 1392 C2780 1332 2844 1528 2984 1516';
+const beachBank='M4224 1292 C4400 1368 4544 1144 4704 1280';
+const marinaLip='M3232 1196 Q3360 1168 3500 1192 T3744 1188 Q3840 1184 4000 1208';
+export const southLinks=[
+  [2768,1256,2860,1224,3008,1224],
+  [3008,1224,3008,1080],
+  [4144,1224,4144,1080],
+  [3008,1144,4144,1144],
+];
 export const landJoins=[
   northBank+' L2560 -1000 L2560 -344 L2512 -148 '+inletBank+
     ' Q2184 -148 2148 -364 L2032 -476 Q1860 -532 1820 -664 L1932 -808 Q2056 -860 2020 -1112Z',
-  westBank+' L3010 1020 '+eastBank+' L3016 1220Z',
-  beachBank+' L4240 976 '+pointBank+' Q4136 1236 3980 1174Z',
+  westBank+' L3164 1340 L3232 1196 '+marinaLip.substring(marinaLip.indexOf('Q'))+' L4100 1272 L4224 1292 '+beachBank.substring(beachBank.indexOf('C'))+
+    ' L4560 1024 Q4400 908 4144 1008 V1078 H3016 V1056 H2828 L2828 1300Z',
 ];
 export const ridgeLinks=[
   [1960,-940,2112,-932,2272,-1048,2412,-960,2456,-808,2520,-680,2520,-468],
@@ -24,8 +31,7 @@ export const ridgeLinks=[
 ];
 const joinTiles=[
   {x:1780,y:-1380,w:1080,h:1368,edges:[northBank,'M2512 -148 '+inletBank],paths:ridgeLinks},
-  {x:2840,y:972,w:352,h:288,edges:[westBank,'M3010 1020 '+eastBank],paths:[[3008,1080,3008,1224]]},
-  {x:3940,y:940,w:384,h:360,edges:[beachBank,'M4240 976 '+pointBank],paths:[[4144,1080,4144,1224]]},
+  {x:2584,y:896,w:2160,h:704,edges:[westBank,beachBank,marinaLip],paths:southLinks},
 ];
 
 export function* buildMainland(){
@@ -63,6 +69,7 @@ export function* buildMainland(){
         if(c.isPointInStroke(trail,px,py)||c.isPointInStroke(trail,px,py-40)||
            c.isPointInStroke(shore,px,py))continue;
         if(index===0 && (u<2020&&v< -710 || u<2210&&v> -420 || u>2652&&v> -530))continue;
+        if(index===1 && (u<2820 && v<1344 || v<1100))continue;
         if(random()<.18+.28*Math.sin(u/42+v/75)+.2*Math.cos(v/31))continue;
         const k=.62+.52*random();
         const s=streetProp(random()<(index===0?.48:.12)?'pine':'tree',u,v,0,true);

@@ -11,8 +11,10 @@ const path = require('node:path');
         resolveDir: path.resolve(__dirname, '../client/src/ui/town'),
         contents: `
  import {track} from './streetTrack';
+ import {deltaShore} from './reservePlan';
  import {vehicleRoutes,shoreline,boardwalks} from './geography';
- import {sailings,outline,sailingAt,model,vessel,paradeDisplay} from './harborFleet';
+ import {sailings,outline,sailingAt,model,vessel} from './harborFleet';
+ import {eastArt} from './eastArt';
  import {buoys} from './seaLife';
  import {roadVehicle} from './vehicles';
  import {railCar} from './rollingStock';
@@ -32,7 +34,7 @@ const path = require('node:path');
  canvas.width=960;canvas.height=18*100;
  document.body.append(canvas);
  const c=canvas.getContext('2d',{willReadFrequently:true});
- const land=new Path2D(shoreline);
+ const land=new Path2D(shoreline), lowland=new Path2D(deltaShore.join(" "));
  const dock=new Path2D();
  for(const [x,y,a,b] of boardwalks) dock.rect(Math.min(x,a)-6,Math.min(y,b)-6,Math.abs(x-a)+12,Math.abs(y-b)+12);
  for(const [x,y] of buoys) {
@@ -50,7 +52,7 @@ const path = require('node:path');
        const [a,b]=at(u,v);
        for(const bob of [-1,1]){
          const x=now.x+a*r[6], y=now.y+b*r[6]+bob;
-         if(c.isPointInPath(land,x,y)||c.isPointInPath(dock,x,y)) hits.add('grounding '+i);
+         if(c.isPointInPath(land,x,y)||c.isPointInPath(lowland,x,y)||c.isPointInPath(dock,x,y)) hits.add('grounding '+i);
        }
      }
      prev=now;
@@ -62,7 +64,7 @@ const path = require('node:path');
    const x=col*120,y=row*100,angle=col*Math.PI/4;
    c.save();c.translate(x+60,y+62);
    if(row<11){ c.scale(2.5,2.5);roadVehicle(c,row,angle,1,false,true); }
-   else if(row===11){ c.scale(2.5,2.5);c.translate(-25,-111);paradeDisplay(c,angle/.34); }
+   else if(row===11){ c.scale(2.5,2.5);c.beginPath();c.rect(-21,-14,42,26);c.clip();eastArt(c,'base',54,30,148,140,angle/.34); }
    else if(row<16){c.scale(1.7,1.7);vessel(c,sailings[[0,1,2,6][row-12]],angle,1);}
    else {
      const samples=Array.from({length:35},(_,i)=>({x:(i-17)*Math.cos(angle),y:(i-17)*Math.sin(angle),angle}));

@@ -479,18 +479,10 @@ function bayLife(c: C, t: number) {
     view.e + (x + w) * view.a >= 0 && view.e + (x - w) * view.a < c.canvas.width &&
     view.f + (y + h) * view.d >= 0 && view.f + (y - h) * view.d < c.canvas.height;
 
-  // Low coral banks outside the shipping lanes. Stagger the surf and the fronds.
-  for (const [x, y] of [[352, 923], [1486, 949], [2260, 817]]) {
+  // The old cays are part of the continuous coast. Keep the animated
+  // palms on the dry banks and leave the ferry and launch lanes clear.
+  for (const [x, y] of [[522, 1076], [1512, 1094], [2340, 902]]) {
     if (!visible(x, y, 62, 70)) continue;
-    for (const [j, color] of ['#278f9e', '#53cebc', '#bcf6dc', '#d99956', '#f9d488', '#ffe9ac'].entries()) {
-      for (let i = -12; i <= 12; i++) {
-        const u = x + i * 4;
-        const v = y + Math.sin(i * 0.6 + x) * 2;
-        const h = Math.round(18 * Math.sqrt(1 - (i / 12.5) ** 2) - j * 2);
-        if (h > 0) r(u - 2, v - h, 4.1, h * 2, color);
-      }
-    }
-    // Windward rock shelf and swaying dune grass on each cay.
     for (let i = 0; i < 10; i++) {
       const u = x + Math.sin(x + i * 7) * 32;
       const v = y + Math.cos(x + i * 3) * 6;
@@ -508,10 +500,6 @@ function bayLife(c: C, t: number) {
         }
       }
     }
-    for (let i = -4; i <= 4; i++) {
-      const v = y + Math.round(18 * Math.sqrt(1 - (i / 5) ** 2));
-      r(x + i * 10 - 4 + Math.sin(t + i) * 4, v + Math.cos(t * 2 + i), 8, 1, pale);
-    }
     for (const d of [-1, 1]) {
       coconut(c,x+d*17,y,d<0?34:27,d,t);
     }
@@ -519,7 +507,7 @@ function bayLife(c: C, t: number) {
 
   // The jet ski circles west of the swim boundary. Sample previous positions
   // so its wake follows the turn instead of swinging through the rider.
-  const path = (s: number) => [535 + 178 * Math.sin(s), 832 + 18 * Math.cos(s)];
+  const path = (s: number) => [589 + 118 * Math.sin(s), 832 + 18 * Math.cos(s)];
   const phase = t * 0.43;
   const [x, y] = path(phase);
   if (visible(x, y, 95, 48)) {

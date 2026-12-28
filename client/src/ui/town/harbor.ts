@@ -1,4 +1,4 @@
-import { buildMainland,ridgeLinks } from './mainland';
+import { buildMainland,ridgeLinks,southLinks } from './mainland';
 import { buildSummit, lakeLife } from './summit';
 import { summitPaths } from './summitPlan';
 import { stadiumTrails } from './stadiumPlan';
@@ -636,6 +636,7 @@ for(const path of stadiumTrails)trace(routes,northRows,path);
 trace(routes,northRows,lookoutWalk);
 for(const points of beachWalks) trace(routes,northRows,points);
 for (const points of ridgePaths) trace(routes, northRows, points);
+for (const points of southLinks) trace(routes,northRows,points);
 for (const points of harborTrails) trace(routes,northRows,points);
 
 for (const points of hillWalks) trace(routes, northRows, points);
@@ -782,8 +783,8 @@ function* buildHarbor() {
     ctx.translate(-margin.side * 2, -rimNorth * 2);
     paintRim(ctx);
     ctx.restore();
-    paintCoast(ctx);
     paintDelta(ctx);
+    paintCoast(ctx);
     ctx.save();ctx.scale(2,2);drawDistrict(ctx);roadPortals(ctx);ctx.restore();
     paintMainland(ctx);
     paintSound(ctx);

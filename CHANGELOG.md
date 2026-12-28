@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- O caminho da fazenda agora passa por terra. A nova orla liga o jardim ao clube náutico e as embarcações circulam na enseada.
+
 - Uma única serra ao norte alimenta o lago do vale. O aeroporto fica acima do estádio e a praia contorna a costa leste. A serra e o aeroporto agora compartilham uma faixa de mata com trilhas. Os jardins do sul e as margens da marina se unem à ilha principal. O estádio e o aeroporto ocupam menos terreno, com novos acessos e travessias.
 
 - Duas das oito casas da avenida passaram para a trilha do pomar. Novos jardins laterais, sebes e cercas separam os quintais.

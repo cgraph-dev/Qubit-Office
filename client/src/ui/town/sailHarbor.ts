@@ -9,6 +9,7 @@ import {jetty} from './gardenWater';
 import {streetProp} from './streetProps';
 import {coconut} from './palm';
 import {vessel,sailings} from './harborFleet';
+import {southLinks} from './mainland';
 import {headlands,harborDecks,harborTrails,slipways} from './soundPlan';
 import {groundTiles} from './groundTiles';
 import {beacon} from './beacon';
@@ -64,12 +65,16 @@ export function* buildSailHarbor(layers:StreetLayer[]){
   c.scale(3,3);c.translate(-2860,-1068);
   c.lineCap=c.lineJoin='round';
   const land=new Path2D(headlands.join(' '));
+  c.save();
+  // Only the two sea-facing arms receive surf. Their backs are inland.
+  c.clip(new Path2D('M2860 1508 H3040 L3220 1380 V1196 H3992 V1300 H4360 V1612 H2860Z'));
   for(const [w,color] of [[48,'#45e2d655'],[30,'#84e8dc'],[24,'#f3ffe5'],[20,'#dbaf71'],[14,'#ffe5ac'],[4,'#836c53']] as const){
     c.lineWidth=w;c.strokeStyle=color;c.stroke(land);
   }
+  c.restore();
   meadowMaterial(c,land);
   const trail=new Path2D();
-  for(const [x,y,...rest] of harborTrails){
+  for(const [x,y,...rest] of [...harborTrails,...southLinks]){
     trail.moveTo(x,y);
     for(let i=0;i<rest.length;i+=2)trail.lineTo(rest[i],rest[i+1]);
   }

@@ -18,3 +18,10 @@ it('keeps walkers on deck at every approach and across the harbor',()=>{
     expect(walking.walkable(path[i]/4,path[i+1]/4)).toBe(true);
   }
 });
+
+it('reaches the yacht club directly from the gardens across the joined coast',()=>{
+  const path=directions(2768*2,1256*2,3008*2,1224*2);
+  expect(path.slice(-2)).toEqual([6016,2448]);
+  for(let i=1;i<path.length;i+=2)expect(path[i]/2).toBeGreaterThanOrEqual(1224);
+  for(let x=3008;x<=4144;x+=4)expect(walking.walkable(x/4,1144/4)).toBe(true);
+});
