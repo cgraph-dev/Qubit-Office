@@ -287,7 +287,6 @@ export function* headlands() {
       const gap = a > cityWidth ? 0.25 + 0.63 * aridity(a, b) : 0.16;
       if (!frost && Math.abs(Math.sin(a * 2.3 + b)) < gap + clearing) continue;
       const canvas = s.canvas;
-      if (a > 886 && a < 974 && b > -9 && b < 77) continue;
       if (a>1772 && a<1860 && b> -277 && b< -192) continue;
       if (residentialPlot(a, b) || (a >= 246 && a <= 388 && b >= -86 && b <= -26)) continue;
       // Allow for the canopy above the final jittered foot, including both landings.

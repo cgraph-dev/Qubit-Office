@@ -12,7 +12,7 @@ import { streetProp } from './streetProps';
 import { frontage, type StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { groundPitch } from '../../art/town/projection';
-import { terrace, liftBase, mountainLots, meltwater,summitBridges,summitHomes,summitLake,summitPaths,summitShore } from './summitPlan';
+import { lodge, terrace, liftBase, mountainLots, meltwater,summitBridges,summitHomes,summitLake,summitPaths,summitShore } from './summitPlan';
 
 type C=CanvasRenderingContext2D;
 const top=-1924;
@@ -106,6 +106,7 @@ export function* buildSummit(layers: StreetLayer[]){
       if(y>=upperY-22 && y<=lowerY+28 &&
         Math.abs(x-(lowerX+(upperX-lowerX)*(y-lowerY)/(upperY-lowerY)))<42)continue;
       if(x>=terrace.left-18 && x<=terrace.right+18 && y>=terrace.back-4 && y<=terrace.front+28)continue;
+      if(Math.hypot((x-lodge.x+50)/137,(y-lodge.y+22)/78)<1)continue;
       if(y> -794 && y< -624 && x>238 && x<654)continue;
       const stand=Math.sin(x/61+y/44)+Math.cos(y/67-x/75)+Math.cos(x/31);
       if(y> -940 && (stand<.45 || Math.abs(x-1024)<32 && y>=-610))continue;

@@ -1,7 +1,7 @@
 import { eastLimit } from './stadiumPlan';
 import { buildMainland,ridgeLinks,southLinks } from './mainland';
 import { buildSummit, lakeLife } from './summit';
-import { mountainLots, summitPaths } from './summitPlan';
+import { lodge, mountainLots, summitPaths } from './summitPlan';
 import { stadiumTrails } from './stadiumPlan';
 import { cityBorders } from './gardenStreets';
 import { harborSeats, harborTrails } from './soundPlan';
@@ -843,7 +843,7 @@ function* buildHarbor() {
     drawTrees(c,t);
     if (visible(455,-149,531,-74)) orchard(c,t);
     if (visible(650,-908,892,-632)) gondolas(c,t,night);
-    if (visible(870,-9,980,80)) alpineLife(c,t);
+    if (visible(lodge.x-164,lodge.y-130,lodge.x+70,lodge.y+28)) alpineLife(c,t,night);
     c.restore();
     if (view.f > 0) {
       c.save();

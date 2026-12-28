@@ -1,4 +1,5 @@
-import { liftBase } from './summitPlan';
+import { refuge } from './highlands';
+import { lodge, liftBase } from './summitPlan';
 import { shopWindow } from './facadeGlass';
 import { beachPier } from './geography';
 import { flightArt } from './flightArt';
@@ -77,15 +78,20 @@ export function orchard(c: C, t: number) {
   c.restore();
 }
 
-export function alpineLife(c: C, t: number) {
+export function alpineLife(c: C, t: number,night:number) {
   c.save();
+  c.scale(.5,.5);
+  refuge(c,lodge.x,lodge.y,t,night);
+  c.restore();
+  c.save();
+  c.translate(lodge.x,lodge.y);
   c.lineCap = 'round';
   // A pair of stags and two fawns graze on the open snow below the scree.
   for (const [x, y, size, phase] of [
-    [918, 48, 1, 0],
-    [899, 55, 0.68, 2],
-    [940, 27, 1, 4],
-    [917, 23, 0.7, 1],
+    [-96,-12,1,0],
+    [-120,-3,.68,2],
+    [-70,-39,1,4],
+    [-112,-42,.7,1],
   ]) {
     // Slow at the ends of the grazing patch. The hooves settle during a dip.
     const cycle=t*.22+phase;
@@ -133,8 +139,8 @@ export function alpineLife(c: C, t: number) {
   // Arctic hares bound in short bursts, then pause with ears up.
   for (let i = 0; i < 3; i++) {
     const a = i * 2 + t * 0.33,
-      u = 935 + i * 11 + 12 * Math.sin(a),
-      v = 62 + i * 5;
+      u = -88 + i * 11 + 12 * Math.sin(a),
+      v = 6 + i * 5;
     const hop = Math.max(0, Math.sin(t * 5 + i)) * Math.abs(Math.cos(a)) * 4;
     oval(c, u, v, 5, 1.3, '#43558577');
     c.save();

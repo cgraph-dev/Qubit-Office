@@ -37,3 +37,10 @@ it('walks from the lighthouse to the lagoon without a detour across the farm',as
   for(let v=y+4;v<=end;v+=4)
     expect(path.slice((v-y-4)/2,(v-y)/2)).toEqual([x*2,v*2]);
 });
+
+it('reaches the mountain lodge steps from city hall and returns',async()=>{
+  const {lodgeSteps:[x,y]}=await import('./summitPlan');
+  const [u,v]=lots.hall;
+  expect(directions(u,v,x*2,y*2).slice(-2)).toEqual([x*2,y*2]);
+  expect(directions(x*2,y*2,u,v).slice(-2)).toEqual([u,v]);
+});

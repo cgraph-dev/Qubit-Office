@@ -11,6 +11,8 @@ export const summitShore=
   'C148 -384 60 -512 112 -696Z';
 export const summitLake='M992 -1064 C938 -1184 1148 -1216 1212 -1156 C1272 -1100 1396 -1220 1440 -1092 C1488 -976 1292 -900 1192 -960 Q1028 -956 992 -1064Z';
 export const meltwater='M1240 -1000 C1244 -884 1300 -916 1300 -804 C1300 -732 1200 -752 1264 -640 Q1304 -596 1360 -568 C1328 -440 1480 -452 1600 -476 S1840 -472 1880 -376 Q1900 -316 1948 -292';
+export const lodge={x:544,y:-824};
+export const lodgeSteps=[lodge.x,lodge.y+8] as const;
 export const summitHomes=Array.from({length:6},(_,i)=>({
   x:288+i*64,y:-712,lane:-688,district:'suburb' as const,
 }));
@@ -30,6 +32,8 @@ export const summitPaths=[
     1240,-804,1360,-804,1536,-876,1616,vaultY,vaultX,vaultY,vaultX+48,vaultY,1800,-756,1960,-640,1712,-608,
     1504,-612,1324,-640,1204,-640,1024,-604,832,-604,672,-688],
   [672,-688,856,-852,884,-840],
+  [296,-888,316,-824,364,-788,544,-788,608,-804,636,-888,672,-944],
+  [544,-788,...lodgeSteps,lodge.x+4,lodgeSteps[1],548,-788],
   [1536,-876,1504,-612],
   [1024,-604,1024,-448],
   ...summitHomes.map(({x,y,lane})=>[x,lane,x,y,x+4,y,x+4,lane]),

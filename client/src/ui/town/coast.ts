@@ -42,7 +42,7 @@ import { eastSignBounds, eastStreetCutout, eastYards, eastBacks } from './eastLo
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from '../../art/town/greenway';
 import { wind, bed } from '../../art/town/horticulture';
-import { spring, refuge } from './highlands';
+import { spring } from './highlands';
 import {
   cityWidth,
   quayStops,
@@ -393,14 +393,6 @@ export function* coast(
     prop('flowers', x + 12, 640, 0.42);
   }
 
-  line(new Path2D('M1010 62 Q1010 78 1027 84 Q1046 90 1060 128'), 7, '#c2b9ae');
-  layers.push({
-    x: 2020,
-    y: 124,
-    paint(ctx, t, _, night = 0) {
-      refuge(ctx, 1010, 62, t, night);
-    },
-  });
   layers.push({
     x: 222,
     y: 358,
