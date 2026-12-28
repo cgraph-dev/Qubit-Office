@@ -13,7 +13,7 @@ const cycleways = [
   {from: 1836, to: 1970, y: 194, exits:[1872]},
   // Use the lake promenade opposite the cinema. Break at the zebra and
   // leave the northbound trail landing clear of riding traffic.
-  {from: 1886, to: 2080, y: 138, exits:[2020]},
+  {from: 1966, to: 2080, y: 134, exits:[2020]},
   {from: 1768, to: 2200, y: 626, exits:[1816,1916,2048,2096,2184]},
   {from: 2540, to: 2770, y: 338, exits:[2560,2592]},
   {from: 2830, to: 3684, y: 338, exits:[...campusCrossings,2856,3320,3432,3572]},
