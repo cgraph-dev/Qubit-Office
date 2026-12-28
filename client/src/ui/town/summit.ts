@@ -67,12 +67,14 @@ export function* buildSummit(layers: StreetLayer[]){
   c.restore();
   // The headlands continue this channel to the lower lake.
   c.lineCap='butt';
-  bands(river,[[70,'#142d3c42'],[66,'#466942'],[60,'#d7c281'],[54,'#8de6ca']]);
-  bands(lake,[[18,'#3c6950'],[12,'#dbc487'],[8,'#94e6c6']]);
-  // The throat flares into the lake on both sides. Paint its banks
-  // before the connected water so the two rims never cross the current.
-  const throat=new Path2D('M1188 -974 C1226 -956 1211 -938 1246 -896 L1290 -903 Q1260 -951 1344 -958Z');
-  bands(throat,[[15,'#466942'],[12,'#d7c281'],[6,'#8de6ca']]);
+  // Paint from soil to shallows across the entire confluence. A later
+  // parcel must never write a soil outline through another parcel's surf.
+  const throat=new Path2D('M1176 -991 C1226 -956 1211 -938 1258 -896 L1290 -903 Q1260 -951 1344 -958Z');
+  for(const [w,color] of [[22,'#142d3c42'],[18,'#466942'],[12,'#d7c281'],[6,'#8de6ca']] as const){
+    bands(river,[[48+w,color]]);
+    bands(lake,[[w,color]]);
+    bands(throat,[[w,color]]);
+  }
   // Use one depth gradient through the outlet. Repaint the river mouth
   // over the lake rim so no horizontal line spans the open channel.
   const deep=c.createRadialGradient(1210,-1060,30,1210,-1060,246);
