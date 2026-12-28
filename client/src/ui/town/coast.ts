@@ -1,3 +1,5 @@
+import { ridgeTrail, trailPath } from './ridgeTrail';
+import { valleyApproach } from './reservePlan';
 import { cityParking } from './parking';
 import { extraParking } from './parkingPlan';
 import { venueGardens } from './entertainmentBlock';
@@ -861,11 +863,10 @@ export function* coast(
   lake(c);
   cityParking(c);
   c.save();
-  c.lineCap='round';
-  for(const [w,hue] of [[14,'#766c4a'],[13,'#c5ad70'],[10,'#dbc587']] as const){
-    c.lineWidth=w;c.strokeStyle=hue;
-    c.stroke(new Path2D('M2092 2 V136'));
-  }
+  // The headland already carries the northern bend and the bridge.
+  // Continue the same curve and paving on the city side of the tile.
+  c.beginPath();c.rect(2076,0,54,148);c.clip();
+  ridgeTrail(c,trailPath([valleyApproach]),[valleyApproach],.68);
   c.restore();
   for(let j=0;j<29;j++){
     const x=1392+j*24;
