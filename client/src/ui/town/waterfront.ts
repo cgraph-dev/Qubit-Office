@@ -1,3 +1,4 @@
+import { bayPalms } from './reservePlan';
 import { isLagoonPier, lagoonHalfWidth } from './geography';
 import { windowFrame } from './windowFrame';
 import { roofGallery } from './blockDepth';
@@ -482,7 +483,7 @@ function bayLife(c: C, t: number) {
 
   // The old cays are part of the continuous coast. Keep the animated
   // palms on the dry banks and leave the ferry and launch lanes clear.
-  for (const [x, y] of [[522, 1076], [1512, 1094], [2340, 902]]) {
+  for (const [x, y] of bayPalms) {
     if (!visible(x, y, 62, 70)) continue;
     for (let i = 0; i < 10; i++) {
       const u = x + Math.sin(x + i * 7) * 32;

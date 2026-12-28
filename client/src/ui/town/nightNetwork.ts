@@ -167,7 +167,12 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   }
   for(const [x,y,a,b] of boardwalks){
     const dx=a-x,dy=b-y,length=Math.hypot(dx,dy);
-    const inset=isLagoonPier(x,y,a,b)?lagoonHalfWidth:5;
+    if(isLagoonPier(x,y,a,b)){
+      // Mid-bay, between the posts at multiples of sixteen.
+      for(let d=24;d<length-8;d+=48)place(x-lagoonHalfWidth,y+d,true);
+      continue;
+    }
+    const inset=5;
     for(let d=15;d<length-5;d+=52)place(x+(dx*d-inset*dy)/length,y+(dy*d+inset*dx)/length,true);
   }
   for(const y of [-298,-248])place(-65,y,false);

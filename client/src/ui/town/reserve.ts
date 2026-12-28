@@ -15,7 +15,7 @@ import { groundTiles } from './groundTiles';
 import { streetProp } from './streetProps';
 import { datePalm } from './regional';
 import { gull } from './seaLife';
-import { farmMills as mills, alpineLake,alpineRiver,tideBridges,lagoonLights,lagoonRails,farmLights,deltaTrails,deltaShore,lagoons } from './reservePlan';
+import { farmMills as mills, alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,lagoonRails,farmLights,deltaTrails,deltaShore,lagoons } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -165,6 +165,8 @@ export function* buildDelta(){
   const borders=new Path2D();
   for(const [a,b,y] of lagoonRails)borders.rect(a-6,y-11,b-a+12,14);
   for(const [x,y] of lagoonLights)borders.rect(x-2,y-9,4,10);
+  const {half,height}=bayPalmBounds;
+  for(const [x,y] of bayPalms)borders.rect(x-half,y-height,2*half,height+8);
   const room=canopyClearance(c,[{path:borders,radius:1,solid:true},{path:walk,radius:9},{path:water,radius:3},
     {path:new Path2D(landJoins[1]),radius:1,solid:true}]);
   function plant(x:number,y:number,k:number,palm:boolean){

@@ -1,6 +1,6 @@
 import {it,expect} from 'vitest';
 import {directions,walking,lots} from './harbor';
-import {lagoonLights,lagoonSeats,farmLights,farmMills,orchardLane,farmLane,alpineTrails,deltaTrails,deltaSeats} from './reservePlan';
+import {bayPalms,bayPalmBounds,lagoonLights,lagoonSeats,farmLights,farmMills,orchardLane,farmLane,alpineTrails,deltaTrails,deltaSeats} from './reservePlan';
 
 it('connects each island lookout and the alpine circuit to existing sidewalks',()=>{
   for(const [x,y] of [...deltaSeats,[1880,-376],[2152,-196],[1776,-120]]){
@@ -75,5 +75,20 @@ it('keeps three continuous walking lines inside the lagoon rails and two exits a
   for(const [u,v] of lagoonSeats){
     for(let d=0;d<=20;d+=4)for(const dx of [0,4])
       expect(walking.walkable((u+dx)/4,(v+d)/4)).toBe(true);
+  }
+});
+
+it('reserves the moving palm crowns and their rocks outside the trail shoulders',()=>{
+  const {half,height}=bayPalmBounds;
+  for(const [x,y] of bayPalms)for(const path of deltaTrails){
+    for(let i=2;i<path.length;i+=2){
+      const a=path[i-2],b=path[i-1],dx=path[i]-a,dy=path[i+1]-b;
+      const steps=Math.ceil(Math.hypot(dx,dy));
+      for(let j=0;j<=steps;j++){
+        const u=a+dx*j/steps,v=b+dy*j/steps;
+        if(Math.abs(x-u)<half+10 && v>y-height-10 && v<y+18)
+          throw new Error('Palm grove '+[x,y]+' encroaches on trail at '+[u,v]);
+      }
+    }
   }
 });
