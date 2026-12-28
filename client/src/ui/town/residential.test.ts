@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { directions, lots, walking } from './harbor';
-import { porchEnd, flueOutlet, terraceFloor, residences, porchLights, terraceGardens } from './residential';
+import { cottages, porchEnd, flueOutlet, terraceFloor, residences, porchLights, terraceGardens } from './residential';
 import { groundPitch } from '../../art/town/projection';
 
 for (const district of ['suburb', 'homes'] as const) {
@@ -139,7 +139,6 @@ it('centres both dormer arrangements over the terrace window piers',async()=>{
 });
 
 it('routes each cottage to its own gate and keeps the upper path clear of roofs',async()=>{
-  const {cottages}=await import('./residential');
   expect(cottages.filter(h=>h.lane===-80)).toHaveLength(2);
   expect(cottages.filter(h=>h.lane===-12)).toHaveLength(6);
   for(const {x,y,lane} of cottages){
