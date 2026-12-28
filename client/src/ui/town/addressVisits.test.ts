@@ -18,12 +18,14 @@ it('lets residents choose and traverse every secondary entrance without a forced
   expect(Object.keys(addressLots)).toHaveLength(29+hillHomes.length+campusHomes.length+summitHomes.length+valleyHomes.length+lakeHomes.length);
   expect(addressLots['home/3388/568']).toEqual([6776,1136]);
   expect(addressLots['home/3440/568']).toEqual([6880,1136]);
+  // Non-classic city dispatch tracks vacant destinations across ticks.
+  const vacantSince=new Map<string,number>();
   const seen=new Set<string>();
   const returned=new Set<string>();
   for(let clock=8;clock<=3600 && returned.size<localAddresses.length;clock+=.25){
     const ready=residents.filter(l=>!l.person.route.length && addressLots[l.target]);
     const old=ready.map(l=>l.target);
-    dispatchResidents(residents,stops,directions,clock,new Set());
+    dispatchResidents(residents,stops,directions,clock,new Set(),12,undefined,vacantSince);
     ready.forEach((l,i)=>{if(l.person.route.length)returned.add(old[i]);});
     if(new Set(residents.map(l=>l.target)).size!==residents.length)throw Error('Double booking');
     for(const {person:p,target} of residents){
