@@ -1283,3 +1283,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] 272 tests passed across 31 suites including wall clearance and both passages. Typecheck and production build passed. Mainland, sidewalk (2,352 pairs) and geography checks (53,735 walking cells) passed before the final rail-only change.
 - [x] Inspected eight final day/night views in ~/Projects/Qubit-City-Review/map-audit/verges/finance-review.png. Before above and after below in finance-comparison.png. Logs beside finance/.
 - [ ] Continue retail and entertainment street frontage, parking access and coast clearance beyond this block.
+
+### Café corner and entertainment stops | 7fc59a85
+- [x] Connected the restaurant corner directly to the café walk and reserved the tapered garden alongside the diagonal route. Kept the lamp visible. Set venue beds back from projected shelters and kept the cinema approach open.
+- [x] Final typecheck, production build, mainland, sidewalks (2,352 pairs) and geography checks (53,719 walking cells) passed. 274 tests passed in 31 suites including diagonal access, garden exclusions and clearance against all four venue stop sprites.
+- [x] Inspected 14 final day/night frames. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/retail-review.png and retail-comparison.png (before above, after below). Logs and originals alongside.
+- [ ] Continue parking access and coast clearance east of the venues. No parking spaces added in this pass.
