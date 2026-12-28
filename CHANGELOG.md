@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Criamos faixas de embarque iluminadas no aeroporto e na avenida norte. Os carros voltam às vagas de ré e aguardam o trânsito na saída da montanha.
 - Acrescentamos um estacionamento em L no aeroporto e outro em T na avenida norte. Quatro carros circulam entre vagas do estádio e do lago. Ajustamos o reflexo da água nas pontes da montanha.
 - Acrescentamos dez estacionamentos com 53 vagas, acessos sinalizados e passeios ligados às trilhas, ao estádio e ao parque do lago. Adensamos os bosques acima e abaixo das montanhas.
 - Ligamos a passarela oeste a um circuito no parque, afastamos os bancos do carrossel e abrimos as grades nos acessos às trilhas. Ajustamos a curva de resgate junto ao passeio.

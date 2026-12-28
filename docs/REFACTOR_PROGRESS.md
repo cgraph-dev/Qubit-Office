@@ -1232,3 +1232,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Anchored moving water highlights to both summit bridge footprints. Mainland, fleet, contact, sidewalk and geography checks passed with 53,384 walking cells before the final airport bay alignment. Walking distances timed out in concurrent capture and passed alone without changing the timeout.
 - [x] Final production build, typecheck and 233 tests across 30 suites passed. Inspected day/night captures and rechecked both changed sites at full framing. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/drives-review.png and drives/ with drives-*.log alongside.
 - [ ] Remaining island-wide fence, shoreline and road overlay audit. Mixed pedestrian and vehicle conflict testing beyond the exit scenario is open.
+
+### Parking returns and pickup lanes | d5cbe846
+- [x] Added three simulated cars to cover the last three of twelve parking sites. Airport and North Avenue cars pause for seven seconds at illuminated pickup curbs. The ridge car yields to approaching traffic.
+- [x] Replaced an assertion taken mid-reverse at 60 seconds with a bounded check for exact docking after the stop. All 235 tests in 30 suites, typecheck and production build passed. Geography covered 39 paths, 53,413 walking cells, 49 sites and 117 footprints. Mainland, sidewalk, fleet and contact checks passed.
+- [x] Inspected 24 timed and day/night views in ~/Projects/Qubit-City-Review/map-audit/verges/pickups-review.png with originals in pickups/ and pickups-*.log alongside.
+- [ ] Continue shoreline and vegetation clipping at the lake outlet, trail crossings, building fences and road visibility. Mixed traffic beyond the tested encounters remains open. Pickup cars have no passenger booking.
