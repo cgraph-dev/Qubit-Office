@@ -15,7 +15,7 @@ import { groundTiles } from './groundTiles';
 import { streetProp } from './streetProps';
 import { datePalm } from './regional';
 import { gull } from './seaLife';
-import { farmMills as mills, alpineLake,alpineRiver,tideBridges,farmLights,deltaTrails,deltaShore,lagoons } from './reservePlan';
+import { farmMills as mills, alpineLake,alpineRiver,tideBridges,lagoonLights,lagoonRails,farmLights,deltaTrails,deltaShore,lagoons } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -162,7 +162,10 @@ export function* buildDelta(){
   c.lineJoin=c.lineCap='round';
   const land=new Path2D(deltaShore.join(' ')),water=new Path2D(lagoons.join(' '));
   const walk=trailPath(deltaTrails);
-  const room=canopyClearance(c,[{path:walk,radius:9},{path:water,radius:3},
+  const borders=new Path2D();
+  for(const [a,b,y] of lagoonRails)borders.rect(a-6,y-11,b-a+12,14);
+  for(const [x,y] of lagoonLights)borders.rect(x-2,y-9,4,10);
+  const room=canopyClearance(c,[{path:borders,radius:1,solid:true},{path:walk,radius:9},{path:water,radius:3},
     {path:new Path2D(landJoins[1]),radius:1,solid:true}]);
   function plant(x:number,y:number,k:number,palm:boolean){
     const s=streetProp('tree',x,y);
@@ -200,7 +203,7 @@ export function* buildDelta(){
   }
   horticulture(c);
   hedge(c,950,1506,1050,1506);
-  for(const [left,right,y] of [[890,940,1180],[1280,1324,1380],[1380,1424,1380]]){
+  for(const [left,right,y] of [...lagoonRails,[890,940,1180],[1280,1324,1380],[1380,1424,1380]]){
     hedge(c,left,y-4,right,y-4);
     gardenFence(c,left,right,y);
   }
@@ -259,6 +262,7 @@ export function* buildDelta(){
   };
 }
 
+const deltaLights=[...farmLights,...lagoonLights];
 export function reserveLife(c:C,t:number,north:boolean,night:number){
   c.save();
   if(north){
@@ -285,7 +289,7 @@ export function reserveLife(c:C,t:number,north:boolean,night:number){
       c.restore();
     }
     for(let i=0;i<5;i++)gull(c,1750+Math.cos(.13*t)*222+19*i,1312+64*Math.sin(t*.26)+i*8,t*7+i,.78);
-    for(const [a,b] of farmLights){
+    for(const [a,b] of deltaLights){
       c.fillStyle='#44333a';c.fillRect(a-1,b-6,2,6);
       c.fillStyle='#ffe68d';c.fillRect(a-1.5,b-8,3,3);
       lamp(c,a,b-6,14,night*.78);
