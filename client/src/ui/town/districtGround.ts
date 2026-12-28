@@ -27,7 +27,6 @@ import { bed, seat, turf } from '../../art/town/horticulture';
 import { gardenPavilions } from './gardenPavilions';
 import { stadiumCircuit, parkingRows, gardenEntries, campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
-import { ruinCourt } from './ruinCourt';
 import { memorialGarden } from './sanctuary';
 
 type C = CanvasRenderingContext2D;
@@ -63,7 +62,7 @@ export function districtGround(layers: StreetLayer[]) {
   const g = tile.getContext('2d')!;
   g.scale(3, 3);
   g.translate(-estate[0], -estate[1]);
-  layers.push(memorialGarden(g), ruinCourt(g, 2748, 672));
+  layers.push(memorialGarden(g));
   layers.push({
     y: 704,
     paint(c, t, _doors, night) {
@@ -242,9 +241,16 @@ export function districtGround(layers: StreetLayer[]) {
       for (let j = 0; j < 6; j++) bed(c, x + j * (w / 6), 548, 15, 2);
     }
 
+    // A sheltered orchard outside the keep and an evergreen buffer behind
+    // the chapel. Leave both sides of the crosswalk open at the memorial.
+    for(const [x,y,w,h] of [[2622,594,72,32],[2622,646,72,16],[2716,406,72,30],[2716,458,72,28]]){
+      gardenFence(c,x,x+w,y+h);
+      hedge(c,x,y+h-4,x+w,y+h-4);
+      grove(c,x,y,x+w,y+h-6);
+    }
     readingTerrace(c);
     // A continuous stone bond through the gates. The narrow centre aisle
-    // passes between the cemetery and dungeon without covering their facades.
+    // passes between the castle and cemetery without covering their facades.
     c.save();
     c.strokeStyle=groundFinish(c,stone);
     c.lineJoin='round';

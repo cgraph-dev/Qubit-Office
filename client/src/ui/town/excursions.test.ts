@@ -11,7 +11,7 @@ import {
   frontageStop,
   hasExcursion,
 } from './excursions';
-import { lots, network } from './harbor';
+import { lots, walking } from './harbor';
 import { outdoors } from './outdoors';
 
 it('gives every harbor destination an outdoor routine or a staffed sports or park scene', () => {
@@ -26,7 +26,7 @@ it('gives every harbor destination an outdoor routine or a staffed sports or par
     if (dx) {
       expect(excursion(id, 4, 5)?.x, id).toBe(dx);
       for (let d = 0; d <= Math.abs(dx); d += 8)
-        expect(network.walkable((x + Math.sign(dx) * d) / 8, y / 8), id).toBe(true);
+        expect(walking.walkable((x + Math.sign(dx) * d) / 8, y / 8), id).toBe(true);
     }
     for (let i = 0; i <= 90; i++) {
       const pt = excursion(id, i / 10, 9 - i / 10)!;
@@ -89,7 +89,7 @@ it('keeps walkers on both sides of each frontage and returns open air visitors w
       } else {
         expect(Math.abs(pt.x) <= w / 2 && pt.y <= 0 && pt.y >= -h, id).toBe(true);
       }
-      if (frontageStop(id)) expect(network.walkable(Math.round((x + pt.x) / 8), y / 8), id).toBe(true);
+      if (frontageStop(id)) expect(walking.walkable(Math.round((x + pt.x) / 8), y / 8), id).toBe(true);
       prev = pt;
     }
     const stop = staysOutside(id) ? undefined : approach(id, 0, true);

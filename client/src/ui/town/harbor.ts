@@ -1,7 +1,7 @@
 import { eastLimit } from './stadiumPlan';
 import { buildMainland,ridgeLinks,southLinks } from './mainland';
 import { buildSummit, lakeLife } from './summit';
-import { summitPaths } from './summitPlan';
+import { mountainLots, summitPaths } from './summitPlan';
 import { stadiumTrails } from './stadiumPlan';
 import { cityBorders } from './gardenStreets';
 import { harborSeats, harborTrails } from './soundPlan';
@@ -64,7 +64,7 @@ import { elevationSortKey } from './elevation';
 // Art coordinates are authored against a 1620 x 800 proof, doubled for Office sprites.
 export const width = eastLimit * 2,
   height = 1704 * 2;
-const mainland: Record<string, Lot> = {
+const inland: Record<string, Lot> = {
   ...commercialLots,
   restaurant: [456,504,94,58],
   ...civicLots,
@@ -93,10 +93,8 @@ const mainland: Record<string, Lot> = {
   zoo: [120, 460, 124, 96],
   forest: [92, 196, 136, 158],
 
-  castle: [1164, 356, 84, 98],
-  cemetery: [1076, 424, 81, 80],
-  dungeon: [1164, 516, 80, 148],
-  cave: [1124, 108, 150, 106],
+};
+const waterfrontLots: Record<string, Lot> = {
   beach: [872, beachPier, 256, beachPier - 648],
   marina: [632, 712, 167, 72],
   port: [shippingOffice.x, shippingOffice.gate, 223, 105],
@@ -104,7 +102,13 @@ const mainland: Record<string, Lot> = {
   prison: [1072, 712, 136, 86],
   fire: serviceLots.fire,
 };
-const doors = {...mainland,...expanded};
+const mainland = {...inland,...waterfrontLots};
+// Dispatch seeds depend on the catalog order. Keep the four destinations
+// between Forest and Beach without reserving their abandoned footprints.
+const doors: Record<string,Lot> = {
+  ...inland, castle:expanded.castle, cemetery:expanded.cemetery,
+  dungeon:mountainLots.dungeon, cave:mountainLots.cave, ...waterfrontLots, ...expanded,
+};
 // Camera extents include the sprite padding and projected crown. Keep
 // the navigation lot and clickable footprint at their surveyed dimensions.
 export const commercialViews = Object.fromEntries(Object.keys(doors).filter(id => cityRise(id)>0).map(id => {
@@ -445,9 +449,7 @@ function connect() {
   plan.cells.fill(SEAT);
   const {left,right,front:rowFront,back}=tradingRow;
   plan.fill(left/4,back/4,(right-left)/4+1,(rowFront-back)/4+1,BLOCKED);
-  for (const [id, [x, y, w, h]] of Object.entries(mainland)) {
-    // These old destinations now hold the two residential lanes.
-    if (id === 'castle' || id === 'dungeon') continue;
+  for (const [x, y, w, h] of Object.values(mainland)) {
     const l = Math.ceil((x - w / 2) / 4),
       top = Math.ceil((y - h) / 4);
     plan.fill(l, top, Math.floor((x + w / 2) / 4) - l + 1, y / 4 - top, BLOCKED);
@@ -769,13 +771,13 @@ function* buildHarbor() {
     layers.push({ x, y, paint: (c) => stamp(c) });
   }
   const paintSound=yield* buildSailHarbor(layers);
+  const paintSummit=yield* buildSummit(layers);
   layers.sort((a, b) => elevationSortKey((a.x ?? 0) / 2, (a.y ?? 0) / 2, a.y ?? 0) - elevationSortKey((b.x ?? 0) / 2, (b.y ?? 0) / 2, b.y ?? 0));
   const water = ocean();
   const { tile: rim, drawTrees, disposeForest } = yield* headlands();
   const paintRim = yield* groundTiles(rim);
   const paintDelta=yield* buildDelta();
   const paintMainland=yield* buildMainland();
-  const paintSummit=yield* buildSummit();
   function paintLand(ctx: CanvasRenderingContext2D) {
     paintSummit(ctx);
     ctx.imageSmoothingEnabled = ctx.getTransform().a < 1.5;

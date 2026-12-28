@@ -47,7 +47,7 @@ it('meets the minimum area multipliers against the previous production plots', (
   }
   const [x, y, w, h] = estate;
   expect(w * h).toBeGreaterThanOrEqual(5 * (84 * 98 + 81 * 80 + 80 * 148));
-  for (const id of ['castle', 'cemetery', 'dungeon']) {
+  for (const id of ['castle', 'cemetery']) {
     const [a, b, u, v] = expanded[id];
     expect(a - u / 2 >= x && a + u / 2 <= x + w && b - v >= y && b <= y + h, id).toBe(true);
   }
@@ -188,9 +188,9 @@ it('crosses all four estate courts directly, keeping seated visitors off the thr
 });
 
 it('gives each estate gate an east and west exit and links both garden walks to the perimeter',()=>{
-  for(const id of ['castle','cemetery','dungeon']){
+  for(const id of ['castle','cemetery','dungeon','cave']){
     const [x,y]=lots[id];
-    for(const offset of [-8,8])expect(network.walkable((x+offset)/8,y/8)).toBe(true);
+    for(const offset of [-8,8])expect(walking.walkable((x+offset)/8,y/8)).toBe(true);
   }
   for(const x of [2612,2800])
     for(let y=392;y<=704;y+=4)expect(network.walkable(x/4,y/4)).toBe(true);
@@ -433,5 +433,19 @@ it('keeps both orchard alleys and the coastal return open without routing throug
   }
   for(const y of [504,592]){
     for(let x=1292;x<=1592;x+=4)expect(walking.walkable(x/4,y/4),[x,y].join(',')).toBe(true);
+  }
+});
+
+it('connects the two mountain portals to the castle and chapel by trail',()=>{
+  for(const id of ['cave','dungeon']){
+    const [x,y,w,h]=lots[id];
+    expect(y).toBeLessThan(-1400);
+    expect(y-h).toBeGreaterThan(-2200);
+    expect(w).toBeGreaterThan(240);
+    for(const to of ['castle','cemetery',id==='cave'?'dungeon':'cave']){
+      const [a,b]=lots[to];
+      expect(directions(x,y,a,b).slice(-2),id+' to '+to).toEqual([a,b]);
+      expect(directions(a,b,x,y).slice(-2),to+' to '+id).toEqual([x,y]);
+    }
   }
 });

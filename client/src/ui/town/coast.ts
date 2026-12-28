@@ -28,7 +28,6 @@ import { asphalt, sidewalkStone } from './streetMaterials';
 import { terrainProbe } from './pathMask';
 import { forecourt, setback } from '../../art/town/forecourt';
 import { expanded, terminalAccess } from './expansion';
-import { ruinCourt } from './ruinCourt';
 import { terraceTrees, residences, residentialPlot, residentialLayers, residentialGround } from './residential';
 import { bays, serviceLots } from './serviceDoors';
 import { beacon } from './beacon';
@@ -166,7 +165,7 @@ export function* coast(
           y > memorial.y - 16 && y < memorial.y + memorial.h + s.ay * k / groundPitch) return;
       // The tree base may clear a gate while its crown still masks the entrance.
       if (kind === 'pine' || kind === 'tree') {
-        for (const [a, b] of [doors.cemetery, doors.dungeon]) {
+        for (const [a, b] of [expanded.cemetery, expanded.castle]) {
           if (y >= b && y - b < s.ay * k / groundPitch + 6 && Math.abs(x - a) < 10 + k * s.width / 2)
             return;
         }
@@ -409,6 +408,11 @@ export function* coast(
       trailGate(ctx, t, night);
     },
   });
+  // Shelter the lodge clearing above the existing avenue approach.
+  grove(c,1056,28,1108,92);
+  grove(c,1160,44,1216,98);
+  gardenFence(c,1058,1106,93);
+  gardenFence(c,1160,1214,99);
   // Clumps on the scree, with a clear band along the hiking trail.
   for (const centre of [1007, 1218, 1294, 1342]) {
     for (let k = 0; k < 13; k++) {
@@ -938,8 +942,7 @@ export function* coast(
       continue;
     }
     if (id in expanded) {
-      if(id==='dungeon') layers.push(frontage(id,x,y-66,w,68));
-      if(id==='school'||id==='castle') layers.push(frontage(id,x,facade.base,span,facadeHeight(id, doors)));
+      if(id==='school'||id==='castle') layers.push(frontage(id,x,facade.base,span,facadeHeight(id, {...doors,...expanded})));
       continue;
     }
     c.save();
@@ -1049,8 +1052,6 @@ export function* coast(
     } else if (id === 'port') {
       dock(c);
       layers.push(...dockLights());
-    } else if (id === 'dungeon') {
-      layers.push(ruinCourt(c, x, y), frontage(id, x, y - 66, w, 68));
     } else if (id === 'square') {
       layers.push(plaza(c, x, y, w, h));
       for (const dx of [-39, 39])

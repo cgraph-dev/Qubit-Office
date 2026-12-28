@@ -6,7 +6,10 @@ import { highlands } from './highlands';
 import { meadowMaterial } from './mapTerrainDetails';
 import { bridge } from './reserve';
 import { streetProp } from './streetProps';
-import { meltwater,summitBridges,summitHomes,summitLake,summitPaths,summitShore } from './summitPlan';
+import { frontage, type StreetLayer } from './frontage';
+import { ruinCourt } from './ruinCourt';
+import { groundPitch } from '../../art/town/projection';
+import { mountainLots, meltwater,summitBridges,summitHomes,summitLake,summitPaths,summitShore } from './summitPlan';
 
 type C=CanvasRenderingContext2D;
 const top=-1924;
@@ -36,7 +39,7 @@ function village(c:C){
   }
 }
 
-export function* buildSummit(){
+export function* buildSummit(layers: StreetLayer[]){
   const tile=document.createElement('canvas');
   tile.width=density*2280;tile.height=density*1720;
   const c=tile.getContext('2d',{willReadFrequently:true})!;
@@ -83,12 +86,14 @@ export function* buildSummit(){
   bands(trail,[[23,'#514c34'],[20,'#fff1c0'],[17,'#dba961']]);
   village(c);
   yield;
+  const clearings=Object.values(mountainLots);
   const rand=mulberry32(27651);
   // Dense stands broken by meadow contours. Reserve space for the crown
   // as well as the trunk where the path curves behind a tree.
   for(let row=-1845;row< -368;row+=11){
     for(let col=64;col<2200;col+=14){
       const x=col+Math.floor(rand()*11),y=row+Math.floor(rand()*8);
+      if(clearings.some(([cx,gate,w,h])=>Math.abs(x-cx)<w/2+12 && y>gate-h-8 && y<gate+30))continue;
       // Keep the lift towers clear between the last cottage and the lookout.
       if(y>=-876 && y<=-650 && Math.abs(x-(672-(y+688)*184/164))<26)continue;
       if(y> -794 && y< -624 && x>238 && x<654)continue;
@@ -118,6 +123,35 @@ export function* buildSummit(){
       const s=streetProp('pine',x,y),k=.65+rand()*.65;
       c.drawImage(s.canvas,x-s.ax*k,y-s.ay*k,s.width*k,s.height*k);
     }
+  }
+  // Root the portals in the snow shelf. The ritual court and its animated
+  // stones use the same local gate as visiting agents, below the rock face.
+  for(const [id,[x,y,w,h]] of Object.entries(mountainLots)){
+    const court=id==='dungeon'?66:0;
+    const foot=y-court;
+    c.save();
+    c.translate(x,foot);
+    for(const side of [-1,1]){
+      for(let j=0;j<4;j++){
+        const pine=streetProp('pine',x+side*(w/2+j*9),foot-26-j*12);
+        const scale=.64+(j%3)*.22;
+        c.drawImage(pine.canvas,side*(w/2+j*9)-pine.ax*scale,-26-j*12-pine.ay*scale,pine.width*scale,pine.height*scale);
+      }
+      for(let j=0;j<6;j++){
+        const u=side*(w*.36+j*3+Math.sin(j*3.4)*4),v=-12-j*j*1.6;
+        c.fillStyle='#24344c77';
+        c.beginPath();c.ellipse(u,v,13,5,0,0,Math.PI*2);c.fill();
+        c.fillStyle= court?'#513951':'#536884';
+        c.beginPath();c.moveTo(u-10,v);c.lineTo(u-3,v-10);c.lineTo(u+7,v-7);
+        c.lineTo(u+10,v);c.closePath();c.fill();
+        c.fillStyle=court?'#b98a78':'#d6f1ff';
+        c.beginPath();c.moveTo(u-10,v);c.lineTo(u-3,v-10);c.lineTo(u+7,v-7);
+        c.lineTo(u-2,v-6);c.fill();
+      }
+    }
+    c.restore();
+    if(court)layers.push(ruinCourt(c,x,y));
+    layers.push(frontage(id,x,foot,w,Math.round((h-court)*groundPitch)));
   }
   for(const span of summitBridges)bridge(c,span);
   c.restore();

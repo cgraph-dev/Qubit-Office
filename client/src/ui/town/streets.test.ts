@@ -102,7 +102,8 @@ it('crosses below Hotel on the straight and connects the new eastern trails', ()
 });
 
 it('keeps the mountain zebra connected to the new market arcade', () => {
-  const [x, y] = bay.lots.cave;
+  // Test the same zebra from the lodge approach after the cave moved uphill.
+  const [x, y] = [2248,216];
   const [u, v] = [2928,704];
   const route = bay.directions(x, y, u, v);
   expect(route.slice(-2)).toEqual([u, v]);

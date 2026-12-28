@@ -1,3 +1,4 @@
+import { expanded } from './expansion';
 import { groundFinish } from '../../art/town/surfaces';
 import { tools } from '../../world/render/drawingTools';
 import { speciesHeight } from '../../art/town/cityScale';
@@ -318,44 +319,33 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
   }
 }
 
-// The cemetery and the keep share a processional walk. The lane at x=1120
-// is a through route, so the rose beds sit outside its paving.
+// The two gates face the same east-west processional walk.
+const [keep, lane] = expanded.castle;
+const [chapel] = expanded.cemetery;
 function castleWalk(c: CanvasRenderingContext2D) {
-  const { box, oval, stroke } = tools(c);
-  const walk = 'M1076 424H1120V356H1160';
+  const { box, stroke } = tools(c);
+  const walk = `M${keep} ${lane}H${chapel}`;
   for (const [width, color] of [[11, '#51415e'], [9, '#e1c9a8'], [7, '#978497']] as const)
     stroke(walk, width, color);
-  for (let i = 0; i < 17; i++) {
-    box(1116, 358 + i * 4, 8, 0.6, '#51415e');
-    box(i % 2 ? 1119 : 1121, 358 + i * 4, 0.5, 4, '#51415e');
+  for (let x=keep; x<chapel; x+=4) {
+    box(x,lane-3,.6,6,'#675568');
+    box(x,lane,4,.5,'#675568');
   }
-  for (const [x, y, count] of [[1129, 363, 9], [1042, 428, 7], [1130, 352, 8]]) {
-    for (let i = 0; i < count; i++) {
-      const u = x + i * 3;
-      oval(u, y + 1, 3, 2, '#183d45');
-      oval(u, y, 3, 2, '#45704f');
-      box(u - 1, y - 2, 2, 2, i % 2 ? '#f08c9a' : '#f8cca0');
-      box(u, y - 2, 1, 1, '#fff3b1');
-    }
-  }
-  for (const y of [365, 389, 415]) {
-    for (const x of [1114, 1126]) {
-      box(x - 1, y - 7, 3, 8, '#312a42');
-      box(x, y - 7, 1, 7, '#aea1aa');
-      box(x - 2, y - 11, 5, 6, '#312a42');
-      box(x - 1, y - 10, 3, 4, '#ffb558');
-      box(x, y - 9, 1, 3, '#fff9c9');
-      oval(x, y - 8, 5, 5, '#ffc37433');
-    }
+  for(const x of [keep+16,keep+36,chapel-36,chapel-16]){
+    box(x-1,lane+6,3,7,'#312a42');
+    box(x,lane+6,1,6,'#aea1aa');
+    box(x-2,lane+3,5,5,'#312a42');
+    box(x-1,lane+4,3,3,'#ffb558');
+    box(x,lane+4,1,3,'#fff9c9');
   }
 }
 
 // A second garden across the cemetery gate. Leave the public east-west path
 // at y=636 intact and align the private paving with the visitor's footsteps.
-export const memorial = { x: 2635, y: 596, w: 50, h: 70 };
+export const memorial = { x: chapel-25, y: lane+16, w: 50, h: 70 };
 export function memorialGarden(c: CanvasRenderingContext2D) {
   c.save();
-  c.save(); c.translate(1584,156); castleWalk(c); c.restore();
+  castleWalk(c);
   c.translate(memorial.x + memorial.w / 2 - 20, memorial.y);
   const { box: r } = tools(c);
   // Side cloisters meet the crosswalk at y=636. The north end of
@@ -454,9 +444,9 @@ export function memorialGarden(c: CanvasRenderingContext2D) {
       ctx.save();
       // Wisps travel between the castle steps and the graveyard gate.
       for (let j = 0; j < 4; j++) {
-        const d = 152 * ((t / 13 + j / 4) % 1);
-        const x = 2 * (2744 - Math.min(40, d) - Math.max(0, d - 108));
-        const y = 2 * (512 + Math.min(68, Math.max(0, d - 40))) - 9 + Math.sin(t * 3 + j) * 3;
+        const progress=(t / 13 + j / 4) % 1;
+        const x = 2 * (keep+(chapel-keep)*progress);
+        const y = 2 * lane - 9 + Math.sin(t * 3 + j) * 3;
         ctx.fillStyle = '#86f7ff33';
         ctx.beginPath();
         ctx.arc(x, y, 6, 0, Math.PI * 2);

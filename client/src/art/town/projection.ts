@@ -54,7 +54,7 @@ const spans: Record<string, number> = {
   suburb: 112,
   homes: 94,
   school: 104,
-  castle: 96,
+  castle: 80,
 };
 // Some surveyed lots include service drives. Leave those outside the walls.
 const wallLimit:Record<string,number>={

@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- A Caverna de Cristal e a Masmorra agora ficam nas trilhas da serra, em lados opostos do lago. O castelo e o cemitério compartilham um passeio entre jardins e alamedas.
+
 - A prefeitura e o hotel recuaram para abrir uma praça com jardins e um passeio direto entre o teatro, a parada do bonde e as entradas dos dois edifícios.
 
 - A costa leste ficou 640 unidades mais curta. O lago, o píer e a praia ficam mais próximos do estádio, com as seis casas, as doze bancas e as quatro quadras de vôlei mantidas.
