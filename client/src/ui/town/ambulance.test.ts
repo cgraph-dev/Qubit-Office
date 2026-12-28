@@ -1,6 +1,7 @@
+import { ambulanceExit } from './geography';
 import { expect, it } from 'vitest';
 import { ambulanceAt } from './ambulance';
-import { lots } from './harbor';
+import { benches, lots } from './harbor';
 import { setback } from '../../art/town/forecourt';
 
 it('backs into a separate bay, opens the hatch and returns empty after the handoff', () => {
@@ -26,5 +27,17 @@ it('keeps the hull clear of the main entrance and both public walks throughout t
     expect(p.x + 12).toBeLessThan(-10);
     expect(base + p.y + 5).toBeLessThan(284 - 4);
     expect(base + p.y - 5).toBeGreaterThan(base);
+  }
+});
+
+it('joins the ambulance bay to the avenue clear of seating on the public walk',()=>{
+  const [x,y]=lots.hospital;
+  const exit=ambulanceExit;
+  const parked=ambulanceAt(0);
+  expect(Math.abs(x/2+parked.x-exit.x)).toBeLessThan(exit.width/2);
+  expect(Math.abs(y/2-setback('hospital')+parked.y-exit.bay)).toBeLessThan(5);
+  for(const [u,v] of benches){
+    if(v/2>=exit.bay && v/2<=exit.avenue)
+      expect(Math.abs(u/2-exit.x)).toBeGreaterThan(exit.width/2+8);
   }
 });

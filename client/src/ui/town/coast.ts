@@ -46,7 +46,7 @@ import { spring } from './highlands';
 import {
   cityWidth,
   quayStops, quayBoardingY,
-  hospitalEmergency, hotelParking,
+  ambulanceExit, hospitalEmergency, hotelParking,
   precinct,
   fleetSizes,
   cityHeight,
@@ -100,6 +100,7 @@ export function* coast(
   const express = new Path2D(centerlines[4]);
   const rail = new Path2D(lanes.slice(fleetSizes.length).join(' '));
   const driveways = accessLanes();
+  const emergency = new Path2D(hospitalEmergency);
   const water = new Path2D(river);
   const probe = terrainProbe(c);
   const blocksRoad=roadClearance(centerlines);
@@ -145,7 +146,7 @@ export function* coast(
   function prop(kind: StreetProp, x: number, y: number, k = 0.55) {
     const s = streetProp(kind,x,y,rand(100));
     if (x > 878 && x < 980 && y < 94) return; // Clearing for the herd and hare tracks.
-    if (near(driveways, x, y, 32)) return;
+    if (near(driveways, x, y, 32) || near(emergency,x,y,32)) return;
     if (aprons.some((site) =>
       y >= site.y && y - site.y <= s.ay * k / groundPitch + 3 &&
       Math.abs(Math.abs(x - site.x) - site.offset) < (site.width + k * s.width) / 2 + 2
@@ -513,6 +514,7 @@ export function* coast(
     // Trace the spur and avenue together, including the diagonal merge.
     g.lineWidth=15;g.stroke(driveways);
     g.fillRect(...prisonYard);
+    g.lineWidth=ambulanceExit.width;g.stroke(emergency);
     g.fill(new Path2D(apron));
     g.beginPath();
     g.arc(entertainmentCircle.x,entertainmentCircle.y,21,0,Math.PI*2);
@@ -543,11 +545,6 @@ export function* coast(
   for(const dx of [-13,12]){
     r(hallX+dx,steps,1,hallY-steps,'#af8655');
     r(hallX+dx+.3,steps,.4,hallY-steps,'#ffe9b6');
-  }
-  // The animated ambulance owns the bay itself. Join its east edge to the street.
-  const emergency=new Path2D(hospitalEmergency);
-  for(const [w,tone] of [[17,'#363348'],[15,'#d7c09d'],[13,pavement]] as const){
-    c.lineWidth=w;c.strokeStyle=tone;c.stroke(emergency);
   }
   const parking=new Path2D(hotelParking);
   c.fillStyle=pavement;c.fill(parking);c.strokeStyle='#9a816c';c.lineWidth=1;c.stroke(parking);
@@ -642,7 +639,7 @@ export function* coast(
         b=>col>=b.left && col<=b.right && row>=b.top && row<b.bottom));
       if(served)candidates.sort((a,b)=>hidden(a)-hidden(b));
       for (const {col,row} of candidates) {
-        if (near(roads, col, row, 34) || near(rail, col, row, 16) || near(driveways, col, row, 32)) continue;
+        if (near(roads, col, row, 34) || near(rail, col, row, 16) || near(driveways, col, row, 32) || near(emergency,col,row,22)) continue;
         if (Object.values(doors).some(([a, b]) => Math.abs(col - a) < 10 && Math.abs(row - b) < 15)) continue;
         // Keep the signal head and post clear of the cottages' approach.
         if (residences.some(home => Math.abs(col - home.x) < 8 && row >= home.y && row <= home.lane + 16)) continue;
@@ -865,6 +862,10 @@ export function* coast(
   }
   layers.push(beacon(...lighthouseBase));
 
+  // Carry the public sidewalk across the bay exit between the two curbs.
+  const {x:exit,walk,width:laneWidth}=ambulanceExit;
+  for(let dx=-4;dx<=4;dx+=2) r(exit+dx-.5,walk-3,1,6,cream);
+  r(exit-laneWidth/2+1,walk-5,laneWidth-2,1,cream);
   serviceMarkings(c);
   depotMarkings(c);
   for (const { x, y, offset, width } of aprons) {

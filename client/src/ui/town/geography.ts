@@ -228,7 +228,9 @@ const civic = 'M862 308' + civicFrontage +
   ' Q442 284 442 265 V203 Q442 138 504 138 H690 Q734 138 734 165 V284';
 // Painted clearance ring outside the precinct island.
 export const policeRoundabout = 'M911 302 C919 302 919 314 911 314 C903 314 903 302 911 302 Z';
-export const hospitalEmergency = 'M764 282 H784 Q792 282 792 290 V308';
+// The bay spans 764–810 at y=263–277. Cross the public walk at grade.
+export const ambulanceExit = { x:780, bay:272, walk:284, avenue:308, width:13 } as const;
+export const hospitalEmergency = `M${ambulanceExit.x} ${ambulanceExit.bay} V${ambulanceExit.avenue}`;
 // Eastern end of the hotel promenade, between the Lab and HQ rooflines.
 export const hotelCrossingX = 688;
 export const hotelParking = 'M610 269 H638 V284 H610 Z M674 269 H702 V284 H674 Z';
