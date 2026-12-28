@@ -162,6 +162,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['signalNorth',640,70,1.35],['signalSouth',680,278,1.35],['signalWest',168,492,1.45],
           ['signalCampus',3464,368,1.5],['signalFire',1184,605,1.65],['signalEast',1216,165,1.68],
           ['precinctGuide',1000,190,1.9],['eastGuide',2140,367,1.5],
+          ['inletDetail',2376,-71,2.7],
           ['hospitalAccess',810,280,2.4],
           ['serviceMerge',1272,618,2.25],['prisonEntry',994,639,1.8],
           ['tvCorner',2216,220,1.58],['workshop',148,552,1.36],['fireHall',1216,644,1.62],

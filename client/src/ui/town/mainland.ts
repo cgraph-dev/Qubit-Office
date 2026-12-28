@@ -42,6 +42,41 @@ const joinTiles=[
 ];
 
 export type SaddleTree={x:number;y:number;k:number;tree:ReturnType<typeof streetProp>};
+// The river is nearly horizontal at x=2340. Split its two edges there,
+// then follow the headland and airport shores down to open water.
+function paintEstuary(c:C,stream:Path2D){
+  c.save();
+  c.beginPath();c.rect(2200,-180,140,168);c.clip();
+  for(const [width,color] of [[34,'#485a45'],[31,'#aaa47a'],[25,'#9ae6d3'],[21,'#388ea1']] as const){
+    c.lineWidth=width;c.strokeStyle=color;c.stroke(stream);
+  }
+  c.restore();
+
+  const west='M2340 -82.65 C2355 -82.65 2345 -71 2345 -56 Q2345 -42 2352 -16';
+  const east='2421 -16 Q2418 -31 2417 -46 C2415 -89 2382 -111.65 2340 -111.65';
+  const banks=new Path2D(west+' M'+east);
+  const channel=new Path2D(west+' L'+east+' Z');
+  const current=c.createLinearGradient(0,-78,0,-18);
+  current.addColorStop(0,'#388ea1');
+  current.addColorStop(.55,'#318fa9be');
+  current.addColorStop(1,'#3197af00');
+  c.fillStyle=current;
+  c.fill(channel);
+  // A shared contour keeps the shallows against the beach throughout
+  // the turn. Fade into the existing coastal rim before the tile ends.
+  for(const [width,upstream,sea] of [
+    [5,'#485a45','#b98758'],[3.5,'#aaa47a','#ffe2a0'],
+  ] as const){
+    const tint=c.createLinearGradient(0,-82,0,-25);
+    tint.addColorStop(0,upstream);tint.addColorStop(.52,sea);tint.addColorStop(1,sea+'00');
+    c.lineWidth=width;c.strokeStyle=tint;c.stroke(banks);
+  }
+  c.clip(channel);
+  const shallows=c.createLinearGradient(0,-82,0,-24);
+  shallows.addColorStop(0,'#9ae6d3');shallows.addColorStop(1,'#9ae6d300');
+  c.lineWidth=8;c.strokeStyle=shallows;c.stroke(banks);
+}
+
 export function* buildMainland(saddleTrees:SaddleTree[]){
   const paints:((c:C)=>void)[]=[];
   for(const [index,{x,y,w,h,edges,paths}] of joinTiles.entries()){
@@ -102,18 +137,7 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       // very same river centreline used by the headland and minimap.
       c.save();c.beginPath();c.rect(2200,-180,318,168);c.clip();
       const stream=new Path2D(alpineRiver);
-      // Banks dissolve into the strait before the first road bridge.
-      c.lineCap='round';
-      for(const [width,color] of [[34,'#485a45'],[31,'#aaa47a'],[25,'#9ae6d3'],[21,'#388ea1']] as const){
-        const tint=c.createLinearGradient(2330,-94,2370,-54);
-        tint.addColorStop(0,color);tint.addColorStop(width===21?.99:.65,color+'00');
-        c.lineWidth=width;c.strokeStyle=tint;c.stroke(stream);
-      }
-      // Spread the current into a broad fan between the two headlands.
-      const fan=c.createLinearGradient(0,-95,0,-18);
-      fan.addColorStop(0,'#388ea1');fan.addColorStop(.52,'#318fa9d9');fan.addColorStop(1,'#3197af00');
-      c.fillStyle=fan;
-      c.fill(new Path2D('M2328 -106 Q2386 -110 2411 -64 Q2415 -38 2410 -12 H2359 Q2372 -84 2328 -85Z'));
+      paintEstuary(c,stream);
       c.restore();
     }
     const trees:SaddleTree[]=[];
