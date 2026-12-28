@@ -1,7 +1,7 @@
 import { terminalSpan, terminalDepth, terminalGate, terminalY, terminalWalks, terminalCrossings, expressY, arrivalsCurve } from './terminalPlan';
 import { lakeShore, lakeCrossings, lakeHomes, seaWalk, lakeWalks, stadiumRing, stadiumAccess } from './stadiumPlan';
 import { homeWalks } from './gardenStreets';
-import { eastTide, parkTurn, southRoad, southSeats, southShore, southWalks } from './southBeachPlan';
+import { duneWalk, eastTide, parkTurn, southRoad, southSeats, southShore, southWalks } from './southBeachPlan';
 import { inlet, islandSeat, quaySeats } from './marinaPlan';
 import { gardenGateWidth } from '../../art/town/gardenPaths';
 import { boardwalkX, bridgeY, zooDeckRise } from './zooPath';
@@ -173,6 +173,7 @@ export const coveWalks = [
   [4144,804,4144,684],
 ];
 export const avenues = [
+  duneWalk,
   ...southWalks,
   ...stadiumWalks,
   ...coveWalks,

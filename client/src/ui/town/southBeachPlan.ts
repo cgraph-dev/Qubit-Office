@@ -15,8 +15,23 @@ function dunePoint(t:number,r:number){
   const k=r/Math.hypot(dx,dy);
   return {x:east-t*dx+k*dy,y:bottom-(1-t)*dy+k*dx};
 }
+// A narrow seaward sidewalk joins the lookout zebra to the market.
+// Keep samples on the pedestrian lattice without changing the road curve.
+const snap=(n:number)=>4*Math.round(n/4);
+export const duneWalk=[5896,192,...Array.from({length:29},(_,i)=>{
+  const {x,y}=dunePoint(i/32,29);
+  return [snap(x),snap(y)];
+}).flat(),5616,832,5616,928,5640,972,5640,1016];
+export const duneLights=[
+  [5908,224],[5908,308],
+  ...[.055,.15,.25,.36,.48,.60,.72,.84].map(t=>{
+    const {x,y}=dunePoint(t,40);
+    return [Math.round(x),Math.round(y)];
+  }),
+  [5628,866],[5628,920],[5652,980],
+];
 export const dunePalms=[
-  {x:east+49,y:260,h:23},{x:east+54,y:338,h:27},
+  {x:east+55,y:260,h:23},{x:east+57,y:338,h:27},
   ...[.09,.195,.303,.415,.535,.66,.78].map((t,i)=>({...dunePoint(t,60),h:29+i%3*3})),
 ];
 export const duneShades=[.41,.515,.62,.725,.83].map(t=>dunePoint(t,121));

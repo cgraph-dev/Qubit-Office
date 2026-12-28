@@ -1,3 +1,4 @@
+import { duneWalk } from './southBeachPlan';
 import { expressArrows } from './roadMarkings';
 import { terminalY,terminalCrossings,airportStop } from './terminalPlan';
 import { stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate } from './stadiumPlan';
@@ -80,10 +81,15 @@ export function districtGround(layers: StreetLayer[]) {
     },
   });
   const shore = new Path2D(districtShore);
+  const dunePath=new Path2D();
   const walks = new Path2D(),porches=new Path2D();
   for (const line of [...avenues,...stadiumTrails]) {
     // The gate has a flush landing instead of a round path cap.
     if(line===gateWalk)continue;
+    if(line===duneWalk){
+      for(let i=0;i<line.length;i+=2)dunePath.lineTo(line[i],line[i+1]);
+      continue;
+    }
     const [x,y,...rest]=line;
     if(line.length===4 && lakeHomes.some(h=>h.x===x && h.y===y && h.lane===line[3])){
       porches.moveTo(x,y);porches.lineTo(x,line[3]);continue;
@@ -289,7 +295,7 @@ export function districtGround(layers: StreetLayer[]) {
       for(let i=0;i<rest.length;i+=2)links.lineTo(rest[i],rest[i+1]);
     }
     const paving=sidewalkStone(c);
-    edgedWalk(c,paving,[[walks,roadspec.pedestrian.sidewalk*2],[links,12],[porches,14]]);
+    edgedWalk(c,paving,[[walks,roadspec.pedestrian.sidewalk*2],[links,12],[porches,14],[dunePath,16]]);
     c.strokeStyle=paving;
     const gateSill=stadiumCentre.y+562*stadiumScale;
     c.fillStyle=c.strokeStyle;

@@ -1,3 +1,4 @@
+import { duneWalk, duneLights } from './southBeachPlan';
 import { expressY } from './terminalPlan';
 import { stadiumCentre, ringSouth, gateWalk, lakeReturns, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
@@ -135,13 +136,14 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   const [pitchX,pitchY]=expanded.football;
   // Use the passage between shop roofs, east of the pitch entrance.
   place(pitchX+20,pitchY+14,true);
+  for(const [x,y] of duneLights)place(x,y,true);
   // Reserve the two bridge approaches before distributing path lights.
   for(const y of [390,700])place(lakeAxis-18,y,true);
   for(const line of [...avenues,...stadiumTrails]) for(let i=2;i<line.length;i+=2){
     const x=line[i-2],y=line[i-1],dx=line[i]-x,dy=line[i+1]-y;
     const length=Math.hypot(dx,dy);
     for(let d=38;d<length-14;d+=78){
-      if(line===gateWalk)continue;
+      if(line===gateWalk || line===duneWalk)continue;
       const u=x+dx*d/length, v=y+dy*d/length;
       // The inner verge carries the garden hedge on both lake approaches.
       if(lakeReturns.includes(line)){
