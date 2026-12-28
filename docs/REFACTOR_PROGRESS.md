@@ -1019,3 +1019,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] 440 tests in 54 focused suites passed with six workers and unchanged timeouts. First unrestricted run had a walking timeout and a missing approach lamp. Reserved the approach first and repeated both suites and the matrix. Typecheck, build and diff check passed.
 - [x] Reviewed selected views of the island, stadium, lake, and bridge in daylight and at night. 64 frames per browser in ~/Projects/Qubit-City-Review/map-audit/headland/ with changes.jpg and compare.jpg. WebKit succeeded separately after exit 143 in the combined run.
 - [ ] Compact the remaining east-west layout, replot the airport relative to the sports district and continue inter-block planting. Minimap interaction, live agent traversal and performance remain unverified.
+
+### Airport relocation and arrivals | 536e1a2f and 9f6a8ec6
+- [x] Move the terminal 112 plan units north and secondary runway 296 north. Recut the headland, add remote stands and taxiways, move the through-tram and express stop, and connect the arrivals loop to three new crossings. Preserve road coordinates north of row zero in vehicle diversion searches.
+- [x] 442 tests passed in 54 focused suites. Updated the old 17-crossing inventory to 20 with explicit checks of the new locations and two-direction yielding. Typecheck, production build and diff check passed.
+- [x] Captured 72 frames per browser in Chromium, Firefox and WebKit. Inspected selected terminal, apron, interchange, and overview frames. Split the tree beds around the access lane and included bus shelters in the captures. Evidence at ~/Projects/Qubit-City-Review/map-audit/terminal/{changes,compare}.jpg.
+- [ ] The airport remains west of the stadium. Continue compacting the wider island and landscaping remaining blocks. The additional stands are static. Interactive minimap, live boarding, full frame inspection and performance remain unverified.
