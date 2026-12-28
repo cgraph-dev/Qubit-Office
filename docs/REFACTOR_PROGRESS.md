@@ -1238,3 +1238,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Replaced an assertion taken mid-reverse at 60 seconds with a bounded check for exact docking after the stop. All 235 tests in 30 suites, typecheck and production build passed. Geography covered 39 paths, 53,413 walking cells, 49 sites and 117 footprints. Mainland, sidewalk, fleet and contact checks passed.
 - [x] Inspected 24 timed and day/night views in ~/Projects/Qubit-City-Review/map-audit/verges/pickups-review.png with originals in pickups/ and pickups-*.log alongside.
 - [ ] Continue shoreline and vegetation clipping at the lake outlet, trail crossings, building fences and road visibility. Mixed traffic beyond the tested encounters remains open. Pickup cars have no passenger booking.
+
+### Mountain water and footbridges | 7d7662f6
+- [x] Traced both upper banks as one open contour to the first bridge. Updated the vegetation exclusion area and fitted the shared planks and posts to each span. Removed highlights crossing both mouths of the downstream lake.
+- [x] Inspected day/night captures of five locations and rechecked the lower lake after the second change. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/banks-review.png and banks-*.log. Fixed a stale patch reference caught by typecheck and capture. Final typecheck, production build, mainland connectivity and 235 tests across 30 suites passed. Geography passed before the lower lake paint change with 39 paths, 53,413 walking cells and 117 footprints.
+- [ ] Lower lake corners still turn abruptly. Continue the island-wide road, vegetation, fence and shoreline overlap review.
