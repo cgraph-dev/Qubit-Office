@@ -163,6 +163,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['signalCampus',3464,368,1.5],['signalFire',1184,605,1.65],['signalEast',1216,165,1.68],
           ['precinctGuide',1000,190,1.9],['eastGuide',2140,367,1.5],
           ['lightOrchard',1512,1100,1.35],['lightEstate',2220,954,1.25],
+          ['lakeNorthDeck',1880,-376,3],['lakeSouthDeck',1990,-192,2.7],['lakeEastDeck',2112,-40,2.65],['lakeOutlet',1941,-226,4],
           ['airportWest',2790,-656,.94],['cityCourt',1298,92,1.86],['outlet',1256,-942,2.1],['meltHigh',1300,-804,2],['meltLow',1264,-640,2],
           ['peakParking',406,-516,1.52],['westParking',2760,-348,1.24],['eastParking',3812,-348,1.24],['airParking',3280,-682,1.38],['lakeParking',5190,300,.79],['alpineGroves',1070,-774,.29],['upperPines',1084,-1448,.228],['valleyGroves',1310,-416,.38],
           ['zooShore',3010,520,1.34],['rescueCurb',4100,514,.99],

@@ -1,6 +1,6 @@
 import {it,expect} from 'vitest';
 import {directions,walking,lots} from './harbor';
-import {bayPalms,bayPalmBounds,lagoonLights,lagoonSeats,farmLights,farmMills,orchardLane,farmLane,alpineTrails,deltaTrails,deltaSeats} from './reservePlan';
+import {valleyDecks,bayPalms,bayPalmBounds,lagoonLights,lagoonSeats,farmLights,farmMills,orchardLane,farmLane,alpineTrails,deltaTrails,deltaSeats} from './reservePlan';
 
 it('connects each island lookout and the alpine circuit to existing sidewalks',()=>{
   for(const [x,y] of [...deltaSeats,[1880,-376],[2152,-196],[1776,-120]]){
@@ -9,6 +9,13 @@ it('connects each island lookout and the alpine circuit to existing sidewalks',(
   }
 });
 it('keeps the path anchors and bridge decks on the walk mesh',()=>{
+  for(const [x,y,u,v] of valleyDecks){
+    const steps=Math.ceil(Math.hypot(u-x,v-y)/4);
+    for(let i=0;i<=steps;i++){
+      const col=Math.round((x+(u-x)*i/steps)/4),row=Math.round((y+(v-y)*i/steps)/4);
+      expect(walking.walkable(col,row),`deck at ${col},${row}`).toBe(true);
+    }
+  }
   for(const route of [...deltaTrails,...alpineTrails]){
     for(let i=0;i<route.length;i+=2)expect(walking.walkable(route[i]/4,route[i+1]/4),route.slice(i,i+2).join(',')).toBe(true);
   }
