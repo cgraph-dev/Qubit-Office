@@ -41,7 +41,7 @@ export function facadeHeight(id: string, lots: Record<string, [number, number, n
 // Width available between the neighbouring approach lanes. Coordinates
 // remain fixed so widening a shop never moves its gate or transit stop.
 const spans: Record<string, number> = {
-  tech:80, brokerage:70,
+  tech:82, brokerage:70,
   police: 110,
   station: 112,
   cafe: 66,
