@@ -1271,3 +1271,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Final typecheck, production build and 239 tests across 30 suites passed, including continuous aisle access, routes from all decks to the pier, lamp placement and canopy bounds. Mainland, sidewalk and geography checks passed on the new layout before final lamp placement (53,804 walking cells).
 - [x] Inspected 16 day/night captures. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/promenade-review.png and promenade-comparison.png (previous left, current right). Original frames in promenade/ and logs alongside.
 - [ ] Continue commercial street and harbor fence openings, road borders, vegetation and shore clearance beyond South Beach.
+
+### Harbor entrance | 51696fdf
+- [x] Separated the public walk from both freight lanes. Shifted cargo, fenced the customs entrance and connected the landing and office to the public decks. Kept the corridor open before routing to prevent a shortcut across the east loading lane.
+- [x] 239 tests passed in 30 suites including both directions to customs and a footprint check limited to the exact public strip. Typecheck, production build, mainland, sidewalks and geography passed (53,767 walking cells).
+- [x] Inspected 14 day/night captures. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/customs-review.png and customs-comparison.png (previous above, current below). Original frames in customs/ and logs alongside.
+- [ ] Continue commercial street, fence, tree and shore clearance checks beyond the harbor.

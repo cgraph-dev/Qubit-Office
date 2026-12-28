@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Separamos a entrada pública do porto das faixas de carga e ligamos a alfândega ao cais por uma passagem de pedestres.
 - Ligamos os quatro mercados da praia aos cinco acessos por passarelas de madeira. Reorganizamos as árvores e os canteiros da avenida e afastamos os postes dos cruzamentos.
 - Corrigimos os acessos de madeira que cobriam as calçadas das casas ao norte. Recuamos as sebes da trilha e plantamos os quintais do vale.
 - Ligamos as seis casas junto ao lago a dois jardins com quatro bancos públicos. Ajustamos as cercas, as árvores e os postes de luz para manter os passeios livres.
