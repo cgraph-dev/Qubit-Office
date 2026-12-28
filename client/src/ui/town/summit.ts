@@ -88,7 +88,6 @@ export function* buildSummit(layers: StreetLayer[]){
   c.restore();
   const channel=c.createLinearGradient(0,-968,0,-580);
   channel.addColorStop(0,'#153f7500');channel.addColorStop(.36,'#13376473');channel.addColorStop(1,'#153f7500');
-  c.fillStyle=deep;c.fill(throat);
   c.save();c.clip(lake);
   const flow=new Path2D(meltwater);
   c.strokeStyle=channel;c.lineWidth=32;c.stroke(flow);c.restore();
