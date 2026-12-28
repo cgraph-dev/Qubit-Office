@@ -5,15 +5,23 @@ export const headlands=[
   'M3940 1176 C4076 1104 4252 1116 4312 1216 Q4360 1280 4288 1352 C4248 1416 4328 1484 4168 1548 C4072 1588 3968 1508 3824 1544 Q3664 1572 3696 1488 C3724 1416 3892 1452 3896 1344 Q3860 1212 3940 1176Z',
 ];
 export const slipways=[3376,3520,3664,3808];
-export const harborTrails=[
+export const harborDecks=[[3220,1224,3964,1224]];
+export const fingerWidth=20;
+export const fingerEnd=1376;
+// Each pier carries two adjacent navigation columns. Centre the planks
+// between them and split the seaward rail around the full deck width.
+export const fingers=slipways.map(x=>({x:x+2,left:x+2-fingerWidth/2,right:x+2+fingerWidth/2}));
+export const harborApproaches=[
   [3008,1080,3008,1224,3008,1352,3072,1456,3200,1464,3376,1464,3424,1488,3376,1512,3200,1496,3056,1496,2980,1420,3008,1352],
   [3008,1352,3200,1352,3200,1224,3008,1224],
-  [3200,1224,3984,1224,4144,1224,4144,1080],
+  [3200,1224,3220,1224],[3964,1224,3984,1224,4144,1224,4144,1080],
   [3984,1224,3984,1392,3888,1472,3776,1472,3744,1496,3784,1516,3968,1488,4112,1488,4208,1416,4208,1272,4144,1224],
   [3984,1392,4208,1392],
   [3100,1352,3100,1340,3108,1340,3108,1352],
   [4028,1488,4028,1476,4036,1476,4036,1488],
-  ...slipways.map(x=>[x,1224,x,1368,x+4,1368,x+4,1224]),
+];
+export const harborTrails=[
+  ...harborApproaches,...harborDecks,
+  ...slipways.map(x=>[x,1224,x,fingerEnd-8,x+4,fingerEnd-8,x+4,1224]),
 ];
 export const harborSeats=[[2980,1420],[3160,1352],[3376,1512],[3776,1472],[4104,1392],[4208,1272]];
-export const harborDecks=[[3220,1224,3964,1224]];

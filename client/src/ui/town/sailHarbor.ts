@@ -7,12 +7,13 @@ import {tools} from '../../world/render/drawingTools';
 import {windowFrame} from './windowFrame';
 import {meadowMaterial} from './mapTerrainDetails';
 import {ridgeTrail,trailPath} from './ridgeTrail';
+import {gardenFence, hedge} from './gardenStreets';
 import {jetty} from './gardenWater';
 import {streetProp} from './streetProps';
 import {coconut} from './palm';
 import {vessel,sailings} from './harborFleet';
 import {southLinks} from './mainland';
-import {headlands,harborDecks,harborTrails,slipways} from './soundPlan';
+import {headlands,harborDecks,harborTrails,harborApproaches,fingerWidth,fingerEnd,fingers} from './soundPlan';
 import {groundTiles} from './groundTiles';
 import {beacon} from './beacon';
 import type {StreetLayer} from './frontage';
@@ -60,6 +61,40 @@ function club(c:C,t:number,night:number){
   c.restore();
 }
 
+function boardwalk(c:C){
+  const [left,y,right]=harborDecks[0];
+  const {box}=tools(c);
+  const half=11;
+  for(const pier of fingers)jetty(c,pier.x,y+half,fingerEnd,fingerWidth);
+  // Keep the edge shadow and handrails out of all four openings.
+  box(left,y-half,right-left,2*half,'#5b3733');
+  for(let x=left;x<right;x+=4){
+    box(x,y-half+1,3.55,2*half-2,x%8?'#bc7747':'#ce8956');
+    box(x,y-half+1,.65,2*half-2,'#ffcb87');
+    for(const dy of [-8,8])box(x+1,y+dy,1,.7,'#713748');
+  }
+  function rail(a:number,b:number,v:number){
+    const count=Math.ceil((b-a)/16);
+    box(a,v,b-a,4,'#102e444a');
+    box(a,v-3,b-a,3,'#562f30');
+    box(a,v-3,b-a,1,'#ffbf74');
+    for(let i=0;i<=count;i++){
+      const x=a+(b-a)*i/count;
+      box(x-1.6,v-5,3.2,6,'#42303a');
+      box(x-1,v-4,1,4,'#b3754d');
+      box(x-1.4,v-5,2.8,1.3,'#ffe79d');
+    }
+  }
+  rail(left,right,y-half);
+  let start=left;
+  for(const pier of fingers){
+    rail(start,pier.left,y+half);
+    box(pier.left+1,y+half-1,fingerWidth-2,1,'#ffc980');
+    start=pier.right;
+  }
+  rail(start,right,y+half);
+}
+
 export function* buildSailHarbor(layers:StreetLayer[]){
   const tile=document.createElement('canvas');
   tile.width=4560;tile.height=1632;
@@ -70,7 +105,8 @@ export function* buildSailHarbor(layers:StreetLayer[]){
   meadowMaterial(c,land);
   const paths=[...harborTrails,...southLinks];
   const trail=trailPath(paths);
-  ridgeTrail(c,trail,paths,.8);
+  const dirt=[...harborApproaches,...southLinks];
+  ridgeTrail(c,trailPath(dirt),dirt,.8);
   const room=canopyClearance(c,[{path:trail,radius:10}]);
   const rng=mulberry32(7181);
   for(let y=1132;y<1580;y+=12){
@@ -85,7 +121,7 @@ export function* buildSailHarbor(layers:StreetLayer[]){
       if(c.isPointInStroke(land,u,v)){
         if(rng()<.5){
           const height=24+rng()*18,side=rng()>.5?1:-1;
-          if(room(a,b,40,height+12))coconut(c,a,b,height,side,0);
+          if(room(a,b,1.55*height,1.5*height))coconut(c,a,b,height,side,0);
         }
         continue;
       }
@@ -95,22 +131,21 @@ export function* buildSailHarbor(layers:StreetLayer[]){
       c.drawImage(s.canvas,a-s.ax*k,b-s.ay*k,s.width*k,s.height*k);
     }
   }
-  c.fillStyle='#f0c983';c.fillRect(3096,1330,16,16);
-  for(const x of slipways)jetty(c,x,1224,1376,18);
-  for(const [x,y,u,v] of harborDecks){
-    if(x===u)jetty(c,x,y,v,20);
-    else {c.save();c.translate(x,y);c.rotate(-Math.PI/2);jetty(c,0,0,u-x,22);c.restore();}
+  boardwalk(c);
+  // The garden rails stop outside both door approaches and the seat lane.
+  for(const [left,right] of [[3026,3084],[3124,3182]]){
+    gardenFence(c,left,right,1340);
+    hedge(c,left+4,1247,right-4,1247);
+  }
+  for(const [left,right] of [[3992,4016],[4048,4080]]){
+    hedge(c,left,1470,right,1470);
+    gardenFence(c,left-1,right+1,1475);
   }
   for(const x of [3040,3084,3128,3172])coconut(c,x,1270,26+(x%5),x>3104?1:-1,0);
   for(const x of [3032,3144])bed(c,x,1338,32,1);
   for(const x of [3056,3084,3112,3140,3168]){
     const s=streetProp('bush',x,1248,x);
     c.drawImage(s.canvas,x-s.ax,1248-s.ay,s.width,s.height);
-  }
-  // Mooring access breaks the handrail at every finger.
-  for(const x of slipways){
-    c.fillStyle='#be7f4f';c.fillRect(x-8,1232,16,5);
-    c.fillStyle='#f9c581';c.fillRect(x-8,1235,16,.8);
   }
   const tower=beacon(4032,1464,false);
   tower.glow=(ctx,t,n)=>lamp(ctx,8064,2837,36,n*(.7+.3*Math.sin(t*.86)));
@@ -141,7 +176,7 @@ export function* buildSailHarbor(layers:StreetLayer[]){
 
 export function sailHarborLife(c:C,t:number,night:number){
   const {oval,box}=tools(c);
-  for(const [i,x] of slipways.entries()){
+  for(const [i,{x}] of fingers.entries()){
     for(const side of [-1,1]){
       const a=x+side*35;
       const b=1314+side*21+Math.sin(t*1.6+i+side);
@@ -149,11 +184,12 @@ export function sailHarborLife(c:C,t:number,night:number){
       c.save();c.translate(a,b);c.scale(1.13,1.13);
       vessel(c,sailings[(i+(side+1))%2?1:6],Math.PI/2+.028*Math.sin(t+i),t);
       c.restore();
-      box(x+side*8-1,1368,2,7,ink);box(x+side*8-1,1367,2,2,cream);
-      lamp(c,x+side*8,1368,12,night,'amber');
+      const post=x+side*(fingerWidth/2-1);
+      box(post-1,fingerEnd-8,2,7,ink);box(post-1,fingerEnd-9,2,2,cream);
+      lamp(c,post,fingerEnd-8,12,night,'amber');
     }
     for(let j=0;j<16;j++){
-      const u=x+62+Math.sin(t*.6+j)*12,v=1250+(j*59)%157;
+      const u=x+52+Math.sin(t*.6+j)*9,v=1250+(j*59)%124;
       box(u,v,4+Math.sin(t+j)*2,1,'#a2f6ec9c');
     }
   }
