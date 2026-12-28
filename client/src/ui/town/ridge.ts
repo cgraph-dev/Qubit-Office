@@ -2,6 +2,15 @@ import { valleySeats } from './valley';
 import { terraceSeats } from './summitPlan';
 import { alpineTrails } from './reservePlan';
 import { cottagePaths } from './residential';
+// Birdwatching bays sit outside the loop, clear of the carousel canopy.
+export const creekBays=[[24,-84,-68],[148,-88,-76]] as const;
+export const creekSeats=creekBays.map(([x,y])=>[x*2,y*2] as const);
+export const creekWalks=[
+  [32,-44,32,-68,8,-68,8,-44,32,-44],
+  [20,-44,20,-28,24,-28,24,-44],
+  [112,-44,136,-76,148,-76,172,-92,216,-100,260,-104,284,-72],
+  ...creekBays.map(([x,y,lane])=>[x,lane,x,y,x+4,y,x+4,lane]),
+];
 // Same four-unit lattice as the streets. Art is half the simulation scale.
 export const ridgePaths = [
   ...cottagePaths,
@@ -9,10 +18,7 @@ export const ridgePaths = [
   [1784,-352,1764,-368,1764,-372,1784,-356,1784,-352], [2152,-196,2176,-192,2176,-188,2152,-192,2152,-196],
   [536,-152,560,-180,596,-192,656,-180,708,-156,740,-128],
   [812,-84,844,-68,844,-12,808,-12],
-  // Follow the dry side of the creek. Keep the bird hides off the through path.
-  [112, -44, 136, -76, 172, -92, 216, -100, 260, -104, 284, -72],
-  [172, -92, 172, -108],
-  [216, -100, 216, -116],
+  ...creekWalks,
   // Return from the high lookout without doubling back along cottage lane.
   [832, -148, 788, -140, 740, -128, 704, -116, 684, -96],
   [788, -140, 788, -156],
@@ -45,11 +51,11 @@ export const ridgePaths = [
   [444, -104, 468, -104, 468, -108, 524, -108, 524, -112, 536, -112],
   [536, -152, 536, -112, 536, -80, 652, -80],
 ];
-export const creekSeats = [[344, -216], [432, -232]] as const;
+
 export const ridgeBenches = [
   [3528,-736],[4352,-384],[3552,-240],
   [640,-576],[968,-576],[768,-496],[840,-496],
-  [40, -88],
+  [40, -56],
   [1072, -304],
   [1184, -160],
   [1664, -296],

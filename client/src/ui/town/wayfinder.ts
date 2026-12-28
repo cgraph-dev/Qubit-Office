@@ -1,10 +1,12 @@
+import { ridgePaths } from './ridge';
+import { creekDecks } from './creek';
 import { southLinks, landJoins,ridgeLinks } from './mainland';
 import { summitShore,summitLake,meltwater,summitPaths } from './summitPlan';
 import { airfieldScale, northRunwayY, terminalGate, terminalSpan, terminalRunwayY, taxiways } from './terminalPlan';
 import { stadiumScale, lakeAxis, lakeOutline, lakeGate, stadiumTrails } from './stadiumPlan';
 import { headlands as sailCapes, harborTrails } from './soundPlan';
 import { deltaShore,alpineLake,alpineRiver,lagoons,deltaTrails,alpineTrails } from './reservePlan';
-import { hillside, hillRoad } from './hillPlan';
+import { hillside, hillRoad, hillWalks } from './hillPlan';
 import { surfEast, southBeach, surfPoints, surfY } from './southBeachPlan';
 import { arena } from './nationalStadium';
 import { marinaSpans } from './marinaPlan';
@@ -189,7 +191,7 @@ export function wayfinder(
     c.stroke(new Path2D(meltwater));
     c.fillStyle='#11324b';c.fill(new Path2D([summitLake,alpineLake,...lagoons].join(' ')));
     c.strokeStyle='#c9a76e';c.lineWidth=7;
-    for(const points of [...ridgeLinks,...southLinks,...summitPaths,...stadiumWalks,...stadiumTrails,...deltaTrails,...alpineTrails,...harborTrails]){
+    for(const points of [...ridgePaths,...hillWalks,...ridgeLinks,...southLinks,...summitPaths,...stadiumWalks,...stadiumTrails,...deltaTrails,...alpineTrails,...harborTrails]){
       c.beginPath();
       for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
       c.stroke();
@@ -222,6 +224,10 @@ export function wayfinder(
     c.beginPath();c.roundRect(arena.x-880,arena.y-530,1760,1060,530);c.fill();
     c.fillStyle='#6ec487';c.fillRect(arena.x-arena.length/2,arena.y-arena.width/2,arena.length,arena.width);c.restore();
     c.fillStyle='#cc9559';
+    for(const {x,y,length,vertical} of creekDecks){
+      if(vertical)c.fillRect(x-4,y,8,length);
+      else c.fillRect(x,y-4,length,8);
+    }
     for(const [a,b,y] of footbridges) c.fillRect(a,y-4,b-a,8);
     c.resetTransform();
     for (const id of sites) {

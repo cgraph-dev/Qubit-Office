@@ -1,3 +1,4 @@
+import { creekChannel, creekTimber, creekLife, creekDecks } from './creek';
 import { bridgeKerb } from './fireflyRiver';
 import { canopyClearance } from './canopyClearance';
 import { hillRoad } from './hillPlan';
@@ -22,7 +23,7 @@ import { fairground } from '../../art/town/greenway';
 import { residentialPlot, residentialGround } from './residential';
 import { bed, wind } from '../../art/town/horticulture';
 import { dryCoast, snowDepth, aridity } from './biomes';
-import { ridgePaths, ridgeBenches } from './ridge';
+import { creekBays, ridgePaths, ridgeBenches } from './ridge';
 import { cityWidth, roads, riverBridge } from './geography';
 import { meltwater } from './summitPlan';
 import { ridgeLinks } from './mainland';
@@ -36,13 +37,13 @@ export const margin = { side: 156, north: headlandNorth, south: 48 };
 
 export const ridgeLand =
   'M3 773 Q-38 767 -34 680 C-29 598 -146 632 -120 480 C-113 430 -117 367 -78 310 ' +
-  'Q-152 215 -74 127 C-42 85 -143 9 -67 -57 Q-14 -89 74 -132 ' +
-  'C-16 -157 -122 -110 -120 -268 C-142 -354 -78 -366 -76 -438 Q-68 -536 42 -536 Q98 -536 94 -582 C138 -532 182 -596 302 -560 Q378 -530 452 -546 C514 -530 554 -566 634 -556 C752 -532 824 -572 854 -536 Q874 -526 884 -504 ' +
+  'Q-152 215 -74 127 C-42 85 -143 9 -67 -57 Q-14 -89 36 -112 C62 -124 57 -134 26 -139 ' +
+  'C-36 -149 -122 -120 -120 -268 C-142 -354 -78 -366 -76 -438 Q-68 -536 42 -536 Q98 -536 94 -582 C138 -532 182 -596 302 -560 Q378 -530 452 -546 C514 -530 554 -566 634 -556 C752 -532 824 -572 854 -536 Q874 -526 884 -504 ' +
   'C912 -548 1050 -472 1210 -531 Q1410 -586 1556 -430 C1652 -386 1620 -570 1832 -534 Q1940 -500 2064 -538 ' +
   'C2256 -582 2402 -416 2352 -308 Q2300 -228 2376 -156 L2350 -84 ' +
   'C2330 -34 2384 20 2370 106 Q2356 154 2372 244 C2392 332 2348 349 2364 427 ' +
   'Q2400 584 2316 618 L2294 614 Q2322 580 2321 543 V3 H3Z';
-export const ridgeRiver = 'M426 -204 C380 -102 148 -175 90 -85 Q55 -52 69 5';
+export const ridgeRiver = creekChannel;
 // Channel irrigation and raised rows on the two terraces beside the farm lane.
 // Raised borders sit in the gaps
 // between the walking loop and the seats, leaving their fronts open.
@@ -76,9 +77,12 @@ export function* headlands() {
   dryCoast(c);
   const river = new Path2D(ridgeRiver);
   const trail=trailPath(ridgePaths);
-  stroke(river, 32, '#476958');
-  stroke(river, 26, '#96dad1');
-  stroke(river, 21, '#3089ac');
+  stroke(river, 35, '#496749');
+  stroke(river, 32, '#88975d');
+  stroke(river, 29, '#8bdac8');
+  stroke(river, 26, '#4ab6bc');
+  stroke(river, 22, '#3199b7');
+  stroke(river, 15, '#287fa7');
   c.lineCap = 'round';
   const cascade=new Path2D(meltwater);
   stroke(cascade,66,'#466942');
@@ -98,24 +102,6 @@ export function* headlands() {
     c.beginPath();
     c.ellipse(x / 2, y / 2, 14, 9, 0, 0, Math.PI * 2);
     c.fill();
-  }
-  c.fillStyle = '#24324688';
-  c.fillRect(32, -51, 69, 18);
-  for (let x = 32; x <= 98; x += 3) {
-    c.fillStyle = x % 2 ? '#915c39' : '#c08e52';
-    c.fillRect(x, -52, 3, 16);
-    c.fillStyle = '#ffda91';
-    c.fillRect(x, -51, 0.6, 14);
-  }
-  for (const y of [-53, -37]) {
-    c.fillStyle = '#533836';
-    c.fillRect(32, y, 69, 1.5);
-    for (let x = 32; x <= 98; x += 11) {
-      c.fillStyle = '#503530';
-      c.fillRect(x, y - 2, 3, 5);
-      c.fillStyle = '#e7b671';
-      c.fillRect(x, y - 2, 3, 1.5);
-    }
   }
   let seed = 937;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -250,6 +236,11 @@ export function* headlands() {
   }
   c.restore();
   hillGround(c);
+  creekTimber(c);
+  for(const [x,y] of creekBays){
+    hedge(c,x-11,y-10,x+11,y-10);
+    gardenFence(c,x-12,x+12,y-7);
+  }
   residentialGround(c,true);
   // Clip terrain only. The bluff trees and viewing decks project
   // beyond the land mask and must keep their whole silhouette.
@@ -276,7 +267,14 @@ export function* headlands() {
     trail.moveTo(x,y);
     for(let i=0;i<rest.length;i+=2)trail.lineTo(rest[i],rest[i+1]);
   }
+  const edges=new Path2D();
+  for(const [x,y] of creekBays)edges.rect(x-14,y-17,28,26);
+  for(const {x,y,length,vertical} of creekDecks){
+    if(vertical)edges.rect(x-12,y-4,24,length+8);
+    else edges.rect(x-4,y-12,length+8,24);
+  }
   const room=canopyClearance(c,[
+    {path:edges,radius:1,solid:true},
     {path:trail,radius:8},{path:new Path2D(hillRoad),radius:19},
     {path:river,radius:14},{path:cascade,radius:28},{path:alpine,radius:12}
   ]);
@@ -446,11 +444,7 @@ export function ridgeLife(c: CanvasRenderingContext2D, t: number, night=0) {
     c.restore();
   }
   fairground(c, t, night);
-  c.fillStyle = '#c0f9f8';
-  for (let i = 0; i < 14; i++) {
-    const y = (i * 17 + t * 7) % 29;
-    c.fillRect(57 + (i % 5) * 3 + Math.sin(y / 7), -32 + y, 2, 0.6);
-  }
+  creekLife(c,t,night);
   c.save();
   c.translate(536, -174);
   const light = c.createRadialGradient(0, -3, 1, 0, -3, 17 + Math.sin(t * 7));

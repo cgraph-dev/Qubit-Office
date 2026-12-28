@@ -96,17 +96,6 @@ export function hillGround(c:C){
     }
     c.restore();
   }
-  // Timber footbridge spans both banks, with the rails outside the walking lane.
-  c.fillStyle='#503e3a';
-  c.fillRect(251,-168,18,48);
-  for(let y=-167;y<-120;y+=3){
-    c.fillStyle=y%2?'#c08854':'#b57845';
-    c.fillRect(252,y,16,2.7);
-    for(const x of [251,267]){
-      c.fillStyle=y%9===-5?'#5c3940':'#edbc7a';
-      c.fillRect(x,y,2,3);
-    }
-  }
   c.beginPath();
   c.ellipse(402,-288,38,30,0,0,Math.PI*2);
   c.fillStyle=stone;

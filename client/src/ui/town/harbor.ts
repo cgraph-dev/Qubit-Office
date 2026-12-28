@@ -1,3 +1,4 @@
+import { passingRows } from './creek';
 import { shorelinePainter } from "./shoreUnderlay";
 import { paintLifts } from "./tideGates";
 import { coastalYacht } from './yacht';
@@ -656,14 +657,14 @@ for (const points of ridgeLinks) trace(routes,northRows,points);
 for (const points of summitPaths) trace(routes, northRows, points);
 // The ten-unit ridge paths fit a second four-unit return beside the seats
 // and cottage thresholds. Keep the creek bridge on its existing deck.
-for (const [x,y] of [[788,-156],[740,-144],[216,-116],[172,-108],[332,-80],
+for (const [x,y] of [[788,-156],[740,-144],[332,-80],
   [208,-60],[420,-56],[244,-36],[280,-36],...cottages.map(({x,y})=>[x,y])]) {
   trace(routes,northRows,[x,y,x+4,y,x+4,y+4,x,y+4]);
 }
 for (const [x,y] of [[364,-40],[276,-12],[484,-4]]) {
   trace(routes,northRows,[x,y,x+4,y,x+4,y-4,x,y-4]);
 }
-trace(routes,northRows,[20,-44,20,-48,24,-48,24,-44]);
+for(const line of passingRows)trace(routes,northRows,line);
 reserveStreetFeet(routes, northRows, benches, promenade);
 export const walking = {
   walkable(x: number, y: number) {
