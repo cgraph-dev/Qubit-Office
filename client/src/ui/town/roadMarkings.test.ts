@@ -1,3 +1,5 @@
+import { campusPairs, campusZebras } from './campusMarkings';
+import { circuitDividers } from './expansion';
 import { expressY, terminalCrossings } from './terminalPlan';
 import { cycleSections } from './cycleways';
 import { expect, it } from 'vitest';
@@ -138,4 +140,21 @@ it('fits the north pair between the preceding arrows and the suburban zebra',()=
     expect(arrow.x+6).toBeLessThan(664-14);
     expect(arrow.x-530).toBeGreaterThanOrEqual(112);
   }
+});
+
+it('centres eastern markings on actual straight lanes and keeps arrows clear of crossings',()=>{
+  const centre=circuitDividers.split(/(?=M)/).flatMap(track);
+  expect(campusZebras).toHaveLength(20);
+  expect(campusPairs).toHaveLength(29);
+  for(const p of [...campusPairs,...campusZebras]){
+    for(const delta of [-7,0,7]){
+      const x=p.x+(p.vertical?0:delta),y=p.y+(p.vertical?delta:0);
+      expect(centre.some(q=>Math.hypot(q.x-x,q.y-y)<1),[x,y].join(',')).toBe(true);
+    }
+  }
+  for(const p of campusPairs){
+    for(const q of campusZebras)expect(Math.hypot(p.x-q.x,p.y-q.y)).toBeGreaterThan(30);
+    for(const q of campusPairs)if(q!==p)expect(Math.hypot(p.x-q.x,p.y-q.y)).toBeGreaterThanOrEqual(112);
+  }
+  expect(centre.filter(p=>Math.abs(p.x-4532)<1 && p.y>=270 && p.y<300)).toHaveLength(30);
 });

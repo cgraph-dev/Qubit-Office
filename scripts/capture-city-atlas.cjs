@@ -162,6 +162,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['signalNorth',640,70,1.35],['signalSouth',680,278,1.35],['signalWest',168,492,1.45],
           ['signalCampus',3464,368,1.5],['signalFire',1184,605,1.65],['signalEast',1216,165,1.68],
           ['precinctGuide',1000,190,1.9],['eastGuide',2140,367,1.5],
+          ['tennisMerge',4512,210,.94],['tennisSouth',4300,364,1.33],['lakePaint',5200,272,.92],['marketRoad',5200,876,.84],['ringPaint',3288,-648,1.35],['ringArm',2756,-348,1.55],
           ['duneNorth',5900,270,1.56],['duneTurn',5836,585,1.24],['duneSouth',5670,830,1.15],['duneCoast',5720,553,.41],
           ['schoolEast',3968,466,1.85],['schoolWest',3560,466,1.85],['lakeEast',5512,484,.76],['lakeWest',4888,484,.76],['eastReturn',5648,446,.91],['westReturn',4752,446,.91],
           ['valleyGarden',1576,-146,1.67],['valleyCross',1232,-205,1.64],
