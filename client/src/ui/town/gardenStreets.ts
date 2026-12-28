@@ -160,7 +160,7 @@ export function campusYards(c:C){
 // Stop short of the cross walks at the front of each shop.
 export const financeBorders = [
   {walk:816,x:822,top:460,bottom:552,width:6,roots:[474,490,506,522,538]},
-  {walk:920,x:927.5,top:440,bottom:548,width:7,roots:[455,472,489,506,523,537]},
+  {walk:924,x:930,top:440,bottom:548,width:4,roots:[455,472,489,506,523,537]},
 ];
 export const cityBorders = [
   ...financeBorders,

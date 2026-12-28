@@ -444,6 +444,9 @@ it('connects both civic doors to the theatre crossing without cutting through th
 
 it('keeps the Exchange and bank through walks clear of the planted returns',async()=>{
   const {financeBorders}=await import('./gardenStreets');
+  const {frontageWidth}=await import("../../art/town/projection");
+  const [fx,,span]=doors.brokerage;
+  expect(financeBorders[1].walk-fx-frontageWidth("brokerage",span)/2).toBeGreaterThanOrEqual(4);
   for(const {walk,x,top,bottom,width,roots} of financeBorders){
     expect(x-width/2-walk).toBeGreaterThanOrEqual(3);
     for(const root of roots){
