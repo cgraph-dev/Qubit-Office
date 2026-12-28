@@ -1,6 +1,7 @@
+import { track } from './streetTrack';
 import { expect, it } from 'vitest';
 import { directions, height, lots, network } from './harbor';
-import { crossings, marketSites, pierAxis, pierEnd, sandGates, southSeats, southWalks, surfY } from './southBeachPlan';
+import { dunePalms, duneShades, parkBend, parkTurn, crossings, marketSites, pierAxis, pierEnd, sandGates, southSeats, southWalks, surfY } from './southBeachPlan';
 
 it('keeps new beach routes on the grid, with stalls clear of entrances',()=>{
   for(const path of southWalks)for(const value of path)expect(value%4).toBe(0);
@@ -16,4 +17,17 @@ it('connects the original beach, stadium and every new public seat',()=>{
     expect(path.slice(-2)).toEqual([pierAxis*2,pierEnd*2]);
   }
   expect(directions(lots.beach[0],lots.beach[1],pierAxis*2,pierEnd*2).slice(-2)).toEqual([pierAxis*2,pierEnd*2]);
+});
+
+it('reserves the entire parkway sidewalk under the eastern dune bend',()=>{
+  const road=track(`M${parkBend.east} 176${parkTurn}`);
+  const crowns=dunePalms.map(({x,y,h})=>({x,y,r:Math.ceil(h*.72)}));
+  const seats=duneShades.map(({x,y})=>({x,y:y-4,r:25}));
+  const assets=[...crowns,...seats];
+  for(const [i,p] of assets.entries()){
+    const clearance=Math.min(...road.map(q=>Math.hypot(p.x-q.x,p.y-q.y)));
+    expect(clearance-p.r).toBeGreaterThan(26);
+    for(const q of assets.slice(i+1))
+      expect(Math.hypot(p.x-q.x,p.y-q.y)).toBeGreaterThan(p.r+q.r);
+  }
 });
