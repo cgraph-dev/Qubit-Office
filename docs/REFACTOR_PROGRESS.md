@@ -1243,3 +1243,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Traced both upper banks as one open contour to the first bridge. Updated the vegetation exclusion area and fitted the shared planks and posts to each span. Removed highlights crossing both mouths of the downstream lake.
 - [x] Inspected day/night captures of five locations and rechecked the lower lake after the second change. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/banks-review.png and banks-*.log. Fixed a stale patch reference caught by typecheck and capture. Final typecheck, production build, mainland connectivity and 235 tests across 30 suites passed. Geography passed before the lower lake paint change with 39 paths, 53,413 walking cells and 117 footprints.
 - [ ] Lower lake corners still turn abruptly. Continue the island-wide road, vegetation, fence and shoreline overlap review.
+
+### Lower lake bends | 553502e1
+- [x] Rounded both inlet and outlet banks. Shared their footprint with the lake reflections and vegetation checks. Separated visible edges from the continuous river centreline after the connectivity test detected isolated summit water.
+- [x] Final mainland check, typecheck, production build and 235 tests in 30 suites passed. Inspected six day/night frames and the enlarged outlet. Compare the first two rows in ~/Projects/Qubit-City-Review/map-audit/verges/valley-banks-review.png. The projecting bank fragment is gone. A fine join remains on the east rim at double magnification.
+- [ ] Continue the island-wide road, fence, vegetation and shoreline overlap review.
