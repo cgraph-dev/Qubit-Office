@@ -1,3 +1,4 @@
+import { terminalAccess, transferGate, transferRows, transferLoop } from './expansion';
 import { campusDashes, campusPairs, campusZebras } from './campusMarkings';
 import { circuitDividers } from './expansion';
 import { expressY, terminalCrossings } from './terminalPlan';
@@ -165,4 +166,14 @@ it('fits whole dashes outside each eastern crosswalk and approach bar',()=>{
     expect(run).toHaveLength(10);
     expect(run.some(p=>campusZebras.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<=13))).toBe(false);
   }
+});
+
+it('joins the transfer aisle at both ends and crosses the walking spine twice',async()=>{
+  const {network}=await import('./harbor');
+  const loop=track(transferLoop);
+  const links=terminalAccess.filter(p=>p!==transferLoop).flatMap(track);
+  for(const p of [loop[0],loop[loop.length-1]])
+    expect(links.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<2)).toBe(true);
+  for(const y of transferRows)expect([...loop,...links].some(p=>Math.abs(p.x-transferGate)<1 && p.y===y)).toBe(true);
+  for(let y=28;y<=144;y+=4)expect(network.walkable(transferGate/4,y/4)).toBe(true);
 });
