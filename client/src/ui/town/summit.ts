@@ -1,3 +1,5 @@
+import { ridgeTrail } from './ridgeTrail';
+import { bed } from '../../art/town/horticulture';
 import { snowfield } from './biomes';
 import { mulberry32 } from '../../../../shared/hash';
 import { gardenFence, hedge } from './gardenStreets';
@@ -9,7 +11,7 @@ import { streetProp } from './streetProps';
 import { frontage, type StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { groundPitch } from '../../art/town/projection';
-import { mountainLots, meltwater,summitBridges,summitHomes,summitLake,summitPaths,summitShore } from './summitPlan';
+import { terrace, liftBase, mountainLots, meltwater,summitBridges,summitHomes,summitLake,summitPaths,summitShore } from './summitPlan';
 
 type C=CanvasRenderingContext2D;
 const top=-1924;
@@ -68,22 +70,28 @@ export function* buildSummit(layers: StreetLayer[]){
   c.restore();
   // The headlands continue this channel to the lower lake.
   c.lineCap='butt';
-  bands(river,[[66,'#466942'],[60,'#d7c281'],[54,'#8de6ca'],[48,'#289baa'],[34,'#2388a5']]);
-  const flow=c.createLinearGradient(0,-1000,0,-596);
-  flow.addColorStop(0,'#1e648d');flow.addColorStop(.14,'#2388a5');
-  flow.addColorStop(.82,'#2388a5');flow.addColorStop(1,'#298fa1');
-  c.strokeStyle=flow;c.lineWidth=48;c.stroke(river);
+  bands(river,[[70,'#142d3c42'],[66,'#466942'],[60,'#d7c281'],[54,'#8de6ca']]);
   bands(lake,[[18,'#3c6950'],[12,'#dbc487'],[8,'#94e6c6']]);
-  const deep=c.createRadialGradient(1210,-1060,30,1210,-1060,216);
-  deep.addColorStop(0,'#1e648d');deep.addColorStop(.68,'#238eab');deep.addColorStop(1,'#3fbdba');
-  c.save();c.beginPath();c.rect(1210,-1000,80,88);c.clip();
-  c.strokeStyle=flow;c.lineWidth=48;c.stroke(river);c.restore();
+  // Use one depth gradient through the outlet. Repaint the river mouth
+  // over the lake rim so no horizontal line spans the open channel.
+  const deep=c.createRadialGradient(1210,-1060,30,1210,-1060,246);
+  deep.addColorStop(0,'#15416c');deep.addColorStop(.52,'#206e95');
+  deep.addColorStop(.8,'#31a3ac');deep.addColorStop(1,'#298fa1');
   c.fillStyle=deep;c.fill(lake);
+  c.strokeStyle=deep;c.lineWidth=48;c.stroke(river);
+  c.save();c.clip(lake);
+  c.strokeStyle='#9cfde541';c.lineWidth=19;c.stroke(lake);
+  c.strokeStyle='#befbee61';c.lineWidth=6;c.stroke(lake);c.restore();
+  c.strokeStyle=deep;c.lineWidth=48;c.stroke(river);
+  const channel=c.createLinearGradient(0,-968,0,-580);
+  channel.addColorStop(0,'#153f7500');channel.addColorStop(.36,'#13376473');channel.addColorStop(1,'#153f7500');
+  c.strokeStyle=channel;c.lineWidth=32;c.stroke(river);
   c.save();c.clip(land);
   c.lineCap='round';
-  bands(trail,[[23,'#514c34'],[20,'#fff1c0'],[17,'#dba961']]);
+  ridgeTrail(c,trail,summitPaths);
   village(c);
   yield;
+  const [lowerX,lowerY]=liftBase(0),[upperX,upperY]=liftBase(1);
   const clearings=Object.values(mountainLots);
   const rand=mulberry32(27651);
   // Dense stands broken by meadow contours. Reserve space for the crown
@@ -93,7 +101,9 @@ export function* buildSummit(layers: StreetLayer[]){
       const x=col+Math.floor(rand()*11),y=row+Math.floor(rand()*8);
       if(clearings.some(([cx,gate,w,h])=>Math.abs(x-cx)<w/2+12 && y>gate-h-8 && y<gate+30))continue;
       // Keep the lift towers clear between the last cottage and the lookout.
-      if(y>=-876 && y<=-650 && Math.abs(x-(672-(y+688)*184/164))<26)continue;
+      if(y>=upperY-22 && y<=lowerY+28 &&
+        Math.abs(x-(lowerX+(upperX-lowerX)*(y-lowerY)/(upperY-lowerY)))<42)continue;
+      if(x>=terrace.left-18 && x<=terrace.right+18 && y>=terrace.back-4 && y<=terrace.front+28)continue;
       if(y> -794 && y< -624 && x>238 && x<654)continue;
       const stand=Math.sin(x/61+y/44)+Math.cos(y/67-x/75)+Math.cos(x/31);
       if(y> -940 && (stand<.45 || Math.abs(x-1024)<32 && y>=-610))continue;
@@ -150,6 +160,15 @@ export function* buildSummit(layers: StreetLayer[]){
       c.drawImage(pine.canvas,x-pine.ax*k,y-pine.ay*k,pine.width*k,pine.height*k);
     }
   }
+  // Descending spurs overlap the high ridge and terminate behind the
+  // facades, leaving the gate paths and offering court unobstructed.
+  const [ice,iceGate]=mountainLots.cave, [vault,vaultGate]=mountainLots.dungeon;
+  highlands(c,[
+    [ice-32,iceGate-93,1.64],[vault+30,vaultGate-188,1.72],
+    [ice+35,iceGate-62,1.25],[vault-24,vaultGate-140,1.37],
+    [ice-57,iceGate-37,1.04],[vault+46,vaultGate-111,1.13],
+    [ice+68,iceGate-29,.78],[vault-48,vaultGate-96,.88],
+  ]);
   // Root the portals in the snow shelf. The ritual court and its animated
   // stones use the same local gate as visiting agents, below the rock face.
   for(const [id,[x,y,w,h]] of Object.entries(mountainLots)){
@@ -157,7 +176,20 @@ export function* buildSummit(layers: StreetLayer[]){
     const foot=y-court;
     c.save();
     c.translate(x,foot);
+    const shadow=c.createRadialGradient(0,-9,4,0,-9,w*.58);
+    shadow.addColorStop(0,'#12162fcc');shadow.addColorStop(1,'#15193000');
+    c.save();c.scale(1,.29);c.fillStyle=shadow;c.fillRect(-w,-w,w*2,w*2);c.restore();
+    // A broken skirt of scree links the sprite's straight foot to the ground.
+    // Leave the central steps and the processional court clear.
+    const chips=mulberry32(x);
     for(const side of [-1,1]){
+      for(let j=0;j<78;j++){
+        const f=chips(),u=side*w*(.18+.32*f),v=-6+chips()*(4+6*f);
+        const size=.6+chips()*chips()*5;
+        c.fillStyle='#19233977';c.fillRect(u-1,v,size*1.3,size*.48);
+        c.fillStyle=court?'#624156':'#59678b';c.fillRect(u,v-size*.46,size,size*.69);
+        c.fillStyle=court?'#cb918b':'#cfefff';c.fillRect(u,v-size*.46,size*.72,size*.26);
+      }
       for(let j=0;j<4;j++){
         const pine=streetProp('pine',x+side*(w/2+j*9),foot-26-j*12);
         const scale=.64+(j%3)*.22;
@@ -179,6 +211,7 @@ export function* buildSummit(layers: StreetLayer[]){
     if(court)layers.push(ruinCourt(c,x,y));
     layers.push(frontage(id,x,foot,w,Math.round((h-court)*groundPitch)));
   }
+  lakeTerrace(c);
   for(const span of summitBridges)bridge(c,span);
   c.restore();
   const draw=yield* groundTiles(tile,density);
@@ -258,12 +291,15 @@ export function lakeLife(c:C,t:number,night:number){
     c.fillStyle=glow;c.fillRect(1042,-1230,140,140);c.restore();
   }
   waterfall(c,t);
+  riverLight(c,t);
+  lakeLanterns(c,t,night);
   // Light pools are on the ground behind the portal sprites and walkers.
   for(const [id,[x,y,w]] of Object.entries(mountainLots)){
     const ice=id==='cave';
     const foot=y-(ice?0:66);
     c.save();
-    c.translate(x,foot);c.scale(1,.38);
+    c.translate(x,foot);
+    c.scale(1,.38);
     const radius=w*(.46+.035*Math.sin(t*2.7));
     const pool=c.createRadialGradient(0,0,0,0,0,radius);
     pool.addColorStop(0,ice?'#86faff':'#ea8aff');
@@ -279,4 +315,88 @@ export function lakeLife(c:C,t:number,night:number){
       c.fillRect(u,foot-4-f*48,1+j%2,2);c.restore();
     }
   }
+}
+
+const terraceLights=[terrace.left+8,terrace.right-8];
+function lakeTerrace(c:C){
+  const {left,right,front,back}=terrace;
+  const width=right-left;
+  c.save();
+  // Local split-stone piers support the raised cedar deck.
+  c.fillStyle='#192e3959';c.fillRect(left+3,front,width,7);
+  for(let x=left;x<right;x+=12){
+    c.fillStyle='#273449';c.fillRect(x,front-1,12,5);
+    c.fillStyle='#778091';c.fillRect(x+1,front,10,3);
+  }
+  c.fillStyle='#51373b';c.fillRect(left,back,width,front-back);
+  for(let x=left+1;x<right;x+=4){
+    c.fillStyle=x%12===1?'#bd8452':'#ac7046';
+    c.fillRect(x,back,3.7,front-back-1);
+    c.fillStyle='#ebba7e';c.fillRect(x,back,.65,front-back-1);
+    c.fillStyle='#77492e';c.fillRect(x,back+12+x%23,3.7,.7);
+  }
+  for(const y of [front-2,back+2]){
+    c.fillStyle='#543c3a';c.fillRect(left,y-3,width,4);
+    c.fillStyle='#f9c98d';c.fillRect(left,y-3,width,1);
+    for(let x=left;x<=right;x+=12){
+      c.fillStyle='#3c3440';c.fillRect(x-1.6,y-6,3.2,8);
+      c.fillStyle='#be8554';c.fillRect(x-1,y-5,1.5,6);
+      c.fillStyle='#ffd38e';c.fillRect(x-2,y-7,4,2);
+    }
+  }
+  for(const x of [left+16,left+48,right-32])bed(c,x,back+10,16,2);
+  for(const x of terraceLights){
+    c.fillStyle='#182a3e';c.fillRect(x-1,back-6,2,15);
+    c.fillRect(x-3,back-10,6,8);c.fillRect(x-4,back-11,8,2);
+    c.fillStyle='#ffd591';c.fillRect(x-2,back-8,4,5);
+    c.fillStyle='#fff9ce';c.fillRect(x-1,back-8,1,4);
+  }
+  c.restore();
+}
+function lakeLanterns(c:C,t:number,night:number){
+  if(!night)return;
+  c.save();
+  for(const x of terraceLights){
+    const y=terrace.back-6;
+    const glow=c.createRadialGradient(x,y,1,x,y,17+Math.sin(t*2+x));
+    glow.addColorStop(0,'#ffec99');glow.addColorStop(1,'#ff952600');
+    c.globalAlpha=night;c.fillStyle=glow;c.fillRect(x-20,y-20,40,40);
+  }
+  c.restore();
+}
+
+// Follow the same Bézier channel as the ground and leave both bridge decks dry.
+let stream:Path2D|undefined;
+function riverLight(c:C,t:number){
+  stream??=new Path2D(meltwater);
+  c.save();
+  c.beginPath();
+  c.rect(1180,-946,226,126);
+  c.rect(1180,-788,226,132);
+  c.rect(1180,-624,226,40);
+  c.clip();
+  c.lineCap='round';
+  for(let i=0;i<5;i++){
+    c.save();
+    c.translate((i-2)*7+Math.sin(t*1.6+i)*1.3,0);
+    c.setLineDash([2+i,19+i*2,1,13+i]);
+    c.lineDashOffset=-t*(10+i*2)-i*9;
+    c.lineWidth=i%2?.85:1.35;
+    c.strokeStyle=i===0||i===4?'#b9ffdf88':'#bdeeff66';
+    c.stroke(stream);
+    c.restore();
+  }
+  // The lower channel turns east immediately downstream of the bridge.
+  for(const [left,y,right] of summitBridges){
+    const lower=y===summitBridges[1][1];
+    for(let i=0;i<32;i++){
+      const f=(i*.618+t*(.4+i%4*.07))%1;
+      const d=16+f*17;
+      const x=(left+right)/2+(lower?d:-d*d*.0048)+Math.sin(i*2.7+f*.42)*18;
+      c.globalAlpha=.72*Math.sin(Math.PI*f);
+      c.fillStyle=i%3?'#a1f2eb':'#ffffff';
+      c.fillRect(x,y+d,1+i%5,.7+i%2*.5);
+    }
+  }
+  c.restore();
 }

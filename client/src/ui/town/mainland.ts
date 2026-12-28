@@ -1,3 +1,4 @@
+import { ridgeTrail } from './ridgeTrail';
 import { bluffReturn, surfWest, surfY } from './southBeachPlan';
 import { mulberry32 } from '../../../../shared/hash';
 import { meadowMaterial } from './mapTerrainDetails';
@@ -78,7 +79,15 @@ export function* buildMainland(){
       }
     }
     c.lineJoin='round';
-    stroke(trail,19,'#705a42');stroke(trail,16,'#ffe3aa');stroke(trail,13,'#d7aa6e');
+    if(index===0){
+      // Join on the straight section, hiding the duplicate round cap
+      // while keeping the eastern approach open to the crossing.
+      c.save();c.beginPath();c.rect(1820,y,w,h);c.clip();
+      ridgeTrail(c,trail,[...paths,[1800,-756,1960,-640,1712,-608]]);
+      c.restore();
+    }else {
+      stroke(trail,19,'#705a42');stroke(trail,16,'#ffe3aa');stroke(trail,13,'#d7aa6e');
+    }
     const random=mulberry32(191+x);
     for(let b=y+14;b<y+h;b+=12){
       for(let a=x+8;a<x+w;a+=14){

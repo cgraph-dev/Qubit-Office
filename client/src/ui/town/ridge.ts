@@ -1,3 +1,4 @@
+import { terraceSeats } from './summitPlan';
 import { alpineTrails } from './reservePlan';
 import { cottagePaths } from './residential';
 // Same four-unit lattice as the streets. Art is half the simulation scale.
@@ -59,4 +60,5 @@ export const ridgeBenches = [
   ...creekSeats,
   [1576, -312],
   [1480, -288],
+  ...terraceSeats.map(([x,y])=>[2*x,2*y] as const),
 ] as const;

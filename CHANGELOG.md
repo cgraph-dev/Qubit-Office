@@ -1,6 +1,10 @@
 # Changelog
 
 ## Não lançado
+- As entradas da caverna e da masmorra se unem à rocha da serra. O rio ganhou reflexos e espuma sob as pontes. As copas das árvores deixam de ser cortadas nas bordas da imagem e da câmera.
+
+
+- A trilha da serra passa por um mirante com bancos à beira do lago. As torres do teleférico ficam fora do caminho dos visitantes.
 
 - A serra ganhou encostas de gelo e pedra violeta, uma cascata que alimenta o lago e luzes junto aos portais. Ao recarregar a cidade, as visitas antigas acompanham os portais e as casas que mudaram de lugar.
 

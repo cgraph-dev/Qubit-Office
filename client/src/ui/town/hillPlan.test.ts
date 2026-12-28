@@ -96,3 +96,19 @@ it('connects the valley streets to town and the ridge without a hillside detour'
     }
   }
 });
+
+it('connects both lake seats and keeps lift footings clear of walkers',async()=>{
+  const {terrace,terraceSeats,liftBase,mountainLots}=await import('./summitPlan');
+  for(const [x,y] of terraceSeats){
+    for(const [a,b] of Object.values(mountainLots)){
+      expect(directions(2*a,2*b,2*x,2*y).slice(-2)).toEqual([2*x,2*y]);
+      expect(directions(2*x,2*y,2*a,2*b).slice(-2)).toEqual([2*a,2*b]);
+    }
+  }
+  for(let x=terrace.left;x<=terrace.right;x+=4)
+    expect(walking.walkable(x/4,terrace.lane/4)).toBe(true);
+  for(const u of [0,.5,1]){
+    const [x,y]=liftBase(u);
+    expect(walking.nearestWalkable(Math.round(x/4),Math.round(y/4),2)).toBeNull();
+  }
+});

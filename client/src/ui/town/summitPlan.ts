@@ -26,7 +26,7 @@ export const mountainLots = {
 const [iceX,iceY]=mountainLots.cave, [vaultX,vaultY]=mountainLots.dungeon;
 export const summitPaths=[
   [224,-528,224,-688,672,-688,672,-528],
-  [224,-688,164,-800,296,-888,484,-1004,672,-944,700,iceY,iceX,iceY,iceX+40,iceY,884,-872,884,-840,1072,-772,
+  [224,-688,164,-800,296,-888,484,-1004,672,-944,700,iceY,iceX,iceY,iceX+40,iceY,884,-872,884,-840,972,-808,1072,-772,
     1240,-804,1360,-804,1536,-876,1616,vaultY,vaultX,vaultY,vaultX+48,vaultY,1800,-756,1960,-640,1712,-608,
     1504,-612,1324,-640,1204,-640,1024,-604,832,-604,672,-688],
   [672,-688,856,-852,884,-840],
@@ -34,3 +34,17 @@ export const summitPaths=[
   [1024,-604,1024,-448],
   ...summitHomes.map(({x,y,lane})=>[x,lane,x,y,x+4,y,x+4,lane]),
 ];
+
+// Both ends of the lake terrace return to the circuit before the river.
+export const terrace={left:1064,right:1184,lane:-912,back:-948,front:-896};
+export const terraceSeats=[1092,1156].map(x=>[x,terrace.lane-16] as const);
+summitPaths.push(
+  [972,-808,972,-840,1032,-900,terrace.left,terrace.lane,terrace.right,terrace.lane,
+    1204,-888,1204,-840,1240,-804],
+  [terraceSeats[0][0],terrace.lane,...terraceSeats[0],...terraceSeats[1],terraceSeats[1][0],terrace.lane],
+);
+
+// Lift supports stand on the downhill verge, away from the walking cells.
+export function liftBase(u:number){
+  return [700+156*u,-644-148*u] as const;
+}

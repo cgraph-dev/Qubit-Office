@@ -1,3 +1,4 @@
+import { liftBase } from './summitPlan';
 import { shopWindow } from './facadeGlass';
 import { beachPier } from './geography';
 import { flightArt } from './flightArt';
@@ -242,10 +243,15 @@ const cables = new Map<number, Path2D>();
 export function gondolas(c: C, t: number, night=0) {
   c.save();
   c.lineJoin = 'round';
-  const point = (u: number) => [672 + 184 * u, -722 - 164 * u + 10 * Math.abs(Math.sin(u * Math.PI * 2))];
+  const point = (u: number) => {
+    const [x,y]=liftBase(u);
+    return [x,y-34+10*Math.abs(Math.sin(u*Math.PI*2))];
+  };
   for (const u of [0, 0.5, 1]) {
     const [x, y] = point(u);
     oval(c, x, y + 34, 12, 3, '#33477766');
+    c.fillStyle='#28324e';c.fillRect(x-7,y+30,14,5);
+    c.fillStyle='#8594a5';c.fillRect(x-6,y+30,12,2);
     mark(c, '#222c45', 3, x - 5, y + 34, x, y, x + 5, y + 34);
     for (let i = 1; i <= 5; i++) mark(c, '#8397ab', 1, -i + x, y + i * 6, i + x, y + i * 6 - 4);
     mark(c, '#344057', 2, x, y - 10, x, y + 10);
