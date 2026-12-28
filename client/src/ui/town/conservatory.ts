@@ -13,8 +13,8 @@ const greenhouseGlass=displayGlazing('garden',13,14);
 export const greenhouseGates = [
   {x:1480,y:484,room:'palms',plant:'palm',frame:'#236568'},
   {x:1552,y:484,room:'orchids',plant:'flower',frame:'#873f62'},
-  {x:1336,y:572,room:'ferns',plant:'fern',frame:'#3f7160'},
-  {x:1404,y:572,room:'nursery',plant:'monstera',frame:'#395b88'},
+  {x:1336,y:484,room:'ferns',plant:'fern',frame:'#3f7160'},
+  {x:1404,y:484,room:'nursery',plant:'monstera',frame:'#395b88'},
 ] as const;
 type House = typeof greenhouseGates[number];
 type Brush = CanvasRenderingContext2D;

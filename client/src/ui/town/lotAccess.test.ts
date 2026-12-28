@@ -412,3 +412,17 @@ it('links the terminal door to the tram and the westbound express via the arriva
   for(const x of terminalCrossings)for(let y=24;y<=108;y+=4)
     expect(walking.walkable(x/4,y/4),[x,y].join(',')).toBe(true);
 });
+
+it('keeps both orchard alleys and the coastal return open without routing through tree roots', async()=>{
+  const {orchardCourts,greenhouseGates}=await import('./publicSquares');
+  for(const {left,gate,right} of orchardCourts){
+    expect(greenhouseGates.filter(g=>g.x>left&&g.x<right&&g.y===484)).toHaveLength(2);
+    for(let y=416;y<=608;y+=4)expect(walking.walkable(gate/4,y/4),[gate,y].join(',')).toBe(true);
+    for(const x of [gate-32,gate+32]){
+      for(let y=524;y<=576;y+=4)expect(walking.walkable(x/4,y/4),[x,y].join(',')).toBe(false);
+    }
+  }
+  for(const y of [504,592]){
+    for(let x=1292;x<=1592;x+=4)expect(walking.walkable(x/4,y/4),[x,y].join(',')).toBe(true);
+  }
+});

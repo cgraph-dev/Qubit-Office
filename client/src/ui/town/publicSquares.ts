@@ -1,4 +1,4 @@
-import { grove } from './gardenStreets';
+import { grove, hedge, gardenFence } from './gardenStreets';
 import { pond } from './koiCrossing';
 import { greenhouseGates, conservatory, houseLights } from './conservatory';
 export { greenhouseGates } from './conservatory';
@@ -19,8 +19,17 @@ import { roofFixture, roofPlane, returnWall, streetJoin } from './blockDepth';
 import { streetProp } from './streetProps';
 
 // Same four-unit lattice as the station and ferry approaches.
-export const greenhouseWalks = greenhouseGates.map(({x,y}) =>
-  y===484 ? [x,y,x,504] : [x,y,x,592,1368,592]);
+export const greenhouseWalks = greenhouseGates.map(({x,y})=>[x,y,x,504]);
+// Two courts share the long promenade. Keep their gates opposite the
+// north lanes, with a continuous return walk below the fruit trees.
+export const orchardCourts=[
+  {left:1304,gate:1368,right:1432},
+  {left:1456,gate:1516,right:1580},
+];
+export const orchardWalks=[
+  ...orchardCourts.map(({gate})=>[gate,416,gate,608]),
+  [1292,592,1592,592],
+];
 // Set the loop outside the 20 by 15 fountain bowl. Both ends meet the
 // existing east-west promenade. The north leg stays below the cycleway.
 export const theatreSeats = [225,352,390] as const;
@@ -36,8 +45,7 @@ export const squareWalks = [
   [304,104,420,104,420,144],
   [1444,420,1444,588],
   [1292,504,1592,504],
-  [1368,416,1368,608],
-  [1516,416,1516,608],
+  ...orchardWalks,
   [184,344,184,360],
   [108,344,108,360,184,360,184,472],
   // Loop around the coffee terrace and meet the southbound harbor walk.
@@ -87,9 +95,10 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   const fountainBanks = [[166,96],[346,88]] as const;
   for(const [x,w] of fountainBanks)lotFloor(c,'grass',x,51,w,43,6);
   for(const x of theatreSeats)lotFloor(c,'grass',x-17,114,34,20,4);
-  // Keep the beds off the path edges, even at the orchard's four corners.
-  for(const x of [1336,1404,1480,1552])
-    for(const y of [484,572])floor(x-26,y-54,52,64,'grove');
+  for(const {left,right} of orchardCourts){
+    lotFloor(c,'grass',left,428,right-left,66,4);
+
+  }
   c.save();
   c.fillStyle=sidewalkStone(c);
   c.fillRect(73,369,98,78);
@@ -310,32 +319,54 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       stallMotion(g,stall,t,n);
     },{halfWidth:36,above:72,below:8});
   }
-  // Formal glasshouses open onto a central orchard on the farm bank.
-  for(const x of [1336,1404,1480,1552]){
-    const y=x<1444?484:572;
-    lotFloor(c,'grove',x-24,y-31,48,36,5);
-    for(const d of [-13,13]){
-      tree(x+d,y-3,.86);
-      for(let i=0;i<6;i++){
-        const a=x+d+8*Math.cos(i*2.4),v=y-25+8*Math.sin(i*2.4);
-        oval(a,v,1.8,1.8,d<0?'#ef7443':'#ffda79');
-        oval(a-.5,v-.7,.6,.6,'#fff8c5');
+  // The glasshouses face the same pedestrian street. Each rear hedge
+  // stops before the next lane and each front fence opens at the door.
+  for(const {x,y} of greenhouseGates){
+    hedge(c,x-23,435,x+23,435);
+    for(const side of [-1,1]){
+      const left=x+(side<0?-24:10);
+      gardenFence(c,left,left+14,y+8);
+      bed(c,left,y+5,14,side===1?2:3);
+    }
+  }
+  for(const {left,gate,right} of orchardCourts){
+    lotFloor(c,'grass',left,516,right-left,66,5);
+    c.fillStyle=sidewalkStone(c);
+    c.fillRect(gate-7,516,14,66);
+    for(const dy of [522,581]){
+      for(const side of [-1,1]){
+        const post=gate+side*8;
+        live(post,dy,[[0,-9,12,.65]],g=>{
+          const {box}=tools(g);
+          box(-1.5,-10,3,10,'#48333b');
+          box(-1,-9,1,8,'#be8151');
+          box(-2,-11,4,4,'#352f42');
+          box(-1.5,-10,3,2.5,'#ffde87');
+          box(-2.5,-11,5,1,'#306660');
+        });
       }
     }
-    for(const u of [x-22,x+5])bed(c,u,y+6,17,x%3);
-    for(const dx of [-23,21]){
-      box(x+dx,y-6,2,12,'#443440');
-      box(x+dx,y-6,2,1,'#ffd57f');
-    }
-    live(x,y,[[-12,-10,16,.55,'mint'],[12,-10,16,.55,'mint']],(g,t)=>{
-      for(const d of [-12,12]){
-        const {oval}=tools(g);
-        for(let k=0;k<3;k++){
-          const phase=(t*.23+k/3+x+d)%1;
-          oval(d+Math.sin(phase*7)*4,-21+17*phase,1.1,.65,'#ffeab1');
+    for(const [a,b] of [[left+2,gate-8],[gate+8,right-2]]){
+      const x=(a+b)/2;
+      gardenFence(c,a,b,522);
+      const side=a<gate? a+2:b-2;
+      hedge(c,side,529,side,575);
+      grove(c,a+4,519,b-4,546);
+      for(const d of [-10,10]){
+        const u=x+d;
+        tree(u,567,.68);
+        // Keep the fruit inside each crown, including the outermost branches.
+        for(let i=0;i<6;i++){
+          const px=u+6*Math.cos(i*2.4),py=550+5*Math.sin(i*2.4);
+          oval(px,py,1.35,1.45,d<0?'#ef7443':'#ffda79');
+          oval(px-.4,py-.6,.45,.45,'#fff8c5');
         }
       }
-    });
+      hedge(c,a+4,572,b-4,572);
+      gardenFence(c,a,b,581);
+      bed(c,a+5,579,b-a-10,a<gate?2:1);
+      butterflies(x,575);
+    }
   }
   for(const house of greenhouseGates){
     const {x,y}=house;

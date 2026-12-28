@@ -72,15 +72,21 @@ export const terracePaths = [
 export const terraceGardens = [
   [1129, 334, 28, 7],
   [1173, 337, 34, 10],
-  [1223, 311, 15, 11],
-  [1251, 311, 12, 10],
-  [1223, 335, 16, 11],
+  [1222, 310, 16, 12],
+  [1250, 310, 13, 12],
+  [1222, 334, 16, 16],
 ] as const;
 
-export const terraceTrees = [[1230, 319], [1257, 317], [1231, 344]] as const;
+export const terraceTrees = [[1227, 318], [1234, 319], [1254, 318], [1260, 319], [1227, 342], [1234, 346]] as const;
 
 function springGarden(c: CanvasRenderingContext2D) {
   for (const [x, y, w, h] of terraceGardens) {
+    if(x>1216){
+      lotFloor(c,'grass',x,y,w,h,2);
+      gardenFence(c,x+1,x+w-1,y+h);
+      hedge(c,x+3,y+h-3,x+w-3,y+h-3);
+      continue;
+    }
     c.fillStyle = '#97856a';
     c.beginPath();
     c.roundRect(x, y, w, h, 3);
@@ -93,9 +99,7 @@ function springGarden(c: CanvasRenderingContext2D) {
     c.save();
     c.translate(x + w / 2, y + h - 2);
     c.scale(.5, .5);
-    if (x>1216) {
-      gardenFence(c,-w+3,w-3,2);
-    } else if (w === 28) {
+    if (w === 28) {
       bed(c,-24,0,48,2);
     } else if (w > 28) {
       seat(c, 0, 0);
