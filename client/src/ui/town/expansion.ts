@@ -43,7 +43,7 @@ export const zooDecks = [
   [spine,deck,3344,deck],
   [expanded.zoo[0],expanded.zoo[1],expanded.zoo[0],deck],
 ] as const;
-export const campusCrossings = [2592, 2892, 3284, 3464, 3604, 3952, 4012] as const;
+export const campusCrossings = [2592, 2892, 3284, 3472, 3604, 3952, 4012] as const;
 
 // Shared by the foot graph, crosswalk paint and lane divider breaks.
 export const shuttleCrossings = [164,328] as const;

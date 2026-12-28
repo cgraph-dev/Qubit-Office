@@ -159,6 +159,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       if(campus==='west'){
         // Close views of the arts district and both station approaches.
         const views=[
+          ['signalNorth',640,70,1.35],['signalSouth',680,278,1.35],['signalWest',168,492,1.45],
+          ['signalCampus',3464,368,1.5],['signalFire',1184,605,1.65],['signalEast',1216,165,1.68],
           ['bikeVerge',2010,150,1.35],
           ['pineToe',560,-1030,1.3],['dungeonToe',1810,-976,1.1],['westJoin',98,-538,1.35],['quayCorner',2202,796,1.65],['bankMid',2400,980,1.63],
           ['saltJoin',2700,1376,1.45],['clubJoin',2992,1550,1.15],['lakeJoin',1940,-310,1.45],

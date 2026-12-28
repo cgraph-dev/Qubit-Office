@@ -263,7 +263,7 @@ street(304, 144, 164, 144, 164, 276, 160, 276);
 street(160, 292, 256, 292);
 street(144, 208, 164, 208);
 street(468, 120, 480, 120, 480, 36, 684, 36, 684, 120, 732, 120);
-street(480, 120, 572, 120, 640, 120, 684, 120, 684, 156, 712, 156, 712, 272);
+street(480, 120, 572, 120, 588, 120, 588, 156, 712, 156, 712, 272);
 street(556, 108, 556, 120);
 street(640, 112, 640, 120);
 street(712, 156, 864, 156, 888, 180, 1024, 180);
@@ -331,7 +331,7 @@ street(
   608,
 );
 street(1444, 608, 1444, 640);
-street(1224, 128, 1216, 128, 1216, 416);
+street(1224, 128, 1224, 192, 1216, 192, 1216, 416);
 street(1164, 356, 1216, 356);
 street(1216, 416, 1216, 556, 1184, 556, 1184, 624);
 street(1184, refugeSeat.y, refugeSeat.x, refugeSeat.y);
@@ -559,7 +559,7 @@ function connect() {
   return plan;
 }
 street(464, 0, 464, 36, 480, 36);
-street(684, 0, 684, 36);
+street(664, 0, 664, 36);
 // End each marked walk on paving beyond the curb, rounding outward on
 // the four-unit routing grid. The ridge owns the negative rows.
 for (const [x,y] of crossings) {
