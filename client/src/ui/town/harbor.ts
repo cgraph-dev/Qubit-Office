@@ -1,3 +1,5 @@
+import { buildSummit, lakeLife, bluffLinks } from './summit';
+import { summitPaths } from './summitPlan';
 import { stadiumTrails } from './stadiumPlan';
 import { cityBorders } from './gardenStreets';
 import { harborSeats, harborTrails } from './soundPlan';
@@ -640,6 +642,7 @@ for (const points of ridgePaths) trace(routes, northRows, points);
 for (const points of harborTrails) trace(routes,northRows,points);
 
 for (const points of hillWalks) trace(routes, northRows, points);
+for (const points of summitPaths) trace(routes, northRows, points);
 // The ten-unit ridge paths fit a second four-unit return beside the seats
 // and cottage thresholds. Keep the creek bridge on its existing deck.
 for (const [x,y] of [[788,-156],[740,-144],[216,-116],[172,-108],[332,-80],
@@ -773,7 +776,9 @@ function* buildHarbor() {
   const { tile: rim, drawTrees, disposeForest } = yield* headlands();
   const paintRim = yield* groundTiles(rim);
   const paintDelta=yield* buildDelta();
+  const paintSummit=yield* buildSummit();
   function paintLand(ctx: CanvasRenderingContext2D) {
+    paintSummit(ctx);
     ctx.imageSmoothingEnabled = ctx.getTransform().a < 1.5;
     ctx.save();
     ctx.translate(-margin.side * 2, -rimNorth * 2);
@@ -781,7 +786,7 @@ function* buildHarbor() {
     ctx.restore();
     paintCoast(ctx);
     paintDelta(ctx);
-    ctx.save();ctx.scale(2,2);drawDistrict(ctx);roadPortals(ctx);ctx.restore();
+    ctx.save();ctx.scale(2,2);bluffLinks(ctx);drawDistrict(ctx);roadPortals(ctx);ctx.restore();
     paintSound(ctx);
   }
   // Resample the large coast once per settled camera. Keep the water behind
@@ -839,6 +844,7 @@ function* buildHarbor() {
       c.save();
       c.scale(2, 2);
       ridgeLife(c, t, night);
+      if (visible(960,-1510,1470,-1220)) lakeLife(c,t);
       c.restore();
     }
     c.beginPath();

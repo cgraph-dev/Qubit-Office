@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+
+- A Serra Norte amplia a ilha oeste com um lago de degelo, seis casas com jardins e trilhas ligadas aos dois mirantes de Hillside.
 - Cidade — transfere o estádio para o norte das pistas, liga os dois lados do terminal à arquibancada e abre uma enseada ao redor do parque do lago.
 - Cidade — reposiciona o aeroporto ao norte, liga as pistas ao novo pátio de aeronaves e aproxima o ônibus expresso e o bonde da entrada do terminal.
 - Cidade — desloca o estádio para o promontório norte, prolonga o anel viário e liga a entrada à praia por um parque arborizado com lago e passarela.

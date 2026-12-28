@@ -1,3 +1,4 @@
+import { summitShore,summitLake,meltwater,summitPaths } from './summitPlan';
 import { northRunwayY, terminalGate, terminalSpan, terminalRunwayY, taxiways } from './terminalPlan';
 import { lakeAxis, lakeOutline, lakeGate, stadiumTrails } from './stadiumPlan';
 import { headlands as sailCapes, harborTrails } from './soundPlan';
@@ -46,7 +47,7 @@ export function wayfinder(
   recent.setAttribute('aria-label', tr('Destinos recentes'));
   box.append(info, chart, input, results, rail, recent);
   tools.prepend(box);
-  const displayName = (id:string) => id==='sailHarbor'?'Sail Harbor':id==='silverRange'?'Silver Range':id==='tidalGardens'?'Tidal Gardens':id==='hillside'?'Hillside':id==='stadium'?'Qubit Stadium':id==='southBeach'?'South Beach':names.get(id);
+  const displayName = (id:string) => id==='northRidge'?'North Ridge':id==='sailHarbor'?'Sail Harbor':id==='silverRange'?'Silver Range':id==='tidalGardens'?'Tidal Gardens':id==='hillside'?'Hillside':id==='stadium'?'Qubit Stadium':id==='southBeach'?'South Beach':names.get(id);
   const remember = (id: string) => {
     if (!displayName(id)) return;
     for (const b of Array.from(recent.children)) if (b.getAttribute('data-recent') === id) b.remove();
@@ -106,6 +107,7 @@ export function wayfinder(
     recent.hidden = !!query;
     if (!query) return;
     if ('sail harbor yacht club lighthouse'.includes(query))results.append(choice('Sail Harbor',()=>jump('sailHarbor')));
+    if ('north ridge mountain village'.includes(query))results.append(choice('North Ridge',()=>jump('northRidge')));
     if ('silver range mountain alpine'.includes(query))results.append(choice('Silver Range',()=>jump('silverRange')));
     if ('tidal gardens islands mills'.includes(query))results.append(choice('Tidal Gardens',()=>jump('tidalGardens')));
     if ('hillside ridge cottages'.includes(query)) results.append(choice('Hillside',()=>jump('hillside')));
@@ -139,6 +141,7 @@ export function wayfinder(
   function closest(x: number, y: number) {
     if(Math.abs(x/2-arena.x)<988 && Math.abs(y/2-arena.y)<620)return 'stadium';
     if(x/2>=2860&&x/2<4360&&y/2>1100)return 'sailHarbor';
+    if(x/2<2240&&y/2< -580)return 'northRidge';
     if(x/2>1620&&x/2<2380&&y<0)return 'silverRange';
     const [fx,fy,fw,fh]=lots.farm;
     if(Math.abs(x-fx)<=fw/2 && y>=fy-fh && y<=fy)return 'farm';
@@ -167,7 +170,7 @@ export function wayfinder(
     c.fillRect(0,0,base.width,base.height);
     c.setTransform(k*2,0,0,k*2,px(0),py(0));
     c.fillStyle = '#285a53';
-    for(const land of [ridgeLand, shoreline, districtShore,...deltaShore,...sailCapes]) c.fill(new Path2D(land));
+    for(const land of [summitShore,ridgeLand, shoreline, districtShore,...deltaShore,...sailCapes]) c.fill(new Path2D(land));
     c.fillStyle='#edcb8c';
     c.beginPath();c.moveTo(4560,1060);
     for(const [x,y] of surfPoints)c.lineTo(x,y);
@@ -182,9 +185,10 @@ export function wayfinder(
     c.stroke(new Path2D(river));
     c.stroke(new Path2D(ridgeRiver));
     c.stroke(new Path2D(alpineRiver));
-    c.fillStyle='#11324b';c.fill(new Path2D([alpineLake,...lagoons].join(' ')));
+    c.stroke(new Path2D(meltwater));
+    c.fillStyle='#11324b';c.fill(new Path2D([summitLake,alpineLake,...lagoons].join(' ')));
     c.strokeStyle='#c9a76e';c.lineWidth=7;
-    for(const points of [...stadiumTrails,...deltaTrails,...alpineTrails,...harborTrails]){
+    for(const points of [...summitPaths,...stadiumTrails,...deltaTrails,...alpineTrails,...harborTrails]){
       c.beginPath();
       for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
       c.stroke();

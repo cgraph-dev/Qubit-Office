@@ -17,7 +17,7 @@ function edge(c:C,path:Path2D,bands:[number,string][]){
     c.strokeStyle=hue;c.lineWidth=w;c.stroke(path);
   }
 }
-function bridge(c:C,[x,y,u,v]:number[]){
+export function bridge(c:C,[x,y,u,v]:number[]){
   c.save();
   c.translate(x,y);
   c.rotate(Math.atan2(v-y,u-x));

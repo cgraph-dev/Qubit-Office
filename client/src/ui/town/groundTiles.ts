@@ -1,6 +1,6 @@
 // The authored 3× land surface is wider than some GPU texture limits. Keep
 // its construction on the CPU and only upload bounded, visible pieces.
-export function* groundTiles(source: HTMLCanvasElement) {
+export function* groundTiles(source: HTMLCanvasElement, density = 3) {
   const size = 1536;
   // Some devices reject even a cropped drawImage from an oversized source.
   // Read only one tile at a time from the CPU-backed construction surface.
@@ -32,12 +32,12 @@ export function* groundTiles(source: HTMLCanvasElement) {
   return (ctx: CanvasRenderingContext2D) => {
     const { a, d, e, f } = ctx.getTransform();
     // Round shared edges once in screen space, avoiding seams at fractional zoom.
-    const u = (x: number) => Math.round(e + x * 2 * a / 3);
-    const v = (y: number) => Math.round(f + y * 2 * d / 3);
+    const u = (x: number) => Math.round(e + x * 2 * a / density);
+    const v = (y: number) => Math.round(f + y * 2 * d / density);
     ctx.save();
     ctx.resetTransform();
-    ctx.imageSmoothingEnabled=Math.max(a,d)*2<3;
-    const distant = Math.max(a,d) <= 3/8;
+    ctx.imageSmoothingEnabled=Math.max(a,d)*2<density;
+    const distant = Math.max(a,d) <= density/8;
     for (const { tile, preview, x, y } of tiles) {
       const left = u(x), top = v(y);
       if (left >= ctx.canvas.width || top >= ctx.canvas.height) continue;

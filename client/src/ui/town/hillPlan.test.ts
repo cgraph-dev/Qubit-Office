@@ -1,3 +1,4 @@
+import { summitHomes,summitPaths,summitBridges } from './summitPlan';
 import {it,expect} from 'vitest';
 import {bluffDecks,hillCrossings,hillHomes,hillWalks} from './hillPlan';
 import {directions,walking,streetFleet} from './harbor';
@@ -69,5 +70,17 @@ it('routes visitors to both bluff decks and out the other ramp',()=>{
       for(let y=-528;y<=-504;y+=4)expect(walking.walkable(x/4,y/4)).toBe(true);
       expect(route.filter((_,i)=>i%2===1).every(y=>y<=-1008)).toBe(true);
     }
+  }
+});
+
+it('links the six ridge homes, all four spans and the back trails to Hillside',()=>{
+  expect(summitHomes).toHaveLength(6);
+  for(const path of [...summitPaths,...summitBridges]){
+    for(let i=0;i<path.length;i+=2){
+      expect(walking.walkable(path[i]/4,path[i+1]/4),path.slice(i,i+2).join(',')).toBe(true);
+    }
+  }
+  for(const {x,y} of [...summitHomes,{x:484,y:-1304},{x:1960,y:-940}]){
+    expect(directions(520,-208,2*x,2*y).slice(-2)).toEqual([2*x,2*y]);
   }
 });

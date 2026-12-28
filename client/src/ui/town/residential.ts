@@ -1,3 +1,4 @@
+import { summitHomes } from './summitPlan';
 import { campusHomes, gardenFence, hedge } from './gardenStreets';
 import { hillHomes } from './hillPlan';
 import { paintedLights } from './windowFrame';
@@ -38,7 +39,7 @@ const terraces = [
 ].map(([x, y, lane]) => ({ x, y, lane, width: cityScale.terrace, district: 'homes' as const }));
 // Ground depth stays independent of the upper floors. Step the elevations
 // down at the spring and the north lane where there is no rear clearance.
-export const residences = [...cottages, ...terraces, ...[...hillHomes,...campusHomes].map(h=>({...h,width:cityScale.cottage}))].map((house) => ({
+export const residences = [...cottages, ...terraces, ...[...hillHomes,...campusHomes,...summitHomes].map(h=>({...h,width:cityScale.cottage}))].map((house) => ({
   ...house,
   height: cityScale.ridge,
   upper: house.y===420 ? (house.x===1144 ? 25 : 21) : house.y===320 ? 12 : 0,
