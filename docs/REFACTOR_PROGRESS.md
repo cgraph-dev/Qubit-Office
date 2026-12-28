@@ -1037,3 +1037,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Repair the contour line across the peaks and open the lake outlet after the first capture. Typecheck, production build and diff check passed. Walking distance timed out during concurrent capture, then passed alone and in the final 445-test, 54-suite run.
 - [x] Captured 86 frames each in Chromium, Firefox and WebKit. Inspected selected overview, village day/night, bridge and mountain views. Evidence in ~/Projects/Qubit-City-Review/map-audit/summit/{changes,compare}.jpg.
 - [ ] Reorganize existing central blocks and the long eastern waterfront. Refine the river mouth and angular trail bends. Interactive wayfinding, live visits, performance and exhaustive frame review remain unverified.
+
+### Existing island parcels | 72d433cd, 65d356b6, 37997278
+- [x] Regroup the existing four glasshouses and orchard courts near Iron Borough. Move two of the eight fairground cottages to the orchard lane and plant fenced side yards. Keep the residential spring path open.
+- [x] Exchange the cinema and studio locations. Reset the two southern venue frontages, stop order, through walks, planting and garden fencing. Clear seven sidewalk stubs, shift a shelter away from the beds and move the hillside bench off the steps.
+- [x] 448 tests in 54 focused suites passed after corrections. Typechecking, production build and diff check passed. Captured 96 frames per engine and inspected selected views in Chromium, Firefox and WebKit. Compare 7657cddb with this layout at ~/Projects/Qubit-City-Review/map-audit/orchards/changes.jpg and see compare.jpg for browser samples.
+- [ ] Continue inside existing island boundaries. Reorganize remaining civic, retail and waterfront parcels and their routes. Keep new islands out of scope. Live visits and boarding, saved destination migration and exhaustive screenshot inspection remain unverified.
