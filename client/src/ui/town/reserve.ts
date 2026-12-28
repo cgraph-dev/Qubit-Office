@@ -9,7 +9,7 @@ import { groundTiles } from './groundTiles';
 import { streetProp } from './streetProps';
 import { datePalm } from './regional';
 import { gull } from './seaLife';
-import { alpineLake,alpineRiver,farmLane,deltaTrails,deltaShore,lagoons } from './reservePlan';
+import { alpineLake,alpineRiver,estateBank,farmLane,deltaTrails,deltaShore,lagoons } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -121,7 +121,18 @@ export function* buildDelta(){
   c.clip(new Path2D('M0 600 H720 V810 H1000 V600 H1808 V980 H2268 V1360 H2880 V1684 H0Z'));
   edge(c,land,[[58,'#13b8be55'],[40,'#69e7d59c'],[32,'#d7fff1'],[29,'#c89465'],[26,'#ffde98'],[8,'#b59f57']]);
   c.restore();
+  edge(c,new Path2D('M2192 832 '+estateBank),[[22,'#95e8de'],[16,'#c89465'],[13,'#ffe19f']]);
   meadowMaterial(c,land);
+  // A windbreak follows the cove all the way up to the eastern footbridge.
+  const windbreak=mulberry32(2137);
+  c.lineWidth=44;
+  for(let y=678;y<828;y+=12)for(let x=2228;x<2440;x+=14){
+    const u=x+windbreak()*12,v=y+windbreak()*9;
+    const a=3*u,b=3*(v-600);
+    if(!c.isPointInPath(land,a,b)||c.isPointInStroke(land,a,b)||
+      c.isPointInStroke(walk,a,b)||c.isPointInStroke(walk,a,b-54))continue;
+    if(windbreak()>.23)canopy(c,u,v,.63+windbreak()*.47,x<2260);
+  }
   yield;
   edge(c,water,[[19,'#486f41'],[12,'#baae6f'],[6,'#acf2ce']]);
   c.fillStyle='#2e9196';c.fill(water);
