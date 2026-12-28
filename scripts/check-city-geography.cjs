@@ -33,7 +33,7 @@ for (let j = -northRows; j < network.h; j++)
   try {
     const page = await b.newPage();
     const errors = await page.evaluate(
-      ({ terrain, promenadeX, sand, swimPier, marinaSpans, clubDecks, docks, quaySeats, lanes, lots, benches, routes, calls, voyage, beachRescue, districtShore, footbridges, resortSides, ridgeLand, ridgeRiver, creekDecks, creekHalfWidth, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
+      ({ channelDeck, waterDecks, terrain, promenadeX, sand, swimPier, marinaSpans, clubDecks, docks, quaySeats, lanes, lots, benches, routes, calls, voyage, beachRescue, districtShore, footbridges, resortSides, ridgeLand, ridgeRiver, creekDecks, creekHalfWidth, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
         const c = document.createElement('canvas').getContext('2d');
         const coast = new Path2D(shoreline),
           stream = new Path2D(river);
@@ -167,7 +167,7 @@ for (let j = -northRows; j < network.h; j++)
         beach.lineTo(sand.at(-1)[0],swimPier[1]);
         beach.closePath();
         const decks = [
-          swimPier,
+          ...waterDecks, swimPier,
           ...boardwalks,
           ...footbridges.map(([start,end,y])=>[start,y,end,y]),
           ...resortSides.map(([x,start])=>[x,start,x,1080]),
@@ -175,7 +175,8 @@ for (let j = -northRows; j < network.h; j++)
         ];
         for (const [x, y] of routes) {
           if (y < 0) {
-            if (!onLand(x,y)) issue('trail over sea', x, y);
+            const crossing=x>=channelDeck.west && x<=channelDeck.east && Math.abs(y-channelDeck.y)<=4;
+            if (!crossing && !onLand(x,y)) issue('trail over sea', x, y);
             if (c.isPointInStroke(creek, x, y) && !creekDecks.some(deck=>{
               const along=deck.vertical?y-deck.y:x-deck.x;
               const across=deck.vertical?x-deck.x:y-deck.y;
@@ -205,6 +206,8 @@ for (let j = -northRows; j < network.h; j++)
         return Object.fromEntries(issues);
       },
       { terrain:[load('summitPlan').summitShore,...load('mainland').landJoins,...load('reservePlan').deltaShore,...load('soundPlan').headlands],
+        channelDeck:load('expansion').channelDeck,
+        waterDecks:[...load('reservePlan').tideBridges,...load('soundPlan').harborDecks],
         promenadeX:load('expansion').promenadeX, sand, swimPier, marinaSpans, clubDecks, docks, quaySeats, lanes, lots: require('./city-footprints.cjs'), benches, routes, calls, voyage, beachRescue, districtShore, footbridges, resortSides, creekDecks:load('creek').creekDecks, creekHalfWidth:load('creek').creekHalfWidth, ridgeLand: load('headlands').ridgeLand, ridgeRiver: load('headlands').ridgeRiver, ...JSON.parse(JSON.stringify(load('geography'))) },
     );
     console.log(
