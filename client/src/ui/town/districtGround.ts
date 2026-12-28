@@ -1,4 +1,4 @@
-import { duneWalk } from './southBeachPlan';
+import { dunePaving, duneWalk } from './southBeachPlan';
 import { expressArrows } from './roadMarkings';
 import { terminalY,terminalCrossings,airportStop } from './terminalPlan';
 import { stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate } from './stadiumPlan';
@@ -87,7 +87,7 @@ export function districtGround(layers: StreetLayer[]) {
     // The gate has a flush landing instead of a round path cap.
     if(line===gateWalk)continue;
     if(line===duneWalk){
-      for(let i=0;i<line.length;i+=2)dunePath.lineTo(line[i],line[i+1]);
+      for(let i=0;i<dunePaving.length;i+=2)dunePath.lineTo(dunePaving[i],dunePaving[i+1]);
       continue;
     }
     const [x,y,...rest]=line;

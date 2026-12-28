@@ -18,10 +18,12 @@ function dunePoint(t:number,r:number){
 // A narrow seaward sidewalk joins the lookout zebra to the market.
 // Keep samples on the pedestrian lattice without changing the road curve.
 const snap=(n:number)=>4*Math.round(n/4);
-export const duneWalk=[5896,192,...Array.from({length:29},(_,i)=>{
-  const {x,y}=dunePoint(i/32,29);
-  return [snap(x),snap(y)];
+// Keep the curb smooth at close zoom. Only route nodes are quantised.
+export const dunePaving=[5896,192,...Array.from({length:57},(_,i)=>{
+  const {x,y}=dunePoint(i/64,28);
+  return [x,y];
 }).flat(),5616,832,5616,928,5640,972,5640,1016];
+export const duneWalk=dunePaving.map(snap);
 export const duneLights=[
   [5908,224],[5908,308],
   ...[.055,.15,.25,.36,.48,.60,.72,.84].map(t=>{
