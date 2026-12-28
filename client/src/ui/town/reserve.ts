@@ -68,8 +68,21 @@ export function mountainWater(c:C){
     [stream,21,-232,-276,'#388ea1'],
   ] as const){
     const blend=c.createLinearGradient(0,y0,0,y1);
-    blend.addColorStop(0,color);blend.addColorStop(.64,color);blend.addColorStop(1,color+'00');
+    blend.addColorStop(0,color);blend.addColorStop(.32,color);blend.addColorStop(.63,color+'85');blend.addColorStop(1,color+'00');
     c.strokeStyle=blend;c.lineWidth=size;c.stroke(path);
+  }
+  c.restore();
+  // Ripple fans soften the drop into deep water without crossing the bank.
+  c.save();
+  c.clip(pool);
+  for(let i=0;i<5;i++){
+    const x=1908+i*5,y=-312+i*4;
+    c.beginPath();
+    c.moveTo(x-15-i,y-1);
+    c.quadraticCurveTo(x,y+5,x+15+i,y-4);
+    c.lineWidth=.8;
+    c.strokeStyle=['#a2efea66','#b4fff255','#a2efea44','#a2efea30','#a2efea22'][i];
+    c.stroke();
   }
   c.restore();
 }

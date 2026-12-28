@@ -52,7 +52,7 @@ function paintEstuary(c:C,stream:Path2D){
   }
   c.restore();
 
-  const west='M2340 -82.65 C2355 -82.65 2345 -71 2345 -56 Q2345 -42 2352 -16';
+  const west='M2340 -82.65 C2349 -82.65 2344 -71 2346 -56 Q2348 -42 2354 -16';
   const east='2421 -16 Q2418 -31 2417 -46 C2415 -89 2382 -111.65 2340 -111.65';
   const banks=new Path2D(west+' M'+east);
   const channel=new Path2D(west+' L'+east+' Z');
@@ -65,7 +65,7 @@ function paintEstuary(c:C,stream:Path2D){
   // A shared contour keeps the shallows against the beach throughout
   // the turn. Fade into the existing coastal rim before the tile ends.
   for(const [width,upstream,sea] of [
-    [5,'#485a45','#b98758'],[3.5,'#aaa47a','#ffe2a0'],
+    [5,'#485a45','#b98758'],[2,'#aaa47a','#ffe2a0'],
   ] as const){
     const tint=c.createLinearGradient(0,-82,0,-25);
     tint.addColorStop(0,upstream);tint.addColorStop(.52,sea);tint.addColorStop(1,sea+'00');
@@ -75,6 +75,10 @@ function paintEstuary(c:C,stream:Path2D){
   const shallows=c.createLinearGradient(0,-82,0,-24);
   shallows.addColorStop(0,'#9ae6d3');shallows.addColorStop(1,'#9ae6d300');
   c.lineWidth=8;c.strokeStyle=shallows;c.stroke(banks);
+  // Continue the inner two units of sand over the shallow shelf.
+  const sand=c.createLinearGradient(0,-82,0,-25);
+  sand.addColorStop(0,'#aaa47a');sand.addColorStop(.52,'#ffe2a0');sand.addColorStop(1,'#ffe2a000');
+  c.lineWidth=4;c.strokeStyle=sand;c.stroke(banks);
 }
 
 export function* buildMainland(saddleTrees:SaddleTree[]){
