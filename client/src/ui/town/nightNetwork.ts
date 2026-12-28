@@ -8,7 +8,7 @@ import { groundPitch } from '../../art/town/projection';
 import { clubDecks, quaySeats, quayFurniture } from './marinaPlan';
 import { seafront, suiteRise, shopEntry } from './resortLayout';
 import { pierEntrances } from './landingLights';
-import { isLagoonPier, lagoonHalfWidth, boardwalks, roads, railLanes, vehicleLanes } from './geography';
+import { riverBridge, isLagoonPier, lagoonHalfWidth, boardwalks, roads, railLanes, vehicleLanes } from './geography';
 import { roadClearance, track } from './streetTrack';
 import { zebras } from './yielding';
 import { stadiumCircuit, expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, terminalParking, avenues, shuttleRoad, terminalAccess } from './expansion';
@@ -65,6 +65,8 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   const venues=venueClearances();
   const badges=platforms.flat().map(p=>p.sign);
   function place(x:number,y:number,path:boolean) {
+    const [west,mid,east]=riverBridge;
+    if(x>=west-4 && x<=east+4 && Math.abs(y-mid)<32)return;
     // Keep the reserve trail clear where it meets the cycleway.
     if(Math.abs(x-2092)<11 && y>=0 && y<=146)return;
     // Where a painted cycleway follows the curb, set the plinth back

@@ -617,7 +617,8 @@ for (let x=1712;x<=2260;x+=4) {
   if (!crossings.some(([u,v]) => u===x && v===165)) network.set(x/4,37,BLOCKED);
 }
 // Leave the container stacks behind the header and meet the office gate.
-street(shippingOffice.x,shippingOffice.gate,shippingOffice.x,quayHeader);
+street(shippingOffice.x,quayHeader,shippingOffice.x,shippingOffice.gate,
+  shippingOffice.x+4,shippingOffice.gate,shippingOffice.x+4,quayHeader);
 // Twin approaches on the deck itself. Keep both ferry gangways centred.
 street(1816, 672, 1820, 672, 1820, 656, 1816, 656);
 street(2112, 760, 2116, 760, 2116, 776, 2112, 776);

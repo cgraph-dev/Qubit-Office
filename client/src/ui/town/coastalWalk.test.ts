@@ -116,6 +116,6 @@ it('separates the public quay loop from both moving crews and cart loads',async(
       expect(Math.abs(load.x-x)).toBeGreaterThan(7+6);
       expect(Math.abs(load.workerX-x)).toBeGreaterThan(5+6);
     }
-    expect(directions(...lots.port,x*2,quayEnd*2).slice(-2)).toEqual([x*2,quayEnd*2]);
+    expect(directions(lots.port[0],lots.port[1],x*2,quayEnd*2).slice(-2)).toEqual([x*2,quayEnd*2]);
   }
 });

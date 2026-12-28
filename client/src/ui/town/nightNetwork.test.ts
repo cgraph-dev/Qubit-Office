@@ -162,3 +162,8 @@ it('lights the transfer gate without blocking the reserve trail',()=>{
   expect(sites.some(s=>Math.abs(s.x-2092)<11 && s.y>=0 && s.y<=146)).toBe(false);
   expect(sites.some(s=>s.x===2176 && s.y===124)).toBe(true);
 });
+
+it('keeps street lamps on dry ground at both Firefly bridge abutments',async()=>{
+  const {riverBridge:[west,mid,east]}=await import('./geography');
+  expect(lightSites().filter(({x,y})=>x>=west && x<=east && Math.abs(y-mid)<=24)).toEqual([]);
+});

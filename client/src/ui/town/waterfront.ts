@@ -372,6 +372,11 @@ export function dock(c: C) {
     const side=x<office?1:-1;
     const divider=x+side*(freightHalfWidth+1);
     r(divider-1,quayHeader+6,2,quayEnd-quayHeader,ink);
+    // Stop blocks at the end of the loading deck are beyond the
+    // maximum cart runout. Leave the public return walk unobstructed.
+    r(x-freightHalfWidth,quayEnd,2*freightHalfWidth,4,ink);
+    for(let j=-freightHalfWidth;j<freightHalfWidth;j+=4)
+      r(x+j,quayEnd+.4,2,2,sun);
     for(let y=quayHeader+7;y<quayEnd+5;y+=5)
       r(divider-.6,y,1.2,3,sun);
   }
@@ -903,7 +908,10 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
     for (const k of [-edge, edge]) {
       // Leave both ends and the transfer points clear of mooring posts.
       if (!clearOfJoint(x+(endX-x)*i/len,y+(endY-y)*i/len)) continue;
-      if (cargo && (i === 0 || i === len)) continue;
+      if(cargo){
+        // Keep all rings and posts on the water side of the divider.
+        if(i===0 || i===len || Math.sign(k)===Math.sign(x-shippingOffice.x))continue;
+      }
       if (y === quayHeader && endY===y && freightLanes.some(lane=>Math.abs(x+i-lane)<=freightHalfWidth)) continue;
       r(i - 2, k - 2, 4.2, 4.2, ink);
       r(i - 1.6, k - 1.6, 3.1, 3.1, '#945535');
