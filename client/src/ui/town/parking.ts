@@ -49,7 +49,17 @@ export function paintParking(c:C,lot:CarPark){
     }
   }
   // Enamel parking sign on the end kerb, drawn upright on either bank.
-  const x=left+26,y=road+side*(lip-2)+(side>0?4:0);
+  // South-facing signs would project back over the traffic lanes from
+  // the entrance. Use the grass verge opposite the return walk instead.
+  const verge=route[0]>right?right+7:left-7;
+  const x=side>0?verge:left+26,y=road+side*(side>0?48:lip-2);
+  if(road!==-480){
+    for(const offset of [38,52,66]){
+      if(side>0 && offset<52)continue;
+      const s=streetProp(offset===52?'flowers':'bush',verge,road,offset);
+      c.drawImage(s.canvas,verge-s.ax*.49,road+side*offset-s.ay*.49,s.width*.49,s.height*.49);
+    }
+  }
   c.fillStyle='#252b44';c.fillRect(x-1,y-12,2,12);c.fillRect(x-5,y-19,10,11);
   c.fillStyle='#2875ab';c.fillRect(x-4,y-18,8,9);
   c.fillStyle='#fff4d7';c.fillRect(x-2,y-17,1.5,7);
