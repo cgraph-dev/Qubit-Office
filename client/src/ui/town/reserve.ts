@@ -2,7 +2,6 @@ import { hedge, gardenFence } from './gardenStreets';
 import { lamp } from '../../art/town/lamp';
 import { canopyClearance } from './canopyClearance';
 import {landJoins} from './mainland';
-import { meltwater } from './summitPlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { lagoonPier } from "./geography";
 import { pier } from "./waterfront";
@@ -15,7 +14,7 @@ import { groundTiles } from './groundTiles';
 import { streetProp } from './streetProps';
 import { datePalm } from './regional';
 import { gull } from './seaLife';
-import { farmMills as mills, alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,lagoonRails,farmLights,deltaTrails,deltaShore,lagoons } from './reservePlan';
+import { farmMills as mills, alpineBanks,alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,lagoonRails,farmLights,deltaTrails,deltaShore,lagoons } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -51,37 +50,26 @@ export function bridge(c:C,[x,y,u,v]:number[]){
 }
 export function mountainWater(c:C){
   const pool=new Path2D(alpineLake),stream=new Path2D(alpineRiver);
-  edge(c,pool,[[19,'#525c40'],[15,'#beb582'],[8,'#9de2ca']]);
-  const deep=c.createLinearGradient(0,-340,0,-240);
-  deep.addColorStop(0,'#1f556a');deep.addColorStop(.55,'#277e96');deep.addColorStop(1,'#58beb6');
+  const banks=new Path2D(alpineBanks);
+  const deep=c.createLinearGradient(0,-367,0,-234);
+  deep.addColorStop(0,'#298fa1');deep.addColorStop(.33,'#1f556a');
+  deep.addColorStop(.67,'#277e96');deep.addColorStop(1,'#388ea1');
   // The downstream bank is owned by the saddle. Stop the opaque
   // upstream stroke inside the overlap, before the translucent estuary.
   c.save();c.beginPath();c.rect(1700,-420,570,460);c.clip();
   edge(c,stream,[[34,'#485a45'],[31,'#aaa47a'],[25,'#9ae6d3'],[21,'#388ea1']]);
   c.restore();
-  c.fillStyle=deep;c.fill(pool);
-  c.save();c.clip(pool);
-  for(const [w,col] of [[22,'#1b385545'],[12,'#66c7b855'],[4,'#ceffda85']] as const){
-    c.strokeStyle=col;c.lineWidth=w;c.stroke(pool);
-  }
-  c.restore();
-  // Cut both mouths through the bank highlight, fading to lake water
-  // before the channel centre lines terminate inside the pool.
   c.save();
-  c.lineCap='round';
-  c.beginPath();c.rect(1770,-410,360,195);c.clip();
-  for(const [path,size,y0,y1,color] of [
-    [new Path2D(meltwater),48,-330,-292,'#298fa1'],
-    [stream,21,-250,-282,'#388ea1'],
-  ] as const){
-    // Restore the lake bed under the whole channel before blending.
-    // Otherwise partially transparent water reveals the old bank stripe.
-    c.save();c.clip(pool);
-    c.strokeStyle=deep;c.lineWidth=size;c.stroke(path);
-    c.restore();
-    const blend=c.createLinearGradient(0,y0,0,y1);
-    blend.addColorStop(0,color);blend.addColorStop(.32,color);blend.addColorStop(.63,color+'85');blend.addColorStop(1,color+'00');
-    c.strokeStyle=blend;c.lineWidth=size;c.stroke(path);
+  c.lineCap='butt';
+  edge(c,banks,[[19,'#525c40'],[15,'#beb582'],[8,'#9de2ca']]);
+  c.fillStyle=deep;c.fill(pool);
+  c.clip(pool);
+  // Taper the shallows before the current narrows under the crossing.
+  for(const [w,col] of [[22,'#1b385545'],[12,'#66c7b855'],[4,'#ceffda85']] as const){
+    const surf=c.createLinearGradient(0,-367,0,-235);
+    surf.addColorStop(0,'transparent');surf.addColorStop(.3,col);
+    surf.addColorStop(.85,col);surf.addColorStop(1,'transparent');
+    c.strokeStyle=surf;c.lineWidth=w;c.stroke(banks);
   }
   c.restore();
   // Ripple fans soften the drop into deep water without crossing the bank.

@@ -63,7 +63,17 @@ export const deltaTrails=[
 ];
 export const farmLane=[868,816,868,1168] as const;
 export const deltaSeats=[...lagoonSeats,[920,1440],[1344,1216],[1392,1520],[1920,1480],[2296,1184],[2680,1312]];
-export const alpineLake='M1808 -284 C1810 -352 1920 -300 1972 -332 C2044 -374 2160 -306 2080 -256 Q2020 -232 1952 -260 C1912 -276 1800 -196 1808 -284Z';
+// Bank tangents follow the 48-unit inlet at the trail bridge and the
+// 21-unit outflow 30% along the first river curve. Only fills close the
+// two openings. Strokes and reflections use the same shore coordinates.
+const westBank='M1858 -367 C1871 -334 1876 -326 1852 -325 '+
+  'C1826 -324 1809 -316 1808 -284 C1801 -208 1886 -258 1910 -254 '+
+  'C1928 -251 1921 -234 1933.4 -219.6';
+const eastBank='C1939 -239 1938 -266 1967 -255 '+
+  'Q2024 -233 2080 -256 C2160 -306 2044 -374 1972 -332 '+
+  'C1924 -304 1922 -325 1902 -385';
+export const alpineBanks=westBank+' M1949.5 -233 '+eastBank;
+export const alpineLake=westBank+' L1949.5 -233 '+eastBank+'Z';
 export const alpineRiver='M1952 -286 C1872 -198 2072 -196 2028 -142 S1928 -68 2024 -48 Q2184 -22 2272 -76 C2324 -110 2404 -106 2400 -42 L2398 -12';
 export const alpineTrails=[
   ...valleyPaths,
