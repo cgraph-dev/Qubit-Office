@@ -15,6 +15,8 @@ export const freightHalfWidth = 16;
 export const quayWalks=[freightLanes[0]+freightHalfWidth+8,freightLanes[1]-freightHalfWidth-8] as const;
 export const quayHeader=768;
 export const quayEnd=832;
+// Keep the animated float and its shadow within the open berth.
+export const berthMarkers=[[quayWalks[0]+22,800],[quayWalks[1]-30,804]] as const;
 
 const freightStart=734, freightDistance=72;
 export const freightEnd=freightStart+freightDistance;

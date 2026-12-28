@@ -15,7 +15,7 @@ import { ledge } from '../../art/town/roofForms';
 import { buoys, marker } from './seaLife';
 import { harborFleet } from './harborFleet';
 import { swimmer } from './summer';
-import { quayHeader, quayEnd, cranes, cab, cargoStacks, freightAt, freightEnd, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
+import { berthMarkers, quayHeader, quayEnd, cranes, cab, cargoStacks, freightAt, freightEnd, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
 import { streetDoor } from './automaticDoor';
 import { entranceSteps } from '../../art/town/forecourt';
 import { masonry } from './materials';
@@ -404,7 +404,7 @@ export function dock(c: C) {
     }
   }
   for (const [x, y] of [
-    [72+freightHalfWidth-6, 800],
+    [72-freightHalfWidth-6, 804],
     [148, 800],
     [240+freightHalfWidth-6, 816],
   ]) {
@@ -412,7 +412,7 @@ export function dock(c: C) {
     c.lineWidth = 0.85;
     c.beginPath();
     c.moveTo(x + 6, y - 16);
-    c.quadraticCurveTo(x + 11, y - 9, x + 6, y);
+    c.quadraticCurveTo(x + (x<72?1:11), y - 9, x + 6, y);
     c.stroke();
   }
   const {stroke}=tools(c);
@@ -473,8 +473,7 @@ function quayLife(c: C, t: number) {
       for (let j = 1; j <= 4; j++) r(x + d * j, y - Math.sin(i + t * 6) * j * 0.74, 1.4, 1.5, '#fff7dd');
   }
   for (const [x, y] of [
-    [104, 806],
-    [208, 788],
+    ...berthMarkers,
     [522, 674],
     [1797, 662],
     [2130, 758],
@@ -912,6 +911,7 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
         // Keep all rings and posts on the water side of the divider.
         if(i===0 || i===len || Math.sign(k)===Math.sign(x-shippingOffice.x))continue;
       }
+      if(y===quayHeader && endY===y && i===0)continue;
       if (y === quayHeader && endY===y && freightLanes.some(lane=>Math.abs(x+i-lane)<=freightHalfWidth)) continue;
       r(i - 2, k - 2, 4.2, 4.2, ink);
       r(i - 1.6, k - 1.6, 3.1, 3.1, '#945535');

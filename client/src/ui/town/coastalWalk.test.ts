@@ -119,3 +119,15 @@ it('separates the public quay loop from both moving crews and cart loads',async(
     expect(directions(lots.port[0],lots.port[1],x*2,quayEnd*2).slice(-2)).toEqual([x*2,quayEnd*2]);
   }
 });
+
+it('keeps the bobbing quay markers clear of decks and the shore',async()=>{
+  const {berthMarkers}=await import('./quayPlan');
+  for(const [x,y] of berthMarkers){
+    expect(y-9).toBeGreaterThan(773);
+    for(const [a,b,u,v] of boardwalks){
+      const dx=Math.max(0,Math.min(a,u)-x,x-Math.max(a,u));
+      const dy=Math.max(0,Math.min(b,v)-y,y-Math.max(b,v));
+      expect(Math.max(dx,dy)).toBeGreaterThan(17);
+    }
+  }
+});

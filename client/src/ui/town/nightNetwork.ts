@@ -8,6 +8,7 @@ import { groundPitch } from '../../art/town/projection';
 import { clubDecks, quaySeats, quayFurniture } from './marinaPlan';
 import { seafront, suiteRise, shopEntry } from './resortLayout';
 import { pierEntrances } from './landingLights';
+import { quayHeader, quayEnd } from './quayPlan';
 import { riverBridge, isLagoonPier, lagoonHalfWidth, boardwalks, roads, railLanes, vehicleLanes } from './geography';
 import { roadClearance, track } from './streetTrack';
 import { zebras } from './yielding';
@@ -169,6 +170,9 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   }
   for(const [x,y,a,b] of boardwalks){
     const dx=a-x,dy=b-y,length=Math.hypot(dx,dy);
+    // The quay has dedicated paired pier lanterns. Generic lamps at
+    // this spacing would stand on the crossing and in the loading lane.
+    if(x<300 && y>=quayHeader && y<=quayEnd)continue;
     if(isLagoonPier(x,y,a,b)){
       // Mid-bay, between the posts at multiples of sixteen.
       for(let d=24;d<length-8;d+=48)place(x-lagoonHalfWidth,y+d,true);
