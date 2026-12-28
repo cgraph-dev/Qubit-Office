@@ -771,13 +771,13 @@ function* buildHarbor() {
     layers.push({ x, y, paint: (c) => stamp(c) });
   }
   const paintSound=yield* buildSailHarbor(layers);
-  const paintSummit=yield* buildSummit(layers);
+  const {paintSummit,saddleTrees}=yield* buildSummit(layers);
   layers.sort((a, b) => elevationSortKey((a.x ?? 0) / 2, (a.y ?? 0) / 2, a.y ?? 0) - elevationSortKey((b.x ?? 0) / 2, (b.y ?? 0) / 2, b.y ?? 0));
   const water = ocean();
   const { tile: rim, drawTrees, disposeForest } = yield* headlands();
   const paintRim = yield* groundTiles(rim);
   const paintDelta=yield* buildDelta();
-  const paintMainland=yield* buildMainland();
+  const paintMainland=yield* buildMainland(saddleTrees);
   function paintLand(ctx: CanvasRenderingContext2D) {
     paintSummit(ctx);
     ctx.imageSmoothingEnabled = ctx.getTransform().a < 1.5;

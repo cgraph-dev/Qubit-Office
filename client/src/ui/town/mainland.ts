@@ -37,7 +37,8 @@ const joinTiles=[
   {x:2584,y:896,w:2160,h:704,edges:[westBank,beachBank,marinaLip],paths:southLinks},
 ];
 
-export function* buildMainland(){
+export type SaddleTree={x:number;y:number;k:number;tree:ReturnType<typeof streetProp>};
+export function* buildMainland(saddleTrees:SaddleTree[]){
   const paints:((c:C)=>void)[]=[];
   for(const [index,{x,y,w,h,edges,paths}] of joinTiles.entries()){
     const source=document.createElement('canvas');
@@ -88,6 +89,15 @@ export function* buildMainland(){
     }else {
       stroke(trail,19,'#705a42');stroke(trail,16,'#ffe3aa');stroke(trail,13,'#d7aa6e');
     }
+    const trees:SaddleTree[]=[];
+    if(index===0){
+      for(const entry of saddleTrees){
+        const {x:u,y:v,k,tree}=entry;
+        c.lineWidth=24+k*tree.width;
+        if(!c.isPointInStroke(trail,2*(u-x),2*(v-y)) &&
+           !c.isPointInStroke(trail,2*(u-x),2*(v-y-k*tree.ay*.65)))trees.push(entry);
+      }
+    }
     const random=mulberry32(191+x);
     for(let b=y+14;b<y+h;b+=12){
       for(let a=x+8;a<x+w;a+=14){
@@ -103,9 +113,12 @@ export function* buildMainland(){
         if(random()<.18+.28*Math.sin(u/42+v/75)+.2*Math.cos(v/31))continue;
         const k=.62+.52*random();
         const s=streetProp(random()<(index===0?.48:.12)?'pine':'tree',u,v,0,true);
-        c.drawImage(s.canvas,u-s.ax*k,v-s.ay*k,s.width*k,s.height*k);
+        trees.push({x:u,y:v,k,tree:s});
       }
       if((b-y-14)%240===0)yield;
+    }
+    for(const {tree:s,x:u,y:v,k} of trees.sort((a,b)=>a.y-b.y)){
+      c.drawImage(s.canvas,u-s.ax*k,v-s.ay*k,s.width*k,s.height*k);
     }
     const paint=yield* groundTiles(source,2);
     paints.push(ctx=>{ctx.save();ctx.translate(x*2,y*2);paint(ctx);ctx.restore()});

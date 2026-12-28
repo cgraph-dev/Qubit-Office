@@ -1,4 +1,4 @@
-import { forestBounds } from './forestBounds';
+import { forestBounds, forestCacheBounds } from './forestBounds';
 import { gardenFence, hedge } from './gardenStreets';
 import { valleyHomes, valleyRows } from './valley';
 import { mountainWater, ridgeDecks, reserveLife } from './reserve';
@@ -283,9 +283,10 @@ export function* headlands() {
       if (frost && rand() < 0.38) continue;
       const s = streetProp(rand() * (frost ? 7 : 10) < 7 ? 'pine':'tree',a,b);
       const k = a>850 && b< -80 ? .6+rand()*.54 : 0.35 + rand() * 0.44;
+      const height=s.ay*k/groundPitch;
       // A trunk can clear the path while its crown still hides the walker.
       c.lineWidth = 15 + k * s.width;
-      if (probe(trail, px, py - s.ay * k * 0.6)) continue;
+      if (probe(trail, px, py - height * 0.6)) continue;
       // Open gaps among the palms as the coastal forest gives way to scrub.
       const clearing = Math.sin(a / 26 + b / 31) * 0.13 + Math.cos(a / 14 - b / 42) * 0.11;
       const gap = a > cityWidth ? 0.25 + 0.63 * aridity(a, b) : 0.16;
@@ -295,13 +296,13 @@ export function* headlands() {
       if (a>1772 && a<1860 && b> -277 && b< -192) continue;
       if (residentialPlot(a, b) || (a >= 246 && a <= 388 && b >= -86 && b <= -26)) continue;
       // Allow for the canopy above the final jittered foot, including both landings.
-      if (a >= 2240 && [132,556].some(lane => b >= lane-14 && b-s.ay*k <= lane+14)) continue;
-      if (coversCrane(a,b,s.width*k,s.ay*k/groundPitch)) continue;
+      if (a >= 2240 && [132,556].some(lane => b >= lane-14 && b-height <= lane+14)) continue;
+      if (coversCrane(a,b,s.width*k,height)) continue;
       if (coversTramDeck(a, b, s.width*k, s.ay*k/groundPitch)) continue;
       c.lineWidth = 48 + k * s.width;
-      if (probe(north, px, py) || probe(north, px, py - s.ay*k)) continue;
+      if (probe(north, px, py) || probe(north, px, py - height)) continue;
       c.lineWidth = 24 + k * s.width;
-      if (a > 2260 && (probe(viaduct, px, py) || probe(viaduct, px, py - s.ay*k))) continue;
+      if (a > 2260 && (probe(viaduct, px, py) || probe(viaduct, px, py - height))) continue;
       if (a>858 && b<0) {
         if (a>958 && a<1632 && b>=-340 && b< -32) continue;
         // A riparian belt behind the houses, with gaps on the city side.
@@ -334,13 +335,14 @@ export function* headlands() {
   // At overview the maximum wind excursion is subpixel. Bake this LOD
   // once in map space instead of replaying every tree while the camera pans.
   const distant = document.createElement('canvas');
-  distant.width = cityWidth + 2*margin.side;
-  distant.height = rimNorth + 800;
+  const cache=forestCacheBounds(forest,groundPitch);
+  distant.width=cache.width;
+  distant.height=cache.height;
   const grove = distant.getContext('2d', { willReadFrequently: true })!;
   grove.scale(1,groundPitch ** -1);
   for (const [i,{x,y,k,ax,ay,canvas}] of forest.entries()) {
     if(i%512===0) yield;
-    grove.drawImage(canvas,margin.side+x-ax*k,(rimNorth+y)*groundPitch-ay*k,
+    grove.drawImage(canvas,x-cache.x-ax*k,(y-cache.y)*groundPitch-ay*k,
       canvas.width*k,canvas.height*k);
   }
   const canopy = forestLayer(forest);
@@ -356,7 +358,7 @@ export function* headlands() {
       ctx.restore();
     }
     if (m.a<=.48 && !grove.isContextLost?.()) {
-      ctx.drawImage(distant,-margin.side,-rimNorth);
+      ctx.drawImage(distant,cache.x,cache.y);
       ctx.restore();
       return;
     }
