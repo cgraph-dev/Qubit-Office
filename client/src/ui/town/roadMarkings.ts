@@ -22,11 +22,11 @@ function reserved({x,y}:Point) {
     verticalCrossings.some(([u,v])=>Math.abs(x-u)<=17 && Math.abs(y-v)<=10);
 }
 
-function fittedRuns(path:Point[],length:number,gap:number) {
+export function fittedRuns(path:Point[],length:number,gap:number,blocked=reserved) {
   const runs:Point[][]=[];
   let start=0;
   for(let end=0;end<=path.length;end++){
-    if(end<path.length && !reserved(path[end]))continue;
+    if(end<path.length && !blocked(path[end]))continue;
     const span=end-start-1;
     // A fixed dash period used to leave most of a dash unpainted at
     // both ends. Fit the gaps too, especially on short intersection links.

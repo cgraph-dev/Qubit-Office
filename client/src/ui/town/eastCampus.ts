@@ -1,4 +1,4 @@
-import { campusPairs, campusZebras } from './campusMarkings';
+import { campusDashes, campusPairs, campusZebras } from './campusMarkings';
 import { paintLaneArrows } from './roadMarkings';
 import { roadspec } from './roadProfiles';
 import { bed } from '../../art/town/horticulture';
@@ -10,10 +10,10 @@ import { eastLimit, lakeHomes, stadiumScale, headlandNorth, lakeOutline, lakeAxi
 import { gardenFence, hedge, grove, groveTrees } from './gardenStreets';
 import { track } from './streetTrack';
 import { mulberry32 } from '../../../../shared/hash';
-import { crossings, beachTurns } from './southBeachPlan';
+import { crossings } from './southBeachPlan';
 import { jet } from '../../art/town/flight';
 import { tools } from '../../world/render/drawingTools';
-import { circuitDividers, strokeStadiumRoads, airportLink, channelDeck, lookoutWalk, coveWalks, stadiumCircuit, stadiumRing, stadiumWalks } from './expansion';
+import { strokeStadiumRoads, airportLink, channelDeck, lookoutWalk, coveWalks, stadiumCircuit, stadiumRing, stadiumWalks } from './expansion';
 import { jetty } from './gardenWater';
 import { nationalStadium, stadiumLife, onOval, arena, ovalLength } from './nationalStadium';
 import { coconut } from './palm';
@@ -317,25 +317,13 @@ export function eastCampus(c:C){
 
 export function stadiumCrossings(c:C){
   c.save();
-  c.lineWidth=1.2;c.strokeStyle=white;c.setLineDash([9,8]);
-  const keep=new Path2D();
-  keep.rect(0,-headlandNorth,eastLimit,1800+headlandNorth);
-  for(const {x,y,vertical} of campusZebras){
-    if(vertical)keep.rect(x-18,y-13,36,26);
-    else keep.rect(x-13,y-18,26,36);
+  c.lineWidth=1.2;c.strokeStyle=white;c.setLineDash([]);
+  c.beginPath();
+  for(const [first,...rest] of campusDashes){
+    c.moveTo(first.x,first.y);
+    for(const p of rest)c.lineTo(p.x,p.y);
   }
-  // The lake loop shares the west leg with the tennis circuit. Stop both
-  // divider traces before the curves meet, including the coincident tail.
-  keep.rect(4514,48,54,64);
-  keep.rect(4488,319,62,64);
-  // The access arms overlap the circuit and the narrower express lane.
-  // Reserve the entire intersection before stroking either centre line.
-  for(const x of [2848,3744])keep.rect(x-18,arena.y-18,36,36);
-  for(const x of [2612,3948])keep.rect(x-9,arena.y-18,18,36);
-  for(const x of [2684,3880])keep.rect(x-11,arena.y-18,22,36);
-  for(const x of beachTurns)keep.rect(x-18,766,36,36);
-  c.save();c.clip(keep,'evenodd');
-  c.stroke(new Path2D(circuitDividers));c.restore();c.setLineDash([]);
+  c.stroke();
   c.fillStyle=white;
   const lane=roadspec.local.lane;
   for(const {x,y,vertical} of campusZebras){

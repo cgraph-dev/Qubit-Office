@@ -1,4 +1,4 @@
-import { campusPairs, campusZebras } from './campusMarkings';
+import { campusDashes, campusPairs, campusZebras } from './campusMarkings';
 import { circuitDividers } from './expansion';
 import { expressY, terminalCrossings } from './terminalPlan';
 import { cycleSections } from './cycleways';
@@ -157,4 +157,12 @@ it('centres eastern markings on actual straight lanes and keeps arrows clear of 
     for(const q of campusPairs)if(q!==p)expect(Math.hypot(p.x-q.x,p.y-q.y)).toBeGreaterThanOrEqual(112);
   }
   expect(centre.filter(p=>Math.abs(p.x-4532)<1 && p.y>=270 && p.y<300)).toHaveLength(30);
+});
+
+it('fits whole dashes outside each eastern crosswalk and approach bar',()=>{
+  expect(campusDashes.length).toBeGreaterThan(300);
+  for(const run of campusDashes){
+    expect(run).toHaveLength(10);
+    expect(run.some(p=>campusZebras.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<=13))).toBe(false);
+  }
 });
