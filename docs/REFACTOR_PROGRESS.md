@@ -1219,3 +1219,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] 227 tests across 29 suites, typecheck, production build, mainland, sidewalks, fleet, contact and diff checks passed. The promenade check now measures six units from the actual route centre, including two units beyond the outer walking cells.
 - [x] Geography check c689a6f6 passed for 39 paths, 52,756 walking cells, 49 sites and 117 footprints after accounting for terrain joins, channel and tidal bridges, harbor fingers and the South Beach pier.
 - [ ] Continue along the northern shore at the summit lake outlet and mountain trail crossings. Island-wide cropping, fence clearance and prior strict composite road occlusions remain open. Strict composite was not rerun here.
+
+### Mountain planting and public parking | 94dac35f
+- [x] Planted high conifer groups and mixed lower stands with shrubs and flowers. Kept the lodge, terrace, lifts and portal approaches clear. Added 53 marked bays on ten sites, with pedestrian access to the bluff, stadium, airport approach and lake park. Cars are scenic. The fleet does not reserve or drive into these spaces.
+- [x] Corrected the dead end found at grid (703,-111) with paths back to the sidewalks. Excluded poles projecting onto parking and set the south-facing signs back from traffic. Geography passed across 53,228 walking cells, 39 paths, 49 sites and 117 footprints. Mainland, sidewalk, fleet and contact checks passed before the final sign-only art adjustment.
+- [x] Final typecheck, production build and 229 tests in 30 suites passed. Inspected 20 day/night screenshots in ~/Projects/Qubit-City-Review/map-audit/verges/parks-review.png with originals in parks/ and logs alongside.
+- [ ] Continue the island-wide border, clipping and road visibility review at the lake outlet and trail crossings. Strict composite occlusions remain open.

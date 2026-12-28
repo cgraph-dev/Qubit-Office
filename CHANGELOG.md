@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Acrescentamos dez estacionamentos com 53 vagas, acessos sinalizados e passeios ligados às trilhas, ao estádio e ao parque do lago. Adensamos os bosques acima e abaixo das montanhas.
 - Ligamos a passarela oeste a um circuito no parque, afastamos os bancos do carrossel e abrimos as grades nos acessos às trilhas. Ajustamos a curva de resgate junto ao passeio.
 - Separamos o passeio das pistas de carga no cais, abrimos a entrada do escritório e ajustamos as boias. Na floresta, afastamos as copas da trilha e as luminárias do rio.
 - Alargamos a passarela do farol, alinhamos as grades e luminárias e afastamos bancos e palmeiras das trilhas da lagoa.
