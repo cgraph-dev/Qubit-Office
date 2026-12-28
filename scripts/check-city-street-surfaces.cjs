@@ -99,6 +99,9 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         city.ground(zoom,0);
         return hasRoad(zoom.getImageData(0,0,28,28).data,28,0,0,4);
       }
+      for(const [x,y] of [[1295,650],[1295,702],[1287,606],[1278,604],[990,635],[990,651]]){
+        if(!roadPixels(x,y))throw Error("Missing dispatch pavement at "+x+","+y);
+      }
       // Count distinct bands on both lanes, with visible asphalt between.
       for(const y of town.shuttleCrossings)for(const x of [2500,2518]){
         let bands=0,painted=false;

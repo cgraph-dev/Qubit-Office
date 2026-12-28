@@ -1,6 +1,5 @@
 import { entersStationCrossing, stationWarning } from './railSchedule';
 import { lamp } from './lamplight';
-import { asphalt } from './streetMaterials';
 import { streetRoute, type StreetPoint } from './diversions';
 import { bays, parkedDepth, serviceLots, type ServiceSite as Site } from './serviceDoors';
 import { groundPitch } from '../../art/town/projection';
@@ -93,9 +92,7 @@ function lanePath(lines: readonly Point[][]) {
   }
   return path;
 }
-export function depotLanes() {
-  return lanePath([drives.depot,link,apron]);
-}
+export const prisonYard = [976,667,28,34] as const;
 export function accessLanes() {
   return lanePath(roadLines);
 }
@@ -153,30 +150,16 @@ export function depotMarkings(c:C) {
   c.stroke();
   c.restore();
 }
-export function serviceRoads(c: C) {
-  const path=lanePath([drives.fire,secureDrive.slice(3)]);
-  const pavement = asphalt(c);
+export function serviceMarkings(c: C) {
   c.save();
   c.lineJoin = 'round';
   c.lineCap = 'butt';
-  for (const [width, color] of [
-    [19, '#524956'],
-    [17, '#d1b798'],
-    [15, pavement],
-    [0.7, '#f3d288'],
-  ] as const) {
-    c.strokeStyle = color;
-    c.lineWidth = width;
-    if (width < 1) {
-      c.setLineDash([4, 4]);
-      c.stroke(path);
-      c.setLineDash([]);
-    } else c.stroke(path);
-  }
-
-  c.fillStyle = pavement;
-  c.fillRect(982, 610, 16, 14);
-  c.fillRect(976, 667, 28, 34);
+  // Keep the avenue clear and stop the guide before the gated yard.
+  c.strokeStyle = '#f3d288';
+  c.lineWidth = .7;
+  c.setLineDash([4,4]);
+  c.stroke(lanePath([drives.fire.slice(0,-2), [[990,624],[990,666]]]));
+  c.setLineDash([]);
   c.fillStyle='#ffda89';
   for(const x of [983,996]) c.fillRect(x,670,1,29);
   c.fillRect(983,698,14,1);
@@ -198,9 +181,6 @@ export function serviceRoads(c: C) {
       c.fillStyle='#25243d';
     }
   }
-  c.fillStyle=pavement;
-  c.fillRect(268, 509, 14, 10);
-  c.fillRect(1219, 598, 20, 14);
   // Recessed channels and reflective kerb studs leave the zebras clear.
   for (const [x,start,end] of [[990,628,666],[1295,630,710]]) {
     for (const d of [-1,1]) {
@@ -221,11 +201,8 @@ export function serviceRoads(c: C) {
     for(let i=0;i<6;i++) c.fillRect(x-6+i*2,y+1.6,1,1);
   }
   c.fillStyle = '#fff0d4';
-  for (const [x, y] of [
-    [1295, 606],
-  ]) {
-    for (let i = 0; i < 6; i++) c.fillRect(x - 7 + i * 2.5, y - 3, 1.3, 6);
-  }
+  // Hold on the outbound half of the straight before the turn.
+  c.fillRect(1296,623,5,1.2);
   c.restore();
 }
 // Wait at the kerb if a service vehicle will reach the crossing before

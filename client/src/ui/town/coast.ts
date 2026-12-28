@@ -65,7 +65,7 @@ import {
   tunnel,
 } from './geography';
 import { dock, dockLights, pier } from './waterfront';
-import { receivingBay, accessLanes, depotLanes, depotMarkings, serviceRoads } from './dispatch';
+import { receivingBay, accessLanes, prisonYard, depotMarkings, serviceMarkings } from './dispatch';
 import { projectedWings } from './metropolitan';
 import { crossingSignal, type SignalPhase } from './crossingSignal';
 import { frontage, type StreetLayer } from './frontage';
@@ -511,7 +511,8 @@ export function* coast(
   const carriageway = streetSurface(cityWidth,cityHeight,g=>{
     g.lineWidth=roadspec.local.width;g.stroke(roads);
     // Trace the spur and avenue together, including the diagonal merge.
-    g.lineWidth=15;g.stroke(depotLanes());
+    g.lineWidth=15;g.stroke(driveways);
+    g.fillRect(...prisonYard);
     g.fill(new Path2D(apron));
     g.beginPath();
     g.arc(entertainmentCircle.x,entertainmentCircle.y,21,0,Math.PI*2);
@@ -863,13 +864,7 @@ export function* coast(
   }
   layers.push(beacon(...lighthouseBase));
 
-  // Service mouths cut the outer curb but never repaint through traffic.
-  c.save();
-  const serviceArea=new Path2D(carriageway);
-  serviceArea.rect(-64,-64,cityWidth+128,cityHeight+128);
-  c.clip(serviceArea,"evenodd");
-  serviceRoads(c);
-  c.restore();
+  serviceMarkings(c);
   depotMarkings(c);
   for (const { x, y, offset, width } of aprons) {
     // Maintenance pad at the left stall. Only the right stall has a through lane.
