@@ -1,3 +1,4 @@
+import { stadiumTrails } from './stadiumPlan';
 import { cityBorders } from './gardenStreets';
 import { harborSeats, harborTrails } from './soundPlan';
 import { buildSailHarbor, sailHarborLife } from './sailHarbor';
@@ -21,7 +22,7 @@ import { linkApproaches, joinVerges, widenPromenades } from './sidewalks';
 import { garageCrossingY } from './dispatch';
 import { greenhouseWalks, squareWalks } from './publicSquares';
 import {groundPitch} from '../../art/town/projection';
-import { lookoutWalk, northConcourse, campusWalks, estateWalks, zooLinks, zooDecks, beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
+import { lookoutWalk, campusWalks, estateWalks, zooLinks, zooDecks, beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
 import { districtGround } from './districtGround';
 import { exteriorDistrict } from '../../art/town/exteriorPlans';
 import {track} from './streetTrack';
@@ -632,7 +633,7 @@ const routes = new WalkGrid(network.w, network.h + northRows);
 routes.cells.set(network.cells, northRows * network.w);
 // One-way-in shop aisles terminate at doors, off the through street grid.
 for(const points of greenhouseWalks) trace(routes,northRows,points);
-trace(routes,northRows,northConcourse);
+for(const path of stadiumTrails)trace(routes,northRows,path);
 trace(routes,northRows,lookoutWalk);
 for(const points of beachWalks) trace(routes,northRows,points);
 for (const points of ridgePaths) trace(routes, northRows, points);

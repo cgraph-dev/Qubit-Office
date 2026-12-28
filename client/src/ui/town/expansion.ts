@@ -1,5 +1,5 @@
 import { terminalSpan, terminalDepth, terminalGate, terminalY, terminalWalks, terminalCrossings, expressY, arrivalsCurve } from './terminalPlan';
-import { lakeWalks } from './stadiumPlan';
+import { lakeWalks, stadiumRing, stadiumAccess } from './stadiumPlan';
 import { homeWalks } from './gardenStreets';
 import { southRoad, southSeats, southShore, southWalks } from './southBeachPlan';
 import { inlet, islandSeat, quaySeats } from './marinaPlan';
@@ -131,8 +131,9 @@ export const gardenEntries = (['farm','garden'] as const).map(id=>{
   return {x,y,width:width*gardenGateWidth/384,end:id==='farm'?1472:1040};
 });
 // Connect both stadium gates to the airport bus loop and park.
-export const stadiumRing='M4532 112V-428Q4532 -876 4980 -876H6060Q6508 -876 6508 -428V340Q6508 784 6060 784H4980Q4532 784 4532 340V260';
-export const stadiumCircuit = 'M4060 64H4112Q4132 64 4132 44V40Q4132 16 4156 16H4496Q4532 16 4532 52V324Q4532 364 4492 364H4160Q4128 364 4128 396 '+stadiumRing+' '+southRoad;
+export { stadiumRing, northConcourse } from './stadiumPlan';
+const lakeRoad='M4532 112Q4532 64 4580 64H4752C4880 64 4816 272 5040 272H6120C6304 272 6248 88 6420 88Q6508 88 6508 176V340Q6508 784 6060 784H4980Q4532 784 4532 340V260';
+export const stadiumCircuit = 'M4060 64H4112Q4132 64 4132 44V40Q4132 16 4156 16H4496Q4532 16 4532 52V324Q4532 364 4492 364H4160Q4128 364 4128 396 '+stadiumRing+' '+stadiumAccess+' '+lakeRoad+' '+southRoad;
 // The two entry paths run between tennis and the shore. Keep the deck
 // anchors on land on both sides of the tidal channel.
 export const lookoutGates=[4184,4440] as const;
@@ -142,7 +143,6 @@ export const lookoutWalk=[
   channelDeck.west,channelDeck.y,channelDeck.east,channelDeck.y,
   4456,-172,4484,-124,4472,-72,lookoutGates[1],-36,lookoutGates[1],40,
 ];
-export const northConcourse=[4592,192,4592,-404,4672,-588,4840,-740,5032,-816,6008,-816,6200,-740,6368,-588,6452,-404,6452,192];
 const stadiumSeats=[[5392,748],[5648,748],[4188,320],[4464,320]] as const;
 export const stadiumWalks = [
   ...stadiumSeats.map(([x,y])=>[x,y,x,y===748?740:332]),
@@ -262,7 +262,7 @@ export function shoreActivity([x,y,w,h]:readonly number[]) {
 }
 
 export const districtShore =
-  'M2460 112 C2460 -4 2398 -42 2440 -150 Q2472 -204 2468 -288 C2380 -504 2512 -502 2476 -664 Q2464 -828 2656 -842 C2840 -878 2896 -952 3072 -895 Q3192 -847 3408 -909 C3592 -982 3704 -840 3888 -866 Q4080 -862 4100 -702 C4136 -560 4000 -510 4116 -344 C4124 -272 4220 -324 4252 -244 C4292 -144 4208 -152 4228 -84 Q4240 -44 4280 -48 C4336 -56 4368 -6 4400 -80 C4428 -144 4344 -198 4416 -268 Q4472 -324 4456 -452 C4436 -640 4520 -742 4612 -812 Q4736 -920 4872 -912 C4992 -908 5070 -1012 5248 -966 Q5396 -928 5512 -958 C5736 -1020 5796 -916 5992 -964 Q6248 -1000 6328 -850 C6396 -778 6512 -756 6548 -560 Q6616 -416 6568 -276 C6520 -110 6616 -56 6572 156 Q6540 260 6572 374 C6636 524 6512 530 6480 636 ' + southShore + 'L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 ' + inlet + 'Z';
+  'M2460 112 C2460 -4 2398 -42 2440 -150 Q2472 -204 2468 -288 C2380 -504 2512 -502 2476 -664 Q2496 -796 2416 -980 C2288 -1260 2424 -1352 2356 -1632 Q2304 -1860 2416 -2048 C2568 -2272 2736 -2232 2884 -2288 Q3072 -2360 3256 -2288 C3432 -2224 3596 -2356 3792 -2304 S4188 -2292 4328 -2156 Q4496 -1988 4476 -1768 C4452 -1540 4620 -1412 4440 -1112 Q4344 -960 4224 -912 C4088 -768 4224 -672 4160 -548 Q4124 -456 4164 -344 C4124 -272 4220 -324 4252 -244 C4292 -144 4208 -152 4228 -84 Q4240 -44 4280 -48 C4336 -56 4368 -6 4400 -80 C4428 -144 4344 -198 4416 -268 Q4504 -322 4564 -184 C4624 -60 4776 -172 4852 12 Q4900 172 5076 154 C5280 132 5280 212 5480 172 Q5628 132 5788 188 C6100 240 6112 160 6248 32 Q6360 -96 6496 12 Q6580 72 6572 156 Q6540 260 6572 374 C6636 524 6512 530 6480 636 ' + southShore + 'L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 ' + inlet + 'Z';
 
 export const airportLink = 'M2520 144H4036 M2800 144V358 M3712 144V358 M2800 144'+arrivalsCurve;
 

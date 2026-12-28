@@ -1,5 +1,5 @@
 import { northRunwayY, terminalGate, terminalSpan, terminalRunwayY, taxiways } from './terminalPlan';
-import { lakeAxis, lakeOutline, stadiumGate } from './stadiumPlan';
+import { lakeAxis, lakeOutline, lakeGate, stadiumTrails } from './stadiumPlan';
 import { headlands as sailCapes, harborTrails } from './soundPlan';
 import { deltaShore,alpineLake,alpineRiver,lagoons,deltaTrails,alpineTrails } from './reservePlan';
 import { hillside, hillRoad } from './hillPlan';
@@ -184,7 +184,7 @@ export function wayfinder(
     c.stroke(new Path2D(alpineRiver));
     c.fillStyle='#11324b';c.fill(new Path2D([alpineLake,...lagoons].join(' ')));
     c.strokeStyle='#c9a76e';c.lineWidth=7;
-    for(const points of [...deltaTrails,...alpineTrails,...harborTrails]){
+    for(const points of [...stadiumTrails,...deltaTrails,...alpineTrails,...harborTrails]){
       c.beginPath();
       for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
       c.stroke();
@@ -211,7 +211,7 @@ export function wayfinder(
       c.fillStyle='#536478';
     }
     c.fillStyle='#239daa';c.fill(new Path2D(lakeOutline));
-    c.fillStyle='#ffce87';c.fillRect(lakeAxis-10,stadiumGate,20,740-stadiumGate);
+    c.fillStyle='#ffce87';c.fillRect(lakeAxis-10,lakeGate,20,740-lakeGate);
     c.fillStyle='#c37c69';
     c.beginPath();c.roundRect(arena.x-880,arena.y-530,1760,1060,530);c.fill();
     c.fillStyle='#6ec487';c.fillRect(arena.x-arena.length/2,arena.y-arena.width/2,arena.length,arena.width);

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — transfere o estádio para o norte das pistas, liga os dois lados do terminal à arquibancada e abre uma enseada ao redor do parque do lago.
 - Cidade — reposiciona o aeroporto ao norte, liga as pistas ao novo pátio de aeronaves e aproxima o ônibus expresso e o bonde da entrada do terminal.
 - Cidade — desloca o estádio para o promontório norte, prolonga o anel viário e liga a entrada à praia por um parque arborizado com lago e passarela.
 - Cidade — abre passagens arborizadas entre o teatro, a estação e as lojas, separa o hotel da prefeitura com um jardim e alinha a entrada à faixa de pedestres.

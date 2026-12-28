@@ -120,7 +120,7 @@ export function nationalStadium(c:C) {
 // Emissive light belongs above the night wash. Keep the wash off the roads.
 export function stadiumLighting(c:C,night:number){
   const view=c.getTransform();
-  if(view.a*9200+view.e>c.canvas.width||view.a*12900+view.e<0)return;
+  if(view.a*2*(arena.x-940)+view.e>c.canvas.width||view.a*2*(arena.x+940)+view.e<0)return;
   c.save();
   c.scale(2,2);
   c.translate(arena.x,arena.y);
@@ -145,7 +145,7 @@ export function stadiumLighting(c:C,night:number){
 
 export function stadiumLife(c:C,t:number,night:number){
   const view=c.getTransform();
-  if(view.a*4600+view.e>c.canvas.width||view.a*6440+view.e<0)return;
+  if(view.a*(arena.x-940)+view.e>c.canvas.width||view.a*(arena.x+940)+view.e<0)return;
   c.save();c.translate(arena.x,arena.y);
   // A timed passing drill uses the same actor scale as the street crowd.
   const stations=[[-260,60],[-128,-104],[96,-134],[270,40],[134,150],[-85,112]];

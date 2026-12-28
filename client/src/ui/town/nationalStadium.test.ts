@@ -53,17 +53,32 @@ it('routes from the airport road through the residential garden lanes',async()=>
 });
 
 it('connects the relocated stadium entrance to the terminal, lake deck and beach pier',async()=>{
-  const {lakeAxis,stadiumGate,headlandNorth}=await import('./stadiumPlan');
+  const {lakeAxis,lakeGate,stadiumGate,headlandNorth}=await import('./stadiumPlan');
   const {northConcourse}=await import('./expansion');
   const {walking}=await import('./harbor');
   const {pierEnd}=await import('./southBeachPlan');
   expect(arena.y-600).toBeGreaterThan(-headlandNorth);
-  expect(arena.y).toBeLessThan(0);
-  for(let y=stadiumGate-32;y<=740;y+=4)
+  expect(arena.y+652).toBeLessThan(-800);
+  expect(Math.abs(arena.x-lots.airport[0]/2)).toBeLessThan(160);
+  for(let y=lakeGate;y<=740;y+=4)
     expect(walking.walkable(lakeAxis/4,y/4),String(y)).toBe(true);
   for(const x of [5400,5640])expect(walking.walkable(x/4,544/4)).toBe(false);
   for(const [x,y] of [lots.airport,[lakeAxis*2,pierEnd*2],[northConcourse[8]*2,northConcourse[9]*2]]){
-    const path=directions(x,y,lakeAxis*2,(stadiumGate-32)*2);
-    expect(path.slice(-2)).toEqual([lakeAxis*2,(stadiumGate-32)*2]);
+    const path=directions(x,y,arena.x*2,(stadiumGate-32)*2);
+    expect(path.slice(-2)).toEqual([arena.x*2,(stadiumGate-32)*2]);
+  }
+});
+
+it('routes both sides of the airport to the stands without entering the airfield',async()=>{
+  const {stadiumCrosswalks,stadiumGate}=await import('./stadiumPlan');
+  const {walking}=await import('./harbor');
+  for(const [i,x] of stadiumCrosswalks.entries()){
+    for(let y=stadiumGate;y<=-860;y+=4)expect(walking.walkable(x/4,y/4)).toBe(true);
+    const path=directions((i===0?2992:3568)*2,48,x*2,stadiumGate*2);
+    expect(path.slice(-2)).toEqual([x*2,stadiumGate*2]);
+    for(let j=0;j<path.length;j+=2){
+      const u=path[j]/2,v=path[j+1]/2;
+      if(v<0 && v>=-768)expect(u<2544||u>4024).toBe(true);
+    }
   }
 });

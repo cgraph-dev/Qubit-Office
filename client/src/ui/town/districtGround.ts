@@ -1,4 +1,4 @@
-import { headlandNorth } from './stadiumPlan';
+import { stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate } from './stadiumPlan';
 import { campusYards, hedge, gardenFence, grove } from './gardenStreets';
 import { southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
 import { lakeBridge, coastalBelt, eastCampus, stadiumCrossings, raceDay } from './eastCampus';
@@ -24,7 +24,7 @@ import { groundFinish, groundTransition, lotFloor } from '../../art/town/surface
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat, turf } from '../../art/town/horticulture';
 import { gardenPavilions } from './gardenPavilions';
-import { northConcourse, stadiumCircuit, parkingRows, gardenEntries, campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
+import { stadiumCircuit, parkingRows, gardenEntries, campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { memorialGarden } from './sanctuary';
@@ -67,7 +67,7 @@ export function districtGround(layers: StreetLayer[]) {
     y: 704,
     paint(c, t, _doors, night) {
       const m = c.getTransform();
-      if (4500 * m.a + m.e > c.canvas.width) return;
+      if (2320 * m.a + m.e > c.canvas.width) return;
       c.save();
       c.scale(2, 2);
       districtLife(c, t, night ?? 0);
@@ -78,7 +78,10 @@ export function districtGround(layers: StreetLayer[]) {
   });
   const shore = new Path2D(districtShore);
   const walks = new Path2D();
-  for (const [x, y, ...rest] of [...avenues,northConcourse]) {
+  for (const line of [...avenues,...stadiumTrails]) {
+    // The gate has a flush landing instead of a round path cap.
+    if(line===gateWalk)continue;
+    const [x,y,...rest]=line;
     // The bridge apron stops at the sidewalk. A round cap centred on
     // the crossing at 148 previously covered the expressway's north lane.
     walks.moveTo(x === 2260 && y === 556 ? 2302 : x, x === 2260 && y === 148 ? 132 : y);
@@ -275,6 +278,13 @@ export function districtGround(layers: StreetLayer[]) {
     c.strokeStyle=sidewalkStone(c);
     c.lineWidth=roadspec.pedestrian.sidewalk*2;
     c.stroke(walks);
+    const gateSill=stadiumCentre.y+562;
+    c.fillStyle=c.strokeStyle;
+    c.fillRect(stadiumCentre.x-82,gateSill,164,stadiumGate-gateSill);
+    for(const dx of [-81,79]){
+      box(stadiumCentre.x+dx,gateSill,2,24,'#ae894f');
+      box(stadiumCentre.x+dx,gateSill,1,24,'#ffe9b6');
+    }
     lakeBridge(c);
     c.fillStyle=c.strokeStyle;
     for(const {x,y,width,end} of gardenEntries)c.fillRect(x-width/2,y,width,end-y);
@@ -314,8 +324,8 @@ export function districtGround(layers: StreetLayer[]) {
     c.fillStyle=sidewalkStone(c);
     c.fillRect(2778,0,958,139);
     for(const [left,right] of [[2552,2770],[3750,4012]]){
-      lotFloor(c,'grass',left,15,right-left,112,9);
-      grove(c,left+4,18,right-4,106);
+      lotFloor(c,'grass',left,44,right-left,83,9);
+      grove(c,left+4,47,right-4,106);
       hedge(c,left+6,117,right-6,117);
       gardenFence(c,left+4,right-4,127);
     }

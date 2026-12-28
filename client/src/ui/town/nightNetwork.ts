@@ -1,4 +1,4 @@
-import { lakeAxis, stadiumGate } from './stadiumPlan';
+import { gateWalk, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
 import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
@@ -134,14 +134,16 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   place(pitchX+20,pitchY+14,true);
   // Reserve the two bridge approaches before distributing path lights.
   for(const y of [390,700])place(lakeAxis-18,y,true);
-  for(const line of avenues) for(let i=2;i<line.length;i+=2){
+  for(const line of [...avenues,...stadiumTrails]) for(let i=2;i<line.length;i+=2){
     const x=line[i-2],y=line[i-1],dx=line[i]-x,dy=line[i+1]-y;
     const length=Math.hypot(dx,dy);
     for(let d=38;d<length-14;d+=78){
+      if(line===gateWalk)continue;
       const u=x+dx*d/length, v=y+dy*d/length;
       // The footbridge carries its own recessed lights on the rails.
       if(x===lakeAxis && dx===0 && v>=420 && v<=668)continue;
-      const verge=u>4500 && v>=stadiumGate-1 && v<740 ? 18 : 8;
+      if(v<0 && Math.abs(v+908)<28)continue;
+      const verge=v<0 || (u>4500 && v>=lakeGate-1 && v<740) ? 18 : 8;
       const offsetX=-verge*dy/length, offsetY=verge*dx/length;
       // Try the opposite verge before giving up a walking light. Both
       // sides still have to pass crossing, rail and furniture clearances.
