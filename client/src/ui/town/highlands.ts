@@ -5,7 +5,7 @@ type Context = CanvasRenderingContext2D;
 
 // North faces share the portals' mineral colours. Each buttress runs from a
 // skyline vertex to a point on the curved toe, so neighbouring facets meet.
-export function highlands(c: Context, peaks: readonly [number,number,number][]) {
+export function highlands(c: Context, peaks: readonly (readonly [number,number,number])[]) {
   const polygon=(fill:string,...points:number[])=>{
     c.beginPath();
     for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);

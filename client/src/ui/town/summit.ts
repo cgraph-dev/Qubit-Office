@@ -175,12 +175,13 @@ export function* buildSummit(layers: StreetLayer[]){
   // Descending spurs overlap the high ridge and terminate behind the
   // facades, leaving the gate paths and offering court unobstructed.
   const [ice,iceGate]=mountainLots.cave, [vault,vaultGate]=mountainLots.dungeon;
-  highlands(c,[
+  const spurs=[
     [ice-32,iceGate-93,1.64],[vault+30,vaultGate-188,1.72],
     [ice+35,iceGate-62,1.25],[vault-24,vaultGate-140,1.37],
     [ice-57,iceGate-37,1.04],[vault+46,vaultGate-111,1.13],
     [ice+68,iceGate-29,.78],[vault-48,vaultGate-96,.88],
-  ]);
+  ] as const;
+  highlands(c,spurs);
   // Follow the irregular feet of the outcrops instead of drawing one
   // continuous row of snowy trees across the entire range.
   for(const [cx,base,span] of [[424,-1028,156],[706,-1056,172],[1616,-974,114],[1890,-954,128]]){
@@ -195,6 +196,10 @@ export function* buildSummit(layers: StreetLayer[]){
     }
   }
   for(const {tree,x,y,k} of foothills.sort((a,b)=>a.y-b.y)){
+    // A trunk needs soil below the spur, even when the top of the
+    // older forest is visible on the far side of the saddle.
+    if(spurs.some(([cx,base,size])=>y<=base+10*size&&
+      Math.abs(x-cx)<size*58+tree.ax*k&&y>base-size*92))continue;
     c.drawImage(tree.canvas,x-tree.ax*k,y-tree.ay*k,tree.width*k,tree.height*k);
   }
   // Root the portals in the snow shelf. The ritual court and its animated
