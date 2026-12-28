@@ -18,7 +18,11 @@ const inletBank='L2448 -60 L2417 -46 Q2415 -84 2388 -88 Q2342 -130 2232 -88';
 const westBank='M2692 1378 C2800 1380 2844 1558 2992 1558';
 // The bluff turns into the first beach sample along the same tangent.
 const beachBank='M4224 1292 C4380 1332 4400 1104 4480 1080 Q4536 1081 '+surfWest+' '+surfY(surfWest);
-const marinaLip='M3232 1196 Q3360 1168 3500 1192 T3744 1188 Q3840 1184 4000 1208';
+// Return beneath the two timber landings, inside the headlands. Near
+// each abutment the exposed coast runs parallel to the adjacent bank.
+const marinaStart='3252 1252';
+const marinaCurve='C3292 1228 3250 1192 3320 1186 Q3400 1176 3500 1192 T3744 1188 C3924 1180 3870 1216 3920 1256';
+const marinaLip='M'+marinaStart+' '+marinaCurve;
 export const southLinks=[
   [2768,1256,2860,1224,3008,1224],
   [3008,1224,3008,1080],
@@ -28,7 +32,7 @@ export const southLinks=[
 export const landJoins=[
   northBank+' L2560 -1000 L2560 -344 L2512 -148 '+inletBank+
     ' Q2230 -136 2200 -252 L2224 -330 L2160 -420 L2032 -476 Q1860 -532 1820 -664 L1932 -808 Q2000 -860 2020 -1060Z',
-  westBank+' L3164 1340 L3232 1196 '+marinaLip.substring(marinaLip.indexOf('Q'))+' L4100 1272 L4224 1292 '+beachBank.substring(beachBank.indexOf('C'))+
+  westBank+' L3164 1340 L'+marinaStart+' '+marinaCurve+' L4100 1272 L4224 1292 '+beachBank.substring(beachBank.indexOf('C'))+
     bluffReturn+'L4144 1044 V1078 H3016 V1056 H2828 L2828 1300 L2692 1340Z',
 ];
 const highApproach=[1960,-640,2112,-720,2272,-804,2412,-844,2456,-808];

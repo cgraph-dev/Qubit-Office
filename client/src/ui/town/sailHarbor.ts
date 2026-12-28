@@ -155,11 +155,13 @@ export function* buildSailHarbor(layers:StreetLayer[]){
     c.fillStyle=ink;c.fillRect(u-1,y-10,2,11);c.fillRect(u-2.5,y-12,5,5);
     c.fillStyle=cream;c.fillRect(u-1.6,y-11,3.2,3);
     let ripples=0;
+    c.lineWidth=20; // Include the sand and shallows in the exclusion.
     for(;ripples<7;ripples++){
       const v=(y-18-2*ripples-1068)*3;
       if([-4,0,6].some(dx=>{
         const px=(u+dx-2860)*3;
-        return c.isPointInPath(land,px,v)||c.isPointInPath(mainland,px,v);
+        return c.isPointInPath(land,px,v)||c.isPointInPath(mainland,px,v)||
+          c.isPointInStroke(land,px,v)||c.isPointInStroke(mainland,px,v);
       }))break;
     }
     layers.push({x:2*u,y:2*y,paint(){},glow(ctx,t,n){
