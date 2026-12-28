@@ -253,7 +253,14 @@ export const publicSeats = [
 ] as const;
 // Two low-speed accesses use the vacant stalls. Keep the platform on the
 // south side and turn into the existing bus loop on dry land.
+// The two returns share the southern aisle with the airport access road.
+// Keep the pedestrian spine on the same axis through both crossings.
+export const transferGate=2188;
+export const transferRows=[60,98] as const;
+export const transferBays=[2116,2144,2205,2233] as const;
+export const transferLoop='M2158 113Q2158 98 2143 98H2128Q2116 98 2116 86V72Q2116 60 2128 60H2248Q2260 60 2260 72V86Q2260 98 2248 98';
 export const terminalAccess = [
+  transferLoop,
   'M2158 165V113Q2158 98 2173 98H2298',
   'M2219 165V98',
 ] as const;

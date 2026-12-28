@@ -27,7 +27,7 @@ import { lotCourts } from '../../art/town/lotCourts';
 import { asphalt, sidewalkStone } from './streetMaterials';
 import { terrainProbe } from './pathMask';
 import { forecourt, setback } from '../../art/town/forecourt';
-import { expanded, terminalAccess } from './expansion';
+import { expanded, terminalAccess, transferGate, transferBays, transferRows } from './expansion';
 import { terraceTrees, residences, residentialPlot, residentialLayers, residentialGround } from './residential';
 import { bays, serviceLots } from './serviceDoors';
 import { beacon } from './beacon';
@@ -320,50 +320,6 @@ export function* coast(
       y = 766 + ((j * 103 + Math.floor(j / 13) * 29) % 224);
     if (c.isPointInPath(island, x * 3, y * 3)) r(x, y, 1.7, 0.85, j % 2 ? '#3b833c75' : '#e6f69775');
   }
-  // Airport arrivals court. The forecourt meets the north sidewalk,
-  // with two drop-off lanes and pedestrian islands between the bays.
-  c.save();
-  c.beginPath();
-  c.roundRect(2108, 19, 162, 121, 10);
-  c.clip();
-  r(2108, 19, 162, 121, '#e8c889');
-  r(2111, 22, 156, 115, '#39425b');
-  // Brass wheel stops and shaded pavers leave the through aisle clear.
-  for (const x of [2116,2144,2205,2233]) {
-    const y=26;
-    r(x,y-2,27,5,'#262c44');
-    for (let j=0;j<3;j++) {
-      r(x+1+9*j,y-1,7,3,'#937564');
-      r(x+1+9*j,y-1,7,1,'#eee0ba');
-    }
-    r(x+7,y,13,2,'#fcc868');
-  }
-  // Keep the south apron clear for vehicles entering from the avenue.
-  const row=39;
-  for (const u of [2116, 2144, 2205, 2233]) {
-    r(u, row - 10, 1, 21, cream);
-    r(u, row + 10, 27, 1, cream);
-    c.save();
-    c.translate(u + 13, row);
-    sideCar(c, (u + row) % 5, true, 0, false);
-    c.restore();
-  }
-  for (const x of [2116, 2130, 2144, 2158, 2206, 2220, 2234, 2248]) r(x, 56, 7, 1, '#ffecbc');
-  for (const u of [2116, 2204]) {
-    r(u, 70, 56, 14, '#e6b866');
-    r(u + 1, 71, 54, 12, '#277566');
-    // Glazed charging canopy, segmented solar glass and cable pedestals.
-    for (let j = 0; j < 4; j++) {
-      const x = u + 2 + j * 13;
-      r(x, 65, 12, 12, '#152849');
-      r(x + 1, 66, 10, 8, '#387096');
-      r(x + 1, 69, 10, 1, '#80cfda');
-      r(x + 5, 66, 1, 8, '#80cfda');
-      r(x + 4, 76, 4, 6, '#14243c');
-      r(x + 5, 77, 2, 2, '#81ffd7');
-    }
-  }
-  c.restore();
   promenadeGround(c);
   for (const x of [1780, 1856, 1948, 2020, 2120, 2212]) {
     prop('lamp', x, 639, 0.55);
@@ -461,7 +417,7 @@ export function* coast(
     g.lineWidth=roadspec.boulevard.walkEnvelope;g.stroke(express);
     // Keep the transfer car park out of the expressway sidewalk.
     g.lineWidth=roadspec.waterfront.walkEnvelope;g.stroke(new Path2D(terminalAccess.join(' ')));
-    g.clearRect(2108,19,162,88);
+    g.fillRect(2104,18,168,96);
     // Continuous paved blocks prevent narrow grass spurs between the
     // building apron, the pedestrian grid and each of the four curbs.
     // Fill the complete blocks. Isolated gaps between curb strokes used
@@ -496,10 +452,6 @@ export function* coast(
   const pavement = asphalt(c);
   const access = new Path2D(terminalAccess.join(' '));
 
-  for (const y of [56]) {
-    r(2177, y - 7, 22, 14, '#39425b');
-    for (let i = 0; i < 5; i++) r(2180, y - 6 + 3 * i, 16, 1.5, cream);
-  }
   for (const [x, y] of quayStops) {
     // Match the eight-unit bypass to the curb without paving over the sea.
     lotFloor(c,'promenade',x-18,quayBoardingY,36,y+10-quayBoardingY);
@@ -523,6 +475,7 @@ export function* coast(
     g.stroke(new Path2D('M2098 368h100'));
     g.lineWidth=roadspec.boulevard.width;g.stroke(express);
     g.lineWidth=roadspec.waterfront.width;g.stroke(access);
+    for(const x of transferBays)g.fillRect(x-1,24,29,36);
   },3,false);
   c.save();
   c.lineCap=c.lineJoin='round';
@@ -575,9 +528,33 @@ export function* coast(
   paintCircle(c,circle);
   paintCircle(c,entertainmentCircle);
 
-  // Separate approach markings from both junctions and pedestrian bars.
-  for(let i=0;i<6;i++)r(2180+i*3,91,1.5,14,cream);
-  line(new Path2D('M2158 125V113Q2158 98 2173 98H2176 M2200 98H2208 M2230 98H2284 M2219 125V109'),.75,'#efd997',[4,5]);
+  // Paint furniture on the two raised islands after the pavement union.
+  c.save();
+  // Brass wheel stops and shaded pavers leave the through aisle clear.
+  for (const u of [2128, 2204]) {
+    r(u, 70, 44, 14, '#e6b866');
+    r(u + 1, 71, 42, 12, '#277566');
+    // Glazed charging canopy, segmented solar glass and cable pedestals.
+    for (let j = 0; j < 4; j++) {
+      const x = u + 2 + j * 10;
+      r(x, 70, 9, 12, '#152849');
+      r(x + 1, 71, 7, 8, '#387096');
+      r(x + 1, 74, 7, 1, '#80cfda');
+      r(x + 4, 71, 1, 8, '#80cfda');
+      r(x + 3, 81, 4, 6, '#14243c');
+      r(x + 4, 82, 2, 2, '#81ffd7');
+    }
+  }
+  c.restore();
+  for(const y of transferRows){
+    for(let i=-6;i<=6;i+=3)r(transferGate+i-.8,y-7,1.6,14,cream);
+    for(const side of [-1,1]){
+      r(transferGate+side*11-.5,side>0?y-7:y+.5,1,6.5,cream);
+      r(transferGate-7,y+side*9-1,14,2,'#d7a552');
+      for(let j=-5;j<=5;j+=2)r(transferGate+j-.5,y+side*9-.5,1,1,cream);
+    }
+  }
+  line(new Path2D('M2158 125V113 M2140 98H2128Q2116 98 2116 86V72Q2116 60 2128 60H2174 M2202 60H2248Q2260 60 2260 72V85 M2176 98H2170 M2200 98H2208 M2230 98H2246 M2272 98H2284 M2219 125V109'),.75,'#efd997',[4,5]);
   const roofBands=projectedWings(doors);
   const arrows=laneArrows(roofBands);
   paintRoadDashes(c,arrows);

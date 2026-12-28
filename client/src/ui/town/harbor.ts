@@ -29,7 +29,7 @@ import { linkApproaches, joinVerges, widenPromenades } from './sidewalks';
 import { garageCrossingY } from './dispatch';
 import { greenhouseWalks, squareWalks } from './publicSquares';
 import {groundPitch} from '../../art/town/projection';
-import { lookoutWalk, campusWalks, estateWalks, zooLinks, zooDecks, beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
+import { transferGate, lookoutWalk, campusWalks, estateWalks, zooLinks, zooDecks, beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
 import { districtGround } from './districtGround';
 import { exteriorDistrict } from '../../art/town/exteriorPlans';
 import {track} from './streetTrack';
@@ -414,7 +414,7 @@ street(1100, 576, 1100, 624, 1184, 624);
 // East bank. Keep the two sidewalks separate except at marked crossings.
 street(1576, 236, 1628, 236, 1628, 188, 1792, 188, 1792, 576);
 street(1712, 188, 1712, 148, 1740, 148, 1740, 136);
-street(1740, 144, 2188, 144, 2188, 28);
+street(1740, 144, transferGate, 144, transferGate, 28);
 street(1628, 236, 1628, 344, 1932, 344);
 street(1904, eastLots.base.lot[1], 1904, 344);
 street(1712, 332, 1712, 344);
