@@ -1,7 +1,7 @@
 import { track } from './streetTrack';
 import { expect, it } from 'vitest';
 import { directions, height, lots, network } from './harbor';
-import { dunePalms, duneShades, parkBend, parkTurn, crossings, marketSites, pierAxis, pierEnd, sandGates, southSeats, southWalks, surfY } from './southBeachPlan';
+import { duneWalk, dunePalms, duneShades, parkBend, parkTurn, crossings, marketSites, pierAxis, pierEnd, sandGates, southSeats, southWalks, surfY } from './southBeachPlan';
 
 it('keeps new beach routes on the grid, with stalls clear of entrances',()=>{
   for(const path of southWalks)for(const value of path)expect(value%4).toBe(0);
@@ -30,4 +30,16 @@ it('reserves the entire parkway sidewalk under the eastern dune bend',()=>{
     for(const q of assets.slice(i+1))
       expect(Math.hypot(p.x-q.x,p.y-q.y)).toBeGreaterThan(p.r+q.r);
   }
+});
+
+it('links the lookout crossing directly to the market outside the parkway',()=>{
+  const road=track(`M${parkBend.east} 176${parkTurn}`);
+  for(let i=0;i<duneWalk.length;i+=2){
+    const x=duneWalk[i],y=duneWalk[i+1];
+    expect(network.walkable(x/4,y/4),[x,y].join(',')).toBe(true);
+    expect(Math.min(...road.map(p=>Math.hypot(p.x-x,p.y-y)))).toBeGreaterThan(25);
+  }
+  const route=directions(5912*2,192*2,5640*2,1016*2);
+  expect(route.slice(-2)).toEqual([11280,2032]);
+  expect(route.some((x,i)=>i%2===0 && x>5868*2 && route[i+1]>340*2)).toBe(true);
 });
