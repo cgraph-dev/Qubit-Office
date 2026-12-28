@@ -76,7 +76,9 @@ const inland: Record<string, Lot> = {
   station: [108, 292, 100, 65],
   cafe: [368, 448, 65, 98],
   court: [224, 472, 80, 64],
-  football: [636, 116, 86, 76],
+  // The playing field moved to expanded. Reserve the cafe garden at
+  // y=44, leaving a continuous landing on the ridge sidewalk at y=40.
+  football: [636, 116, 86, 72],
   school: [556, 108, 74, 74],
   cinema: entertainmentLots.cinema,
   ...Object.fromEntries(Object.entries(eastLots).map(([id, plot]) => [id, plot.lot])),
@@ -559,7 +561,7 @@ function connect() {
   return plan;
 }
 street(464, 0, 464, 36, 480, 36);
-street(676, 0, 676, 36);
+street(664, 0, 664, 40);
 // End each marked walk on paving beyond the curb, rounding outward on
 // the four-unit routing grid. The ridge owns the negative rows.
 for (const [x,y] of crossings) {
