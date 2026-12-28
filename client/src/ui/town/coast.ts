@@ -4,7 +4,7 @@ import { cityParking } from './parking';
 import { extraParking } from './parkingPlan';
 import { venueGardens } from './entertainmentBlock';
 import { civicLots, hallBeds, civicGardens, theatreBanks, financeGardens } from './commercialPlan';
-import { railing, cityBorders, plantedBorders, grove, hedge, gardenFence } from './gardenStreets';
+import { railing, cafeTrees, cityBorders, plantedBorders, grove, hedge, gardenFence } from './gardenStreets';
 import { pondFootprint } from './koiCrossing';
 import { roadClearance } from './streetTrack';
 import { coversCrane } from './quayPlan';
@@ -154,6 +154,7 @@ export function* coast(
   // Surveyed tree wells have their own clearance and must not consume
   // the random stream for the rest of the city.
   for (const [x,y] of terraceTrees) foliage(streetProp('tree', x, y), x, y, .39);
+  for(const [x,y] of cafeTrees) foliage(streetProp('tree',x,y),x,y,.38);
   for(const {x,width,roots} of cityBorders){
     for(const y of roots) foliage(streetProp("tree",x,y),x,y,width/37);
   }

@@ -40,10 +40,18 @@ export function venueClearances(){
 // frontage has room for a deeper side garden along the cinema wall.
 export const venueGardens=[
   {left:2025,right:2033,top:203,bottom:301},
-  ...Object.values(entertainmentLots).flatMap(([x,y])=>[-1,1].map(side=>({
-    left:side<0?x-39:x+13,right:side<0?x-13:x+39,
-    top:y+7,bottom:y+(y<368?16:26),
-  }))),
+  ...Object.keys(entertainmentLots).flatMap(key=>{
+    const id=key as keyof typeof entertainmentLots;
+    const [x,y]=entertainmentLots[id];
+    const [,curb]=venueStop(id);
+    // Full shelters rise 19 plan units. Leave four more for the fence
+    // shadow and boarding clearance. The studio has a low curb seat.
+    const limit=curb-(id==='studio'?5:19)-4;
+    return [-1,1].map(side=>({
+      left:side<0?x-39:x+13,right:side<0?x-13:x+39,
+      top:y+7,bottom:Math.min(y+(y<368?16:26),side<0?limit:Infinity),
+    }));
+  }),
 ];
 export const venueWalks=Object.keys(entertainmentLots).map(key=>{
   const id=key as keyof typeof entertainmentLots;

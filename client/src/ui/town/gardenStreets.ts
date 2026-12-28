@@ -168,7 +168,33 @@ export const cityBorders = [
   {x:1229,top:364,bottom:404,width:12,roots:[384,398]},
 ];
 
+// Taper this pocket along the diagonal pavement. Reserve the same spans
+// for pedestrians that the lawn occupies, including the hedge at its edge.
+export const cafePocket={top:460,bottom:496,right:392};
+export const cafeLeft=(y:number)=>y-108;
+export const cafeWalk=[400,448,400,520];
+export const cafeTrees=[[371,478],[385,486]] as const;
+
+function cafeGarden(c:C){
+  const {top,bottom,right}=cafePocket;
+  const lawn=new Path2D();
+  lawn.moveTo(cafeLeft(top),top);
+  lawn.lineTo(right,top);
+  lawn.lineTo(right,bottom);
+  lawn.lineTo(cafeLeft(bottom),bottom);
+  lawn.closePath();
+  c.save();
+  c.clip(lawn);
+  lotFloor(c,'grass',cafeLeft(top),top,right-cafeLeft(top),bottom-top,2);
+  c.restore();
+  hedge(c,cafeLeft(top)+9,top+7,cafeLeft(bottom),bottom-2);
+  bed(c,365,top+6,23,1);
+  railing(c,cafeLeft(top)+1,right,top+2);
+  hedge(c,right-3,top+9,right-3,bottom-5);
+}
+
 export function plantedBorders(c:C){
+  cafeGarden(c);
   c.save();
   for(const {x,top,bottom,width} of cityBorders){
     const left=x-width/2;

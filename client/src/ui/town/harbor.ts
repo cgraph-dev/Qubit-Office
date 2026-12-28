@@ -9,7 +9,7 @@ import { buildMainland,ridgeLinks,southLinks } from './mainland';
 import { buildSummit, lakeLife } from './summit';
 import { lodge, mountainLots, summitPaths } from './summitPlan';
 import { stadiumTrails } from './stadiumPlan';
-import { cityBorders } from './gardenStreets';
+import { cafePocket, cafeLeft, cafeWalk, cityBorders } from './gardenStreets';
 import { harborSeats, harborTrails } from './soundPlan';
 import { buildSailHarbor, sailHarborLife } from './sailHarbor';
 import { buildDelta, reserveLife, valleyReflections } from './reserve';
@@ -368,6 +368,7 @@ street(128, 472, 276, 472, 276, 404);
 // The deck has its own dry-side entrance and a bypass to the pool crossing.
 street(236, 400, 236, 404, 292, 404);
 street(276, 416, 292, 416);
+street(...cafeWalk);
 street(332, 448, 368, 448, 408, 448, 408, 440, 440, 440);
 street(440, 440, 480, 440, 512, 444, 512, 524);
 street(512, 444, 536, 444);
@@ -469,6 +470,8 @@ function connect() {
     const start=Math.ceil(left/4),row=Math.ceil(top/4);
     plan.fill(start,row,Math.floor(right/4)-start+1,Math.floor(bottom/4)-row+1,BLOCKED);
   }
+  for(let y=cafePocket.top;y<=cafePocket.bottom;y+=4)
+    plan.fill(cafeLeft(y)/4,y/4,(cafePocket.right-cafeLeft(y))/4+1,1,BLOCKED);
   for(const {x,top,bottom,width} of cityBorders){
     const left=Math.ceil((x-width/2)/4);
     plan.fill(left,top/4,Math.floor((x+width/2)/4)-left+1,(bottom-top)/4+1,BLOCKED);
