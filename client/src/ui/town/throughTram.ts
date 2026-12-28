@@ -1,3 +1,4 @@
+import { terminalGate, terminalY } from './terminalPlan';
 import { tools } from '../../world/render/drawingTools';
 import { track } from './streetTrack';
 import { railCar } from './rollingStock';
@@ -8,7 +9,7 @@ import { railCar } from './rollingStock';
 export const throughTramStops = [
   [108, 292, 'station'],
   [532, 260, 'hall'],
-  [3284, 128, 'airport'],
+  [terminalGate, terminalY, 'airport'],
   [3576, 1080, 'beach'],
 ] as const;
 
@@ -16,8 +17,8 @@ export const throughTramStops = [
 // The beach platform is on the seaward side of the promenade.
 const alignments = [
   'M108 292 H276 C380 292 390 260 478 260 H532',
-  'M532 260 H1020 C1190 260 1200 218 1430 218 H2600 C2870 218 2870 128 3150 128 H3284',
-  'M3284 128 H3450 Q3630 128 3630 308 V790 Q3630 870 3710 870 H3930 C4080 870 4080 1097 3930 1097 H3576',
+  `M532 260 H1020 C1190 260 1200 218 1430 218 H2600 C2870 218 2870 ${terminalY} 3150 ${terminalY} H${terminalGate}`,
+  `M${terminalGate} ${terminalY} H3450 Q3630 ${terminalY} 3630 196 V790 Q3630 870 3710 870 H3930 C4080 870 4080 1097 3930 1097 H3576`,
   'M3576 1097 H3030 Q2890 1097 2790 997 C2600 807 2460 886 2130 886 H520 Q38 886 38 404 V362 Q38 292 108 292',
 ];
 const tracks = alignments.map(path => track(path));

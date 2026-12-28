@@ -309,6 +309,28 @@ export function districtGround(layers: StreetLayer[]) {
       }
       c.restore();
     }
+    // Arrival courts flank the bus loop. Keep the centre free for the
+    // tram entrance, coach shelter and the direct walk to the marina.
+    c.fillStyle=sidewalkStone(c);
+    c.fillRect(2778,0,958,139);
+    for(const [left,right] of [[2552,2770],[3750,4012]]){
+      lotFloor(c,'grass',left,15,right-left,112,9);
+      grove(c,left+4,18,right-4,106);
+      hedge(c,left+6,117,right-6,117);
+      gardenFence(c,left+4,right-4,127);
+    }
+    for(const [left,right] of [[2828,2964],[3596,3684]]){
+      for(const top of [12,84]){
+        lotFloor(c,'grass',left,top,right-left,38,5);
+        grove(c,left+3,top,right-3,top+34);
+        gardenFence(c,left+3,right-3,top+38);
+      }
+    }
+    for(const [left,right] of [[3016,3260],[3308,3544]]){
+      lotFloor(c,'grass',left,78,right-left,19,4);
+      hedge(c,left+6,91,right-6,91);
+      for(let u=left+7;u<right-25;u+=42)bed(c,u,94,26,1);
+    }
     // Bridge decks sit below the road surface. Their outside rails stop
     // short of both promenades so the pedestrian crossings stay open.
     for(const {left,right} of marinaSpans) {
@@ -393,6 +415,12 @@ export function districtGround(layers: StreetLayer[]) {
     }
     divider(2536,terminalCircle.x-26,368,campusCrossings.filter(x=>x<terminalCircle.x));
     divider(terminalCircle.x+26,rescueWalk-12,368,[...campusCrossings.filter(x=>x>terminalCircle.x),3712,4036].sort((a,b)=>a-b));
+    // Westbound arrivals branch, with arrows kept away from the three zebras.
+    c.setLineDash([]);
+    for(const x of [2896,3128,3424,3640]){
+      stroke('M'+(x+8)+' 64h-16m5 -3l-5 3 5 3',1.6,'#fff1c7');
+    }
+    c.setLineDash([length,gap]);
     divider(2530,4026,144,[...causeways,terminalGate].sort((a,b)=>a-b));
     for(const x of causeways) stroke('M'+x+' 176V316',.8,'#fff0bb');
     stroke('M4036 340V291 M4036 269V227 M4036 205V167 M4036 132V103',width,color);

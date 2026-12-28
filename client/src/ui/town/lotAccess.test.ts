@@ -398,3 +398,17 @@ it('crosses the koi deck both ways while keeping both pools and rails impassable
     expect(route.slice(-2)).toEqual([from*2,y*2]);
   }
 });
+
+it('links the terminal door to the tram and the westbound express via the arrival court',async()=>{
+  const {terminalGate,terminalY,expressY,terminalCrossings,airportStop}=await import('./terminalPlan');
+  const {throughTramStops}=await import('./throughTram');
+  const {timetable}=await import('./journeys');
+  expect(throughTramStops[2].slice(0,2)).toEqual([terminalGate,terminalY]);
+  const {lane,calls}=timetable(lines.length-1);
+  const i=calls.find(call=>call.stop===lines.at(-1)!.stops.length-1)!.at;
+  expect(lane[i].y).toBeCloseTo(expressY);
+  expect(lane[i].x).toBeCloseTo(airportStop[0],0);
+  expect(lane[i+1].x).toBeLessThan(lane[i].x);
+  for(const x of terminalCrossings)for(let y=24;y<=108;y+=4)
+    expect(walking.walkable(x/4,y/4),[x,y].join(',')).toBe(true);
+});

@@ -1,3 +1,4 @@
+import { northRunwayY, terminalGate, terminalSpan, terminalRunwayY, taxiways } from './terminalPlan';
 import { lakeAxis, lakeOutline, stadiumGate } from './stadiumPlan';
 import { headlands as sailCapes, harborTrails } from './soundPlan';
 import { deltaShore,alpineLake,alpineRiver,lagoons,deltaTrails,alpineTrails } from './reservePlan';
@@ -200,6 +201,15 @@ export function wayfinder(
     c.lineWidth=15;
     c.strokeStyle='#c9d8d0';
     for(const lane of [...roadHierarchy.primary,shuttleRoad]) c.stroke(new Path2D(lane));
+    c.fillStyle='#536478';
+    for(const x of taxiways)c.fillRect(x-16,northRunwayY,32,terminalRunwayY-northRunwayY);
+    for(const [y,w] of [[northRunwayY,1410],[terminalRunwayY,terminalSpan]]){
+      const start=terminalGate-w/2;
+      c.fillRect(start,y-34,w,68);
+      c.fillStyle='#e3ecec';
+      for(let x=start+30;x<start+w-55;x+=90)c.fillRect(x,y-5,46,10);
+      c.fillStyle='#536478';
+    }
     c.fillStyle='#239daa';c.fill(new Path2D(lakeOutline));
     c.fillStyle='#ffce87';c.fillRect(lakeAxis-10,stadiumGate,20,740-stadiumGate);
     c.fillStyle='#c37c69';

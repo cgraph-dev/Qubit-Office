@@ -1,3 +1,4 @@
+import { terminalSpan, terminalDepth, terminalGate, terminalY, terminalWalks, terminalCrossings, expressY, arrivalsCurve } from './terminalPlan';
 import { lakeWalks } from './stadiumPlan';
 import { homeWalks } from './gardenStreets';
 import { southRoad, southSeats, southShore, southWalks } from './southBeachPlan';
@@ -11,7 +12,7 @@ import type { Lot } from '../../world/town/catalog';
 // Base map units. Each anchor is the public entrance, at bottom centre.
 export const expanded: Record<string, Lot> = {
   farm: [1080, 1452, 304, 184],
-  airport: [3284, 128, 1480, 328],
+  airport: [terminalGate, terminalY, terminalSpan, terminalDepth],
   castle: [2748, 512, 84, 98],
   cemetery: [2660, 580, 81, 80],
   dungeon: [2748, 672, 80, 148],
@@ -52,7 +53,7 @@ export const terminalApron = { left:2750, right:2850, radius:22 } as const;
 // Ground units. The same spans drive the paint, crossing reservations and
 // forecast checks. The shuttle loop has two lanes with no central refuge.
 export const causeways = [2800,3712] as const;
-export const terminalGate = 3284;
+export { terminalGate } from './terminalPlan';
 export const rescueWalk = 4072;
 export const parkingRows = [92,156,216,280] as const;
 // Paint in road coordinates. The bars run parallel to traffic and repeat
@@ -72,6 +73,7 @@ export const resortCrossings = [
   ...campusCrossings.map(x=>crossing(x,368,false,18)),
   ...shuttleCrossings.map(y=>crossing(2510,y,true,18)),
   ...causeways.flatMap(x=>shuttleCrossings.map(y=>crossing(x,y,true,6,12))),
+  ...terminalCrossings.map(x=>crossing(x,expressY,false,8,12)),
   crossing(terminalGate,144,false,6,12),
   ...[532,636].map(y=>crossing(4118,y,true,18)),
   crossing(rescueWalk,368,false,18),
@@ -173,14 +175,13 @@ export const avenues = [
   [3228, 620, 3360, 620],
   [3228, 660, 3360, 660],
   [3852, 388, 3852, 532],
-  [terminalGate, 128, terminalGate, 328],
+  ...terminalWalks,
   ...campusCrossings.map(x => [x, 328, x, 388]),
   [2952, 388, 2952, 704],
   ...shuttleCrossings.map(y=>[2480,y,4012,y]),
   [4012,164,4012,328],
   // Boarding patios open onto the north side of the airport loop.
   ...[2856,2560,3320,3432,3572,3916].map(x=>[x-12,328,x-12,348,x+12,348,x+12,328]),
-  [3228,164,3228,176,3252,176,3252,164],
   [3500,164,3500,244,3476,244,3476,232,3500,232],
   [2816, 164, 2816, 328],
   [3728, 164, 3728, 328],
@@ -250,7 +251,7 @@ const inward='V394 Q4128 378 4112 378 H4048';
 const loadingLoop='V644 Q4128 660 4148 660 H4352 Q4368 660 4368 670 Q4368 680 4352 680 H4148 Q4108 680 4108 644 V616';
 export const farmRoad='M4128 616 '+loadingLoop;
 export const beachRescue='M4048 358 '+outward+' M4128 616 '+inward;
-export const terminalExpress = viaduct + "H2776 Q2800 358 2800 334 V168 Q2800 144 2824 144 H3688 Q3712 144 3712 168 V334 Q3712 358 3736 358 "+outward+' '+loadingLoop+' '+inward+shuttleReturn;
+export const terminalExpress = viaduct + "H2776 Q2800 358 2800 334 V144 "+arrivalsCurve+" V334 Q3712 358 3736 358 "+outward+' '+loadingLoop+' '+inward+shuttleReturn;
 
 // World coordinates. Keep the surf line at 3/4 depth while bounding the
 // size of furniture independently of the size of the surrounding resort.
@@ -261,9 +262,9 @@ export function shoreActivity([x,y,w,h]:readonly number[]) {
 }
 
 export const districtShore =
-  'M2460 112 C2460 -4 2398 -42 2440 -150 Q2472 -204 2468 -288 C2456 -512 2612 -466 2696 -530 C2820 -600 2916 -486 3072 -512 S3272 -570 3432 -526 Q3532 -490 3652 -534 C3840 -612 3956 -510 4024 -470 Q4112 -428 4116 -344 C4124 -272 4220 -324 4252 -244 C4292 -144 4208 -152 4228 -84 Q4240 -44 4280 -48 C4336 -56 4368 -6 4400 -80 C4428 -144 4344 -198 4416 -268 Q4472 -324 4456 -452 C4436 -640 4520 -742 4612 -812 Q4736 -920 4872 -912 C4992 -908 5070 -1012 5248 -966 Q5396 -928 5512 -958 C5736 -1020 5796 -916 5992 -964 Q6248 -1000 6328 -850 C6396 -778 6512 -756 6548 -560 Q6616 -416 6568 -276 C6520 -110 6616 -56 6572 156 Q6540 260 6572 374 C6636 524 6512 530 6480 636 ' + southShore + 'L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 ' + inlet + 'Z';
+  'M2460 112 C2460 -4 2398 -42 2440 -150 Q2472 -204 2468 -288 C2380 -504 2512 -502 2476 -664 Q2464 -828 2656 -842 C2840 -878 2896 -952 3072 -895 Q3192 -847 3408 -909 C3592 -982 3704 -840 3888 -866 Q4080 -862 4100 -702 C4136 -560 4000 -510 4116 -344 C4124 -272 4220 -324 4252 -244 C4292 -144 4208 -152 4228 -84 Q4240 -44 4280 -48 C4336 -56 4368 -6 4400 -80 C4428 -144 4344 -198 4416 -268 Q4472 -324 4456 -452 C4436 -640 4520 -742 4612 -812 Q4736 -920 4872 -912 C4992 -908 5070 -1012 5248 -966 Q5396 -928 5512 -958 C5736 -1020 5796 -916 5992 -964 Q6248 -1000 6328 -850 C6396 -778 6512 -756 6548 -560 Q6616 -416 6568 -276 C6520 -110 6616 -56 6572 156 Q6540 260 6572 374 C6636 524 6512 530 6480 636 ' + southShore + 'L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 ' + inlet + 'Z';
 
-export const airportLink = 'M2520 144H4036 M2800 144V358 M3712 144V358';
+export const airportLink = 'M2520 144H4036 M2800 144V358 M3712 144V358 M2800 144'+arrivalsCurve;
 
 // First plank, last plank and centre of each public footbridge.
 export const footbridges = [[2296,2466,132],[2302,2466,556]] as const;

@@ -58,7 +58,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     const result=await page.evaluate(({civic,weather,neighborhood,upper,rail,fleet,husbandry,prison,tickets,shops,houses,seaside,fronts,venues,services,transport,offices,landmarks,retail,institutions,airfield,eastern,roofs,lamps,minis,crowns,pond,games,campus})=>{
       const {harbor,width,height,lots}=town;
       const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
-      if(neighborhood || upper || rail){
+      if(neighborhood || upper || rail || campus==='west'){
         // The map adds the stop sprites after constructing the harbor.
         const rides=town.roadTransit(document.createElement('dialog'),document.createElement('select'),
           [],document.createElement('input'),()=>{});
@@ -127,7 +127,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       canvas.width=960;canvas.height=540;
       if(campus==='west'){
         // Close views of the arts district and both station approaches.
-        const views=[["headland",5500,-230,.22],["stadiumLake",5520,530,.47],["deckNorth",5520,410,1.34],["sportsCoast",4640,310,.092],["eastYards",1808,376,.85],["gardenCourt",1464,280,1.52],["hillRow",157,-420,1.7],['lagoon',436,1000,.56],['cape',432,1088,1.3],["cloisters",2720,548,.89],['homesEast',3968,466,1.85],['schoolLane',3548,463,1.45],['narrows',4320,-145,.6],['lookout',4232,-176,1.3],['artsWalk',348,204,1.25],['gateway',4240,-54,.25],['finance',874,508,1.22],['retail',496,448,1.39],['islands',3300,560,.066],['theatrePark',304,99,1.56],['transfer',200,393,1.55],['bluff',172,-466,1.42],['bay',612,-456,1.46],['west',1150,348,.2],['arts',266,169,.78],['lane',1176,326,.78],
+        const views=[["airPort",3284,-330,.27],["arrivals",3284,32,.95],["apronNorth",3170,-519,.59],["interchange",2800,84,1.22],["headland",5500,-230,.22],["stadiumLake",5520,530,.47],["deckNorth",5520,410,1.34],["sportsCoast",4640,310,.092],["eastYards",1808,376,.85],["gardenCourt",1464,280,1.52],["hillRow",157,-420,1.7],['lagoon',436,1000,.56],['cape',432,1088,1.3],["cloisters",2720,548,.89],['homesEast',3968,466,1.85],['schoolLane',3548,463,1.45],['narrows',4320,-145,.6],['lookout',4232,-176,1.3],['artsWalk',348,204,1.25],['gateway',4240,-54,.25],['finance',874,508,1.22],['retail',496,448,1.39],['islands',3300,560,.066],['theatrePark',304,99,1.56],['transfer',200,393,1.55],['bluff',172,-466,1.42],['bay',612,-456,1.46],['west',1150,348,.2],['arts',266,169,.78],['lane',1176,326,.78],
           ['civicPark',564,222,.76],['stationPlaza',168,298,1.36],['pierPark',1074,584,.8],
           ['eastBlocks',1944,380,.45],['hillside',404,-352,.5],['waterwalk',568,502,.8]];
         for(const [name,x,y,z] of views){

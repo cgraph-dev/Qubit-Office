@@ -1,3 +1,4 @@
+import { runwayShift, terminalY, terminalDepth, taxiways } from './terminalPlan';
 import { headlandNorth, lakeOutline, lakeAxis, stadiumGate } from './stadiumPlan';
 import { groveTrees } from './gardenStreets';
 import { track } from './streetTrack';
@@ -15,7 +16,8 @@ import { streetProp } from './streetProps';
 
 type C=CanvasRenderingContext2D;
 const ink='#263751', white='#fff4cd';
-const airside='M2610 -438H3940M2680 -438V-151M3888 -438V-151M3180 -438V-151M2680 -255H3888';
+const taxiEnd=terminalY-terminalDepth+7*terminalDepth/132-runwayShift;
+const airside=`M2610 -438H3940${taxiways.map(x=>'M'+x+' -438V'+taxiEnd).join(' ')}M2680 -255H3888 M2680 -88H3888`;
 
 // Tall, columnar cypress, broad flowering canopy and coastal dune grass.
 function planting(c:C,x:number,y:number,i:number){
@@ -92,7 +94,7 @@ export function coastalBelt(c:C,shore:Path2D){
       if(m.e+x*m.a< -40||m.e+x*m.a>c.canvas.width+32)continue;
       const rand=mulberry32(51827+x+8192*y);
       const a=x+rand()*12,b=y+rand()*10;
-      if(a>2562 && a<3984 && b> -496)continue;
+      if(a>2540 && a<4028 && b>runwayShift-496)continue;
       if(a<4100 && b> -166)continue;
       if(a>4100 && a<4532 && b> -10)continue;
       const p=new DOMPoint(a,b).matrixTransform(m);
@@ -169,6 +171,8 @@ function arenaVerge(c:C){
 
 function airfield(c:C){
   const {box}=tools(c);
+  c.save();
+  c.translate(0,runwayShift);
   const links=new Path2D(airside);
   c.lineWidth=34;c.strokeStyle=asphalt(c);c.stroke(links);
   c.strokeStyle='#e7ae54';c.lineWidth=1.6;c.stroke(links);
@@ -180,6 +184,32 @@ function airfield(c:C){
       jet(c,j,-323,-Math.PI/2,1.36,0);
     }
   }
+  // Remote stands face the cross-taxiway, leaving the three runway
+  // connectors open from the northern apron to the terminal field.
+  for(const [x,w] of [[2736,388],[3236,596]]){
+    c.fillStyle=asphalt(c);c.fillRect(x,-238,w,138);
+    for(let j=x+60;j<x+w-44;j+=124){
+      c.strokeStyle='#ffcb6e';c.lineWidth=1.5;
+      c.strokeRect(j-50,-216,100,95);
+      box(j,-170,1.5,82,'#e7ae54');
+      jet(c,j,-169,Math.PI/2,1.05,0);
+      for(let k=0;k<3;k++){
+        box(j+36,-201+k*12,8,10,ink);
+        box(j+37,-200+k*12,6,7,k===0?'#ffbf4a':'#d2dee1');
+      }
+    }
+  }
+  // Stand IDs sit on the apron outside the swept wing and taxi lane.
+  c.font='bold 8px sans-serif';c.textAlign='center';
+  let stand=0;
+  for(const [x,w] of [[2736,388],[3236,596]]){
+    for(let j=x+60;j<x+w-44;j+=124){
+      box(j-47,-213,24,12,ink);c.fillStyle='#ffde89';
+      c.fillText('B'+(++stand),j-35,-204);
+    }
+  }
+  // The guidance lines continue through the stand paving on both sides.
+  for(const y of [-255,-88])box(2680,y-1,1208,2,'#e7ae54');
   box(2580,-470,1410,64,ink);
   box(2582,-468,1406,60,'#4d596c');
   for(const s of [-1,1]){
@@ -190,7 +220,7 @@ function airfield(c:C){
   for(let u=2670;u<3930;u+=42)box(u,-439,23,2,white);
   c.font='bold 17px sans-serif';c.fillStyle=white;c.textAlign='center';
   c.fillText('09L',2638,-432);c.fillText('27R',3930,-432);
-  for(let i=0;i<34;i++)planting(c,2630+i*39,-483,i);
+  c.restore();
 }
 
 function tennis(c:C){
