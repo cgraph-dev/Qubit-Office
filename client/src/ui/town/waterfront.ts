@@ -15,12 +15,12 @@ import { ledge } from '../../art/town/roofForms';
 import { buoys, marker } from './seaLife';
 import { harborFleet } from './harborFleet';
 import { swimmer } from './summer';
-import { berthMarkers, quayHeader, quayEnd, cranes, cab, cargoStacks, freightAt, freightEnd, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
+import { berthMarkers, quayPassage, quayHeader, quayEnd, cranes, cab, cargoStacks, freightAt, freightEnd, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
 import { streetDoor } from './automaticDoor';
 import { entranceSteps } from '../../art/town/forecourt';
 import { masonry } from './materials';
 import { receivingBay, transferAt } from './dispatch';
-import { asphalt } from './streetMaterials';
+import { asphalt, sidewalkStone } from './streetMaterials';
 import { crossing } from './yacht';
 import { beachPier, cityHeight, cityWidth } from './geography';
 import { streetProp } from './streetProps';
@@ -353,6 +353,24 @@ export function dock(c: C) {
     r(office+d*9,step,1,756-step,'#ffd382');
   }
   for(const x of sheds)r(x-37,691,76,45,'#46304255');
+  // The same stone bond runs in from the street. Recessed edge lights and
+  // rails stop at the boardwalk, leaving the full centre clear for walkers.
+  const {x:gate,half,landing}=quayPassage;
+  c.fillStyle=sidewalkStone(c);
+  c.fillRect(gate-half,659,2*half,landing-659);
+  for(const d of [-1,1]){
+    const u=gate+d*(half+1);
+    r(u-1,660,2,landing-660,ink);
+    r(u-.5,660,1,landing-660,'#d7b87d');
+    for(let y=663;y<landing;y+=12){
+      r(u-1.5,y-2,3,4,ink);r(u-1,y-1,2,1.5,'#ffde88');
+    }
+  }
+  for(const [a,b] of [[quayPassage.x+half+2,freightLanes[1]-freightHalfWidth-2],
+                       [freightLanes[0]+freightHalfWidth+2,office-11]]){
+    r(a,757,b-a,2,ink);
+    for(let u=a;u<b-2;u+=5)r(u,757,2,1,sun);
+  }
   for (const [x,y,i] of cargoStacks) {
     r(x + 2, y + 3, 26, 13, '#442e4077');
     r(x, y, 26, 14, ink);
@@ -891,12 +909,6 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
     r(i, 1-edge, 1, edge*2-2, '#edbb77');
     r(i + 2, 2-edge, 0.7, edge*2-4, '#955834');
   }
-  if(y===quayHeader && endY===y){
-    // Crossing boards interrupt the dark header outline on the cart route.
-    const u=freightLanes[0]-x;
-    r(u-freightHalfWidth,-edge,2*freightHalfWidth,2*edge,'#835134');
-    for(let d=-14;d<=14;d+=4)r(u+d-1,-edge+1,2,2*edge-2,pale);
-  }
   if(lagoon)for(const k of [-edge,edge]){
     // Stop short of the cross-deck and the flared gravel landing.
     r(9,k-1,len-13,2,ink);
@@ -911,8 +923,6 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
         // Keep all rings and posts on the water side of the divider.
         if(i===0 || i===len || Math.sign(k)===Math.sign(x-shippingOffice.x))continue;
       }
-      if(y===quayHeader && endY===y && i===0)continue;
-      if (y === quayHeader && endY===y && freightLanes.some(lane=>Math.abs(x+i-lane)<=freightHalfWidth)) continue;
       r(i - 2, k - 2, 4.2, 4.2, ink);
       r(i - 1.6, k - 1.6, 3.1, 3.1, '#945535');
       r(i - 1.6, k - 1.6, 3.1, 1.3, '#ffd891');

@@ -22,7 +22,7 @@ import { drawPlatform, platforms, stationDeck } from './publicSigns';
 import { cityRise, inspectionHeight } from './metropolitan';
 import { setback } from '../../art/town/forecourt';
 import { hallBeds, civicWalks, civicGardens, theatreBanks, civicLots, commercialLots, commercialWalks, financeGardens, passages, tradingRow } from './commercialPlan';
-import { quayHeader, shippingOffice } from './quayPlan';
+import { quayHeader, quayEntrance, shippingOffice } from './quayPlan';
 import { dockWalks, quayWalks } from './marinaPlan';
 import { bikePaths } from './bikePaths';
 import { cycleRoute, cyclistAt } from './cycling';
@@ -404,7 +404,7 @@ street(128, 512, 28, 512, 28, 624, 148, 624);
 street(148, 620, 172, 620, 172, 624, 404, 624, 404, 632, 500, 632);
 // Keep the diagonal sidewalk clear of the curved road at the café.
 street(340, 448, 340, 456, 348, 464, 348, 468, 400, 520, 412, 520, 412, 524);
-street(128, 472, 128, 512, 196, 512, 196, 532, 260, 532, 260, garageCrossingY, 296, garageCrossingY, 296, 624, 196, 624, 148, 624, 148, 648, 24, 648, 24, quayHeader);
+street(128, 472, 128, 512, 196, 512, 196, 532, 260, 532, 260, garageCrossingY, 296, garageCrossingY, 296, 624, 196, 624, 148, 624, ...quayEntrance);
 street(296, 624, 328, 624, 352, 584, 424, 600, 500, 600, 500, 632);
 street(500, 632, 716, 632);
 street(716, 632, 736, 632);

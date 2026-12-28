@@ -15,6 +15,11 @@ export const freightHalfWidth = 16;
 export const quayWalks=[freightLanes[0]+freightHalfWidth+8,freightLanes[1]-freightHalfWidth-8] as const;
 export const quayHeader=768;
 export const quayEnd=832;
+// The gap between customs and the east shed is the passenger entrance.
+// Keep the full walking strip separate from crane hooks and both cart runs.
+export const quayPassage={x:196,half:6,street:648,landing:756} as const;
+export const quayEntrance=[shippingOffice.x,quayPassage.street,
+  quayPassage.x,quayPassage.street,quayPassage.x,quayPassage.landing] as const;
 // Keep the animated float and its shadow within the open berth.
 export const berthMarkers=[[quayWalks[0]+22,800],[quayWalks[1]-30,804]] as const;
 
@@ -37,8 +42,8 @@ export function freightAt(lane: number, clock: number) {
 
 // Two rows of 26 × 14 containers clear of the cranes, gate and both crews.
 export const cargoStacks = [
-  [30, 732, 1], [92, 732, 0], [179, 732, 1], [258, 732, 0],
-  [30, 747, 3], [92, 747, 2], [179, 747, 3], [258, 747, 1],
+  [30, 732, 1], [92, 732, 0], [160, 732, 1], [258, 732, 0],
+  [30, 747, 3], [92, 747, 2], [160, 747, 3], [258, 747, 1],
 ] as const;
 
 export const cranes=[{x:14,dir:1},{x:300,dir:-1}] as const;
