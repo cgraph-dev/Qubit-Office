@@ -65,6 +65,8 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   const venues=venueClearances();
   const badges=platforms.flat().map(p=>p.sign);
   function place(x:number,y:number,path:boolean) {
+    // Keep the reserve trail clear where it meets the cycleway.
+    if(Math.abs(x-2092)<11 && y>=0 && y<=146)return;
     // Where a painted cycleway follows the curb, set the plinth back
     // onto the strip of paving beyond it. Recheck the entire shifted pole.
     const lane=bikes.find(b=>x>=b.left-4 && x<=b.right+4 && Math.abs(y-b.y)<6);
@@ -120,6 +122,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   }
   // Light the outside of the bends without putting poles in the vehicle
   // swept path, loading apron or the accessible parking exits.
+  for(const x of [2112,2176,2240])place(x,124,true);
   for(const y of [416,484,578,676])place(4144,y,false);
   for(const y of [76,146,208,270,334])place(4116,y,false);
   for(const path of paths) {

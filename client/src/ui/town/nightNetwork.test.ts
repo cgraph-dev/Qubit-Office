@@ -156,3 +156,9 @@ it('lights each outer lake path from the verge opposite the garden hedge',()=>{
     for(const p of lamps)expect((p.x-x)*Math.sign(x-lakeAxis)).toBeGreaterThan(14);
   }
 });
+
+it('lights the transfer gate without blocking the reserve trail',()=>{
+  const sites=lightSites();
+  expect(sites.some(s=>Math.abs(s.x-2092)<11 && s.y>=0 && s.y<=146)).toBe(false);
+  expect(sites.some(s=>s.x===2176 && s.y===124)).toBe(true);
+});

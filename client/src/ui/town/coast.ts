@@ -531,6 +531,10 @@ export function* coast(
   paintCircle(c,entertainmentCircle);
 
   // Paint furniture on the two raised islands after the pavement union.
+  for(const x of [2120,2248]){
+    hedge(c,x,118,x+14,118);
+    gardenFence(c,x-2,x+16,123);
+  }
   c.save();
   for(const x of transferBays){
     r(x,28,27,3,ink);
