@@ -1,3 +1,4 @@
+import { trailPath } from './ridgeTrail';
 import { ridgeLinks } from './mainland';
 import { airfieldScale, airfieldTop, terminalGate, terminalSpan, runwayShift, terminalY, terminalDepth, taxiways } from './terminalPlan';
 import { eastLimit, lakeEnds, lakeHomes, lakeCrossings, stadiumScale, ringSouth, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails, stadiumCrosswalks } from './stadiumPlan';
@@ -87,16 +88,13 @@ export function coastalBelt(c:C,shore:Path2D){
   const m=c.getTransform();
   const road=new Path2D(stadiumCircuit+" "+airportLink);
   const trail=channelPath();
-  for(const [x,y,...rest] of [...stadiumTrails,...stadiumWalks,...ridgeLinks]){
-    trail.moveTo(x,y);
-    for(let i=0;i<rest.length;i+=2)trail.lineTo(rest[i],rest[i+1]);
-  }
+  trail.addPath(trailPath([...stadiumTrails,...stadiumWalks,...ridgeLinks]));
   c.save();
   // Test the root against land, leaving the full crown above the coast.
   for(let y=-headlandNorth;y<760;y+=11){
     if(m.f+(y+12)*m.d<0||m.f+(y-60)*m.d>c.canvas.height)continue;
     for(let x=2310;x<eastLimit;x+=13){
-      if(m.e+x*m.a< -40||m.e+x*m.a>c.canvas.width+32)continue;
+      if(m.e+(x+52)*m.a<0||m.e+(x-40)*m.a>c.canvas.width)continue;
       const rand=mulberry32(51827+x+8192*y);
       const a=x+rand()*12,b=y+rand()*10;
       if(Math.abs(a-terminalGate)<terminalSpan/2+15 && b>airfieldTop-12 && b<terminalY+30)continue;
@@ -107,7 +105,7 @@ export function coastalBelt(c:C,shore:Path2D){
       if(a>4532 && b>270)continue;
       if(a>5832 && b>0)continue;
       const p=new DOMPoint(a,b).matrixTransform(m);
-      if(p.x< -24||p.x>c.canvas.width+24||!c.isPointInPath(shore,p.x,p.y))continue;
+      if(!c.isPointInPath(shore,p.x,p.y))continue;
       c.lineWidth=86;
       if(c.isPointInStroke(road,p.x,p.y))continue;
       c.lineWidth=44;
@@ -130,6 +128,9 @@ export function coastalBelt(c:C,shore:Path2D){
       }
       if(rand()<.24+.19*Math.sin(a/32+b/40))continue;
       const s=streetProp(rand()<.38?'pine':'tree',a,b),k=.48+rand()*.53;
+      const crown=p.y-s.ay*k*m.d*.8;
+      c.lineWidth=44;
+      if(c.isPointInStroke(trail,p.x,crown)||c.isPointInStroke(road,p.x,crown))continue;
       c.drawImage(s.canvas,a-s.ax*k,b-s.ay*k,s.width*k,s.height*k);
     }
   }

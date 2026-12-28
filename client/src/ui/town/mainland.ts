@@ -29,8 +29,9 @@ export const landJoins=[
   westBank+' L3164 1340 L3232 1196 '+marinaLip.substring(marinaLip.indexOf('Q'))+' L4100 1272 L4224 1292 '+beachBank.substring(beachBank.indexOf('C'))+
     bluffReturn+'L4144 1044 V1078 H3016 V1056 H2828 L2828 1300Z',
 ];
+const highApproach=[1960,-640,2112,-720,2272,-804,2412,-844,2456,-808];
 export const ridgeLinks=[
-  [1960,-640,2112,-720,2272,-804,2412,-844,2456,-808,2520,-680,2520,-468],
+  [...highApproach,2520,-680,2520,-468],
   [2180,-288,2272,-336,2296,-492,2232,-688,2456,-808],
 ];
 const joinTiles=[
@@ -47,12 +48,10 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
     const c=source.getContext('2d',{willReadFrequently:true})!;
     c.scale(2,2);c.translate(-x,-y);
     const land=new Path2D(landJoins[index]),shore=new Path2D(edges.join(' '));
-    const trail=trailPath(paths);
+    const approach=[1800,-756,1960,-640,1712,-608];
+    const crossing=[2520,-468,2568,-468];
+    const trail=trailPath(index===0?[...paths,approach,crossing]:paths);
     if(index===0){
-      // The saddle covers the end of the upper circuit at the tile join.
-      trail.moveTo(1800,-756);trail.lineTo(1960,-640);trail.lineTo(1712,-608);
-      // Cross the last strip of woodland to meet the west zebra.
-      trail.moveTo(2520,-468);trail.lineTo(2568,-468);
       trail.addPath(trailPath(alpineTrails));
     }
     const stroke=(p:Path2D,width:number,color:string)=>{
@@ -89,12 +88,11 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       // Join on the straight section, hiding the duplicate round cap
       // while keeping the eastern approach open to the crossing.
       c.save();c.beginPath();c.rect(1820,y,w,h);c.clip();
-      const cut=-570;
-      c.save();c.beginPath();c.rect(x,y,w,cut-y);c.clip();
-      ridgeTrail(c,trail,[...paths,[1800,-756,1960,-640,1712,-608]]);
-      c.restore();
-      c.beginPath();c.rect(2130,cut,500,340);c.clip();
-      ridgeTrail(c,trail,[...paths,...alpineTrails],.68);
+      // The main walk splits at the high saddle. Only repaint the eastern
+      // part of the lake circuit, leaving the river decks on the lower tile.
+      c.beginPath();c.rect(x,y,w,-570-y);c.rect(2130,-570,500,340);c.clip();
+      const trunk=trailPath([approach,highApproach]);
+      ridgeTrail(c,trail,[...paths,approach,crossing,...alpineTrails],.68,trunk);
       c.restore();
     }else ridgeTrail(c,trail,paths,.8);
     if(index===0){
@@ -139,6 +137,11 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
         if(random()<(index===0 && u>2420 && v< -905?.13:.18+.28*Math.sin(u/42+v/75)+.2*Math.cos(v/31)))continue;
         const k=.62+.52*random();
         const s=streetProp(random()<(index===0?.48:.12)?'pine':'tree',u,v,0,true);
+        // Preserve the full upright sprite at cache boundaries. Check
+        // its crown as well as its trunk against the rounded path.
+        if(u-x<s.ax*k || x+w-u<(s.width-s.ax)*k ||
+           v-y<s.ay*k || y+h-v<(s.height-s.ay)*k)continue;
+        if(c.isPointInStroke(trail,px,py-2*s.ay*k*.8))continue;
         trees.push({x:u,y:v,k,tree:s});
       }
       if((b-y-14)%240===0)yield;

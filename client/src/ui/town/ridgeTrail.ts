@@ -1,11 +1,18 @@
 import { mulberry32 } from '../../../../shared/hash';
 
-export function ridgeTrail(c:CanvasRenderingContext2D,trail:Path2D,paths:readonly (readonly number[])[],scale=1){
+export function ridgeTrail(c:CanvasRenderingContext2D,trail:Path2D,paths:readonly (readonly number[])[],scale=1,trunk?:Path2D){
   c.save();
   c.lineJoin=c.lineCap='round';
-  c.save();c.translate(1,2);c.lineWidth=24*scale;c.strokeStyle='#1f342948';c.stroke(trail);c.restore();
+  // Paint each material across both widths before painting the next band.
+  // This keeps the two shoulders out of the junction at the branch.
+  function band(width:number,color:string){
+    c.strokeStyle=color;
+    c.lineWidth=width*scale;c.stroke(trail);
+    if(trunk){c.lineWidth=width;c.stroke(trunk)}
+  }
+  c.save();c.translate(1,2);band(24,'#1f342948');c.restore();
   for(const [width,color] of [[23,'#665234'],[21,'#c89a5f'],[19,'#f1cb85'],[16,'#d5a467'],[11,'#dfb374']] as const){
-    c.lineWidth=width*scale;c.strokeStyle=color;c.stroke(trail);
+    band(width,color);
   }
   const grain=mulberry32(1728);
   for(const path of paths){
