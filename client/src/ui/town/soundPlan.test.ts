@@ -29,8 +29,11 @@ it('reaches the yacht club directly from the gardens across the joined coast',()
 it('keeps both walking columns clear of each pier rail and dirt off the deck',()=>{
   const [west,y,east]=harborDecks[0];
   for(const path of harborApproaches){
-    const xs=path.filter((_,i)=>i%2===0);
-    expect(Math.max(...xs)<=west || Math.min(...xs)>=east).toBe(true);
+    for(let i=2;i<path.length;i+=2){
+      const left=Math.min(path[i-2],path[i]),right=Math.max(path[i-2],path[i]);
+      const top=Math.min(path[i-1],path[i+1]),bottom=Math.max(path[i-1],path[i+1]);
+      expect(right<=west || left>=east || bottom<y-11 || top>y+11).toBe(true);
+    }
   }
   expect(fingers).toHaveLength(4);
   for(const [i,pier] of fingers.entries()){

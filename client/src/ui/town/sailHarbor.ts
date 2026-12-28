@@ -12,7 +12,7 @@ import {jetty} from './gardenWater';
 import {streetProp} from './streetProps';
 import {coconut} from './palm';
 import {vessel,sailings} from './harborFleet';
-import {southLinks} from './mainland';
+import {landJoins,southLinks} from './mainland';
 import {headlands,harborDecks,harborTrails,harborApproaches,fingerWidth,fingerEnd,fingers} from './soundPlan';
 import {groundTiles} from './groundTiles';
 import {beacon} from './beacon';
@@ -141,24 +141,31 @@ export function* buildSailHarbor(layers:StreetLayer[]){
     hedge(c,left,1470,right,1470);
     gardenFence(c,left-1,right+1,1475);
   }
-  for(const x of [3040,3084,3128,3172])coconut(c,x,1270,26+(x%5),x>3104?1:-1,0);
-  for(const x of [3032,3144])bed(c,x,1338,32,1);
-  for(const x of [3056,3084,3112,3140,3168]){
-    const s=streetProp('bush',x,1248,x);
-    c.drawImage(s.canvas,x-s.ax,1248-s.ay,s.width,s.height);
-  }
+  for(const x of [3040,3168])coconut(c,x,1270,22,x>3104?1:-1,0);
+  for(const x of [3058,3120])bed(c,x,1255,30,1);
   const tower=beacon(4032,1464,false);
   tower.glow=(ctx,t,n)=>lamp(ctx,8064,2837,36,n*(.7+.3*Math.sin(t*.86)));
   layers.push(tower);
+  // Test in the static plan once. On the shallow side of the boardwalk
+  // the bank can be closer than the lamp's first reflection.
+  const mainland=new Path2D(landJoins[1]);
   for(const x of [3008,3264,3344,3424,3504,3584,3664,3744,3824,3904,4144]){
     const y=x===3008||x===4144?1132:1214;
     const u=x===3008?2998:x===4144?4154:x;
     c.fillStyle=ink;c.fillRect(u-1,y-10,2,11);c.fillRect(u-2.5,y-12,5,5);
     c.fillStyle=cream;c.fillRect(u-1.6,y-11,3.2,3);
+    let ripples=0;
+    for(;ripples<7;ripples++){
+      const v=(y-18-2*ripples-1068)*3;
+      if([-4,0,6].some(dx=>{
+        const px=(u+dx-2860)*3;
+        return c.isPointInPath(land,px,v)||c.isPointInPath(mainland,px,v);
+      }))break;
+    }
     layers.push({x:2*u,y:2*y,paint(){},glow(ctx,t,n){
       lamp(ctx,2*u,2*y-19,32,n);
       ctx.save();ctx.globalAlpha=n*.5;ctx.fillStyle='#ffce79';
-      for(let j=0;j<7;j++){
+      for(let j=0;j<ripples;j++){
         const ripple=Math.sin(3*t+j*1.72+u);
         ctx.fillRect(2*u-5+ripple,2*y-36-j*4,9+4*ripple,1.8);
       }
