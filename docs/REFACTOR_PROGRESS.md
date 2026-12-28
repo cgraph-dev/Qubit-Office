@@ -1265,3 +1265,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Removed the duplicate entrance paint and stopped the private boards at the paving edge. Moved the upper hedges off the ridge trail. Planted all 18 valley back gardens on shared grass.
 - [x] Inspected 16 day/night captures. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/porches-review.png and porches-comparison.png (previous row above current). Typecheck caught a missing test import, fixed before the final build. All 30 focused suites passed, including sidewalk approaches for 18 valley homes, 16 hillside homes and eight orchard cottages. Mainland, sidewalk and geography checks passed with 53,588 walking cells.
 - [ ] Continue commercial and waterfront road borders, fence openings, shoreline and vegetation clearance outside these residential rows.
+
+### South Beach market and parkway | 4fe4629a
+- [x] Connected four timber market decks to all five public approaches. Moved stalls and their animation and lighting together. Planted low borders along the narrow parkway verge and fitted fenced groves between walks. Kept lamp posts out of the junctions.
+- [x] Final typecheck, production build and 239 tests across 30 suites passed, including continuous aisle access, routes from all decks to the pier, lamp placement and canopy bounds. Mainland, sidewalk and geography checks passed on the new layout before final lamp placement (53,804 walking cells).
+- [x] Inspected 16 day/night captures. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/promenade-review.png and promenade-comparison.png (previous left, current right). Original frames in promenade/ and logs alongside.
+- [ ] Continue commercial street and harbor fence openings, road borders, vegetation and shore clearance beyond South Beach.
