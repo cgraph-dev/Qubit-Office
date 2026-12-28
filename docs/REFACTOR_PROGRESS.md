@@ -1177,3 +1177,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Three campus passages and two lake paths connect rear and front walks. Shared lawns, continuous hedges and inset fences leave porch access open. Moved lights off hedges after inspecting the first captures.
 - [x] Reviewed 12 day/night views in ~/Projects/Qubit-City-Review/map-audit/verges/rows-review.png. First two rows compare prior views on left with changes on right. Full frames in rows/ and logs alongside. Typecheck, build, mainland/water connectivity and sidewalk checks (7937 wide, 2352 pairs) passed. Door distances timed out during concurrent build and capture. All 130 tests in 20 suites passed on rerun at unchanged timeout.
 - [ ] Continue the island-wide road marking, shoreline and vegetation overlap review. Prior strict composite visibility findings remain open.
+
+### Eastern dune walk | f4c11d77
+- [x] Corrected the northern sand visibility bound, shared the shoreline contour and placed palms and loungers outside the parkway. Linked the lookout crossing to the market with lighting and a curved sidewalk. Route nodes alone snap to the grid.
+- [x] Checked eight Chromium captures after smoothing the curb. Prior sectors above final day/night pairs in ~/Projects/Qubit-City-Review/map-audit/verges/dunes-review.png. Full frames in dunes/ and logs alongside. Passed 130 tests across 20 suites, typecheck, production build, mainland/water connectivity, sidewalk checks (7937 wide, 2352 pairs) and diff check.
+- [ ] Continue remaining island-wide shoreline, vegetation and road marking review. No new strict composite visibility run this pass.

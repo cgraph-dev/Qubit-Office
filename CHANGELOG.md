@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A calçada iluminada liga o mirante ao mercado da praia. Corrigimos o recorte da areia e afastamos as palmeiras e espreguiçadeiras da curva.
 - Conectamos os caminhos entre as casas da escola e ao redor dos jardins do lago. Recuamos as cercas e movemos os postes para fora das sebes.
 - Ligamos as calçadas das 18 casas do vale e criamos um jardim com cercas, canteiros e dois bancos que os moradores podem reservar.
 - Corrigimos a emenda do gramado junto ao lago inferior. A mata nas laterais do aeroporto agora termina em árvores menores e arbustos.
