@@ -1266,8 +1266,9 @@ export function cityMap(
     if (!person || !agent || !canVisit(agent, ctx.dismissed) || !connected(ctx)) return;
     dismissTower();
     const offset = localPosition(person);
-    const x = person.x + (offset?.x ?? 0);
-    const y = person.y + (offset?.y ?? 0);
+    const playingAtStadium=stadium.seats.has(id)?activeFeet.get(id):undefined;
+    const x = playingAtStadium?.x ?? person.x + (offset?.x ?? 0);
+    const y = playingAtStadium?.y ?? person.y + (offset?.y ?? 0);
     focusAt(x, y);
     if (track) follow.value = id;
     ctx.citySound?.('sparkle');
@@ -1468,12 +1469,12 @@ export function cityMap(
       }
       if (selected) {
         e.stopPropagation();
+        ctx.select({ type: 'agent', id: selected }, { focus: true });
         if(stadium.seats.has(selected)){
-          follow.value=selected;touring=false;browsing=true;
           const feet=activeFeet.get(selected)!;
           focusAt(feet.x,feet.y);
+          touring=false;follow.value=selected;
         }
-        ctx.select({ type: 'agent', id: selected }, { focus: true });
         return;
       }
       if (e.target !== canvas) return;
@@ -2285,7 +2286,10 @@ export function cityMap(
       const p=crowd.get(id);
       if(!p||p.route.length)continue;
       toStadium.delete(id);
-      if(idle.has(id)&&!returning(id)&&p.x===stadiumEntrance[0]&&p.y===stadiumEntrance[1])stadium.join(id,clock);
+      if(idle.has(id)&&!returning(id)&&p.x===stadiumEntrance[0]&&p.y===stadiumEntrance[1]){
+        stadium.join(id,clock);
+        if(follow.value===id)frameDestination({x:2*arena.x,y:2*arena.y,w:840,h:660},48);
+      }
     }
     footballOption.disabled=stadium.seats.size+toStadium.size>=2 || stadium.seats.has(follow.value)||toStadium.has(follow.value);
     const followed = idle.get(follow.value);
@@ -2402,8 +2406,8 @@ export function cityMap(
     visible.clear();
     activeFeet.clear();
     if(draw && stadium.seats.size){
-      stadium.paint(c,clock,idle,activeFeet,streetScale);
-      for(const [id,p] of activeFeet)describe(id,tr('Jogando futebol'),p.x,p.y-36/pitch);
+      const score=stadium.paint(c,clock,idle,activeFeet,streetScale);
+      for(const [id,p] of activeFeet)describe(id,tr('Jogando futebol')+' · '+score,p.x,p.y-36/pitch);
     }
     if (draw && !classic) bankAndPuddles(c,stopBenches,currentWeather() === 'rain',quiet.checked ? 0 : clock,ambient.night,sparse.getAttribute('aria-pressed') === 'true');
     if (draw && chapelPath) duskTrail(c, chapelPath.path, ambient.night, clock);
@@ -3411,8 +3415,9 @@ export function cityMap(
         tracked.inside;
       const offset = localPosition(tracked);
       const field=stadium.seats.has(follow.value)?activeFeet.get(follow.value):undefined;
-      const tx = field ? field.x : offset ? tracked.x + offset.x : site ? lots[site][0] : tracked.x;
-      const ty = field ? field.y-16 : offset ? tracked.y + offset.y - 20 : site ? lots[site][1] - lots[site][3] / 2 : tracked.y;
+      const wide=field && scale*840<=map.clientWidth+1;
+      const tx = wide ? 2*arena.x : field ? field.x : offset ? tracked.x + offset.x : site ? lots[site][0] : tracked.x;
+      const ty = wide ? cy : field ? field.y-16 : offset ? tracked.y + offset.y - 20 : site ? lots[site][1] - lots[site][3] / 2 : tracked.y;
       const blend = 1 - Math.exp(-7 * dt);
       if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.2) {
         cx += (tx - cx) * blend;

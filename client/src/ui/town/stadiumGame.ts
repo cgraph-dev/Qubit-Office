@@ -29,15 +29,21 @@ export function stadiumFrame(age:number,sides:readonly number[],seed:number){
   const join=ease(Math.min(age,sessionLength-age)/walkIn);
   const players=sides.map(side=>{
     const lead=side===owner;
-    const px=sign*half*(lead?.68*advance-.06:.14+.67*advance);
-    const py=width*(lead?-.16:.18)*(1+.58*Math.sin(t*1.6)*Math.sin(t*Math.PI/period));
+    const px=sign*half*(lead ? .68*advance-.1 : .1+.67*advance);
+    const py=width*(side===0?-.16:.18)*(1+.58*Math.sin(t*1.6)*Math.sin(t*Math.PI/period));
     return {side,x:centre.x+mix(side?9:-9,px,join),y:mix(entrance[1],centre.y+py,join)};
   });
   const kick=players.find(p=>p.side===owner)!;
-  const shot=ease((t-7.5))*(1-ease((t-8.7)/3.3));
+  const shot=ease(t-7.5);
+  const restart=ease((t-8.7)/3.3);
+  const next=players.find(p=>p.side===sides[(turn+1)%sides.length])!;
+  const toe=10+4*Math.sin(t*7)*(1-restart);
+  // Return the ball to the next owner before possession changes.
+  const goalX=centre.x+sign*half;
+  const goalY=centre.y+width*(goal(turn)?.054:.19)*(turn%3?1:-1);
   const ball={
-    x:mix(kick.x+sign*(10+4*Math.sin(t*7)),centre.x+sign*half,shot),
-    y:mix(kick.y,centre.y+width*(goal(turn)?.054:.19)*(turn%3?1:-1),shot)
+    x:mix(mix(kick.x+sign*toe,goalX,shot),next.x+(next.side?-10:10),restart),
+    y:mix(mix(kick.y,goalY,shot),next.y,restart)
   };
   return {players,score,ball,owner,live:age>=walkIn&&age<sessionLength-walkIn,seconds:Math.ceil(rounds*period-elapsed)};
 }
@@ -45,18 +51,38 @@ export function stadiumFrame(age:number,sides:readonly number[],seed:number){
 export function stadiumGame(){
   const seats=new Map<string,number>();
   let start=0,seed=0;
+  const origins=new Map<number,Point>();
+  function current(now:number){
+    const frame=stadiumFrame(now-start,[...seats.values()],seed);
+    const progress=ease((now-start)/walkIn);
+    for(const player of frame.players){
+      const origin=origins.get(player.side);
+      if(!origin || progress===1)continue;
+      player.x+=(origin.x-centre.x-(player.side?9:-9))*(1-progress);
+      player.y+=(origin.y-entrance[1])*(1-progress);
+    }
+    return frame;
+  }
+  function remember(now:number){
+    if(!seats.size)return;
+    for(const p of current(now).players)origins.set(p.side,p);
+  }
   function join(id:string,now:number){
     if(seats.has(id)||seats.size===2)return false;
+    remember(now);
     seats.set(id,[...seats.values()].includes(0)?1:0);
     start=now;seed=Math.floor(now)%5;
     return true;
   }
   function leave(id:string,now:number){
-    if(seats.delete(id)){start=now;seed=Math.floor(now)%5;}
+    const side=seats.get(id);
+    if(side===undefined)return;
+    remember(now);
+    seats.delete(id);origins.delete(side);start=now;seed=Math.floor(now)%5;
   }
   function paint(c:CanvasRenderingContext2D,now:number,idle:Map<string,AgentInfo>,feet:Map<string,Point>,scale:number){
     if(!seats.size)return;
-    const frame=stadiumFrame(now-start,[...seats.values()],seed);
+    const frame=current(now);
     c.save();
     const names=['',''];
     for(const [id,side] of seats){
@@ -86,6 +112,7 @@ export function stadiumGame(){
     }
     c.fillStyle='#fff4ce';c.fillText(frame.score.join(' – ')+'    '+frame.seconds+'s',0,0,120);
     c.restore();
+    return frame.score.join(" – ");
   }
-  return {seats,join,leave,paint,expired:(now:number)=>now-start>=sessionLength};
+  return {seats,join,leave,paint,current,expired:(now:number)=>now-start>=sessionLength};
 }

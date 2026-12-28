@@ -150,3 +150,22 @@ it('keeps players inside the pitch, switches possession and records completed sh
     expect(last.players[0].y).toBe(entrance[1]);
   }
 });
+it('continues from the current position when another session joins or leaves',()=>{
+  const game=stadiumGame();
+  game.join('host',0);
+  const position=game.current(15).players[0];
+  game.join('guest',15);
+  expect(game.current(15).players[0]).toEqual(position);
+  const next=game.current(42).players[0];
+  game.leave('guest',42);
+  expect(game.current(42).players[0]).toEqual(next);
+});
+it('returns the ball without a jump at each change of possession',()=>{
+  for(const sides of [[0],[1],[0,1]]){
+    for(let time=20;time<80;time+=12){
+      const a=stadiumFrame(time-.001,sides,1).ball;
+      const b=stadiumFrame(time,sides,1).ball;
+      expect(Math.hypot(a.x-b.x,a.y-b.y)).toBeLessThan(1);
+    }
+  }
+});
