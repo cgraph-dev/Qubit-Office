@@ -102,3 +102,20 @@ it('reserves the mirrored crane cabs and beams without clearing the whole verge'
     expect(coversCrane(x,755,16,30)).toBe(false);
   }
 });
+
+it('separates the public quay loop from both moving crews and cart loads',async()=>{
+  const {freightLanes,freightAt,quayWalks,quayHeader,quayEnd}=await import('./quayPlan');
+  for(const [i,lane] of freightLanes.entries()){
+    const x=quayWalks[i];
+    for(let y=quayHeader+4;y<=quayEnd;y+=4){
+      expect(walking.walkable(x/4,y/4)).toBe(true);
+      expect(walking.walkable(lane/4,y/4)).toBe(false);
+    }
+    for(let n=0;n<840;n++){
+      const load=freightAt(lane,n/60);
+      expect(Math.abs(load.x-x)).toBeGreaterThan(7+6);
+      expect(Math.abs(load.workerX-x)).toBeGreaterThan(5+6);
+    }
+    expect(directions(...lots.port,x*2,quayEnd*2).slice(-2)).toEqual([x*2,quayEnd*2]);
+  }
+});

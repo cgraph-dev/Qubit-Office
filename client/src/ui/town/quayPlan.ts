@@ -10,6 +10,12 @@ export const shippingOffice = {
 export const freightLanes = [72, 240] as const;
 export const freightHalfWidth = 16;
 
+// The two public decks sit inside the loading fingers with a two-unit
+// divider between the passenger boards and the moving crews.
+export const quayWalks=[freightLanes[0]+freightHalfWidth+8,freightLanes[1]-freightHalfWidth-8] as const;
+export const quayHeader=768;
+export const quayEnd=832;
+
 const freightStart=734, freightDistance=72;
 export const freightEnd=freightStart+freightDistance;
 

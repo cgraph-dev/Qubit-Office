@@ -835,6 +835,7 @@ export function* coast(
       r(a, y + 6, 2, 0.6, '#d4bea6');
     }
   }
+  dock(c);
   // WalkGrid turns at these same points. Keep the deck beneath the feet.
   for (const span of boardwalks) {
     // The full lagoon span belongs to the delta tile. Only cap its
@@ -1013,7 +1014,6 @@ export function* coast(
     } else if (outdoors.some((o) => o === id)) {
       // Live activity areas are composed after the static terrain.
     } else if (id === 'port') {
-      dock(c);
       layers.push(...dockLights());
     } else if (id === 'square') {
       layers.push(plaza(c, x, y, w, h));

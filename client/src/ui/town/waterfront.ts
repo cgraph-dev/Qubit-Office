@@ -15,7 +15,7 @@ import { ledge } from '../../art/town/roofForms';
 import { buoys, marker } from './seaLife';
 import { harborFleet } from './harborFleet';
 import { swimmer } from './summer';
-import { cranes, cab, cargoStacks, freightAt, freightEnd, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
+import { quayHeader, quayEnd, cranes, cab, cargoStacks, freightAt, freightEnd, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
 import { streetDoor } from './automaticDoor';
 import { entranceSteps } from '../../art/town/forecourt';
 import { masonry } from './materials';
@@ -365,7 +365,16 @@ export function dock(c: C) {
     r(x + 1, y + 1, 24, 4, '#ffe9c555');
     r(x + 1, y + 5, 24, 1, ink);
   }
-  pier(c, 14, 767, 302, 767);
+  // Working fingers under the public header. The raised kerb closes
+  // the gap to the inner footway without projecting into its openings.
+  for(const x of freightLanes){
+    pier(c,x,quayHeader,x,quayEnd);
+    const side=x<office?1:-1;
+    const divider=x+side*(freightHalfWidth+1);
+    r(divider-1,quayHeader+6,2,quayEnd-quayHeader,ink);
+    for(let y=quayHeader+7;y<quayEnd+5;y+=5)
+      r(divider-.6,y,1.2,3,sun);
+  }
   // Mooring barrels, tied rope and a pallet of fish boxes along the wharf.
   for (const [x, y] of [
     [52, 784],
@@ -868,7 +877,7 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
   c.rotate(Math.atan2(endY - y, endX - x));
   const len = Math.hypot(endX - x, endY - y);
   const r = pen(c);
-  const cargo = x === endX && y === 768 && freightLanes.some(lane=>lane===x);
+  const cargo = x === endX && y === quayHeader && freightLanes.some(lane=>lane===x);
   const lagoon=isLagoonPier(x,y,endX,endY);
   const edge = cargo ? freightHalfWidth : lagoon ? lagoonHalfWidth : 6;
   r(-5, -edge, len + 12, edge*2+2, '#142d4688');
@@ -877,6 +886,12 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
     r(i, 1-edge, 3.8, edge*2-2, i % 8 ? '#ba7543' : '#c38755');
     r(i, 1-edge, 1, edge*2-2, '#edbb77');
     r(i + 2, 2-edge, 0.7, edge*2-4, '#955834');
+  }
+  if(y===quayHeader && endY===y){
+    // Crossing boards interrupt the dark header outline on the cart route.
+    const u=freightLanes[0]-x;
+    r(u-freightHalfWidth,-edge,2*freightHalfWidth,2*edge,'#835134');
+    for(let d=-14;d<=14;d+=4)r(u+d-1,-edge+1,2,2*edge-2,pale);
   }
   if(lagoon)for(const k of [-edge,edge]){
     // Stop short of the cross-deck and the flared gravel landing.
@@ -889,7 +904,7 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
       // Leave both ends and the transfer points clear of mooring posts.
       if (!clearOfJoint(x+(endX-x)*i/len,y+(endY-y)*i/len)) continue;
       if (cargo && (i === 0 || i === len)) continue;
-      if (y === 767 && sheds.some(lane=>Math.abs(x+i-lane)<freightHalfWidth)) continue;
+      if (y === quayHeader && endY===y && freightLanes.some(lane=>Math.abs(x+i-lane)<=freightHalfWidth)) continue;
       r(i - 2, k - 2, 4.2, 4.2, ink);
       r(i - 1.6, k - 1.6, 3.1, 3.1, '#945535');
       r(i - 1.6, k - 1.6, 3.1, 1.3, '#ffd891');

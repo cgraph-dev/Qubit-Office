@@ -1,3 +1,4 @@
+import { quayEnd, quayHeader, quayWalks } from './quayPlan';
 import { financeLink, marketBend } from './commercialPlan';
 import { roadspec } from './roadProfiles';
 import { tools } from '../../world/render/drawingTools';
@@ -39,10 +40,10 @@ export const boardwalks = [
   [2112, 760, 2112, 788],
   [1752, 728, 1752, 944],
   [1752, 944, 1844, 944],
-  [148, 760, 148, 832],
-  [72, 832, 240, 832],
-  [72, 768, 72, 832],
-  [240, 768, 240, 832],
+  [24,quayHeader,quayWalks[1],quayHeader],
+  [148,quayHeader,148,quayEnd],
+  [quayWalks[0],quayEnd,quayWalks[1],quayEnd],
+  ...quayWalks.map(x=>[x,quayHeader,x,quayEnd] as const),
   [716, 632, 716, 712],
   [716, 712, 632, 712],
   [736, 632, 736, beachPier],

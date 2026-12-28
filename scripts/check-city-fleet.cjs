@@ -11,6 +11,7 @@ const path = require('node:path');
         resolveDir: path.resolve(__dirname, '../client/src/ui/town'),
         contents: `
  import {track} from './streetTrack';
+ import {freightHalfWidth,freightLanes,quayHeader,quayEnd} from './quayPlan';
  import {coastalPose,coastalLeg,project,hull,shuttle} from './yacht';
  import {districtShore} from './expansion';
  import {deltaShore} from './reservePlan';
@@ -38,6 +39,7 @@ const path = require('node:path');
  const c=canvas.getContext('2d',{willReadFrequently:true});
  const land=new Path2D(shoreline), lowland=new Path2D(deltaShore.join(" "));
  const dock=new Path2D();
+ for(const x of freightLanes)dock.rect(x-freightHalfWidth-2,quayHeader-6,2*freightHalfWidth+4,quayEnd-quayHeader+12);
  for(const [x,y,a,b] of boardwalks) {
    const w=isLagoonPier(x,y,a,b)?lagoonHalfWidth+2:6;
    dock.rect(Math.min(x,a)-w,Math.min(y,b)-6,Math.abs(x-a)+2*w,Math.abs(y-b)+12);
