@@ -31,11 +31,13 @@ export const lakeAxis = 5200;
 export const lakeCrossings=[lakeAxis-208,lakeAxis+208];
 export const lakeEnds=[4532,5868];
 export const eastLimit=5984;
+export const lakeReturns=[4752,5648].map(x=>[x,308,x,552]);
 export const lakeWalks = [
-  [4592,192,4720,296,4856,lakeGate,5544,lakeGate,5680,296,5812,192],
+  ...lakeReturns,
+  [4592,192,4720,296,4752,308,4856,lakeGate,5544,lakeGate,5648,308,5680,296,5812,192],
   ...[...lakeCrossings,lakeAxis].map(x=>[x,lakeGate,x,740]),
-  [4736,652,4768,552,4992,552],
-  [5408,552,5632,552,5664,652],
+  [4736,652,4752,552,4992,552],
+  [5408,552,5648,552,5664,652],
 ];
 export const lakeOutline = 'M5044 520 C5064 416 5116 376 5176 440 Q5200 468 5232 424 C5296 360 5344 432 5356 532 C5368 612 5316 688 5260 652 Q5208 616 5160 668 C5100 714 5020 636 5044 520Z';
 

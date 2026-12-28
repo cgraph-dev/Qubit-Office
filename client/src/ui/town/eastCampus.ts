@@ -1,3 +1,5 @@
+import { bed } from '../../art/town/horticulture';
+import { lotFloor } from '../../art/town/surfaces';
 import { trailPath } from './ridgeTrail';
 import { landJoins, ridgeLinks } from './mainland';
 import { airfieldScale, airfieldTop, terminalGate, terminalSpan, runwayShift, terminalY, terminalDepth, taxiways } from './terminalPlan';
@@ -392,7 +394,7 @@ function lakePark(c:C){
   c.restore();
   // Stagger groups on both sides of the walks between the park and track.
   for(const side of [-1,1]){
-    for(const [offset,y,w,h] of [[442,364,54,94],[326,396,76,20],[240,390,56,22],
+    for(const [offset,y,w,h] of [[470,364,44,94],[326,396,76,20],[240,390,56,22],
       [264,600,108,68],[396,574,32,48],[72,378,72,32],[44,682,84,29]]){
       const x=lakeAxis+side*offset-(side<0?w:0);
       if(m.e+x*m.a>c.canvas.width||m.e+(x+w)*m.a<0)continue;
@@ -406,21 +408,25 @@ function lakePark(c:C){
       }
     }
   }
-  // Fences stop short of the through path. The street pavement pass
-  // draws each front walk from the same entrance used by the agents.
-  for(const {x,y} of lakeHomes){
-    box(x-34,y-96,68,112,'#91b963');
-    hedge(c,x-33,y-95,x+33,y-95);
-    hedge(c,x-33,y-95,x-33,y+14);
-    if(x===4940||x===5596)hedge(c,x+33,y-95,x+33,y+14);
-    for(const side of [-1,1]){
-      const u=x+side*22;
-      gardenFence(c,u-10,u+10,y+14);
-      const bush=streetProp('flowers',u,y+9,x);
-      c.drawImage(bush.canvas,u-bush.ax*.55,y+9-bush.ay*.55,bush.width*.55,bush.height*.55);
-    }
-    const tree=streetProp('tree',x,y-74,0,true);
-    c.drawImage(tree.canvas,x-16-tree.ax*.72,y-74-tree.ay*.72,tree.width*.72,tree.height*.72);
+  // Paint a single lawn per bank before the shared boundaries. Leave the
+  // sidewalk outside the railings and a clear gate around each porch walk.
+  for(const side of [-1,1]){
+    const row=lakeHomes.filter(h=>(h.x-lakeAxis)*side>0).sort((a,b)=>a.x-b.x);
+    const left=row[0].x-34,right=row[row.length-1].x+34;
+    const top=row[0].y-96,front=row[0].lane-17;
+    lotFloor(c,'grass',left,top,right-left,front-top,4);
+    hedge(c,left+4,top+6,right-4,top+6);
+    hedge(c,right-4,top+6,right-4,front-3);
+    row.forEach(({x},i)=>{
+      const boundary=i?(row[i-1].x+x)/2:left+4;
+      hedge(c,boundary,top+6,boundary,front-3);
+      const offset=(i%2?14:-14)*side;
+      const tree=streetProp('tree',x+offset,top+40,0,true);
+      c.drawImage(tree.canvas,x+offset-tree.ax*.68,top+40-tree.ay*.68,tree.width*.68,tree.height*.68);
+      bed(c,x-offset-11,top+33,22,(i+(side>0?1:0))%4);
+      gardenFence(c,x-30,x-10,front);
+      gardenFence(c,x+10,x+30,front);
+    });
   }
   c.restore();
 }
