@@ -1,10 +1,10 @@
 import { ridgeLinks } from './mainland';
 import { airfieldScale, airfieldTop, terminalGate, terminalSpan, runwayShift, terminalY, terminalDepth, taxiways } from './terminalPlan';
-import { lakeHomes, lakeCrossings, stadiumScale, ringSouth, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails, stadiumCrosswalks } from './stadiumPlan';
+import { eastLimit, lakeEnds, lakeHomes, lakeCrossings, stadiumScale, ringSouth, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails, stadiumCrosswalks } from './stadiumPlan';
 import { gardenFence, hedge, grove, groveTrees } from './gardenStreets';
 import { track } from './streetTrack';
 import { mulberry32 } from '../../../../shared/hash';
-import { crossings } from './southBeachPlan';
+import { crossings, beachTurns } from './southBeachPlan';
 import { jet } from '../../art/town/flight';
 import { tools } from '../../world/render/drawingTools';
 import { airportLink, channelDeck, lookoutGates, lookoutWalk, coveWalks, stadiumCircuit, stadiumRing, stadiumWalks } from './expansion';
@@ -95,7 +95,7 @@ export function coastalBelt(c:C,shore:Path2D){
   c.clip(shore);
   for(let y=-headlandNorth;y<760;y+=11){
     if(m.f+(y+12)*m.d<0||m.f+(y-60)*m.d>c.canvas.height)continue;
-    for(let x=2310;x<6620;x+=13){
+    for(let x=2310;x<eastLimit;x+=13){
       if(m.e+x*m.a< -40||m.e+x*m.a>c.canvas.width+32)continue;
       const rand=mulberry32(51827+x+8192*y);
       const a=x+rand()*12,b=y+rand()*10;
@@ -105,7 +105,7 @@ export function coastalBelt(c:C,shore:Path2D){
       if(a>4100 && a<4532 && b> -10)continue;
       if(Math.abs(a-arena.x)<456 && Math.abs(b-arena.y)<308)continue;
       if(a>4532 && b>270)continue;
-      if(a>6472 && b>0)continue;
+      if(a>5832 && b>0)continue;
       const p=new DOMPoint(a,b).matrixTransform(m);
       if(p.x< -24||p.x>c.canvas.width+24||!c.isPointInPath(shore,p.x,p.y))continue;
       c.lineWidth=86;
@@ -275,7 +275,7 @@ export function eastCampus(c:C){
     if(view.f+700*view.d<c.canvas.height)cove(c);
     if(view.e+4600*view.a<c.canvas.width){
       lakePark(c);
-      for(let x=5060;x<5980;x+=26)
+      for(let x=4880;x<5520;x+=26)
         if(crossings.every(gate=>Math.abs(x-gate)>32))planting(c,x,718,x);
     }
   }
@@ -290,14 +290,14 @@ export function stadiumCrossings(c:C){
   c.save();
   c.lineWidth=1.2;c.strokeStyle=white;c.setLineDash([9,8]);
   const keep=new Path2D();
-  keep.rect(0,-headlandNorth,6700,1800+headlandNorth);
+  keep.rect(0,-headlandNorth,eastLimit,1800+headlandNorth);
   for(const x of stadiumCrosswalks)for(const y of [ringSouth,arena.y-300])keep.rect(x-11,y-18,22,36);
   for(const x of [2684,3880])keep.rect(x-11,arena.y-18,22,36);
   for(const x of lakeCrossings)keep.rect(x-11,254,22,36);
-  for(const x of [4532,6508])keep.rect(x-18,181,36,22);
+  for(const x of lakeEnds)keep.rect(x-18,181,36,22);
   for(const x of lookoutGates)keep.rect(x-10,-2,20,36);
   for(const x of crossings)for(const y of [784,968])keep.rect(x-11,y-18,22,36);
-  for(const x of [4992,6048])keep.rect(x-18,766,36,36);
+  for(const x of beachTurns)keep.rect(x-18,766,36,36);
   c.save();c.clip(keep,'evenodd');
   c.stroke(new Path2D(stadiumCircuit));c.restore();c.setLineDash([]);
   c.fillStyle=white;
@@ -307,7 +307,7 @@ export function stadiumCrossings(c:C){
     c.fillRect(2604,-468+i,16,1.6);
     for(const x of lakeCrossings)c.fillRect(x+i,257,1.6,30);
     for(const x of lookoutGates)c.fillRect(x+i,1,1.6,30);
-    for(const x of [4532,6508])c.fillRect(x-15,192+i,30,1.6);
+    for(const x of lakeEnds)c.fillRect(x-15,192+i,30,1.6);
     for(const x of crossings)for(const y of [784,968])c.fillRect(x+i,y-15,1.6,30);
     for(const x of [4160,4428])c.fillRect(x+i,349,1.6,30);
   }
@@ -354,7 +354,7 @@ function lakePark(c:C){
   c.save();c.clip(water);
   const {oval,box}=tools(c);
   for(let i=0;i<460;i++){
-    const x=5190+rand()*658,y=400+rand()*289;
+    const x=lakeAxis-170+rand()*340,y=400+rand()*289;
     box(x,y,2+rand()*11,.9,i%2?'#b9fff95c':'#0a598530');
     if(i%8===0&&Math.abs(x-lakeAxis)>28){
       oval(x,y,5,3,'#17667e');oval(x,y-1,5,2.4,'#77b456');
@@ -364,8 +364,8 @@ function lakePark(c:C){
   c.restore();
   // Stagger groups on both sides of the walks between the park and track.
   for(const side of [-1,1]){
-    for(const [offset,y,w,h] of [[740,340,104,75],[666,470,78,43],[425,692,60,31],[415,380,222,32],[408,580,172,80],[508,638,103,63],
-      [672,362,99,93],[55,377,151,35],[260,374,83,42],[303,666,46,46],[67,680,71,39]]){
+    for(const [offset,y,w,h] of [[442,364,54,94],[326,396,76,20],[240,390,56,22],
+      [264,600,108,68],[396,574,32,48],[72,378,72,32],[44,682,84,29]]){
       const x=lakeAxis+side*offset-(side<0?w:0);
       if(m.e+x*m.a>c.canvas.width||m.e+(x+w)*m.a<0)continue;
       for(const tree of groveTrees(x,y,x+w,y+h)){
@@ -384,7 +384,7 @@ function lakePark(c:C){
     box(x-34,y-96,68,112,'#91b963');
     hedge(c,x-33,y-95,x+33,y-95);
     hedge(c,x-33,y-95,x-33,y+14);
-    if(x===5092||x===6084)hedge(c,x+33,y-95,x+33,y+14);
+    if(x===4940||x===5596)hedge(c,x+33,y-95,x+33,y+14);
     for(const side of [-1,1]){
       const u=x+side*22;
       gardenFence(c,u-10,u+10,y+14);
@@ -400,7 +400,7 @@ function lakePark(c:C){
 export function raceDay(c:C,t:number,night:number){
   stadiumLife(c,t,night);
   const m=c.getTransform();
-  if(m.f+400*m.d>c.canvas.height||m.f+700*m.d<0||m.e+5200*m.a>c.canvas.width)return;
+  if(m.f+400*m.d>c.canvas.height||m.f+700*m.d<0||m.e+(lakeAxis-180)*m.a>c.canvas.width)return;
   c.save();
   if(night>0){
     for(const x of [lakeAxis-11,lakeAxis+11])for(let y=414;y<=654;y+=60){
@@ -412,7 +412,7 @@ export function raceDay(c:C,t:number,night:number){
   }
   c.clip(new Path2D(lakeOutline));
   for(let i=0;i<70;i++){
-    const x=5210+i*137%606,y=421+i*37%247;
+    const x=lakeAxis-154+i*137%308,y=421+i*37%247;
     if(Math.abs(x-lakeAxis)<30)continue;
     c.fillStyle='#edfff8';c.globalAlpha=.24+.21*Math.sin(t*1.6+i);
     c.fillRect(x+4*Math.sin(t*.8+i),y,6+i%7,1);

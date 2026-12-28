@@ -5,7 +5,7 @@ import { stadiumScale, lakeAxis, lakeOutline, lakeGate, stadiumTrails } from './
 import { headlands as sailCapes, harborTrails } from './soundPlan';
 import { deltaShore,alpineLake,alpineRiver,lagoons,deltaTrails,alpineTrails } from './reservePlan';
 import { hillside, hillRoad } from './hillPlan';
-import { southBeach, surfPoints, surfY } from './southBeachPlan';
+import { surfEast, southBeach, surfPoints, surfY } from './southBeachPlan';
 import { arena } from './nationalStadium';
 import { marinaSpans } from './marinaPlan';
 import { weatherLabel } from '../../world/climate';
@@ -175,7 +175,7 @@ export function wayfinder(
     c.fillStyle='#edcb8c';
     c.beginPath();c.moveTo(4560,1060);
     for(const [x,y] of surfPoints)c.lineTo(x,y);
-    c.lineTo(6480,1060);c.fill();
+    c.lineTo(surfEast,1060);c.fill();
     c.fillStyle='#285a53';
     for(const {left,right} of marinaSpans) c.fillRect(left,174,right-left,143);
     c.beginPath();

@@ -1,3 +1,4 @@
+import { eastLimit } from './stadiumPlan';
 import { buildMainland,ridgeLinks,southLinks } from './mainland';
 import { buildSummit, lakeLife } from './summit';
 import { summitPaths } from './summitPlan';
@@ -61,7 +62,7 @@ import { paintThroughTram } from './throughTram';
 import { elevationSortKey } from './elevation';
 
 // Art coordinates are authored against a 1620 x 800 proof, doubled for Office sprites.
-export const width = 6624 * 2,
+export const width = eastLimit * 2,
   height = 1704 * 2;
 const mainland: Record<string, Lot> = {
   ...commercialLots,

@@ -23,7 +23,7 @@ const assert = require('node:assert/strict');
         export const streams=[river,ridgeRiver,meltwater,alpineRiver];
         export const gates={airport:[terminalGate,terminalY],stadium:[stadiumCentre.x,stadiumCentre.y],
           summit:[1124,-1380],village:[400,-722],lagoon:[240,1260],farm:[1080,1452],
-          estate:[2016,900],garden:[2744,976],club:[3104,1332],beacon:[4032,1464],beach:[5520,1200]};
+          estate:[2016,900],garden:[2744,976],club:[3104,1332],beacon:[4032,1464],beach:[5200,1200]};
       `,
     },
     bundle:true, globalName:'chart',write:false,

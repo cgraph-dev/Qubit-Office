@@ -11,11 +11,11 @@ import { coconut } from './palm';
 import { drawStall, quayStalls, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { streetProp } from './streetProps';
-import { crossings, marketSites, pierAxis, pierEnd, sandGates, surfPoints, surfY } from './southBeachPlan';
+import { beachTurns, surfWest, surfEast, crossings, marketSites, pierAxis, pierEnd, sandGates, surfPoints, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
-const courts=[4992,5272,5768,6048];
+const courts=[4904,5104,5296,5496];
 function visible(c:C,top:number){
   const v=c.getTransform();
   return v.a*4100+v.e<c.canvas.width && v.f+v.d*top<c.canvas.height;
@@ -63,23 +63,24 @@ export function southBeachGround(c:C){
   const {box,oval}=tools(c);
   const rand=mulberry32(932);
   c.save();
-  const edge=new Path2D();
+  const sand=new Path2D();
   // The cove and the ocean beach share a single wet edge.
-  edge.moveTo(4148,1044);
-  edge.quadraticCurveTo(4230,1072,4320,1012);
-  edge.quadraticCurveTo(4380,960,4464,970);
-  edge.quadraticCurveTo(4552,1040,4560,surfPoints[0][1]);
-  for(const [x,y] of surfPoints)edge.lineTo(x,y);
-  const sand=new Path2D(edge);
+  sand.moveTo(4148,1044);
+  sand.quadraticCurveTo(4230,1072,4320,1012);
+  sand.quadraticCurveTo(4380,960,4464,970);
+  sand.quadraticCurveTo(4552,1040,4560,surfPoints[0][1]);
+  // Only ocean-facing segments receive foam. The west return is inland.
+  const edge=new Path2D();
+  for(const [x,y] of surfPoints){edge.lineTo(x,y);sand.lineTo(x,y);}
   // Wrap the beach around the outside of the parkway. The high tide
   // line follows the contour of the eastern headland.
-  sand.quadraticCurveTo(6580,820,6592,636);
-  sand.bezierCurveTo(6584,570,6624,524,6600,374);
-  sand.quadraticCurveTo(6568,260,6592,156);
-  sand.quadraticCurveTo(6560,40,6452,-20);
-  sand.bezierCurveTo(6600,204,6480,340,6512,452);
-  sand.bezierCurveTo(6440,772,6304,776,6260,964);
-  sand.bezierCurveTo(5950,1084,5320,1010,4980,1030);
+  sand.quadraticCurveTo(5940,820,5952,636);
+  sand.bezierCurveTo(5944,570,5984,524,5960,374);
+  sand.quadraticCurveTo(5928,260,5952,156);
+  sand.quadraticCurveTo(5920,40,5812,-20);
+  sand.bezierCurveTo(5960,204,5840,340,5872,452);
+  sand.bezierCurveTo(5800,772,5664,776,5620,964);
+  sand.bezierCurveTo(5496,1084,5100,1010,4856,1030);
   sand.bezierCurveTo(4700,1004,4620,728,4448,724);
   sand.quadraticCurveTo(4250,686,4148,752);
   sand.closePath();
@@ -87,25 +88,28 @@ export function southBeachGround(c:C){
   gradient.addColorStop(0,'#e1ba76');gradient.addColorStop(.24,'#f3d09a');gradient.addColorStop(.75,'#ffe0a2');gradient.addColorStop(1,'#eeb976');
   c.fillStyle=gradient;c.fill(sand);
   for(const [width,color] of [[90,'#50dfda46'],[52,'#a1f2de8a'],[20,'#fff0c1'],[9,'#fffae2']] as const){
-    c.lineWidth=width;c.strokeStyle=color;c.stroke(edge);
+    const wash=c.createLinearGradient(surfWest,0,surfEast,0);
+    wash.addColorStop(0,'transparent');wash.addColorStop(.045,color);
+    wash.addColorStop(.955,color);wash.addColorStop(1,'transparent');
+    c.lineWidth=width;c.strokeStyle=wash;c.stroke(edge);
   }
   c.save();c.clip(sand);
   for(let i=0;i<1400;i++){
-    box(6290+rand()*310,120+rand()*930,1+rand()*2,.9,i%2?'#aa703543':'#fffad4bd');
+    box(5650+rand()*310,120+rand()*930,1+rand()*2,.9,i%2?'#aa703543':'#fffad4bd');
   }
-  for(let j=0;j<6200;j++)box(4560+rand()*1920,974+rand()*568,rand()*2+.5,.8,j%3?'#ac623431':'#fffad4ac');
+  for(let j=0;j<6200;j++)box(surfWest+rand()*(surfEast-surfWest),974+rand()*568,rand()*2+.5,.8,j%3?'#ac623431':'#fffad4ac');
   c.restore();
   // Dunes on the outside of the bend, clear of the lake circuit.
-  for(const [x,y] of [[6544,336],[6532,422],[6500,508],[6468,576],[6424,638],[6384,694],[6344,752],[6316,824]]){
+  for(const [x,y] of [[5904,336],[5892,422],[5860,508],[5828,576],[5784,638],[5744,694],[5704,752],[5676,824]]){
     coconut(c,x,y,32+(y%9),y%3?1:-1,0);
     if(y>=508)parasol(c,x+56,y+14,y%22);
   }
   // Mixed tree belts along the parkway. Reserve the full path at each gate.
   for(const y of [833,899,949]){
-    for(let x=4660;x<6390;x+=16+rand()*11){
-      if(crossings.some(u=>Math.abs(u-x)<41)||[4992,6048].some(u=>Math.abs(u-x)<40))continue;
-      if(y===949 && x>4950 && x<6090)continue;
-      if(y===833 && (x<4860 || x>6180))continue;
+    for(let x=4660;x<5750;x+=16+rand()*11){
+      if(crossings.some(u=>Math.abs(u-x)<41)||beachTurns.some(u=>Math.abs(u-x)<40))continue;
+      if(y===949 && x>4808 && x<5592)continue;
+      if(y===833 && (x<4704 || x>5696))continue;
       if(x<4720 && y>880)continue;
       const base=y-rand()*12,k=.5+rand()*.54;
       const p=streetProp(rand()<.2?'pine':'tree',x,base);
@@ -114,8 +118,8 @@ export function southBeachGround(c:C){
   }
   // Dune rosettes at the edge of the canopy, away from court run-off.
   for(let i=0;i<98;i++){
-    const x=4640+rand()*1770,y=974+rand()*174;
-    if((x>4760&&x<6272) || y<1038 || x<4720&&y<1050)continue;
+    const x=4640+rand()*1120,y=974+rand()*174;
+    if((x>4720&&x<5672) || y<1038 || x<4720&&y<1050)continue;
     oval(x,y,11,3,'#99774455');
     for(let d=-4;d<=4;d++){
       const reach=6+rand()*9;
@@ -124,8 +128,8 @@ export function southBeachGround(c:C){
     }
     for(let j=0;j<4;j++)oval(x+j*2-4,y-4-rand()*3,1.3,1.3,'#ffe184');
   }
-  for(let i=0;i<34;i++){
-    const x=4732+i*48;
+  for(let i=0;i<23;i++){
+    const x=4660+i*48;
     if(sandGates.some(u=>Math.abs(u-x)<36)||marketSites.some(u=>Math.abs(u-x)<104))continue;
     coconut(c,x,1110+Math.sin(i*2)*18,36+rand()*24,i%2?1:-1,0);
   }
@@ -140,11 +144,11 @@ export function southBeachGround(c:C){
     for(const d of [-1,1])bed(c,x+d*54-15,1163,30,i%3);
   }
   for(const x of courts)beachCourt(c,x,1308);
-  for(const x of [4724,4844,5116,5392,5648,5924,6196,6316]){
+  for(const x of [4768,5004,5396,5632]){
     rescueChair(c,x,1224);
     for(let row=0;row<3;row++)for(let j=-1;j<=1;j++){
-      const u=x+j*37+row*6, y=1276+row*52;
-      if(y+40<surfY(u))parasol(c,u,y,Math.floor(rand()*24));
+      const u=x+j*34, y=1276+row*52;
+      if(y+52<surfY(u) && courts.every(cx=>Math.abs(cx-u)>60))parasol(c,u,y,Math.floor(rand()*24));
     }
   }
   for(const s of [-1,1]){
@@ -179,8 +183,8 @@ export function beachLights(c:C,night:number){
 
 export function southBeachLife(c:C,t:number,night:number){
   if(!visible(c,1040))return;
-  const view=c.getTransform(),start=Math.max(0,Math.floor((-view.e/view.a-4560)/4));
-  const end=Math.min(surfPoints.length,2+Math.ceil(((c.canvas.width-view.e)/view.a-4560)/4));
+  const view=c.getTransform(),start=Math.max(0,Math.floor((-view.e/view.a-surfWest)/4));
+  const end=Math.min(surfPoints.length,2+Math.ceil(((c.canvas.width-view.e)/view.a-surfWest)/4));
   for(const [i,x] of marketSites.entries()){
     if((x+90)*view.a+view.e<0||(x-90)*view.a+view.e>c.canvas.width)continue;
     for(let j=0;j<3;j++){
@@ -205,7 +209,7 @@ export function southBeachLife(c:C,t:number,night:number){
   for(let j=0;j<3;j++){
     c.strokeStyle=['#ffffffad','#dcffffaa','#9afff280'][j];
     c.lineWidth=1.5+j*.3;c.beginPath();
-    for(let i=start;i<end;i++){
+    for(let i=Math.max(start,4);i<Math.min(end,surfPoints.length-4);i++){
       const [x,y]=surfPoints[i];
       if(Math.abs(x-pierAxis)<19)continue;
       const v=y+9+j*12+Math.sin(i*.27+t*1.6+j)*3+Math.sin(i*.08-t)*4;

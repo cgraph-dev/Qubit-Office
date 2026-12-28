@@ -24,7 +24,7 @@ it('keeps runners on their own lanes across bends and the lap join',()=>{
   }
 });
 it('routes from the terminal to the stadium entrance and the new jetty',()=>{
-  for(const [x,y] of [[5520,740],[4384,1076],[6452,192]]){
+  for(const [x,y] of [[5200,740],[4384,1076],[5812,192]]){
     const path=directions(lots.airport[0],lots.airport[1],x*2,y*2);
     expect(path.slice(-2)).toEqual([x*2,y*2]);
   }
@@ -64,7 +64,7 @@ it('connects the relocated stadium entrance to the terminal, lake deck and beach
   expect(Math.abs(arena.x-lots.airport[0]/2)).toBeLessThan(160);
   for(let y=lakeGate;y<=740;y+=4)
     expect(walking.walkable(lakeAxis/4,y/4),String(y)).toBe(true);
-  for(const x of [5400,5640])expect(walking.walkable(x/4,544/4)).toBe(false);
+  for(const x of [5140,5260])expect(walking.walkable(x/4,544/4)).toBe(false);
   for(const [x,y] of [lots.airport,[lakeAxis*2,pierEnd*2],[northConcourse[8]*2,northConcourse[9]*2]]){
     const path=directions(x,y,arena.x*2,(stadiumGate-20)*2);
     expect(path.slice(-2)).toEqual([arena.x*2,(stadiumGate-20)*2]);
@@ -110,13 +110,13 @@ it('links the six lakeside doors to the coastal walk at the marked crossings',as
   expect(lakeHomes).toHaveLength(6);
   for(let i=0;i<seaWalk.length;i+=2)
     expect(walking.walkable(seaWalk[i]/4,seaWalk[i+1]/4)).toBe(true);
-  for(let x=6452;x<=6552;x+=4)expect(walking.walkable(x/4,192/4)).toBe(true);
+  for(let x=5812;x<=5912;x+=4)expect(walking.walkable(x/4,192/4)).toBe(true);
   for(const {x,y} of lakeHomes){
-    const path=directions(x*2,y*2,5520*2,204*2);
-    expect(path.slice(-2)).toEqual([11040,408]);
+    const path=directions(x*2,y*2,5200*2,204*2);
+    expect(path.slice(-2)).toEqual([10400,408]);
     const bars=[];
     for(let i=0;i<path.length;i+=2)
       if(path[i+1]===272*2)bars.push(path[i]/2);
-    expect(bars).toEqual([lakeCrossings[x<5520?0:1]]);
+    expect(bars).toEqual([lakeCrossings[x<5200?0:1]]);
   }
 });

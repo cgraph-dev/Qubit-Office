@@ -1,6 +1,7 @@
 import { stadiumScale, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate } from './stadiumPlan';
 import { campusYards, hedge, gardenFence, grove } from './gardenStreets';
 import { southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
+import { eastLimit } from './stadiumPlan';
 import { lakeBridge, coastalBelt, eastCampus, stadiumCrossings, raceDay } from './eastCampus';
 import { campusBuildings } from './campusBuildings';
 import { marinaDecks, marinaFronts } from './marinaFront';
@@ -93,7 +94,7 @@ export function districtGround(layers: StreetLayer[]) {
     for(let i=0;i<rest.length;i+=2) cloisters.lineTo(rest[i],rest[i+1]);
   }
   // Construct once in local coordinates, outside the per-tile paint callback.
-  const approach = streetSurface(4344,1020+headlandNorth,ctx=>{
+  const approach = streetSurface(eastLimit-2280,1020+headlandNorth,ctx=>{
     ctx.translate(-2280,headlandNorth);
     // The parallel shuttle tracks are 20 units apart. Unite their inner
     // edges before tracing the curb, including the two U-turns.
@@ -143,7 +144,7 @@ export function districtGround(layers: StreetLayer[]) {
     }
     c.save();
     c.clip(shore);
-    turf(c,2280,-headlandNorth,4344,1704+headlandNorth);
+    turf(c,2280,-headlandNorth,eastLimit-2280,1704+headlandNorth);
     // Tint only the inland shoulder, after the opaque meadow. Painting
     // this below turf used to erase the transition across the whole island.
     c.save();
@@ -371,7 +372,7 @@ export function districtGround(layers: StreetLayer[]) {
     }
     c.save();
     c.beginPath();
-    c.rect(2280,-headlandNorth,4344,1020+headlandNorth);
+    c.rect(2280,-headlandNorth,eastLimit-2280,1020+headlandNorth);
     c.clip();
     paintCycleways(c,true);
     paintSurface(c,airportRoads,pavement,true);

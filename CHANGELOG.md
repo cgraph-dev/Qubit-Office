@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- A costa leste ficou 640 unidades mais curta. O lago, o píer e a praia ficam mais próximos do estádio, com as seis casas, as doze bancas e as quatro quadras de vôlei mantidas.
+
 - A orla leste acompanha a curva da avenida do lago. Duas travessias ligam o passeio à beira-mar às seis casas novas nas margens do lago.
 
 - A serra ficou mais próxima da cidade. Dezoito casas com quintais cercados ligam o bairro da encosta à trilha do lago.

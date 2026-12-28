@@ -142,7 +142,7 @@ it('reserves the stadium footbridge for its built-in rail lights',async()=>{
 
 it('keeps the entire lamp clear of both lake road crossings',()=>{
   const sites=lightSites();
-  for(const x of [4532,6508]){
+  for(const x of [4532,5868]){
     expect(sites.filter(p=>Math.abs(p.x-x)<20 && p.y>=180 && p.y-(p.path?11:17)<=204)).toEqual([]);
   }
 });

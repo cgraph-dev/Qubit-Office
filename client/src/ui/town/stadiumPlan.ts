@@ -27,27 +27,29 @@ export const stadiumTrails=[
 
 // Beach promenade and lake retain their own entrance and pier axis.
 export const lakeGate = 352;
-export const lakeAxis = 5520;
+export const lakeAxis = 5200;
+export const lakeCrossings=[lakeAxis-208,lakeAxis+208];
+export const lakeEnds=[4532,5868];
+export const eastLimit=5984;
 export const lakeWalks = [
-  [4592,192,4736,296,4980,lakeGate,6060,lakeGate,6304,296,6452,192],
-  ...[5144,lakeAxis,5896].map(x=>[x,lakeGate,x,740]),
-  [4800,652,4920,552,5144,552],
-  [5896,552,6120,552,6240,652],
+  [4592,192,4720,296,4856,lakeGate,5544,lakeGate,5680,296,5812,192],
+  ...[...lakeCrossings,lakeAxis].map(x=>[x,lakeGate,x,740]),
+  [4736,652,4768,552,4992,552],
+  [5408,552,5632,552,5664,652],
 ];
-export const lakeOutline = 'M5212 520 C5256 401 5370 380 5472 440 Q5520 468 5580 424 C5690 359 5812 432 5834 532 C5852 612 5750 691 5640 650 Q5532 611 5440 668 C5324 732 5164 641 5212 520Z';
+export const lakeOutline = 'M5044 520 C5064 416 5116 376 5176 440 Q5200 468 5232 424 C5296 360 5344 432 5356 532 C5368 612 5316 688 5260 652 Q5208 616 5160 668 C5100 714 5020 636 5044 520Z';
 
-// A narrow headland follows the approach bends, opening onto the sea
-// between the two marked crossings. The inner path serves both banks.
+// Follow the road bends around the cove. The seaward walk returns
+// across the east zebra to meet the inner loop.
 export const lakeShore =
-  'C4636 -104 4756 -188 4848 -76 C4912 4 4960 118 5104 92 '+
-  'C5232 72 5308 174 5440 144 C5592 112 5644 184 5776 120 '+
-  'C5952 32 6016 124 6124 68 C6232 12 6384 -116 6496 12 ';
+  'C4600 -128 4680 -132 4740 -76 C4804 4 4820 104 4952 88 '+
+  'C5060 64 5100 148 5180 124 C5280 96 5408 148 5484 68 '+
+  'C5592 12 5744 -116 5856 12 ';
 export const seaWalk=[
-  4472,-72,4588,-48,4720,-48,4800,-20,4900,112,5000,188,
-  5144,196,5328,212,5520,204,5708,216,5896,188,6060,188,
-  6152,152,6264,36,6332,8,6396,4,6456,20,6508,60,6544,120,6552,160,6552,192,6452,192,
+  4472,-72,4568,-44,4660,-36,4720,32,4784,144,4892,184,
+  4992,196,5104,212,5200,204,5304,216,5408,188,5460,176,
+  5512,152,5624,36,5692,8,5756,4,5816,20,5868,60,5904,120,5912,160,5912,192,5812,192,
 ];
-export const lakeCrossings=[5144,5896];
-export const lakeHomes=[4956,5024,5092,5948,6016,6084].map((x,i)=>({
-  x,y:524,lane:552,district:i%2?'homes' as const:'suburb' as const,
-}));
+export const lakeHomes=lakeCrossings.flatMap((gate,index)=>[52,120,188].map((offset,i)=>({
+  x:gate+(index?offset:-offset),y:524,lane:552,district:i%2?'homes' as const:'suburb' as const,
+})));

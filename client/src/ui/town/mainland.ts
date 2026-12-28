@@ -1,3 +1,4 @@
+import { bluffReturn, surfWest, surfY } from './southBeachPlan';
 import { mulberry32 } from '../../../../shared/hash';
 import { meadowMaterial } from './mapTerrainDetails';
 import { streetProp } from './streetProps';
@@ -11,7 +12,8 @@ const inletBank='Q2456 -24 2428 -76 Q2396 -132 2320 -112';
 // A single southern bluff backs the four slips. The yacht club and
 // lighthouse form its two outer points, with open sea between them.
 const westBank='M2672 1392 C2780 1332 2844 1528 2984 1516';
-const beachBank='M4224 1292 C4400 1368 4544 1144 4704 1280';
+// The bluff turns into the first beach sample along the same tangent.
+const beachBank='M4224 1292 C4380 1332 4400 1104 4480 1080 Q4536 1081 '+surfWest+' '+surfY(surfWest);
 const marinaLip='M3232 1196 Q3360 1168 3500 1192 T3744 1188 Q3840 1184 4000 1208';
 export const southLinks=[
   [2768,1256,2860,1224,3008,1224],
@@ -23,7 +25,7 @@ export const landJoins=[
   northBank+' L2560 -1000 L2560 -344 L2512 -148 '+inletBank+
     ' Q2184 -148 2148 -364 L2032 -476 Q1860 -532 1820 -664 L1932 -808 Q2000 -860 2020 -1060Z',
   westBank+' L3164 1340 L3232 1196 '+marinaLip.substring(marinaLip.indexOf('Q'))+' L4100 1272 L4224 1292 '+beachBank.substring(beachBank.indexOf('C'))+
-    ' L4560 1024 Q4400 908 4144 1008 V1078 H3016 V1056 H2828 L2828 1300Z',
+    bluffReturn+'L4144 1044 V1078 H3016 V1056 H2828 L2828 1300Z',
 ];
 export const ridgeLinks=[
   [1960,-640,2112,-720,2272,-804,2412,-844,2456,-808,2520,-680,2520,-468],
@@ -59,6 +61,17 @@ export function* buildMainland(){
     };
     stroke(shore,30,'#a4eee0');stroke(shore,24,'#c58651');stroke(shore,20,'#ffe19f');
     meadowMaterial(c,land);
+    if(index===1){
+      // A low rocky spit separates the planted bank from the sand.
+      const stones=mulberry32(1684);
+      for(let i=0;i<19;i++){
+        const a=i*2.4,r=Math.sqrt(i/19);
+        const u=surfWest+Math.cos(a)*r*9+(i-9)*1.45,v=surfY(surfWest)+Math.sin(a)*r*9+(i-9)*3.3;
+        const rock=streetProp('rock',u,v,i);
+        const k=.48+stones()*.58;
+        c.drawImage(rock.canvas,u-rock.ax*k,v-rock.ay*k,rock.width*k,rock.height*k);
+      }
+    }
     c.lineJoin='round';
     stroke(trail,19,'#705a42');stroke(trail,16,'#ffe3aa');stroke(trail,13,'#d7aa6e');
     const random=mulberry32(191+x);
