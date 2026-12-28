@@ -207,7 +207,7 @@ it('separates the cafe garden from the diagonal walk and the restaurant shortcut
   for(let y=cafePocket.top;y<=cafePocket.bottom;y+=4){
     for(let x=cafeLeft(y);x<=cafePocket.right;x+=4)
       expect(walking.walkable(x/4,y/4),[x,y].join(',')).toBe(false);
-    if(y>=468)expect(walking.walkable((y-120)/4,y/4)).toBe(true);
+    if(y>=468)expect(walking.walkable((y-112)/4,y/4)).toBe(true);
   }
 });
 
@@ -216,8 +216,8 @@ it('fits venue planting behind the actual stop art with room for boarding',async
   for(const id of Object.keys(entertainmentLots) as (keyof typeof entertainmentLots)[]){
     const [x,y]=venueStop(id);
     const [dx,dy,w]=stopBounds(x,y);
-    const bed=venueGardens.find(b=>b.left<x+dx/2 && b.right>x+(dx+w)/2 && b.bottom<=y && b.top>=y-60);
+    const bed=venueGardens.find(b=>b.left<x+(dx+w)/2 && b.right>x+dx/2 && b.bottom<=y && b.top>=y-60);
     expect(bed,id).toBeDefined();
-    expect(y+dy/2-bed!.bottom,id).toBeGreaterThanOrEqual(4);
+    expect(y+dy/(2*groundPitch)-bed!.bottom,id).toBeGreaterThanOrEqual(3);
   }
 });

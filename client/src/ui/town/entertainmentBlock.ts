@@ -44,9 +44,9 @@ export const venueGardens=[
     const id=key as keyof typeof entertainmentLots;
     const [x,y]=entertainmentLots[id];
     const [,curb]=venueStop(id);
-    // Full shelters rise 19 plan units. Leave four more for the fence
+    // Project shelter height into ground units. Leave room for fence
     // shadow and boarding clearance. The studio has a low curb seat.
-    const limit=curb-(id==='studio'?5:19)-4;
+    const limit=curb-Math.ceil((id==="studio"?4.5:19)/groundPitch)-3;
     return [-1,1].map(side=>({
       left:side<0?x-39:x+13,right:side<0?x-13:x+39,
       top:y+7,bottom:Math.min(y+(y<368?16:26),side<0?limit:Infinity),

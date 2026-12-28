@@ -672,6 +672,10 @@ export function* coast(
   // Front gates flank the walk to the stop. Plant a taller screen only
   // where the setback is deep enough to keep branches off the marquee.
   for(const {left,right,top,bottom} of venueGardens){
+    if(bottom-top<6){
+      bed(c,left+1,bottom-1,right-left-2,left%3);
+      continue;
+    }
     lotFloor(c,'grass',left,top,right-left,bottom-top,2);
     if(right-left<12){
       hedge(c,(left+right)/2,top+4,(left+right)/2,bottom-3);
