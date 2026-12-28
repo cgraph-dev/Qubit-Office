@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Calçadas e vias ganharam meios-fios contínuos. Grades deixam as entradas livres, e o plantio leva em conta a copa das árvores nas trilhas e na orla.
 - A areia e a espuma acompanham o contorno da ilha. As duas passarelas do canal se abrem para o iate e sinalizam a espera para pedestres.
 - O chalé, as renas e as lebres foram para a serra. O rio deságua no estreito e uma rota de iate atravessa o canal da ilha dos bilionários sob duas pontes.
 - As trilhas da serra se unem na bifurcação, com espaço para as copas. As setas da via do aeroporto acompanham as curvas do ônibus e as faixas do estádio deixam os cruzamentos livres.

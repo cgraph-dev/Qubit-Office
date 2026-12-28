@@ -23,6 +23,7 @@ export const homeWalks=[
 ];
 
 export function gardenFence(c:C,left:number,right:number,y:number){
+  if(right<=left)return;
   const n=Math.ceil((right-left)/5);
   const step=(right-left)/n;
   c.fillStyle='#28373f44';c.fillRect(left,y-1,right-left+2,2);
@@ -36,6 +37,37 @@ export function gardenFence(c:C,left:number,right:number,y:number){
     c.fillStyle='#b8734c';c.fillRect(u-.7,y-5.5,1.1,5);
     c.fillStyle='#ffe2a2';c.fillRect(u-1,y-6,2,1.2);
   }
+}
+
+// A low iron railing on a stone plinth. The uprights stay inside the
+// measured frontage, including the two piers either side of an opening.
+export function railing(c:C,left:number,right:number,y:number){
+  const w=right-left;
+  if(w<5)return;
+  c.save();
+  c.translate(left,y);
+  c.fillStyle='#2132375c';c.fillRect(0,-1,w,2);
+  c.fillStyle='#473d46';c.fillRect(0,-2,w,2);
+  c.fillStyle='#dab489';c.fillRect(0,-2,w,1);
+  c.fillStyle='#253847';c.fillRect(0,-5,w,1.3);
+  const bays=Math.max(1,Math.round((w-3)/12));
+  for(let i=0;i<=bays*4;i++){
+    const u=1.5+(w-3)*i/(bays*4);
+    if(i%4){
+      c.fillStyle='#243b45';c.fillRect(u-.42,-4,.84,2.4);
+    }else{
+      c.fillStyle='#273442';c.fillRect(u-1.3,-6,2.6,6);
+      c.fillStyle='#617376';c.fillRect(u-.8,-5.5,1.2,5);
+      c.fillStyle='#ffc878';c.fillRect(u-1.5,-6,3,1);
+      c.fillStyle='#fff0c1';c.fillRect(u-1,-6,.8,1);
+    }
+  }
+  c.restore();
+}
+
+export function gatedFront(c:C,left:number,right:number,y:number,door:number,clear:number){
+  railing(c,left,door-clear,y);
+  railing(c,door+clear,right,y);
 }
 
 // A clipped hedge has a continuous shaded face and an irregular leafy crown.
@@ -99,8 +131,8 @@ export function campusYards(c:C){
   c.save();
   for(const {left,right,doors} of courts){
     lotFloor(c,'grass',left,400,right-left,118,5);
-    gardenFence(c,left+2,right-2,408);
-    grove(c,left+2,395,right-2,429);
+    grove(c,left+2,395,right-2,424);
+    railing(c,left+2,right-2,429);
     lotFloor(c,'promenade',left,gardenLane-6,right-left,12);
     if(left<crossLane && right>crossLane)
       lotFloor(c,'promenade',crossLane-6,gardenLane+6,12,518-gardenLane-6);
@@ -116,8 +148,7 @@ export function campusYards(c:C){
     }
     for(const {x,y,lane} of campusHomes.filter(h=>doors.includes(h.x))){
       lotFloor(c,'promenade',x-7,y-2,14,lane-y+2);
-      gardenFence(c,x-30,x-9,517);
-      gardenFence(c,x+9,x+30,517);
+      gatedFront(c,x-30,x+30,517,x,9);
       for(const dx of [-28,11])bed(c,x+dx,513,17,Math.abs(x+dx)%4);
     }
   }

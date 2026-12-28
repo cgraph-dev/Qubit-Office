@@ -124,13 +124,14 @@ export function lotFloor(c: CanvasRenderingContext2D, style: Parameters<typeof g
   c.fillStyle = groundFinish(c, style);
   if (style === 'grass') {
     const radius = Math.min(3, corner, width/2, height/2);
-    // Keep the blend inside the parcel bounds so the neighboring sidewalk
-    // remains authoritative at the seam. The shared meadow pattern and a
-    // translucent inner rim remove the hard green rectangle without overflow.
+    // Recess the planted edge inside the parcel. Tiny bedding strips
+    // keep their full grass centre and never spill onto the sidewalk.
     c.beginPath(); c.roundRect(x, y, width, height, radius); c.fill();
     c.clip();
-    c.strokeStyle = '#6f986b55'; c.lineWidth = 4; c.stroke();
-    c.strokeStyle = '#294f4090'; c.lineWidth = 1.5; c.stroke();
+    const lip=Math.min(1,Math.min(width,height)/14);
+    for(const [w,color] of [[5,'#29483244'],[3.2,'#b4ce6e'],[1.65,'#35543d']] as const){
+      c.lineWidth=w*lip;c.strokeStyle=color;c.stroke();
+    }
   } else {
     c.fillRect(x, y, width, height);
   }

@@ -1,4 +1,4 @@
-import { grove, hedge, gardenFence } from './gardenStreets';
+import { gatedFront, railing, grove, hedge, gardenFence } from './gardenStreets';
 import { pond } from './koiCrossing';
 import { greenhouseGates, conservatory, houseLights } from './conservatory';
 export { greenhouseGates } from './conservatory';
@@ -198,7 +198,10 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   butterflies(214,383);
   // A shaded rest area across the footpath from the florist.
   floor(190,409,68,58,'grove');
-  grove(c,191,409,257,442);
+  grove(c,193,410,255,442);
+  hedge(c,194,419,194,446);
+  hedge(c,254,419,254,446);
+  gatedFront(c,192,256,466,224,13);
   seat(c,224,459,'hearth');
   for(const u of [195,242])bed(c,u,460,11,1);
   butterflies(247,456);
@@ -247,6 +250,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     }
   });
   floor(602,44,74,60,'grove');
+  gatedFront(c,604,674,103,639,9);
   lotFloor(c,'civic',633,60,13,54,2);
   for(const u of [607,647]){
     lotFloor(c,'hearth',u,61,25,37,2);
@@ -285,10 +289,13 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   floor(1040,353,68,63,'grove');
   lotFloor(c,'civic',1067,392,14,39,3);
   lotFloor(c,'civic',1050,387,48,15,3);
-  grove(c,1041,349,1107,385);
+  grove(c,1041,354,1107,385);
+  hedge(c,1044,364,1044,407);
+  hedge(c,1104,364,1104,407);
+  gatedFront(c,1041,1107,416,1074,9);
   for(const x of [1058,1090]){
 
-    bed(c,x-9,414,18,x===1058?2:1);
+    bed(c,x-8,409,16,x===1058?2:1);
     butterflies(x,410);
   }
   seat(c,1074,397,'hearth');
@@ -384,6 +391,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   }
   for(const [x,w] of fountainBanks){
     grove(c,x,48,x+w,83);
+    railing(c,x+1,x+w-1,98);
     for(const fraction of [.17,.5,.83]){
       const u=Math.round(x+w*fraction);
 

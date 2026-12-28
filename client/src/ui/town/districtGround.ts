@@ -1,7 +1,7 @@
 import { expressArrows } from './roadMarkings';
 import { stadiumScale, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate } from './stadiumPlan';
 import { edgedWalk } from './walkEdges';
-import { campusYards, hedge, gardenFence, grove } from './gardenStreets';
+import { railing, campusYards, hedge, gardenFence, grove } from './gardenStreets';
 import { southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
 import { eastLimit } from './stadiumPlan';
 import { lakeBridge, coastalBelt, eastCampus, stadiumCrossings, raceDay } from './eastCampus';
@@ -329,12 +329,12 @@ export function districtGround(layers: StreetLayer[]) {
       lotFloor(c,'grass',left,44,right-left,83,9);
       grove(c,left+4,47,right-4,106);
       hedge(c,left+6,117,right-6,117);
-      gardenFence(c,left+4,right-4,127);
+      railing(c,left+4,right-4,127);
     }
     for(const [left,right] of [[2828,2964],[3596,3684]]){
       lotFloor(c,'grass',left,84,right-left,38,5);
       grove(c,left+3,84,right-3,118);
-      gardenFence(c,left+3,right-3,122);
+      railing(c,left+3,right-3,122);
     }
     for(const [left,right] of [[3016,3260],[3308,3544]]){
       lotFloor(c,'grass',left,78,right-left,19,4);

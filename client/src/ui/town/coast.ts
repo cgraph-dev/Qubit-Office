@@ -1,6 +1,6 @@
 import { venueGardens } from './entertainmentBlock';
 import { civicLots, hallBeds, civicGardens, theatreBanks, financeGardens } from './commercialPlan';
-import { cityBorders, plantedBorders, grove, hedge, gardenFence } from './gardenStreets';
+import { railing, cityBorders, plantedBorders, grove, hedge, gardenFence } from './gardenStreets';
 import { pondFootprint } from './koiCrossing';
 import { roadClearance } from './streetTrack';
 import { coversCrane } from './quayPlan';
@@ -709,7 +709,8 @@ export function* coast(
   plantedBorders(c);
   for(const {left,right,top,bottom} of [...eastBacks,...theatreBanks]){
     lotFloor(c,'grass',left,top,right-left,bottom-top,5);
-    grove(c,left,top,right,bottom);
+    grove(c,left+1,top,right-1,bottom-4);
+    railing(c,left+1,right-1,bottom);
   }
   for(const {left,right,top,bottom} of [...eastYards,...civicGardens]){
     lotFloor(c,'grass',left,top,right-left,bottom-top,3);
@@ -726,7 +727,7 @@ export function* coast(
     const w=right-x;
     lotFloor(c,'grass',x,top,w,bottom-top,3);
     for(const edge of [x,right-11])grove(c,edge,top,edge+11,bottom);
-    gardenFence(c,x+1,right-1,bottom);
+    railing(c,x+1,right-1,bottom);
     c.save();
     c.translate(x+w/2,top);
     c.scale(.72,.52);

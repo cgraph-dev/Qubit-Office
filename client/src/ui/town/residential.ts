@@ -1,7 +1,7 @@
 import { lakeHomes } from './stadiumPlan';
 import { valleyHomes } from './valley';
 import { summitHomes } from './summitPlan';
-import { campusHomes, gardenFence, hedge, grove } from './gardenStreets';
+import { gatedFront, campusHomes, gardenFence, hedge, grove } from './gardenStreets';
 import { hillHomes } from './hillPlan';
 import { paintedLights } from './windowFrame';
 import { returnWall, streetJoin, roofPlane } from './blockDepth';
@@ -167,11 +167,7 @@ export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
     const rear=y-height*.68;
     if((north && y< -180) || x===1244)lotFloor(c,'grass',x-inset,rear,2*inset,bottom-rear);
     if(!north && width===cityScale.terrace){
-      const gate=tile+2;
-      for(const side of [-1,1]){
-        const end=x+side*(width/2-1),start=x+side*gate;
-        gardenFence(c,Math.min(start,end),Math.max(start,end),y+4);
-      }
+      gatedFront(c,x-width/2+1,x+width/2-1,y+4,x,tile+2);
     }
     lotFloor(c,north?'hearth':'promenade',x-tile,y-4,tile*2,lane-y+6,3);
   }
