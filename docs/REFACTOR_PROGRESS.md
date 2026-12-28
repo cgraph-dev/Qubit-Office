@@ -1050,3 +1050,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Typecheck, production build and diff check passed. All 454 tests in 55 focused suites passed with a 15 second per-test timeout after an earlier walking-distance timeout. The land flood reached 10 landmarks. The fleet probe sampled 11,520 frames without hits or missing vessels.
 - [x] Reviewed the overview and selected day and night frames after repairing the trail seams. Evidence in ~/Projects/Qubit-City-Review/map-audit/foothills includes changes.png, night.png, 12 Chromium captures and check logs. Earlier cross-engine captures in mainland and lowland predate the final valley geometry.
 - [ ] The eastern woodland and elongated waterfront still differ from the reference. Final cross-browser review, live entry into each house, saved coordinate migration and owner approval remain open.
+
+### Eastern lake and coastal path | 3d80d741
+- [x] Cut the unused forest peninsula back to the lake road. Connect the inlet to the eastern crossing, map the new promenade and add six residential addresses on two existing lanes. Reserve the full lamp silhouette against the campus road.
+- [x] Typecheck, production build and diff checks passed. After the all-pairs walking test timed out at five seconds, direct Vitest with a 15 second timeout passed 456 tests in 55 suites. Dry ground connects downtown to the entire sea walk and six doors. Fleet checks reported no hits or missing vessels across 11,520 frames.
+- [x] Inspected selected Chromium day and night views. Evidence in ~/Projects/Qubit-City-Review/map-audit/east-coast includes comparison.png, details.png, ten frames and logs.
+- [ ] The city remains longer east to west than the target. Cross-browser and saved-session checks and manual entry into all six houses remain open.
