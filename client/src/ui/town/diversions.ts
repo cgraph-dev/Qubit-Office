@@ -5,7 +5,11 @@ import { traceStreet } from './pavement';
 export type StreetPoint = {x:number;y:number};
 const stride=8192;
 const key=(x:number,y:number)=>Math.round(y)*stride+Math.round(x)+128;
-const unpack=(n:number)=>({x:n%stride-128,y:Math.floor(n/stride)});
+// Rows north of the origin need a non-negative column as well.
+function unpack(n:number){
+  const y=Math.floor(n/stride);
+  return {x:n-y*stride-128,y};
+}
 const distance=(a:StreetPoint,b:StreetPoint)=>Math.hypot(a.x-b.x,a.y-b.y);
 const network=new Set<number>();
 function snap(p:StreetPoint){

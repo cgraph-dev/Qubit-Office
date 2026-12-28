@@ -35,3 +35,12 @@ it('routes moving cars around the fire approach without hopping lanes or leaving
   expect(maxStep).toBeLessThan(6);
   expect(gap).toBeGreaterThan(28);
 });
+
+it('retains the column north of the map origin on the stadium ring',async()=>{
+  const {roadAt,streetRoute}=await import('./diversions');
+  const a={x:5400,y:-876},b={x:5540,y:-876};
+  expect(roadAt(a)).toEqual(a);
+  const route=streetRoute(a,b,[]);
+  expect(route?.at(-1)).toEqual(b);
+  expect(route?.every(p=>p.y===a.y && p.x>=a.x && p.x<=b.x)).toBe(true);
+});
