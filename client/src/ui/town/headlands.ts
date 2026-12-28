@@ -92,10 +92,10 @@ export function* headlands() {
   mountainWater(c);
   const alpine=new Path2D(alpineRiver+' '+alpineLake), pool=new Path2D(alpineLake);
   // Both terrain caches must carry the same approaches across their seam.
-  for(const x of [...bluffGates,1024]){
-    trail.moveTo(x,-584);trail.lineTo(x,x===1024?-448:-528);
-  }
-  ridgeTrail(c,trail,ridgePaths,.68);
+  const approaches=[...bluffGates,1024].map(x=>[x,-600,x,x===1024?-448:-528]);
+  const trunk=trailPath(approaches);
+  trail.addPath(trunk);
+  ridgeTrail(c,trail,[...ridgePaths,...approaches],.68,trunk);
   ridgeDecks(c);
   for (const [x, y] of ridgeBenches) {
     c.fillStyle = '#dbc587';
@@ -237,6 +237,12 @@ export function* headlands() {
   c.restore();
   hillGround(c);
   creekTimber(c);
+  // Low planting stays inside the return loop, clear of the two seat bays.
+  c.save();
+  c.translate(15,-53);
+  c.scale(.4,.4);
+  bed(c,0,0,25,2);
+  c.restore();
   for(const [x,y] of creekBays){
     hedge(c,x-11,y-10,x+11,y-10);
     gardenFence(c,x-12,x+12,y-7);
@@ -268,6 +274,7 @@ export function* headlands() {
     for(let i=0;i<rest.length;i+=2)trail.lineTo(rest[i],rest[i+1]);
   }
   const edges=new Path2D();
+  for(const x of bluffGates)edges.rect(x-12,-584,24,56);
   for(const [x,y] of creekBays)edges.rect(x-14,y-17,28,26);
   for(const {x,y,length,vertical} of creekDecks){
     if(vertical)edges.rect(x-12,y-4,24,length+8);

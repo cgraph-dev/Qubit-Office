@@ -33,7 +33,7 @@ for (let j = -northRows; j < network.h; j++)
   try {
     const page = await b.newPage();
     const errors = await page.evaluate(
-      ({ sand, swimPier, marinaSpans, clubDecks, docks, quaySeats, lanes, lots, benches, routes, calls, voyage, beachRescue, districtShore, footbridges, resortSides, ridgeLand, ridgeRiver, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
+      ({ sand, swimPier, marinaSpans, clubDecks, docks, quaySeats, lanes, lots, benches, routes, calls, voyage, beachRescue, districtShore, footbridges, resortSides, ridgeLand, ridgeRiver, creekDecks, creekHalfWidth, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
         const c = document.createElement('canvas').getContext('2d');
         const coast = new Path2D(shoreline),
           stream = new Path2D(river);
@@ -173,7 +173,11 @@ for (let j = -northRows; j < network.h; j++)
         for (const [x, y] of routes) {
           if (y < 0) {
             if (!c.isPointInPath(hills, x, y)) issue('trail over sea', x, y);
-            if (c.isPointInStroke(creek, x, y) && !(y === -44 && x >= 32 && x <= 100))
+            if (c.isPointInStroke(creek, x, y) && !creekDecks.some(deck=>{
+              const along=deck.vertical?y-deck.y:x-deck.x;
+              const across=deck.vertical?x-deck.x:y-deck.y;
+              return along>=0 && along<=deck.length && Math.abs(across)<creekHalfWidth-2;
+            }))
               issue('trail off bridge', x, y);
             continue;
           }
@@ -197,7 +201,7 @@ for (let j = -northRows; j < network.h; j++)
         }
         return Object.fromEntries(issues);
       },
-      { sand, swimPier, marinaSpans, clubDecks, docks, quaySeats, lanes, lots: require('./city-footprints.cjs'), benches, routes, calls, voyage, beachRescue, districtShore, footbridges, resortSides, ridgeLand: load('headlands').ridgeLand, ridgeRiver: load('headlands').ridgeRiver, ...JSON.parse(JSON.stringify(load('geography'))) },
+      { sand, swimPier, marinaSpans, clubDecks, docks, quaySeats, lanes, lots: require('./city-footprints.cjs'), benches, routes, calls, voyage, beachRescue, districtShore, footbridges, resortSides, creekDecks:load('creek').creekDecks, creekHalfWidth:load('creek').creekHalfWidth, ridgeLand: load('headlands').ridgeLand, ridgeRiver: load('headlands').ridgeRiver, ...JSON.parse(JSON.stringify(load('geography'))) },
     );
     console.log(
       lanes.length - load('geography').fleetSizes.length + load('geography').roads.length + load('geography').turningBays.length,

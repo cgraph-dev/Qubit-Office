@@ -190,8 +190,10 @@ it('allows a return walk from every ridge seat and keeps walkers on the bridge',
     for (let i = 0; i < route.length; i += 2)
       expect(bay.walking.walkable(route[i] / 8, route[i + 1] / 8)).toBe(true);
   }
-  expect(bay.walking.walkable(16, -11)).toBe(true);
-  expect(bay.walking.walkable(16, -10)).toBe(false);
+  // Three rows fit between the rails. Neither shoulder nor the water
+  // immediately beyond the rail belongs to the walking surface.
+  for(let row=-14;row<=-8;row++)
+    expect(bay.walking.walkable(16,row)).toBe(Math.abs(row+11)<=1);
 });
 
 it('spaces agents through bends without blocking opposite traffic or the last seat', () => {

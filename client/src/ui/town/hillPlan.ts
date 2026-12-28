@@ -52,5 +52,5 @@ hillWalks.push(...bluffWalks);
 export function bluffRails(i:number){
   const [l,r]=bluffDecks[i],mid=(l+r)/2,gate=bluffGates[i];
   return [[l-7,mid-23,-535],[mid-23,mid+23,-541],
-    [mid+23,gate-10,-535],[gate+10,r+7,-535]];
+    [mid+23,gate-12,-535],[gate+12,r+7,-535]];
 }

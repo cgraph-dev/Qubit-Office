@@ -3,10 +3,10 @@ import { lamp } from '../../art/town/lamp';
 type C=CanvasRenderingContext2D;
 export const creekDecks=[
   {x:40,y:-44,length:56,vertical:false},
-  {x:260,y:-172,length:60,vertical:true},
+  {x:260,y:-172,length:56,vertical:true},
 ] as const;
 export const creekHalfWidth=10;
-const upper=[426,-204,380,-102,148,-175,90,-85] as const;
+const upper=[420,-194,378,-106,148,-175,90,-85] as const;
 const lower=[90,-85,55,-52,69,5] as const;
 export const creekChannel='M'+upper.slice(0,2).join(' ')+' C'+upper.slice(2).join(' ')+' Q'+lower.slice(2).join(' ');
 
@@ -63,7 +63,7 @@ export function creekLife(c:C,t:number,night:number){
   for(const reach of [0,1] as const){
     const count=reach===0?36:14;
     for(let i=0;i<count;i++){
-      const phase=(i/count+t*(reach===0?.045:.14))%1;
+      const phase=(i/count+t*(reach===0 ? .045 : .14))%1;
       const p=creekPoint(reach,phase);
       const drift=Math.sin(i*17+t*.62)*6;
       const x=p.x+(reach?drift:0),y=p.y+(reach?0:drift);
