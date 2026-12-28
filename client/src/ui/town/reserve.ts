@@ -13,7 +13,7 @@ import { groundTiles } from './groundTiles';
 import { streetProp } from './streetProps';
 import { datePalm } from './regional';
 import { gull } from './seaLife';
-import { alpineLake,alpineRiver,tideBridges,farmLane,deltaTrails,deltaShore,lagoons } from './reservePlan';
+import { farmMills as mills, alpineLake,alpineRiver,tideBridges,farmLane,deltaTrails,deltaShore,lagoons } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -105,7 +105,7 @@ function reed(c:C,x:number,y:number,h:number){
     if(i===1||i===-2){c.fillStyle='#9a502e';c.fillRect(x+i*1.6-.6,y-rise-2,1.4,3);}
   }
 }
-const mills=[[1352,1392],[972,1178]];
+
 function mill(c:C,x:number,y:number){
   c.save();c.translate(x,y);
   c.fillStyle='#31403155';c.beginPath();c.ellipse(6,0,31,9,0,0,7);c.fill();
@@ -142,7 +142,15 @@ function horticulture(c:C){
       }
     }
   }
-  for(const [x,y] of mills)mill(c,x,y);
+  for(const [x,y] of mills){
+    // Timber sills bridge the stone foundation and gravel.
+    c.fillStyle='#594038';c.fillRect(x-9,y,18,8);
+    for(let i=0;i<3;i++){
+      c.fillStyle='#c0834f';c.fillRect(x-8,y+1+2*i,16,1.8);
+      c.fillStyle='#ffe2a1';c.fillRect(x-8,y+1+2*i,16,.65);
+    }
+    mill(c,x,y);
+  }
 }
 export function* buildDelta(){
   const tile=document.createElement('canvas');
@@ -221,8 +229,8 @@ export function* buildDelta(){
   }
   // Orchard windbreaks flank the grain rows. Keep both mills and the
   // approaches to the bridges free of branches.
-  for(const [x,y,count] of [[906,1214,5],[1016,1144,4],[1312,1196,7],[1076,1512,7]]){
-    for(let i=0;i<count;i++)canopy(c,x+i*18,y+Math.sin(i)*4,.65+random()*.17);
+  for(const [x,y,count] of [[898,1174,3],[1016,1144,4],[1312,1196,7],[1076,1512,7]]){
+    for(let i=0;i<count;i++)plant(x+i*18,y+Math.sin(i)*4,.65+random()*.17,false);
   }
   for(const [x,y] of [[360,1348],[508,1284],[1936,1316],[2136,1292],[2192,1384]]){
     for(const [r,hue] of [[27,'#70c7ac'],[23,'#f1ce86'],[18,'#8eae54']] as const){
