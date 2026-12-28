@@ -1,6 +1,6 @@
 import {it,expect} from 'vitest';
 import {directions,walking,lots} from './harbor';
-import {farmLane,alpineTrails,deltaTrails,deltaSeats} from './reservePlan';
+import {farmLights,farmMills,orchardLane,farmLane,alpineTrails,deltaTrails,deltaSeats} from './reservePlan';
 
 it('connects each island lookout and the alpine circuit to existing sidewalks',()=>{
   for(const [x,y] of [...deltaSeats,[1880,-376],[2152,-196],[1776,-120]]){
@@ -43,4 +43,25 @@ it('reaches the mountain lodge steps from city hall and returns',async()=>{
   const [u,v]=lots.hall;
   expect(directions(u,v,x*2,y*2).slice(-2)).toEqual([x*2,y*2]);
   expect(directions(x*2,y*2,u,v).slice(-2)).toEqual([u,v]);
+});
+
+it('routes from the market to both mill thresholds and separates the orchard ride',()=>{
+  for(const [x,y] of farmMills){
+    const end=[2*x,2*(y+4)];
+    expect(directions(2160,2480,...end as [number,number]).slice(-2)).toEqual(end);
+  }
+  expect(orchardLane.y-1472).toBeGreaterThanOrEqual(14);
+  for(let x=orchardLane.from;x<=orchardLane.to;x+=4){
+    for(const y of [1472,orchardLane.y])expect(walking.walkable(x/4,y/4)).toBe(true);
+  }
+});
+
+it('keeps mill and lagoon lamp bases clear of every trail segment',()=>{
+  for(const [a,b] of farmLights)for(const path of deltaTrails){
+    for(let i=2;i<path.length;i+=2){
+      const x=path[i-2],y=path[i-1],dx=path[i]-x,dy=path[i+1]-y;
+      const t=Math.max(0,Math.min(1,((a-x)*dx+(b-y)*dy)/(dx*dx+dy*dy||1)));
+      expect(Math.hypot(a-x-t*dx,b-y-t*dy),[a,b,x,y].join(',')).toBeGreaterThan(10);
+    }
+  }
 });

@@ -162,6 +162,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['signalNorth',640,70,1.35],['signalSouth',680,278,1.35],['signalWest',168,492,1.45],
           ['signalCampus',3464,368,1.5],['signalFire',1184,605,1.65],['signalEast',1216,165,1.68],
           ['precinctGuide',1000,190,1.9],['eastGuide',2140,367,1.5],
+          ['millWest',1020,1186,1.22],['millEast',1352,1364,1.72],['orchardBike',1036,1466,1.49],['orchardCove',820,1450,1.47],['lagoonCove',1640,1450,1.26],['deltaFarm',1156,1330,.55],
           ['sailingLanding',3274,1226,2.1],
           ['sailingWest',3104,1292,1.52],['sailingEast',4032,1440,1.55],['sailingDeck',3522,1250,2.1],['sailingBasin',3592,1300,.55],['sailingJoin',3938,1230,2.12],
           ['transferAisle',2188,77,2.1],['transferApproach',2188,130,1.48],
