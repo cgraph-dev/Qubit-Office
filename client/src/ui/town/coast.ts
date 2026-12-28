@@ -735,36 +735,43 @@ export function* coast(
   for (const {left:x,right,top,bottom} of financeGardens) {
     const w=right-x;
     lotFloor(c,'grass',x,top,w,bottom-top,3);
-    for(const edge of [x,right-11])grove(c,edge,top,edge+11,bottom);
-    railing(c,x+1,right-1,bottom);
+    const inset=Math.min(11,w*.21);
+    for(const edge of [x,right-inset])grove(c,edge,top,edge+inset,bottom-4);
     c.save();
-    c.translate(x+w/2,top);
-    c.scale(.72,.52);
-    c.translate(-x-w/2,-565);
+    // Leave a clear center between both tree beds and the front rail.
+    c.translate(x+w/2,(top+bottom)/2-1);
+    c.scale((w-2*inset)/26,(bottom-top-6)/32);
+    c.translate(-x-w/2,-583);
     // Two winding perennial borders around a stone birdbath.
     const mid = x + w / 2;
     for (let i = 0; i < 42; i++) {
       const a = i * 2.4,
         radius = 6 + (i % 6);
-      const u = mid + Math.cos(a) * radius * (w / 52),
+      const u = mid + Math.cos(a) * radius,
         v = 583 + Math.sin(a) * radius * 1.25;
       disc(u, v, 2.1, '#294842');
       disc(u, v - 0.8, 1.8, i % 2 ? '#79aa45' : '#49824f');
-      if (i % 3) {
+      if (i % 4) {
         disc(
           u,
           v - 1.6,
           1.1,
-          (w > 50 ? ['#ffb550', '#f6697a', '#fff2c0'] : ['#bcbaff', '#7f6ccd', '#fff3cb'])[i % 3],
+          (w > 40 ? ['#ffb550', '#f6697a', '#fff2c0'] : ['#bcbaff', '#7f6ccd', '#fff3cb'])[i % 3],
         );
         disc(u, v - 1.9, 0.42, '#fff5b4');
       }
     }
+    c.restore();
+    c.save();
+    c.translate(mid,(top+bottom)/2-1);
+    c.scale(.82,.6);
+    c.translate(-mid,-583);
     disc(mid, 584, 4, '#405154');
     disc(mid, 583, 3.8, '#efd5ae');
     disc(mid, 582.7, 2.8, '#44a8ae');
     disc(mid - 1, 581.8, 1, '#bdffef');
     c.restore();
+    railing(c,x+1,right-1,bottom);
 
     layers.push({
       x: mid * 2,

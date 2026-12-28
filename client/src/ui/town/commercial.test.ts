@@ -441,3 +441,16 @@ it('connects both civic doors to the theatre crossing without cutting through th
     for(let x=Math.ceil(left/4)*4;x<=right;x+=4)for(let y=Math.ceil(top/4)*4;y<=bottom;y+=4)
       expect(network.walkable(x/4,y/4)).toBe(false);
 });
+
+it('keeps the Exchange and bank through walks clear of the planted returns',async()=>{
+  const {financeBorders}=await import('./gardenStreets');
+  for(const {walk,x,top,bottom,width,roots} of financeBorders){
+    expect(x-width/2-walk).toBeGreaterThanOrEqual(3);
+    for(const root of roots){
+      expect(root-top).toBeGreaterThan(width*1.5);
+      expect(bottom-root).toBeGreaterThan(5);
+    }
+    for(let y=top-4;y<=bottom+4;y+=4)
+      expect(network.walkable(walk/4,y/4),[walk,y].join(',')).toBe(true);
+  }
+});

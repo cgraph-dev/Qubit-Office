@@ -156,7 +156,14 @@ export function campusYards(c:C){
 
 // Narrow planted strips between parallel sidewalks. Keep tree anchors in
 // plan coordinates so moving foliage sorts against pedestrians as usual.
+// Keep the trees between the through paths and the projecting shop returns.
+// Stop short of the cross walks at the front of each shop.
+export const financeBorders = [
+  {walk:816,x:822,top:460,bottom:552,width:6,roots:[474,490,506,522,538]},
+  {walk:920,x:927.5,top:440,bottom:548,width:7,roots:[455,472,489,506,523,537]},
+];
 export const cityBorders = [
+  ...financeBorders,
   {x:524,top:452,bottom:516,width:12,roots:[474,493,508]},
   {x:1229,top:364,bottom:404,width:12,roots:[384,398]},
 ];
@@ -166,6 +173,13 @@ export function plantedBorders(c:C){
   for(const {x,top,bottom,width} of cityBorders){
     const left=x-width/2;
     lotFloor(c,'grass',left,top,width,bottom-top,3);
+    if(width<10){
+      // A single row and metal end rails fit the narrow commercial strips.
+      grove(c,left,top+2,left+width,bottom-5);
+      railing(c,left,left+width,top+4);
+      railing(c,left,left+width,bottom);
+      continue;
+    }
     gardenFence(c,left+1,left+width-1,top+3);
     gardenFence(c,left+1,left+width-1,bottom);
     for(const side of [left+2,left+width-2]){
