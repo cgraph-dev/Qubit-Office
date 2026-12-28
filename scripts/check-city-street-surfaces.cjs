@@ -20,7 +20,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {paintCyclist} from './cycling';
     export {cycleSections} from './cycleways';
     export {trafficCircles} from './precinctCircle';
-    export {stripeOffset,roads,turningBays,cityWidth,roadLip,crossings,verticalCrossings} from './geography';
+    export {headlandNorth} from "./stadiumPlan";
+    export {quayBoardingY,stripeOffset,roads,turningBays,cityWidth,roadLip,crossings,verticalCrossings} from './geography';
     export {resortCrossings,shuttleCrossings,airportLink,terminalAccess,terminalParking,shuttleRoad,beachRescue,avenues,campusCrossings} from './expansion';
     export {traceStreet} from './pavement';
     export {cityLighting} from './cityLighting';
@@ -63,13 +64,14 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       }
       const crops={}, lightStreets=town.streetLighting();
       const lightCity=town.cityLighting(lots,city.layers,lightStreets);
-      canvas.width=width/2+96; canvas.height=height/2+96;
-      c.setTransform(.5,0,0,.5,48,48);
+      const originY=town.headlandNorth+48;
+      canvas.width=width/2+96; canvas.height=height/2+48+originY;
+      c.setTransform(.5,0,0,.5,48,originY);
       city.ground(c,0);
       const data=c.getImageData(0,0,canvas.width,canvas.height).data;
       // Sample the river below both falls, through the bend and into the pool.
       for(const [x,y] of [[98,85],[91,117],[61,150],[41,189],[51,228]]){
-        const i=4*((y+48)*canvas.width+x+48);
+        const i=4*((y+originY)*canvas.width+x+48);
         if(data[i+2]<150 || data[i+2]<=data[i+1])throw Error("Covered forest river at "+[x,y]);
       }
       const asphalt=town.materials.asphalt.base.slice(1).match(/../g).map(s=>parseInt(s,16));
@@ -91,7 +93,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       }
       function roadPixels(x,y){
         const left=Math.floor(x)-3,top=Math.floor(y)-3;
-        if(hasRoad(data,canvas.width,left+48,top+48,1))return true;
+        if(hasRoad(data,canvas.width,left+48,top+originY,1))return true;
         zoom.setTransform(2,0,0,2,-4*left,-4*top);
         zoom.clearRect(left*2,top*2,14,14);
         city.ground(zoom,0);
@@ -101,7 +103,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       for(const y of town.shuttleCrossings)for(const x of [2500,2518]){
         let bands=0,painted=false;
         for(let dx=-8;dx<10;dx++){
-          const i=4*((y+48)*canvas.width+x+dx+48);
+          const i=4*((y+originY)*canvas.width+x+dx+48);
           const light=data[i]>220 && data[i+1]>210 && data[i+2]>165;
           if(light&&!painted)bands++;
           painted=light;
@@ -129,7 +131,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       });
       const positions={
         ...Object.fromEntries(Object.entries(lots).map(([id,[x,y,,h]])=>['venue-'+id,[x/2,y/2-h/4]])),
-        parkLane:[290,46],garrisonLane:[1916,194],ridgeHomes:[634,-27],cityHomes:[1200,272],farm:[4344,517],farmBus:[4270,625],squareCourt:[1464,292],campus:[3410,564],swim:[3756,466],zooCourt:[3125,578],beachRow:[3278,787],gardens:[2730,841],shrine:[2640,507],terminal:[3284,80],orchard:[1444,502],quay:[510,580],northPark:[301,87],valley:[1150,400],cycle:[3400,344],westGate:[2510,248],southGate:[2820,390],skyline:[569,230],finance:[623,352],rescue:[1142,650],eastRing:[2148,368],airportRing:[2800,368],police:[911,308],forest:[123,170],transfer:[2206,120],studios:[2148,239],apron:[2540,144],turn:[4036,365],
+        parkLane:[290,46],garrisonLane:[1916,194],ridgeHomes:[634,-27],cityHomes:[1200,272],farm:[lots.farm[0]/2,lots.farm[1]/2],farmBus:[936,640],squareCourt:[1464,292],campus:[3410,564],swim:[3756,466],zooCourt:[3125,578],beachRow:[3278,787],gardens:[2730,841],shrine:[2640,507],terminal:[lots.airport[0]/2,lots.airport[1]/2],orchard:[1444,502],quay:[510,580],northPark:[301,87],valley:[1150,400],cycle:[3400,344],westGate:[2510,248],southGate:[2820,390],skyline:[569,230],finance:[623,352],rescue:[1142,650],eastRing:[2148,368],airportRing:[2800,368],police:[911,308],forest:[123,170],transfer:[2206,120],studios:[2148,239],apron:[2540,144],turn:[4036,365],
         base:[1904,265],civic:[798,324],coast:[1650,585],port:[265,552],market:[630,516]};
       function paint(x,y,time,theme,night){
         const scale=canvas.width/640;
@@ -164,7 +166,14 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           const [a,b]=town.lines[line].stops[stop];
           const call=town.timetable(line).calls.find(c=>c.stop===stop);
           const bus=town.vehicleAt(line,call.departure,0);
-          if(Math.hypot(bus.x-a*2,bus.y-b*2)>32)throw Error('Shuttle misses farm');
+          // The shelter is behind the paved boarding apron. Test the actual
+          // door alignment along the curb, and verify all the way to the seat.
+          if(Math.abs(bus.x-a*2)>2||Math.hypot(bus.x-a*2,bus.y-town.quayBoardingY*2)>32)
+            throw Error('Shuttle misses farm curb');
+          for(let y=town.quayBoardingY+4;y<=b;y++){
+            const offset=4*((originY+y)*(width/2+96)+a);
+            if(data[offset]<115 || data[offset+3]!==255)throw Error('Broken farm boarding apron at '+y);
+          }
           town.shelter(c,2*a,2*b,0,'farm',a,b);
           town.paintVehicle(c,{...bus,model:town.scheduledTraffic().models.bus});
         }
