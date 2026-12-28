@@ -1111,3 +1111,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] 503 tests in 61 suites, typecheck, production build and diff checks passed. The terrain audit checked land and water independently. The fleet audit sampled 11,520 fleet poses and 2,760 coastal poses including hull edges and separation from the scheduled crossing.
 - [x] Reviewed selected frames from 84 Chromium, Firefox and WebKit captures. WebKit passed on a standalone retry. Evidence in ~/Projects/Qubit-City-Review/map-audit/estuary includes overview.png, motion.png, engines.png, tests.log, checks.log and build.log.
 - [ ] The seagoing yacht is scenery. Passenger boarding remains on the original two-stop crossing. No exhaustive weather, overlay or connected-session verification.
+
+### Yacht clearance and continuous shore | b52d6fd9
+- [x] Open two moving spans before each crossing. Signal and hold arriving walkers while permitting exits. Sample both directions at 30 Hz.
+- [x] Paint ocean bands beneath the assembled island, round the inlet and lake outlet, and sort foothill crowns separately from distant trees.
+- [x] Typecheck, production build, diff checks and 504 tests across 61 suites passed. Vite reported a configuration import warning. Mainland connectivity passed. Fleet audit reported zero hits and zero missing across 11,520 fleet and 2,760 coastal samples.
+- [x] Inspected selected frames from Chromium, Firefox and WebKit. Evidence in ~/Projects/Qubit-City-Review/map-audit/drawbridge includes comparison.png, joins.png, bridges.png, browser captures and logs.
+- [ ] Verify crowded bridge crossings in a live agent session and inspect remaining tree boundaries across zoom levels. No exhaustive island or weather sign-off.
