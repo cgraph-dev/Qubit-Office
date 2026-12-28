@@ -1,5 +1,6 @@
 import { expressArrows } from './roadMarkings';
-import { stadiumScale, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate } from './stadiumPlan';
+import { terminalY,terminalCrossings,airportStop } from './terminalPlan';
+import { stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate } from './stadiumPlan';
 import { edgedWalk } from './walkEdges';
 import { railing, campusYards, hedge, gardenFence, grove } from './gardenStreets';
 import { southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
@@ -79,11 +80,14 @@ export function districtGround(layers: StreetLayer[]) {
     },
   });
   const shore = new Path2D(districtShore);
-  const walks = new Path2D();
+  const walks = new Path2D(),porches=new Path2D();
   for (const line of [...avenues,...stadiumTrails]) {
     // The gate has a flush landing instead of a round path cap.
     if(line===gateWalk)continue;
     const [x,y,...rest]=line;
+    if(line.length===4 && lakeHomes.some(h=>h.x===x && h.y===y && h.lane===line[3])){
+      porches.moveTo(x,y);porches.lineTo(x,line[3]);continue;
+    }
     // The bridge apron stops at the sidewalk. A round cap centred on
     // the crossing at 148 previously covered the expressway's north lane.
     walks.moveTo(x === 2260 && y === 556 ? 2302 : x, x === 2260 && y === 148 ? 132 : y);
@@ -285,7 +289,7 @@ export function districtGround(layers: StreetLayer[]) {
       for(let i=0;i<rest.length;i+=2)links.lineTo(rest[i],rest[i+1]);
     }
     const paving=sidewalkStone(c);
-    edgedWalk(c,paving,[[walks,roadspec.pedestrian.sidewalk*2],[links,12]]);
+    edgedWalk(c,paving,[[walks,roadspec.pedestrian.sidewalk*2],[links,12],[porches,14]]);
     c.strokeStyle=paving;
     const gateSill=stadiumCentre.y+562*stadiumScale;
     c.fillStyle=c.strokeStyle;
@@ -320,6 +324,14 @@ export function districtGround(layers: StreetLayer[]) {
           }
       }
       c.restore();
+    }
+    // Low hedges along the terminal, broken by all three step-free
+    // crossings and the actual boarding platform on the north verge.
+    const [west,centre,east]=terminalCrossings;
+    for(const [a,b] of [[west+22,airportStop[0]-24],[centre+22,east-22]]){
+      const y=terminalY+31;
+      hedge(c,a,y,b,y);
+      railing(c,a-3,b+3,y+4);
     }
     // Arrival courts flank the bus loop. Keep the centre free for the
     // tram entrance, coach shelter and the direct walk to the marina.

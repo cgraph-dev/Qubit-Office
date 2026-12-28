@@ -13,6 +13,8 @@ export const shoreline =
   estateShore;
 export { channel as river } from './fireflyRiver';
 // Shared by the transit timetable, the waiting bays and the promenade bypasses.
+// The waiting shelters sit inland from the boarding edge of the road.
+export const quayBoardingY=618+roadspec.local.width/2+2;
 export const quayStops = [
   [768, 656, 'marina'], [824, 656, 'tower'], [880, 656, 'tech'], [936, 656, 'farm'],
 ] as const;

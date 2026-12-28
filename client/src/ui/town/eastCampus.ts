@@ -91,7 +91,7 @@ export function coastalBelt(c:C,shore:Path2D){
   const saddle=new Path2D(landJoins[0]);
   const trail=channelPath();
   trail.addPath(trailPath([...stadiumTrails,...stadiumWalks,...ridgeLinks]));
-  const room=canopyClearance(c,[{path:road,radius:26},{path:trail,radius:9},
+  const room=canopyClearance(c,[{path:road,radius:26},{path:trail,radius:18},
     {path:saddle,radius:1,solid:true}]);
   c.save();
   // Test the root against land, leaving the full crown above the coast.

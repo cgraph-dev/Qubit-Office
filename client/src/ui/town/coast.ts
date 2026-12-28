@@ -45,7 +45,7 @@ import { wind, bed } from '../../art/town/horticulture';
 import { spring } from './highlands';
 import {
   cityWidth,
-  quayStops,
+  quayStops, quayBoardingY,
   hospitalEmergency, hotelParking,
   precinct,
   fleetSizes,
@@ -501,7 +501,9 @@ export function* coast(
   }
   for (const [x, y] of quayStops) {
     // Match the eight-unit bypass to the curb without paving over the sea.
-    lotFloor(c,'promenade',x-18,y-3,36,13);
+    lotFloor(c,'promenade',x-18,quayBoardingY,36,y+10-quayBoardingY);
+    for(const dx of [-17,16])r(x+dx,quayBoardingY,1,y-quayBoardingY,'#876a55');
+    for(let i=-16;i<16;i+=2)r(x+i,quayBoardingY+3,1.3,1,'#ffcc65');
     for (let i = -14; i <= 14; i += 2) r(x + i, y + 1, 1.5, 0.8, '#d49347');
   }
   c.restore();
