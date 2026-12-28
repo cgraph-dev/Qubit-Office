@@ -11,8 +11,8 @@ import { exteriorArtworkVariant } from './exteriorArtwork';
 const depths: Record<string, number> = {
   tower: 16,
   market: 12,
-  hall: 14,
-  hotel: 14,
+  hall: 20,
+  hotel: 20,
   police: 12,
   hospital: 12,
   theatre: 10,
@@ -41,7 +41,7 @@ export function forecourt(c: CanvasRenderingContext2D, id: string, x: number, y:
   if (!d) return;
   c.save();
   c.translate(x, y);
-  const half = Math.floor(w * 0.46);
+  const half = id==='hall' ? 13 : Math.floor(w * 0.46);
   const {box:tile}=tools(c);
   const style = districtStyle(id);
   const [ink, enamel, brass, light] = finishes[style];
@@ -72,7 +72,8 @@ export function forecourt(c: CanvasRenderingContext2D, id: string, x: number, y:
     wovenRunner(c,style,2,2,84,43);
     c.restore();
   }
-  for (const sign of [-1, 1]) {
+  // City Hall has freestanding gardens on either side of the runner.
+  if (id !== "hall") for (const sign of [-1, 1]) {
     // Slotted drain and tactile approach tiles sit flush with each entrance.
     if(half>19){
       const start=sign>0 ? 12 : -half+1;
@@ -100,7 +101,7 @@ export function forecourt(c: CanvasRenderingContext2D, id: string, x: number, y:
     }
   }
   if (d >= 10) {
-    c.translate(0, inlaid ? -7 : -5);
+    c.translate(0, id === "hall" ? -d/2 : inlaid ? -7 : -5);
     c.scale(.48, .6);
     embroider(c, id, 0, 0, brass, light);
   }

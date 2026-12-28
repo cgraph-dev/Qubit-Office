@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- A prefeitura e o hotel recuaram para abrir uma praça com jardins e um passeio direto entre o teatro, a parada do bonde e as entradas dos dois edifícios.
+
 - A costa leste ficou 640 unidades mais curta. O lago, o píer e a praia ficam mais próximos do estádio, com as seis casas, as doze bancas e as quatro quadras de vôlei mantidas.
 
 - A orla leste acompanha a curva da avenida do lago. Duas travessias ligam o passeio à beira-mar às seis casas novas nas margens do lago.

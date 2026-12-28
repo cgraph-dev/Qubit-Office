@@ -428,3 +428,16 @@ it('reserves the civic groves while keeping both theatre walks open to the tram'
   for(const x of [164,356])for(let y=144;y<=276;y+=4)
     expect(network.walkable(x/4,y/4),[x,y].join(',')).toBe(true);
 });
+
+it('connects both civic doors to the theatre crossing without cutting through the gardens',async()=>{
+  const {civicLots,hallBeds}=await import('./commercialPlan');
+  for(const [x,y] of [civicLots.hall,civicLots.hotel]){
+    const path=directions(x*2,y*2,460*2,252*2);
+    expect(path.slice(-2)).toEqual([920,504]);
+    for(let i=1;i<path.length;i+=2)expect(path[i]).toBeLessThanOrEqual(520);
+    for(let v=y;v<=260;v+=4)expect(network.walkable(x/4,v/4)).toBe(true);
+  }
+  for(const {left,right,top,bottom} of hallBeds)
+    for(let x=Math.ceil(left/4)*4;x<=right;x+=4)for(let y=Math.ceil(top/4)*4;y<=bottom;y+=4)
+      expect(network.walkable(x/4,y/4)).toBe(false);
+});

@@ -15,7 +15,7 @@ import { entertainmentLots, venueGardens, venueWalks } from './entertainmentBloc
 import { drawPlatform, platforms, stationDeck } from './publicSigns';
 import { cityRise, inspectionHeight } from './metropolitan';
 import { setback } from '../../art/town/forecourt';
-import { civicGardens, theatreBanks, civicLots, commercialLots, commercialWalks, financeGardens, passages, tradingRow } from './commercialPlan';
+import { hallBeds, civicWalks, civicGardens, theatreBanks, civicLots, commercialLots, commercialWalks, financeGardens, passages, tradingRow } from './commercialPlan';
 import { shippingOffice } from './quayPlan';
 import { dockWalks, quayWalks } from './marinaPlan';
 import { bikePaths } from './bikePaths';
@@ -153,8 +153,6 @@ export const benches = [
   [2 * lighthouseSeat[0], 2 * lighthouseSeat[1]],
 ] as const;
 export const promenade = [
-  [498, 264],
-  [570, 264],
   [686, 266],
   [755, 253],
   [866, 273],
@@ -332,7 +330,8 @@ street(1216, 416, 1216, 556, 1184, 556, 1184, 624);
 street(1184, refugeSeat.y, refugeSeat.x, refugeSeat.y);
 street(1164, 516, 1216, 516);
 street(1216, 712, 1216, 728, 1072, 728, 1072, 712);
-street(532, 260, 656, 260, 656, 324, 756, 324);
+for(const walk of civicWalks)street(...walk);
+street(656, 260, 656, 324, 756, 324);
 street(824, 268, 824, 284);
 street(996, 284, 996, 304);
 street(996, 304, 996, 340, 1120, 340);
@@ -454,7 +453,7 @@ function connect() {
     plan.fill(l, top, Math.floor((x + w / 2) / 4) - l + 1, y / 4 - top, BLOCKED);
   }
   for(const left of [1364,1472])plan.fill(left/4,55,23,33,BLOCKED);
-  for(const {left,right,top,bottom} of [...venueGardens,...eastYards,...eastBacks,...theatreBanks,...civicGardens,...financeGardens]){
+  for(const {left,right,top,bottom} of [...venueGardens,...eastYards,...eastBacks,...theatreBanks,...hallBeds,...civicGardens,...financeGardens]){
     const start=Math.ceil(left/4),row=Math.ceil(top/4);
     plan.fill(start,row,Math.floor(right/4)-start+1,Math.floor(bottom/4)-row+1,BLOCKED);
   }

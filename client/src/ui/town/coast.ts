@@ -1,5 +1,5 @@
 import { venueGardens } from './entertainmentBlock';
-import { civicGardens, theatreBanks, financeGardens } from './commercialPlan';
+import { civicLots, hallBeds, civicGardens, theatreBanks, financeGardens } from './commercialPlan';
 import { cityBorders, plantedBorders, grove, hedge, gardenFence } from './gardenStreets';
 import { pondFootprint } from './koiCrossing';
 import { roadClearance } from './streetTrack';
@@ -36,7 +36,7 @@ import { trailGate } from './regional';
 import { dryCoast } from './biomes';
 import { facadeHeight, groundPitch } from '../../art/town/projection';
 import { courtyards } from './courtyards';
-import { sideCar } from './vehicles';
+import { sideCar, roadVehicle } from './vehicles';
 import { plaza } from './plaza';
 import { memorial, sanctuary } from './sanctuary';
 import { eastSignBounds, eastStreetCutout, eastYards, eastBacks } from './eastLots';
@@ -554,13 +554,25 @@ export function* coast(
   },3,false);
   c.save();
   c.lineCap=c.lineJoin='round';
-  // City Hall forecourt, planted symmetrically around the public entrance.
-  const hallPlaza=new Path2D('M470 270 Q470 266 474 266 H590 Q594 266 594 270 V302 H470Z');
-  c.fillStyle=sidewalkStone(c);c.fill(hallPlaza);
-  c.strokeStyle='#8c7564';c.lineWidth=1.5;c.stroke(hallPlaza);
-  for(const x of [486,578]){
-    c.fillStyle='#376a53';c.beginPath();c.arc(x,280,6,0,Math.PI*2);c.fill();
-    c.fillStyle='#78a95b';c.beginPath();c.arc(x,278,5,0,Math.PI*2);c.fill();
+  // The plaza stops at the near curb. Keep the existing paving bond
+  // continuous across the theatre approach and the tram sidewalk.
+  const [hallX,hallY]=civicLots.hall;
+  c.fillStyle=sidewalkStone(c);
+  const steps=hallY-setback('hall');
+  c.fillRect(hallX-64,steps,128,268-steps);
+  for(const {left,right,top,bottom} of hallBeds){
+    const w=right-left;
+    lotFloor(c,'grass',left,top,w,bottom-top,3);
+    const outer=left<hallX?left+5:right-5;
+    const inside=left<hallX?left+11:left+2;
+    hedge(c,left+3,top+3,right-3,top+3);
+    bed(c,inside,bottom-1,w-13,1);
+    gardenFence(c,left+1,right-1,bottom);
+    foliage(streetProp('tree',outer,bottom-3),outer,bottom-3,.55);
+  }
+  for(const dx of [-13,12]){
+    r(hallX+dx,steps,1,hallY-steps,'#af8655');
+    r(hallX+dx+.3,steps,.4,hallY-steps,'#ffe9b6');
   }
   // The animated ambulance owns the bay itself. Join its east edge to the street.
   const emergency=new Path2D(hospitalEmergency);
@@ -574,6 +586,11 @@ export function* coast(
     r(x+1,270,26,1,'#ffd987');
   }
   c.restore();
+  for(const [x,model] of [[615,1],[688,2]]){
+    c.save();c.translate(x,277);c.scale(.48,.48);
+    roadVehicle(c,model,-Math.PI/2,0,false,true);
+    c.restore();
+  }
   // One final asphalt pass trims every forecourt to the actual curved curb.
   paintSurface(c,carriageway,pavement,true);
   // Shade the inside of the unified carriageway. A single contour leaves
@@ -837,7 +854,7 @@ export function* coast(
   ])
     prop('lamp', x, y, 0.6);
   // Slatted front fences break at the door walk and any through path.
-  for (const id of ['suburb', 'homes', 'school', 'hall']) {
+  for (const id of ['suburb', 'homes', 'school']) {
     const [x, y, w] = doors[id];
     for (let a = Math.ceil(x - w * 0.48); a < x + w * 0.48; a += 2) {
       if (

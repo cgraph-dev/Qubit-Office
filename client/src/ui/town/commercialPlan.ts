@@ -10,6 +10,15 @@ export const civicLots = {
   hotel: [656,260,92,96],
 } satisfies Record<string, Lot>;
 
+// The two entrances share the tram sidewalk. The parterres occupy the
+// space between door aprons and curb, outside the two crossing lines.
+const [hallX,hallY]=civicLots.hall;
+export const civicWalks=[
+  [460,252,472,252,472,hallY,civicLots.hotel[0],hallY],
+];
+export const hallBeds=[-1,1].map(side=>({
+  left:hallX+side*40-12,right:hallX+side*40+12,top:hallY-16,bottom:hallY-8,
+}));
 const edge = (id:keyof typeof civicLots, side:1|-1) => {
   const [x,,w] = civicLots[id];
   return x + side * frontageWidth(id,w)/2;
