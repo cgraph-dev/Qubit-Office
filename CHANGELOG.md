@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Conectamos o estacionamento de integração ao acesso do aeroporto e alinhamos as duas faixas ao caminho entre as ilhas de recarga. A entrada da trilha ficou livre de postes.
 - Alinhamos as faixas do circuito esportivo, separamos as linhas nos entroncamentos e pintamos setas nas vias do lago, do estádio e do mercado.
 - A calçada iluminada liga o mirante ao mercado da praia. Corrigimos o recorte da areia e afastamos as palmeiras e espreguiçadeiras da curva.
 - Conectamos os caminhos entre as casas da escola e ao redor dos jardins do lago. Recuamos as cercas e movemos os postes para fora das sebes.

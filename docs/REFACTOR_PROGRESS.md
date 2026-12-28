@@ -1187,3 +1187,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] 20 two-way zebras with aligned stop lines and 29 paired arrow positions. Kept the shared tennis approach on one divider sequence and fitted whole dashes around crosswalks. Corrected the market setback and duplicate stadium cutout after initial review.
 - [x] 147 tests in 22 suites, typecheck, build, mainland, sidewalk and fixture checks passed. Reviewed 12 day/night views at ~/Projects/Qubit-City-Review/map-audit/verges/paintEast-review.png and compared the two paintEast audit logs.
 - [ ] Full composite failed with 52 divider samples, 12 arrow samples and the HQ crossing obscured by foreground buildings. Keep architecture intact. The transfer car park has a disconnected aisle and sideways zebra.
+
+### Transfer car park | e3a76846
+- [x] Connected both ends of the parking aisle to the approach. Preserved four vehicles and eight charger modules, corrected stripe orientation, cleared the reserve trail, added hedge rails and lights. Checked both road connections and the pedestrian grid from y=28 to 144.
+- [x] 149 tests in 22 suites, typecheck, production build, mainland, sidewalks and fixture audit passed. Inspected four final day/night images in ~/Projects/Qubit-City-Review/map-audit/verges/transferBay-review.png. Compare paintEast-full/transfer.png with transferBay-full/transfer.png in the same folder.
+- [ ] Strict composite still fails on the same 75 HQ crossing samples, 52 divider and 12 arrow samples. Both runs cover 45 paths and 25,586 pavement samples without pavement misses. See transferBay-fixtures.log and transferBay-full.log. Island-wide shoreline and vegetation review still open.
