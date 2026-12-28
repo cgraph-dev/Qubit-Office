@@ -1,3 +1,4 @@
+import { snowfield } from './biomes';
 import { mulberry32 } from '../../../../shared/hash';
 import { gardenFence, hedge } from './gardenStreets';
 import { groundTiles } from './groundTiles';
@@ -35,14 +36,9 @@ function village(c:C){
   }
 }
 
-// Continue the two wooden spans over the old headland's railing.
-export function bluffLinks(c:C){
-  for(const span of summitBridges.slice(0,2))bridge(c,span);
-}
-
 export function* buildSummit(){
   const tile=document.createElement('canvas');
-  tile.width=density*2280;tile.height=density*1840;
+  tile.width=density*2280;tile.height=density*2020;
   const c=tile.getContext('2d',{willReadFrequently:true})!;
   c.scale(density,density);c.translate(0,-top);
   c.lineJoin=c.lineCap='round';
@@ -65,13 +61,14 @@ export function* buildSummit(){
   const shelf=new Path2D('M-60 -1400 Q300 -1220 540 -1360 T940 -1296 Q1172 -1196 1412 -1250 C1560 -1300 1744 -1040 2300 -1184 V-2320 H-60Z');
   bands(shelf,[[22,'#1f393954'],[15,'#504444'],[11,'#886e56'],[7,'#c89e70'],[4,'#aec465']]);
   c.fillStyle='#567c51';c.fill(shelf);
+  c.save();c.clip(shelf);snowfield(c);c.restore();
   c.restore();
-  // Carry the current across the strand, opening the river mouth to the sea.
+  // The headlands continue this channel to the lower lake.
   c.lineCap='butt';
   bands(river,[[66,'#466942'],[60,'#d7c281'],[54,'#8de6ca'],[48,'#289baa'],[34,'#2388a5']]);
   const flow=c.createLinearGradient(0,-1300,0,-596);
   flow.addColorStop(0,'#1e648d');flow.addColorStop(.14,'#2388a5');
-  flow.addColorStop(.82,'#2388a5');flow.addColorStop(1,'#30c6c3');
+  flow.addColorStop(.82,'#2388a5');flow.addColorStop(1,'#298fa1');
   c.strokeStyle=flow;c.lineWidth=48;c.stroke(river);
   bands(lake,[[18,'#3c6950'],[12,'#dbc487'],[8,'#94e6c6']]);
   const deep=c.createRadialGradient(1210,-1360,30,1210,-1360,216);
@@ -87,10 +84,12 @@ export function* buildSummit(){
   const rand=mulberry32(27651);
   // Dense stands broken by meadow contours. Reserve space for the crown
   // as well as the trunk where the path curves behind a tree.
-  for(let row=-2145;row< -600;row+=11){
+  for(let row=-2145;row< -368;row+=11){
     for(let col=64;col<2200;col+=14){
       const x=col+Math.floor(rand()*11),y=row+Math.floor(rand()*8);
-      if(y> -794&&x>238&&x<654)continue;
+      // Keep the lift towers clear between the last cottage and the lookout.
+      if(y>=-1176 && y<=-650 && Math.abs(x-(672-(y+688)*184/464))<26)continue;
+      if(y> -794 && y< -624 && x>238 && x<654)continue;
       const stand=Math.sin(x/61+y/44)+Math.cos(y/67-x/75)+Math.cos(x/31);
       if(stand<-.92 || rand()>.86)continue;
       const px=x*density,py=(y-top)*density;
@@ -117,7 +116,7 @@ export function* buildSummit(){
       c.drawImage(s.canvas,x-s.ax*k,y-s.ay*k,s.width*k,s.height*k);
     }
   }
-  for(const span of summitBridges.slice(2))bridge(c,span);
+  for(const span of summitBridges)bridge(c,span);
   c.restore();
   const draw=yield* groundTiles(tile,density);
   return (ctx:C)=>{ctx.save();ctx.translate(0,2*top);draw(ctx);ctx.restore()};

@@ -38,7 +38,7 @@ it('routes moving cars around the fire approach without hopping lanes or leaving
 
 it('retains the column north of the map origin on the stadium ring',async()=>{
   const {roadAt,streetRoute}=await import('./diversions');
-  const a={x:3300,y:-2188},b={x:3440,y:-2188};
+  const a={x:3300,y:-648},b={x:3440,y:-648};
   expect(roadAt(a)).toEqual(a);
   const route=streetRoute(a,b,[]);
   expect(route?.at(-1)).toEqual(b);
@@ -47,12 +47,12 @@ it('retains the column north of the map origin on the stadium ring',async()=>{
 
 it('connects the airport parking loop to both sides of the new stadium road',async()=>{
   const {streetRoute}=await import('./diversions');
-  const start={x:4036,y:144},end={x:3424,y:-2188};
+  const start={x:4036,y:144},end={x:3424,y:-648};
   const direct=streetRoute(start,end,[]);
   expect(direct?.at(-1)).toEqual(end);
-  const closed={x:4412,y:-1560};
+  const closed={x:3840,y:-348};
   expect(direct?.some(p=>p.x===closed.x && p.y===closed.y)).toBe(true);
   const detour=streetRoute(start,end,[closed]);
   expect(detour?.at(-1)).toEqual(end);
-  expect(detour?.some(p=>p.x===2436 && p.y===closed.y)).toBe(true);
+  expect(detour?.some(p=>p.x===2700 && p.y===closed.y)).toBe(true);
 });

@@ -33,7 +33,7 @@ import { terraceTrees, residences, residentialPlot, residentialLayers, residenti
 import { bays, serviceLots } from './serviceDoors';
 import { beacon } from './beacon';
 import { trailGate } from './regional';
-import { dryCoast, snowfield } from './biomes';
+import { dryCoast } from './biomes';
 import { facadeHeight, groundPitch } from '../../art/town/projection';
 import { courtyards } from './courtyards';
 import { sideCar } from './vehicles';
@@ -43,7 +43,7 @@ import { eastSignBounds, eastStreetCutout, eastYards, eastBacks } from './eastLo
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from '../../art/town/greenway';
 import { wind, bed } from '../../art/town/horticulture';
-import { highlands, spring, refuge } from './highlands';
+import { spring, refuge } from './highlands';
 import {
   cityWidth,
   quayStops,
@@ -284,7 +284,6 @@ export function* coast(
   c.fillRect(1578,609,660,122);
   c.restore();
   yield;
-  snowfield(c, false);
   // Preserve the prop generator's sequence from the former snow tile grid.
   for (let j = 0; j < 158; j += 6) for (let i = 0; i < 1184; i += 9) rand(2);
   yield;
@@ -389,7 +388,7 @@ export function* coast(
     prop('lamp', x, 639, 0.55);
     prop('flowers', x + 12, 640, 0.42);
   }
-  highlands(c);
+
   line(new Path2D('M1010 62 Q1010 78 1027 84 Q1046 90 1060 128'), 7, '#c2b9ae');
   layers.push({
     x: 2020,

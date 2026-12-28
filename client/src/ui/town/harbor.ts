@@ -1,4 +1,5 @@
-import { buildSummit, lakeLife, bluffLinks } from './summit';
+import { buildMainland,ridgeLinks } from './mainland';
+import { buildSummit, lakeLife } from './summit';
 import { summitPaths } from './summitPlan';
 import { stadiumTrails } from './stadiumPlan';
 import { cityBorders } from './gardenStreets';
@@ -630,6 +631,7 @@ const routes = new WalkGrid(network.w, network.h + northRows);
 routes.cells.set(network.cells, northRows * network.w);
 // One-way-in shop aisles terminate at doors, off the through street grid.
 for(const points of greenhouseWalks) trace(routes,northRows,points);
+for(const path of avenues)if(path.some((n,i)=>i%2===1 && n<0))trace(routes,northRows,path);
 for(const path of stadiumTrails)trace(routes,northRows,path);
 trace(routes,northRows,lookoutWalk);
 for(const points of beachWalks) trace(routes,northRows,points);
@@ -637,6 +639,7 @@ for (const points of ridgePaths) trace(routes, northRows, points);
 for (const points of harborTrails) trace(routes,northRows,points);
 
 for (const points of hillWalks) trace(routes, northRows, points);
+for (const points of ridgeLinks) trace(routes,northRows,points);
 for (const points of summitPaths) trace(routes, northRows, points);
 // The ten-unit ridge paths fit a second four-unit return beside the seats
 // and cottage thresholds. Keep the creek bridge on its existing deck.
@@ -673,8 +676,8 @@ export type CityRoute = { start: RoutePoint; end: RoutePoint; path: number[]; bi
 // sidewalk or bike section. Both ends snap to the same eight-unit walk grid
 // used by agents, while the bike flag applies the protected-lane penalty.
 export function routeBetween(origin: RoutePoint, target: RoutePoint, bike = false, radius = 3): CityRoute | null {
-  const start = network.nearestWalkable(Math.round(origin.x / 8), Math.round(origin.y / 8), radius);
-  const end = network.nearestWalkable(Math.round(target.x / 8), Math.round(target.y / 8), radius);
+  const start = walking.nearestWalkable(Math.round(origin.x / 8), Math.round(origin.y / 8), radius);
+  const end = walking.nearestWalkable(Math.round(target.x / 8), Math.round(target.y / 8), radius);
   if (!start || !end) return null;
   const sx = start.x * 8, sy = start.y * 8, ex = end.x * 8, ey = end.y * 8;
   const path = directions(sx, sy, ex, ey, bike);
@@ -770,6 +773,7 @@ function* buildHarbor() {
   const { tile: rim, drawTrees, disposeForest } = yield* headlands();
   const paintRim = yield* groundTiles(rim);
   const paintDelta=yield* buildDelta();
+  const paintMainland=yield* buildMainland();
   const paintSummit=yield* buildSummit();
   function paintLand(ctx: CanvasRenderingContext2D) {
     paintSummit(ctx);
@@ -780,7 +784,8 @@ function* buildHarbor() {
     ctx.restore();
     paintCoast(ctx);
     paintDelta(ctx);
-    ctx.save();ctx.scale(2,2);bluffLinks(ctx);drawDistrict(ctx);roadPortals(ctx);ctx.restore();
+    ctx.save();ctx.scale(2,2);drawDistrict(ctx);roadPortals(ctx);ctx.restore();
+    paintMainland(ctx);
     paintSound(ctx);
   }
   // Resample the large coast once per settled camera. Keep the water behind
@@ -831,7 +836,7 @@ function* buildHarbor() {
       view.e + right * 2 * view.a >= 0 && view.e + x * 2 * view.a < w &&
       view.f + bottom * 2 * view.d >= 0 && view.f + y * 2 * view.d < h;
     if (visible(455,-149,531,-74)) orchard(c,t);
-    if (visible(985,-140,1365,0)) gondolas(c,t,night);
+    if (visible(650,-1204,878,-660)) gondolas(c,t,night);
     if (visible(870,-9,980,80)) alpineLife(c,t);
     c.restore();
     if (view.f > 0) {

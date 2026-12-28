@@ -73,7 +73,7 @@ it('routes visitors to both bluff decks and out the other ramp',()=>{
   }
 });
 
-it('links the six ridge homes, all four spans and the back trails to Hillside',()=>{
+it('links the six ridge homes, both river spans and the back trails to Hillside',()=>{
   expect(summitHomes).toHaveLength(6);
   for(const path of [...summitPaths,...summitBridges]){
     for(let i=0;i<path.length;i+=2){

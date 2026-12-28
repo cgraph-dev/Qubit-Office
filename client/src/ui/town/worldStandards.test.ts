@@ -3,7 +3,7 @@ import { grid, materials } from '../../art/town/worldStyle';
 import { planBlocks } from '../../art/town/blocks';
 import { terrainPairMask } from '../../art/town/terrainComposition';
 import { officeTerraces } from '../../art/town/cityScale';
-import { lots, network } from './harbor';
+import { lots, network, walking } from './harbor';
 import { passages } from './passages';
 import { roadspec } from './roadProfiles';
 import { crossingRadius, crossings, verticalCrossings, stripeOffset } from './geography';
@@ -17,7 +17,7 @@ it('fits all surveyed gates and separates circulation from landscaping',()=>{
     expect(facade.right).toBeLessThanOrEqual(footprint.right);
     expect(pockets[0].x+pockets[0].width/2).toBe(approach.left);
     expect(pockets[1].x-pockets[1].width/2).toBe(approach.right);
-    expect(network.nearestWalkable(Math.round(x/4),Math.round(y/4),5),id).toBeTruthy();
+    expect(walking.nearestWalkable(Math.round(x/4),Math.round(y/4),5),id).toBeTruthy();
   }
 });
 

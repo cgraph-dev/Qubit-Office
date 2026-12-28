@@ -1,4 +1,4 @@
-import { stadiumCentre } from './stadiumPlan';
+import { stadiumCentre, stadiumScale } from './stadiumPlan';
 import { appearanceFromSeed, characterSprite } from '../../art';
 import { planMetres as m } from '../../art/town/cityScale';
 import { groundPitch } from '../../art/town/projection';
@@ -29,7 +29,7 @@ function loop(r:number){
 
 export function nationalStadium(c:C) {
   c.save();
-  c.translate(arena.x,arena.y);
+  c.translate(arena.x,arena.y);c.scale(stadiumScale,stadiumScale);
   const fill=(r:number,color:string)=>{
     c.fillStyle=color;c.fill(loop(r));
   };
@@ -123,7 +123,7 @@ export function stadiumLighting(c:C,night:number){
   if(view.a*2*(arena.x-940)+view.e>c.canvas.width||view.a*2*(arena.x+940)+view.e<0)return;
   c.save();
   c.scale(2,2);
-  c.translate(arena.x,arena.y);
+  c.translate(arena.x,arena.y);c.scale(stadiumScale,stadiumScale);
   c.globalCompositeOperation='screen';
   c.globalAlpha*=night;
   c.save();
@@ -146,7 +146,7 @@ export function stadiumLighting(c:C,night:number){
 export function stadiumLife(c:C,t:number,night:number){
   const view=c.getTransform();
   if(view.a*(arena.x-940)+view.e>c.canvas.width||view.a*(arena.x+940)+view.e<0)return;
-  c.save();c.translate(arena.x,arena.y);
+  c.save();c.translate(arena.x,arena.y);c.scale(stadiumScale,stadiumScale);
   // A timed passing drill uses the same actor scale as the street crowd.
   const stations=[[-260,60],[-128,-104],[96,-134],[270,40],[134,150],[-85,112]];
   const pass=t/2.6, index=Math.floor(pass)%stations.length;
@@ -155,7 +155,7 @@ export function stadiumLife(c:C,t:number,night:number){
   const phase=Math.min(1,(pass%1)*1.25);
   for(const [i,p] of points.entries()){
     const s=characterSprite({appearance:appearanceFromSeed(40+i,{}),pose:'walk',dir:Math.cos(t*.86+i)>0?'right':'left',frame:Math.floor(6*t+i)%4});
-    c.save();c.translate(p.x,p.y);c.scale(.5,.5/groundPitch);
+    c.save();c.translate(p.x,p.y);c.scale(.5/stadiumScale,.5/stadiumScale/groundPitch);
     c.drawImage(s.canvas,-s.ax,-s.ay);c.restore();
   }
   c.save();c.translate(from.x+(to.x-from.x)*phase,from.y+(to.y-from.y)*phase);
@@ -166,7 +166,7 @@ export function stadiumLife(c:C,t:number,night:number){
     const {x,y,dx,dy}=onOval(m(t*(6+i*.09)+i*4),r);
     const dir=Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up';
     const actor=characterSprite({appearance:appearanceFromSeed(158+i,{}),pose:'walk',dir,frame:Math.floor(10*t+i)%4});
-    c.save();c.translate(x,y);c.scale(.5,.5/groundPitch);
+    c.save();c.translate(x,y);c.scale(.5/stadiumScale,.5/stadiumScale/groundPitch);
     c.drawImage(actor.canvas,-actor.ax,-actor.ay);c.restore();
   }
   for(const x of [-560,560])for(const y of [-445,445]){

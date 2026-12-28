@@ -1,4 +1,5 @@
-import { gateWalk, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
+import { expressY } from './terminalPlan';
+import { stadiumCentre, ringSouth, gateWalk, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
 import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
@@ -142,7 +143,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
       const u=x+dx*d/length, v=y+dy*d/length;
       // The footbridge carries its own recessed lights on the rails.
       if(x===lakeAxis && dx===0 && v>=420 && v<=668)continue;
-      if(v<0 && Math.abs(v+908)<28)continue;
+      if(v<0 && [ringSouth,stadiumCentre.y-300,stadiumCentre.y,expressY].some(y=>Math.abs(v-y)<34))continue;
       const verge=v<0 || (u>4500 && v>=lakeGate-1 && v<740) ? 18 : 8;
       const offsetX=-verge*dy/length, offsetY=verge*dx/length;
       // Try the opposite verge before giving up a walking light. Both

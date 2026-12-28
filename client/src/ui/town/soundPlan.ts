@@ -16,4 +16,4 @@ export const harborTrails=[
   ...slipways.map(x=>[x,1224,x,1368,x+4,1368,x+4,1224]),
 ];
 export const harborSeats=[[2980,1420],[3160,1352],[3376,1512],[3776,1472],[4104,1392],[4208,1272]];
-export const harborDecks=[[3008,1080,3008,1184],[4144,1080,4144,1184],[3220,1224,3964,1224]];
+export const harborDecks=[[3220,1224,3964,1224]];

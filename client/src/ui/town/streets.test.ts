@@ -43,7 +43,7 @@ it('connects each harbor entrance to the tower with no overlapping central click
   );
   const [tx, ty] = bay.lots.tower;
   for (const [id, [x, y, , h]] of entries) {
-    expect(bay.network.walkable(x / 8, y / 8), id).toBe(true);
+    expect(bay.walking.walkable(x / 8, y / 8), id).toBe(true);
     if (id !== 'tower') expect(bay.directions(x, y, tx, ty).slice(-2), id).toEqual([tx, ty]);
     for (const [other, [u, v, a, b]] of entries)
       if (id !== other)
@@ -54,7 +54,7 @@ it('keeps all pedestrians outside venue footprints except the public zoo boardwa
   for (const [id, [x, y, w, h]] of Object.entries(bay.lots)) {
     for (let u = Math.ceil((x - w / 2) / 8); u <= (x + w / 2) / 8; u++)
       for (let v = Math.ceil((y - h) / 8); v < y / 8; v++)
-        if (bay.network.walkable(u, v)) {
+        if ((v<0 ? bay.walking : bay.network).walkable(u, v)) {
           // The east-west timber crossing and gate stem are public. Keep
           // this independent of the path definitions to catch shifted routes.
           if (id === 'zoo' && (v*4 === 544 || (u*4 === 3228 && v*4 > 544))) continue;

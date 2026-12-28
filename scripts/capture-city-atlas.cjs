@@ -55,7 +55,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     await page.goto('about:blank');
     await page.evaluate(()=>{let seed=123;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)});
     await page.addScriptTag({content:code});
-    const result=await page.evaluate(({civic,weather,neighborhood,upper,rail,fleet,husbandry,prison,tickets,shops,houses,seaside,fronts,venues,services,transport,offices,landmarks,retail,institutions,airfield,eastern,roofs,lamps,minis,crowns,pond,games,campus})=>{
+    const result=await page.evaluate(({civic,weather,neighborhood,upper,rail,fleet,husbandry,prison,tickets,shops,houses,seaside,fronts,venues,services,transport,offices,landmarks,retail,institutions,airfield,eastern,roofs,lamps,minis,crowns,pond,games,campus,selectedViews})=>{
       const {harbor,width,height,lots}=town;
       const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
       if(neighborhood || upper || rail || campus==='west'){
@@ -127,10 +127,11 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       canvas.width=960;canvas.height=540;
       if(campus==='west'){
         // Close views of the arts district and both station approaches.
-        const views=[['orchardLane',648,-86,1.14],['venues',2144,360,.74],['northVenues',2144,246,1.36],['southVenues',2144,488,1.34],['orchards',1444,510,1.35],["summit",1120,-1350,.163],["snowline",900,-1544,.43],["northVillage",400,-732,.82],["gorge",1312,-1110,.78],["gateNorth",3424,-972,.76],["westTrail",2524,-470,.5],["eastTrail",4052,-426,.38],["airPort",3284,-330,.27],["arrivals",3284,32,.95],["apronNorth",3170,-519,.59],["interchange",2800,84,1.22],["headland",3424,-1560,.213],["stadiumLake",5520,530,.47],["deckNorth",5520,410,1.34],["sportsCoast",4460,-360,.076],["eastYards",1808,376,.85],["gardenCourt",1464,280,1.52],["hillRow",157,-420,1.7],['lagoon',436,1000,.56],['cape',432,1088,1.3],["cloisters",2720,548,.89],['homesEast',3968,466,1.85],['schoolLane',3548,463,1.45],['narrows',4320,-145,.6],['lookout',4232,-176,1.3],['artsWalk',348,204,1.25],['gateway',4240,-54,.25],['finance',874,508,1.22],['retail',496,448,1.39],['islands',3300,-320,.066],['theatrePark',304,99,1.56],['transfer',200,393,1.55],['bluff',172,-466,1.42],['bay',612,-456,1.46],['west',1150,348,.2],['arts',266,169,.78],['lane',1176,326,.78],
+        const views=[['cable',756,-916,.39],['valley',1312,-368,.37],['ridgeFull',1136,-1032,.117],['eastCoast',6380,608,.25],['eastBluff',5360,-336,.18],['sailJoin',4100,1090,.6],['gardensJoin',2460,1032,.7],['spine',2320,-688,.31],['peninsula',2680,1150,.26],['campusFull',3296,-668,.18],['orchardLane',648,-86,1.14],['venues',2144,360,.74],['northVenues',2144,246,1.36],['southVenues',2144,488,1.34],['orchards',1444,510,1.35],["summit",1120,-1350,.163],["snowline",900,-1544,.43],["northVillage",400,-732,.82],["gorge",1312,-1110,.78],["gateNorth",3296,-96,1.05],["westTrail",2752,-470,.5],["eastTrail",3820,-426,.42],["airPort",3284,-1068,.45],["arrivals",3284,-824,.95],["apronNorth",3170,-1162,.76],["interchange",2800,84,1.22],["headland",3296,-348,.45],["stadiumLake",5520,530,.47],["deckNorth",5520,410,1.34],["sportsCoast",4460,-360,.076],["eastYards",1808,376,.85],["gardenCourt",1464,280,1.52],["hillRow",157,-420,1.7],['lagoon',436,1000,.56],['cape',432,1088,1.3],["cloisters",2720,548,.89],['homesEast',3968,466,1.85],['schoolLane',3548,463,1.45],['narrows',4320,-145,.6],['lookout',4232,-176,1.3],['artsWalk',348,204,1.25],['gateway',4240,-54,.25],['finance',874,508,1.22],['retail',496,448,1.39],['islands',3300,-320,.066],['theatrePark',304,99,1.56],['transfer',200,393,1.55],['bluff',172,-466,1.42],['bay',612,-456,1.46],['west',1150,348,.2],['arts',266,169,.78],['lane',1176,326,.78],
           ['civicPark',564,222,.76],['stationPlaza',168,298,1.36],['pierPark',1074,584,.8],
           ['eastBlocks',1944,380,.45],['hillside',404,-352,.5],['waterwalk',568,502,.8]];
         for(const [name,x,y,z] of views){
+          if(selectedViews.length && !selectedViews.includes(name))continue;
           for(const [label,hour,t] of [['day',12,1],['night',22,4]]){
             c.reset();paint(x,y,t,'none',hour,z);
             frames[name+'-'+label]=canvas.toDataURL();
@@ -162,7 +163,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           c.reset();paint(868,914,time+dt,'none',12,1.58);
           frames['span'+dt]=canvas.toDataURL();
         }
-        for(const [name,x,y,z] of [['poolRoad',3956,660,1.3],['farmLink',868,1030,.65],['farmBus',852,661,1.3],['campus',3910,548,.36],['parkGate',4340,520,1.02],['homesEast',3968,466,1.85],['farmGate',1080,1350,1.1],['sound',3616,1320,.3],['clubhouse',3104,1296,1.85],['sails',3472,1280,1.05],['light',4032,1440,1.6],['wood',4320,-145,.6],['outer',6392,434,.6],['delta',1440,1336,.16],['mills',1180,1360,.7],['reef',400,1340,.65],['wetland',2050,1320,.58],['pass',1950,-243,.48],['lake',1956,-287,1.15],['landing',2092,46,1.6],['hillmouth',2,-286,1.34],['hillpass',792,-352,1.55],['hillcoast',16,-118,.65],['hills',400,-350,.52],['hillwest',155,-392,1.8],['hillpark',406,-269,1.6],['hillbridge',260,-152,2],['islands',3300,-320,.132],['south',5520,1176,.21],['marketwalk',5328,1100,1.55],['jetty',5520,1460,.69],['southroad',5160,888,.75],['dunes',6000,1300,.9],['arena',3424,-1560,.24],['stands',3424,-1060,1.3],['tennis',4320,180,.72],['apron',3284,-180,.28],['ridge',1240,-204,.47],['cove',4400,866,.63],['runners',5220,-160,1.6]]){
+        for(const [name,x,y,z] of [['poolRoad',3956,660,1.3],['farmLink',868,1030,.65],['farmBus',852,661,1.3],['campus',3910,548,.36],['parkGate',4340,520,1.02],['homesEast',3968,466,1.85],['farmGate',1080,1350,1.1],['sound',3616,1320,.3],['clubhouse',3104,1296,1.85],['sails',3472,1280,1.05],['light',4032,1440,1.6],['wood',4320,-145,.6],['outer',6392,434,.6],['delta',1440,1336,.16],['mills',1180,1360,.7],['reef',400,1340,.65],['wetland',2050,1320,.58],['pass',1950,-243,.48],['lake',1956,-287,1.15],['landing',2092,46,1.6],['hillmouth',2,-286,1.34],['hillpass',792,-352,1.55],['hillcoast',16,-118,.65],['hills',400,-350,.52],['hillwest',155,-392,1.8],['hillpark',406,-269,1.6],['hillbridge',260,-152,2],['islands',3300,-320,.132],['south',5520,1176,.21],['marketwalk',5328,1100,1.55],['jetty',5520,1460,.69],['southroad',5160,888,.75],['dunes',6000,1300,.9],['arena',3296,-348,.24],['stands',3296,-96,1.3],['tennis',4320,180,.72],['apron',3284,-1068,.28],['ridge',1240,-204,.47],['cove',4400,866,.63],['runners',5220,-160,1.6]]){
           canvas.width=name==='islands'?1920:960;
           for(const [label,hour,t] of [['day',12,1],['night',22,4]]){
             c.reset();paint(x,y,t,'none',hour,z);
@@ -544,7 +545,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           const delta=all.reduce((n,value,i)=>n+(Math.abs(value-visible[i])>8),0);
           if(delta)throw Error(name+' viewport lost '+delta+' color channels');
         }
-        const views={kioskZoo:[3092,568,585],kioskSquare:[1410,260,277],kioskCivic:[387,203,214],wheel:[281,-76],ring:[418,-78],carousel:[208,-85],fair:[308,-70],beacon:[400,711],westCrane:[18,690],eastCrane:[296,690],cable:[1121,-40],gardenWalk:[2744,982],farmWalk:[4344,568],quay:[148,695],barn:[4419,481],parkGate:[3750,671],campus:[3414,548],terraceCafe:[3756,420]};
+        const views={kioskZoo:[3092,568,585],kioskSquare:[1410,260,277],kioskCivic:[387,203,214],wheel:[281,-76],ring:[418,-78],carousel:[208,-85],fair:[308,-70],beacon:[400,711],westCrane:[18,690],eastCrane:[296,690],cable:[764,-954],gardenWalk:[2744,982],farmWalk:[4344,568],quay:[148,695],barn:[4419,481],parkGate:[3750,671],campus:[3414,548],terraceCafe:[3756,420]};
         for(const {kind,x,face} of town.clubDecks)
           views['club'+kind]=[x,face-(kind==='sailing'?34:19)];
         Object.assign(views,{
@@ -688,7 +689,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         return frames;
       }
       if(weather){
-        const views={wheel:[281,-76],ring:[418,-78],carousel:[208,-85],fair:[308,-70],beacon:[400,711],westCrane:[18,690],eastCrane:[296,690],cable:[1121,-40],gardenWalk:[2744,982],farmWalk:[4344,568],quay:[155,694],glasshouses:[1444,502],plaza:[180,370],
+        const views={wheel:[281,-76],ring:[418,-78],carousel:[208,-85],fair:[308,-70],beacon:[400,711],westCrane:[18,690],eastCrane:[296,690],cable:[764,-954],gardenWalk:[2744,982],farmWalk:[4344,568],quay:[155,694],glasshouses:[1444,502],plaza:[180,370],
           rentals:[3191,743],promenade:[3576,743],suites:[3961,743]};
         for(const [name,[x,y]] of Object.entries(views)){
           for(const [key,hour,sky] of [['day',13,''],['night',23,''],['rain',18.6,'rain'],
@@ -726,7 +727,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       frames.overview=canvas.toDataURL();
       const views={core:[670,370],finance:[732,492],hq:[732,318],downtown:[666,474],commercial:[467,467],residential:[730,77],civic:[603,256],
         marina:[630,670],waterfront:[156,744],forest:[92,134],fair:[315,-82],snow:[1000,-70],
-        cave:[1124,55],junction:[932,304],entertainment:[2130,351],airport:[3284,40],resort:[3940,856],farm:[4344,520],zoo:[3210,495],garden:[2744,865]};
+        cave:[1124,55],junction:[932,304],entertainment:[2130,351],airport:[3284,-820],resort:[3940,856],farm:[4344,520],zoo:[3210,495],garden:[2744,865]};
       for(const [name,[x,y]] of Object.entries(views))for(const zoom of [.7,1.65]){
         c.reset();
         paint(x,y,4,'none',13,zoom);
@@ -743,7 +744,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         }
       }
       return frames;
-    },{campus:process.env.CITY_CAMPUS==="west"?"west":process.env.CITY_CAMPUS==="1",games:process.env.CITY_GAMES==="1",pond:process.env.CITY_POND==="1",crowns:process.env.CITY_CROWNS==="1",minis:process.env.CITY_MINIS==="1",lamps:process.env.CITY_LAMPS==="1",roofs:process.env.CITY_ROOFS==="1",eastern:process.env.CITY_EASTERN==="1",airfield:process.env.CITY_AIRFIELD==='1',institutions:process.env.CITY_INSTITUTIONS==='1',retail:process.env.CITY_RETAIL==='1',landmarks:process.env.CITY_LANDMARKS==='1',offices:process.env.CITY_OFFICES==='1',transport:process.env.CITY_TRANSPORT==='1',services:process.env.CITY_SERVICES==='1',venues:process.env.CITY_VENUES==='1',fronts:process.env.CITY_FRONTS==='1',seaside:process.env.CITY_SEASIDE==='1',houses:process.env.CITY_HOUSES==='1',shops:process.env.CITY_SHOPS==='1',tickets:process.env.CITY_TICKETS==='1',prison:process.env.CITY_PRISON==='1',husbandry:process.env.CITY_FARM==='1',fleet:process.env.CITY_FLEET==='1',rail:process.env.CITY_RAIL==='1',civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1',neighborhood:process.env.CITY_NEIGHBORHOOD==='1',upper:process.env.CITY_UPPER==='1'});
+    },{selectedViews:(process.env.CITY_VIEWS||"").split(",").filter(Boolean),campus:process.env.CITY_CAMPUS==="west"?"west":process.env.CITY_CAMPUS==="1",games:process.env.CITY_GAMES==="1",pond:process.env.CITY_POND==="1",crowns:process.env.CITY_CROWNS==="1",minis:process.env.CITY_MINIS==="1",lamps:process.env.CITY_LAMPS==="1",roofs:process.env.CITY_ROOFS==="1",eastern:process.env.CITY_EASTERN==="1",airfield:process.env.CITY_AIRFIELD==='1',institutions:process.env.CITY_INSTITUTIONS==='1',retail:process.env.CITY_RETAIL==='1',landmarks:process.env.CITY_LANDMARKS==='1',offices:process.env.CITY_OFFICES==='1',transport:process.env.CITY_TRANSPORT==='1',services:process.env.CITY_SERVICES==='1',venues:process.env.CITY_VENUES==='1',fronts:process.env.CITY_FRONTS==='1',seaside:process.env.CITY_SEASIDE==='1',houses:process.env.CITY_HOUSES==='1',shops:process.env.CITY_SHOPS==='1',tickets:process.env.CITY_TICKETS==='1',prison:process.env.CITY_PRISON==='1',husbandry:process.env.CITY_FARM==='1',fleet:process.env.CITY_FLEET==='1',rail:process.env.CITY_RAIL==='1',civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1',neighborhood:process.env.CITY_NEIGHBORHOOD==='1',upper:process.env.CITY_UPPER==='1'});
     for(const [id,data] of Object.entries(result)) fs.writeFileSync(out+'/'+id+'.png',Buffer.from(data.split(',')[1],'base64'));
     if(process.env.CITY_COUNTERS==='1'){
       await page.addStyleTag({path:'client/src/ui/town/town.css'});

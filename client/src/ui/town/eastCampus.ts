@@ -1,12 +1,13 @@
-import { runwayShift, terminalY, terminalDepth, taxiways } from './terminalPlan';
-import { headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails, stadiumCrosswalks } from './stadiumPlan';
+import { ridgeLinks } from './mainland';
+import { airfieldScale, airfieldTop, terminalGate, terminalSpan, runwayShift, terminalY, terminalDepth, taxiways } from './terminalPlan';
+import { stadiumScale, ringSouth, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails, stadiumCrosswalks } from './stadiumPlan';
 import { grove, groveTrees } from './gardenStreets';
 import { track } from './streetTrack';
 import { mulberry32 } from '../../../../shared/hash';
 import { crossings } from './southBeachPlan';
 import { jet } from '../../art/town/flight';
 import { tools } from '../../world/render/drawingTools';
-import { channelDeck, lookoutGates, lookoutWalk, coveWalks, stadiumCircuit, stadiumRing, stadiumWalks } from './expansion';
+import { airportLink, channelDeck, lookoutGates, lookoutWalk, coveWalks, stadiumCircuit, stadiumRing, stadiumWalks } from './expansion';
 import { jetty } from './gardenWater';
 import { nationalStadium, stadiumLife, onOval, arena, ovalLength } from './nationalStadium';
 import { coconut } from './palm';
@@ -16,8 +17,8 @@ import { streetProp } from './streetProps';
 
 type C=CanvasRenderingContext2D;
 const ink='#263751', white='#fff4cd';
-const taxiEnd=terminalY-terminalDepth+7*terminalDepth/132-runwayShift;
-const airside=`M2610 -438H3940${taxiways.map(x=>'M'+x+' -438V'+taxiEnd).join(' ')}M2680 -255H3888 M2680 -88H3888`;
+const taxiEnd=16-terminalDepth/airfieldScale*(1-7/132)-runwayShift;
+const airside=`M2610 -438H3940${taxiways.map(x=>'M'+x+' -438V'+taxiEnd).join(' ')}M2680 -225H3888`;
 
 // Tall, columnar cypress, broad flowering canopy and coastal dune grass.
 function planting(c:C,x:number,y:number,i:number){
@@ -84,9 +85,9 @@ function shoreCircuit(c:C){
 export function coastalBelt(c:C,shore:Path2D){
   const {oval,box}=tools(c);
   const m=c.getTransform();
-  const road=new Path2D(stadiumCircuit);
+  const road=new Path2D(stadiumCircuit+" "+airportLink);
   const trail=channelPath();
-  for(const [x,y,...rest] of [...stadiumTrails,...stadiumWalks]){
+  for(const [x,y,...rest] of [...stadiumTrails,...stadiumWalks,...ridgeLinks]){
     trail.moveTo(x,y);
     for(let i=0;i<rest.length;i+=2)trail.lineTo(rest[i],rest[i+1]);
   }
@@ -98,15 +99,13 @@ export function coastalBelt(c:C,shore:Path2D){
       if(m.e+x*m.a< -40||m.e+x*m.a>c.canvas.width+32)continue;
       const rand=mulberry32(51827+x+8192*y);
       const a=x+rand()*12,b=y+rand()*10;
-      if(a>2540 && a<4028 && b>runwayShift-496)continue;
-      if(a<4100 && b> -166)continue;
+      if(Math.abs(a-terminalGate)<terminalSpan/2+15 && b>airfieldTop-12 && b<terminalY+30)continue;
+      if(a<4100 && b> -24)continue;
+      if(a>4030 && a<4592 && b> -166)continue;
       if(a>4100 && a<4532 && b> -10)continue;
-      if(b< -908 && a>2436 && a<4412 && b> -2188){
-        const dx=Math.max(0,Math.abs(a-arena.x)-540);
-        const dy=Math.max(0,Math.abs(b-arena.y)-192);
-        if(dx*dx+dy*dy<480*480)continue;
-      }
-      if(a>4532 && a<6508 && b>270)continue;
+      if(Math.abs(a-arena.x)<456 && Math.abs(b-arena.y)<308)continue;
+      if(a>4532 && b>270)continue;
+      if(a>6472 && b>0)continue;
       const p=new DOMPoint(a,b).matrixTransform(m);
       if(p.x< -24||p.x>c.canvas.width+24||!c.isPointInPath(shore,p.x,p.y))continue;
       c.lineWidth=86;
@@ -115,7 +114,7 @@ export function coastalBelt(c:C,shore:Path2D){
       if(c.isPointInStroke(trail,p.x,p.y)||c.isPointInStroke(trail,p.x,p.y-13*m.d))continue;
       c.lineWidth=38;
       const fringe=c.isPointInStroke(shore,p.x,p.y);
-      if(fringe || (a<4100&&Math.abs(b+438)<46)){
+      if(fringe || (a<4100&&Math.abs(b-airfieldTop)<24)){
         if(rand()<.38)continue;
         const r=2+rand()*6;
         oval(a,b,r,3,'#574d45');oval(a,b-2,r,3,'#948674');
@@ -136,11 +135,11 @@ export function coastalBelt(c:C,shore:Path2D){
 const ringSamples=track(stadiumRing);
 function arenaVerge(c:C){
   const paths=new Path2D();
-  for(const [x,y,...rest] of [...stadiumTrails,...stadiumWalks]){
+  for(const [x,y,...rest] of [...stadiumTrails,...stadiumWalks,...ridgeLinks]){
     paths.moveTo(x,y);
     for(let i=0;i<rest.length;i+=2)paths.lineTo(rest[i],rest[i+1]);
   }
-  const m=c.getTransform(),road=new Path2D(stadiumCircuit);
+  const m=c.getTransform(),road=new Path2D(stadiumCircuit+" "+airportLink);
   c.save();
   c.lineCap=c.lineJoin='round';
   for(let i=0;i<ringSamples.length;i+=17){
@@ -159,7 +158,7 @@ function arenaVerge(c:C){
   for(let i=0;i<230;i++){
     const r=583+Math.sin(i*.65)*8;
     const p=onOval(i/230*ovalLength(r),r);
-    const x=arena.x+p.x,y=arena.y+p.y;
+    const x=arena.x+p.x*stadiumScale,y=arena.y+p.y*stadiumScale;
     if(Math.abs(x-arena.x)<88||Math.abs(y-arena.y)<46)continue;
     const u=x*m.a+m.e,v=y*m.d+m.f;
     if(u< -24||u>c.canvas.width+24||v<0||v>c.canvas.height+44)continue;
@@ -187,32 +186,17 @@ function airfield(c:C){
       jet(c,j,-323,-Math.PI/2,1.36,0);
     }
   }
-  // Remote stands face the cross-taxiway, leaving the three runway
-  // connectors open from the northern apron to the terminal field.
-  for(const [x,w] of [[2736,388],[3236,596]]){
-    c.fillStyle=asphalt(c);c.fillRect(x,-238,w,138);
-    for(let j=x+60;j<x+w-44;j+=124){
-      c.strokeStyle='#ffcb6e';c.lineWidth=1.5;
-      c.strokeRect(j-50,-216,100,95);
-      box(j,-170,1.5,82,'#e7ae54');
-      jet(c,j,-169,Math.PI/2,1.05,0);
-      for(let k=0;k<3;k++){
-        box(j+36,-201+k*12,8,10,ink);
-        box(j+37,-200+k*12,6,7,k===0?'#ffbf4a':'#d2dee1');
-      }
-    }
-  }
-  // Stand IDs sit on the apron outside the swept wing and taxi lane.
+  // The compact field shares one stand row and one transfer lane.
   c.font='bold 8px sans-serif';c.textAlign='center';
   let stand=0;
-  for(const [x,w] of [[2736,388],[3236,596]]){
-    for(let j=x+60;j<x+w-44;j+=124){
-      box(j-47,-213,24,12,ink);c.fillStyle='#ffde89';
-      c.fillText('B'+(++stand),j-35,-204);
+  for(const [x,w] of [[2740,386],[3236,588]]){
+    for(let j=x+60;j<x+w-50;j+=130){
+      box(j-47,-372,24,12,ink);c.fillStyle='#ffde89';
+      c.fillText('B'+(++stand),j-35,-363);
+      box(j-1,-254,2,30,'#e7ae54');
     }
   }
-  // The guidance lines continue through the stand paving on both sides.
-  for(const y of [-255,-88])box(2680,y-1,1208,2,'#e7ae54');
+  box(2680,-226,1208,2,'#e7ae54');
   box(2580,-470,1410,64,ink);
   box(2582,-468,1406,60,'#4d596c');
   for(const s of [-1,1]){
@@ -267,17 +251,16 @@ function cove(c:C){
 export function eastCampus(c:C){
   c.save();
   const view=c.getTransform();
-  if(view.f-128*view.d>=0){
+  if(view.f+airfieldTop*view.d<c.canvas.height&&view.f+terminalY*view.d>=0){
+    c.save();
+    c.translate(terminalGate,terminalY);c.scale(airfieldScale,airfieldScale);
+    c.translate(-terminalGate,-16);
     airfield(c);
-    // Stagger the windbreaks along the outside service strips. Both
-    // runway thresholds and the two terminal paths stay unobstructed.
-    for(const x of [2548,3940]){
-      for(const [y,h] of [[-652,84],[-540,138],[-386,42]]){
-        if(view.e+x*view.a>c.canvas.width||view.e+(x+72)*view.a<0)continue;
-        if(view.f+(y+h)*view.d<0||view.f+y*view.d>c.canvas.height)continue;
-        grove(c,x,y,x+72,y+h);
-      }
+    for(const x of [2548,4040]){
+      grove(c,x,-560,x+72,-494);
+      grove(c,x,-476,x+72,-384);
     }
+    c.restore();
   }
   c.lineWidth=52;c.strokeStyle=sidewalkStone(c);c.stroke(new Path2D(stadiumCircuit));
   if(view.e+4100*view.a<c.canvas.width){
@@ -302,7 +285,9 @@ export function stadiumCrossings(c:C){
   c.lineWidth=1.2;c.strokeStyle=white;c.setLineDash([9,8]);
   const keep=new Path2D();
   keep.rect(0,-headlandNorth,6700,1800+headlandNorth);
-  for(const x of stadiumCrosswalks)keep.rect(x-11,-926,22,36);
+  for(const x of stadiumCrosswalks)for(const y of [ringSouth,arena.y-300])keep.rect(x-11,y-18,22,36);
+  for(const x of [2684,3880])keep.rect(x-11,arena.y-18,22,36);
+  for(const x of [5144,5896])keep.rect(x-11,254,22,36);
   for(const x of lookoutGates)keep.rect(x-10,-2,20,36);
   for(const x of crossings)for(const y of [784,968])keep.rect(x-11,y-18,22,36);
   for(const x of [4992,6048])keep.rect(x-18,766,36,36);
@@ -310,7 +295,10 @@ export function stadiumCrossings(c:C){
   c.stroke(new Path2D(stadiumCircuit));c.restore();c.setLineDash([]);
   c.fillStyle=white;
   for(let i=-6;i<=6;i+=3){
-    for(const x of stadiumCrosswalks)c.fillRect(x+i,-923,1.6,30);
+    for(const x of stadiumCrosswalks)for(const y of [ringSouth,arena.y-300])c.fillRect(x+i,y-15,1.6,30);
+    for(const x of [2684,3880])c.fillRect(x+i,arena.y-15,1.6,30);
+    c.fillRect(2604,-468+i,16,1.6);
+    for(const x of [5144,5896])c.fillRect(x+i,257,1.6,30);
     for(const x of lookoutGates)c.fillRect(x+i,1,1.6,30);
     c.fillRect(4517,192+i,30,1.6);
     for(const x of crossings)for(const y of [784,968])c.fillRect(x+i,y-15,1.6,30);

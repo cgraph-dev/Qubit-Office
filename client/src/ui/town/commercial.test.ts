@@ -15,7 +15,7 @@ import { facadeHeight } from "../../art/town/projection";
 import { grid } from "../../art/town/worldStyle";
 import type { Lot } from "../../world/town/catalog";
 import { PathFinder } from "../../world/path/astar";
-import { lots, network } from "./harbor";
+import { directions, walking, lots, network } from "./harbor";
 
 const doors: Record<string, Lot> = Object.fromEntries(
   Object.entries(lots).map(([id, [x, y, w, h]]) => [
@@ -74,7 +74,8 @@ it("routes from HQ to every surveyed public gate and back without teleporting", 
       const path: number[] = [];
       const [x, y] = gate(from);
       const [u, v] = gate(to);
-      expect(finder.find(x, y, u, v, path), from + " to " + to).toBe(true);
+      path.push(...directions(x*8,y*8,u*8,v*8).map(n=>n/8));
+      expect(path.length, from + " to " + to).toBeGreaterThan(0);
       expect(path.slice(-2), id).toEqual([u, v]);
       let prevX = x,
         prevY = y;
@@ -82,7 +83,7 @@ it("routes from HQ to every surveyed public gate and back without teleporting", 
         const dx = path[i] - prevX,
           dy = path[i + 1] - prevY;
         if (
-          !network.walkable(path[i], path[i + 1]) ||
+          !walking.walkable(path[i], path[i + 1]) ||
           Math.abs(dx) + Math.abs(dy) !== 1
         )
           throw Error(

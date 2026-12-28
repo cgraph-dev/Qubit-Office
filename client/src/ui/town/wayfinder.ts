@@ -1,6 +1,7 @@
+import { landJoins,ridgeLinks } from './mainland';
 import { summitShore,summitLake,meltwater,summitPaths } from './summitPlan';
-import { northRunwayY, terminalGate, terminalSpan, terminalRunwayY, taxiways } from './terminalPlan';
-import { lakeAxis, lakeOutline, lakeGate, stadiumTrails } from './stadiumPlan';
+import { airfieldScale, northRunwayY, terminalGate, terminalSpan, terminalRunwayY, taxiways } from './terminalPlan';
+import { stadiumScale, lakeAxis, lakeOutline, lakeGate, stadiumTrails } from './stadiumPlan';
 import { headlands as sailCapes, harborTrails } from './soundPlan';
 import { deltaShore,alpineLake,alpineRiver,lagoons,deltaTrails,alpineTrails } from './reservePlan';
 import { hillside, hillRoad } from './hillPlan';
@@ -139,7 +140,7 @@ export function wayfinder(
   const py = (y: number) => (y - bounds.y) * k;
   const sites = Array.from(names.keys());
   function closest(x: number, y: number) {
-    if(Math.abs(x/2-arena.x)<988 && Math.abs(y/2-arena.y)<620)return 'stadium';
+    if(Math.abs(x/2-arena.x)<456 && Math.abs(y/2-arena.y)<308)return 'stadium';
     if(x/2>=2860&&x/2<4360&&y/2>1100)return 'sailHarbor';
     if(x/2<2240&&y/2< -580)return 'northRidge';
     if(x/2>1620&&x/2<2380&&y<0)return 'silverRange';
@@ -170,7 +171,7 @@ export function wayfinder(
     c.fillRect(0,0,base.width,base.height);
     c.setTransform(k*2,0,0,k*2,px(0),py(0));
     c.fillStyle = '#285a53';
-    for(const land of [summitShore,ridgeLand, shoreline, districtShore,...deltaShore,...sailCapes]) c.fill(new Path2D(land));
+    for(const land of [...landJoins,summitShore,ridgeLand, shoreline, districtShore,...deltaShore,...sailCapes]) c.fill(new Path2D(land));
     c.fillStyle='#edcb8c';
     c.beginPath();c.moveTo(4560,1060);
     for(const [x,y] of surfPoints)c.lineTo(x,y);
@@ -188,7 +189,7 @@ export function wayfinder(
     c.stroke(new Path2D(meltwater));
     c.fillStyle='#11324b';c.fill(new Path2D([summitLake,alpineLake,...lagoons].join(' ')));
     c.strokeStyle='#c9a76e';c.lineWidth=7;
-    for(const points of [...summitPaths,...stadiumTrails,...deltaTrails,...alpineTrails,...harborTrails]){
+    for(const points of [...ridgeLinks,...summitPaths,...stadiumTrails,...deltaTrails,...alpineTrails,...harborTrails]){
       c.beginPath();
       for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
       c.stroke();
@@ -206,10 +207,10 @@ export function wayfinder(
     c.strokeStyle='#c9d8d0';
     for(const lane of [...roadHierarchy.primary,shuttleRoad]) c.stroke(new Path2D(lane));
     c.fillStyle='#536478';
-    for(const x of taxiways)c.fillRect(x-16,northRunwayY,32,terminalRunwayY-northRunwayY);
-    for(const [y,w] of [[northRunwayY,1410],[terminalRunwayY,terminalSpan]]){
+    for(const x of taxiways)c.fillRect(terminalGate+(x-terminalGate)*airfieldScale-10,northRunwayY,20,terminalRunwayY-northRunwayY);
+    for(const [y,w] of [[northRunwayY,1410*airfieldScale],[terminalRunwayY,terminalSpan]]){
       const start=terminalGate-w/2;
-      c.fillRect(start,y-34,w,68);
+      c.fillRect(start,y-20,w,40);
       c.fillStyle='#e3ecec';
       for(let x=start+30;x<start+w-55;x+=90)c.fillRect(x,y-5,46,10);
       c.fillStyle='#536478';
@@ -217,8 +218,9 @@ export function wayfinder(
     c.fillStyle='#239daa';c.fill(new Path2D(lakeOutline));
     c.fillStyle='#ffce87';c.fillRect(lakeAxis-10,lakeGate,20,740-lakeGate);
     c.fillStyle='#c37c69';
+    c.save();c.translate(arena.x,arena.y);c.scale(stadiumScale,stadiumScale);c.translate(-arena.x,-arena.y);
     c.beginPath();c.roundRect(arena.x-880,arena.y-530,1760,1060,530);c.fill();
-    c.fillStyle='#6ec487';c.fillRect(arena.x-arena.length/2,arena.y-arena.width/2,arena.length,arena.width);
+    c.fillStyle='#6ec487';c.fillRect(arena.x-arena.length/2,arena.y-arena.width/2,arena.length,arena.width);c.restore();
     c.fillStyle='#cc9559';
     for(const [a,b,y] of footbridges) c.fillRect(a,y-4,b-a,8);
     c.resetTransform();

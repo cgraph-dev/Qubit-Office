@@ -21,9 +21,18 @@ it('retains the original cove and the swimming buoys inside its piers', () => {
     }
 });
 
+it('shrinks the old airport while keeping room for the terminal and two working runways',async()=>{
+  const {terminalRunwayY,northRunwayY}=await import('./terminalPlan');
+  const [,,width,height]=lots.airport;
+  const area=width*height/4;
+  expect(area).toBeLessThan(1480*328*.65);
+  expect(area).toBeGreaterThan(720*134*3);
+  expect(terminalRunwayY-northRunwayY).toBeGreaterThan(220);
+});
+
 it('meets the minimum area multipliers against the previous production plots', () => {
   for (const [id, area] of Object.entries({
-    airport: 720 * 134 * 5,
+
     beach: 256 * 168 * 10,
     garden: 288 * 168 * 3,
     school: 74 * 74 * 1.5,
@@ -409,7 +418,7 @@ it('links the terminal door to the tram and the westbound express via the arriva
   expect(lane[i].y).toBeCloseTo(expressY);
   expect(lane[i].x).toBeCloseTo(airportStop[0],0);
   expect(lane[i+1].x).toBeLessThan(lane[i].x);
-  for(const x of terminalCrossings)for(let y=24;y<=108;y+=4)
+  for(const x of terminalCrossings)for(let y=terminalY+8;y<=terminalY+92;y+=4)
     expect(walking.walkable(x/4,y/4),[x,y].join(',')).toBe(true);
 });
 

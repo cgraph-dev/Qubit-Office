@@ -1699,7 +1699,7 @@ export function cityMap(
       return;
     }
     if(id==='stadium'){
-      frameDestination({x:2*arena.x,y:2*arena.y,w:4040,h:2600},48,3.8);
+      frameDestination({x:2*arena.x,y:2*arena.y,w:1920,h:1320},48,3.8);
       return;
     }
     const [x, y, w, h] = lots[id];

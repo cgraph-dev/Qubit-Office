@@ -24,6 +24,6 @@ export const surfPoints=Array.from({length:481},(_,i)=>{
   const x=4560+i*4;
   return [x,surfY(x)] as const;
 });
-export const southShore='Q6540 820 6480 '+surfY(6480)+' '+
+export const southShore='Q6580 820 6480 '+surfY(6480)+' '+
   surfPoints.slice(0,-1).reverse().map(([x,y])=>'L'+x+' '+y.toFixed(2)).join(' ')+
   ' Q4552 1040 4464 970 Q4380 960 4320 1012 Q4230 1072 4148 1044 ';

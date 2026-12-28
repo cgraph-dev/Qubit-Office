@@ -1,8 +1,9 @@
+import { expressY } from './terminalPlan';
 import { resortCrossings, terminalExpress } from './expansion';
 import { lines, timetable, vehicleAt } from './journeys';
 
 import { it, expect } from 'vitest';
-import { network, walking, streetFleet } from './harbor';
+import { walking, streetFleet } from './harbor';
 import { advanceWalker, traffic, zebras } from './yielding';
 
 it('connects each painted crossing to both curbs', () => {
@@ -262,7 +263,7 @@ it('rechecks driveways and yields before an unrequested crossing on delayed fram
 it('protects both approaches of each eastern zebra and releases after transit clears', () => {
   const sim = traffic([], [], []);
   expect(resortCrossings).toHaveLength(20);
-  expect(resortCrossings.filter(z=>z.y===64).map(z=>z.x)).toEqual([2992,3284,3568]);
+  expect(resortCrossings.filter(z=>z.y===expressY).map(z=>z.x)).toEqual([2992,3284,3568]);
   for (const {x,y,verticalRoad,reach} of resortCrossings) {
     for(const sign of [-1,1]){
       const center = verticalRoad ? x : y;
@@ -271,7 +272,7 @@ it('protects both approaches of each eastern zebra and releases after transit cl
       const [u,v] = point(curb);
       const pedestrian = {x:u,y:v,route:point(curb-sign*4)};
       const label = [x,y,sign].join('/');
-      expect(network.walkable(u/8,v/8),label).toBe(true);
+      expect(walking.walkable(u/8,v/8),label).toBe(true);
       expect(sim.advance(0,[pedestrian],[{x:x*2,y:y*2}]).has(pedestrian),label).toBe(true);
       expect(sim.advance(0,[pedestrian]).has(pedestrian),label).toBe(false);
     }

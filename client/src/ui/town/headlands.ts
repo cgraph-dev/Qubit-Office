@@ -14,10 +14,11 @@ import { attractions } from '../../art/town/midway';
 import { fairground } from '../../art/town/greenway';
 import { residentialPlot, residentialGround } from './residential';
 import { bed, wind } from '../../art/town/horticulture';
-import { dryCoast, snowfield, snowDepth, aridity } from './biomes';
+import { dryCoast, snowDepth, aridity } from './biomes';
 import { ridgePaths, ridgeBenches } from './ridge';
 import { cityWidth, roads, riverBridge } from './geography';
-import { highlands } from './highlands';
+import { meltwater } from './summitPlan';
+import { ridgeLinks } from './mainland';
 import { streetProp } from './streetProps';
 
 // Scenic land beyond the road tunnels, in the same half-scale units as coast.
@@ -29,7 +30,7 @@ export const margin = { side: 156, north: headlandNorth, south: 48 };
 export const ridgeLand =
   'M3 773 Q-38 767 -34 680 C-29 598 -146 632 -120 480 C-113 430 -117 367 -78 310 ' +
   'Q-152 215 -74 127 C-42 85 -143 9 -67 -57 Q-14 -89 74 -132 ' +
-  'C-16 -157 -122 -110 -120 -268 C-142 -354 -78 -366 -76 -438 Q-68 -538 76 -536 C138 -532 182 -596 302 -560 Q378 -530 452 -546 C514 -530 554 -566 634 -556 C752 -532 824 -572 854 -456 Q874 -422 884 -355 ' +
+  'C-16 -157 -122 -110 -120 -268 C-142 -354 -78 -366 -76 -438 Q-68 -538 76 -536 C138 -532 182 -596 302 -560 Q378 -530 452 -546 C514 -530 554 -566 634 -556 C752 -532 824 -572 854 -536 Q874 -526 884 -504 ' +
   'C912 -548 1050 -472 1210 -531 Q1410 -586 1556 -430 C1652 -386 1620 -570 1832 -534 Q1940 -500 2064 -538 ' +
   'C2256 -582 2402 -416 2352 -308 Q2300 -228 2376 -156 L2404 -60 Q2340 -12 2208 -76 ' +
   'C2360 -132 2474 12 2410 106 Q2380 154 2402 244 C2416 332 2376 349 2394 427 ' +
@@ -59,17 +60,19 @@ export function* headlands() {
     c.stroke(path);
   }
   c.lineJoin = 'round';
+  // The return contour beneath the northern forest is an inland tile seam.
+  c.save();
+  c.clip(new Path2D('M-160 -600 H124 V-312 H2100 V-600 H2520 V816 H-160Z'));
   stroke(land, 28, '#9cfff933');
   stroke(land, 14, '#bbffed99');
   stroke(land, 9, '#35475a');
   stroke(land, 5, '#ab9264');
+  c.restore();
   c.clip(land);
   c.fillStyle = '#82ad59';
   c.fill(land);
   yield;
   meadowMaterial(c, land);
-  yield;
-  snowfield(c, true);
   yield;
   dryCoast(c);
   const river = new Path2D(ridgeRiver);
@@ -82,6 +85,11 @@ export function* headlands() {
   stroke(river, 26, '#96dad1');
   stroke(river, 21, '#3089ac');
   c.lineCap = 'round';
+  const cascade=new Path2D(meltwater);
+  stroke(cascade,46,'#466942');
+  stroke(cascade,40,'#d7c281');
+  stroke(cascade,35,'#8de6ca');
+  stroke(cascade,29,'#298fa1');
   mountainWater(c);
   const alpine=new Path2D(alpineRiver+' '+alpineLake), pool=new Path2D(alpineLake);
   stroke(trail, 14, '#766c4a');
@@ -188,30 +196,6 @@ export function* headlands() {
     }
   }
 
-  const peaks: [number, number, number][] = [
-    [1704,-368,1.58],[1840,-414,1.28],[1980,-414,1.21],[2100,-414,1.27],
-    [2248,-350,1.32],[1640,-258,1.49],[2274,-238,1.5],[1652,-148,1.12],
-    [1056,-303,1.66],[1160,-297,1.87],[1328,-278,2.4],[1460,-267,1.96],
-    [991,-227,1.3],[1216,-213,1.65],[1378,-184,1.4],[1518,-180,1.36],
-    [1030, -104, 1.24],
-    [1342, -92, 1.16],
-    [1440, -88, 1.04],
-    [973, -74, 0.9],
-    [1120, -68, 1.37],
-    [1270, -66, 1.28],
-    [1507, -56, 1.15],
-    [1218, -51, 0.85],
-    [1360, -46, 1.54],
-    [913, -32, 0.77],
-    [1030, -30, 0.97],
-    [1589, -28, 0.86],
-    [1150, -20, 0.73],
-    [1449, -19, 1.04],
-    [1266, -14, 0.69],
-    [1374, -11, 0.57],
-    [990, -8, 0.58],
-    [1540, -6, 0.62],
-  ];
   hillGround(c);
   residentialGround(c,true);
   hillPlanting(c);
@@ -234,6 +218,11 @@ export function* headlands() {
   c.fillStyle = '#fff0c8';
   for(let x=west;x<east;x+=5)c.fillRect(x, mid-23, 4, 2);
   c.restore();
+  // The saddle trail is painted by the adjoining terrain tile.
+  for(const [x,y,...rest] of ridgeLinks){
+    trail.moveTo(x,y);
+    for(let i=0;i<rest.length;i+=2)trail.lineTo(rest[i],rest[i+1]);
+  }
   const forest: { x: number; y: number; k: number; ax: number; ay: number; canvas: HTMLCanvasElement }[] = [];
   yield;
   for (let y = -556; y < 770; y += 9) {
@@ -247,7 +236,7 @@ export function* headlands() {
         py = b + rimNorth;
       if (!probe(land, px, py, true)) continue;
       c.lineWidth = 45;
-      if (probe(river, px, py) || (a>1760 && b<0 && (probe(alpine,px,py)||probe(pool,px,py,true)))) continue;
+      if (probe(cascade,px,py-22)||probe(cascade,px,py)||probe(river, px, py) || (a>1760 && b<0 && (probe(alpine,px,py)||probe(pool,px,py,true)))) continue;
       c.lineWidth = 27;
       if (probe(trail, px, py)) continue;
       if (attractions.some(([x,y,w,h])=>a>x-4 && a<x+w+4 && b>y && b<y+h+8)) continue;
@@ -259,17 +248,10 @@ export function* headlands() {
       const frost = snowDepth(a, b) > 0;
       if (frost && rand() < 0.38) continue;
       const s = streetProp(rand() * (frost ? 7 : 10) < 7 ? 'pine':'tree',a,b);
-      const k = 0.35 + rand() * 0.44;
+      const k = a>850 && b< -80 ? .6+rand()*.54 : 0.35 + rand() * 0.44;
       // A trunk can clear the path while its crown still hides the walker.
       c.lineWidth = 15 + k * s.width;
       if (probe(trail, px, py - s.ay * k * 0.6)) continue;
-      if (
-        peaks.some(
-          ([x, y, size]) =>
-            b > y - 96 * size && b < y + 5 * size && Math.abs(a - x) < 66 * size + (b - y) * 0.63,
-        )
-      )
-        continue;
       // Open gaps among the palms as the coastal forest gives way to scrub.
       const clearing = Math.sin(a / 26 + b / 31) * 0.13 + Math.cos(a / 14 - b / 42) * 0.11;
       const gap = a > cityWidth ? 0.25 + 0.63 * aridity(a, b) : 0.16;
@@ -291,8 +273,7 @@ export function* headlands() {
     }
   }
   c.globalAlpha = 1;
-  // Back to front so the snowfields meet the foothills below each summit.
-  highlands(c, peaks);
+
   c.translate(536, -174);
   c.fillStyle = '#907349';
   c.beginPath();

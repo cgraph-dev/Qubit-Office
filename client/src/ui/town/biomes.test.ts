@@ -5,7 +5,9 @@ it('keeps the snowfield continuous across the headlands and off the football fie
   for (let x = 720; x <= 2080; x += 2)
     expect(Math.abs(snowDepth(x, 0.1) - snowDepth(x, -0.1))).toBeLessThan(1);
   expect(snowDepth(636, 80)).toBeLessThan(-100);
-  expect(snowDepth(1124, 86)).toBeGreaterThan(30);
+  expect(snowDepth(1124, -1660)).toBeGreaterThan(30);
+  for(const y of [-780,-440,-260,-100,0,86])
+    expect(snowDepth(1124,y)).toBeLessThan(-100);
   expect(snowDepth(1464, 260)).toBeLessThan(-70);
   expect(snowDepth(832, 110)).not.toBe(snowDepth(832, 10));
 });

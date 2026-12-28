@@ -12,7 +12,7 @@ it('snaps arbitrary world origins to the protected walking network', () => {
       expect(route!.bike).toBe(bike);
       expect(route!.path.slice(-2)).toEqual([route!.end.x, route!.end.y]);
       expect(route!.start.x % 8).toBe(0);
-      expect(route!.start.y % 8).toBe(0);
+      expect(Math.abs(route!.start.y % 8)).toBe(0);
     }
   }
 });

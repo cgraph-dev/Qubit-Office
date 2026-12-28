@@ -1,4 +1,4 @@
-import { stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate } from './stadiumPlan';
+import { stadiumScale, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate } from './stadiumPlan';
 import { campusYards, hedge, gardenFence, grove } from './gardenStreets';
 import { southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
 import { lakeBridge, coastalBelt, eastCampus, stadiumCrossings, raceDay } from './eastCampus';
@@ -278,12 +278,12 @@ export function districtGround(layers: StreetLayer[]) {
     c.strokeStyle=sidewalkStone(c);
     c.lineWidth=roadspec.pedestrian.sidewalk*2;
     c.stroke(walks);
-    const gateSill=stadiumCentre.y+562;
+    const gateSill=stadiumCentre.y+562*stadiumScale;
     c.fillStyle=c.strokeStyle;
-    c.fillRect(stadiumCentre.x-82,gateSill,164,stadiumGate-gateSill);
-    for(const dx of [-81,79]){
-      box(stadiumCentre.x+dx,gateSill,2,24,'#ae894f');
-      box(stadiumCentre.x+dx,gateSill,1,24,'#ffe9b6');
+    c.fillRect(stadiumCentre.x-35,gateSill,70,stadiumGate-gateSill);
+    for(const dx of [-34,32]){
+      box(stadiumCentre.x+dx,gateSill,2,16,'#ae894f');
+      box(stadiumCentre.x+dx,gateSill,1,16,'#ffe9b6');
     }
     lakeBridge(c);
     c.fillStyle=c.strokeStyle;
@@ -330,11 +330,9 @@ export function districtGround(layers: StreetLayer[]) {
       gardenFence(c,left+4,right-4,127);
     }
     for(const [left,right] of [[2828,2964],[3596,3684]]){
-      for(const top of [12,84]){
-        lotFloor(c,'grass',left,top,right-left,38,5);
-        grove(c,left+3,top,right-3,top+34);
-        gardenFence(c,left+3,right-3,top+38);
-      }
+      lotFloor(c,'grass',left,84,right-left,38,5);
+      grove(c,left+3,84,right-3,118);
+      gardenFence(c,left+3,right-3,122);
     }
     for(const [left,right] of [[3016,3260],[3308,3544]]){
       lotFloor(c,'grass',left,78,right-left,19,4);
@@ -428,7 +426,7 @@ export function districtGround(layers: StreetLayer[]) {
     // Westbound arrivals branch, with arrows kept away from the three zebras.
     c.setLineDash([]);
     for(const x of [2896,3128,3424,3640]){
-      stroke('M'+(x+8)+' 64h-16m5 -3l-5 3 5 3',1.6,'#fff1c7');
+      stroke('M'+(x+8)+' '+(apron+48)+'h-16m5 -3l-5 3 5 3',1.6,'#fff1c7');
     }
     c.setLineDash([length,gap]);
     divider(2530,4026,144,[...causeways,terminalGate].sort((a,b)=>a-b));

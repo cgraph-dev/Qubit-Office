@@ -47,6 +47,7 @@ export function mountainWater(c:C){
   c.fillStyle=deep;c.fill(pool);
 }
 export function ridgeDecks(c:C){
+  bridge(c,[1848,-372,1912,-378]);
   bridge(c,[1956,-192,2020,-192]);
   bridge(c,[2112,-68,2112,-32]);
 }

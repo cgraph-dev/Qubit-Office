@@ -1,24 +1,27 @@
-// The oval, stands and inner promenade keep their full physical scale.
-export const stadiumCentre = {x:3424,y:-1560};
-export const headlandNorth = 2384;
-export const stadiumGate = stadiumCentre.y + 600;
-export const stadiumCrosswalks = [3024,3680];
-export const stadiumRing = 'M2884 -2188H3964Q4412 -2188 4412 -1740V-1352Q4412 -908 3964 -908H2884Q2436 -908 2436 -1352V-1740Q2436 -2188 2884 -2188';
-export const stadiumAccess = 'M4092 64V-788Q4092 -860 4020 -860H3912Q3872 -860 3872 -900V-908';
-
-// Close the loop below the main gate. Each approach stays outside the
-// runway perimeter, including the turns behind the northern apron.
-export const northConcourse = [
-  2884,-2128,3964,-2128,4124,-2104,4244,-2036,4324,-1912,4352,-1740,
-  4352,-1352,4324,-1188,4244,-1064,4124,-988,3964,stadiumGate,
-  2884,stadiumGate,2724,-988,2604,-1064,2524,-1188,2496,-1352,
-  2496,-1740,2524,-1912,2604,-2036,2724,-2104,2884,-2128,
+// Track distances stay in metres. Only the site projection is compressed.
+export const stadiumScale=.42;
+export const stadiumCentre={x:3296,y:-348};
+export const headlandNorth=2384; // Includes the higher western peaks.
+export const stadiumGate=-92;
+export const ringSouth=-48;
+export const stadiumCrosswalks=[3144,3424];
+export const stadiumRing='M3080 -648H3512Q3744 -648 3744 -416V-280Q3744 -48 3512 -48H3080Q2848 -48 2848 -280V-416Q2848 -648 3080 -648';
+export const stadiumAccess='M2612 -348H2848 M3744 -348H3948';
+export const northConcourse=[
+  3080,-608,3512,-608,3584,-596,3652,-556,3692,-488,3704,-416,
+  3704,-280,3692,-208,3652,-144,3584,-104,3512,stadiumGate,
+  3080,stadiumGate,3008,-104,2940,-144,2900,-208,2888,-280,
+  2888,-416,2900,-488,2940,-556,3008,-596,3080,-608,
 ];
-export const gateWalk=[3392,stadiumGate,3392,-992,3456,-992,3456,stadiumGate];
-export const stadiumTrails = [
+export const gateWalk=[3280,stadiumGate,3280,-112,3312,-112,3312,stadiumGate];
+export const stadiumTrails=[
   northConcourse,
-  [2992,24,2516,24,2516,-768,2600,-832,3024,-832,3024,stadiumGate],
-  [3568,24,4056,24,4056,-772,4004,-816,3680,-816,3680,stadiumGate],
+  [2520,-468,2684,-468],
+  [3144,-748,3144,-608], [3424,-748,3424,-608],
+  [2684,-748,2684,-104,2764,-72,2872,24,2992,24],
+  [3880,-748,3880,-104,3800,-72,3688,24,3568,24],
+  [2872,24,3688,24],
+  ...stadiumCrosswalks.map(x=>[x,24,x,stadiumGate]),
   gateWalk,
 ];
 

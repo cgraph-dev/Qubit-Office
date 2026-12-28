@@ -71,7 +71,14 @@ export function southBeachGround(c:C){
   edge.quadraticCurveTo(4552,1040,4560,surfPoints[0][1]);
   for(const [x,y] of surfPoints)edge.lineTo(x,y);
   const sand=new Path2D(edge);
-  sand.quadraticCurveTo(6460,1032,6260,964);
+  // Wrap the beach around the outside of the parkway. The high tide
+  // line follows the contour of the eastern headland.
+  sand.quadraticCurveTo(6580,820,6592,636);
+  sand.bezierCurveTo(6584,570,6624,524,6600,374);
+  sand.quadraticCurveTo(6568,260,6592,156);
+  sand.quadraticCurveTo(6560,40,6452,-20);
+  sand.bezierCurveTo(6600,204,6480,340,6512,452);
+  sand.bezierCurveTo(6440,772,6304,776,6260,964);
   sand.bezierCurveTo(5950,1084,5320,1010,4980,1030);
   sand.bezierCurveTo(4700,1004,4620,728,4448,724);
   sand.quadraticCurveTo(4250,686,4148,752);
@@ -83,8 +90,16 @@ export function southBeachGround(c:C){
     c.lineWidth=width;c.strokeStyle=color;c.stroke(edge);
   }
   c.save();c.clip(sand);
+  for(let i=0;i<1400;i++){
+    box(6290+rand()*310,120+rand()*930,1+rand()*2,.9,i%2?'#aa703543':'#fffad4bd');
+  }
   for(let j=0;j<6200;j++)box(4560+rand()*1920,974+rand()*568,rand()*2+.5,.8,j%3?'#ac623431':'#fffad4ac');
   c.restore();
+  // Dunes on the outside of the bend, clear of the lake circuit.
+  for(const [x,y] of [[6544,336],[6532,422],[6500,508],[6468,576],[6424,638],[6384,694],[6344,752],[6316,824]]){
+    coconut(c,x,y,32+(y%9),y%3?1:-1,0);
+    if(y>=508)parasol(c,x+56,y+14,y%22);
+  }
   // Mixed tree belts along the parkway. Reserve the full path at each gate.
   for(const y of [833,899,949]){
     for(let x=4660;x<6390;x+=16+rand()*11){

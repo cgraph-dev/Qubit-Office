@@ -10,9 +10,9 @@ type Sprite = { canvas: {width:number;height:number}; ax: number; ay: number };
 // Use the same signed distances on both sides of the headland tile. The
 // shoulders follow the valley west of the cave and the airport access road.
 export function snowDepth(x: number, y: number) {
-  const west = 811 + 26 * Math.sin(y / 51) + 10 * Math.cos(y / 13) + 0.13 * y;
-  const east = 1972 + 0.83 * Math.min(y, 0) + 32 * Math.cos(y / 32);
-  const foot = 142 + 12 * Math.cos(x / 39) + 5 * Math.sin(x / 9);
+  const west = 418 + 26 * Math.sin(y / 51) + 10 * Math.cos(y / 13) + 0.035 * y;
+  const east = 1972 + 0.03 * Math.min(y, 0) + 32 * Math.cos(y / 32);
+  const foot = -1360 + 65 * Math.cos(x / 108) + 21 * Math.sin(x / 23);
   return Math.min(foot - y, x - west, east - x);
 }
 
@@ -23,14 +23,13 @@ export function aridity(x: number, y: number) {
 }
 
 // A small field of stepped colour and ice shelves, rendered once below
-// paving. World-space sample points keep the ridgeline continuous at y=0.
-export function snowfield(c: C, north: boolean) {
-  const first = north ? -308 : 0;
-  const end = north ? 4 : 184;
+// paving. Sample only the high shoulder of the northern range.
+export function snowfield(c: C) {
+  const first = -1740, end = -1220;
   const palette = ['#6f9c6955','#7aaf993b', '#93b4a857', '#98bfb898', '#b6d2d3cd', '#bedbe5', materials.snow.base];
   for (let y = first; y < end; y += 4) {
-    let last = -1, start = 740;
-    for (let x = 740; x <= 2080; x += 4) {
+    let last = -1, start = 300;
+    for (let x = 300; x <= 2080; x += 4) {
       const d = snowDepth(x, y);
       const band = Math.max(-1, Math.min(palette.length - 1, Math.floor((d + 50) / 12)));
       if (band === last) continue;
@@ -44,7 +43,7 @@ export function snowfield(c: C, north: boolean) {
   }
   const rand = mulberry32(materials.snow.seed);
   for (let i = 0; i < 4600; i++) {
-    const x = Math.floor(755 + rand() * 1300), y = Math.floor(rand() * 498 - 306);
+    const x = Math.floor(310 + rand() * 1740), y = Math.floor(first + rand() * (end-first));
     const w = 2 + rand() * 11, h = 1 + rand() * 2.5;
     if (y < first - 6 || y > end + 6) continue;
     const d = snowDepth(x, y);
@@ -76,7 +75,7 @@ export function regionalTree(s: Sprite, pine: boolean, x: number, y: number, irr
   const frost = depth > 4 + 16 * n;
   const variant = Math.floor(n * 7);
   const kind = pine ? (frost ? 'snow' : 'fir') :
-    x < 480 && y < 285 && n < .28 ? 'maple' : n < .31 && !frost ? 'cherry' : 'grove';
+    x < 480 && y < 285 && n < .28 ? 'maple' : n < (y< -120?.10:.31) && !frost ? 'cherry' : 'grove';
   const { width, height } = s.canvas;
   const key = [kind, variant, width, height, s.ax, s.ay].join('/');
   const cached = trees.get(key);

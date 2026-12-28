@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Uma única serra ao norte alimenta o lago do vale. O aeroporto fica acima do estádio e a praia contorna a costa leste. A serra e o aeroporto agora compartilham uma faixa de mata com trilhas. Os jardins do sul e as margens da marina se unem à ilha principal. O estádio e o aeroporto ocupam menos terreno, com novos acessos e travessias.
+
 - Duas das oito casas da avenida passaram para a trilha do pomar. Novos jardins laterais, sebes e cercas separam os quintais.
 
 - O cinema fica ao lado dos bairros residenciais e o estúdio junto ao acesso ao aeroporto. Os quatro espaços de entretenimento ganharam recuos verdes, cercas e acessos às paradas.
