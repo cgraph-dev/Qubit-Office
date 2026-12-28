@@ -169,6 +169,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['peakParking',406,-516,1.52],['westParking',2760,-348,1.24],['eastParking',3812,-348,1.24],['airParking',3280,-682,1.38],['lakeParking',5190,300,.79],['alpineGroves',1070,-774,.29],['upperPines',1084,-1448,.228],['valleyGroves',1310,-416,.38],
           ['zooShore',3010,520,1.34],['rescueCurb',4100,514,.99],
           ['creekLoop',48,-59,2.1],['creekBirds',144,-78,2.1],['creekNorth',262,-151,1.9],['creekFair',228,-107,.86],['bluffFirst',201,-525,1.85],['bluffSecond',644,-525,1.85],['bluffShore',12,-124,1.08],['ridgeQuarters',370,-344,.43],
+          ['customsWalk',196,699,1.76],['customsPier',181,764,3],['portStreet',164,636,1.38],
           ['cargoWide',158,743,1.24],['cargoWest',76,785,2.35],['cargoEast',221,784,2.35],['cargoGate',148,761,2.05],['fireBridge',65,24,2.25],['fireTrail',116,168,2.05],['fireBasin',66,207,1.64],['fireWide',78,114,1.15],
           ['lightJetty',424,760,1.9],['lightSpan',432,886,1.24],['lightFork',444,1030,1.4],['lightNorth',278,1216,1.6],['lightSouth',520,1460,1.6],['lightPool',422,1330,.62],
           ['millWest',1020,1186,1.22],['millEast',1352,1364,1.72],['orchardBike',1036,1466,1.49],['orchardCove',820,1450,1.47],['lagoonCove',1640,1450,1.26],['deltaFarm',1156,1330,.55],

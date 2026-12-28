@@ -55,13 +55,29 @@ it('takes the direct ridge walk from the village to the rides without crossing t
   expect(route.filter((_, i) => i % 2).every((y) => y < 0)).toBe(true);
 });
 
-it('routes harbor arrivals around the warehouse and crane rails', () => {
-  const [x,y] = lots.port;
-  const path = directions(lots.tower[0],lots.tower[1],x,y);
-  expect(path.slice(-2)).toEqual([x,y]);
-  for(let i=0;i<path.length;i+=2){
-    expect(path[i] >= 56 && path[i] < 576 && path[i+1] >= 1320 && path[i+1] < 1480).toBe(false);
+it('uses the public passage between customs and the east shed in both directions',async()=>{
+  const {quayPassage:gate,quayHeader,freightLanes,freightHalfWidth,cargoStacks}=await import('./quayPlan');
+  const [x,y]=lots.port;
+  const [u,v]=lots.tower;
+  for(const path of [directions(u,v,x,y),directions(x,y,u,v)]){
+    const steps=new Set<number>();
+    for(let i=0;i<path.length;i+=2){
+      const a=path[i]/2,b=path[i+1]/2;
+      if(a>312 || b<660 || b>quayHeader)continue;
+      if(b<760){
+        expect(a).toBe(gate.x);
+        steps.add(b);
+      }
+      for(const lane of freightLanes)expect(Math.abs(a-lane)).toBeGreaterThan(freightHalfWidth+gate.half);
+      for(const [left,top] of cargoStacks)
+        expect(a+gate.half>left && a-gate.half<left+26 && b>=top && b<top+14).toBe(false);
+    }
+    for(let row=660;row<=gate.landing;row+=4)expect(steps.has(row)).toBe(true);
   }
+  expect(directions(u,v,x,y).slice(-2)).toEqual([x,y]);
+  expect(directions(x,y,u,v).slice(-2)).toEqual([u,v]);
+  for(const lane of freightLanes)expect(walking.walkable(lane/4,quayHeader/4)).toBe(false);
+  expect(pierJoints.find(j=>j.x===gate.x && j.y===quayHeader)?.north).toBe(true);
 });
 
 it('crosses between the northern plots without walking over either terrace', () => {
