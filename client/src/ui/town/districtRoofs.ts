@@ -36,12 +36,12 @@ export const districts:Record<string,Section>={
   school:wing('stone','#edbd89','#623743','#fff0ad',[4,96,18,9]),
   homes:wing('balcony','#deb48d','#733d43','#a4dcbc',[5,36,22,3],[36,95,42,5]),
   suburb:wing('balcony','#eab582','#25584e','#f6dc93',[5,60,31,5],[60,95,18,3]),
-  studio:wing('glass','#b7c8da','#46345d','#75e6fa',[4,42,36,3],[42,96,68,4]),
+  studio:wing('glass','#b7c8da','#46345d','#75e6fa',[4,42,36,3],[42,84,68,3],[84,96,11,1]),
   cinema:wing('marquee','#de8d73','#592649','#ffbf6a',[4,28,21,2],[28,72,35,3],[72,96,21,2]),
   cabaret:wing('marquee','#dd809b','#492343','#ff91d8',[4,14,6,1],[14,29,39,2],[29,71,49,3],[71,96,39,2]),
   alley:wing('glass','#8c9ecd','#282751','#55efea',[4,40,32,2],[40,68,54,2],[68,96,42,2]),
-  depot:wing('works','#ca9872','#364360','#efb860',[4,96,30,15]),
-  fire:wing('works','#d36a52','#463748','#ffd176',[4,35,21,3],[35,65,41,3],[65,96,21,3]),
+  depot:wing('works','#ca9872','#364360','#efb860',[4,96,6,15]),
+  fire:wing('works','#d36a52','#463748','#ffd176',[4,35,6,3],[35,65,41,3],[65,96,21,3]),
 };
 // Position the skids on the deck centre, measured up from the facade top.
 export const patrolPadRise = Math.max(...districts.police.wings.map(t=>t[2]))+2;
@@ -92,7 +92,7 @@ export function lookoutRow(face:number){
 // A single roof-space anchor for the broadcast mast and its live beacon.
 export function studioMast(w:number,h:number){
   const [a,b,height]=districts.studio.wings[1];
-  const join=districtJoin(w,h,a,b,height);
+  const join=districtJoin(w,h,a,b,height,districts.studio.wings[2][2]);
   const base=roofMount(w*a/100,5-height,join,.72,.45);
   return {...base,tip:base.y-9};
 }
@@ -459,7 +459,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
         rect(start,deckY-1,width,.35,accent);
       }
     }
-    if(id==='studio' && height!==high){
+    if(id==='studio' && index===0){
       // Receiver on the lower soundstage roof, angled away from the aerial.
       c.save();
       c.translate(mount.x+face*.54,deckY-4);
