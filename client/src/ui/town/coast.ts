@@ -59,7 +59,7 @@ import {
   verticalCrossings,
   crossingRadius,
   stripeOffset,
-  boardwalks,
+  boardwalks, isLagoonPier,
   lighthouseBase,
   riverBridge,
   tunnel,
@@ -836,7 +836,11 @@ export function* coast(
     }
   }
   // WalkGrid turns at these same points. Keep the deck beneath the feet.
-  for (const [x, y, u, v] of boardwalks) {
+  for (const span of boardwalks) {
+    // The full lagoon span belongs to the delta tile. Only cap its
+    // junction here, otherwise the near half gets another shadow.
+    const [x,y,u,v]=span;
+    if(isLagoonPier(x,y,u,v))continue;
     // The pier end cap projects five units inland. Start its timber
     // beyond the paved promenade, leaving the full landing unobstructed.
     const start = y===632 && x<=736 && x===u && v>y ? 644 : y;

@@ -14,7 +14,7 @@ const path = require('node:path');
  import {coastalPose,coastalLeg,project,hull,shuttle} from './yacht';
  import {districtShore} from './expansion';
  import {deltaShore} from './reservePlan';
- import {vehicleRoutes,shoreline,boardwalks} from './geography';
+ import {vehicleRoutes,shoreline,boardwalks,isLagoonPier,lagoonHalfWidth} from './geography';
  import {sailings,outline,sailingAt,model,vessel} from './harborFleet';
  import {eastArt} from './eastArt';
  import {buoys} from './seaLife';
@@ -38,7 +38,10 @@ const path = require('node:path');
  const c=canvas.getContext('2d',{willReadFrequently:true});
  const land=new Path2D(shoreline), lowland=new Path2D(deltaShore.join(" "));
  const dock=new Path2D();
- for(const [x,y,a,b] of boardwalks) dock.rect(Math.min(x,a)-6,Math.min(y,b)-6,Math.abs(x-a)+12,Math.abs(y-b)+12);
+ for(const [x,y,a,b] of boardwalks) {
+   const w=isLagoonPier(x,y,a,b)?lagoonHalfWidth+2:6;
+   dock.rect(Math.min(x,a)-w,Math.min(y,b)-6,Math.abs(x-a)+2*w,Math.abs(y-b)+12);
+ }
  for(const [x,y] of buoys) {
    dock.moveTo(x+10,y);
    dock.arc(x,y,10,0,Math.PI*2);

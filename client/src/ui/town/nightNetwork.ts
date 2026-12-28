@@ -8,7 +8,7 @@ import { groundPitch } from '../../art/town/projection';
 import { clubDecks, quaySeats, quayFurniture } from './marinaPlan';
 import { seafront, suiteRise, shopEntry } from './resortLayout';
 import { pierEntrances } from './landingLights';
-import { boardwalks, roads, railLanes, vehicleLanes } from './geography';
+import { isLagoonPier, lagoonHalfWidth, boardwalks, roads, railLanes, vehicleLanes } from './geography';
 import { roadClearance, track } from './streetTrack';
 import { zebras } from './yielding';
 import { stadiumCircuit, expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, terminalParking, avenues, shuttleRoad, terminalAccess } from './expansion';
@@ -167,7 +167,8 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   }
   for(const [x,y,a,b] of boardwalks){
     const dx=a-x,dy=b-y,length=Math.hypot(dx,dy);
-    for(let d=15;d<length-5;d+=52)place(x+(dx*d-5*dy)/length,y+(dy*d+5*dx)/length,true);
+    const inset=isLagoonPier(x,y,a,b)?lagoonHalfWidth:5;
+    for(let d=15;d<length-5;d+=52)place(x+(dx*d-inset*dy)/length,y+(dy*d+inset*dx)/length,true);
   }
   for(const y of [-298,-248])place(-65,y,false);
   for(const y of [-496,-368,-208]){

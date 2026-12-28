@@ -1,3 +1,4 @@
+import { isLagoonPier, lagoonHalfWidth } from './geography';
 import { windowFrame } from './windowFrame';
 import { roofGallery } from './blockDepth';
 import { clearOfJoint } from './pierJoints';
@@ -867,13 +868,20 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
   const len = Math.hypot(endX - x, endY - y);
   const r = pen(c);
   const cargo = x === endX && y === 768 && freightLanes.some(lane=>lane===x);
-  const edge = cargo ? freightHalfWidth : 6;
+  const lagoon=isLagoonPier(x,y,endX,endY);
+  const edge = cargo ? freightHalfWidth : lagoon ? lagoonHalfWidth : 6;
   r(-5, -edge, len + 12, edge*2+2, '#142d4688');
   r(-5, -edge, len + 10, edge*2, ink);
   for (let i = -4; i < len + 4; i += 4) {
     r(i, 1-edge, 3.8, edge*2-2, i % 8 ? '#ba7543' : '#c38755');
     r(i, 1-edge, 1, edge*2-2, '#edbb77');
     r(i + 2, 2-edge, 0.7, edge*2-4, '#955834');
+  }
+  if(lagoon)for(const k of [-edge,edge]){
+    // Stop short of the cross-deck and the flared gravel landing.
+    r(9,k-1,len-13,2,ink);
+    r(9,k-.7,len-13,1.2,'#ac603b');
+    r(9,k-.7,len-13,.45,'#ffd899');
   }
   for (let i = 0; i <= len; i += 16)
     for (const k of [-edge, edge]) {

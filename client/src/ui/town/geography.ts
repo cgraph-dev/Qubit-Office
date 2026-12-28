@@ -23,6 +23,10 @@ export const quayStops = [
 export const lighthouseSeat = [384, 780] as const;
 export const lighthouseBase = [400, 736] as const;
 export const lagoonPier = [432,780,432,988] as const;
+export const lagoonHalfWidth=10;
+export function isLagoonPier(x:number,y:number,u:number,v:number){
+  return x===lagoonPier[0] && y===lagoonPier[1] && u===lagoonPier[2] && v===lagoonPier[3];
+}
 export const boardwalks = [
   [...lagoonPier],
   [508, 632, 508, 700],
