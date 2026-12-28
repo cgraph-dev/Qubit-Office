@@ -72,6 +72,10 @@ export function mountainWater(c:C){
     c.strokeStyle=surf;c.lineWidth=w;c.stroke(banks);
   }
   c.restore();
+  // Paint the wet channel last at the join so neither bank cap can
+  // project into the current. Keep the distant estuary untouched.
+  c.save();c.beginPath();c.rect(1910,-240,80,40);c.clip();
+  c.lineCap='butt';edge(c,stream,[[21,'#388ea1']]);c.restore();
   // Ripple fans soften the drop into deep water without crossing the bank.
   c.save();
   c.clip(pool);
