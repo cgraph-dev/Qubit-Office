@@ -11,7 +11,7 @@ import { groundTiles } from './groundTiles';
 import { streetProp } from './streetProps';
 import { datePalm } from './regional';
 import { gull } from './seaLife';
-import { alpineLake,alpineRiver,estateBank,resortBank,tideBridges,farmLane,deltaTrails,deltaShore,lagoons } from './reservePlan';
+import { alpineLake,alpineRiver,tideBridges,farmLane,deltaTrails,deltaShore,lagoons } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -50,6 +50,10 @@ export function mountainWater(c:C){
   c.save();c.beginPath();c.rect(1700,-420,570,460);c.clip();
   edge(c,stream,[[34,'#485a45'],[31,'#aaa47a'],[25,'#9ae6d3'],[21,'#388ea1']]);
   c.restore();
+  c.lineCap='round';
+  c.strokeStyle='#298fa1';c.lineWidth=48;c.stroke(new Path2D(meltwater));
+  c.save();c.beginPath();c.rect(1700,-420,570,460);c.clip();
+  c.strokeStyle='#388ea1';c.lineWidth=21;c.stroke(stream);c.restore();
   c.fillStyle=deep;c.fill(pool);
   c.save();c.clip(pool);
   for(const [w,col] of [[22,'#1b385545'],[12,'#66c7b855'],[4,'#ceffda85']] as const){
@@ -60,9 +64,9 @@ export function mountainWater(c:C){
   // before the channel centre lines terminate inside the pool.
   c.save();
   c.lineCap='round';
-  c.beginPath();c.rect(1830,-360,155,126);c.clip();
+  c.beginPath();c.rect(1770,-410,360,195);c.clip();
   for(const [path,size,y0,y1,color] of [
-    [new Path2D(meltwater),48,-352,-308,'#298fa1'],
+    [new Path2D(meltwater),48,-342,-298,'#298fa1'],
     [stream,21,-232,-276,'#388ea1'],
   ] as const){
     const blend=c.createLinearGradient(0,y0,0,y1);
@@ -137,22 +141,7 @@ export function* buildDelta(){
   c.lineJoin=c.lineCap='round';
   const land=new Path2D(deltaShore.join(' ')),water=new Path2D(lagoons.join(' '));
   const walk=trailPath(deltaTrails);
-  c.save();
-  // Both necks continue under the city. Sand belongs on the exposed banks.
-  c.clip(new Path2D('M0 600 H720 V810 H1000 V600 H1808 V980 H2600 V1360 H2880 V1684 H0Z'));
-  edge(c,land,[[58,'#13b8be55'],[40,'#69e7d59c'],[32,'#d7fff1'],[29,'#c89465'],[26,'#ffde98'],[8,'#b59f57']]);
-  c.restore();
-  c.save();
-  c.clip(new Path2D('M2160 600H2460V980H2160Z'));
-  edge(c,new Path2D('M2192 832 '+estateBank+' '+resortBank),[[22,'#95e8de'],[16,'#c89465'],[13,'#ffe19f']]);
-  c.restore();
   meadowMaterial(c,land);
-  // A dry neck keeps the farm attached even with the strait open.
-  // Leave the two swimming coves on either side of the farm walk.
-  c.save();
-  c.clip(new Path2D('M810 770H926V810H810Z'));
-  edge(c,land,[[12,'#72decd'],[9,'#bc8855'],[7,'#ffde98']]);
-  c.restore();
   // A windbreak follows the cove all the way up to the eastern footbridge.
   const windbreak=mulberry32(2137);
   c.lineWidth=44;

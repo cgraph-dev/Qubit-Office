@@ -13,7 +13,7 @@ const northBank='M2072 -1124 C2116 -914 2364 -876 2448 -1136 Q2482 -1270 2540 -1
 const inletBank='C2434 -142 2414 -60 2388 -88 Q2342 -130 2232 -88';
 // A single southern bluff backs the four slips. The yacht club and
 // lighthouse form its two outer points, with open sea between them.
-const westBank='M2672 1392 C2780 1332 2844 1528 2984 1516';
+const westBank='M2692 1378 C2800 1380 2844 1558 2992 1558';
 // The bluff turns into the first beach sample along the same tangent.
 const beachBank='M4224 1292 C4380 1332 4400 1104 4480 1080 Q4536 1081 '+surfWest+' '+surfY(surfWest);
 const marinaLip='M3232 1196 Q3360 1168 3500 1192 T3744 1188 Q3840 1184 4000 1208';
@@ -27,7 +27,7 @@ export const landJoins=[
   northBank+' L2560 -1000 L2560 -344 L2512 -148 '+inletBank+
     ' Q2230 -136 2200 -252 L2224 -330 L2160 -420 L2032 -476 Q1860 -532 1820 -664 L1932 -808 Q2000 -860 2020 -1060Z',
   westBank+' L3164 1340 L3232 1196 '+marinaLip.substring(marinaLip.indexOf('Q'))+' L4100 1272 L4224 1292 '+beachBank.substring(beachBank.indexOf('C'))+
-    bluffReturn+'L4144 1044 V1078 H3016 V1056 H2828 L2828 1300Z',
+    bluffReturn+'L4144 1044 V1078 H3016 V1056 H2828 L2828 1300 L2692 1340Z',
 ];
 const highApproach=[1960,-640,2112,-720,2272,-804,2412,-844,2456,-808];
 export const ridgeLinks=[
@@ -53,23 +53,6 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
     const trail=trailPath(index===0?[...paths,approach,crossing]:paths);
     if(index===0){
       trail.addPath(trailPath(alpineTrails));
-    }
-    const stroke=(p:Path2D,width:number,color:string)=>{
-      c.lineWidth=width;c.strokeStyle=color;c.stroke(p);
-    };
-    if(index===0){
-      const north=new Path2D(northBank);
-      stroke(north,48,'#45cfca');stroke(north,34,'#c1fff4');
-      stroke(north,31,'#b48460');stroke(north,27,'#fce19f');stroke(north,9,'#94a656');
-      // Stop the painted bank where it meets the existing airport grass.
-      const bend=new Path2D(edges[1]);
-      for(const [width,color] of [[22,'#60d5ca'],[15,'#895d49'],[12,'#ffe19f']] as const){
-        const edge=c.createLinearGradient(2370,0,2440,0);
-        edge.addColorStop(0,color+'00');edge.addColorStop(.47,color);edge.addColorStop(1,color+'00');
-        c.strokeStyle=edge;c.lineWidth=width;c.stroke(bend);
-      }
-    }else{
-      stroke(shore,30,'#a4eee0');stroke(shore,24,'#c58651');stroke(shore,20,'#ffe19f');
     }
     meadowMaterial(c,land);
     if(index===0){

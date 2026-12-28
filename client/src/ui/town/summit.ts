@@ -1,3 +1,4 @@
+import { ridgeLand } from "./headlands";
 import { landJoins, type SaddleTree } from './mainland';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { bed } from '../../art/town/horticulture';
@@ -55,7 +56,6 @@ export function* buildSummit(layers: StreetLayer[]){
   function bands(path:Path2D,colors:[number,string][]){
     for(const [w,color] of colors){c.strokeStyle=color;c.lineWidth=w;c.stroke(path)}
   }
-  bands(land,[[70,'#079ca955'],[48,'#45cfca'],[34,'#c1fff4'],[31,'#b48460'],[27,'#fce19f'],[9,'#94a656']]);
   meadowMaterial(c,land);
   yield;
   c.save();c.clip(land);
@@ -90,6 +90,7 @@ export function* buildSummit(layers: StreetLayer[]){
   // Only terrain paint is shoreline-clipped. Roots are checked against the
   // bank below, but the tops of upright pines can project over the beach.
   village(c);
+  const lowerSlope=new Path2D(ridgeLand);
   const saddle=new Path2D(landJoins[0]);
   const saddleTrees:SaddleTree[]=[];
   yield;
@@ -113,6 +114,9 @@ export function* buildSummit(layers: StreetLayer[]){
       if(stand<-.92 || rand()>.86)continue;
       const px=x*density,py=(y-top)*density;
       if(!c.isPointInPath(land,px,py)||c.isPointInPath(lake,px,py))continue;
+      // The next ground layer must not slice through an upright crown.
+      c.lineWidth=32;
+      if(y> -600&&(c.isPointInPath(lowerSlope,px,py)||c.isPointInStroke(lowerSlope,px,py)))continue;
       c.lineWidth=44;
       if(c.isPointInStroke(land,px,py)||c.isPointInStroke(lake,px,py)||
         c.isPointInStroke(trail,px,py)||c.isPointInStroke(trail,px,py-18*density))continue;
@@ -159,6 +163,15 @@ export function* buildSummit(layers: StreetLayer[]){
   }
   c.restore();
   waterfall(c);
+  // Descending spurs overlap the high ridge and terminate behind the
+  // facades, leaving the gate paths and offering court unobstructed.
+  const [ice,iceGate]=mountainLots.cave, [vault,vaultGate]=mountainLots.dungeon;
+  highlands(c,[
+    [ice-32,iceGate-93,1.64],[vault+30,vaultGate-188,1.72],
+    [ice+35,iceGate-62,1.25],[vault-24,vaultGate-140,1.37],
+    [ice-57,iceGate-37,1.04],[vault+46,vaultGate-111,1.13],
+    [ice+68,iceGate-29,.78],[vault-48,vaultGate-96,.88],
+  ]);
   // Follow the irregular feet of the outcrops instead of drawing one
   // continuous row of snowy trees across the entire range.
   for(const [cx,base,span] of [[424,-1028,156],[706,-1056,172],[1616,-974,114],[1890,-954,128]]){
@@ -172,15 +185,6 @@ export function* buildSummit(layers: StreetLayer[]){
       c.drawImage(pine.canvas,x-pine.ax*k,y-pine.ay*k,pine.width*k,pine.height*k);
     }
   }
-  // Descending spurs overlap the high ridge and terminate behind the
-  // facades, leaving the gate paths and offering court unobstructed.
-  const [ice,iceGate]=mountainLots.cave, [vault,vaultGate]=mountainLots.dungeon;
-  highlands(c,[
-    [ice-32,iceGate-93,1.64],[vault+30,vaultGate-188,1.72],
-    [ice+35,iceGate-62,1.25],[vault-24,vaultGate-140,1.37],
-    [ice-57,iceGate-37,1.04],[vault+46,vaultGate-111,1.13],
-    [ice+68,iceGate-29,.78],[vault-48,vaultGate-96,.88],
-  ]);
   // Root the portals in the snow shelf. The ritual court and its animated
   // stones use the same local gate as visiting agents, below the rock face.
   for(const [id,[x,y,w,h]] of Object.entries(mountainLots)){

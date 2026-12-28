@@ -5,7 +5,7 @@ import { tools } from '../../world/render/drawingTools';
 export const cityWidth = 2324;
 export const cityHeight = 1000;
 export const estateShore =
-  'M1816 877 Q1804 804 1860 780 Q1920 760 2018 773 Q2130 752 2186 795 Q2240 870 2190 952 Q2154 991 2016 980 Q1850 996 1828 942Z';
+  'M1816 877 Q1804 804 1860 780 Q1920 760 2018 773 C2148 748 2160 812 2216 780 Q2240 870 2190 952 Q2154 991 2016 980 Q1850 996 1828 942Z';
 export const beachPier = 816;
 export const beachShore = 774;
 export const shoreline =

@@ -244,29 +244,10 @@ export function* coast(
     c.setLineDash([]);
   }
   const ink = '#242437',
-    stone = '#cec1aa',
     cream = '#fff0c8';
   const shore = new Path2D(shoreline);
-  // The northern ridge and both wooded headlands continue beyond this tile.
-  // Reserve masonry and surf for the exposed southern coastline.
-  const exposed=new Path2D('M0 598 H2230 V806 H2180 Q2130 926 1904 920 L1800 1000 H0Z');
-  c.save();
-  c.beginPath();
-  c.rect(0, 598, cityWidth, cityHeight - 598);
-  c.clip(exposed);
-  c.clip();
-  line(shore, 30, '#38ddeb55');
-  line(shore, 13, '#b3ffea99');
-  c.restore();
   c.fillStyle = '#82ad59';
   c.fill(shore);
-  c.save();
-  c.clip();
-  c.clip(exposed);
-  line(shore, 8, '#525267');
-  line(shore, 6, stone);
-  line(shore, 5, '#837562', [1, 6]);
-  c.restore();
   c.save();
   c.clip(shore);
   meadowMaterial(c, shore);
@@ -329,15 +310,10 @@ export function* coast(
   c.fillRect(1580, 621, 172, 131);
   yield;
   const island = new Path2D(estateShore);
-  c.save();c.clip(exposed);
-  line(island, 14, '#acebdb');
-  line(island, 11, '#fff0bd');
-  line(island, 8, '#eab571');
-  c.restore();
   c.fillStyle = '#81b15d';
   c.fill(island);
   meadowMaterial(c, island);
-  c.save();c.clip(exposed);line(island, 2, '#c7ce79');c.restore();
+
   for (let j = 0; j < 3100; j++) {
     const x = 1810 + ((j * 47) % 414),
       y = 766 + ((j * 103 + Math.floor(j / 13) * 29) % 224);

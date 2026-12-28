@@ -132,16 +132,6 @@ export function districtGround(layers: StreetLayer[]) {
     if (2250 * m.a + m.e > c.canvas.width) return;
     const { box, oval, stroke } = tools(c);
     c.lineJoin = c.lineCap = 'round';
-    for (const [w, color] of [
-      [24, '#96fcdf50'],
-      [13, '#fff3c4'],
-      [9, '#876651'],
-      [6, '#edc589'],
-    ] as const) {
-      c.strokeStyle = color;
-      c.lineWidth = w;
-      c.stroke(shore);
-    }
     c.save();
     c.clip(shore);
     turf(c,2280,-headlandNorth,eastLimit-2280,1704+headlandNorth);

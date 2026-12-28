@@ -1,3 +1,4 @@
+import { shorelinePainter } from "./shoreUnderlay";
 import { paintLifts } from "./tideGates";
 import { coastalYacht } from './yacht';
 import { eastLimit } from './stadiumPlan';
@@ -780,7 +781,9 @@ function* buildHarbor() {
   const paintRim = yield* groundTiles(rim);
   const paintDelta=yield* buildDelta();
   const paintMainland=yield* buildMainland(saddleTrees);
+  const paintShore=shorelinePainter();
   function paintLand(ctx: CanvasRenderingContext2D) {
+    paintShore(ctx);
     paintSummit(ctx);
     ctx.imageSmoothingEnabled = ctx.getTransform().a < 1.5;
     ctx.save();
@@ -808,8 +811,7 @@ function* buildHarbor() {
     c.save();
     c.scale(2, 2);
     water(c, t);
-    // The channel is open ocean under both timber bridges.
-    coastalYacht(c,t);
+
     c.restore();
     const view = c.getTransform();
     const w = c.canvas.width,
@@ -835,6 +837,7 @@ function* buildHarbor() {
     } else paintLand(c);
     c.save();
     c.scale(2, 2);
+    coastalYacht(c,t);
     drawTerrainFx(c, t);
 
     // Bounds are in half-scale art coordinates. Cull only entire effects
