@@ -1,3 +1,4 @@
+import { lakeAxis, lakeReturns } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
 import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
@@ -144,5 +145,14 @@ it('keeps the entire lamp clear of both lake road crossings',()=>{
   const sites=lightSites();
   for(const x of [4532,5868]){
     expect(sites.filter(p=>Math.abs(p.x-x)<20 && p.y>=180 && p.y-(p.path?11:17)<=204)).toEqual([]);
+  }
+});
+
+it('lights each outer lake path from the verge opposite the garden hedge',()=>{
+  const sites=lightSites();
+  for(const [x,y,,end] of lakeReturns){
+    const lamps=sites.filter(p=>Math.abs(p.x-x)<=20 && p.y>y+24 && p.y<end-24);
+    expect(lamps.length).toBeGreaterThan(0);
+    for(const p of lamps)expect((p.x-x)*Math.sign(x-lakeAxis)).toBeGreaterThan(14);
   }
 });

@@ -1,5 +1,5 @@
 import { expressY } from './terminalPlan';
-import { stadiumCentre, ringSouth, gateWalk, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
+import { stadiumCentre, ringSouth, gateWalk, lakeReturns, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
 import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
@@ -143,6 +143,11 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     for(let d=38;d<length-14;d+=78){
       if(line===gateWalk)continue;
       const u=x+dx*d/length, v=y+dy*d/length;
+      // The inner verge carries the garden hedge on both lake approaches.
+      if(lakeReturns.includes(line)){
+        place(u+18*Math.sign(u-lakeAxis),v,true);
+        continue;
+      }
       // The footbridge carries its own recessed lights on the rails.
       if(x===lakeAxis && dx===0 && v>=420 && v<=668)continue;
       if(v<0 && [ringSouth,stadiumCentre.y-300,stadiumCentre.y,expressY].some(y=>Math.abs(v-y)<34))continue;
