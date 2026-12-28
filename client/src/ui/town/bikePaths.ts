@@ -6,14 +6,16 @@ import { cycleSections } from './cycleways';
 export function bikePaths(grid: WalkGrid, northRows: number) {
   const edges = new Map<number, number>();
   for (const {left, right, y} of cycleSections()) {
+    // A centred lane has one exact grid row. A half-cell lane straddles two.
+    const offsets = y % 4 === 0 ? [0,-4,4] : [-2,2,-6,6];
     for (let x = Math.ceil(left / 4); (x + 1) * 4 <= right; x++) {
       let found = false;
-      for (const dy of [-2, 2, -6, 6]) {
-        if (found && Math.abs(dy) === 6) break;
+      for (const dy of offsets) {
+        if (found && Math.abs(dy) >= 4) break;
         const row = northRows + (y + dy) / 4;
         if (grid.get(x, row) !== FREE || grid.get(x + 1, row) !== FREE) continue;
         edges.set(row * grid.w + x, y * 2);
-        // Keep both centre rows available, with outer rows only as a fallback.
+        // Keep the centre rows available, with outer rows only as a fallback.
         found = true;
       }
     }

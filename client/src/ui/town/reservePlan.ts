@@ -23,7 +23,10 @@ export const farmMills=[[1352,1380],[972,1176]] as const;
 export const millWalks=[
   [868,1192,972,1192,972,1240],
   [1248,1392,1464,1392],
-  ...farmMills.map(([x,y],i)=>[x,y+4,x,i?1192:1392]),
+  ...farmMills.map(([x,y],i)=>{
+    const lane=i?1192:1392;
+    return [x,lane,x,y+4,x+4,y+4,x+4,lane];
+  }),
 ];
 export const orchardLane={from:936,to:1064,y:1488};
 export const farmLights=[
