@@ -1,3 +1,4 @@
+import { arrivalsCurve, expressY, terminalCrossings } from './terminalPlan';
 import { roadspec, markings } from './roadProfiles';
 import { crossingRadius, civicAvenue, cityWidth, roadLip, crossings, junctions, roadHierarchy, verticalCrossings } from './geography';
 import { track } from './streetTrack';
@@ -153,4 +154,24 @@ export function laneArrows(){
     }
   }
   return marks;
+}
+
+// The express timetable drives the authored arrivals loop in reverse.
+// Centre arrows on its single lane, leaving the two stadium junctions,
+// the ridge crossing, and the terminal zebras clear of the entire glyph.
+export function expressArrows(){
+  const lane=track('M2800 144'+arrivalsCurve).reverse();
+  const arrows:(Point & {angle:number})[]=[];
+  const keepOut=[
+    [2612,-468],[2612,-348],[3948,-348],
+    ...terminalCrossings.map(x=>[x,expressY])
+  ];
+  for(let i=58;i<lane.length-30;i+=112){
+    const p=lane[i];
+    if(keepOut.some(([x,y])=>Math.hypot(p.x-x,p.y-y)<34))continue;
+    if(p.y===expressY && Math.min(p.x-2660,3900-p.x)<24)continue;
+    const a=lane[i-6],b=lane[i+6];
+    arrows.push({x:p.x,y:p.y,angle:Math.atan2(b.y-a.y,b.x-a.x)});
+  }
+  return arrows;
 }

@@ -1,3 +1,4 @@
+import { expressArrows } from './roadMarkings';
 import { stadiumScale, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate } from './stadiumPlan';
 import { campusYards, hedge, gardenFence, grove } from './gardenStreets';
 import { southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
@@ -25,7 +26,7 @@ import { groundFinish, groundTransition, lotFloor } from '../../art/town/surface
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat, turf } from '../../art/town/horticulture';
 import { gardenPavilions } from './gardenPavilions';
-import { stadiumCircuit, parkingRows, gardenEntries, campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
+import { strokeStadiumRoads, parkingRows, gardenEntries, campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { memorialGarden } from './sanctuary';
 
@@ -114,7 +115,7 @@ export function districtGround(layers: StreetLayer[]) {
     ctx.lineWidth=roadspec.access.width;
     ctx.stroke(new Path2D(airportLink));
     ctx.lineWidth=roadspec.local.width;
-    ctx.stroke(new Path2D(stadiumCircuit));
+    strokeStadiumRoads(ctx);
     // Fill the spine between opposite tracks before extracting the curb.
     ctx.lineWidth=roadspec.median.width;
     ctx.stroke(new Path2D('M4048 368H4092Q4118 368 4118 394V640Q4118 670 4148 670H4356'));
@@ -430,11 +431,13 @@ export function districtGround(layers: StreetLayer[]) {
     }
     divider(2536,terminalCircle.x-26,368,campusCrossings.filter(x=>x<terminalCircle.x));
     divider(terminalCircle.x+26,rescueWalk-12,368,[...campusCrossings.filter(x=>x>terminalCircle.x),3712,4036].sort((a,b)=>a-b));
-    // Westbound arrivals branch, with arrows kept away from the three zebras.
     c.setLineDash([]);
-    for(const x of [2896,3128,3424,3640]){
-      stroke('M'+(x+8)+' '+(apron+48)+'h-16m5 -3l-5 3 5 3',1.6,'#fff1c7');
+    const expressArrow=new Path2D('M-7 -0.8H1V-3L7 0L1 3V0.8H-7Z');
+    c.save();c.fillStyle='#fff1c7';
+    for(const {x,y,angle} of expressArrows()){
+      c.save();c.translate(x,y);c.rotate(angle);c.fill(expressArrow);c.restore();
     }
+    c.restore();
     c.setLineDash([length,gap]);
     divider(2530,4026,144,[...causeways,terminalGate].sort((a,b)=>a-b));
     for(const x of causeways) stroke('M'+x+' 176V316',.8,'#fff0bb');

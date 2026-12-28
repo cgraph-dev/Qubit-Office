@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As trilhas da serra se unem na bifurcação, com espaço para as copas. As setas da via do aeroporto acompanham as curvas do ônibus e as faixas do estádio deixam os cruzamentos livres.
 - Agentes disponíveis podem ir ao Qubit Stadium, treinar e disputar partidas com placar. As trilhas ganharam curvas, o rio ganhou reflexos, o zoológico tem recintos maiores e a capela e o castelo ganharam novas fachadas.
 
 - Os pinheiros da costa norte preservam as pontas sobre a areia. A mata a leste da Masmorra atravessa a junção das encostas sem cortes diagonais.

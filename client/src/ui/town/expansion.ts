@@ -132,7 +132,17 @@ export const gardenEntries = (['farm','garden'] as const).map(id=>{
 // Connect both stadium gates to the airport bus loop and park.
 export { stadiumRing, northConcourse } from './stadiumPlan';
 const lakeRoad='M4532 112Q4532 64 4580 64H4640C4752 64 4720 272 4880 272H5480C5664 272 5608 88 5780 88Q5868 88 5868 176V340Q5868 784 5544 784H4856Q4532 784 4532 340V260';
-export const stadiumCircuit = 'M4060 64H4112Q4132 64 4132 44V40Q4132 16 4156 16H4496Q4532 16 4532 52V324Q4532 364 4492 364H4160Q4128 364 4128 396 '+stadiumRing+' '+stadiumAccess+' '+lakeRoad+' '+southRoad;
+const stadiumThroughRoads = 'M4060 64H4112Q4132 64 4132 44V40Q4132 16 4156 16H4496Q4532 16 4532 52V324Q4532 364 4492 364H4160Q4128 364 4128 396 '+stadiumRing+' '+lakeRoad+' '+southRoad;
+export const stadiumCircuit=stadiumThroughRoads+' '+stadiumAccess;
+// End both the paving and the asphalt on the host road centreline.
+// A round cap here projects past the opposite curb of the narrow express lane.
+export function strokeStadiumRoads(c:CanvasRenderingContext2D){
+  c.stroke(new Path2D(stadiumThroughRoads));
+  c.save();
+  c.lineCap='butt';
+  c.stroke(new Path2D(stadiumAccess));
+  c.restore();
+}
 // The two entry paths run between tennis and the shore. Keep the deck
 // anchors on land on both sides of the tidal channel.
 export const lookoutGates=[4184,4440] as const;

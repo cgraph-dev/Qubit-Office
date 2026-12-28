@@ -1,8 +1,9 @@
+import { expressY, terminalCrossings } from './terminalPlan';
 import { cycleSections } from './cycleways';
 import { expect, it } from 'vitest';
 import { track } from './streetTrack';
 import { roads, turningBays, crossings, junctions, verticalCrossings } from './geography';
-import { roadDashes, roadTransitGuides } from './roadMarkings';
+import { expressArrows, roadDashes, roadTransitGuides } from './roadMarkings';
 
 const stripes = roadDashes();
 
@@ -79,5 +80,18 @@ it('fits equal transit stripes along the inside and outside of bends',()=>{
     const length=stripe.slice(1).reduce((sum,p,i)=>
       sum+Math.hypot(p.x-stripe[i].x,p.y-stripe[i].y),0);
     expect(length).toBeCloseTo(10,1);
+  }
+});
+
+it('directs arriving vehicles along the reversed loop and keeps the zebras clear',()=>{
+  const arrows=expressArrows();
+  expect(arrows.filter(p=>p.y===expressY).length).toBeGreaterThan(4);
+  for(const {x,y,angle} of arrows){
+    if(y===expressY)expect(Math.cos(angle)).toBeCloseTo(-1);
+    if(x===2612)expect(Math.sin(angle)).toBeCloseTo(1);
+    if(x===3948)expect(Math.sin(angle)).toBeCloseTo(-1);
+    for(const [u,v] of [[2612,-468],[2612,-348],[3948,-348],...terminalCrossings.map(u=>[u,expressY])]){
+      expect(Math.hypot(x-u,y-v)).toBeGreaterThanOrEqual(34);
+    }
   }
 });

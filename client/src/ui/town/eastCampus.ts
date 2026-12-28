@@ -1,5 +1,5 @@
 import { trailPath } from './ridgeTrail';
-import { ridgeLinks } from './mainland';
+import { landJoins, ridgeLinks } from './mainland';
 import { airfieldScale, airfieldTop, terminalGate, terminalSpan, runwayShift, terminalY, terminalDepth, taxiways } from './terminalPlan';
 import { eastLimit, lakeEnds, lakeHomes, lakeCrossings, stadiumScale, ringSouth, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails, stadiumCrosswalks } from './stadiumPlan';
 import { gardenFence, hedge, grove, groveTrees } from './gardenStreets';
@@ -8,7 +8,7 @@ import { mulberry32 } from '../../../../shared/hash';
 import { crossings, beachTurns } from './southBeachPlan';
 import { jet } from '../../art/town/flight';
 import { tools } from '../../world/render/drawingTools';
-import { airportLink, channelDeck, lookoutGates, lookoutWalk, coveWalks, stadiumCircuit, stadiumRing, stadiumWalks } from './expansion';
+import { strokeStadiumRoads, airportLink, channelDeck, lookoutGates, lookoutWalk, coveWalks, stadiumCircuit, stadiumRing, stadiumWalks } from './expansion';
 import { jetty } from './gardenWater';
 import { nationalStadium, stadiumLife, onOval, arena, ovalLength } from './nationalStadium';
 import { coconut } from './palm';
@@ -87,6 +87,7 @@ export function coastalBelt(c:C,shore:Path2D){
   const {oval,box}=tools(c);
   const m=c.getTransform();
   const road=new Path2D(stadiumCircuit+" "+airportLink);
+  const saddle=new Path2D(landJoins[0]);
   const trail=channelPath();
   trail.addPath(trailPath([...stadiumTrails,...stadiumWalks,...ridgeLinks]));
   c.save();
@@ -106,6 +107,13 @@ export function coastalBelt(c:C,shore:Path2D){
       if(a>5832 && b>0)continue;
       const p=new DOMPoint(a,b).matrixTransform(m);
       if(!c.isPointInPath(shore,p.x,p.y))continue;
+      // Mainland is composited last. Keep the underlying tree sprites
+      // fully outside that layer, including crowns that lean over the join.
+      if(a<2610){
+        c.lineWidth=46;
+        if(c.isPointInPath(saddle,p.x,p.y)||c.isPointInStroke(saddle,p.x,p.y)||
+           c.isPointInStroke(saddle,p.x,p.y-22*m.d))continue;
+      }
       c.lineWidth=86;
       if(c.isPointInStroke(road,p.x,p.y))continue;
       c.lineWidth=44;
@@ -269,7 +277,7 @@ export function eastCampus(c:C){
     }
     c.restore();
   }
-  c.lineWidth=52;c.strokeStyle=sidewalkStone(c);c.stroke(new Path2D(stadiumCircuit));
+  c.lineWidth=52;c.strokeStyle=sidewalkStone(c);strokeStadiumRoads(c);
   if(view.e+4100*view.a<c.canvas.width){
     shoreCircuit(c);
     tennis(c);
@@ -293,6 +301,10 @@ export function stadiumCrossings(c:C){
   const keep=new Path2D();
   keep.rect(0,-headlandNorth,eastLimit,1800+headlandNorth);
   for(const x of stadiumCrosswalks)for(const y of [ringSouth,arena.y-300])keep.rect(x-11,y-18,22,36);
+  // The access arms overlap the circuit and the narrower express lane.
+  // Reserve the entire intersection before stroking either centre line.
+  for(const x of [2848,3744])keep.rect(x-18,arena.y-18,36,36);
+  for(const x of [2612,3948])keep.rect(x-9,arena.y-18,18,36);
   for(const x of [2684,3880])keep.rect(x-11,arena.y-18,22,36);
   for(const x of lakeCrossings)keep.rect(x-11,254,22,36);
   for(const x of lakeEnds)keep.rect(x-18,181,36,22);
