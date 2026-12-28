@@ -7,7 +7,7 @@ import { hillRoad } from './hillPlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { forestBounds, forestCacheBounds } from './forestBounds';
 import { gardenFence, hedge, grove as plantGrove } from './gardenStreets';
-import { valleyHomes, valleyRows, valleyPaving } from './valley';
+import { valleyRows, valleyPaving } from './valley';
 import { mountainWater, ridgeDecks, reserveLife } from './reserve';
 import { alpineLake,alpineRiver,valleyDecks } from './reservePlan';
 import { hillGround,hillPlanting } from './hillside';
@@ -23,6 +23,7 @@ import { asphalt, ridgePaving } from './streetMaterials';
 import { attractions } from '../../art/town/midway';
 import { fairground } from '../../art/town/greenway';
 import { residentialPlot, residentialGround } from './residential';
+import { groundFinish } from '../../art/town/surfaces';
 import { bed, wind } from '../../art/town/horticulture';
 import { dryCoast, snowDepth, aridity } from './biomes';
 import { creekBays, ridgePaths, ridgeBenches } from './ridge';
@@ -186,23 +187,27 @@ export function* headlands() {
   // Reserve the entire frontage, including the back fences, before
   // scattering any forest. The thresholds share the walking grid.
   c.save();
-  c.fillStyle='#8dad58';
-  for(const {x,y} of valleyHomes)c.fillRect(x-30,y-89,60,101);
-  for(const {x,y,lane} of valleyHomes){
-    hedge(c,x-30,y-88,x+30,y-88);
-    hedge(c,x-30,y-84,x-30,y+10);
-    gardenFence(c,x-28,x-9,y+10);
-    gardenFence(c,x+9,x+28,y+10);
-    c.fillStyle='#ba8f5a';c.fillRect(x-8,y,16,lane-y);
-    c.fillStyle='#f6d69d';
-    for(let v=y;v<lane-8;v+=4)c.fillRect(x-7,v,14,3);
-  }
+  // The upper gravel walk has a wider shoulder than the paved lane.
+  // Leave room for the seven-unit crown at the rear of each plot.
   for(const {lane,doors} of valleyRows){
-    for(const x of doors){
-      const tree=streetProp('tree',x-14,lane-87,0,true);
-      c.drawImage(tree.canvas,x-14-tree.ax*.67,lane-87-tree.ay*.67,tree.width*.67,tree.height*.67);
+    const rear=lane===-208?lane-107:lane-112,front=lane-14;
+    c.fillStyle=groundFinish(c,'grass');
+    for(const x of doors)c.fillRect(x-30,rear,60,front-rear);
+    for(const [i,x] of doors.entries()){
+      hedge(c,x-30,rear,x+30,rear);
+      hedge(c,x-30,rear+4,x-30,front);
+      if(doors[i+1]!==x+60)hedge(c,x+30,rear+4,x+30,front);
+      const side=(i+(lane===-80?1:0))%2?1:-1;
+      const trunk=x+side*13,root=rear+30;
+      const tree=streetProp(i%4===2?'pine':'tree',trunk,root,0,true);
+      const scale=Math.min(.73,(root-rear+2)/tree.ay);
+      c.drawImage(tree.canvas,trunk-tree.ax*scale,root-tree.ay*scale,tree.width*scale,tree.height*scale);
+      const centre=x-side*13;
+      if(i%3===1)plantGrove(c,centre-12,rear+3,centre+12,rear+30);
+      else bed(c,centre-10,root-3,20,(i+Number(side>0))%4);
+      gardenFence(c,x-28,x-9,front);
+      gardenFence(c,x+9,x+28,front);
     }
-    for(const x of [1222,doors[doors.length-1]+30])hedge(c,x,lane-112,x,lane-14);
   }
   // Stroke each course over the entire network, so no end kerb runs
   // across a junction. The outer paths meet the gravel at the corners.

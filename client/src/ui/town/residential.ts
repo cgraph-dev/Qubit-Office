@@ -114,6 +114,14 @@ function springGarden(c: CanvasRenderingContext2D) {
   }
 }
 
+// Stop timber at the public paving edge. The door route itself continues
+// to the lane centre, including the second approach cell at valley homes.
+export function porchEnd({x,y,lane}:Pick<House,'x'|'y'|'lane'>){
+  if(y>=0)return lane+2;
+  const valley=valleyHomes.some(h=>h.x===x && h.y===y);
+  return lane-(valley?8.5:7);
+}
+
 // The home footprint, front walk and lane share the door's centreline.
 // Keep planting flush here. Mailboxes and fences belong to the elevation.
 export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
@@ -165,11 +173,16 @@ export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
     const inset=width/2+1;
     const bottom=Math.min(lane-tile/2,y+tile);
     const rear=y-height*.68;
-    if((north && y< -180) || x===1244)lotFloor(c,'grass',x-inset,rear,2*inset,bottom-rear);
+    if((north && y< -180 && !valleyHomes.some(h=>h.x===x && h.y===y)) || x===1244)lotFloor(c,'grass',x-inset,rear,2*inset,bottom-rear);
     if(!north && width===cityScale.terrace){
       gatedFront(c,x-width/2+1,x+width/2-1,y+4,x,tile+2);
     }
-    lotFloor(c,north?'hearth':'promenade',x-tile,y-4,tile*2,lane-y+6,3);
+    const end=porchEnd({x,y,lane});
+    lotFloor(c,north?'hearth':'promenade',x-tile,y-4,tile*2,end-y+4,3);
+    if(north){
+      c.fillStyle='#775035';c.fillRect(x-tile,end-1.5,2*tile,1.5);
+      c.fillStyle='#edbf86';c.fillRect(x-tile,end-1.5,2*tile,.65);
+    }
   }
   c.restore();
 }
