@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Separamos o passeio das pistas de carga no cais, abrimos a entrada do escritório e ajustamos as boias. Na floresta, afastamos as copas da trilha e as luminárias do rio.
 - Alargamos a passarela do farol, alinhamos as grades e luminárias e afastamos bancos e palmeiras das trilhas da lagoa.
 - Ligamos os dois moinhos à feira, separamos a ciclovia do passeio e suavizamos as enseadas da fazenda. Ajustamos as cercas, as luzes e os acessos aos bancos da serra.
 - Ajustamos as margens da marina sul, abrimos as grades nos quatro píeres e afastamos a vegetação dos caminhos do clube e do farol.
