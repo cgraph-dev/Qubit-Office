@@ -10,7 +10,7 @@ import { entertainmentLots, venueStop } from './entertainmentBlock';
 import { drawPlatform, platforms, stationDeck } from './publicSigns';
 import { cityRise, inspectionHeight } from './metropolitan';
 import { setback } from '../../art/town/forecourt';
-import { commercialLots, commercialWalks, passages, tradingRow } from './commercialPlan';
+import { commercialLots, commercialWalks, financeGardens, passages, tradingRow } from './commercialPlan';
 import { shippingOffice } from './quayPlan';
 import { dockWalks, quayWalks } from './marinaPlan';
 import { bikePaths } from './bikePaths';
@@ -361,9 +361,10 @@ street(456,504,456,524);
 for (const walk of commercialWalks) street(...walk);
 street(772, 360, 820, 360, 824, 320);
 street(820, 360, 820, 376, 940, 376, 940, 352);
-street(756, 412, 756, 444, 816, 444, 816, 580, 1008, 580, 1008, 444, 988, 420, 920, 420, 872, 436, 816, 448);
+street(756, 412, 756, 444, 816, 444, 816, 588, 968, 588, 968, 580, 1008, 580, 1008, 444, 988, 420, 920, 420, 872, 436, 816, 448);
 
-street(920, 376, 920, 580);
+street(920, 376, 920, 588);
+street(816,560,884,560);
 street(920, 556, 1008, 556);
 street(968, 556, 968, 580);
 
@@ -434,7 +435,7 @@ street(2212, 536, 2212, 576);
 // Tie both sidewalks of each new crossing to a through route.
 street(480, 112, 512, 112, 512, 120);
 street(424, 276, 424, 252, 460, 252, 460, 276);
-street(904, 580, 940, 580, 940, 632);
+street(884, 580, 920, 580, 920, 588, 940, 588, 940, 632);
 street(1016, 480, 1052, 480, 1100, 480);
 // Connect each shopfront before pruning road crossings and blocked parcels.
 for (const [id, [x, y, w]] of Object.entries(mainland)) {
@@ -455,7 +456,7 @@ function connect() {
     plan.fill(l, top, Math.floor((x + w / 2) / 4) - l + 1, y / 4 - top, BLOCKED);
   }
   for(const left of [1364,1472])plan.fill(left/4,55,23,33,BLOCKED);
-  for(const {left,right,top,bottom} of [...eastYards,...eastBacks]){
+  for(const {left,right,top,bottom} of [...eastYards,...eastBacks,...financeGardens]){
     const start=Math.ceil(left/4),row=Math.ceil(top/4);
     plan.fill(start,row,Math.floor(right/4)-start+1,Math.floor(bottom/4)-row+1,BLOCKED);
   }

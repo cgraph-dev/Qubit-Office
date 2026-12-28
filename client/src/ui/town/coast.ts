@@ -1,3 +1,4 @@
+import { financeGardens } from './commercialPlan';
 import { cityBorders, plantedBorders, grove, hedge, gardenFence } from './gardenStreets';
 import { pondFootprint } from './koiCrossing';
 import { roadClearance } from './streetTrack';
@@ -40,7 +41,7 @@ import { memorial, sanctuary } from './sanctuary';
 import { eastSignBounds, eastStreetCutout, eastYards, eastBacks } from './eastLots';
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from '../../art/town/greenway';
-import { wind, turf } from '../../art/town/horticulture';
+import { wind } from '../../art/town/horticulture';
 import { highlands, spring, refuge } from './highlands';
 import {
   cityWidth,
@@ -738,21 +739,15 @@ export function* coast(
     grove(c,left,top,right,bottom-10);
     gardenFence(c,left+1,right-1,bottom);
   }
-  // Terraced pocket garden east of the exchange, divided by a through path.
-  for (const [x, w] of [
-    [830, 58],
-    [922, 42],
-  ]) {
-    // Leave the full curb and crossing approach free below the flower beds.
+  for (const {left:x,right,top,bottom} of financeGardens) {
+    const w=right-x;
+    lotFloor(c,'grass',x,top,w,bottom-top,3);
+    for(const edge of [x,right-11])grove(c,edge,top,edge+11,bottom);
+    gardenFence(c,x+1,right-1,bottom);
     c.save();
-    c.translate(0,563);
-    c.scale(1,.77);
-    c.translate(0,-565);
-    r(x - 1, 565, w + 2, 37, '#826449');
-    r(x, 566, w, 34, '#ead2a3');
-    r(x + 1, 567, w - 2, 32, '#64954b');
-    turf(c, x + 1, 567, w - 2, 32);
-
+    c.translate(x+w/2,top);
+    c.scale(.72,.52);
+    c.translate(-x-w/2,-565);
     // Two winding perennial borders around a stone birdbath.
     const mid = x + w / 2;
     for (let i = 0; i < 42; i++) {
@@ -777,7 +772,7 @@ export function* coast(
     disc(mid, 582.7, 2.8, '#44a8ae');
     disc(mid - 1, 581.8, 1, '#bdffef');
     c.restore();
-    for(const u of [x+8,x+w-8])prop('tree',u,576,.5);
+
     layers.push({
       x: mid * 2,
       y: 1154,

@@ -405,3 +405,12 @@ it('keeps the theatre garden gates connected and the hedges clear',()=>{
     for(const x of [372,400])expect(network.walkable(x/4,y/4),[x,y].join(",")).toBe(false);
   }
 });
+
+it('takes the finance promenade around both gardens to the quay crossing', async()=>{
+  const {financeGardens}=await import('./commercialPlan');
+  for(const {left,right,top,bottom} of financeGardens){
+    for(let x=left;x<=right;x+=4)for(let y=top;y<=bottom;y+=4)
+      expect(network.walkable(x/4,y/4),[x,y].join(',')).toBe(false);
+  }
+  for(let x=816;x<=968;x+=4)expect(network.walkable(x/4,147),String(x)).toBe(true);
+});

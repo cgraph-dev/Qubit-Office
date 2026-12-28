@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — desvia o passeio do distrito financeiro dos canteiros e preserva o acesso à faixa do cais.
 - Cidade — recua quatro fachadas do leste para criar jardins laterais contínuos, com as entradas no eixo das calçadas.
 - Cidade — concentra árvores em bosques junto às casas, pátios e praças, com copas em alturas diferentes e cercas vivas entre os lotes.
 - Cidade — liga o farol à lagoa por um píer e dois caminhos no novo promontório arborizado.

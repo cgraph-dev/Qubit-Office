@@ -45,3 +45,9 @@ export const passages = [
   {...wing("brokerage",-1,22),floors:4,finish:"studio",kind:"studio"},
   {...wing("exchange",1,23),floors:4,finish:"civic",kind:"gallery"},
 ] as const;
+
+// The birdbath gardens sit between the entrance paths and the quay curb.
+export const financeGardens = [
+  {left:828,right:876,top:564,bottom:584},
+  {left:928,right:960,top:564,bottom:584},
+];
