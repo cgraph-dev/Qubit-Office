@@ -1031,3 +1031,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Connect both terminal flanks to the stadium loop. Correct the western turn caught by the runway clearance test and replace the path cap covering the stadium entrance. Exercise the airport parking route with the east half of the stadium ring blocked.
 - [x] 444 tests passed in 54 focused suites. Typecheck, production build and diff check passed. Captured 78 frames per browser in Chromium, Firefox and WebKit. Inspected selected island, stadium, gate, day/night and runway approach views. See ~/Projects/Qubit-City-Review/map-audit/north-bowl/{changes,compare}.jpg.
 - [ ] The city remains asymmetric with a long eastern beach and a narrow western core. Continue the western relief and district layout. Interactive navigation, real-time boarding, performance and exhaustive frame review remain unverified.
+
+### North Ridge | ac8380e6
+- [x] Extend the western landform above Hillside. Connect both decks, the mountain loop and the river crossings to six addressable garden homes. Add a searchable North Ridge destination and chart geometry.
+- [x] Repair the contour line across the peaks and open the lake outlet after the first capture. Typecheck, production build and diff check passed. Walking distance timed out during concurrent capture, then passed alone and in the final 445-test, 54-suite run.
+- [x] Captured 86 frames each in Chromium, Firefox and WebKit. Inspected selected overview, village day/night, bridge and mountain views. Evidence in ~/Projects/Qubit-City-Review/map-audit/summit/{changes,compare}.jpg.
+- [ ] Reorganize existing central blocks and the long eastern waterfront. Refine the river mouth and angular trail bends. Interactive wayfinding, live visits, performance and exhaustive frame review remain unverified.
