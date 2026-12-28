@@ -10,7 +10,7 @@ type C=CanvasRenderingContext2D;
 // Open ends lie inland. Only exposed banks get surf, so an old shore
 // cannot leave a pair of sand stripes running through the new woodland.
 const northBank='M2072 -1124 C2116 -914 2364 -876 2448 -1136 Q2482 -1270 2540 -1340';
-const inletBank='C2450 -72 2410 -132 2340 -104 Q2290 -84 2250 -82';
+const inletBank='C2434 -142 2414 -60 2388 -88 Q2342 -130 2232 -88';
 // A single southern bluff backs the four slips. The yacht club and
 // lighthouse form its two outer points, with open sea between them.
 const westBank='M2672 1392 C2780 1332 2844 1528 2984 1516';
@@ -58,8 +58,16 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       c.lineWidth=width;c.strokeStyle=color;c.stroke(p);
     };
     if(index===0){
-      stroke(shore,48,'#45cfca');stroke(shore,34,'#c1fff4');
-      stroke(shore,31,'#b48460');stroke(shore,27,'#fce19f');stroke(shore,9,'#94a656');
+      const north=new Path2D(northBank);
+      stroke(north,48,'#45cfca');stroke(north,34,'#c1fff4');
+      stroke(north,31,'#b48460');stroke(north,27,'#fce19f');stroke(north,9,'#94a656');
+      // Stop the painted bank where it meets the existing airport grass.
+      const bend=new Path2D(edges[1]);
+      for(const [width,color] of [[22,'#60d5ca'],[15,'#895d49'],[12,'#ffe19f']] as const){
+        const edge=c.createLinearGradient(2370,0,2440,0);
+        edge.addColorStop(0,color+'00');edge.addColorStop(.47,color);edge.addColorStop(1,color+'00');
+        c.strokeStyle=edge;c.lineWidth=width;c.stroke(bend);
+      }
     }else{
       stroke(shore,30,'#a4eee0');stroke(shore,24,'#c58651');stroke(shore,20,'#ffe19f');
     }
@@ -100,14 +108,18 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       // very same river centreline used by the headland and minimap.
       c.save();c.beginPath();c.rect(2200,-180,318,168);c.clip();
       const stream=new Path2D(alpineRiver);
-      const pool=new Path2D('M2340 -88 C2368 -142 2414 -130 2455 -107 Q2486 -71 2441 -40 C2396 -20 2392 -84 2340 -88Z');
-      stroke(pool,15,'#56693a');stroke(pool,10,'#c7ab73');stroke(pool,5,'#99ead8');
+      // Banks dissolve into the strait before the first road bridge.
       c.lineCap='round';
-      stroke(stream,34,'#485a45');stroke(stream,31,'#aaa47a');
-      stroke(stream,25,'#9ae6d3');stroke(stream,21,'#388ea1');
-      const inlet=c.createLinearGradient(2350,-94,2460,-80);
-      inlet.addColorStop(0,'#388ea1');inlet.addColorStop(.65,'#18567d');inlet.addColorStop(1,'#4ab6ae');
-      c.fillStyle=inlet;c.fill(pool);
+      for(const [width,color] of [[34,'#485a45'],[31,'#aaa47a'],[25,'#9ae6d3'],[21,'#388ea1']] as const){
+        const tint=c.createLinearGradient(2330,-94,2370,-54);
+        tint.addColorStop(0,color);tint.addColorStop(width===21?.99:.65,color+'00');
+        c.lineWidth=width;c.strokeStyle=tint;c.stroke(stream);
+      }
+      // Spread the current into a broad fan between the two headlands.
+      const fan=c.createLinearGradient(0,-95,0,-18);
+      fan.addColorStop(0,'#388ea1');fan.addColorStop(.52,'#318fa9d9');fan.addColorStop(1,'#3197af00');
+      c.fillStyle=fan;
+      c.fill(new Path2D('M2328 -106 Q2386 -110 2411 -64 Q2415 -38 2410 -12 H2359 Q2372 -84 2328 -85Z'));
       c.restore();
     }
     const trees:SaddleTree[]=[];

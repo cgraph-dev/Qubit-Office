@@ -89,9 +89,9 @@ export function alpineLife(c: C, t: number,night:number) {
   // A pair of stags and two fawns graze on the open snow below the scree.
   for (const [x, y, size, phase] of [
     [-96,-12,1,0],
-    [-120,-3,.68,2],
-    [-70,-39,1,4],
-    [-112,-42,.7,1],
+    [-144,1,.68,2],
+    [-70,-44,1,4],
+    [-138,-40,.7,1],
   ]) {
     // Slow at the ends of the grazing patch. The hooves settle during a dip.
     const cycle=t*.22+phase;
@@ -139,7 +139,7 @@ export function alpineLife(c: C, t: number,night:number) {
   // Arctic hares bound in short bursts, then pause with ears up.
   for (let i = 0; i < 3; i++) {
     const a = i * 2 + t * 0.33,
-      u = -88 + i * 11 + 12 * Math.sin(a),
+      u = -105 + i * 24 + 6 * Math.sin(a),
       v = 6 + i * 5;
     const hop = Math.max(0, Math.sin(t * 5 + i)) * Math.abs(Math.cos(a)) * 4;
     oval(c, u, v, 5, 1.3, '#43558577');

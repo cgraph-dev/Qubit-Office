@@ -594,16 +594,16 @@ function bayLife(c: C, t: number) {
     c.restore();
   }
 
-  if (!visible(887, beachPier + 28, 144, 32)) return;
-  for (let j = 0; j <= 12; j++) {
-    const u = 767 + j * 20;
-    const v = beachPier + 45 + Math.sin(t * 3 + j);
+  if (!visible(872, beachPier - 22, 144, 32)) return;
+  for (const left of [762,918]) for(let j=0;j<5;j++){
+    const u = left + j * 14;
+    const v = beachPier - 11 + Math.sin(t * 3 + j);
     r(u - 3, v, 6, 2, '#236888');
     r(u - 2, v - 3, 4, 4, j % 2 ? pale : '#fa6432');
   }
   for (const [i, cap] of ['#f35549', '#ffbd35', '#88fcbd'].entries()) {
-    const u = 806 + i * 78 + 29 * Math.sin(t * 0.38 + i);
-    const v = beachPier + 18 + (i % 2) * 12 + Math.sin(t * 4 + i);
+    const u = [777,809,946][i] + 10 * Math.sin(t * 0.38 + i);
+    const v = beachPier - 24 + (i % 2) * 3 + Math.sin(t * 4 + i);
     c.save();
     c.translate(u,v);
     c.scale(.72,.72);

@@ -109,6 +109,7 @@ export function coastalBelt(c:C,shore:Path2D){
       if(!c.isPointInPath(shore,p.x,p.y))continue;
       // Mainland is composited last. Keep the underlying tree sprites
       // fully outside that layer, including crowns that lean over the join.
+      if(a<2445 && b<0 && b> -155)continue;
       if(a<2610){
         c.lineWidth=46;
         if(c.isPointInPath(saddle,p.x,p.y)||c.isPointInStroke(saddle,p.x,p.y)||

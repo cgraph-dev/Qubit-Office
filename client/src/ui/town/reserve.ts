@@ -11,7 +11,7 @@ import { groundTiles } from './groundTiles';
 import { streetProp } from './streetProps';
 import { datePalm } from './regional';
 import { gull } from './seaLife';
-import { alpineLake,alpineRiver,estateBank,farmLane,deltaTrails,deltaShore,lagoons } from './reservePlan';
+import { alpineLake,alpineRiver,estateBank,resortBank,tideBridges,farmLane,deltaTrails,deltaShore,lagoons } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -45,7 +45,11 @@ export function mountainWater(c:C){
   const deep=c.createLinearGradient(0,-340,0,-240);
   deep.addColorStop(0,'#1f556a');deep.addColorStop(.55,'#277e96');deep.addColorStop(1,'#58beb6');
   c.fillStyle=deep;c.fill(pool);
+  // The downstream bank is owned by the saddle. Stop the opaque
+  // upstream stroke inside the overlap, before the translucent estuary.
+  c.save();c.beginPath();c.rect(1700,-420,570,460);c.clip();
   edge(c,stream,[[34,'#485a45'],[31,'#aaa47a'],[25,'#9ae6d3'],[21,'#388ea1']]);
+  c.restore();
   c.fillStyle=deep;c.fill(pool);
   c.save();c.clip(pool);
   for(const [w,col] of [[22,'#1b385545'],[12,'#66c7b855'],[4,'#ceffda85']] as const){
@@ -135,11 +139,20 @@ export function* buildDelta(){
   const walk=trailPath(deltaTrails);
   c.save();
   // Both necks continue under the city. Sand belongs on the exposed banks.
-  c.clip(new Path2D('M0 600 H720 V810 H1000 V600 H1808 V980 H2268 V1360 H2880 V1684 H0Z'));
+  c.clip(new Path2D('M0 600 H720 V810 H1000 V600 H1808 V980 H2600 V1360 H2880 V1684 H0Z'));
   edge(c,land,[[58,'#13b8be55'],[40,'#69e7d59c'],[32,'#d7fff1'],[29,'#c89465'],[26,'#ffde98'],[8,'#b59f57']]);
   c.restore();
-  edge(c,new Path2D('M2192 832 '+estateBank),[[22,'#95e8de'],[16,'#c89465'],[13,'#ffe19f']]);
+  c.save();
+  c.clip(new Path2D('M2160 600H2460V980H2160Z'));
+  edge(c,new Path2D('M2192 832 '+estateBank+' '+resortBank),[[22,'#95e8de'],[16,'#c89465'],[13,'#ffe19f']]);
+  c.restore();
   meadowMaterial(c,land);
+  // A dry neck keeps the farm attached even with the strait open.
+  // Leave the two swimming coves on either side of the farm walk.
+  c.save();
+  c.clip(new Path2D('M810 770H926V810H810Z'));
+  edge(c,land,[[12,'#72decd'],[9,'#bc8855'],[7,'#ffde98']]);
+  c.restore();
   // A windbreak follows the cove all the way up to the eastern footbridge.
   const windbreak=mulberry32(2137);
   c.lineWidth=44;
@@ -156,7 +169,11 @@ export function* buildDelta(){
   tide.addColorStop(0,'#1a536e');tide.addColorStop(.52,'#217f8a');tide.addColorStop(1,'#58b8a2');
   c.fillStyle=tide;c.fill(water);
   c.save();c.clip(water);edge(c,water,[[26,'#7adcc033'],[11,'#8de7bf55'],[3,'#daffe5aa']]);c.restore();
+  // The upper promenade crosses the existing paving between the stalls
+  // and pier. Only draw gravel from the first dry step south.
+  c.save();c.beginPath();c.rect(0,600,700,1100);c.rect(700,773,360,925);c.rect(1060,600,1820,1100);c.clip();
   ridgeTrail(c,walk,deltaTrails,.74);
+  c.restore();
   paintCycleways(c,'delta');
   // Orchard windbreaks line the farm lane between the quay and the mill.
   for(const x of [834,902])for(let y=854;y<1160;y+=22){
@@ -212,6 +229,7 @@ export function* buildDelta(){
   }
   // Continue the boardwalk over the opaque sand and grass of this tile.
   pier(c,...lagoonPier);
+  for(const deck of tideBridges)bridge(c,deck);
   const draw=yield* groundTiles(tile);
   return (ctx:C)=>{
     ctx.save();ctx.translate(0,1200);draw(ctx);ctx.restore();

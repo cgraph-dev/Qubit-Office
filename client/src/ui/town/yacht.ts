@@ -1,3 +1,4 @@
+import { track } from './streetTrack';
 // Orthographic projection shared by the hull, deck fittings, wake and route audit.
 export const berths = [
   [1816, 710],
@@ -75,11 +76,33 @@ function paintRamp(c:CanvasRenderingContext2D,ramp:NonNullable<ReturnType<typeof
     }
 }
 
-export function crossing(c: CanvasRenderingContext2D, t: number) {
-  const p = shuttle(t);
-  const view = c.getTransform();
-  if ((p.x + 132) * view.a + view.e < 0 || (p.x - 132) * view.a + view.e > c.canvas.width) return;
-  const ramp = gangway(t);
+// A separate coastal sailing leaves the passenger timetable and its
+// gangway windows intact. Orient the hull in unprojected water coordinates.
+const course=track('M2228 698 C2320 676 2402 646 2402 764 C2402 930 2384 1000 2404 1180 C2424 1360 2392 1440 2464 1520 Q2520 1576 2640 1576');
+export const coastalLeg=46;
+export function coastalPose(t:number){
+  const phase=t%(2*coastalLeg);
+  const back=phase>=coastalLeg;
+  const age=phase%coastalLeg;
+  const u=Math.min(1,age/(coastalLeg-4));
+  const progress=(1-Math.cos(u*Math.PI))/2;
+  const at=(back?1-progress:progress)*(course.length-1);
+  const i=Math.min(course.length-2,Math.floor(at)),p=course[i],q=course[i+1];
+  const a=course[Math.max(0,i-5)],b=course[Math.min(course.length-1,i+5)];
+  const turn=Math.max(0,(age-coastalLeg+4)/4);
+  const angle=Math.atan2((b.y-a.y)/.55,b.x-a.x)+(back?Math.PI:0)+turn*Math.PI;
+  return {x:p.x+(q.x-p.x)*(at-i),y:p.y+(q.y-p.y)*(at-i),angle,speed:Math.sin(u*Math.PI)};
+}
+export function crossing(c:CanvasRenderingContext2D,t:number){
+  drawYacht(c,t,shuttle(t),gangway(t));
+}
+export function coastalYacht(c:CanvasRenderingContext2D,t:number){
+  drawYacht(c,t,coastalPose(t));
+}
+function drawYacht(c:CanvasRenderingContext2D,t:number,p:ReturnType<typeof shuttle>,ramp?:ReturnType<typeof gangway>){
+  const view=c.getTransform();
+  if((p.x+132)*view.a+view.e<0||(p.x-132)*view.a+view.e>c.canvas.width||
+     (p.y+100)*view.d+view.f<0||(p.y-110)*view.d+view.f>c.canvas.height)return;
   if (ramp && ramp.y < p.y) paintRamp(c,ramp);
   c.save();
   c.translate(0, Math.sin(t * 2.7) * 0.55);

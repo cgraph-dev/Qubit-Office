@@ -91,3 +91,26 @@ it('lands at the deck edge through both turns, without a gap above the waterline
     expect(ramp.end).toBeCloseTo(y+Math.sin(time*2.7)*.55);
   }
 });
+
+it('sails past both footbridges into open sea and returns without a jump',async()=>{
+  const {coastalPose,coastalLeg}=await import('./yacht');
+  const {tideBridges}=await import('./reservePlan');
+  const crossings=tideBridges.map(()=>0);
+  let prev=coastalPose(0);
+  for(let frame=1;frame<=60*coastalLeg;frame++){
+    const p=coastalPose(frame/30);
+    expect(Math.hypot(p.x-prev.x,p.y-prev.y)).toBeLessThan(2);
+    expect(Math.cos(p.angle-prev.angle)).toBeGreaterThan(.99);
+    tideBridges.forEach(([left,y,right],index)=>{
+      if((prev.y<y)!==(p.y<y)){
+        crossings[index]++;
+        expect(p.x).toBeGreaterThan(left+20);
+        expect(p.x).toBeLessThan(right-20);
+      }
+    });
+    prev=p;
+  }
+  expect(crossings).toEqual([2,2]);
+  expect(coastalPose(coastalLeg).y).toBeGreaterThan(1550);
+  expect(prev).toEqual(coastalPose(0));
+});

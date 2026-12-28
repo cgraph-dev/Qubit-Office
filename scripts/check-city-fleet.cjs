@@ -11,6 +11,8 @@ const path = require('node:path');
         resolveDir: path.resolve(__dirname, '../client/src/ui/town'),
         contents: `
  import {track} from './streetTrack';
+ import {coastalPose,coastalLeg,project,hull,shuttle} from './yacht';
+ import {districtShore} from './expansion';
  import {deltaShore} from './reservePlan';
  import {vehicleRoutes,shoreline,boardwalks} from './geography';
  import {sailings,outline,sailingAt,model,vessel} from './harborFleet';
@@ -59,6 +61,23 @@ const path = require('node:path');
      frames++;
    }
  }
+ const resort=new Path2D(districtShore);
+ const boundary=hull.flatMap(([x,y],i)=>{
+   const [u,v]=hull[(i+1)%hull.length];
+   const steps=Math.ceil(Math.hypot(u-x,v-y)/2);
+   return Array.from({length:steps},(_,j)=>[x+(u-x)*j/steps,y+(v-y)*j/steps]);
+ });
+ let coastalFrames=0;
+ for(let i=0;i<2*coastalLeg*30;i++){
+   const t=i/30,pose=coastalPose(t),other=shuttle(t);
+   if(Math.hypot(pose.x-other.x,(pose.y-other.y)/.55)<100)hits.add('yacht separation');
+   for(const [u,v] of boundary){
+     const [x,y]=project(pose,u,v);
+     if([land,lowland,resort,dock].some(mask=>c.isPointInPath(mask,x,y)))
+       hits.add('coastal grounding '+Math.floor(t));
+   }
+   coastalFrames++;
+ }
  const missing=[];
  for(let row=0; row<18;row++) for(let col=0;col<8;col++){
    const x=col*120,y=row*100,angle=col*Math.PI/4;
@@ -86,7 +105,7 @@ const path = require('node:path');
  c.globalCompositeOperation='destination-over';
  c.fillStyle='#267795';c.fillRect(0,1200,960,400);
  c.fillStyle='#56586b';c.fillRect(0,0,960,1800);
- return {frames, maxError, hits:[...hits], missing};
+ return {frames, coastalFrames, maxError, hits:[...hits], missing};
  };`,
       },
       bundle: true,
