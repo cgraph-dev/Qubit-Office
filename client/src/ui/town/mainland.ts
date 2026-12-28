@@ -1,4 +1,4 @@
-import { alpineRiver } from './reservePlan';
+import { alpineRiver, alpineTrails } from './reservePlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { bluffReturn, surfWest, surfY } from './southBeachPlan';
 import { mulberry32 } from '../../../../shared/hash';
@@ -53,17 +53,25 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       trail.moveTo(1800,-756);trail.lineTo(1960,-640);trail.lineTo(1712,-608);
       // Cross the last strip of woodland to meet the west zebra.
       trail.moveTo(2520,-468);trail.lineTo(2568,-468);
-      trail.moveTo(2144,-368);trail.lineTo(2180,-288);trail.lineTo(2152,-196);
+      trail.addPath(trailPath(alpineTrails));
     }
     const stroke=(p:Path2D,width:number,color:string)=>{
       c.lineWidth=width;c.strokeStyle=color;c.stroke(p);
     };
-    stroke(shore,30,'#a4eee0');stroke(shore,24,'#c58651');stroke(shore,20,'#ffe19f');
+    if(index===0){
+      stroke(shore,48,'#45cfca');stroke(shore,34,'#c1fff4');
+      stroke(shore,31,'#b48460');stroke(shore,27,'#fce19f');stroke(shore,9,'#94a656');
+    }else{
+      stroke(shore,30,'#a4eee0');stroke(shore,24,'#c58651');stroke(shore,20,'#ffe19f');
+    }
     meadowMaterial(c,land);
     if(index===0){
       const slope=c.createLinearGradient(0,-1650,0,-800);
       slope.addColorStop(0,'#426969');slope.addColorStop(.55,'#325840bb');slope.addColorStop(1,'#69953400');
-      c.fillStyle=slope;c.fill(land);
+      c.save();c.clip(land);c.fillStyle=slope;c.fillRect(x,y,w,h);
+      const forestLight=c.createLinearGradient(2390,0,2570,0);
+      forestLight.addColorStop(0,'#82ac5900');forestLight.addColorStop(1,'#82ac59');
+      c.fillStyle=forestLight;c.fillRect(2390,y,172,510);c.restore();
     }
     if(index===1){
       // A low rocky spit separates the planted bank from the sand.
@@ -81,7 +89,12 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       // Join on the straight section, hiding the duplicate round cap
       // while keeping the eastern approach open to the crossing.
       c.save();c.beginPath();c.rect(1820,y,w,h);c.clip();
+      const cut=-570;
+      c.save();c.beginPath();c.rect(x,y,w,cut-y);c.clip();
       ridgeTrail(c,trail,[...paths,[1800,-756,1960,-640,1712,-608]]);
+      c.restore();
+      c.beginPath();c.rect(2130,cut,500,340);c.clip();
+      ridgeTrail(c,trail,[...paths,...alpineTrails],.68);
       c.restore();
     }else ridgeTrail(c,trail,paths,.8);
     if(index===0){
@@ -89,9 +102,14 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       // very same river centreline used by the headland and minimap.
       c.save();c.beginPath();c.rect(2200,-180,318,168);c.clip();
       const stream=new Path2D(alpineRiver);
+      const pool=new Path2D('M2340 -88 C2368 -142 2414 -130 2455 -107 Q2486 -71 2441 -40 C2396 -20 2392 -84 2340 -88Z');
+      stroke(pool,15,'#56693a');stroke(pool,10,'#c7ab73');stroke(pool,5,'#99ead8');
       c.lineCap='round';
       stroke(stream,34,'#485a45');stroke(stream,31,'#aaa47a');
       stroke(stream,25,'#9ae6d3');stroke(stream,21,'#388ea1');
+      const inlet=c.createLinearGradient(2350,-94,2460,-80);
+      inlet.addColorStop(0,'#388ea1');inlet.addColorStop(.65,'#18567d');inlet.addColorStop(1,'#4ab6ae');
+      c.fillStyle=inlet;c.fill(pool);
       c.restore();
     }
     const trees:SaddleTree[]=[];
@@ -108,14 +126,17 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       for(let a=x+8;a<x+w;a+=14){
         const u=Math.floor(a+random()*11),v=Math.floor(b+random()*10);
         const px=2*(u-x),py=2*(v-y);
-        if(!c.isPointInPath(land,px,py))continue;
+        // Carry the wood across the airport tile boundary. A straight
+        // cut at x=2560 would expose a slice of the older coastal belt.
+        const belt=index===0 && v< -880 && v> -1300 && u>=2540 && u<2592+18*Math.sin(v/39);
+        if(!belt&&!c.isPointInPath(land,px,py))continue;
         c.lineWidth=46;
         if(c.isPointInStroke(trail,px,py)||c.isPointInStroke(trail,px,py-40)||
            c.isPointInStroke(shore,px,py))continue;
         if(index===0 && (v> -142 || u<1990&&v< -710 || u<2210&&v> -420 || u>2652&&v> -530))continue;
         if(index===1 && (u<2820 && v<1344 || v<1100))continue;
-        if(index===0 && u>2120 && Math.sin(u/56+v/75)+Math.cos(v/46)<.36)continue;
-        if(random()<.18+.28*Math.sin(u/42+v/75)+.2*Math.cos(v/31))continue;
+        if(index===0 && v> -924 && u>2120 && Math.sin(u/56+v/75)+Math.cos(v/46)<.36)continue;
+        if(random()<(index===0 && u>2420 && v< -905?.13:.18+.28*Math.sin(u/42+v/75)+.2*Math.cos(v/31)))continue;
         const k=.62+.52*random();
         const s=streetProp(random()<(index===0?.48:.12)?'pine':'tree',u,v,0,true);
         trees.push({x:u,y:v,k,tree:s});

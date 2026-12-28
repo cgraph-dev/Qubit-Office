@@ -5,7 +5,7 @@ import { cottagePaths } from './residential';
 export const ridgePaths = [
   ...cottagePaths,
   ...alpineTrails,
-  [1784,-352,1764,-368], [2152,-196,2176,-192],
+  [1784,-352,1764,-368,1764,-372,1784,-356,1784,-352], [2152,-196,2176,-192,2176,-188,2152,-192,2152,-196],
   [536,-152,560,-180,596,-192,656,-180,708,-156,740,-128],
   [812,-84,844,-68,844,-12,808,-12],
   // Follow the dry side of the creek. Keep the bird hides off the through path.

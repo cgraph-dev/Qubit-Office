@@ -92,7 +92,7 @@ export function coastalBelt(c:C,shore:Path2D){
     for(let i=0;i<rest.length;i+=2)trail.lineTo(rest[i],rest[i+1]);
   }
   c.save();
-  c.clip(shore);
+  // Test the root against land, leaving the full crown above the coast.
   for(let y=-headlandNorth;y<760;y+=11){
     if(m.f+(y+12)*m.d<0||m.f+(y-60)*m.d>c.canvas.height)continue;
     for(let x=2310;x<eastLimit;x+=13){

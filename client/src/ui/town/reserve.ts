@@ -1,3 +1,4 @@
+import { meltwater } from './summitPlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { lagoonPier } from "./geography";
 import { pier } from "./waterfront";
@@ -49,6 +50,20 @@ export function mountainWater(c:C){
   c.save();c.clip(pool);
   for(const [w,col] of [[22,'#1b385545'],[12,'#66c7b855'],[4,'#ceffda85']] as const){
     c.strokeStyle=col;c.lineWidth=w;c.stroke(pool);
+  }
+  c.restore();
+  // Cut both mouths through the bank highlight, fading to lake water
+  // before the channel centre lines terminate inside the pool.
+  c.save();
+  c.lineCap='round';
+  c.beginPath();c.rect(1830,-360,155,126);c.clip();
+  for(const [path,size,y0,y1,color] of [
+    [new Path2D(meltwater),48,-352,-308,'#298fa1'],
+    [stream,21,-232,-276,'#388ea1'],
+  ] as const){
+    const blend=c.createLinearGradient(0,y0,0,y1);
+    blend.addColorStop(0,color);blend.addColorStop(.64,color);blend.addColorStop(1,color+'00');
+    c.strokeStyle=blend;c.lineWidth=size;c.stroke(path);
   }
   c.restore();
 }
