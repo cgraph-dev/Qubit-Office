@@ -34,8 +34,8 @@ export const cottages = [
 const terraces = [
   // The spring stays open on the east. Two short shared lanes on the
   // west take four houses out of the cramped three-across block.
-  [1240, 232, 240],
-  [1284, 232, 240],
+  [1240, 236, 240],
+  [1284, 236, 240],
   [1244, 296, 304],
   [1144, 320, 328],
   [1188, 320, 328],

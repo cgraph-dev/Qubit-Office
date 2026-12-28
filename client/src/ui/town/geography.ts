@@ -340,7 +340,7 @@ export const verticalCrossings = [
 ] as const;
 export const crossings = [
   [464, 16],
-  [664, 16],
+  [676, 16],
   [940, 618],
   [2020, 165],
   [2260, 165],
