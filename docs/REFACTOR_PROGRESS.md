@@ -1166,3 +1166,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Wrapped seeded shade, grass, flowers, sand and rock details across texture edges and corners. Added corner, edge and interior regression cases. Varied the height and density of the low shrub fringe with distance from the airport apron.
 - [x] 53 tests across ten suites, mainland and sea connectivity, typecheck, production build and diff checks passed. Inspected twelve Chromium captures covering the lower lake, saddle and both airport margins by day and night. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges includes grove-review.png (first two rows before left, after right), grove/ and grove- logs.
 - [ ] The island-wide overlap audit remains open. This pass did not address or rerun the previous composite road visibility failures.
+
+### Valley pedestrian circuit | 6ed03eb1
+- [x] Linked both residential rows to a paved east return, two garden paths and two reservable benches. Walk routing and paving share valleyPaving. Separated trees and flower beds after close-up review.
+- [x] 94 tests across 16 suites, typecheck, production build, land/sea connectivity and sidewalk checks (7,937 wide and 2,352 pairs) passed. The secondary entrance simulation now passes the persistent vacancy tracker used in city mode. Without it six lake homes went unvisited. No change to runtime dispatch.
+- [x] Reviewed ten day/night Chromium captures. Evidence under ~/Projects/Qubit-City-Review/map-audit/verges includes garden-review.png (first two rows before left, after right), garden/ and garden- logs.
+- [ ] Island-wide overlap review and prior strict composite road visibility findings remain open. No new composite road audit this pass.

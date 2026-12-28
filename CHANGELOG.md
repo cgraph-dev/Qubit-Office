@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Ligamos as calçadas das 18 casas do vale e criamos um jardim com cercas, canteiros e dois bancos que os moradores podem reservar.
 - Corrigimos a emenda do gramado junto ao lago inferior. A mata nas laterais do aeroporto agora termina em árvores menores e arbustos.
 - Ajustamos as margens na foz do rio da serra e a transição da água na entrada do lago inferior.
 - Reposicionamos as setas da avenida norte antes da faixa de pedestres para que o telhado das casas não esconda as pontas.
