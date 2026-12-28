@@ -1,7 +1,7 @@
 import { nearParking,pickupLights } from './parkingPlan';
 import { duneWalk, duneLights } from './southBeachPlan';
 import { expressY } from './terminalPlan';
-import { stadiumCentre, ringSouth, gateWalk, lakeReturns, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
+import { stadiumCentre, ringSouth, gateWalk, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
 import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
@@ -87,6 +87,9 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     if(crossesStage(x,y,path))return;
     const cap=y-(path?11:17);
     if(nearParking(x,y,8,y-cap))return;
+    if(path && lakeGardens.some(({gate,turn,aisle})=>
+      x>=Math.min(gate,turn)+15 && x<=Math.max(gate,turn)-15 &&
+      y>=574 && cap<=aisle-23))return;
     if(campusRoad(x,y,18,y-cap))return;
     if(bikes.some(b=>x>=b.left-4 && x<=b.right+4 && cap<=b.y+3 && y+2>=b.y-3))return;
     if(wings.some(b=>x>=b.left && x<=b.right && y+2>=b.top && cap<=b.bottom))return;

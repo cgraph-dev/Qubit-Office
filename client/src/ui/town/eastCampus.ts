@@ -306,8 +306,15 @@ export function eastCampus(c:C){
     if(view.f+700*view.d<c.canvas.height)cove(c);
     if(view.e+4600*view.a<c.canvas.width){
       lakePark(c);
-      for(let x=4880;x<5520;x+=26)
-        if(crossings.every(gate=>Math.abs(x-gate)>32))planting(c,x,718,x);
+      for(let x=4880;x<5520;x+=26){
+        if(crossings.some(gate=>Math.abs(x-gate)<=32))continue;
+        if(lakeGardens.some(({gate})=>Math.abs(gate-x)<28))continue;
+        // Reserve the entire crown above the root, including the cypress tip.
+        const garden=lakeGardens.find(({gate,turn})=>(x-gate)*(x-turn)<=0);
+        const scale=garden?(718-garden.aisle-roadspec.pedestrian.sidewalk-4)/49:1;
+        c.save();c.translate(x,718);c.scale(scale,scale);c.translate(-x,-718);
+        planting(c,x,718,x);c.restore();
+      }
     }
   }
   if(view.f+(arena.y-700)*view.d<c.canvas.height && view.f+(arena.y+700)*view.d>0){
