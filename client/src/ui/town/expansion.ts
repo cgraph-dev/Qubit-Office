@@ -1,3 +1,4 @@
+import { lakeWalks } from './stadiumPlan';
 import { homeWalks } from './gardenStreets';
 import { southRoad, southSeats, southShore, southWalks } from './southBeachPlan';
 import { inlet, islandSeat, quaySeats } from './marinaPlan';
@@ -128,7 +129,7 @@ export const gardenEntries = (['farm','garden'] as const).map(id=>{
   return {x,y,width:width*gardenGateWidth/384,end:id==='farm'?1472:1040};
 });
 // Connect both stadium gates to the airport bus loop and park.
-export const stadiumRing='M4532 112V-12Q4532 -460 4980 -460H6060Q6508 -460 6508 -12V340Q6508 784 6060 784H4980Q4532 784 4532 340V260';
+export const stadiumRing='M4532 112V-428Q4532 -876 4980 -876H6060Q6508 -876 6508 -428V340Q6508 784 6060 784H4980Q4532 784 4532 340V260';
 export const stadiumCircuit = 'M4060 64H4112Q4132 64 4132 44V40Q4132 16 4156 16H4496Q4532 16 4532 52V324Q4532 364 4492 364H4160Q4128 364 4128 396 '+stadiumRing+' '+southRoad;
 // The two entry paths run between tennis and the shore. Keep the deck
 // anchors on land on both sides of the tidal channel.
@@ -139,7 +140,7 @@ export const lookoutWalk=[
   channelDeck.west,channelDeck.y,channelDeck.east,channelDeck.y,
   4456,-172,4484,-124,4472,-72,lookoutGates[1],-36,lookoutGates[1],40,
 ];
-export const northConcourse=[4592,192,4592,12,4672,-172,4840,-324,5032,-400,6008,-400,6200,-324,6368,-172,6452,12,6452,192];
+export const northConcourse=[4592,192,4592,-404,4672,-588,4840,-740,5032,-816,6008,-816,6200,-740,6368,-588,6452,-404,6452,192];
 const stadiumSeats=[[5392,748],[5648,748],[4188,320],[4464,320]] as const;
 export const stadiumWalks = [
   ...stadiumSeats.map(([x,y])=>[x,y,x,y===748?740:332]),
@@ -149,7 +150,7 @@ export const stadiumWalks = [
   [4376,40,4376,332],
   [4376,304,4508,304],
   [4508,192,4592,192,4592,300,4640,476,4800,652,4980,740,6060,740,6240,652,6400,476,6452,300,6452,192],
-  [5520,740,5520,732],
+  ...lakeWalks,
 ];
 export const coveWalks = [
   [4144,804,4464,804,4464,872,4304,872,4304,804],
@@ -260,7 +261,7 @@ export function shoreActivity([x,y,w,h]:readonly number[]) {
 }
 
 export const districtShore =
-  'M2460 112 C2460 -4 2398 -42 2440 -150 Q2472 -204 2468 -288 C2456 -512 2612 -466 2696 -530 C2820 -600 2916 -486 3072 -512 S3272 -570 3432 -526 Q3532 -490 3652 -534 C3840 -612 3956 -510 4024 -470 Q4112 -428 4116 -344 C4124 -272 4220 -324 4252 -244 C4292 -144 4208 -152 4228 -84 Q4240 -44 4280 -48 C4336 -56 4368 -6 4400 -80 C4428 -144 4344 -198 4416 -268 Q4472 -324 4528 -316 Q4560 -396 4632 -444 Q4728 -500 4832 -480 C5056 -458 5140 -606 5316 -536 C5504 -462 5552 -542 5756 -530 Q5880 -518 6008 -552 C6256 -584 6248 -434 6392 -396 Q6520 -354 6516 -168 C6524 -98 6612 -36 6572 156 Q6540 260 6572 374 C6636 524 6512 530 6480 636 ' + southShore + 'L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 ' + inlet + 'Z';
+  'M2460 112 C2460 -4 2398 -42 2440 -150 Q2472 -204 2468 -288 C2456 -512 2612 -466 2696 -530 C2820 -600 2916 -486 3072 -512 S3272 -570 3432 -526 Q3532 -490 3652 -534 C3840 -612 3956 -510 4024 -470 Q4112 -428 4116 -344 C4124 -272 4220 -324 4252 -244 C4292 -144 4208 -152 4228 -84 Q4240 -44 4280 -48 C4336 -56 4368 -6 4400 -80 C4428 -144 4344 -198 4416 -268 Q4472 -324 4456 -452 C4436 -640 4520 -742 4612 -812 Q4736 -920 4872 -912 C4992 -908 5070 -1012 5248 -966 Q5396 -928 5512 -958 C5736 -1020 5796 -916 5992 -964 Q6248 -1000 6328 -850 C6396 -778 6512 -756 6548 -560 Q6616 -416 6568 -276 C6520 -110 6616 -56 6572 156 Q6540 260 6572 374 C6636 524 6512 530 6480 636 ' + southShore + 'L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 ' + inlet + 'Z';
 
 export const airportLink = 'M2520 144H4036 M2800 144V358 M3712 144V358';
 

@@ -1,3 +1,5 @@
+import { headlandNorth, lakeOutline, lakeAxis, stadiumGate } from './stadiumPlan';
+import { groveTrees } from './gardenStreets';
 import { track } from './streetTrack';
 import { mulberry32 } from '../../../../shared/hash';
 import { crossings } from './southBeachPlan';
@@ -84,7 +86,7 @@ export function coastalBelt(c:C,shore:Path2D){
   const trail=channelPath();
   c.save();
   c.clip(shore);
-  for(let y=-550;y<760;y+=11){
+  for(let y=-headlandNorth;y<760;y+=11){
     if(m.f+(y+12)*m.d<0||m.f+(y-60)*m.d>c.canvas.height)continue;
     for(let x=2450;x<6620;x+=13){
       if(m.e+x*m.a< -40||m.e+x*m.a>c.canvas.width+32)continue;
@@ -97,9 +99,9 @@ export function coastalBelt(c:C,shore:Path2D){
       if(p.x< -24||p.x>c.canvas.width+24||!c.isPointInPath(shore,p.x,p.y))continue;
       c.lineWidth=86;
       if(c.isPointInStroke(road,p.x,p.y))continue;
-      if(a>4532 && a<6508 && b> -460 && b<784){
+      if(a>4532 && a<6508 && b> -876 && b<784){
         const dx=Math.max(0,Math.abs(a-5520)-540);
-        const dy=Math.max(0,Math.abs(b-162)-172);
+        const dy=Math.max(0,Math.abs(b+46)-380);
         if(dx*dx+dy*dy<481*481)continue;
       }
       if(a>4070 && a<4532){
@@ -153,7 +155,7 @@ function arenaVerge(c:C){
     const r=583+Math.sin(i*.65)*8;
     const p=onOval(i/230*ovalLength(r),r);
     const x=arena.x+p.x,y=arena.y+p.y;
-    if(Math.abs(x-arena.x)<88||Math.abs(y-192)<46)continue;
+    if(Math.abs(x-arena.x)<88||Math.abs(y-arena.y)<46)continue;
     const u=x*m.a+m.e,v=y*m.d+m.f;
     if(u< -24||u>c.canvas.width+24||v<0||v>c.canvas.height+44)continue;
     c.lineWidth=64;
@@ -239,6 +241,7 @@ export function eastCampus(c:C){
     tennis(c);
     if(view.f+700*view.d<c.canvas.height)cove(c);
     if(view.e+4600*view.a<c.canvas.width){
+      lakePark(c);
       nationalStadium(c);
       arenaVerge(c);
       // Keep trunks clear of the north and south pedestrian approaches.
@@ -250,8 +253,8 @@ export function eastCampus(c:C){
       }
       for(let j=0;j<48;j++){
         const x=4900+j*26;
-        if(x<5060 || x>5980)planting(c,x,-340+Math.sin(j*.5)*9,j);
-        if(Math.abs(x-5520)>95 && x>5060 && x<5980)planting(c,x,727,j);
+        if(x<5060 || x>5980)planting(c,x,arena.y-508+Math.sin(j*.5)*9,j);
+        if(x>5060 && x<5980 && crossings.every(gate=>Math.abs(x-gate)>32))planting(c,x,718,j);
       }
     }
   }
@@ -262,7 +265,7 @@ export function stadiumCrossings(c:C){
   c.save();
   c.lineWidth=1.2;c.strokeStyle=white;c.setLineDash([9,8]);
   const keep=new Path2D();
-  keep.rect(0,-600,6700,2400);
+  keep.rect(0,-headlandNorth,6700,1800+headlandNorth);
   for(const x of lookoutGates)keep.rect(x-10,-2,20,36);
   for(const x of crossings)for(const y of [784,968])keep.rect(x-11,y-18,22,36);
   for(const x of [4992,6048])keep.rect(x-18,766,36,36);
@@ -277,4 +280,93 @@ export function stadiumCrossings(c:C){
   }
   c.restore();
 }
-export const raceDay=stadiumLife;
+
+// The concourse is paved with the rest of the campus. Lay the timber
+// crossing after that pass so its deck meets both paths without a stone stripe.
+export function lakeBridge(c:C){
+  const {box}=tools(c);
+  const x=lakeAxis;
+  c.save();
+  box(x-8,426,27,246,'#15395570');
+  box(x-12,420,24,248,'#523c3e');
+  for(let y=420;y<668;y+=4){
+    box(x-11,y,22,3.5,y%12?'#c27945':'#dc9755');
+    box(x-11,y,22,.7,'#ffce87');
+  }
+  for(const u of [x-11,x+11]){
+    box(u-1,416,2,248,'#673c32');
+    box(u-1,416,.7,248,'#ffcf84');
+    for(let i=0;i<=12;i++){
+      const y=420+i*20;
+      box(u-2,y-6,4,9,ink);
+      box(u-1,y-5,2,7,'#9b6447');
+      box(u-2,y-6,4,2,'#ffd688');
+    }
+  }
+  c.restore();
+}
+
+function lakePark(c:C){
+  const m=c.getTransform();
+  if(m.f+stadiumGate*m.d>c.canvas.height||m.f+740*m.d<0)return;
+  const water=new Path2D(lakeOutline);
+  c.save();
+  for(const [w,color] of [[30,'#63874d'],[19,'#9eb862'],[10,'#f2d594'],[4,'#a4f6db']] as const){
+    c.strokeStyle=color;c.lineWidth=w;c.stroke(water);
+  }
+  const shade=c.createLinearGradient(0,400,0,685);
+  shade.addColorStop(0,'#1c7288');shade.addColorStop(.52,'#219eaa');shade.addColorStop(1,'#58c9b9');
+  c.fillStyle=shade;c.fill(water);
+  const rand=mulberry32(422);
+  c.save();c.clip(water);
+  const {oval,box}=tools(c);
+  for(let i=0;i<460;i++){
+    const x=5190+rand()*658,y=400+rand()*289;
+    box(x,y,2+rand()*11,.9,i%2?'#b9fff95c':'#0a598530');
+    if(i%8===0&&Math.abs(x-lakeAxis)>28){
+      oval(x,y,5,3,'#17667e');oval(x,y-1,5,2.4,'#77b456');
+      if(i%3===0)oval(x,y-3,2,1.5,'#ffbebf');
+    }
+  }
+  c.restore();
+  // Stagger groups on both sides of the walks between the park and track.
+  for(const side of [-1,1]){
+    for(const [offset,y,w,h] of [[415,386,222,132],[408,580,172,80],[508,638,103,63],
+      [672,362,99,93],[55,377,151,35],[260,374,83,42],[303,666,46,46],[67,680,71,39]]){
+      const x=lakeAxis+side*offset-(side<0?w:0);
+      if(m.e+x*m.a>c.canvas.width||m.e+(x+w)*m.a<0)continue;
+      for(const tree of groveTrees(x,y,x+w,y+h)){
+        const u=m.e+m.a*tree.x,v=m.f+m.d*tree.y;
+        c.lineWidth=28;
+        if(c.isPointInPath(water,u,v)||c.isPointInStroke(water,u,v))continue;
+        const sprite=streetProp(tree.pine?'pine':'tree',tree.x,tree.y,0,true);
+        const k=tree.k;
+        c.drawImage(sprite.canvas,tree.x-sprite.ax*k,tree.y-sprite.ay*k,sprite.width*k,sprite.height*k);
+      }
+    }
+  }
+  c.restore();
+}
+
+export function raceDay(c:C,t:number,night:number){
+  stadiumLife(c,t,night);
+  const m=c.getTransform();
+  if(m.f+400*m.d>c.canvas.height||m.f+700*m.d<0||m.e+5200*m.a>c.canvas.width)return;
+  c.save();
+  if(night>0){
+    for(const x of [lakeAxis-11,lakeAxis+11])for(let y=414;y<=654;y+=60){
+      const glow=c.createRadialGradient(x,y,0,x,y,15);
+      glow.addColorStop(0,'#ffec92');glow.addColorStop(1,'#ffb03d00');
+      c.globalAlpha=night*.7;c.fillStyle=glow;c.fillRect(x-15,y-15,30,30);
+      c.fillStyle='#fffbcb';c.fillRect(x-2,y,4,2);
+    }
+  }
+  c.clip(new Path2D(lakeOutline));
+  for(let i=0;i<70;i++){
+    const x=5210+i*137%606,y=421+i*37%247;
+    if(Math.abs(x-lakeAxis)<30)continue;
+    c.fillStyle='#edfff8';c.globalAlpha=.24+.21*Math.sin(t*1.6+i);
+    c.fillRect(x+4*Math.sin(t*.8+i),y,6+i%7,1);
+  }
+  c.restore();
+}

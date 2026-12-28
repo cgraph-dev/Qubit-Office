@@ -22,7 +22,9 @@ import { streetProp } from './streetProps';
 
 // Scenic land beyond the road tunnels, in the same half-scale units as coast.
 // The contour returns along the inside edge, leaving the town and docks clear.
-export const margin = { side: 156, north: 584, south: 48 };
+import { headlandNorth } from './stadiumPlan';
+export const rimNorth = 584;
+export const margin = { side: 156, north: headlandNorth, south: 48 };
 
 export const ridgeLand =
   'M3 773 Q-38 767 -34 680 C-29 598 -146 632 -120 480 C-113 430 -117 367 -78 310 ' +
@@ -44,10 +46,10 @@ const borders = [
 export function* headlands() {
   const tile = document.createElement('canvas');
   tile.width = 3*(cityWidth + 2 * margin.side);
-  tile.height = 3*(margin.north + 800);
+  tile.height = 3*(rimNorth + 800);
   const c = tile.getContext('2d', { willReadFrequently: true })!;
   c.scale(3,3);
-  c.translate(margin.side, margin.north);
+  c.translate(margin.side, rimNorth);
   const mask = terrainProbe(c);
   const probe=(p:Path2D,x:number,y:number,fill=false)=>mask(p,x*3,y*3,fill);
   const land = new Path2D(ridgeLand);
@@ -120,7 +122,7 @@ export function* headlands() {
     const x = jitter() * 868,
       y = -jitter() * 220;
     const px = x + margin.side,
-      py = y + margin.north;
+      py = y + rimNorth;
     c.lineWidth = 35;
     if (probe(river, px, py) || snowDepth(x, y) > 0) continue;
     c.lineWidth = 12;
@@ -242,7 +244,7 @@ export function* headlands() {
       const a = x + rand() * 9,
         b = y + rand() * 8;
       const px = a + margin.side,
-        py = b + margin.north;
+        py = b + rimNorth;
       if (!probe(land, px, py, true)) continue;
       c.lineWidth = 45;
       if (probe(river, px, py) || (a>1760 && b<0 && (probe(alpine,px,py)||probe(pool,px,py,true)))) continue;
@@ -311,12 +313,12 @@ export function* headlands() {
   // once in map space instead of replaying every tree while the camera pans.
   const distant = document.createElement('canvas');
   distant.width = cityWidth + 2*margin.side;
-  distant.height = margin.north + 800;
+  distant.height = rimNorth + 800;
   const grove = distant.getContext('2d', { willReadFrequently: true })!;
   grove.scale(1,groundPitch ** -1);
   for (const [i,{x,y,k,ax,ay,canvas}] of forest.entries()) {
     if(i%512===0) yield;
-    grove.drawImage(canvas,margin.side+x-ax*k,(margin.north+y)*groundPitch-ay*k,
+    grove.drawImage(canvas,margin.side+x-ax*k,(rimNorth+y)*groundPitch-ay*k,
       canvas.width*k,canvas.height*k);
   }
   const canopy = forestLayer(forest);
@@ -335,7 +337,7 @@ export function* headlands() {
       ctx.restore();
     }
     if (m.a<=.48 && !grove.isContextLost?.()) {
-      ctx.drawImage(distant,-margin.side,-margin.north);
+      ctx.drawImage(distant,-margin.side,-rimNorth);
       ctx.restore();
       return;
     }

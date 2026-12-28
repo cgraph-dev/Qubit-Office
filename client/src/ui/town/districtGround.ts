@@ -1,6 +1,7 @@
+import { headlandNorth } from './stadiumPlan';
 import { campusYards, hedge, gardenFence, grove } from './gardenStreets';
 import { southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
-import { coastalBelt, eastCampus, stadiumCrossings, raceDay } from './eastCampus';
+import { lakeBridge, coastalBelt, eastCampus, stadiumCrossings, raceDay } from './eastCampus';
 import { campusBuildings } from './campusBuildings';
 import { marinaDecks, marinaFronts } from './marinaFront';
 import { eastLots } from './eastLots';
@@ -89,8 +90,8 @@ export function districtGround(layers: StreetLayer[]) {
     for(let i=0;i<rest.length;i+=2) cloisters.lineTo(rest[i],rest[i+1]);
   }
   // Construct once in local coordinates, outside the per-tile paint callback.
-  const approach = streetSurface(4344,1520,ctx=>{
-    ctx.translate(-2280,500);
+  const approach = streetSurface(4344,1020+headlandNorth,ctx=>{
+    ctx.translate(-2280,headlandNorth);
     // The parallel shuttle tracks are 20 units apart. Unite their inner
     // edges before tracing the curb, including the two U-turns.
     ctx.lineWidth=roadspec.median.width;
@@ -121,7 +122,7 @@ export function districtGround(layers: StreetLayer[]) {
   // airport/service join cannot smooth into a triangular sidewalk wedge.
   },4,false);
   const airportRoads = new Path2D();
-  airportRoads.addPath(approach,new DOMMatrix().translate(2280,-500));
+  airportRoads.addPath(approach,new DOMMatrix().translate(2280,-headlandNorth));
   return (c: C) => {
     const m = c.getTransform();
     if (2250 * m.a + m.e > c.canvas.width) return;
@@ -139,7 +140,7 @@ export function districtGround(layers: StreetLayer[]) {
     }
     c.save();
     c.clip(shore);
-    turf(c,2280,-584,4344,2288);
+    turf(c,2280,-headlandNorth,4344,1704+headlandNorth);
     // Tint only the inland shoulder, after the opaque meadow. Painting
     // this below turf used to erase the transition across the whole island.
     c.save();
@@ -274,6 +275,7 @@ export function districtGround(layers: StreetLayer[]) {
     c.strokeStyle=sidewalkStone(c);
     c.lineWidth=roadspec.pedestrian.sidewalk*2;
     c.stroke(walks);
+    lakeBridge(c);
     c.fillStyle=c.strokeStyle;
     for(const {x,y,width,end} of gardenEntries)c.fillRect(x-width/2,y,width,end-y);
     c.lineWidth=12;
@@ -339,7 +341,7 @@ export function districtGround(layers: StreetLayer[]) {
     }
     c.save();
     c.beginPath();
-    c.rect(2280,-500,4344,1520);
+    c.rect(2280,-headlandNorth,4344,1020+headlandNorth);
     c.clip();
     paintCycleways(c,true);
     paintSurface(c,airportRoads,pavement,true);

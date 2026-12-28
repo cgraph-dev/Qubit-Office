@@ -39,7 +39,7 @@ import { frontageStop, zooTour } from './excursions';
 import { courtyards, birdSeats } from './courtyards';
 import { ridgeBenches, ridgePaths } from './ridge';
 import { excludeTraffic } from './pavement';
-import { headlands, margin, ridgeLife } from './headlands';
+import { rimNorth, headlands, margin, ridgeLife } from './headlands';
 import { turnSignal, type StreetVehicle } from './vehicles';
 import { seat } from '../../art/town/horticulture';
 import { traffic } from './yielding';
@@ -775,7 +775,7 @@ function* buildHarbor() {
   function paintLand(ctx: CanvasRenderingContext2D) {
     ctx.imageSmoothingEnabled = ctx.getTransform().a < 1.5;
     ctx.save();
-    ctx.translate(-margin.side * 2, -margin.north * 2);
+    ctx.translate(-margin.side * 2, -rimNorth * 2);
     paintRim(ctx);
     ctx.restore();
     paintCoast(ctx);

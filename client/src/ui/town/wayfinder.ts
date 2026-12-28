@@ -1,3 +1,4 @@
+import { lakeAxis, lakeOutline, stadiumGate } from './stadiumPlan';
 import { headlands as sailCapes, harborTrails } from './soundPlan';
 import { deltaShore,alpineLake,alpineRiver,lagoons,deltaTrails,alpineTrails } from './reservePlan';
 import { hillside, hillRoad } from './hillPlan';
@@ -199,6 +200,8 @@ export function wayfinder(
     c.lineWidth=15;
     c.strokeStyle='#c9d8d0';
     for(const lane of [...roadHierarchy.primary,shuttleRoad]) c.stroke(new Path2D(lane));
+    c.fillStyle='#239daa';c.fill(new Path2D(lakeOutline));
+    c.fillStyle='#ffce87';c.fillRect(lakeAxis-10,stadiumGate,20,740-stadiumGate);
     c.fillStyle='#c37c69';
     c.beginPath();c.roundRect(arena.x-880,arena.y-530,1760,1060,530);c.fill();
     c.fillStyle='#6ec487';c.fillRect(arena.x-arena.length/2,arena.y-arena.width/2,arena.length,arena.width);

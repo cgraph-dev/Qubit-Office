@@ -1,9 +1,10 @@
+import { stadiumCentre } from './stadiumPlan';
 import { appearanceFromSeed, characterSprite } from '../../art';
 import { planMetres as m } from '../../art/town/cityScale';
 import { groundPitch } from '../../art/town/projection';
 
 type C = CanvasRenderingContext2D;
-export const arena = {x:5520,y:168, length:m(105),width:m(68),radius:m(36.5),straight:m(84.39),lane:m(1.22)};
+export const arena = {...stadiumCentre, length:m(105),width:m(68),radius:m(36.5),straight:m(84.39),lane:m(1.22)};
 const {length,width,radius,straight,lane}=arena;
 const half=straight/2;
 const white='#fff7dd';

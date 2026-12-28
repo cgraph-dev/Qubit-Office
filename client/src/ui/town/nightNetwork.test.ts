@@ -132,3 +132,10 @@ it('keeps installed street fixtures clear of projected wings, seats and bus shel
     }
   }
 });
+
+it('reserves the stadium footbridge for its built-in rail lights',async()=>{
+  const {lakeAxis}=await import('./stadiumPlan');
+  const sites=lightSites();
+  expect(sites.some(s=>Math.abs(s.x-lakeAxis)<12 && s.y>=420 && s.y<=668)).toBe(false);
+  expect(sites.some(s=>Math.abs(s.x-lakeAxis)===18 && s.y>=360 && s.y<=410)).toBe(true);
+});

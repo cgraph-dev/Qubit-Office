@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — desloca o estádio para o promontório norte, prolonga o anel viário e liga a entrada à praia por um parque arborizado com lago e passarela.
 - Cidade — abre passagens arborizadas entre o teatro, a estação e as lojas, separa o hotel da prefeitura com um jardim e alinha a entrada à faixa de pedestres.
 - Cidade — desvia o passeio do distrito financeiro dos canteiros e preserva o acesso à faixa do cais.
 - Cidade — recua quatro fachadas do leste para criar jardins laterais contínuos, com as entradas no eixo das calçadas.
