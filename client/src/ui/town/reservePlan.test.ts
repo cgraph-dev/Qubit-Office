@@ -1,6 +1,6 @@
 import {it,expect} from 'vitest';
 import {directions,walking,lots} from './harbor';
-import {farmLights,farmMills,orchardLane,farmLane,alpineTrails,deltaTrails,deltaSeats} from './reservePlan';
+import {lagoonLights,lagoonSeats,farmLights,farmMills,orchardLane,farmLane,alpineTrails,deltaTrails,deltaSeats} from './reservePlan';
 
 it('connects each island lookout and the alpine circuit to existing sidewalks',()=>{
   for(const [x,y] of [...deltaSeats,[1880,-376],[2152,-196],[1776,-120]]){
@@ -57,11 +57,23 @@ it('routes from the market to both mill thresholds and separates the orchard rid
 });
 
 it('keeps mill and lagoon lamp bases clear of every trail segment',()=>{
-  for(const [a,b] of farmLights)for(const path of deltaTrails){
+  for(const [a,b] of [...farmLights,...lagoonLights])for(const path of deltaTrails){
     for(let i=2;i<path.length;i+=2){
       const x=path[i-2],y=path[i-1],dx=path[i]-x,dy=path[i+1]-y;
       const t=Math.max(0,Math.min(1,((a-x)*dx+(b-y)*dy)/(dx*dx+dy*dy||1)));
       expect(Math.hypot(a-x-t*dx,b-y-t*dy),[a,b,x,y].join(',')).toBeGreaterThan(10);
     }
+  }
+});
+
+it('keeps three continuous walking lines inside the lagoon rails and two exits at each bench',async()=>{
+  const {lagoonPier:[x,y,,end],lagoonHalfWidth}=await import('./geography');
+  for(const offset of [-4,0,4]){
+    expect(Math.abs(offset)+3).toBeLessThan(lagoonHalfWidth);
+    for(let v=y;v<=end;v+=4)expect(walking.walkable((x+offset)/4,v/4),[x+offset,v].join(',')).toBe(true);
+  }
+  for(const [u,v] of lagoonSeats){
+    for(let d=0;d<=20;d+=4)for(const dx of [0,4])
+      expect(walking.walkable((u+dx)/4,(v+d)/4)).toBe(true);
   }
 });
