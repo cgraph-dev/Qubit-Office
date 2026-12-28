@@ -1,6 +1,6 @@
 import { lightSites } from './nightNetwork';
 import { expect,it } from 'vitest';
-import { carParks,nearParking } from './parkingPlan';
+import { carParks,nearParking,terminalBay,avenueBay,pickupStops,pickupWalks } from './parkingPlan';
 import { directions,walking } from './harbor';
 
 it('connects each parking walk to the fairground and keeps cars off the walk grid',()=>{
@@ -24,11 +24,11 @@ it('keeps light poles and their lanterns clear of parking bays and entrances',()
   expect(conflicts).toEqual([]);
 });
 
-import { terminalHead,terminalParkingWalk,avenueParkingWalk,terminalRows,avenueRows,campusParking,exitBay } from './parkingPlan';
+import { terminalHead,terminalParkingWalk,avenueParkingWalk,terminalRows,avenueRows,exitBay } from './parkingPlan';
 import { parkingTraffic } from './parkingTraffic';
 
 it('connects both new courts to the main walking grid and keeps parked rows clear',()=>{
-  for(const line of [terminalParkingWalk,avenueParkingWalk]){
+  for(const line of [terminalParkingWalk,avenueParkingWalk,...pickupWalks]){
     for(let i=0;i<line.length;i+=2){
       const x=line[i]*2,y=line[i+1]*2;
       expect(directions(520,-208,x,y).slice(-2)).toEqual([x,y]);
@@ -40,7 +40,7 @@ it('connects both new courts to the main walking grid and keeps parked rows clea
   }
 });
 
-it('drives continuous parking circuits and docks at all nine assigned bays',()=>{
+it('drives continuous parking circuits and docks at all twelve assigned bays',()=>{
   const sim=parkingTraffic(),stops=new Set<string>();
   let previous=sim.fleet(),jump=0;
   for(let i=0;i<9000;i++){
@@ -53,7 +53,10 @@ it('drives continuous parking circuits and docks at all nine assigned bays',()=>
     previous=fleet;
   }
   expect(jump).toBeLessThan(8);
-  expect(stops).toEqual(new Set(campusParking.map(l=>[exitBay(l),l.back-l.side*25].join(','))));
+  expect(stops).toEqual(new Set([
+    ...carParks.map(l=>[exitBay(l),l.back-l.side*25].join(',')),
+    ...[terminalBay,avenueBay].map(p=>[p.x,p.y].join(',')),
+  ]));
 });
 
 it('waits for a pedestrian in the parking exit then resumes',()=>{
@@ -72,4 +75,33 @@ it('keeps terminal bays inside both kerbs with room for a through aisle',()=>{
     expect(row.x+20*row.n).toBeLessThanOrEqual(x+width-4);
   }
   expect(south.y-north.y-2*33).toBeGreaterThanOrEqual(24);
+});
+
+it('holds at both pickup kerbs and returns to the same reserved space',()=>{
+  const sim=parkingTraffic(),seconds=[0,0];
+  for(let frame=0;frame<60*30;frame++){
+    sim.advance(1/30);
+    const fleet=sim.fleet();
+    pickupStops.forEach(({x,y},i)=>{
+      const car=fleet[4+i];
+      if(car.x===2*x&&car.y===2*y&&!car.parked)seconds[i]+=1/30;
+    });
+  }
+  for(const time of seconds)expect(time).toBeCloseTo(7,0);
+  for(const [i,bay] of [terminalBay,avenueBay].entries()){
+    const car=sim.fleet()[4+i];
+    expect([car.x,car.y,car.parked]).toEqual([2*bay.x,2*bay.y,true]);
+  }
+});
+
+it('does not pull across the ridge walk until approaching traffic clears',()=>{
+  let busy=true;
+  const sim=parkingTraffic(()=>busy);
+  sim.advance(24);
+  const car=sim.fleet()[6];
+  expect(car.y/2).toBeLessThan(-525);
+  expect(car.braking).toBe(true);
+  busy=false;
+  sim.advance(6);
+  expect(sim.fleet()[6].x).toBeLessThan(car.x-40);
 });
