@@ -1013,3 +1013,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] 438 tests passed in 54 focused suites after correcting blocked and overlapping paths found by the new grid assertions. Typecheck, production build and diff check passed.
 - [x] Captured 56 frames in each of Chromium, Firefox and WebKit. Reviewed selected day and night frames and the overview. Evidence in ~/Projects/Qubit-City-Review/map-audit/civic/changes.jpg and compare.jpg.
 - [ ] Rework the relative positions of airport and stadium and compact the elongated island silhouette. Extend planted setbacks elsewhere. Live route selection, performance and exhaustive frame review remain unverified.
+
+### Stadium headland and beach approach | 42ff0119
+- [x] Move stadium 416 plan units north, extend northern coastline, road ring, camera and route bounds. Keep the existing airport and track dimensions. Connect the beach crossings to a lake park, lit timber bridge and stadium gate. Add lake and crossing to wayfinder.
+- [x] 440 tests in 54 focused suites passed with six workers and unchanged timeouts. First unrestricted run had a walking timeout and a missing approach lamp. Reserved the approach first and repeated both suites and the matrix. Typecheck, build and diff check passed.
+- [x] Reviewed selected views of the island, stadium, lake, and bridge in daylight and at night. 64 frames per browser in ~/Projects/Qubit-City-Review/map-audit/headland/ with changes.jpg and compare.jpg. WebKit succeeded separately after exit 143 in the combined run.
+- [ ] Compact the remaining east-west layout, replot the airport relative to the sports district and continue inter-block planting. Minimap interaction, live agent traversal and performance remain unverified.
