@@ -320,7 +320,8 @@ export function* headlands() {
       if (probe(trail, px, py - height * 0.6)) continue;
       // Open gaps among the palms as the coastal forest gives way to scrub.
       const clearing = Math.sin(a / 26 + b / 31) * 0.13 + Math.cos(a / 14 - b / 42) * 0.11;
-      const gap = a > cityWidth ? 0.25 + 0.63 * aridity(a, b) : 0.16;
+      const valley=a>858 && b< -340;
+      const gap = a > cityWidth ? 0.25 + 0.63 * aridity(a, b) : valley ? .06 : .16;
       if (!frost && Math.abs(Math.sin(a * 2.3 + b)) < gap + clearing) continue;
       const canvas = s.canvas;
       if (a>1772 && a<1860 && b> -277 && b< -192) continue;
@@ -338,7 +339,7 @@ export function* headlands() {
         // A riparian belt behind the houses, with gaps on the city side.
         const stand=Math.sin(a/61+b/38)+Math.cos(a/44-b/50);
         if (b> -340 && stand<.64) continue;
-        if (b<=-340 && stand<-.85) continue;
+        if (b<=-340 && stand< -1.32) continue;
       }
       if (b< -440 && nearParking(a,b,s.width*k,height))continue;
       if(!room(a,b,k*s.width+height*.09,height))continue;

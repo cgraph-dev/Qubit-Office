@@ -108,10 +108,18 @@ export function* buildSummit(layers: StreetLayer[]){
   const [lowerX,lowerY]=liftBase(0),[upperX,upperY]=liftBase(1);
   const clearings=Object.values(mountainLots);
   const rand=mulberry32(27651);
+  // Long groves follow the contours. The gaps between them stay low
+  // so the path, lake terrace and cottage row remain legible.
+  const groves=[
+    [340,-1220,145,250],[804,-1620,190,154],[1340,-1556,215,110],[1660,-1280,212,214],
+    [254,-920,120,168],[406,-856,96,46],[744,-758,93,76],[948,-708,156,62],
+    [1116,-697,82,62],[1414,-726,76,98],[1624,-704,86,66],[1830,-674,128,56],
+    [394,-594,160,40],[802,-556,116,82],[1120,-552,70,95],
+  ];
   // Dense stands broken by meadow contours. Reserve space for the crown
   // as well as the trunk where the path curves behind a tree.
-  for(let row=-1845;row< -368;row+=16){
-    for(let col=64;col<2200;col+=19){
+  for(let row=-1845;row< -368;row+=14){
+    for(let col=64;col<2200;col+=17){
       const x=col+Math.floor(rand()*11),y=row+Math.floor(rand()*8);
       if(y> -630 && nearParking(x,y,46,54))continue;
       if(clearings.some(([cx,gate,w,h])=>Math.abs(x-cx)<w/2+12 && y>gate-h-8 && y<gate+30))continue;
@@ -122,8 +130,10 @@ export function* buildSummit(layers: StreetLayer[]){
       if(Math.hypot((x-lodge.x+50)/137,(y-lodge.y+22)/78)<1)continue;
       if(y> -794 && y< -624 && x>238 && x<654)continue;
       const stand=Math.sin(x/61+y/44)+Math.cos(y/67-x/75)+Math.cos(x/31);
-      if(y> -940 && (stand<.45 || Math.abs(x-1024)<32 && y>=-610))continue;
-      if(stand<-.92 || rand()>.86)continue;
+      const grove=groves.some(([a,b,w,h])=>((x-a)/w)**2+((y-b)/h)**2<1+.18*stand);
+      if(Math.abs(x-1024)<32 && y>=-610)continue;
+      if(!grove && stand<(y> -940?-.08:-1.18))continue;
+      if(rand()>(grove ? .95:.76))continue;
       const px=x*density,py=(y-top)*density;
       if(!c.isPointInPath(land,px,py)||c.isPointInPath(lake,px,py))continue;
       // The next ground layer must not slice through an upright crown.
@@ -134,8 +144,11 @@ export function* buildSummit(layers: StreetLayer[]){
         c.isPointInStroke(trail,px,py)||c.isPointInStroke(trail,px,py-18*density))continue;
       c.lineWidth=94;
       if(c.isPointInStroke(river,px,py))continue;
-      const k=.74+.58*rand();
-      const tree=streetProp(y< -1040+42*Math.sin(x/58)||stand>1.3||rand()<.26?'pine':'tree',x,y,0,true);
+      const high=y< -1040+42*Math.sin(x/58);
+      const low=!high && rand()<(grove ? .13:.31);
+      const k=low ? .56+.32*rand():.65+.61*rand();
+      const kind=low?(rand()<.28?'flowers':'bush'):high||stand>1.3||rand()<.34?'pine':'tree';
+      const tree=streetProp(kind,x,y,x+y,true);
       if(!room(x,y,tree.width*k,tree.ay*k))continue;
       // The connecting saddle is painted last. Give it ownership of whole
       // trees near the join, never just the half on its side of the seam.
