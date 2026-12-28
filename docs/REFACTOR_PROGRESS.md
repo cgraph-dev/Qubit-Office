@@ -1156,3 +1156,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Search both ways on the same straight using oriented arrow bounds and retaining both directions. The first render cleared the centre but clipped the arrowhead. The revised pair fits west of the suburban zebra with the preceding pair still at least 112 units away.
 - [x] 361 tests in 30 suites, typecheck, production build and sidewalk checks (7,937 wide and 2,352 pairs) passed. Reviewed ten day/night Chromium views. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges includes sight-detail.png and sight-review.png (first attempt left, revised right in the first two rows) and sight- logs.
 - [ ] Fixtures passed all 25,319 samples across 44 routes. Strict composite still fails with 12 hidden arrows (previously 13), 52 hidden divider samples and 75 crossing samples behind HQ. No pavement misses.
+
+### Alpine river mouth | 1283643e
+- [x] Replaced the overlapping estuary fan with a channel traced between the two shore curves. Matched the incoming sand and shallows widths after checking the first close-up. Blended the alpine lake inlet and clipped surface ripples to the pool.
+- [x] Passed 50 tests across nine suites, Chromium land and sea connectivity, typecheck, production build and diff checks. Inspected shoreline details and both open bridge spans with the yacht passing. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges includes shoal-review.png, shoal-detail.png and shoal- logs.
+- [ ] Island-wide clearance remains open. Check the vegetation boundary by the airport and subtle rectangular grass change southeast of the lower lake. No changes to the earlier road visibility findings.
