@@ -1,5 +1,5 @@
 import { nearParking,pickupLights } from './parkingPlan';
-import { duneWalk, duneLights, marketWalk, marketAisle, parkGardens } from './southBeachPlan';
+import { duneWalk, duneLights, marketWalk, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
 import { expressY } from './terminalPlan';
 import { stadiumCentre, ringSouth, gateWalk, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
@@ -87,7 +87,11 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     if(crossesStage(x,y,path))return;
     const cap=y-(path?11:17);
     if(nearParking(x,y,8,y-cap))return;
-    if(path && x>=marketWalk[0]-12 && x<=marketWalk[2]+12 && Math.abs(y-marketAisle)<18)return;
+    if(path && x>=marketWalk[0]-15 && x<=marketWalk[2]+15){
+      if(Math.abs(y-marketAisle)<18)return;
+      if(sandGates.some(g=>Math.abs(x-g)<16) &&
+         [...parkWalks,1016,1184].some(v=>Math.abs(y-v)<16))return;
+    }
     if(parkGardens.some(g=>x>=g.left-5 && x<=g.right+5 &&
         ((y>=g.rear && cap<=g.front)||(y>=g.top && cap<=g.bottom))))return;
     if(path && lakeGardens.some(({gate,turn,aisle})=>
@@ -167,7 +171,8 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
       // The footbridge carries its own recessed lights on the rails.
       if(x===lakeAxis && dx===0 && v>=420 && v<=668)continue;
       if(v<0 && [ringSouth,stadiumCentre.y-300,stadiumCentre.y,expressY].some(y=>Math.abs(v-y)<34))continue;
-      const verge=v<0 || (u>4500 && v>=lakeGate-1 && v<740) ? 18 : 8;
+      const waterfront=u>=marketWalk[0] && u<=marketWalk[2] && v>=740 && v<=1184;
+      const verge=waterfront ? 12 : v<0 || (u>4500 && v>=lakeGate-1 && v<740) ? 18 : 8;
       const offsetX=-verge*dy/length, offsetY=verge*dx/length;
       // Try the opposite verge before giving up a walking light. Both
       // sides still have to pass crossing, rail and furniture clearances.

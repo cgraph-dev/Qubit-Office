@@ -45,7 +45,7 @@ it('links the lookout crossing directly to the market outside the parkway',()=>{
 });
 
 it('keeps the waterfront market aisle continuous through all five entrances',async()=>{
-  const {marketAisle,marketWalk}=await import('./southBeachPlan');
+  const {marketAisle,marketWalk,parkWalks}=await import('./southBeachPlan');
   const {lightSites}=await import('./nightNetwork');
   for(let x=marketWalk[0];x<=marketWalk[2];x+=4)
     expect(network.walkable(x/4,marketAisle/4),String(x)).toBe(true);
@@ -53,7 +53,9 @@ it('keeps the waterfront market aisle continuous through all five entrances',asy
     const path=directions(x*2,marketAisle*2,pierAxis*2,pierEnd*2);
     expect(path.slice(-2)).toEqual([pierAxis*2,pierEnd*2]);
   }
-  for(const {x,y} of lightSites()){
+  for(const {x,y,path} of lightSites()){
+    if(path && sandGates.some(g=>Math.abs(g-x)<16))
+      for(const row of [...parkWalks,1016,1184])expect(Math.abs(y-row)).toBeGreaterThanOrEqual(16);
     if(x>=marketWalk[0] && x<=marketWalk[2])expect(Math.abs(y-marketAisle)).toBeGreaterThan(10);
   }
 });
