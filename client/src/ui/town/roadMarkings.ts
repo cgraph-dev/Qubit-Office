@@ -134,7 +134,7 @@ export function paintRoadDashes(c:CanvasRenderingContext2D,arrows:ReturnType<typ
 type Wing = {left:number;right:number;top:number;bottom:number};
 export function laneArrows(wings:readonly Wing[]=[]){
   const excluded=({x,y}:Point)=>(x<410 && Math.abs(y-319)<14) || y<0 || x<20 || x>2260 || (x>455&&x<930&&y>=258&&y<=340);
-  const anchors:{path:ReturnType<typeof track>;i:number;margin:number}[]=[];
+  const anchors:{path:ReturnType<typeof track>;i:number}[]=[];
   const marks:{x:number;y:number;angle:number}[]=[];
   for(const road of Object.values(roadHierarchy).flat()){
     for(const segment of road.split(/(?=M)/)){
@@ -151,32 +151,45 @@ export function laneArrows(wings:readonly Wing[]=[]){
           angle:angle+(side<0?Math.PI:0),
         }));
         if(pair.some(reserved))continue;
-        anchors.push({path,i,margin});
+        anchors.push({path,i});
         marks.push(...pair);
         i+=110;
       }
     }
   }
-  // Reserve every pair first. Slide only along the original uninterrupted
-  // straight, keeping both arrows when there is no better sightline.
-  const hidden=(p:Point)=>wings.some(b=>p.x+6>b.left && p.x-6<b.right &&
-    p.y+6>b.top && p.y-6<b.bottom);
-  anchors.forEach(({path,i,margin},k)=>{
+  // Test the footprint of the painted arrow, including the two head corners.
+  // A square around the centre wrongly rules out lanes parallel to a roof.
+  const hidden=(p:typeof marks[number])=>{
+    const cos=Math.abs(Math.cos(p.angle)),sin=Math.abs(Math.sin(p.angle));
+    const dx=6*cos+2.6*sin,dy=6*sin+2.6*cos;
+    return wings.some(b=>p.x+dx>b.left && p.x-dx<b.right &&
+      p.y+dy>b.top && p.y-dy<b.bottom);
+  };
+  anchors.forEach(({path,i},k)=>{
     const a=marks[k*2],b=marks[k*2+1];
-    if(!hidden(a)&&!hidden(b))return;
+    let best=Number(hidden(a))+Number(hidden(b));
+    if(!best)return;
     const origin=path[i];
-    for(const dir of [1,-1]){
-      for(let j=i+dir;Math.abs(j-i)<=64 && j>=margin && j<path.length-margin;j+=dir){
+    // Search both ways in distance order. A zebra can divide two usable
+    // stretches of the same straight. A bend ends the search on that side.
+    const directions=new Set([1,-1]);
+    for(let distance=1;distance<=112 && directions.size;distance++){
+      for(const dir of directions){
+        const j=i+dir*distance;
         const p=path[j];
-        if(excluded(p) || Math.abs(p.angle-origin.angle)>.001 || reserved(path[j+16*dir]))break;
-        if(Math.abs(path[j+16*dir].angle-p.angle)>.015)break;
-        const dx=p.x-origin.x,dy=p.y-origin.y;
-        const pair=[a,b].map(m=>({...m,x:m.x+dx,y:m.y+dy}));
-        if(pair.some(reserved))break;
-        if(pair.some(hidden))continue;
-        if(marks.some(m=>m!==a&&m!==b&&Math.hypot(m.x-p.x,m.y-p.y)<112))break;
+        if(j<17 || j>=path.length-17 || excluded(p) || Math.abs(p.angle-origin.angle)>.001){
+          directions.delete(dir);
+          continue;
+        }
+        if(Math.abs(path[j+16*dir].angle-p.angle)>.015)continue;
+        const pair=[a,b].map(m=>({...m,x:m.x+p.x-origin.x,y:m.y+p.y-origin.y}));
+        const score=Number(hidden(pair[0]))+Number(hidden(pair[1]));
+        if(score>=best || pair.some(reserved))continue;
+        if(path.slice(j-16,j+17).some(reserved))continue;
+        if(marks.some((m,index)=>Math.floor(index/2)!==k&&Math.hypot(m.x-p.x,m.y-p.y)<112))continue;
         [marks[k*2],marks[k*2+1]]=pair;
-        return;
+        best=score;
+        if(!best)return;
       }
     }
   });

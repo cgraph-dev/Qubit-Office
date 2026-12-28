@@ -109,3 +109,21 @@ it('slides paired arrows together and retains every pair when the street is hidd
     expect(insideBand(a.x,a.y)||insideBand(b.x,b.y)).toBe(false);
   }
 });
+
+it('preserves both lanes and all junction setbacks under staggered rooflines',()=>{
+  const base=laneArrows();
+  const wings=base.filter((_,i)=>i%4===0).map(({x,y})=>({
+    left:x-9,right:x+9,top:y-9,bottom:y+9,
+  }));
+  const shifted=laneArrows(wings);
+  expect(shifted).toHaveLength(base.length);
+  expect(shifted).not.toEqual(base);
+  for(let i=0;i<shifted.length;i+=2){
+    const a=shifted[i],b=shifted[i+1];
+    expect(a.angle).toBe(base[i].angle);
+    expect(b.angle).toBe(base[i+1].angle);
+    expect(a.x-b.x).toBeCloseTo(base[i].x-base[i+1].x);
+    expect(a.y-b.y).toBeCloseTo(base[i].y-base[i+1].y);
+    expect(insideBand(a.x,a.y)||insideBand(b.x,b.y)).toBe(false);
+  }
+});
