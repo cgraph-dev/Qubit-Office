@@ -33,7 +33,7 @@ for (let j = -northRows; j < network.h; j++)
   try {
     const page = await b.newPage();
     const errors = await page.evaluate(
-      ({ channelDeck, waterDecks, terrain, promenadeX, sand, swimPier, marinaSpans, clubDecks, docks, quaySeats, lanes, lots, benches, routes, calls, voyage, beachRescue, districtShore, footbridges, resortSides, ridgeLand, ridgeRiver, creekDecks, creekHalfWidth, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
+      ({ pierAxis, pierEnd, fingers, fingerEnd, channelDeck, waterDecks, terrain, promenadeX, sand, swimPier, marinaSpans, clubDecks, docks, quaySeats, lanes, lots, benches, routes, calls, voyage, beachRescue, districtShore, footbridges, resortSides, ridgeLand, ridgeRiver, creekDecks, creekHalfWidth, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
         const c = document.createElement('canvas').getContext('2d');
         const coast = new Path2D(shoreline),
           stream = new Path2D(river);
@@ -153,6 +153,9 @@ for (let j = -northRows; j < network.h; j++)
         // Use the physical deck footprints, independent of walk routes.
         // An inlet path alone omits the tea garden and every bridge span.
         const marina = new Path2D();
+        marina.rect(pierAxis-16,1198,32,pierEnd-17-1198);
+        marina.rect(pierAxis-50,pierEnd-30,100,46);
+        for(const {left,right} of fingers) marina.rect(left,1224,right-left,fingerEnd-1224);
         for (const {left,right} of marinaSpans) marina.rect(left,174,right-left,143);
         for (const {piers,end} of docks) for (const x of piers)
           marina.rect(x-8,174,16,end-174);
@@ -206,6 +209,8 @@ for (let j = -northRows; j < network.h; j++)
         return Object.fromEntries(issues);
       },
       { terrain:[load('summitPlan').summitShore,...load('mainland').landJoins,...load('reservePlan').deltaShore,...load('soundPlan').headlands],
+        pierAxis:load('southBeachPlan').pierAxis, pierEnd:load('southBeachPlan').pierEnd,
+        fingers:load('soundPlan').fingers, fingerEnd:load('soundPlan').fingerEnd,
         channelDeck:load('expansion').channelDeck,
         waterDecks:[...load('reservePlan').tideBridges,...load('soundPlan').harborDecks],
         promenadeX:load('expansion').promenadeX, sand, swimPier, marinaSpans, clubDecks, docks, quaySeats, lanes, lots: require('./city-footprints.cjs'), benches, routes, calls, voyage, beachRescue, districtShore, footbridges, resortSides, creekDecks:load('creek').creekDecks, creekHalfWidth:load('creek').creekHalfWidth, ridgeLand: load('headlands').ridgeLand, ridgeRiver: load('headlands').ridgeRiver, ...JSON.parse(JSON.stringify(load('geography'))) },
