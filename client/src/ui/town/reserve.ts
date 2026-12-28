@@ -50,10 +50,6 @@ export function mountainWater(c:C){
   c.save();c.beginPath();c.rect(1700,-420,570,460);c.clip();
   edge(c,stream,[[34,'#485a45'],[31,'#aaa47a'],[25,'#9ae6d3'],[21,'#388ea1']]);
   c.restore();
-  c.lineCap='round';
-  c.strokeStyle='#298fa1';c.lineWidth=48;c.stroke(new Path2D(meltwater));
-  c.save();c.beginPath();c.rect(1700,-420,570,460);c.clip();
-  c.strokeStyle='#388ea1';c.lineWidth=21;c.stroke(stream);c.restore();
   c.fillStyle=deep;c.fill(pool);
   c.save();c.clip(pool);
   for(const [w,col] of [[22,'#1b385545'],[12,'#66c7b855'],[4,'#ceffda85']] as const){

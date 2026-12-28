@@ -10,7 +10,7 @@ type C=CanvasRenderingContext2D;
 // Open ends lie inland. Only exposed banks get surf, so an old shore
 // cannot leave a pair of sand stripes running through the new woodland.
 const northBank='M2072 -1124 C2116 -914 2364 -876 2448 -1136 Q2482 -1270 2540 -1340';
-const inletBank='C2434 -142 2414 -60 2388 -88 Q2342 -130 2232 -88';
+const inletBank='L2448 -60 L2417 -46 Q2415 -84 2388 -88 Q2342 -130 2232 -88';
 // A single southern bluff backs the four slips. The yacht club and
 // lighthouse form its two outer points, with open sea between them.
 const westBank='M2692 1378 C2800 1380 2844 1558 2992 1558';

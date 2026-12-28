@@ -69,6 +69,10 @@ export function* buildSummit(layers: StreetLayer[]){
   c.lineCap='butt';
   bands(river,[[70,'#142d3c42'],[66,'#466942'],[60,'#d7c281'],[54,'#8de6ca']]);
   bands(lake,[[18,'#3c6950'],[12,'#dbc487'],[8,'#94e6c6']]);
+  // The throat flares into the lake on both sides. Paint its banks
+  // before the connected water so the two rims never cross the current.
+  const throat=new Path2D('M1188 -974 C1226 -956 1211 -938 1246 -896 L1290 -903 Q1260 -951 1344 -958Z');
+  bands(throat,[[15,'#466942'],[12,'#d7c281'],[6,'#8de6ca']]);
   // Use one depth gradient through the outlet. Repaint the river mouth
   // over the lake rim so no horizontal line spans the open channel.
   const deep=c.createRadialGradient(1210,-1060,30,1210,-1060,246);
@@ -82,6 +86,7 @@ export function* buildSummit(layers: StreetLayer[]){
   c.strokeStyle=deep;c.lineWidth=48;c.stroke(river);
   const channel=c.createLinearGradient(0,-968,0,-580);
   channel.addColorStop(0,'#153f7500');channel.addColorStop(.36,'#13376473');channel.addColorStop(1,'#153f7500');
+  c.fillStyle=deep;c.fill(throat);
   c.strokeStyle=channel;c.lineWidth=32;c.stroke(river);
   c.save();c.clip(land);
   c.lineCap='round';
@@ -92,7 +97,7 @@ export function* buildSummit(layers: StreetLayer[]){
   village(c);
   const lowerSlope=new Path2D(ridgeLand);
   const saddle=new Path2D(landJoins[0]);
-  const saddleTrees:SaddleTree[]=[];
+  const saddleTrees:SaddleTree[]=[],foothills:SaddleTree[]=[];
   yield;
   const [lowerX,lowerY]=liftBase(0),[upperX,upperY]=liftBase(1);
   const clearings=Object.values(mountainLots);
@@ -133,7 +138,11 @@ export function* buildSummit(layers: StreetLayer[]){
           continue;
         }
       }
-      c.drawImage(tree.canvas,x-tree.ax*k,y-tree.ay*k,tree.width*k,tree.height*k);
+      // Trees rooted below the visible toe belong in front of the rock.
+      // Keep the entire crown on the same side of the depth cut as its root.
+      if(y>(x<600?-1048:x<925?-1060:x<1510?-1020:-970)){
+        foothills.push({tree,x,y,k});
+      }else c.drawImage(tree.canvas,x-tree.ax*k,y-tree.ay*k,tree.width*k,tree.height*k);
     }
     if((row+1845)%220===0)yield;
   }
@@ -182,8 +191,11 @@ export function* buildSummit(layers: StreetLayer[]){
       c.lineWidth=42;
       if(c.isPointInStroke(trail,x*density,(y-top)*density))continue;
       const pine=streetProp('pine',x,y),k=.53+rand()*.65;
-      c.drawImage(pine.canvas,x-pine.ax*k,y-pine.ay*k,pine.width*k,pine.height*k);
+      foothills.push({tree:pine,x,y,k});
     }
+  }
+  for(const {tree,x,y,k} of foothills.sort((a,b)=>a.y-b.y)){
+    c.drawImage(tree.canvas,x-tree.ax*k,y-tree.ay*k,tree.width*k,tree.height*k);
   }
   // Root the portals in the snow shelf. The ritual court and its animated
   // stones use the same local gate as visiting agents, below the rock face.
