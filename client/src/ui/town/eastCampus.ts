@@ -13,6 +13,7 @@ import { jetty } from './gardenWater';
 import { nationalStadium, stadiumLife, onOval, arena, ovalLength } from './nationalStadium';
 import { coconut } from './palm';
 import { parasol } from './resort';
+import { canopyClearance } from './canopyClearance';
 import { asphalt, sidewalkStone } from './streetMaterials';
 import { streetProp } from './streetProps';
 
@@ -90,6 +91,8 @@ export function coastalBelt(c:C,shore:Path2D){
   const saddle=new Path2D(landJoins[0]);
   const trail=channelPath();
   trail.addPath(trailPath([...stadiumTrails,...stadiumWalks,...ridgeLinks]));
+  const room=canopyClearance(c,[{path:road,radius:26},{path:trail,radius:9},
+    {path:saddle,radius:1,solid:true}]);
   c.save();
   // Test the root against land, leaving the full crown above the coast.
   for(let y=-headlandNorth;y<760;y+=11){
@@ -137,9 +140,7 @@ export function coastalBelt(c:C,shore:Path2D){
       }
       if(rand()<.24+.19*Math.sin(a/32+b/40))continue;
       const s=streetProp(rand()<.38?'pine':'tree',a,b),k=.48+rand()*.53;
-      const crown=p.y-s.ay*k*m.d*.8;
-      c.lineWidth=44;
-      if(c.isPointInStroke(trail,p.x,crown)||c.isPointInStroke(road,p.x,crown))continue;
+      if(!room(a,b,k*s.width,k*s.ay))continue;
       c.drawImage(s.canvas,a-s.ax*k,b-s.ay*k,s.width*k,s.height*k);
     }
   }

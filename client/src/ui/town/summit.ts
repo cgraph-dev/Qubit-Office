@@ -1,3 +1,4 @@
+import { canopyClearance } from './canopyClearance';
 import { ridgeLand } from "./headlands";
 import { landJoins, type SaddleTree } from './mainland';
 import { ridgeTrail, trailPath } from './ridgeTrail';
@@ -97,6 +98,8 @@ export function* buildSummit(layers: StreetLayer[]){
   // Only terrain paint is shoreline-clipped. Roots are checked against the
   // bank below, but the tops of upright pines can project over the beach.
   village(c);
+  const room=canopyClearance(c,[{path:trail,radius:11},{path:river,radius:28},
+    {path:lake,radius:6,solid:true}]);
   const lowerSlope=new Path2D(ridgeLand);
   const saddle=new Path2D(landJoins[0]);
   const saddleTrees:SaddleTree[]=[],foothills:SaddleTree[]=[];
@@ -131,6 +134,7 @@ export function* buildSummit(layers: StreetLayer[]){
       if(c.isPointInStroke(river,px,py))continue;
       const k=.74+.58*rand();
       const tree=streetProp(y< -1040+42*Math.sin(x/58)||stand>1.3||rand()<.26?'pine':'tree',x,y,0,true);
+      if(!room(x,y,tree.width*k,tree.ay*k))continue;
       // The connecting saddle is painted last. Give it ownership of whole
       // trees near the join, never just the half on its side of the seam.
       if(x>=1808 && y>=-970 && y< -596){
@@ -194,6 +198,7 @@ export function* buildSummit(layers: StreetLayer[]){
       c.lineWidth=42;
       if(c.isPointInStroke(trail,x*density,(y-top)*density))continue;
       const pine=streetProp('pine',x,y),k=.53+rand()*.65;
+      if(!room(x,y,pine.width*k,pine.ay*k))continue;
       foothills.push({tree:pine,x,y,k});
     }
   }

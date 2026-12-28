@@ -1,3 +1,4 @@
+import { canopyClearance } from './canopyClearance';
 import {bed} from '../../art/town/horticulture';
 import {mulberry32} from '../../../../shared/hash';
 import {gable} from '../../art/town/roofForms';
@@ -70,6 +71,7 @@ export function* buildSailHarbor(layers:StreetLayer[]){
   const paths=[...harborTrails,...southLinks];
   const trail=trailPath(paths);
   ridgeTrail(c,trail,paths,.8);
+  const room=canopyClearance(c,[{path:trail,radius:10}]);
   const rng=mulberry32(7181);
   for(let y=1132;y<1580;y+=12){
     if(y%48===28)yield;
@@ -81,11 +83,15 @@ export function* buildSailHarbor(layers:StreetLayer[]){
       c.lineWidth=44;
       if(c.isPointInStroke(trail,u,v)||c.isPointInStroke(trail,u,v-72))continue;
       if(c.isPointInStroke(land,u,v)){
-        if(rng()<.5)coconut(c,a,b,24+rng()*18,rng()>.5?1:-1,0);
+        if(rng()<.5){
+          const height=24+rng()*18,side=rng()>.5?1:-1;
+          if(room(a,b,40,height+12))coconut(c,a,b,height,side,0);
+        }
         continue;
       }
       if(rng()>.68)continue;
       const s=streetProp(rng()>.8?'pine':'tree',a,b),k=.53+rng()*.52;
+      if(!room(a,b,k*s.width,k*s.ay))continue;
       c.drawImage(s.canvas,a-s.ax*k,b-s.ay*k,s.width*k,s.height*k);
     }
   }

@@ -16,8 +16,9 @@ export function shorelinePainter(){
     c.save();
     c.scale(2,2);
     c.lineJoin=c.lineCap='round';
-    for(const [width,color] of [[36,'#37d4cd45'],[24,'#7be1d4'],[19,'#cdfff0'],
-      [16,'#ba8459'],[13,'#ffe19f'],[4,'#a2965e']] as const){
+    for(const [width,color] of [[42,'#28b9b832'],[32,'#42d2c871'],[24,'#7be1d4'],
+      [19,'#cdfff0'],[16,'#ac7958'],[14,'#e6b976'],[11,'#ffe3a3'],
+      [5,'#c7bd70'],[3,'#628047'],[1.4,'#38543d']] as const){
       c.strokeStyle=color;c.lineWidth=width;c.stroke(outline);
     }
     c.restore();

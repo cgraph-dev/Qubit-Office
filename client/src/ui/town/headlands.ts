@@ -1,3 +1,5 @@
+import { canopyClearance } from './canopyClearance';
+import { hillRoad } from './hillPlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { forestBounds, forestCacheBounds } from './forestBounds';
 import { gardenFence, hedge } from './gardenStreets';
@@ -64,7 +66,7 @@ export function* headlands() {
     c.stroke(path);
   }
   c.lineJoin = 'round';
-  c.clip(land);
+  c.save();c.clip(land);
   c.fillStyle = '#82ad59';
   c.fill(land);
   yield;
@@ -219,7 +221,11 @@ export function* headlands() {
   c.restore();
   hillGround(c);
   residentialGround(c,true);
+  // Clip terrain only. The bluff trees and viewing decks project
+  // beyond the land mask and must keep their whole silhouette.
+  c.restore();
   hillPlanting(c);
+  c.clip(land);
   // The northern half of the expressway crosses the terrain cache seam.
   // Continue the same pavement to its curb on the ridge side.
   const north = new Path2D(roads[4]);
@@ -244,6 +250,10 @@ export function* headlands() {
     trail.moveTo(x,y);
     for(let i=0;i<rest.length;i+=2)trail.lineTo(rest[i],rest[i+1]);
   }
+  const room=canopyClearance(c,[
+    {path:trail,radius:8},{path:new Path2D(hillRoad),radius:19},
+    {path:river,radius:14},{path:cascade,radius:28},{path:alpine,radius:12}
+  ]);
   const forest: { x: number; y: number; k: number; ax: number; ay: number; canvas: HTMLCanvasElement }[] = [];
   yield;
   for (let y = -556; y < 770; y += 9) {
@@ -296,6 +306,7 @@ export function* headlands() {
         if (b> -340 && stand<.64) continue;
         if (b<=-340 && stand<-.85) continue;
       }
+      if(!room(a,b,k*s.width+height*.09,height))continue;
       const density = canvas.width / s.width;
       forest.push({ x: a, y: b, k: k / density, ax: s.ax * density, ay: s.ay * density, canvas });
     }

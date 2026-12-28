@@ -1,3 +1,5 @@
+import { canopyClearance } from './canopyClearance';
+import {landJoins} from './mainland';
 import { meltwater } from './summitPlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { lagoonPier } from "./geography";
@@ -137,6 +139,12 @@ export function* buildDelta(){
   c.lineJoin=c.lineCap='round';
   const land=new Path2D(deltaShore.join(' ')),water=new Path2D(lagoons.join(' '));
   const walk=trailPath(deltaTrails);
+  const room=canopyClearance(c,[{path:walk,radius:9},{path:water,radius:3},
+    {path:new Path2D(landJoins[1]),radius:1,solid:true}]);
+  function plant(x:number,y:number,k:number,palm:boolean){
+    const s=streetProp('tree',x,y);
+    if(room(x,y,k*s.width,k*s.ay))canopy(c,x,y,k,palm);
+  }
   meadowMaterial(c,land);
   // A windbreak follows the cove all the way up to the eastern footbridge.
   const windbreak=mulberry32(2137);
@@ -146,7 +154,7 @@ export function* buildDelta(){
     const a=3*u,b=3*(v-600);
     if(!c.isPointInPath(land,a,b)||c.isPointInStroke(land,a,b)||
       c.isPointInStroke(walk,a,b)||c.isPointInStroke(walk,a,b-54))continue;
-    if(windbreak()>.23)canopy(c,u,v,.63+windbreak()*.47,x<2260);
+    if(windbreak()>.23)plant(u,v,.63+windbreak()*.47,x<2260);
   }
   yield;
   edge(c,water,[[19,'#486f41'],[12,'#baae6f'],[6,'#acf2ce']]);
@@ -165,7 +173,7 @@ export function* buildDelta(){
   paintCycleways(c,'delta');
   // Orchard windbreaks line the farm lane between the quay and the mill.
   for(const x of [834,902])for(let y=854;y<1160;y+=22){
-    if(Math.abs(y-1088)>26)canopy(c,x,y,.81+Math.sin(y)*.1);
+    if(Math.abs(y-1088)>26)plant(x,y,.81+Math.sin(y)*.1,false);
   }
   horticulture(c);
   const random=mulberry32(793);
@@ -184,7 +192,7 @@ export function* buildDelta(){
       c.lineWidth=38;
       const palm=c.isPointInStroke(land,px,py);
       if(random()<(palm?.33:.44)+.28*Math.sin(a/52+b/26))continue;
-      canopy(c,a,b,.55+random()*.54,palm);
+      plant(a,b,.55+random()*.54,palm);
     }
   }
   // Separate seed keeps the established wetland trees in place. The
@@ -196,7 +204,7 @@ export function* buildDelta(){
     const px=3*a,py=3*(b-600);
     if(!c.isPointInPath(land,px,py)||c.isPointInStroke(land,px,py))continue;
     if(c.isPointInStroke(walk,px,py)||c.isPointInStroke(walk,px,py-48))continue;
-    if(grove()>.22)canopy(c,a,b,.6+.42*grove(),false);
+    if(grove()>.22)plant(a,b,.6+.42*grove(),false);
   }
   // Orchard windbreaks flank the grain rows. Keep both mills and the
   // approaches to the bridges free of branches.

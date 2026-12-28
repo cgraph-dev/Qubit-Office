@@ -1,3 +1,5 @@
+import { canopyClearance } from './canopyClearance';
+import { headlands } from './soundPlan';
 import { alpineRiver, alpineTrails } from './reservePlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { bluffReturn, surfWest, surfY } from './southBeachPlan';
@@ -54,6 +56,8 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
     if(index===0){
       trail.addPath(trailPath(alpineTrails));
     }
+    const room=canopyClearance(c,[{path:trail,radius:10},
+      ...(index===1?[{path:new Path2D(headlands.join(' ')),radius:1,solid:true}]:[])]);
     meadowMaterial(c,land);
     if(index===0){
       const slope=c.createLinearGradient(0,-1650,0,-800);
@@ -111,7 +115,7 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
         const {x:u,y:v,k,tree}=entry;
         c.lineWidth=24+k*tree.width;
         if(!c.isPointInStroke(trail,2*(u-x),2*(v-y)) &&
-           !c.isPointInStroke(trail,2*(u-x),2*(v-y-k*tree.ay*.65)))trees.push(entry);
+           room(u,v,k*tree.width,k*tree.ay))trees.push(entry);
       }
     }
     const random=mulberry32(191+x);
@@ -137,7 +141,7 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
         // its crown as well as its trunk against the rounded path.
         if(u-x<s.ax*k || x+w-u<(s.width-s.ax)*k ||
            v-y<s.ay*k || y+h-v<(s.height-s.ay)*k)continue;
-        if(c.isPointInStroke(trail,px,py-2*s.ay*k*.8))continue;
+        if(!room(u,v,k*s.width,k*s.ay))continue;
         trees.push({x:u,y:v,k,tree:s});
       }
       if((b-y-14)%240===0)yield;
