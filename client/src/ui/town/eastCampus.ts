@@ -145,11 +145,11 @@ export function coastalBelt(c:C,shore:Path2D){
         Math.max(0,Math.abs(a-terminalGate)-terminalSpan/2),
         Math.max(0,airfieldTop-b,b-terminalY-30),
       );
-      const fringeWidth=46+14*Math.sin(b/31+a/46)+9*Math.cos(a/18-b/26);
+      const fringeWidth=82+21*Math.sin(b/31+a/46)+12*Math.cos(a/18-b/26);
       const maturity=Math.min(1,distance/fringeWidth);
       const treeKind=rand()<.38?'pine':'tree';
       const size=.48+rand()*.53;
-      const low=maturity<1 && rand()>maturity*maturity;
+      const low=maturity<.43 || rand()>maturity;
       const s=streetProp(low?'bush':treeKind,a,b,x+y);
       const k=low ? .48+size*.38 : size*(.58+.42*maturity);
       if(distance<Math.max(s.ax,s.width-s.ax)*k+4)continue;
