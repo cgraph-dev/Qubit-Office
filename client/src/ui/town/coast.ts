@@ -16,7 +16,7 @@ import { paintCycleways } from './cycleways';
 import { plantingSpace, overlaps } from './planting';
 import { apron, circle, entertainmentCircle, paintCircle } from './precinctCircle';
 import { streetSurface, paintSurface } from './sidewalks';
-import { insideJunction, paintRoadDashes } from './roadMarkings';
+import { insideJunction, laneArrows, paintRoadDashes } from './roadMarkings';
 import { lamp } from './lamplight';
 import { fountainLayer } from './fountain';
 import { civicPockets, neighborhoodSquare } from './courtyardFurniture';
@@ -580,7 +580,9 @@ export function* coast(
   // Separate approach markings from both junctions and pedestrian bars.
   for(let i=0;i<6;i++)r(2180+i*3,91,1.5,14,cream);
   line(new Path2D('M2158 125V113Q2158 98 2173 98H2176 M2200 98H2208 M2230 98H2284 M2219 125V109'),.75,'#efd997',[4,5]);
-  paintRoadDashes(c);
+  const roofBands=projectedWings(doors);
+  const arrows=laneArrows(roofBands);
+  paintRoadDashes(c,arrows);
   // The curb must be cut after the expressway strokes. Keep the raised
   // pedestrian strip on the parking side of the through lanes.
   for (const x of [2158, 2219]) {
@@ -614,7 +616,7 @@ export function* coast(
   }
   // Road clearance alone cannot see a tall foreground wing. Project each
   // roof to the street so a signal on the far curb keeps its own silhouette.
-  const roofBands=projectedWings(doors);
+
   for (const [index, [x, y]] of [...crossings, ...verticalCrossings].entries()) {
     const vertical = index >= crossings.length;
     const radius = crossingRadius(y);
@@ -1064,5 +1066,5 @@ export function* coast(
     }
     c.restore();
   }
-  return { tile, layers };
+  return { tile, layers, arrows };
 }

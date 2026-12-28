@@ -16,7 +16,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {lines,vehicleAt,timetable} from './journeys';
     export {lotFloor} from '../../art/town/surfaces';
     export {paintActivity} from './activityScene';
-    export {roadDashes,laneArrows} from './roadMarkings';
+    export {roadDashes} from './roadMarkings';
     export {paintCyclist} from './cycling';
     export {cycleSections} from './cycleways';
     export {trafficCircles} from './precinctCircle';
@@ -251,7 +251,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         const {x,y}=points[Math.floor(points.length/2)];
         probe(x,y,'divider');
       }
-      for(const {x,y} of town.laneArrows())probe(x,y,'arrow');
+      for(const {x,y} of city.arrows)probe(x,y,'arrow');
       for(const {left,right,y} of town.cycleSections())
         for(let x=left+2;x<right-1;x+=4)probe(x,y,'cycle');
       for(const [key,checks] of bins){

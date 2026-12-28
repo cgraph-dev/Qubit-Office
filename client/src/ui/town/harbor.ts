@@ -746,7 +746,7 @@ export async function prepareHarbor() {
 
 function* buildHarbor() {
   const { vehicles, paths } = streetFleet();
-  const { tile, layers } = yield* coast(mainland, lanes, network, vehicles);
+  const { tile, layers, arrows } = yield* coast(mainland, lanes, network, vehicles);
   const drawDistrict = districtGround(layers);
   layers.push(...landingLights());
   const paintCoast = yield* groundTiles(tile);
@@ -985,7 +985,7 @@ function* buildHarbor() {
     }
     return cars;
   }
-  return { ground, layers, vehicles, passingCars, cyclists, disposeForest };
+  return { ground, layers, arrows, vehicles, passingCars, cyclists, disposeForest };
 }
 
 // Merge foreground props with pedestrians at their ground contact, not sprite center.

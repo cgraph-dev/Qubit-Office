@@ -89,7 +89,7 @@ export function roadTransitGuides() {
   return guides;
 }
 
-export function paintRoadDashes(c:CanvasRenderingContext2D) {
+export function paintRoadDashes(c:CanvasRenderingContext2D,arrows:ReturnType<typeof laneArrows>) {
   c.save();
   c.lineCap='round';
   c.lineJoin='round';
@@ -111,7 +111,7 @@ export function paintRoadDashes(c:CanvasRenderingContext2D) {
   // Lane arrows follow each sampled tangent. Keep short links, transit
   // lanes and the last turning length before each crossing clear.
   c.fillStyle='#ffefd0';
-  for(const {x,y,angle} of laneArrows()){
+  for(const {x,y,angle} of arrows){
     c.save(); c.translate(x,y); c.rotate(angle);
     c.fill(new Path2D('M-6 -0.75H1V-2.6L6 0L1 2.6V0.75H-6Z'));
     c.restore();
@@ -131,7 +131,10 @@ export function paintRoadDashes(c:CanvasRenderingContext2D) {
   c.restore();
 }
 
-export function laneArrows(){
+type Wing = {left:number;right:number;top:number;bottom:number};
+export function laneArrows(wings:readonly Wing[]=[]){
+  const excluded=({x,y}:Point)=>(x<410 && Math.abs(y-319)<14) || y<0 || x<20 || x>2260 || (x>455&&x<930&&y>=258&&y<=340);
+  const anchors:{path:ReturnType<typeof track>;i:number;margin:number}[]=[];
   const marks:{x:number;y:number;angle:number}[]=[];
   for(const road of Object.values(roadHierarchy).flat()){
     for(const segment of road.split(/(?=M)/)){
@@ -139,7 +142,7 @@ export function laneArrows(){
       const margin=path.length>100?32:18;
       for(let i=margin;i<path.length-margin;i++){
         const {x,y,angle}=path[i];
-        if((x<410 && Math.abs(y-319)<14) || y<0 || x<20 || x>2260 || (x>455&&x<930&&y>=258&&y<=340))continue;
+        if(excluded(path[i]))continue;
         if(Math.abs(path[i-16].angle-angle)>.015 || Math.abs(path[i+16].angle-angle)>.015)continue;
         if(path.slice(i-16,i+17).some(reserved))continue;
         if(marks.some(p=>Math.hypot(p.x-x,p.y-y)<112))continue;
@@ -148,11 +151,35 @@ export function laneArrows(){
           angle:angle+(side<0?Math.PI:0),
         }));
         if(pair.some(reserved))continue;
+        anchors.push({path,i,margin});
         marks.push(...pair);
         i+=110;
       }
     }
   }
+  // Reserve every pair first. Slide only along the original uninterrupted
+  // straight, keeping both arrows when there is no better sightline.
+  const hidden=(p:Point)=>wings.some(b=>p.x+6>b.left && p.x-6<b.right &&
+    p.y+6>b.top && p.y-6<b.bottom);
+  anchors.forEach(({path,i,margin},k)=>{
+    const a=marks[k*2],b=marks[k*2+1];
+    if(!hidden(a)&&!hidden(b))return;
+    const origin=path[i];
+    for(const dir of [1,-1]){
+      for(let j=i+dir;Math.abs(j-i)<=64 && j>=margin && j<path.length-margin;j+=dir){
+        const p=path[j];
+        if(excluded(p) || Math.abs(p.angle-origin.angle)>.001 || reserved(path[j+16*dir]))break;
+        if(Math.abs(path[j+16*dir].angle-p.angle)>.015)break;
+        const dx=p.x-origin.x,dy=p.y-origin.y;
+        const pair=[a,b].map(m=>({...m,x:m.x+dx,y:m.y+dy}));
+        if(pair.some(reserved))break;
+        if(pair.some(hidden))continue;
+        if(marks.some(m=>m!==a&&m!==b&&Math.hypot(m.x-p.x,m.y-p.y)<112))break;
+        [marks[k*2],marks[k*2+1]]=pair;
+        return;
+      }
+    }
+  });
   return marks;
 }
 

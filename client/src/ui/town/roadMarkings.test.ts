@@ -3,7 +3,7 @@ import { cycleSections } from './cycleways';
 import { expect, it } from 'vitest';
 import { track } from './streetTrack';
 import { roads, turningBays, crossings, junctions, verticalCrossings } from './geography';
-import { expressArrows, roadDashes, roadTransitGuides } from './roadMarkings';
+import { laneArrows, expressArrows, roadDashes, roadTransitGuides } from './roadMarkings';
 
 const stripes = roadDashes();
 
@@ -93,5 +93,19 @@ it('directs arriving vehicles along the reversed loop and keeps the zebras clear
     for(const [u,v] of [[2612,-468],[2612,-348],[3948,-348],...terminalCrossings.map(u=>[u,expressY])]){
       expect(Math.hypot(x-u,y-v)).toBeGreaterThanOrEqual(34);
     }
+  }
+});
+
+it('slides paired arrows together and retains every pair when the street is hidden',()=>{
+  const base=laneArrows();
+  const blocked=laneArrows([{left:0,right:2400,top:-10,bottom:1000}]);
+  expect(blocked).toEqual(base);
+  const x=base[0].x,y=base[0].y;
+  const shifted=laneArrows([{left:x-1,right:x+1,top:y-1,bottom:y+1}]);
+  expect(shifted).toHaveLength(base.length);
+  for(let i=0;i<shifted.length;i+=2){
+    const a=shifted[i],b=shifted[i+1];
+    expect(Math.hypot(a.x-b.x,a.y-b.y)).toBeCloseTo(16);
+    expect(insideBand(a)||insideBand(b)).toBe(false);
   }
 });
