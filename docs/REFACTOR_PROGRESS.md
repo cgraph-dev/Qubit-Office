@@ -1146,3 +1146,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Joined fire, depot and prison approaches to the main street contour. Removed stale asphalt patches, the false zebra and parking corners across the fire apron. Added a hold bar before the outbound turn and six dispatch pavement probes.
 - [x] 356 tests across 29 suites, sidewalk audit (7,937 wide and 2,352 pairs), typecheck and production build passed. Inspected ten Chromium day and night views. Compared the fire station before and after in ~/Projects/Qubit-City-Review/map-audit/verges/dispatch-review.png. Logs use the dispatch- prefix in that directory.
 - [ ] Fixtures passed across 44 routes and 25,319 samples. Strict composite still reports 75 blocked samples behind HQ at (734,272), 52 dividers and 13 arrows behind facades. No pavement misses. Keep foreground buildings intact.
+
+### Hospital driveway | eb356da3
+- [x] Replaced the offset hospital spur with a direct shared-curb connection to the ambulance bay. Marked the existing public walk, reserved clearance for planting and signals, and added checks against ambulance and bench positions plus two pavement probes.
+- [x] 359 tests across 30 suites, typecheck, production build and sidewalk checks (7,937 wide and 2,352 pairs) passed. Inspected Chromium day and night views in ~/Projects/Qubit-City-Review/map-audit/verges/medical-review.png. First two rows show before left and after right, last row shows access details. Logs use the medical- prefix.
+- [ ] All 25,319 fixture samples across 44 routes passed. Full composite visibility remains unchanged with 75 stripes sampled behind HQ at (734,272), 52 hidden divider samples and 13 hidden arrow samples. No pavement misses.

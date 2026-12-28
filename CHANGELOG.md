@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Ligamos a baia da ambulância à avenida com uma entrada direta e uma travessia alinhada à calçada, livre dos bancos.
 - Unificamos os meios-fios dos acessos dos bombeiros e da prisão com a avenida. Retiramos as vagas em frente às garagens dos bombeiros e a faixa que avançava sobre a calçada.
 - Ajustamos as coberturas da oficina, dos bombeiros e do estúdio de TV. A travessia do hotel agora passa entre o laboratório e a sede.
 - Quatro travessias ganharam acessos mais visíveis na serra, no hotel, na avenida leste e na escola.
