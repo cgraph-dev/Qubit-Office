@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Alinhamos as faixas do circuito esportivo, separamos as linhas nos entroncamentos e pintamos setas nas vias do lago, do estádio e do mercado.
 - A calçada iluminada liga o mirante ao mercado da praia. Corrigimos o recorte da areia e afastamos as palmeiras e espreguiçadeiras da curva.
 - Conectamos os caminhos entre as casas da escola e ao redor dos jardins do lago. Recuamos as cercas e movemos os postes para fora das sebes.
 - Ligamos as calçadas das 18 casas do vale e criamos um jardim com cercas, canteiros e dois bancos que os moradores podem reservar.

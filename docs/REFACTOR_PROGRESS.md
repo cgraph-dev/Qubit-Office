@@ -1182,3 +1182,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Corrected the northern sand visibility bound, shared the shoreline contour and placed palms and loungers outside the parkway. Linked the lookout crossing to the market with lighting and a curved sidewalk. Route nodes alone snap to the grid.
 - [x] Checked eight Chromium captures after smoothing the curb. Prior sectors above final day/night pairs in ~/Projects/Qubit-City-Review/map-audit/verges/dunes-review.png. Full frames in dunes/ and logs alongside. Passed 130 tests across 20 suites, typecheck, production build, mainland/water connectivity, sidewalk checks (7937 wide, 2352 pairs) and diff check.
 - [ ] Continue remaining island-wide shoreline, vegetation and road marking review. No new strict composite visibility run this pass.
+
+### Eastern crossings and lane paint | 3c0a080d
+- [x] 20 two-way zebras with aligned stop lines and 29 paired arrow positions. Kept the shared tennis approach on one divider sequence and fitted whole dashes around crosswalks. Corrected the market setback and duplicate stadium cutout after initial review.
+- [x] 147 tests in 22 suites, typecheck, build, mainland, sidewalk and fixture checks passed. Reviewed 12 day/night views at ~/Projects/Qubit-City-Review/map-audit/verges/paintEast-review.png and compared the two paintEast audit logs.
+- [ ] Full composite failed with 52 divider samples, 12 arrow samples and the HQ crossing obscured by foreground buildings. Keep architecture intact. The transfer car park has a disconnected aisle and sideways zebra.
