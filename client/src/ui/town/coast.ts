@@ -475,7 +475,9 @@ export function* coast(
     g.stroke(new Path2D('M2098 368h100'));
     g.lineWidth=roadspec.boulevard.width;g.stroke(express);
     g.lineWidth=roadspec.waterfront.width;g.stroke(access);
-    for(const x of transferBays)g.fillRect(x-1,24,29,36);
+    for(const x of transferBays)g.fillRect(x-2,24,31,36);
+    // Opposed fillets must not leave a curb tooth in the through aisle.
+    g.fillRect(2143,90,30,16);
   },3,false);
   c.save();
   c.lineCap=c.lineJoin='round';
@@ -530,7 +532,19 @@ export function* coast(
 
   // Paint furniture on the two raised islands after the pavement union.
   c.save();
-  // Brass wheel stops and shaded pavers leave the through aisle clear.
+  for(const x of transferBays){
+    r(x,28,27,3,ink);
+    for(let j=0;j<3;j++)r(x+1+9*j,28,7,1,'#eee0ba');
+    r(x+7,29,13,2,'#fcc868');
+    r(x,31,.8,19,cream);
+    r(x,49,27,.8,cream);
+    r(x+26,31,.8,19,cream);
+    c.save();
+    c.translate(x+13,40);
+    c.scale(.92,.92);
+    sideCar(c,(x+39)%5,true,0,false);
+    c.restore();
+  }
   for (const u of [2128, 2204]) {
     r(u, 70, 44, 14, '#e6b866');
     r(u + 1, 71, 42, 12, '#277566');
@@ -554,7 +568,7 @@ export function* coast(
       for(let j=-5;j<=5;j+=2)r(transferGate+j-.5,y+side*9-.5,1,1,cream);
     }
   }
-  line(new Path2D('M2158 125V113 M2140 98H2128Q2116 98 2116 86V72Q2116 60 2128 60H2174 M2202 60H2248Q2260 60 2260 72V85 M2176 98H2170 M2200 98H2208 M2230 98H2246 M2272 98H2284 M2219 125V109'),.75,'#efd997',[4,5]);
+  line(new Path2D('M2158 125V112 M2140 98H2128Q2116 98 2116 86V72Q2116 60 2128 60H2174 M2202 60H2248Q2260 60 2260 72V85 M2174 98H2168 M2202 98H2208 M2230 98H2246 M2272 98H2284 M2219 125V112'),.75,'#efd997',[4,5]);
   const roofBands=projectedWings(doors);
   const arrows=laneArrows(roofBands);
   paintRoadDashes(c,arrows);
