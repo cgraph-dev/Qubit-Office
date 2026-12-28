@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Quatro travessias ganharam acessos mais visíveis na serra, no hotel, na avenida leste e na escola.
 - A ciclovia do cinema agora passa pela orla do lago, com espaço para a faixa de pedestres, a ponte e o ponto de ônibus.
 - Calçadas e vias ganharam meios-fios contínuos. Grades deixam as entradas livres, e o plantio leva em conta a copa das árvores nas trilhas e na orla.
 - A areia e a espuma acompanham o contorno da ilha. As duas passarelas do canal se abrem para o iate e sinalizam a espera para pedestres.

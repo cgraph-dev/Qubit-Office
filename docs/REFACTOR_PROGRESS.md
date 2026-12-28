@@ -1130,3 +1130,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Traced all 108 prior paint misses against isolated facade alpha. Moved the two obscured bike segments onto the lakeside promenade. Kept the shelter, trail head, bridge and pedestrian landing clear. The two riding sections now total 96 plan units, previously 150.
 - [x] Inspected the revised day and night views. All 603 cycle samples visible. 50 focused tests across seven suites, typecheck, production build and street fixtures passed. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges includes bike-compare.png, final-marks.png, final-composite.log, final-fixtures.log and bike-*.log.
 - [ ] Strict composite still fails on 63 divider and 13 arrow samples behind buildings (minimum isolated opacity 228/255) and 422 stripe samples at nine crossings. Preserve continuous facades.
+
+### Crossing sightlines | 2b8006c9
+- [x] Shifted four crossings, linked the ridge path and cafe frontage, cleared the obsolete field reservation and set back two eastern terraces by one grid step. Kept the fire zebra clear of the engine staging position.
+- [x] 263 tests across 24 suites, sidewalk audit (7,929 wide and 2,352 pairs), typecheck, production build and diff checks passed. Inspected day and night captures. The street render checks used 9e4ae9aa before restoring the full cafe walking row. The subsequent route tests and build include that row.
+- [ ] Strict composite dropped from nine to five obscured crossing sites (279 samples). Respaced road paint leaves 67 divider and 14 arrow misses behind buildings, up from 63 and 13. Fixtures alone passed. Remaining sites are at (734,272), (656,308), (128,491), (2260,165) and (1184,605).
+- Evidence in ~/Projects/Qubit-City-Review/map-audit/verges includes crossings-review.png (before left, after right), crossings-night.png, signal-tests.log, signal-walk.log, signals-full.log and signals-fixtures.log.
