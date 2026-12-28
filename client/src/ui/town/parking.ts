@@ -95,6 +95,11 @@ function row(c:C,{x,y,n,side}:{x:number;y:number;n:number;side:number}){
     c.restore();
   }
 }
+function plant(c:C,x:number,y:number){
+  const sprite=streetProp(y%4?'bush':'flowers',x,y,x+y);
+  const k=.48;
+  c.drawImage(sprite.canvas,x-sprite.ax*k,y-sprite.ay*k,sprite.width*k,sprite.height*k);
+}
 function marker(c:C,x:number,y:number){
   c.fillStyle='#28273b';c.fillRect(x-1,y-14,2,14);
   c.fillRect(x-6,y-23,12,13);c.fillStyle='#296697';c.fillRect(x-5,y-22,10,11);
@@ -111,29 +116,33 @@ function path(c:C,line:number[]){
 export function airportParking(c:C){
   c.save();
   path(c,terminalParkingWalk);
-  apron(c,[[2708,-731,232,70],[2708,-714,96,180],[2626,-697,140,24],[2626,-596,140,24]]);
+  apron(c,[[2708,-731,208,92],[2708,-714,96,180],[2626,-697,140,24],[2626,-596,140,24]]);
   for(const y of [-685,-584]){
-    c.fillStyle=asphalt(c);c.fillRect(2621,y-11,23,22);
+    c.fillStyle=asphalt(c);c.fillRect(2619,y-12,26,24);
     c.fillStyle='#fff4d7';
     for(let d=-9;d<=9;d+=3)c.fillRect(2678,y+d,12,1.6);
     for(let x=2638;x<2698;x+=10)c.fillRect(x,y,5,1);
   }
   for(const bay of terminalRows)row(c,bay);
-  for(let x=2828;x<2936;x+=12){
-    c.fillStyle='#ffde89';c.fillRect(x,-696,6,1);
+  for(let x=2828;x<2912;x+=12){
+    c.fillStyle='#ffde89';c.fillRect(x,-686,6,1);
   }
-  marker(c,2652,-700);marker(c,2652,-556);
+  marker(c,2652,-700);marker(c,2652,-551);
+  for(const y of [-634,-614,-594,-574,-554])plant(c,2813,y);
+  for(const y of [-660,-640,-620])plant(c,2700,y);
   c.restore();
 }
 export function cityParking(c:C){
   c.save();
   path(c,avenueParkingWalk);
   apron(c,[[1246,21,104,59],[1254,66,28,84]]);
-  c.fillStyle=asphalt(c);c.fillRect(1254,140,28,9);
+  c.fillStyle=asphalt(c);c.fillRect(1254,140,28,15);
   for(const bay of avenueRows)row(c,bay);
   c.fillStyle='#fff0c8';
   for(let x=1256;x<1282;x+=3)c.fillRect(x,122,1.5,12);
   for(let y=88;y<119;y+=10)c.fillRect(1267,y,1,6);
   marker(c,1291,113);
+  for(const x of [1304,1320,1336])plant(c,x,96);
+  for(const x of [1305,1339])plant(c,x,114);
   c.restore();
 }
