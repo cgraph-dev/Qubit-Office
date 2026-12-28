@@ -1,12 +1,16 @@
 import type { Dir } from '../art';
 type Resident = {recent?:string[];visits?:number;name:string;target:string;x:number;y:number;route:number[];entered:number;pause:number;outside:string};
-function validRoute(a:unknown):a is number[]{
-  return Array.isArray(a)&&a.length<=5000&&a.length%2===0&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000);
+// Include the pre-compaction east coast (6624 plan units) and camera margins.
+function coordinate(n:number,index:number){
+  return Number.isFinite(n) && Math.abs(n)<(index%2 ? 10000 : 14000);
 }
-type View = {route?:number[];walkers?:Resident[];classic:boolean;zoom:number;cx:number;cy:number;labels:boolean;x:number;y:number;dir:Dir;clock:number;venue?:string};
+function validRoute(a:unknown):a is number[]{
+  return Array.isArray(a)&&a.length<=5000&&a.length%2===0&&a.every(coordinate);
+}
+export type View = {layout?:number;route?:number[];walkers?:Resident[];classic:boolean;zoom:number;cx:number;cy:number;labels:boolean;x:number;y:number;dir:Dir;clock:number;venue?:string};
 function key(){return 'qubit-city:view:2:'+location.pathname+location.search;}
 export function saveCity(view:View|null){
-  try{sessionStorage.setItem(key(), JSON.stringify(view));}catch{/* Storage may be disabled. */}
+  try{sessionStorage.setItem(key(), JSON.stringify(view && {...view,layout:1}));}catch{/* Storage may be disabled. */}
 }
 function read():View|null|undefined{
   try{
@@ -20,7 +24,7 @@ function read():View|null|undefined{
       && [w.x,w.y,w.entered,w.pause].every(Number.isFinite)))delete v.walkers;
     if(typeof v.classic==='boolean' && typeof v.labels==='boolean' &&
       [v.cx,v.cy,v.x,v.y,v.zoom,v.clock].every(Number.isFinite) &&
-      [v.cx,v.cy,v.x,v.y].every(n=>Math.abs(n)<10000) &&
+      [v.cx,v.cy,v.x,v.y].every(coordinate) &&
       v.zoom>=1 && v.zoom<=48 && v.clock>=0 && v.clock<1e9 &&
       ['left','right','up','down'].includes(v.dir))return v;
   }catch{/* Fall back to the default view. */}

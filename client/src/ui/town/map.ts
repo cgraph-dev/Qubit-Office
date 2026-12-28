@@ -27,6 +27,7 @@ import { dispatchResidents, residentTrip } from './residentTrips';
 import { visitorScene } from './localVisits';
 import { seasonalSky } from './festivals';
 import {streetWindow,streets} from './streetWindow';
+import { relocateView } from './relocatedTrips';
 import {resumedCity,saveCity} from '../cityResume';
 import { frameGate } from '../../world/pacing';
 import { currentWeather } from '../../world/climate';
@@ -250,7 +251,7 @@ export function cityMap(
   const streetView=classic?undefined:streetWindow(gate);
   if(streetView)streets.set(ctx,streetView.paint);
   const network = classic ? old.network : bay.walking;
-  const restore = !visits.has(ctx) && resumedCity?.classic===classic ? resumedCity : undefined;
+  const restore = !visits.has(ctx) && resumedCity?.classic===classic ? relocateView(resumedCity) : undefined;
   const saved = restore ? {...restore,seat:undefined} : visits.get(ctx)?.classic === classic ? visits.get(ctx) : undefined;
   const benches = classic ? [...oldBenches, ...classicPlaza] : [...bay.benches, ...stopBenches];
   const [homeX, homeY] = lots.tower;
