@@ -263,7 +263,7 @@ export function datePalm(sprite: { canvas: {width:number;height:number}; ax: num
   const g = crown.getContext('2d')!;
   g.scale(4,4);
   g.translate(sprite.ax, sprite.ay);
-  g.scale(Math.min(sprite.ax, width - sprite.ax) / 17, sprite.ay / 40);
+  g.scale(Math.min(sprite.ax, width - sprite.ax) / 18, sprite.ay / 41);
   g.fillStyle = '#37233b50';
   g.beginPath();
   g.ellipse(0, -1, 7, 1.8, 0, 0, Math.PI * 2);

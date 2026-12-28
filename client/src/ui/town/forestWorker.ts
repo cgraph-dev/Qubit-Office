@@ -1,3 +1,4 @@
+import { forestBounds } from './forestBounds';
 import { wind } from '../../art/town/wind';
 
 type Tree = { x: number; y: number; k: number; ax: number; ay: number; canvas: ImageBitmap };
@@ -24,9 +25,10 @@ self.onmessage = ({ data }: MessageEvent<Tree[] | Frame>) => {
   if (!buffer || buffer.width !== width || buffer.height !== height) buffer = new OffscreenCanvas(width, height);
   const c = buffer.getContext('2d')!;
   c.imageSmoothingEnabled = smooth;
+  const {x0,x1,y0,y1}=forestBounds(width,height,a,d,e,f);
   for (const { x, y, k, ax, ay, canvas } of trees) {
-    if (y > (height - f) / d + 48) break;
-    if (y < -f / d - 6 || x < -e / a - 24 || x > (width - e) / a + 24) continue;
+    if (y > y1) break;
+    if (y < y0 || x < x0 || x > x1) continue;
     c.setTransform(a * k, 0, a * k * wind(x, y, t), a * k, e + x * a, f + y * d);
     c.drawImage(canvas, -ax, -ay);
   }

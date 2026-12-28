@@ -408,11 +408,6 @@ export function* coast(
       trailGate(ctx, t, night);
     },
   });
-  // Shelter the lodge clearing above the existing avenue approach.
-  grove(c,1056,28,1108,92);
-  grove(c,1160,44,1216,98);
-  gardenFence(c,1058,1106,93);
-  gardenFence(c,1160,1214,99);
   // Clumps on the scree, with a clear band along the hiking trail.
   for (const centre of [1007, 1218, 1294, 1342]) {
     for (let k = 0; k < 13; k++) {
@@ -857,6 +852,11 @@ export function* coast(
     [1874, 953],
   ])
     prop('lamp', x, y, 0.6);
+  // Keep the entire canopy above the pavement mask, with the feet on grass.
+  grove(c,1056,16,1108,70);
+  grove(c,1160,32,1216,86);
+  gardenFence(c,1058,1106,72);
+  gardenFence(c,1160,1214,88);
   // Slatted front fences break at the door walk and any through path.
   for (const id of ['suburb', 'homes', 'school']) {
     const [x, y, w] = doors[id];

@@ -1,3 +1,4 @@
+import { forestBounds } from './forestBounds';
 import { afterEach, expect, it, vi } from 'vitest';
 import { forestLayer } from './forestLayer';
 
@@ -41,4 +42,10 @@ it('keeps one job pending, rejects stale camera frames and releases images', () 
   layer.dispose();
   expect(image.close).toHaveBeenCalledOnce();
   expect(terminate).toHaveBeenCalledOnce();
+});
+
+it('retains the full windblown crown when the trunk is below the screen',()=>{
+  const bounds=forestBounds(960,540,2,1.72,0,0);
+  expect(bounds.y1).toBeGreaterThan(540/1.72+45*1.14/.86);
+  expect(bounds.x1).toBeGreaterThan(480+1.14*(18+.044*45));
 });

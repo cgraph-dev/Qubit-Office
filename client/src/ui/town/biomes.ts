@@ -86,7 +86,8 @@ export function regionalTree(s: Sprite, pine: boolean, x: number, y: number, irr
   const c = canvas.getContext('2d', { willReadFrequently: true })!;
   c.scale(3, 3);
   c.translate(s.ax, s.ay);
-  c.scale(Math.min(s.ax, width - s.ax) / 16, s.ay / 42);
+  // Reserve the outer leaf tips and the top antialiasing sample in the atlas.
+  c.scale(Math.min(s.ax, width - s.ax) / 17, s.ay / 43);
   const rand = mulberry32(42 + variant);
   function oval(u: number, v: number, w: number, h: number, color: string) {
     c.fillStyle = color;

@@ -1,3 +1,4 @@
+import { forestBounds } from './forestBounds';
 import { gardenFence, hedge } from './gardenStreets';
 import { valleyHomes, valleyRows } from './valley';
 import { mountainWater, ridgeDecks, reserveLife } from './reserve';
@@ -344,11 +345,8 @@ export function* headlands() {
   }
   const canopy = forestLayer(forest);
   function drawTrees(ctx: CanvasRenderingContext2D, t: number) {
-    const m = ctx.getTransform(),
-      x0 = -m.e / m.a - 24,
-      x1 = (ctx.canvas.width - m.e) / m.a + 24;
-    const y0 = -m.f / m.d - 6,
-      y1 = (ctx.canvas.height - m.f) / m.d + 48;
+    const m = ctx.getTransform();
+    const {x0,x1,y0,y1}=forestBounds(ctx.canvas.width,ctx.canvas.height,m.a,m.d,m.e,m.f);
     if (x0 > 20 && x1 < 2310 && y0 > 14) return;
     ctx.save();
     if (x1 > 164 && x0 < 452 && y0 < 0 && y1 > -96) {
