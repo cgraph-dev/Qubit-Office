@@ -1069,3 +1069,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Typecheck, production build, diff check and 458 tests in 55 focused suites passed. Mainland connectivity and 11,520 fleet samples passed. Chromium opened all four venues and traversed the tunnel both ways. Two staged Dungeon reloads retained both residents and inventory.
 - [x] Captured nine day/night pairs per browser and reviewed selected frames from Chromium, Firefox and WebKit. Evidence in ~/Projects/Qubit-City-Review/map-audit/civic-links includes comparison.png, gates.png, engines.png, tests.log, checks.log, gates.log, resume.log and build.log.
 - [ ] Verify older saves that predate the moves, including lake addresses. Full island visual approval remains open.
+
+### Mountain range and legacy visits | f0822019, d3ccadd3
+- [x] Rebuild the mountain faces, snow line and rocky toes around the lake. Reserve the shoreline, carry the terrain grade into the saddle and contain the campfire transform. Add three cascading sections, reflected skyline, moving foam and portal light.
+- [x] Restore prior lake address IDs, four moved gates and walking routes. Staged an unversioned save with the former Dungeon gate and eastern lake coordinates. The pair and inventory survived two reloads in Chromium.
+- [x] Build, typecheck, 460 focused tests in 56 suites, mainland connectivity, 11,520 fleet samples and diff checks passed. Inspected selected frames from 45 captures across Chromium, Firefox and WebKit. Each waterfall crop changed by over 2,800 pixels between daytime samples 350 ms apart.
+- [x] Evidence in ~/Projects/Qubit-City-Review/map-audit/peak includes comparison.png, details.png, engines.png, animation.log, tests.log, checks.log, legacy.log and build.log.
+- [ ] Review remaining island districts and evaluate real pre-move saves beyond the staged fixtures. Full-island visual approval remains open.
