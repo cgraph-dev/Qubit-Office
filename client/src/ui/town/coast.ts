@@ -778,7 +778,8 @@ export function* coast(
   for (const x of [824, 894, 916, 970]) prop('lamp', x, 594, 0.48);
   // The waterfront services share one paved square with a pedestrian median.
   for (const x of [1010, 1154, 1277]) for (let y = 640; y < 730; y += 21) prop('lamp', x, y, 0.45);
-  for (const x of [1024, 1046, 1090, 1112, 1174, 1196, 1240, 1262]) {
+  // Only the prison has parking here. Both engine doors need a clear apron.
+  for (const x of [1024, 1046, 1090, 1112]) {
     r(x, 715, 1, 8, cream);
     r(x, 723, 8, 1, cream);
   }
