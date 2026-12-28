@@ -54,7 +54,6 @@ export function mountainWater(c:C){
   edge(c,pool,[[19,'#525c40'],[15,'#beb582'],[8,'#9de2ca']]);
   const deep=c.createLinearGradient(0,-340,0,-240);
   deep.addColorStop(0,'#1f556a');deep.addColorStop(.55,'#277e96');deep.addColorStop(1,'#58beb6');
-  c.fillStyle=deep;c.fill(pool);
   // The downstream bank is owned by the saddle. Stop the opaque
   // upstream stroke inside the overlap, before the translucent estuary.
   c.save();c.beginPath();c.rect(1700,-420,570,460);c.clip();
@@ -72,9 +71,14 @@ export function mountainWater(c:C){
   c.lineCap='round';
   c.beginPath();c.rect(1770,-410,360,195);c.clip();
   for(const [path,size,y0,y1,color] of [
-    [new Path2D(meltwater),48,-342,-298,'#298fa1'],
-    [stream,21,-232,-276,'#388ea1'],
+    [new Path2D(meltwater),48,-330,-292,'#298fa1'],
+    [stream,21,-250,-282,'#388ea1'],
   ] as const){
+    // Restore the lake bed under the whole channel before blending.
+    // Otherwise partially transparent water reveals the old bank stripe.
+    c.save();c.clip(pool);
+    c.strokeStyle=deep;c.lineWidth=size;c.stroke(path);
+    c.restore();
     const blend=c.createLinearGradient(0,y0,0,y1);
     blend.addColorStop(0,color);blend.addColorStop(.32,color);blend.addColorStop(.63,color+'85');blend.addColorStop(1,color+'00');
     c.strokeStyle=blend;c.lineWidth=size;c.stroke(path);
