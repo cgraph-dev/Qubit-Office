@@ -11,7 +11,7 @@ import { coconut } from './palm';
 import { drawStall, quayStalls, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { streetProp } from './streetProps';
-import { beachTurns, surfWest, surfEast, crossings, marketSites, pierAxis, pierEnd, sandGates, surfPoints, surfY } from './southBeachPlan';
+import { dunePalms, duneShades, eastTide, parkBend, southShore, beachTurns, surfWest, surfEast, crossings, marketSites, pierAxis, pierEnd, sandGates, surfPoints, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
@@ -59,31 +59,18 @@ function rescueChair(c:C,x:number,y:number){
 }
 
 export function southBeachGround(c:C){
-  if(!visible(c,700))return;
+  if(!visible(c,156))return;
   const {box,oval}=tools(c);
   const rand=mulberry32(932);
   c.save();
-  const sand=new Path2D();
-  // The cove and the ocean beach share a single wet edge.
-  sand.moveTo(4148,1044);
-  sand.quadraticCurveTo(4230,1072,4320,1012);
-  sand.quadraticCurveTo(4380,960,4464,970);
-  sand.quadraticCurveTo(4552,1040,4560,surfPoints[0][1]);
-  // Only ocean-facing segments receive foam. The west return is inland.
+  // Trace the same shoreline as districtShore, then return under the
+  // pavement. Leave the north lookout and its crossing on grass.
+  const sand=new Path2D('M5952 156 '+eastTide+southShore+
+    ' V752 Q4250 686 4448 724 C4620 728 4700 1004 4856 1030'+
+    ' Q5280 1018 5480 981 C5572 944 5592 816 5544 784'+
+    ` Q${parkBend.east} ${parkBend.bottom} ${parkBend.east} ${parkBend.top} V224 Q5940 225 5952 156Z`);
   const edge=new Path2D();
-  for(const [x,y] of surfPoints){edge.lineTo(x,y);sand.lineTo(x,y);}
-  // Wrap the beach around the outside of the parkway. The high tide
-  // line follows the contour of the eastern headland.
-  sand.quadraticCurveTo(5940,820,5952,636);
-  sand.bezierCurveTo(5944,570,5984,524,5960,374);
-  sand.quadraticCurveTo(5928,260,5952,156);
-  sand.quadraticCurveTo(5920,40,5812,-20);
-  sand.bezierCurveTo(5960,204,5840,340,5872,452);
-  sand.bezierCurveTo(5800,772,5664,776,5620,964);
-  sand.bezierCurveTo(5496,1084,5100,1010,4856,1030);
-  sand.bezierCurveTo(4700,1004,4620,728,4448,724);
-  sand.quadraticCurveTo(4250,686,4148,752);
-  sand.closePath();
+  for(const [x,y] of surfPoints)edge.lineTo(x,y);
   const gradient=c.createLinearGradient(0,1000,0,1480);
   gradient.addColorStop(0,'#e1ba76');gradient.addColorStop(.24,'#f3d09a');gradient.addColorStop(.75,'#ffe0a2');gradient.addColorStop(1,'#eeb976');
   c.fillStyle=gradient;c.fill(sand);
@@ -99,18 +86,18 @@ export function southBeachGround(c:C){
   }
   for(let j=0;j<6200;j++)box(surfWest+rand()*(surfEast-surfWest),974+rand()*568,rand()*2+.5,.8,j%3?'#ac623431':'#fffad4ac');
   c.restore();
-  // Dunes on the outside of the bend, clear of the lake circuit.
-  for(const [x,y] of [[5904,336],[5892,422],[5860,508],[5828,576],[5784,638],[5744,694],[5704,752],[5676,824]]){
-    coconut(c,x,y,32+(y%9),y%3?1:-1,0);
-    if(y>=508)parasol(c,x+56,y+14,y%22);
+  for(const [i,{x,y,h}] of dunePalms.entries()){
+    const lean=i%2?1:-1;
+    coconut(c,x-lean*5*h/36,y+35*h/36,h,lean,0);
   }
+  for(const [i,{x,y}] of duneShades.entries())parasol(c,x,y,3+i*3);
   // Mixed tree belts along the parkway. Reserve the full path at each gate.
   for(const y of [833,899,949]){
     for(let x=4660;x<5750;x+=16+rand()*11){
       if(crossings.some(u=>Math.abs(u-x)<41)||beachTurns.some(u=>Math.abs(u-x)<40))continue;
-      if(y===949 && x>4808 && x<5592)continue;
-      if(y===833 && (x<4704 || x>5696))continue;
-      if(x<4720 && y>880)continue;
+      if(y===949 && x>4808)continue;
+      if(y===833 && (x<4704 || x>5504))continue;
+      if((x<4720 || x>5504) && y>880)continue;
       const base=y-rand()*12,k=.5+rand()*.54;
       const p=streetProp(rand()<.2?'pine':'tree',x,base);
       c.drawImage(p.canvas,x-p.ax*k,base-p.ay*k,p.width*k,p.height*k);

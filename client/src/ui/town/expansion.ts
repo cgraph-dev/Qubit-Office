@@ -1,7 +1,7 @@
 import { terminalSpan, terminalDepth, terminalGate, terminalY, terminalWalks, terminalCrossings, expressY, arrivalsCurve } from './terminalPlan';
 import { lakeShore, lakeCrossings, lakeHomes, seaWalk, lakeWalks, stadiumRing, stadiumAccess } from './stadiumPlan';
 import { homeWalks } from './gardenStreets';
-import { southRoad, southSeats, southShore, southWalks } from './southBeachPlan';
+import { eastTide, parkTurn, southRoad, southSeats, southShore, southWalks } from './southBeachPlan';
 import { inlet, islandSeat, quaySeats } from './marinaPlan';
 import { gardenGateWidth } from '../../art/town/gardenPaths';
 import { boardwalkX, bridgeY, zooDeckRise } from './zooPath';
@@ -131,7 +131,7 @@ export const gardenEntries = (['farm','garden'] as const).map(id=>{
 });
 // Connect both stadium gates to the airport bus loop and park.
 export { stadiumRing, northConcourse } from './stadiumPlan';
-const lakeRoad='M4532 112Q4532 64 4580 64H4640C4752 64 4720 272 4880 272H5480C5664 272 5608 88 5780 88Q5868 88 5868 176V340Q5868 784 5544 784H4856Q4532 784 4532 340V260';
+const lakeRoad='M4532 112Q4532 64 4580 64H4640C4752 64 4720 272 4880 272H5480C5664 272 5608 88 5780 88Q5868 88 5868 176'+parkTurn+'H4856Q4532 784 4532 340V260';
 const stadiumThroughRoads = 'M4060 64H4112Q4132 64 4132 44V40Q4132 16 4156 16H4496Q4532 16 4532 52V324Q4532 364 4492 364H4160Q4128 364 4128 396 '+stadiumRing+' '+lakeRoad+' '+southRoad;
 export const stadiumCircuit=stadiumThroughRoads+' '+stadiumAccess;
 // End both the paving and the asphalt on the host road centreline.
@@ -276,7 +276,7 @@ export function shoreActivity([x,y,w,h]:readonly number[]) {
 }
 
 export const districtShore =
-  'M2460 112 Q2421 26 2417 -46 Q2409 -190 2444 -312 C2512 -476 2392 -592 2520 -884 Q2472 -1216 2540 -1340 C2692 -1520 2856 -1392 3060 -1440 Q3260 -1520 3392 -1464 C3676 -1464 3912 -1472 3944 -1200 C3984 -992 3812 -872 4032 -764 Q4212 -684 4160 -548 Q4124 -456 4164 -344 C4124 -272 4220 -324 4252 -244 C4292 -144 4208 -152 4228 -84 Q4240 -44 4280 -48 C4336 -56 4368 -6 4400 -80 C4428 -144 4344 -198 4416 -268 Q4504 -322 4564 -184 ' + lakeShore + 'Q5972 72 5952 156 Q5928 260 5960 374 C5984 524 5944 570 5952 636 ' + southShore + 'L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 ' + inlet + 'Z';
+  'M2460 112 Q2421 26 2417 -46 Q2409 -190 2444 -312 C2512 -476 2392 -592 2520 -884 Q2472 -1216 2540 -1340 C2692 -1520 2856 -1392 3060 -1440 Q3260 -1520 3392 -1464 C3676 -1464 3912 -1472 3944 -1200 C3984 -992 3812 -872 4032 -764 Q4212 -684 4160 -548 Q4124 -456 4164 -344 C4124 -272 4220 -324 4252 -244 C4292 -144 4208 -152 4228 -84 Q4240 -44 4280 -48 C4336 -56 4368 -6 4400 -80 C4428 -144 4344 -198 4416 -268 Q4504 -322 4564 -184 ' + lakeShore + 'Q5972 72 5952 156 ' + eastTide + southShore + 'L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 ' + inlet + 'Z';
 
 export const airportLink = 'M2520 144H4036 M2800 144V358 M3712 144V358 M2800 144'+arrivalsCurve;
 

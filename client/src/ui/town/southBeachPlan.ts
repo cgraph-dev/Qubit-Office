@@ -5,6 +5,22 @@ export const pierEnd=1640;
 export const surfWest=4560, surfEast=5840;
 export const southBeach = { x:pierAxis, y:1176, w:surfEast-surfWest+40, h:848 };
 export const beachTurns=[4848,5552];
+// The sand returns under the centre of the parkway. Position crowns in
+// the normal direction, so the downhill sweep cannot cut their fronds.
+export const parkBend={east:5868,top:340,west:5544,bottom:784};
+const {east,top,west,bottom}=parkBend;
+export const parkTurn=`V${top}Q${east} ${bottom} ${west} ${bottom}`;
+function dunePoint(t:number,r:number){
+  const dx=(east-west)*t,dy=(bottom-top)*(1-t);
+  const k=r/Math.hypot(dx,dy);
+  return {x:east-t*dx+k*dy,y:bottom-(1-t)*dy+k*dx};
+}
+export const dunePalms=[
+  {x:east+49,y:260,h:23},{x:east+54,y:338,h:27},
+  ...[.09,.195,.303,.415,.535,.66,.78].map((t,i)=>({...dunePoint(t,60),h:29+i%3*3})),
+];
+export const duneShades=[.41,.515,.62,.725,.83].map(t=>dunePoint(t,121));
+export const eastTide='Q5928 260 5960 374 C5984 524 5944 570 5952 636 ';
 export const southRoad='M4848 784V916Q4848 968 4900 968H5500Q5552 968 5552 916V784';
 export const crossings=[lakeCrossings[0],pierAxis,lakeCrossings[1]];
 export const sandGates=[4760,...crossings,5640];
