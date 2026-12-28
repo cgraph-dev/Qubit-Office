@@ -2627,8 +2627,8 @@ export function cityMap(
       const anchor = (y * pitch - 32 * streetScale) / labelScale - 16;
       pendingCaptions.push({x: labelX, y: anchor, width, text, speaking: accent, alpha});
     }
-    const traffic=serviceTraffic(clock,incident,bypass), gatesClosed=tideTraffic(clock);
-    const hold=classic?undefined:(p:Parameters<typeof traffic>[0])=>gatesClosed(p)||traffic(p);
+    const serviceHold=serviceTraffic(clock,incident,bypass), gatesClosed=tideTraffic(clock);
+    const hold=classic?undefined:(p:Parameters<typeof serviceHold>[0])=>gatesClosed(p)||serviceHold(p);
     const walkers = [...crowd.values()];
     const queued = queueWalkers([...walkers, ...outdoorLocals, ...(!classic && !onboard ? [me] : [])]);
     if (boarding.size) {
