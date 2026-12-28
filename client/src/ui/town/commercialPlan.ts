@@ -40,7 +40,7 @@ export const civicGardens = [
 // Centre, public entrance, width and ground depth in the harbour plan.
 // The plaza opens onto a north arcade and a south exchange boulevard.
 export const commercialLots = {
-  tech: [644,400,80,64],
+  tech: [640,400,80,64],
   tower: [732,400,76,52],
   market: [600,504,76,72],
   exchange: [732,580,96,96],
