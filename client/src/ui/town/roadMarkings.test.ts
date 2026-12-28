@@ -106,6 +106,6 @@ it('slides paired arrows together and retains every pair when the street is hidd
   for(let i=0;i<shifted.length;i+=2){
     const a=shifted[i],b=shifted[i+1];
     expect(Math.hypot(a.x-b.x,a.y-b.y)).toBeCloseTo(16);
-    expect(insideBand(a)||insideBand(b)).toBe(false);
+    expect(insideBand(a.x,a.y)||insideBand(b.x,b.y)).toBe(false);
   }
 });
