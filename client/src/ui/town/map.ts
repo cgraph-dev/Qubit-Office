@@ -1,3 +1,4 @@
+import { tideTraffic } from "./tideGates";
 import { northRidge } from './summitPlan';
 import { sailHarbor } from './soundPlan';
 import { silverRange,tidalGardens } from './reservePlan';
@@ -2626,7 +2627,8 @@ export function cityMap(
       const anchor = (y * pitch - 32 * streetScale) / labelScale - 16;
       pendingCaptions.push({x: labelX, y: anchor, width, text, speaking: accent, alpha});
     }
-    const hold = classic ? undefined : serviceTraffic(clock, incident,bypass);
+    const traffic=serviceTraffic(clock,incident,bypass), gatesClosed=tideTraffic(quiet.checked?0:clock);
+    const hold=classic?undefined:(p:Parameters<typeof traffic>[0])=>gatesClosed(p)||traffic(p);
     const walkers = [...crowd.values()];
     const queued = queueWalkers([...walkers, ...outdoorLocals, ...(!classic && !onboard ? [me] : [])]);
     if (boarding.size) {

@@ -114,3 +114,23 @@ it('sails past both footbridges into open sea and returns without a jump',async(
   expect(coastalPose(coastalLeg).y).toBeGreaterThan(1550);
   expect(prev).toEqual(coastalPose(0));
 });
+
+it('opens both leaves before either passage and lets pedestrians leave',async()=>{
+  const {spans,liftState,tideTraffic}=await import('./tideGates');
+  const {coastalPose,coastalLeg}=await import('./yacht');
+  for(const span of spans){
+    const {mid,y}=span;
+    for(let frame=0;frame<60*coastalLeg;frame++){
+      const t=frame/30,p=coastalPose(t);
+      const state=liftState(span,t);
+      if(Math.abs(p.y-y)<36&&Math.abs(p.x-mid)<60)expect(state.lift).toBe(1);
+      if(state.lift>0)expect(state.closed).toBe(true);
+    }
+    for(const side of [-1,1]){
+      const hold=tideTraffic(span.windows[0][0]);
+      const at=(d:number)=>2*(mid+side*d);
+      expect(hold({x:at(44),y:y*2,route:[at(40),y*2]})).toBe(true);
+      expect(hold({x:at(40),y:y*2,route:[at(44),y*2]})).toBe(false);
+    }
+  }
+});

@@ -172,6 +172,9 @@ export function* buildDelta(){
   // The upper promenade crosses the existing paving between the stalls
   // and pier. Only draw gravel from the first dry step south.
   c.save();c.beginPath();c.rect(0,600,700,1100);c.rect(700,773,360,925);c.rect(1060,600,1820,1100);c.clip();
+  const openings=new Path2D();openings.rect(0,600,2880,1084);
+  for(const [left,y,right] of tideBridges)openings.rect((left+right)/2-38,y-17,76,34);
+  c.clip(openings,"evenodd");
   ridgeTrail(c,walk,deltaTrails,.74);
   c.restore();
   paintCycleways(c,'delta');
@@ -229,7 +232,6 @@ export function* buildDelta(){
   }
   // Continue the boardwalk over the opaque sand and grass of this tile.
   pier(c,...lagoonPier);
-  for(const deck of tideBridges)bridge(c,deck);
   const draw=yield* groundTiles(tile);
   return (ctx:C)=>{
     ctx.save();ctx.translate(0,1200);draw(ctx);ctx.restore();
