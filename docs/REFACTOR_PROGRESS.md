@@ -1006,3 +1006,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] 437 tests in 54 focused suites passed without changing timeouts. The door distance test exceeded five seconds while running concurrently with builds and capture and passed on the separate run. Typecheck, production build and diff check passed.
 - [x] Captured 56 frames each in Chromium, Firefox and WebKit. Inspected selected renders at ~/Projects/Qubit-City-Review/map-audit/gateway/{changes,compare}.jpg and close-ups of the deck, homes, financial gardens and eastern lots. School housing baseline from the earlier relocation capture.
 - [ ] The city still has an elongated silhouette. Replot the western civic and transport blocks and the relative positions of the airport and stadium. Extend planted setbacks to remaining blocks. Interactive route selection, performance and exhaustive visual coverage remain open.
+
+### Western civic and station gardens | 5d2d45bf
+- [x] Replot Theatre, Hall and Hotel frontages. Align the hotel with the crossing, connect the theatre side walks around Firefly Woods and protect nine new planting areas from foot traffic.
+- [x] Link the station approach through the florist and café block. Move the tree off the eastern path and group trees behind the bench.
+- [x] 438 tests passed in 54 focused suites after correcting blocked and overlapping paths found by the new grid assertions. Typecheck, production build and diff check passed.
+- [x] Captured 56 frames in each of Chromium, Firefox and WebKit. Reviewed selected day and night frames and the overview. Evidence in ~/Projects/Qubit-City-Review/map-audit/civic/changes.jpg and compare.jpg.
+- [ ] Rework the relative positions of airport and stadium and compact the elongated island silhouette. Extend planted setbacks elsewhere. Live route selection, performance and exhaustive frame review remain unverified.
