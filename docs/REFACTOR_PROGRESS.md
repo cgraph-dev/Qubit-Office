@@ -1118,3 +1118,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Typecheck, production build, diff checks and 504 tests across 61 suites passed. Vite reported a configuration import warning. Mainland connectivity passed. Fleet audit reported zero hits and zero missing across 11,520 fleet and 2,760 coastal samples.
 - [x] Inspected selected frames from Chromium, Firefox and WebKit. Evidence in ~/Projects/Qubit-City-Review/map-audit/drawbridge includes comparison.png, joins.png, bridges.png, browser captures and logs.
 - [ ] Verify crowded bridge crossings in a live agent session and inspect remaining tree boundaries across zoom levels. No exhaustive island or weather sign-off.
+
+### Street borders, frontage and shoreline | c618e0a4
+- [x] Trace united road edges, join footways, narrow residential approaches, add garden railings and check whole tree silhouettes against paths and coastlines. Restore the missing eastern shuttle return lane and lower curbs across resort crossings.
+- [x] Typecheck, production build (Vite config warning), 505 tests in 62 suites, sidewalk check (7,930 wide and 2,352 pairs), mainland and water connectivity, 11,520 fleet and 2,760 coastal frames passed.
+- [x] Ground and fixtures passes each reported zero misses on 25,319 samples across 44 routes, zero blocked crossing samples and zero missing divider, arrow or cycle samples. Inspected the 42-sector Chromium overview, selected details and night views. Earlier Firefox and WebKit detail captures predate the final rescue lane correction.
+- [ ] Full composite visibility check failed on 422 samples at nine crossings and 108 road marking samples. Compared the nine sites with and without buildings. Foreground facades hide the crossings. Keep roofs intact per owner direction. Individual composite marking misses and crowded live crossings remain unaudited.
+- Evidence in ~/Projects/Qubit-City-Review/map-audit/verges includes blocks/atlas.jpg, boundaries.png, coastReview.png, lane.png, compare.png (fixtures left, full scene right), ground.log, fixtures.log and surfaces.log.
