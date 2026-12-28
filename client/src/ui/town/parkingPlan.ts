@@ -51,3 +51,13 @@ export function extraParking(x:number,y:number,width:number,height:number){
 export function exitBay(lot:CarPark){
   return lot.side>0?lot.left+10:lot.right-10;
 }
+
+// Parked tyre centres and pickup kerbs in plan coordinates. A moving car
+// owns the entire stall even when it is away from its charging point.
+export const terminalBay={x:terminalRows[0].x+70,y:terminalRows[0].y+18};
+export const avenueBay={x:avenueRows[0].x+90,y:avenueRows[0].y+18};
+export const pickupStops=[{x:2652,y:-636,vertical:true},{x:1304,y:104,vertical:false}];
+export const pickupWalks=[
+  [2684,-660,2672,-660,2672,-612,2684,-612],
+  [1296,128,1296,120,1340,120,1340,128],
+];

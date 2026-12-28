@@ -1,5 +1,5 @@
 import { parkingTraffic } from './parkingTraffic';
-import { carParks,terminalParkingWalk,avenueParkingWalk } from './parkingPlan';
+import { carParks,terminalParkingWalk,avenueParkingWalk,pickupWalks,ridgeParking,exitBay } from './parkingPlan';
 import { passingRows } from './creek';
 import { shorelinePainter } from "./shoreUnderlay";
 import { paintLifts } from "./tideGates";
@@ -649,7 +649,7 @@ for(const points of greenhouseWalks) trace(routes,northRows,points);
 for(const path of avenues)if(path.some((n,i)=>i%2===1 && n<0))trace(routes,northRows,path);
 for(const path of stadiumTrails)trace(routes,northRows,path);
 for(const {route} of carParks)trace(routes,northRows,route);
-for(const route of [terminalParkingWalk,avenueParkingWalk])trace(routes,northRows,route);
+for(const route of [terminalParkingWalk,avenueParkingWalk,...pickupWalks])trace(routes,northRows,route);
 trace(routes,northRows,lookoutWalk);
 for(const points of beachWalks) trace(routes,northRows,points);
 for (const points of ridgePaths) trace(routes, northRows, points);
@@ -755,7 +755,11 @@ export async function prepareHarbor() {
 
 function* buildHarbor() {
   const { vehicles, paths } = streetFleet();
-  const parking=parkingTraffic();
+  const ridgeExit=exitBay(ridgeParking);
+  const parking=parkingTraffic(()=>vehicles.fleets[vehicles.fleets.length-1].some(car=>{
+    const p=car.lane.points[Math.floor(car.position)];
+    return Math.abs(p.y-ridgeParking.road)<17 && p.x>=ridgeExit-76 && p.x<=ridgeExit+22;
+  }));
   const { tile, layers, arrows } = yield* coast(mainland, lanes, network, vehicles);
   const drawDistrict = districtGround(layers);
   layers.push(...landingLights());

@@ -1,4 +1,4 @@
-import { exitBay,ridgeParking } from './parkingPlan';
+import { exitBay,terminalBay,avenueBay,pickupStops } from './parkingPlan';
 import { terminalHead,terminalRows,avenueRows,terminalParkingWalk,avenueParkingWalk } from './parkingPlan';
 import type { CarPark } from './parkingPlan';
 import { asphalt,sidewalkStone } from './streetMaterials';
@@ -36,7 +36,7 @@ export function paintParking(c:C,lot:CarPark){
     const x=left+10+i*20;
     box(x-6,end-3,12,2,'#262738');
     box(x-6,end-4,12,1.6,'#efb756');
-    if(lot!==ridgeParking && x===exitBay(lot))continue;
+    if(x===exitBay(lot))continue;
     const seed=left/4+side*11+Math.abs(road);
     if((i*3+seed)%7<2)continue;
     c.save();c.translate(x,road+side*(aisle+16));
@@ -88,6 +88,7 @@ function row(c:C,{x,y,n,side}:{x:number;y:number;n:number;side:number}){
     if(i===n)continue;
     c.fillStyle='#28283a';c.fillRect(u+4,y+2*side,12,2*side);
     c.fillStyle='#ffbe56';c.fillRect(u+4,y+3*side,12,1.5*side);
+    if([terminalBay,avenueBay].some(b=>b.x===u+10&&b.y===y+side*18))continue;
     const seed=Math.abs(x+y)+i*3;
     if(seed%7<2)continue;
     c.save();c.translate(u+10,y+side*18);
@@ -113,10 +114,24 @@ function path(c:C,line:number[]){
   for(let i=2;i<line.length;i+=2)c.lineTo(line[i],line[i+1]);
   c.stroke();
 }
+// Amber pickup edge and white directional chevrons
+// keep the stopping area visible without obstructing the lane.
+function pickup(c:C,index:number){
+  const {x,y,vertical}=pickupStops[index];
+  c.save();
+  c.translate(x,y);
+  if(vertical)c.rotate(Math.PI/2);
+  c.fillStyle='#ffbe56';c.fillRect(-18,vertical?-11.5:10,36,1.5);
+  c.strokeStyle='#fff2cf';c.lineWidth=1.5;
+  for(const u of [-21,21]){
+    c.beginPath();c.moveTo(u+2,-3);c.lineTo(u-2,0);c.lineTo(u+2,3);c.stroke();
+  }
+  c.restore();
+}
 export function airportParking(c:C){
   c.save();
   path(c,terminalParkingWalk);
-  apron(c,[terminalHead,[2708,-714,96,180],[2632,-697,134,24],[2632,-596,134,24]]);
+  apron(c,[terminalHead,[2708,-714,96,180],[2632,-697,134,24],[2632,-596,134,24],[2640,-697,24,125]]);
   for(const y of [-685,-584]){
     c.fillStyle=asphalt(c);c.fillRect(2619,y-12,26,24);
     c.fillStyle='#fff4d7';
@@ -127,6 +142,8 @@ export function airportParking(c:C){
   for(let x=2828;x<2912;x+=12){
     c.fillStyle='#ffde89';c.fillRect(x,-686,6,1);
   }
+  pickup(c,0);
+  c.fillStyle=sidewalkStone(c);c.fillRect(2666,-664,13,57);
   marker(c,2652,-700);marker(c,2652,-551);
   for(const y of [-634,-614,-594,-574,-554])plant(c,2813,y);
   for(const y of [-660,-640,-620])plant(c,2700,y);
@@ -135,14 +152,15 @@ export function airportParking(c:C){
 export function cityParking(c:C){
   c.save();
   path(c,avenueParkingWalk);
-  apron(c,[[1246,21,104,59],[1254,66,28,84]]);
+  apron(c,[[1246,21,104,59],[1254,66,28,84],[1260,93,89,22],[1327,62,22,53]]);
   c.fillStyle=asphalt(c);c.fillRect(1254,140,28,15);
   for(const bay of avenueRows)row(c,bay);
   c.fillStyle='#fff0c8';
   for(let x=1256;x<1282;x+=3)c.fillRect(x,122,1.5,12);
   for(let y=88;y<119;y+=10)c.fillRect(1267,y,1,6);
-  marker(c,1291,113);
-  for(const x of [1304,1320,1336])plant(c,x,96);
-  for(const x of [1305,1339])plant(c,x,114);
+  pickup(c,1);
+  marker(c,1248,114);
+  for(const x of [1294,1306,1318])plant(c,x,90);
+  c.fillStyle=sidewalkStone(c);c.fillRect(1284,118,64,6);
   c.restore();
 }
