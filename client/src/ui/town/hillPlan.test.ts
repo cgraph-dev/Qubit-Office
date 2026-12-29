@@ -302,3 +302,19 @@ it('keeps projected portal pines off both entrance sprites',async()=>{
     for(const p of row)expect(Math.abs(p.x-x)-14*p.k).toBeGreaterThan(w/2);
   }
 });
+
+it('ends each stone course flush at the gravel junction without changing adjacent caps',async()=>{
+  const {edgedWalk}=await import('./walkEdges');
+  const {hillTrailLinks}=await import('./hillPlan');
+  const {ridgeFootpaths}=await import('./ridge');
+  for(const path of hillTrailLinks){
+    expect(hillWalks).toContain(path);
+    expect(ridgeFootpaths.some(line=>line.some((x,i)=>i%2===0 &&
+      x===path.at(-2)&&line[i+1]===path.at(-1)))).toBe(true);
+  }
+  const caps:CanvasLineCap[]=[];
+  const c={lineCap:'round' as CanvasLineCap,save(){},restore(){},stroke(){caps.push(this.lineCap)}};
+  edgedWalk(c as unknown as CanvasRenderingContext2D,{} as CanvasPattern,
+    [[{} as Path2D,14],[{} as Path2D,14,'butt']]);
+  expect(caps).toEqual(Array(4).fill(['round','butt']).flat());
+});

@@ -7,10 +7,10 @@ import { bridgeKerb } from './fireflyRiver';
 import { canopyClearance } from './canopyClearance';
 import { hillRoad, hillWalks } from './hillPlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
-import { forestBounds, forestCacheBounds } from './forestBounds';
+import { forestFootprint, forestBounds, forestCacheBounds } from './forestBounds';
 import { gardenFence, hedge, grove as plantGrove } from './gardenStreets';
 import { edgedWalk } from './walkEdges';
-import { gardenLights, orchardBays, valleyRows, valleyLanes, valleySeats } from './valley';
+import { gardenLights, orchardBays, valleyRear, valleyRows, valleyLanes, valleySeats } from './valley';
 import { mountainWater, ridgeDecks, reserveLife } from './reserve';
 import { alpineLake,alpineRiver,valleyDecks } from './reservePlan';
 import { hillGround,hillPlanting } from './hillside';
@@ -204,7 +204,7 @@ export function* headlands() {
   // The upper gravel walk has a wider shoulder than the paved lane.
   // Leave room for the seven-unit crown at the rear of each plot.
   for(const {lane,doors} of valleyRows){
-    const rear=lane===-208?lane-107:lane-112,front=lane-14;
+    const rear=valleyRear(lane),front=lane-14;
     c.fillStyle=groundFinish(c,'grass');
     for(const x of doors)c.fillRect(x-30,rear,60,front-rear);
     for(const [i,x] of doors.entries()){
@@ -240,11 +240,16 @@ export function* headlands() {
   }
   // Narrow mixed borders between the long western walk and the first gardens.
   for(const [top,bottom] of [[-312,-225],[-188,-96]]){
-    plantGrove(c,966,top,977,bottom);
+    // Alternate disjoint planting slots instead of covering the stems
+    // with a planter. A bed rises 18 units and drops two before scaling.
+    let start=top;
     for(let y=top+22;y<bottom;y+=32){
+      plantGrove(c,966,start,977,y-10);
       c.save();c.translate(966,y);c.scale(.48,.48);
       bed(c,0,0,23,1);c.restore();
+      start=y+2;
     }
+    if(bottom-start>=10)plantGrove(c,966,start,977,bottom);
   }
   // Each corner bed faces the shared path. Leave the two seat bays open.
   for(const left of [1525,1587]){
@@ -333,6 +338,15 @@ export function* headlands() {
     for(let i=0;i<rest.length;i+=2)trail.lineTo(rest[i],rest[i+1]);
   }
   const edges=new Path2D();
+  // Reserve the entire painted frontage, including the moving rides,
+  // raised planters and fire circle, against wind at both extremes.
+  for(const [x,y,w,h] of attractions)edges.rect(x-1,y-1,w+2,h+2);
+  for(const [x,y,w] of borders)edges.rect(x,y-10,w*.55+2,12);
+  edges.rect(fireRing.x-15,fireRing.y-18,30,28);
+  for(const {lane,doors} of valleyRows){
+    const back=valleyRear(lane);
+    for(const x of doors)edges.rect(x-30,back-7,60,lane-7-back);
+  }
   for(const [x,y,u,v] of valleyDecks)edges.rect(x-14,Math.min(y,v)-14,u-x+28,Math.abs(v-y)+28);
   for(const x of bluffGates)edges.rect(x-12,-584,24,56);
   trail.addPath(paving);trail.addPath(frontage);
@@ -374,7 +388,7 @@ export function* headlands() {
       if (frost && rand() < 0.38) continue;
       const s = streetProp(rand() * (frost ? 7 : 10) < 7 ? 'pine':'tree',a,b);
       const k = a>850 && b< -80 ? .6+rand()*.54 : 0.35 + rand() * 0.44;
-      const height=s.ay*k/groundPitch;
+      const {width,rise:height,drop}=forestFootprint(s.width,s.height,s.ay,k,groundPitch);
       // A trunk can clear the path while its crown still hides the walker.
       c.lineWidth = 15 + k * s.width;
       if (probe(trail, px, py - height * 0.6)) continue;
@@ -402,7 +416,7 @@ export function* headlands() {
         if (b<=-340 && stand< -1.32) continue;
       }
       if ((b< -440 || a>2300) && nearParking(a,b,s.width*k,height))continue;
-      if(!room(a,b,k*s.width+height*.09,height))continue;
+      if(!room(a,b+drop,width,height+drop))continue;
       const density = canvas.width / s.width;
       forest.push({ x: a, y: b, k: k / density, ax: s.ax * density, ay: s.ay * density, canvas });
     }

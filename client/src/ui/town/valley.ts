@@ -4,6 +4,7 @@ export const valleyRows=[
   {lane:-208,doors:[1012,1072,1132,1192,1276,1336,1396,1456,1516,1576]},
   {lane:-80,doors:[1012,1072,1132,1192,1276,1336,1396,1456]},
 ];
+export const valleyRear=(lane:number)=>lane-(lane===-208?107:112);
 export const valleyHomes=valleyRows.flatMap(({lane,doors},row)=>doors.map((x,i)=>({
   x,y:lane-24,lane,district:(i+row)%3===1?'homes' as const:'suburb' as const,
 })));

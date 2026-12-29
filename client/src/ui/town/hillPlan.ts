@@ -9,9 +9,12 @@ const bend=`H-12Q${hillWest} ${hillAvenue} ${hillWest} -316V${hillLip}`;
 export const hillLink=`M${hillEast} ${hillAvenue}`+bend;
 export const hillApproach=`M884 ${hillAvenue}`+bend+'V-42Q-48 16 10 16';
 export const hillRoad=hillCircuit+' '+hillLink+' M264 -480V-224 M540 -480V-224';
+export const hillTrailLinks=[
+  [260,-200,260,-104], [596,-200,596,-192], [800,-200,832,-168,832,-148],
+];
 export const hillWalks:number[][]=[
   [4,-504,800,-504,800,-200,4,-200,4,-504],
-  [260,-200,260,-104], [596,-200,596,-192], [800,-200,832,-168,832,-148],
+  ...hillTrailLinks,
 ];
 export const hillPorches:number[][]=[];
 export const fountainSeats=[[368,-308],[436,-308],[368,-264],[436,-264]] as const;

@@ -1,4 +1,4 @@
-import { forestBounds, forestCacheBounds } from './forestBounds';
+import { forestFootprint, forestBounds, forestCacheBounds } from './forestBounds';
 import { afterEach, expect, it, vi } from 'vitest';
 import { forestLayer } from './forestLayer';
 
@@ -64,4 +64,12 @@ it('includes the whole upright forest when the overview is baked at ground pitch
       expect(y-box.y+(canvas.height-ay)*k/pitch).toBeLessThan(box.height);
     }
   }
+});
+
+it('reserves the swaying crown and the shadow below the trunk at street pitch',()=>{
+  const {width,rise,drop}=forestFootprint(36,48,45,1.14,.86);
+  expect(width/2).toBeCloseTo((18+45*.044)*1.14);
+  expect(rise).toBeCloseTo(45*1.14/.86);
+  expect(drop).toBeCloseTo(3*1.14/.86);
+  expect(forestFootprint(36,48,45,1.14,1).width).toBe(width);
 });
