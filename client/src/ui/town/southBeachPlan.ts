@@ -55,8 +55,8 @@ export const parkGardens=crossings.slice(1).map((right,i)=>({
 // Low banks shelter the market flanks. Keep an open approach between
 // each pair, in line with the east-west timber aisle.
 export const duneBeds=[
-  [4572,1054,46],[4660,1094,36],[4688,1168,32],
-  [5730,1088,46],[5724,1162,36],[5784,972,51],[5806,1038,38],
+  [4591,1054,34],[4660,1113,36],[4688,1168,32],
+  [5763,1115,32],[5724,1162,36],[5784,972,51],[5806,1038,38],
 ] as const;
 export const marketPalms=[
   [4572,1040,38,1],[4615,1036,34,-1],[4686,1085,32,1],[4645,1102,34,-1],

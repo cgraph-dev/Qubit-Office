@@ -144,8 +144,9 @@ export function southBeachGround(c:C){
     oval(x+3,y+2,r+2,9,'#b0754345');
     oval(x,y,r,9,'#e6b778');
     oval(x-2,y-2,r-3,7,'#ffde99');
-    for(let i=0;i<r/4;i++){
-      const u=x+(oats()-.5)*(r-8)*2,v=y+oats()*6-4;
+    const groups=Math.ceil(r/6);
+    for(let i=0;i<groups;i++){
+      const u=x+((i+.25+.5*oats())/groups-.5)*(r-6)*2,v=y+oats()*6-4;
       oval(u,v,7,2,'#78573555');
       for(let d=-3;d<=3;d++){
         const h=4+oats()*8;
