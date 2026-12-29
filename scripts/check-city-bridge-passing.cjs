@@ -54,7 +54,7 @@ new Function('module','require',source)(data,require);
               Object.assign(p,{x:a,y:b,inside:'',outside:'',route:directions(a,b,g,h)});
             });
             const run=window.pairRun={closest:Infinity,frames:0,done:false,seeds:people.map(p=>p.seed),
-              arrived:people.map(()=>false),crossed:people.map(()=>false),peak:0};
+              maxOffset:0,arrived:people.map(()=>false),crossed:people.map(()=>false),peak:0};
             const sample=()=>{
               const active=[];
               people.forEach((p,i)=>{
@@ -62,6 +62,8 @@ new Function('module','require',source)(data,require);
                 if(!p.route.length&&p.x===ends[i][2]&&p.y===ends[i][3])run.arrived[i]=true;
                 const along=x===u?p.y-2*y:p.x-2*x;
                 const across=x===u?p.x-2*x:p.y-2*y;
+                if(along>=12&&along<=2*Math.hypot(u-x,v-y)-12)
+                  run.maxOffset=Math.max(run.maxOffset,Math.abs(across));
                 if(along>=12&&along<=2*Math.hypot(u-x,v-y)-12&&Math.abs(across)<=8){
                   active.push(p);
                   if(Math.abs(along-Math.hypot(u-x,v-y))<12)run.crossed[i]=true;
@@ -88,13 +90,16 @@ new Function('module','require',source)(data,require);
     });
     await page.goto(server.resolvedUrls.local[0]+'?mock=1&city=1&sessions=8&seed=2&hora=13');
     await page.waitForFunction(()=>window.launchPair&&document.querySelector('.town-map')?.offsetWidth);
-    for(const span of data.exports.pedestrianBridges){
-      if(process.env.CITY_BRIDGE_X && span[0]!==Number(process.env.CITY_BRIDGE_X))continue;
+    const spans=data.exports.pedestrianBridges.filter(span=>
+      !process.env.CITY_BRIDGE_X || span[0]===Number(process.env.CITY_BRIDGE_X));
+    assert.ok(spans.length,'No matching pedestrian bridge');
+    for(const span of spans){
       await page.waitForFunction(s=>window.launchPair(s),{span,via:grouped?approaches.get(span[0]):null});
       await page.waitForFunction(()=>window.pairRun.done,null,{timeout:24000}).catch(()=>{});
       const {image,...result}=await page.evaluate(()=>window.pairRun);
       console.log(JSON.stringify({span,...result}));
       if(image)fs.writeFileSync(out+(grouped?'/group-':'/pass-')+span[0]+'.png',Buffer.from(image.split(',')[1],'base64'));
+      assert.ok(result.maxOffset<=8,'Resident left the deck lanes');
       assert.ok(result.done&&result.crossed.every(Boolean)&&result.peak>=(grouped?4:2)
         &&result.closest>=15.99&&result.closest<23&&image);
     }

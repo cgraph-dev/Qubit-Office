@@ -318,3 +318,19 @@ it('ends each stone course flush at the gravel junction without changing adjacen
     [[{} as Path2D,14],[{} as Path2D,14,'butt']]);
   expect(caps).toEqual(Array(4).fill(['round','butt']).flat());
 });
+
+it('keeps animated creek wakes downstream of the rails and inside the channel',async()=>{
+  const {creekDecks,creekOutflows,creekHalfWidth,wakePoint,creekSample}=await import('./creek');
+  const course=Array.from({length:500},(_,i)=>creekSample(i/500,0));
+  for(const [index,start] of creekOutflows.entries()){
+    const d=creekDecks[index];
+    for(let frame=0;frame<60;frame++)for(let i=0;i<6;i++){
+      const p=wakePoint(start,i,frame/30);
+      for(const sign of [-1,1]){
+        const x=p.x+sign*p.dy*p.width/2,y=p.y-sign*p.dx*p.width/2;
+        expect(d.vertical?d.x-x:y-d.y).toBeGreaterThan(creekHalfWidth+2);
+        expect(course.some(q=>Math.hypot(x-q.x,y-q.y)<10)).toBe(true);
+      }
+    }
+  }
+});

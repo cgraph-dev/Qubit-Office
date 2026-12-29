@@ -46,6 +46,27 @@ export function creekSample(phase:number,offset:number){
     y:a.y+dy*(distance-a.distance)+dx*offset,dx,dy};
 }
 
+// Start the wake where the current actually leaves each downstream rail.
+// The horizontal span sits on a bend, so its midpoint is not the flow axis.
+export const creekOutflows=creekDecks.map(({x,y,vertical,length})=>{
+  const across=(p:{x:number,y:number})=>vertical?x-p.x:p.y-y;
+  const edge=creekHalfWidth+5;
+  const i=current.findIndex((p,i)=>{
+    const along=vertical?p.y-y:p.x-x;
+    return i>0 && along>=0 && along<=length && across(p)>=edge && across(current[i-1])<edge;
+  });
+  if(i<1)throw new Error('Creek misses the downstream rail at '+x+','+y);
+  const a=current[i-1],b=current[i];
+  return (a.distance+(b.distance-a.distance)*(edge-across(a))/(across(b)-across(a)))/channelLength;
+});
+
+export function wakePoint(start:number,i:number,t:number){
+  const cycle=(t*.54+i/6)%1;
+  const drift=Math.sin(t*2.7+i*1.6);
+  const p=creekSample(start+cycle*10/channelLength,drift*1.8+i%3-1);
+  return {...p,alpha:Math.sin(Math.PI*cycle),width:3.5+drift+cycle*2};
+}
+
 export function underDeck(x:number,y:number,margin:number){
   return creekDecks.some(d=>{
     const along=d.vertical?y-d.y:x-d.x,across=d.vertical?x-d.x:y-d.y;
@@ -151,16 +172,18 @@ export function creekLife(c:C,t:number,night:number){
     if(i%4===0)c.fillRect(-2,1.4,1.6,.5);
     c.restore();
   }
-  // Short, broken reflections start outside the downstream rail.
-  for(const {x,y,length,vertical} of creekDecks){
-    for(let i=0;i<6;i++){
-      const drift=Math.sin(t*2.7+i*1.6);
-      const along=length/2+drift*2+i%3-1;
-      const across=creekHalfWidth+5+i*1.45;
-      c.fillStyle=i%2?'#baf6fc78':'#92e8f480';
-      if(vertical)c.fillRect(x-across,y+along-2,1,4+drift);
-      else c.fillRect(x+along-2,y+across,4+drift,1);
-    }
+  // Foreshorten each reflection across the current. Fade at the wrap
+  // so highlights travel out from the timber without popping back.
+  for(const start of creekOutflows)for(let i=0;i<6;i++){
+    const {x,y,dx,dy,width,alpha}=wakePoint(start,i,t);
+    c.save();
+    c.translate(x,y);
+    c.rotate(Math.atan2(-dx,dy));
+    c.globalAlpha*=alpha;
+    c.fillStyle=i%2?'#baf6fc99':'#92e8f4aa';
+    c.fillRect(-width/2,0,width,.75);
+    if(i%2)c.fillRect(-width*.3,1.3,width*.44,.5);
+    c.restore();
   }
   if(night>.01)for(const {x,y,length,vertical} of creekDecks){
     for(const a of [0,length])for(const d of [-creekHalfWidth,creekHalfWidth])

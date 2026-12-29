@@ -1697,3 +1697,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Cache both rock banks below the bridge rail and carry the channel through the paving. Fit the moving ribbons to the banks and stagger the spray. Reserve full tree silhouettes at the lower pool and constrain timber bridge shadows to water.
 - [x] 58 tests across seven suites and both TypeScript projects passed. Inspected 36 Chrome atlas frames across eight locations after the paving correction. Additional fog, rain, snow and motion samples at five locations. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/creekFalls.zip and creekFalls.jpg.
 - [ ] Live agent traversal at the falls, other terrain joins, unsampled rear sprite occlusion, physical devices and full city integration remain open.
+
+### 2026-12-29 · Firefly upstream crossings
+- [x] Anchor both timber wakes to the downstream edge on the creek spline. Fade the highlights as they move along the bend.
+- [x] Live local Chrome traversal on the two pedestrian decks upstream of the road bridge. Six opposing residents per span, 12 arrivals, maximum lateral offset 8 simulation units, minimum separation over 16. The road deck over the cascade carries vehicles.
+- [x] 59 focused tests and both TypeScript projects passed. Inspected 20 atlas frames and two live group captures. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/wake.zip and wake.jpg.
+- [ ] Opposite rows briefly obscure each other on the horizontal deck. Remaining terrain joins, citywide occlusion and physical device checks are open.
