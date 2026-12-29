@@ -86,7 +86,7 @@ export const beachLine='M5952 156 '+eastTide+southernTurn;
 // The mainland paints west to east. The tide approaches the same bank
 // from the east, so reverse the control points as well as the endpoints.
 const tip=[surfWest,surfY(surfWest)],crest=[4480,1080],cape=[4224,1292];
-const bend=[4536,1081],rise=[4380,1332],fall=[4400,1104];
+const bend=[4536,1081],rise=[4380,1332],fall=[4424,1079];
 const xy=(p:number[])=>p.join(' ');
 export const beachBank='M'+xy(cape)+' C'+[rise,fall,crest].map(xy).join(' ')+
   ' Q'+xy(bend)+' '+xy(tip);

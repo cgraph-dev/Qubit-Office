@@ -4,7 +4,7 @@ import { canopyClearance } from './canopyClearance';
 import { headlands } from './soundPlan';
 import { alpineRiver, alpineTrails, deltaTrails } from './reservePlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
-import { beachBank, bluffReturn, surfWest, surfY } from './southBeachPlan';
+import { beachBank, bluffReturn } from './southBeachPlan';
 import { mulberry32 } from '../../../../shared/hash';
 import { meadowMaterial } from './mapTerrainDetails';
 import { streetProp } from './streetProps';
@@ -109,17 +109,6 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       const forestLight=c.createLinearGradient(2390,0,2570,0);
       forestLight.addColorStop(0,'#82ac5900');forestLight.addColorStop(1,'#82ac59');
       c.fillStyle=forestLight;c.fillRect(2390,y,172,510);c.restore();
-    }
-    if(index===1){
-      // A low rocky spit separates the planted bank from the sand.
-      const stones=mulberry32(1684);
-      for(let i=0;i<19;i++){
-        const a=i*2.4,r=Math.sqrt(i/19);
-        const u=surfWest+Math.cos(a)*r*9+(i-9)*1.45,v=surfY(surfWest)+Math.sin(a)*r*9+(i-9)*3.3;
-        const rock=streetProp('rock',u,v,i);
-        const k=.48+stones()*.58;
-        c.drawImage(rock.canvas,u-rock.ax*k,v-rock.ay*k,rock.width*k,rock.height*k);
-      }
     }
     c.lineJoin='round';
     if(index===0){

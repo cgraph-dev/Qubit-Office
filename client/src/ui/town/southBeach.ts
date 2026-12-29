@@ -1,3 +1,4 @@
+import { streetProp } from './streetProps';
 import { appearanceFromSeed, characterSprite } from '../../art';
 import { groundPitch } from '../../art/town/projection';
 import { lamp } from '../../art/town/lamp';
@@ -222,6 +223,21 @@ export function beachLights(c:C,night:number){
   c.restore();
 }
 
+// Paint the spit after the tide. Even at high water the rock tops
+// should still occlude the foam. Cache the placements with the sprites.
+function makeSpit(){
+  const stones=mulberry32(1684);
+  return Array.from({length:19},(_,i)=>{
+    const a=i*2.4,r=Math.sqrt(i/19);
+    const u=surfWest+Math.cos(a)*r*9+(i-9)*1.45;
+    const v=surfY(surfWest)+Math.sin(a)*r*9+(i-9)*3.3;
+    const rock=streetProp('rock',u,v,i);
+    const k=.48+stones()*.58;
+    return {rock,k,u,v};
+  }).sort((a,b)=>a.v-b.v);
+}
+let spit:ReturnType<typeof makeSpit>|undefined;
+
 let shelves:{path:Path2D;tint:string}[]|undefined;
 function tidalShelves(){
   if(shelves)return shelves;
@@ -295,6 +311,12 @@ export function southBeachLife(c:C,t:number,night:number){
       connected=true;
     }
     c.stroke();
+  }
+  if(left<surfWest+44 && right>surfWest-44 && top<surfY(surfWest)+62 && bottom>surfY(surfWest)-62){
+    spit??=makeSpit();
+    for(const {rock,k,u,v} of spit){
+      c.drawImage(rock.canvas,u-rock.ax*k,v-rock.ay*k,rock.width*k,rock.height*k);
+    }
   }
   // Reflections use the same post spacing as beachLights.
   if(left<pierAxis+40&&right>pierAxis-40&&bottom>surfY(pierAxis)){
