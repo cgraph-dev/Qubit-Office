@@ -1381,3 +1381,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Captured 40 Chrome frames each at a3629240 and 4c26a127. Reviewed the rocky point, crest, tree line and adjacent beaches under changing light and weather. See ~/Projects/Qubit-City-Review/map-audit/verges/bluffRun.zip and bluffRun-comparison.jpg, earlier at left.
 - [x] Passed 434 tests across 47 suites, build, typecheck, mainland and geography. Fleet passed before the crest adjustment.
 - [ ] Physical devices, unsampled shoreline joins and exhaustive animation and overlay combinations remain unverified.
+
+### 2026-12-29 · Garden fork and marina trail
+- [x] Removed repeated gravel passes, joined the caches on a straight segment, and rounded the bench turnout. Moved the lights and garden fences away from the diagonal after a clearance failure.
+- [x] Captured 26 Chrome frames each at b2c7975a and 5abb0030. Reviewed bench and junction in motion, rain, fog, snow, day and night. River mouth day and night files matched byte for byte. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/gardenRun.zip and gardenRun-comparison.jpg.
+- [x] Build, typecheck and 435 tests in 47 suites passed after correction. Geography, sidewalk and mainland checks passed before the final bench adjustment.
+- [ ] Unsampled terrain joins, physical devices and exhaustive overlay combinations remain open.
