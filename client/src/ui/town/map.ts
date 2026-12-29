@@ -1,3 +1,4 @@
+import { pickStadiumSeat } from './stadiumPicker';
 import { tideTraffic } from "./tideGates";
 import { northRidge } from './summitPlan';
 import { sailHarbor } from './soundPlan';
@@ -1003,7 +1004,9 @@ export function cityMap(
     const [a, b] = Array.from(pointers.values());
     return Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1]));
   };
+  let touchStart=false;
   map.onpointerdown = (e) => {
+    touchStart=e.pointerType==='touch';
     if (e.button===2)return;
     dismissTower();
     moved = false;
@@ -1496,13 +1499,18 @@ export function cityMap(
       const chair=!classic && stadiumSeatAt(x,y);
       if(chair){
         e.stopPropagation();
-        if(seat?.stadium===chair.number){
-          seat=undefined;
-          viewedSeat=undefined;
-          dirty=true;
-        }else{
-          go(...stadiumEntrance,{bench:chair.bench,side:0,stadium:chair.number});
-        }
+        const choose=(number:number)=>{
+          if(seat?.stadium===number){
+            seat=undefined;
+            viewedSeat=undefined;
+            dirty=true;
+          }else{
+            touring=false;
+            go(...stadiumEntrance,{bench:grandstand[number-1].bench,side:0,stadium:number});
+          }
+        };
+        if(touchStart)pickStadiumSeat(parent,chair.section,seat?.stadium,choose);
+        else choose(chair.number);
         return;
       }
       go(x, y);
