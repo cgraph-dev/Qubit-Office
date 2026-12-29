@@ -1411,3 +1411,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] 31 Chrome frames each at 167a646a and 64accda7. Compared the landings and lamp reflections by day and night, with motion and weather samples. See ~/Projects/Qubit-City-Review/map-audit/verges/jettyRun.zip and jettyRun-comparison.jpg.
 - [x] 439 tests across 47 suites, build and typecheck passed after the taper. Geography, sidewalk and mainland passed after routing changes. Fleet passed before the extra walking cells.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · Cargo wharf
+- [x] Separated porter and cart runs, marked stops, added passenger rails and turned rescue rings, pennants and reflections toward water. Moved the middle pallet away from the rescue ring after close-up review.
+- [x] Compared Chrome samples from 69dab364 and 59b77f2d. Seven views with 26 frames per version including three motion and weather locations. See ~/Projects/Qubit-City-Review/map-audit/verges/wharfRun.zip and wharfRun-comparison.jpg.
+- [x] 440 tests in 47 suites, typecheck and build passed. Mainland, fleet, sidewalk and geography passed before the final pallet paint adjustment.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
