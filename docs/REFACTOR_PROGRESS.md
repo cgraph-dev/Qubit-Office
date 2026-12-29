@@ -1631,3 +1631,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] 105 tests in ten suites, TypeScript, sidewalk audit and citation checks passed. Chrome mock groups of three from each end reached all 42 destinations and crossed all seven midpoints. Minimum sampled on-deck foot separation exceeded 16 world units. Inspected seven captures. Some rear sprites and labels are obscured in projection.
 - [x] Six spans ran together. The final bridge needed a longer staging route in the harness, then passed separately. Logs, screenshots and measurements in ~/Projects/Qubit-City-Review/map-audit/verges/bridgeGroup.zip and bridgeGroup.jpg.
 - [ ] Physical devices, unsampled terrain joins, dense label visibility and full integration matrix.
+
+### 2026-12-29 · Bridge names at street zoom
+- [x] Anchor resident names outside each lane. Preserve walker exclusions, viewport bounds and pin hit targets. No change to movement or interiors.
+- [x] Compared seven Chrome mock frames against bridgeGroup. All six labels visible in each new capture. All 42 trips crossed and arrived with at least 16 world units of sampled separation on deck. Before on left, after on right in ~/Projects/Qubit-City-Review/map-audit/verges/bridgeLabels-comparison.jpg. Originals and logs in bridgeLabels.zip.
+- [x] 118 tests in 11 suites. Corrected test literal widening and reran 13 caption tests and both TypeScript projects successfully.
+- [ ] Rear sprites can still be partly hidden in projection. Physical devices, unsampled terrain joins and full city integration remain open.
