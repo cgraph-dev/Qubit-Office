@@ -1369,3 +1369,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Inspected the two landings, pier and rail corridor, including five stages of boarding by day and night. 36 frames per revision at 33003f60 and c8d6146c in ~/Projects/Qubit-City-Review/map-audit/verges/deckRun.zip. See deckRun-comparison.jpg with earlier captures at left.
 - [x] Typecheck, build and 432 tests in 47 suites passed after correction. Sidewalk and fleet checks passed before the paint correction.
 - [ ] Physical devices, unreviewed terrain joins and exhaustive overlay coverage remain open.
+
+### 2026-12-29 · Marina access and dock reflections
+- [x] Connected both landings directly to the resort trail, added stone thresholds and fenced gardens. Adjusted the first reflection pass to break up regular rows between slips.
+- [x] Compared aa59a340 and 0dd935fd in Chrome. 32 captures per revision including ten day/night pairs and motion, rain, snow and fog in three locations. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/marinaRun.zip and marinaRun-comparison.jpg (before on left).
+- [x] Typecheck, build, 433 tests across 47 suites including both direct routes passed. Mainland, fleet, sidewalk and geography checks passed before the final water-only adjustment.
+- [ ] Physical devices, unsampled island joins and exhaustive combinations of weather and overlays remain unverified.
