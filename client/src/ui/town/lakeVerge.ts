@@ -1,4 +1,4 @@
-import { lakeAxis, lakeRim } from './stadiumPlan';
+import { lakeAxis, lakeRim, lakeGate, lakeSpine, lakeCrossings } from './stadiumPlan';
 import { dunePoint } from './southBeachPlan';
 
 // The inner trail is angular while the road is quadratic. Measure the
@@ -40,3 +40,28 @@ export const lakeVerges=[-1,1].map(side=>{
   }
   return {edge,trees:trees.sort((a,b)=>a.y-b.y)};
 });
+
+// Both banks share the same planting grid. Reserve the full shadow and
+// crown, then step down to low shrubs where the shoreline bows inland.
+export function bankPlantings(clear:(x:number,y:number,width:number,height:number)=>boolean){
+  const plants:{x:number;y:number;k:number;variant:number}[]=[];
+  for(const gate of lakeCrossings){
+    const side=Math.sign(gate-lakeAxis);
+    for(const north of [true,false]){
+      const edge=north?lakeGate+22:lakeSpine[3]-22;
+      const span=Math.abs(gate-lakeAxis)-90;
+      for(let i=0;i<5;i++){
+        const x=lakeAxis+side*(45+span*i/4);
+        const variant=(i+(north?1:0)+(side>0?2:0))%3;
+        const max=i===1||i===3?.79:.67;
+        for(const k of [max,.54,.39,.26]){
+          const y=north?edge+49*k:edge-3*k;
+          if(!clear(x,y+3*k,36*k,52*k))continue;
+          plants.push({x,y,k,variant:k<.39?3:variant});
+          break;
+        }
+      }
+    }
+  }
+  return plants.sort((a,b)=>a.y-b.y);
+}

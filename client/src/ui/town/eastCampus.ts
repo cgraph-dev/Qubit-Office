@@ -1,5 +1,5 @@
 import { tennis, courtLights } from './tennis';
-import { lakeVerges } from './lakeVerge';
+import { bankPlantings, lakeVerges } from './lakeVerge';
 import { coveSeats } from './resortLayout';
 import { nearParking } from './parkingPlan';
 import { campusDashes, campusPairs, campusZebras } from './campusMarkings';
@@ -11,7 +11,7 @@ import { trailPath } from './ridgeTrail';
 import { landJoins, ridgeLinks } from './mainland';
 import { airfieldScale, airfieldTop, terminalGate, terminalSpan, runwayShift, terminalY, terminalDepth, taxiways } from './terminalPlan';
 import { eastLimit, seaTerrace, rimGardens, lakeCourts, lakeGardens, lakeHomes, stadiumScale, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails, lakeDecks } from './stadiumPlan';
-import { gardenFence, hedge, grove, groveTrees } from './gardenStreets';
+import { gardenFence, hedge, grove } from './gardenStreets';
 import { track } from './streetTrack';
 import { mulberry32 } from '../../../../shared/hash';
 import { crossings } from './southBeachPlan';
@@ -328,7 +328,8 @@ export function eastCampus(c:C){
       cottageWalks(c);
       lakePark(c);
       for(let x=4880;x<5520;x+=26){
-        if(crossings.some(gate=>Math.abs(x-gate)<=32))continue;
+        // The middle two bays are planted together with the opposite bank.
+        if(x>=crossings[0]-32 && x<=crossings[2]+32)continue;
         if(lakeGardens.some(({gate})=>Math.abs(gate-x)<28))continue;
         // Reserve the entire crown above the root, including the cypress tip.
         const garden=lakeGardens.find(({gate,turn})=>(x-gate)*(x-turn)<=0);
@@ -495,19 +496,17 @@ function lakePark(c:C){
     }
   }
   c.restore();
-  // Stagger groups on both sides of the walks between the park and track.
-  for(const side of [-1,1]){
-    for(const [offset,y,w,h] of [[72,378,72,32],[44,682,84,29]]){
-      const x=lakeAxis+side*offset-(side<0?w:0);
-      if(m.e+x*m.a>c.canvas.width||m.e+(x+w)*m.a<0)continue;
-      for(const tree of groveTrees(x,y,x+w,y+h)){
-        const u=m.e+m.a*tree.x,v=m.f+m.d*tree.y;
-        c.lineWidth=28;
-        if(c.isPointInPath(water,u,v)||c.isPointInStroke(water,u,v))continue;
-        const sprite=streetProp(tree.pine?'pine':'tree',tree.x,tree.y,0,true);
-        const k=tree.k;
-        c.drawImage(sprite.canvas,tree.x-sprite.ax*k,tree.y-sprite.ay*k,sprite.width*k,sprite.height*k);
-      }
+  // Keep the entire sand and turf rim visible. Use world coordinates for
+  // placement even when drawing a partial cache tile at a different scale.
+  const room=canopyClearance(c,[{path:water,radius:16,solid:true}]);
+  for(const {x,y,k,variant} of bankPlantings(room)){
+    if(variant===3){
+      const shrub=streetProp('bush',x,y);
+      const size=Math.min(36*k/shrub.width,49*k/shrub.height);
+      c.drawImage(shrub.canvas,x-shrub.ax*size,y-shrub.ay*size,shrub.width*size,shrub.height*size);
+    }else{
+      c.save();c.translate(x,y);c.scale(k,k);
+      c.translate(-x,-y);planting(c,x,y,variant);c.restore();
     }
   }
   // Frame the seating bays with a common back rail and two planted
