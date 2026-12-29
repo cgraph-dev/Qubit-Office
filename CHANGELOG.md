@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O riacho da feira ganhou correnteza contínua, vegetação nas margens, acessos às pontes e pisos de pedra nos três bancos.
 - Em Hillside, os agentes agora contornam a fonte pelos quatro acessos. Os bancos ficam fora da passagem e os jardins deixam os portões livres.
 - Encosta — ligações diretas do estacionamento às trilhas e aos bancos dos mirantes. Novas lanternas, linhas de retenção e pisos táteis nas travessias.
 - Chalés da montanha — entradas de madeira com lanternas, gramado contínuo e pomares ajustados para manter a trilha e as cercas visíveis.

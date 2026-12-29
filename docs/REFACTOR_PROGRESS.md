@@ -1603,3 +1603,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Captured six Chrome views by day and night at fbcc0465 and 872675db. Inspected selected frames including the revised planters and gates. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/hillCourtRun.zip and hillCourtRun-comparison.jpg.
 - [x] 58 tests across five suites, TypeScript and sidewalk audit passed.
 - [ ] Physical devices, unsampled terrain joins and full city integration matrix remain open.
+
+### 2026-12-29 · Creek and midway
+- [x] Align the two bridge approaches, three stone landings and midway trail. Preserve passing lanes and keep gravel under seating. Animate highlights along both reaches and reserve space for reeds.
+- [x] 49 tests across five suites and TypeScript passed. Sidewalk scan at 4d4e6b10. Refined seating at f1c5a084 after finding protruding gravel in Chrome.
+- [x] Selected day, night, rain and motion frames inspected across the batch. Compare earlier creek captures with final renders in ~/Projects/Qubit-City-Review/map-audit/verges/creekJoin-comparison.jpg and creekJoin.zip.
+- [ ] Remaining citywide terrain joins, physical devices and full integration matrix.
