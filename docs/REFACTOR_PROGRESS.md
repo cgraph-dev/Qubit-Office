@@ -1625,3 +1625,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] At 212b3a5e all 14 opposing resident trips arrived in the local Chrome mock with at least 16 world units between their feet. Inspected seven live midpoint frames. 73 tests across seven suites, sidewalk scan and TypeScript passed.
 - [x] Replaced mountain flower boxes, clipped hedges and agaves with wildflowers and free-growing shrubs. Rechecked types and inspected the changed bank views at c161535b. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/bridgePass.zip with bridgePass-live.jpg and bridgePass-banks.jpg.
 - [ ] Larger groups, physical devices, unsampled terrain joins and full city integration matrix.
+
+### 2026-12-29 · Bridge groups
+- [x] Reserve occupied directed steps at the approaches and leave room for a fast visitor. Include the north venue crossing in the crossing inventory.
+- [x] 105 tests in ten suites, TypeScript, sidewalk audit and citation checks passed. Chrome mock groups of three from each end reached all 42 destinations and crossed all seven midpoints. Minimum sampled on-deck foot separation exceeded 16 world units. Inspected seven captures. Some rear sprites and labels are obscured in projection.
+- [x] Six spans ran together. The final bridge needed a longer staging route in the harness, then passed separately. Logs, screenshots and measurements in ~/Projects/Qubit-City-Review/map-audit/verges/bridgeGroup.zip and bridgeGroup.jpg.
+- [ ] Physical devices, unsampled terrain joins, dense label visibility and full integration matrix.
