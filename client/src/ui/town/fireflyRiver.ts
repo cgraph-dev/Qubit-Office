@@ -41,7 +41,10 @@ export function cascadeBanks(c:C){
   c.save();
   for(const side of [-1,1]){
     for(const [i,{centre,y,width}] of shelfEdges.entries()){
-      const ledge=8+Math.round(1.6*Math.sin(i*.55+side)+1.2*Math.cos(i*.83));
+      // Tuck the top courses against the masonry and narrow the toe
+      // into the bend instead of ending in a horizontal slab.
+      const taper=Math.max(0,i-27);
+      const ledge=Math.max(2,8+Math.round(1.6*Math.sin(i*.55+side)+1.2*Math.cos(i*.83)-taper*.78));
       const lip=centre+side*(width-1);
       const run=(offset:number,w:number,color:string)=>{
         c.fillStyle=color;
@@ -51,8 +54,8 @@ export function cascadeBanks(c:C){
       run(0,ledge+1,'#243d48');
       run(1,ledge-1,layer===5?'#344858':layer<2?'#899598':'#596779');
       run(0,2,layer===0?'#abedf0':'#29677b');
-      if(layer===1)run(2,ledge-3,'#c8d3c4');
-      if(layer>2)run(3,2,'#445166');
+      if(layer===1 && ledge>3)run(2,ledge-3,'#c8d3c4');
+      if(layer>2 && ledge>4)run(3,2,'#445166');
       if(i<30){
         run(ledge-2,3,layer<3?'#547440':'#364e39');
         if(layer===0)run(ledge-3,4,'#afb95e');

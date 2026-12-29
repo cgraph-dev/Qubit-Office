@@ -396,7 +396,6 @@ export function* coast(
     prop('lamp', x, 256, 0.56);
   }
   c.restore();
-  riverBed(c, water);
   c.save();
   c.clip(shore);
   // Inset stone pads and paired planting pockets frame the seating area.
@@ -463,6 +462,10 @@ export function* coast(
   c.save();
   c.clip(shore);
   paintSurface(c,walks,pavingFinish,false);
+  // The walk mask spans the road bridge. Cut the channel back through
+  // that stone before the asphalt and its railing close over the stream.
+  riverBed(c, water);
+  cascadeBanks(c);
   // Courtyards replace the paving within their parcel only. Carriageways,
   // accessible crossings and cycle tracks are cut over the ground later.
   lotCourts(c, blocks, network);
@@ -611,7 +614,6 @@ export function* coast(
     for (let i = 0; i < 6; i++) r(x - 7.5 + i * 2.7, 133, 1.5, 8, cream);
     r(x - 7, 130, 6, 1, cream);
   }
-  cascadeBanks(c);
   bridgeKerb(c,riverBridge,1);
   for (const [x, y] of [...verticalCrossings, ...crossings]) {
     const vertical = verticalCrossings.some(([u, v]) => u === x && v === y);

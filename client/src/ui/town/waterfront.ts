@@ -730,7 +730,7 @@ function headrace(c: C, t: number) {
     for(let j=0;j<6;j++){
       const phase=(i-(t*25)%19+j*13+19)%19;
       const u=x+Math.round((j-2.5)*(w-2)/2.8);
-      r(u-1,y,2,1,i<2||Math.abs(i-17)<2||Math.abs(phase)<4?'#d8fcff':'#76dcee');
+      r(u-1,y,2,1,i<2||Math.abs(i-17)<2||phase<4?'#d8fcff':'#76dcee');
     }
   }
 }
