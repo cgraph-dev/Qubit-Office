@@ -147,13 +147,18 @@ if(!window.bayTrial && idle.size>=${count}){
         const follow=panel.locator('.ui-status__actions button[aria-pressed]').first();
         if(touch)await follow.tap({timeout:4000});
         else await follow.click({timeout:4000});
-        await page.waitForTimeout(500);
+        await page.waitForTimeout(850);
         const tracked=await inspect(11);
         console.log('follow',tracked,seated[11].feet);
         await capture('follow');
         assert.equal(tracked.id,seated[11].id);
         assert.equal(await follow.getAttribute('aria-pressed'),'true');
         assert(Math.abs(tracked.camera[0]-seated[11].feet.x)<1);
+        const [px,py]=await page.evaluate(()=>window.bayTrial.point(11));
+        const box=await panel.boundingBox();
+        console.log('followed sprite',px,py,'drawer',box);
+        assert(touch ? py+20<box.y : px+20<box.x);
+        assert(py>100);
         assert.deepEqual(errors,[]);
         return;
       }

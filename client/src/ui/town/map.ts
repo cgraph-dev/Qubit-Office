@@ -3508,7 +3508,16 @@ export function cityMap(
       const wide=field && scale*840<=map.clientWidth+1;
       const seatedFeet = tracked.seated ? visible.get(follow.value) : undefined;
       const tx = wide ? 2*arena.x : field ? field.x : seatedFeet ? seatedFeet.x : offset ? tracked.x + offset.x : site ? lots[site][0] : tracked.x;
-      const ty = wide ? cy : field ? field.y-16 : offset ? tracked.y + offset.y - 20 : site ? lots[site][1] - lots[site][3] / 2 : tracked.y;
+      // A phone's detail sheet covers the lower part of the map. Only a
+      // deliberate follow should move the subject into the remaining space.
+      const sheet = follow.value && !field && ctx.isNarrow() ? document.getElementById('ui-drawer') : null;
+      let lift = 0;
+      if (sheet?.classList.contains('is-open')) {
+        const bounds = map.getBoundingClientRect();
+        const covered = bounds.bottom - sheet.getBoundingClientRect().top;
+        lift = Math.max(0, Math.min(covered, bounds.height * .78)) / (2 * groundY);
+      }
+      const ty = wide ? cy : field ? field.y-16 : lift + (offset ? tracked.y + offset.y - 20 : site ? lots[site][1] - lots[site][3] / 2 : tracked.y);
       const blend = 1 - Math.exp(-7 * dt);
       if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.2) {
         cx += (tx - cx) * blend;
