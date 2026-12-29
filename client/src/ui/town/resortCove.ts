@@ -1,7 +1,7 @@
 import { fishingPier } from './resortLayout';
 import { mulberry32 } from '../../../../shared/hash';
 import { tools } from '../../world/render/drawingTools';
-import { jetty, jettyPosts } from './gardenWater';
+import { jetty, jettyPosts, pierLantern } from './gardenWater';
 import { coconut } from './palm';
 
 type C=CanvasRenderingContext2D;
@@ -86,12 +86,7 @@ export function coveLanding(c:C){
   for(const u of [x-20,x+20])for(const v of [end-9,end+2]){
     box(u-1.6,v-3,3.2,5,'#543542');oval(u,v-3,2,1.3,'#ffda88');
   }
-  for(const {u,v} of coveLanterns){
-    box(u-2,v-9,4,6,'#16263e');
-    box(u-1.3,v-8,2.6,3.8,'#ffe7a4');
-    box(u-2.6,v-10,5.2,1.5,'#233c4d');
-    box(u-1.6,v-11,3.2,1,'#ffcb73');
-  }
+  for(const {u,v} of coveLanterns)pierLantern(c,u,v);
   c.restore();
 }
 

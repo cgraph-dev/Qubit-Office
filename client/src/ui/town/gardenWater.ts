@@ -15,6 +15,14 @@ export function jettyPosts(top:number,bottom:number){
   return posts;
 }
 
+export function pierLantern(c:C,u:number,v:number){
+  const {box}=tools(c);
+  box(u-2,v-9,4,6,'#16263e');
+  box(u-1.3,v-8,2.6,3.8,'#ffe7a4');
+  box(u-2.6,v-10,5.2,1.5,'#233c4d');
+  box(u-1.6,v-11,3.2,1,'#ffcb73');
+}
+
 export function jetty(c:C,x:number,top:number,bottom:number,width:number){
   const {box,oval}=tools(c);
   const a=width/2;

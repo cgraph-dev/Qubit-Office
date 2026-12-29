@@ -7,12 +7,12 @@ import { mulberry32 } from '../../../../shared/hash';
 import { bed } from '../../art/town/horticulture';
 import { planMetres } from '../../art/town/cityScale';
 import { tools } from '../../world/render/drawingTools';
-import { jetty } from './gardenWater';
+import { jetty, jettyPosts, pierLantern } from './gardenWater';
 import { coconut } from './palm';
 import { drawStall, quayStalls, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
-import { dunePalms, duneShades, marketPalms, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, pierEnd, sandGates, waveLine, surfY } from './southBeachPlan';
+import { duneBeds, dunePalms, duneShades, marketPalms, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, pierEnd, sandGates, waveLine, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
@@ -137,17 +137,24 @@ export function southBeachGround(c:C){
     grove(c,x-36,870,x+36,925);
     gardenFence(c,x-34,x+34,930);
   }
-  // Dune rosettes at the edge of the canopy, away from court run-off.
-  for(let i=0;i<98;i++){
-    const x=4640+rand()*1120,y=974+rand()*174;
-    if((x>4720&&x<5672) || y<1038 || x<4720&&y<1050)continue;
-    oval(x,y,11,3,'#99774455');
-    for(let d=-4;d<=4;d++){
-      const reach=6+rand()*9;
-      c.fillStyle=d%2?'#307767':'#73aa63';
-      c.beginPath();c.moveTo(x-3,y);c.lineTo(x+d*3,y-reach);c.lineTo(x+2,y);c.fill();
+  // Shallow hummocks with a windward lip and tufts tucked behind
+  // paired slat fences. Keep the planting seed independent of the courts.
+  const oats=mulberry32(753);
+  for(const [x,y,r] of duneBeds){
+    oval(x+3,y+2,r+2,9,'#b0754345');
+    oval(x,y,r,9,'#e6b778');
+    oval(x-2,y-2,r-3,7,'#ffde99');
+    for(let i=0;i<r/4;i++){
+      const u=x+(oats()-.5)*(r-8)*2,v=y+oats()*6-4;
+      oval(u,v,7,2,'#78573555');
+      for(let d=-3;d<=3;d++){
+        const h=4+oats()*8;
+        c.fillStyle=d%2?'#307767':'#85ad5d';
+        c.beginPath();c.moveTo(u-1,v);c.lineTo(u+d*2+2,v-h);c.lineTo(u+2,v);c.fill();
+        if(d===1)oval(u+4,v-h,1,1.8,'#ffef9a');
+      }
     }
-    for(let j=0;j<4;j++)oval(x+j*2-4,y-4-rand()*3,1.3,1.3,'#ffe184');
+    gardenFence(c,x-r+4,x+r-4,y+7);
   }
   // The gates and stalls fill the entire market frontage. Group palms
   // on the two sandy flanks and leave the walk to the courts open.
@@ -204,10 +211,14 @@ export function southBeachGround(c:C){
   c.restore();
 }
 
+const pierTop=1198;
+export const beachLanternPosts=jettyPosts(pierTop,pierEnd-30).filter((_,i)=>i%3===1);
+
 export function southBeachDeck(c:C){
   if(!visible(c,1184))return;
   const {box}=tools(c);
-  jetty(c,pierAxis,1198,pierEnd-17,32);
+  jetty(c,pierAxis,pierTop,pierEnd-17,32);
+  for(const y of beachLanternPosts)for(const d of [-1,1])pierLantern(c,pierAxis+d*16,y);
   box(pierAxis-50,pierEnd-30,100,46,ink);
   for(let j=0;j<11;j++)box(pierAxis-48,pierEnd-29+j*4,96,3.7,j%2?'#d4a36a':'#c48f60');
   for(const d of [-1,1])for(let i=0;i<3;i++)box(pierAxis+d*48-2,pierEnd-30+i*20,4,6,ink);
@@ -218,7 +229,7 @@ export function beachLights(c:C,night:number){
   c.scale(2,2);
   if(visible(c,1030)){
     for(const x of marketSites)for(const d of [-1,0,1])lamp(c,x+d*46,marketAisle-33,23,night*.67);
-    for(let y=1210;y<1620;y+=48)for(const d of [-1,1])lamp(c,pierAxis+d*16,y,10,night*.7);
+    for(const y of beachLanternPosts)for(const d of [-1,1])lamp(c,pierAxis+d*16,y-6,13,night*.78);
   }
   c.restore();
 }
@@ -324,13 +335,15 @@ export function southBeachLife(c:C,t:number,night:number){
       const x=pierAxis+d*18;
       c.fillStyle='#1536554a';
       c.fillRect(x-2,surfY(x),6,pierEnd-30-surfY(x));
-      for(let y=1210;y<pierEnd-30;y+=48){
-        if(y<surfY(x))continue;
-        for(let i=0;i<12;i++){
+      for(const y of beachLanternPosts){
+        if(y<surfY(x)+4)continue;
+        for(let i=0;i<12 && y+i*2+2<pierEnd-30;i++){
           const phase=i*3.1+y+t*3;
           c.globalAlpha=(.28+.18*Math.cos(phase))*(1-i/12);
           c.fillStyle=night>.4?'#ffe286':'#c6fff7';
-          c.fillRect(x+d*(4+Math.sin(phase)*3)-4,y+i*2,8+4*Math.sin(phase),1.25);
+          const width=6+3*Math.sin(phase);
+          const edge=x+d*(2+Math.cos(phase)*1.5);
+          c.fillRect(edge-(d<0?width:0),y+i*2,width,1.25);
         }
       }
       c.globalAlpha=1;

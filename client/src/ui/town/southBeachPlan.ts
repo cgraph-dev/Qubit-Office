@@ -37,7 +37,9 @@ export const dunePalms=[
   {x:east+55,y:260,h:23},{x:east+57,y:338,h:27},
   ...[.09,.195,.303,.415,.535,.66,.78].map((t,i)=>({...dunePoint(t,60),h:29+i%3*3})),
 ];
-export const duneShades=[.41,.515,.62,.725,.83].map(t=>dunePoint(t,121));
+// The beach narrows at the headland. Start past the pinch and keep
+// both the lounger feet and the canopy inside the dry sand.
+export const duneShades=[.48,.566,.652,.738,.824].map(t=>dunePoint(t,121));
 export const eastTide='Q5928 260 5960 374 C5984 524 5944 570 5952 636 ';
 export const southRoad='M4848 784V916Q4848 968 4900 968H5500Q5552 968 5552 916V784';
 export const crossings=[lakeCrossings[0],pierAxis,lakeCrossings[1]];
@@ -50,6 +52,12 @@ export const parkGardens=crossings.slice(1).map((right,i)=>({
   rear:parkBend.bottom+29,front:parkWalks[0]-18,
   top:parkWalks[0]+18,bottom:parkWalks[1]-18,
 }));
+// Low banks shelter the market flanks. Keep an open approach between
+// each pair, in line with the east-west timber aisle.
+export const duneBeds=[
+  [4572,1054,46],[4660,1094,36],[4688,1168,32],
+  [5730,1088,46],[5724,1162,36],[5784,972,51],[5806,1038,38],
+] as const;
 export const marketPalms=[
   [4572,1040,38,1],[4615,1036,34,-1],[4686,1085,32,1],[4645,1102,34,-1],
   [4706,1156,38,1],[5706,1080,38,-1],[5742,1102,46,1],[5708,1146,40,1],

@@ -146,3 +146,28 @@ it('mounts the cove lanterns in pairs on actual posts and outside the walking la
     expect(coveLanterns).toContainEqual({u:2*x-u,v,side:-side});
   }
 });
+
+it('keeps dune loungers and fenced banks inland of the full wet sand band',async()=>{
+  const {duneBeds}=await import('./southBeachPlan');
+  for(const {x,y} of duneShades){
+    expect(waveLine.every(p=>Math.hypot(p.x-x,p.y-y+4)>25+23),String(x)).toBe(true);
+  }
+  for(const [x,y,r] of duneBeds){
+    for(const p of waveLine){
+      const dx=Math.max(0,Math.abs(p.x-x)-r-5);
+      const dy=Math.max(0,Math.abs(p.y-y)-16);
+      if(dx<25)expect(Math.hypot(dx,dy),String(x)).toBeGreaterThan(23);
+    }
+  }
+});
+
+it('seats pier lanterns on paired timber posts before the observation deck',async()=>{
+  const {beachLanternPosts}=await import('./southBeach');
+  const {jettyPosts}=await import('./gardenWater');
+  const posts=jettyPosts(1198,pierEnd-17);
+  expect(beachLanternPosts).toHaveLength(9);
+  for(const y of beachLanternPosts){
+    expect(posts).toContain(y);
+    expect(y).toBeLessThan(pierEnd-30);
+  }
+});
