@@ -575,10 +575,10 @@ export function resort(c: C) {
     for (let i = 0; i < 4; i++) {
       const left = u + i * 110;
       bed(c, left, 151, 28, i);
-      seat(c, left + 49, 150, 'coast');
+      const corner=left+110>w;
+      seat(c, left + (corner?44:49), 150, 'coast');
       if (i !== 1){
         // Keep the last crown compact, clear of the lamp and boardwalk rail.
-        const corner=left+110>w;
         const root=left+(corner?74:78);
         oval(root+6,164,18,3,'#653d3144');
         for(const side of [-1,1]){
