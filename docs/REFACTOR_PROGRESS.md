@@ -1417,3 +1417,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome samples from 69dab364 and 59b77f2d. Seven views with 26 frames per version including three motion and weather locations. See ~/Projects/Qubit-City-Review/map-audit/verges/wharfRun.zip and wharfRun-comparison.jpg.
 - [x] 440 tests in 47 suites, typecheck and build passed. Mainland, fleet, sidewalk and geography passed before the final pallet paint adjustment.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · Marina transit walk
+- [x] Connected the east pier to the first shelter pavement, reserved space for the lanterns and moved the seawall lights clear of the rescue rings after visual inspection.
+- [x] Compared Chrome samples from 25f7d368 and c1432032 across five views. Captured 22 frames per version including motion and weather at three views. See ~/Projects/Qubit-City-Review/map-audit/verges/bayRun.zip and bayRun-comparison.jpg.
+- [x] 442 tests in 47 suites, typecheck and production build passed. Geography, sidewalk, mainland and fleet passed before the final lamp adjustment.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
