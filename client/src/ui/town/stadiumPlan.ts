@@ -27,6 +27,14 @@ export const stadiumTrails=[
 
 // Beach promenade and lake retain their own entrance and pier axis.
 export const lakeGate = 352;
+// Two courts share the west block. The third sits beyond the public
+// north-south passage. Keep the entire fence inside its own grass verge.
+export const tennisCentres=[4220,4316,4440];
+export const tennisGround={half:42,north:88,south:280,aisle:304};
+export const tennisGates=tennisCentres.map(x=>[x,tennisGround.aisle,x,tennisGround.south]);
+export const tennisLights=tennisCentres.flatMap(x=>[-1,1].flatMap(d=>
+  [126,242].map(y=>[x+d*(tennisGround.half-3),y] as const)));
+
 export const lakeAxis = 5200;
 export const lakeCrossings=[lakeAxis-208,lakeAxis+208];
 export const lakeEnds=[4532,5868];

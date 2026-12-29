@@ -1,0 +1,78 @@
+import { lamp } from '../../art/town/lamp';
+import { bed } from '../../art/town/horticulture';
+import { tools } from '../../world/render/drawingTools';
+import { hedge } from './gardenStreets';
+import { tennisCentres, tennisGround, tennisLights } from './stadiumPlan';
+
+type C=CanvasRenderingContext2D;
+const ink='#192e43',line='#f6f7df';
+const {half,north,south}=tennisGround;
+const mid=(north+south)/2;
+
+function mesh(c:C,a:number,b:number,y:number,h:number,net=false){
+  const {box}=tools(c);
+  box(a,y-h,b-a,h,'#1129445e');
+  for(let u=a;u<b;u+=2)box(u,y-h,.45,h,'#162d42');
+  for(let i=1;i<h;i+=2)box(a,y-i,b-a,.55,'#263f4c');
+  box(a,y-h,b-a,1,'#93b7b6');
+  const spans=net?1:Math.ceil((b-a)/20);
+  for(let i=0;i<=spans;i++){
+    const u=a+i*(b-a)/spans;
+    box(u-1,y-h-1,2,h+2,ink);
+    box(u-.8,y-h-1,.65,h,'#95c3bc');
+    box(u-1,y-h-2,2,1.2,'#e1c383');
+  }
+}
+
+export function tennis(c:C){
+  const {box}=tools(c);
+  c.save();
+  for(const [i,x] of tennisCentres.entries()){
+    const l=x-half,r=x+half;
+    hedge(c,l+4,north-19,r-4,north-19);
+    for(const d of [-1,1])bed(c,x+d*20-14,north-9,28,(i+(d>0?1:0))%4);
+    box(l-1,north+2,half*2+3,south-north+2,'#193d3959');
+    box(l,north,half*2,south-north,ink);
+    box(l+2,north+2,half*2-4,south-north-4,'#378373');
+    // Regulation proportions inside a separate run-off zone.
+    const w=half-9,h=w*23.77/10.97,singles=w*8.23/10.97,service=h*6.4/11.885;
+    const paint=c.createLinearGradient(x,mid-h,x,mid+h);
+    paint.addColorStop(0,'#28618a');paint.addColorStop(.58,'#3885a7');paint.addColorStop(1,'#296e95');
+    c.fillStyle=paint;c.fillRect(x-w,mid-h,2*w,2*h);
+    c.strokeStyle=line;c.lineWidth=1;
+    c.strokeRect(x-w,mid-h,2*w,2*h);
+    c.strokeRect(x-singles,mid-h,2*singles,2*h);
+    c.strokeRect(x-singles,mid-service,2*singles,2*service);
+    box(x-.5,mid-service,1,2*service,line);
+    for(const d of [-1,1]){
+      box(x-.5,mid+d*h,1,-d*2,line);
+      const u=x+d*(half-1);
+      box(u-1,north,2,south-north,ink);
+      box(u-.5,north,.7,south-north,'#88afa9');
+      for(let y=north+12;y<south;y+=22)box(u-1.4,y-4,2.8,5,ink);
+    }
+    mesh(c,l+1,r-1,north+4,8);
+    box(l+5,mid+1,2*half-9,3,'#102a4459');
+    mesh(c,l+5,r-5,mid,5,true);
+    box(l+5,mid-5,2*half-10,1.2,line);
+    mesh(c,l+1,x-10,south,8);
+    mesh(c,x+10,r-1,south,8);
+    box(x-9,south-2,18,2,'#edc586');
+    for(const d of [-1,1])bed(c,x+d*25-10,south+7,20,(i+2)%4);
+  }
+  for(const [x,y] of tennisLights){
+    box(x-1,y-12,2,13,ink);
+    box(x-3,y-14,6,5,ink);
+    box(x-2,y-13,4,2,'#fff5cb');
+    box(x-3,y-15,6,1,'#94bfce');
+  }
+  c.restore();
+}
+
+export function courtLights(c:C,night:number){
+  if(night<=.01)return;
+  const m=c.getTransform();
+  if(4150*m.a+m.e>c.canvas.width||4520*m.a+m.e<0||
+     60*m.d+m.f>c.canvas.height||310*m.d+m.f<0)return;
+  for(const [x,y] of tennisLights)lamp(c,x,y-12,22,night*.78,'ice');
+}

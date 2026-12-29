@@ -1,3 +1,4 @@
+import { tennis, courtLights } from './tennis';
 import { lakeVerges } from './lakeVerge';
 import { coveSeats } from './resortLayout';
 import { nearParking } from './parkingPlan';
@@ -258,22 +259,6 @@ function airfield(c:C){
   c.restore();
 }
 
-function tennis(c:C){
-  const {box}=tools(c);
-  for(const x of [4176,4276,4392]){
-    box(x-4,86,96,206,ink);
-    box(x-2,84,92,204,'#38765b');
-    box(x,86,88,200,'#417f93');
-    c.strokeStyle=white;c.lineWidth=1;
-    c.strokeRect(x,86,88,200);
-    c.strokeRect(x+10,86,68,200);
-    c.strokeRect(x+10,132,68,108);
-    box(x+43.5,132,1,108,white);
-    box(x-4,185,96,4,ink);box(x-4,184,96,1,white);
-    for(let j=0;j<3;j++)planting(c,x+10+j*30,72,j);
-  }
-}
-
 function cove(c:C){
   const {box,oval}=tools(c);
   const sand=mulberry32(715);
@@ -517,6 +502,7 @@ function lakePark(c:C){
 
 export function raceDay(c:C,t:number,night:number){
   stadiumLife(c,t,night);
+  courtLights(c,night);
   const m=c.getTransform();
   if(m.f+400*m.d>c.canvas.height||m.f+700*m.d<0||m.e+(lakeAxis-180)*m.a>c.canvas.width)return;
   c.save();

@@ -230,3 +230,23 @@ it('links the lake rim to both residential walks with a lit bench off each short
       expect(lights.some(p=>p.x===mid+d*42 && p.y===aisle-18)).toBe(true);
   }
 });
+
+it('keeps tennis gates connected and the painted fences off the public walks',async()=>{
+  const {tennisGround,tennisGates,tennisLights}=await import('./stadiumPlan');
+  const {walking,benches}=await import('./harbor');
+  const {lightSites}=await import('./nightNetwork');
+  const sites=lightSites();
+  expect(tennisGates).toHaveLength(3);
+  expect(tennisLights).toHaveLength(12);
+  for(const [x,y,,gate] of tennisGates){
+    for(let v=gate;v<=y;v+=4)expect(walking.walkable(x/4,v/4)).toBe(true);
+    for(const lane of [4160,4376,4508])expect(Math.abs(x-lane)-tennisGround.half).toBeGreaterThan(16);
+    for(const from of [4160,4428])
+      expect(directions(from*2,800,x*2,gate*2).slice(-2)).toEqual([x*2,gate*2]);
+  }
+  for(const x of [4188,4268,4344,4464]){
+    expect(benches).toContainEqual([x*2,640]);
+    expect(directions(8320,800,x*2,640).slice(-2)).toEqual([x*2,640]);
+  }
+  expect(sites.filter(p=>p.x>=4145 && p.x<=4516 && p.y>=32 && p.y<=346)).toEqual([]);
+});

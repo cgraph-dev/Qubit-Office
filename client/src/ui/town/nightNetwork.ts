@@ -97,6 +97,9 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     if(y>=168 && y<=352 && lakeCrossings.some(u=>Math.abs(x-u)<18))return;
     if(x>=seaTerrace.west-12 && x<=seaTerrace.east+12 && y>=140 && y<=224 &&
        !seaTerrace.lights.some(([a,b])=>a===x && b===y))return;
+    // The courts carry dedicated perimeter lighting. Keep the adjoining
+    // through walks and gate aprons free of generic path fixtures.
+    if(x>=4145 && x<=4516 && y>=32 && y<=346)return;
     if(crossesStage(x,y,path))return;
     const cap=y-(path?11:17);
     if(coveSeats.some(([u,v])=>Math.abs(u-x)<21 && cap<=v+16 && y>=v-29))return;
