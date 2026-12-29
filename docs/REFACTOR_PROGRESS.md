@@ -1477,3 +1477,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome samples for f1871d24 and 8145f783da20. Seven views and 26 frames per version. Moved lower planters clear of diagonal paving after inspection. See ~/Projects/Qubit-City-Review/map-audit/verges/courtsRun.zip and courtsRun-comparison.jpg.
 - [x] 455 tests across 48 suites, typecheck and production build passed. Geography, sidewalk, mainland and fleet passed before the final decorative planter inset.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · North coast terrace and lake parking
+- [x] Link a two-seat lookout to both sides of the sea walk. Refit the rock fringe, move lamps clear of the planters and both crossing approaches, and align three parking aisles with the moving fleet and curb cuts.
+- [x] Compared Chrome samples for 29dd9ac6 and dcf863b8. Six views and 24 frames per version. See ~/Projects/Qubit-City-Review/map-audit/verges/terraceRun.zip and terraceRun-comparison.jpg.
+- [x] 458 tests across 48 suites, typecheck and production build passed. Geography, sidewalk, mainland and fleet passed before the final lamp relocation.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
