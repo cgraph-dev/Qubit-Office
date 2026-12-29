@@ -186,6 +186,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['zooShore',3010,520,1.34],['rescueCurb',4100,514,.99],
           ['creekLoop',48,-59,2.1],['creekBirds',144,-78,2.1],['creekNorth',262,-151,1.9],['creekFair',228,-107,.86],['bluffFirst',201,-525,1.85],['bluffSecond',644,-525,1.85],['bluffShore',12,-124,1.08],['ridgeQuarters',370,-344,.43],
           ['customsWalk',196,699,1.76],['customsPier',181,764,3],['portStreet',164,636,1.38],
+          ['eastLoop',5800,192,1.56],['eastSeats',5778,142,3.8],['eastRamp',5744,245,3],['eastDune',5912,190,3.4],
           ['gateLoop',4616,170,1.8],['gateSeats',4616,126,3.8],['gateBend',4656,244,3],['gateGreen',4616,180,4],
           ['tennisPark',4336,180,.92],['tennisNet',4316,184,2.4],['tennisGates',4296,292,2],['tennisNorth',4380,68,1.9],
           ['seaTerrace',5200,176,1.94],['lakeIn',4992,280,2],['lakeOut',5350,287,2.25],
@@ -285,7 +286,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
                 frames[name+'-'+stage]=canvas.toDataURL();
               }
             }
-            if(label==='day' && ['gateSeats','gateBend','gateGreen','tennisNet','tennisGates','tennisNorth','seaTerrace','lakeIn','lakeOut','courtEast','courtWest','courtSouth','lakeEastBend','lakeWestBend','lakeZebra','duneShade','duneBank','pierFoot','coveEntry','coveTip','beachUpperTurn','beachLowerTurn','beachTrestle','groveMouth','botanicGate','botanicFront','villaThreshold','villaGrove','tideHedge','marketWest','produceEast','marketPier','marinaExit','marinaLights','marinaLanding','freightPad','freightEdge','freightTurn','lightJetty','lagoonSpan','produceGate','farmRide','farmCross','millDoor','millSweep','stallRows','duckWest','duckEast','gardenSeam','gardenSeat','bluffRocks','bluffTrees','bluffCrest','quayEast','slipTips','sailingDeck','tramBorder','pierRails','tideEast','tidePier','resortSurf','fishingDeck','squareWalk','streamBend'].includes(name)){
+            if(label==='day' && ['eastSeats','eastRamp','eastDune','gateSeats','gateBend','gateGreen','tennisNet','tennisGates','tennisNorth','seaTerrace','lakeIn','lakeOut','courtEast','courtWest','courtSouth','lakeEastBend','lakeWestBend','lakeZebra','duneShade','duneBank','pierFoot','coveEntry','coveTip','beachUpperTurn','beachLowerTurn','beachTrestle','groveMouth','botanicGate','botanicFront','villaThreshold','villaGrove','tideHedge','marketWest','produceEast','marketPier','marinaExit','marinaLights','marinaLanding','freightPad','freightEdge','freightTurn','lightJetty','lagoonSpan','produceGate','farmRide','farmCross','millDoor','millSweep','stallRows','duckWest','duckEast','gardenSeam','gardenSeat','bluffRocks','bluffTrees','bluffCrest','quayEast','slipTips','sailingDeck','tramBorder','pierRails','tideEast','tidePier','resortSurf','fishingDeck','squareWalk','streamBend'].includes(name)){
               for(const sky of ['','rain','fog','snow']){
                 c.reset();paint(x,y,t+.85,'none',hour,z,false,sky);
                 frames[name+'-'+(sky||'motion')]=canvas.toDataURL();

@@ -69,18 +69,24 @@ export function southBeachGround(c:C){
   const sand=new Path2D(beachLine+bluffReturn+
     ' V752 Q4250 686 4448 724 C4620 728 4700 1004 4856 1030'+
     ' Q5280 1018 5480 981 C5572 944 5592 816 5544 784'+
-    ` Q${parkBend.east} ${parkBend.bottom} ${parkBend.east} ${parkBend.top} V224 Q5940 225 5952 156Z`);
+    ` Q${parkBend.east} ${parkBend.bottom} ${parkBend.east} ${parkBend.top} V188 Q5920 196 5952 156Z`);
   const edge=new Path2D(beachLine);
   const gradient=c.createLinearGradient(0,760,0,1480);
   gradient.addColorStop(0,'#ffdb98');gradient.addColorStop(.24,'#f3d09a');gradient.addColorStop(.75,'#ffe0a2');gradient.addColorStop(1,'#eeb976');
   c.lineJoin='round';
   function band(width:number,color:string){
     const wash=c.createLinearGradient(surfWest,surfY(surfWest),5952,156);
-    wash.addColorStop(0,'transparent');wash.addColorStop(.045,color);
-    wash.addColorStop(.975,color);wash.addColorStop(1,'transparent');
+    const clear=color.slice(0,7)+'00';
+    wash.addColorStop(0,clear);wash.addColorStop(.045,color);
+    wash.addColorStop(.975,color);wash.addColorStop(1,clear);
     c.lineWidth=width;c.strokeStyle=wash;c.stroke(edge);
   }
+  // Close around open water so the shallow-water tint cannot spill onto
+  // the planted headland or through the mouth of the dune walk.
+  c.save();
+  c.clip(new Path2D(beachLine+' L4300 1800 H6100 V156 Z'));
   band(68,'#45e2d844');band(38,'#9bfff196');
+  c.restore();
   c.fillStyle=gradient;c.fill(sand);
   c.save();c.clip(sand);
   band(46,'#dfad70');band(30,'#ce955c');band(18,'#f1c784');

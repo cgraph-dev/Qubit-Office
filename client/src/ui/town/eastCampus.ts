@@ -10,7 +10,7 @@ import { lotFloor } from '../../art/town/surfaces';
 import { trailPath } from './ridgeTrail';
 import { landJoins, ridgeLinks } from './mainland';
 import { airfieldScale, airfieldTop, terminalGate, terminalSpan, runwayShift, terminalY, terminalDepth, taxiways } from './terminalPlan';
-import { eastLimit, seaTerrace, gateGarden, lakeCourts, lakeGardens, lakeHomes, stadiumScale, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
+import { eastLimit, seaTerrace, rimGardens, lakeCourts, lakeGardens, lakeHomes, stadiumScale, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { gardenFence, hedge, grove, groveTrees } from './gardenStreets';
 import { track } from './streetTrack';
 import { mulberry32 } from '../../../../shared/hash';
@@ -117,6 +117,7 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
       if(Math.abs(a-arena.x)<456 && Math.abs(b-arena.y)<308)continue;
       if(a>seaTerrace.west-32 && a<seaTerrace.east+32 && b>seaTerrace.level-36)continue;
       if(a>4532 && b>270)continue;
+      if(rimGardens.some(({walk})=>a>walk[0]-46 && a<walk[4]+56 && b>walk[3]-60))continue;
       if(a>5832 && b>0)continue;
       const p=new DOMPoint(a,b).matrixTransform(m);
       if(!c.isPointInPath(shore,p.x,p.y))continue;
@@ -293,18 +294,28 @@ export function eastCampus(c:C){
   if(view.e+4100*view.a<c.canvas.width){
     shoreCircuit(c);
     tennis(c);
-    if(view.e+4560*view.a<c.canvas.width && view.e+4700*view.a>0 &&
-       view.f+88*view.d<c.canvas.height && view.f+240*view.d>0){
-      const [[left,y],[right]]=gateGarden.seats;
-      grove(c,left-30,95,right+24,y-12);
+    for(const {seats:[[left,y],[right]]} of rimGardens){
+      if(view.e+(left-40)*view.a>c.canvas.width || view.e+(right+40)*view.a<0 ||
+         view.f+(y-40)*view.d>c.canvas.height || view.f+(y+4)*view.d<0)continue;
+      grove(c,left-30,y-37,right+24,y-12);
       gardenFence(c,left-25,right+24,y-10);
       bed(c,left+9,y,18,1);
+    }
+    if(view.e+4560*view.a<c.canvas.width && view.e+4700*view.a>0 &&
+       view.f+150*view.d<c.canvas.height && view.f+240*view.d>0){
       // Step the canopy back from the curved road and the diagonal ramp.
       grove(c,4676,158,4696,188);
       grove(c,4676,188,4706,222);
       hedge(c,4676,228,4706,228);
       hedge(c,4602,174,4633,174);
       bed(c,4620,194,16,2);
+    }
+    if(view.e+5688*view.a<c.canvas.width && view.e+5812*view.a>0 &&
+       view.f+152*view.d<c.canvas.height && view.f+246*view.d>0){
+      grove(c,5698,164,5726,212);
+      hedge(c,5696,220,5722,220);
+      hedge(c,5765,194,5774,194);
+      bed(c,5700,237,18,1);
     }
     if(view.f+700*view.d<c.canvas.height)cove(c);
     if(view.e+4600*view.a<c.canvas.width){

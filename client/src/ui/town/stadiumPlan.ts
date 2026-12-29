@@ -65,9 +65,18 @@ export const gateGarden={
   seats:[[4600,132],[4636,132]],
   lamps:[[4576,130],[4660,130]],
 };
+// The east road turns later than the tennis bend. Keep its terrace
+// lower and use the stepped lake rim as the second entrance.
+export const eastGarden={
+  walk:[5744,244,5744,168,5812,168,5812,192],
+  seats:[[5760,152],[5796,152]],
+  lamps:[[5738,150],[5818,150]],
+};
+export const rimGardens=[gateGarden,eastGarden];
 export const lakeWalks = [
-  gateGarden.walk,
-  ...gateGarden.seats.map(([x,y])=>[x,y,x,148]),
+  ...rimGardens.flatMap(({walk,seats})=>[
+    walk,...seats.map(([x,y])=>[x,y,x,walk[3]]),
+  ]),
   ...lakeGardens.flatMap(({gate,turn,aisle,seats})=>[
     [turn,552,turn,aisle,gate,aisle],
     ...seats.map(([x,y])=>[x,y,x,aisle]),

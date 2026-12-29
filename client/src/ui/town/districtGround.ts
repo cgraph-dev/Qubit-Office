@@ -118,6 +118,9 @@ export function districtGround(layers: StreetLayer[]) {
   // junction. Weld their butt caps before painting the common stone edge.
   const [rimX,rimY]=lakeRim.slice(-2);
   walks.moveTo(rimX,rimY+8);walks.lineTo(rimX,rimY);walks.lineTo(rimX+8,rimY);
+  // Fill the pinched turf between the road shoulder and the sea walk
+  // with the same paving pass, before the road curb is composited.
+  walks.moveTo(5880,110);walks.lineTo(5892,156);walks.lineTo(5892,rimY);
   // Close the narrow tips between the return and the diagonal where
   // the remaining turf would taper to a single pixel beneath the light.
   for(const {lane,side} of lakeCourts){
