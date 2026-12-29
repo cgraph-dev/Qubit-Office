@@ -58,6 +58,31 @@ function zooCourts(c:C){
     }
   }
 }
+// The south headland and its paths overlap the resort tile at both corners.
+// Lay the continuous deck after those ground layers, before actors and lamps.
+export function resortBoardwalk(c:C){
+  const m=c.getTransform();
+  if(2998*m.a+m.e>c.canvas.width || 4156*m.a+m.e<0 ||
+     708*m.d+m.f>c.canvas.height || 1092*m.d+m.f<0)return;
+  const {box}=tools(c);
+  // Planked deck around the swim zone, open at both shore approaches.
+  for (const [x,start] of resortSides) {
+    for (let y = start; y < 1072; y += 4) {
+      box(x - 9, y, 18, 4, '#744536');
+      box(x - 8, y, 16, 3.4, '#d39055');
+    }
+  }
+  for (let x = 3000; x < 4152; x += 4) {
+    box(x, 1072, 4, 17, '#704734');
+    box(x, 1073, 3.5, 15, '#cf854c');
+    box(x, 1073, .7, 15, '#fed28b');
+    if ((x - 3000) % 32 === 0) {
+      box(x, 1084, 4, 7, '#492f39');
+      box(x, 1084, 4, 2, '#fce8b9');
+    }
+  }
+}
+
 export function districtGround(layers: StreetLayer[]) {
   layers.push(...gardenPavilions(), ...campusBuildings(), ...readingLights(), fountainLayer(402,-288), fountainLayer(2992,416), ...resortLights(), ...waterFeatures(), ...marinaFronts());
   // Bake just the shrine and its paths. The coast and boulevards stay vector.
@@ -559,22 +584,6 @@ export function districtGround(layers: StreetLayer[]) {
     resort(c);
     courtyardFurniture(c);
     campusYards(c);
-    // Planked deck around the swim zone, open at both shore approaches.
-    for (const [x,start] of resortSides) {
-      for (let y = start; y < 1072; y += 4) {
-        box(x - 9, y, 18, 4, '#744536');
-        box(x - 8, y, 16, 3.4, '#d39055');
-      }
-    }
-    for (let x = 3000; x < 4152; x += 4) {
-      box(x, 1072, 4, 17, '#704734');
-      box(x, 1073, 3.5, 15, '#cf854c');
-      box(x, 1073, .7, 15, '#fed28b');
-      if ((x - 3000) % 32 === 0) {
-        box(x, 1084, 4, 7, '#492f39');
-        box(x, 1084, 4, 2, '#fce8b9');
-      }
-    }
     // Each bus platform stays on the pedestrian side of the loop.
     for(const x of [2560,2856,3228,3320,3432,3572,3916]){
       c.fillStyle=groundFinish(c,'transit');

@@ -33,7 +33,7 @@ import { garageCrossingY } from './dispatch';
 import { greenhouseWalks, squareWalks } from './publicSquares';
 import {groundPitch} from '../../art/town/projection';
 import { transferGate, lookoutWalk, campusWalks, estateWalks, zooLinks, zooDecks, beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
-import { districtGround } from './districtGround';
+import { districtGround, resortBoardwalk } from './districtGround';
 import { exteriorDistrict } from '../../art/town/exteriorPlans';
 import {track} from './streetTrack';
 import { settledPaint } from './settledPaint';
@@ -827,6 +827,7 @@ function* buildHarbor() {
     paintCoast(ctx);
     ctx.save();ctx.scale(2,2);drawDistrict(ctx);roadPortals(ctx);ctx.restore();
     paintMainland(ctx);
+    ctx.save();ctx.scale(2,2);resortBoardwalk(ctx);ctx.restore();
     paintSound(ctx);
   }
   // Resample the large coast once per settled camera. Keep the water behind
