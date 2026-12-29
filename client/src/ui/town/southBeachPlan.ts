@@ -108,8 +108,18 @@ export const marketHedges=marketSites.flatMap((centre,i)=>[-1,1].flatMap(d=>{
   const x=(gate-d*15+centre+d*76)/2;
   return [[1058,marketAisle-17],[marketAisle+20,1160]].map(([start,end])=>({x,start,end,gate,centre}));
 }));
+// A flush landing at the north baseline keeps guests off the playing
+// surface. Enter between the benches, then turn behind the seat backs.
+export const courtLandings=volleyCourts.map(court=>{
+  const x=court+4,top=1200,y=1220,aisle=1204,half=26;
+  const seats=[-12,12].map(dx=>[x+dx,y] as const);
+  const lights=[-1,1].map(d=>[x+d*(half-1),y+3] as const);
+  const paths=seats.map(([u,v])=>[x,1184,x,aisle,u,aisle,u,v]);
+  return {court,x,top,half,seats,lights,paths};
+});
+export const courtSeats=courtLandings.flatMap(b=>b.seats.map(([x,y])=>[2*x,2*y] as const));
 // These walking paths already have a timber surface and their own lighting.
-export const deckPaths=[...surfBays.flatMap(b=>b.paths),...cafePaths];
+export const deckPaths=[...surfBays.flatMap(b=>b.paths),...cafePaths,...courtLandings.flatMap(b=>b.paths)];
 export const southSeats=[
   [4876,1032],[5096,1032],[5304,1032],[5524,1032],
   ...lookoutSeats,

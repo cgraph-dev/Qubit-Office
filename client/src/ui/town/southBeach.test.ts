@@ -307,3 +307,30 @@ it('keeps hedges and fence posts inside the sand strips on both sides of each ra
     expect(lights.some(p=>Math.abs(p.x-x)<9 && p.y>=start-8 && p.y-10<=end+5)).toBe(false);
   }
 });
+
+it('routes spectators to both benches at every court without entering play or the scoreboard',async()=>{
+  const {courtLandings,courtSeats,volleyLayout}=await import('./southBeachPlan');
+  const {benches}=await import('./harbor');
+  const {chooseBench}=await import('./map');
+  const {lightSites}=await import('./nightNetwork');
+  const lamps=lightSites();
+  const {boardX,originX,scaleX,y}=volleyLayout;
+  expect(courtLandings).toHaveLength(4);
+  expect(courtSeats).toHaveLength(8);
+  for(const deck of courtLandings){
+    expect(deck.x-deck.half-3).toBeGreaterThan(deck.court+(boardX-originX)*scaleX+13);
+    expect(deck.top+29).toBeLessThan(y-72);
+    expect(lamps.some(p=>Math.abs(p.x-deck.x)<deck.half+4 && p.y>=deck.top)).toBe(false);
+    for(const [x,v] of deck.seats){
+      expect(deck.lights.every(([u])=>Math.abs(x-u)>10)).toBe(true);
+      const path=directions(deck.x*2,1184*2,x*2,v*2);
+      expect(path.slice(-2)).toEqual([x*2,v*2]);
+      expect(path.every((n,i)=>i%2?n<=v*2:Math.abs(n-2*deck.x)<deck.half*2)).toBe(true);
+    }
+  }
+  for(const bench of courtSeats){
+    expect(benches).toContain(bench);
+    const first=chooseBench([bench],[],undefined,0)!;
+    expect(chooseBench([bench],[first],undefined,0)?.side).toBe(-first.side);
+  }
+});

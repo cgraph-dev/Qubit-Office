@@ -36,7 +36,7 @@ import { linkApproaches, joinVerges, widenPromenades } from './sidewalks';
 import { garageCrossingY } from './dispatch';
 import { greenhouseWalks, squareWalks } from './publicSquares';
 import {groundPitch} from '../../art/town/projection';
-import { cafeSeats, cafeFacing } from './southBeachPlan';
+import { cafeSeats, cafeFacing, courtSeats } from './southBeachPlan';
 import { transferGate, lookoutWalk, campusWalks, estateWalks, zooLinks, zooDecks, beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
 import { districtGround, resortBoardwalk } from './districtGround';
 import { exteriorDistrict } from '../../art/town/exteriorPlans';
@@ -169,6 +169,7 @@ export const benches = [
   ...publicSeats.map(([x,y])=>[x*2,y*2] as const),
   [2 * lighthouseSeat[0], 2 * lighthouseSeat[1]],
   ...cafeSeats,
+  ...courtSeats,
 ] as const;
 export const promenade = [
   [686, 266],
