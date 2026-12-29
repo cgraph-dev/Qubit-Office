@@ -1,3 +1,4 @@
+import { clubShoals } from './gardenCoast';
 import { canopyClearance, fitsPlant } from './canopyClearance';
 import {bed} from '../../art/town/horticulture';
 import {mulberry32} from '../../../../shared/hash';
@@ -14,7 +15,7 @@ import {coconut} from './palm';
 import {vessel,sailings} from './harborFleet';
 import {landJoins,marinaScale,marinaSeam,southLinks} from './mainland';
 import {sidewalkStone} from "./streetMaterials";
-import {harborPlantBuffer,berths,deckEdge,deckHalf,quayBeds,beaconWings,headlands,harborBays,harborSpurs,harborDecks,harborTrails,harborApproaches,fingerWidth,fingerEnd,fingers} from './soundPlan';
+import {clubBorders,harborPlantBuffer,berths,deckEdge,deckHalf,quayBeds,beaconWings,headlands,harborBays,harborSpurs,harborDecks,harborTrails,harborApproaches,fingerWidth,fingerEnd,fingers} from './soundPlan';
 import {groundTiles} from './groundTiles';
 import {beacon} from './beacon';
 import type {StreetLayer} from './frontage';
@@ -161,15 +162,24 @@ export function* buildSailHarbor(layers:StreetLayer[]){
   c.lineCap=c.lineJoin='round';
   const land=new Path2D(headlands.join(' '));
   meadowMaterial(c,land);
-  const paths=[...harborTrails,...southLinks];
+  clubShoals(c,'club');
+  // The north/south approaches are already part of harborApproaches.
+  // Only the link from the garden and the cross-town trail need adding.
+  const connectors=southLinks.filter(path=>path[0]!==path[2]);
+  const paths=[...harborTrails,...connectors];
   const trail=trailPath(paths);
   joinedTrails(c,[
-    {paths:[...harborApproaches,...southLinks],scale:marinaScale},
+    {paths:[...harborApproaches,...connectors],scale:marinaScale},
     {paths:harborSpurs,scale:.61},
   ]);
   const room=canopyClearance(c,[
     {path:trail,radius:11},{path:harborPlantBuffer(),radius:1,solid:true},
   ]);
+  // Only exposed banks exclude crowns. The inland overlap with the
+  // garden is continuous turf, so its hidden edge can support trees.
+  const waterfront=canopyClearance(c,[{path:land,radius:5}]);
+  const mainland=new Path2D(landJoins[1]);
+  const inland=canopyClearance(c,[{path:mainland,radius:5}]);
   const rng=mulberry32(7181);
   for(let y=1132;y<1580;y+=12){
     if(y%48===28)yield;
@@ -183,14 +193,34 @@ export function* buildSailHarbor(layers:StreetLayer[]){
         if(rng()<.5){
           const height=24+rng()*18,side=rng()>.5?1:-1;
           // Match the leaning fronds and the cast shadow of the 36-unit palm.
-          if(fitsPlant(room,{width:48,height:59,ax:24-5*side,ay:56},a,b,height/36))coconut(c,a,b,height,side,0);
+          const crown={width:48,height:59,ax:24-5*side,ay:56};
+          const sheltered=c.isPointInPath(mainland,u,v)&&fitsPlant(inland,crown,a,b,height/36);
+          if(fitsPlant(room,crown,a,b,height/36) &&
+            (sheltered||fitsPlant(waterfront,crown,a,b,height/36)))coconut(c,a,b,height,side,0);
         }
         continue;
       }
       if(rng()>.68)continue;
       const s=streetProp(rng()>.8?'pine':'tree',a,b),k=.53+rng()*.52;
       if(!fitsPlant(room,s,a,b,k))continue;
+      if(!fitsPlant(waterfront,s,a,b,k) &&
+        !(c.isPointInPath(mainland,u,v)&&fitsPlant(inland,s,a,b,k)))continue;
       c.drawImage(s.canvas,a-s.ax*k,b-s.ay*k,s.width*k,s.height*k);
+    }
+  }
+  for(const [a,b] of clubBorders){
+    const mid=(a+b)/2;
+    hedge(c,a,1252,b,1252);
+    gardenFence(c,a,b,1256);
+    bed(c,mid-10,1248,20,a<2900?1:0);
+    for(const x of [a+3,b-3]){
+      c.fillStyle=ink;c.fillRect(x-1.5,1242,3,9);
+      c.fillStyle='#be8050';c.fillRect(x-.8,1244,1.5,6);
+      c.fillStyle=ink;c.fillRect(x-2.5,1238,5,6);
+      c.fillStyle=cream;c.fillRect(x-1.6,1239,3.2,3.5);
+      layers.push({x:x*2,y:2502,paint(){},glow(ctx,_t,n){
+        lamp(ctx,x*2,2482,24,n*.8);
+      }});
     }
   }
   // The curved high-water mark retreats towards the centre of the
@@ -240,7 +270,6 @@ export function* buildSailHarbor(layers:StreetLayer[]){
   layers.push(tower);
   // Test in the static plan once. On the shallow side of the boardwalk
   // the bank can be closer than the lamp's first reflection.
-  const mainland=new Path2D(landJoins[1]);
   for(const x of [3008,3264,3344,3424,3504,3584,3664,3744,3824,3904,4144]){
     const y=x===3008||x===4144?1132:1214;
     const u=x===3008?2998:x===4144?4154:x;

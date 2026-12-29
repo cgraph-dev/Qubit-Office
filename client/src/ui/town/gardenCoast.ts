@@ -53,15 +53,34 @@ function samples(segments:number[][]){
   return points;
 }
 export const bankSamples=samples(segments);
+// These three runs belong to separate terrain caches. Trace the exposed
+// edge east to west so all three have the same normal as the inlet.
+const saltCurve=[[2512,1440,2570,1440,2624,1376,2692,1378]];
+const linkCurve=[[2692,1378,2800,1380,2844,1558,2992,1558]];
+const clubCurve=[
+  [3248,1320,3192,1408,3288,1412,3392,1428],
+  [3392,1428,3496,1444,3520,1470,3488,1512],
+  [3488,1512,3420,1600,3232,1496,3104,1536],
+  [3104,1536,3050,1553,3030,1558,2992,1558],
+];
+function reverse(run:number[][]){
+  return run.slice().reverse().map(([a,b,c,d,e,f,g,h])=>[g,h,e,f,c,d,a,b]);
+}
+export const saltReturn=commands(reverse(saltCurve));
+export const linkBank='M2692 1378 '+commands(linkCurve);
+export const clubBank=commands(clubCurve);
+export const clubSamples=[samples(clubCurve),samples(reverse(linkCurve)),samples(reverse(saltCurve))];
 export const inletSamples=[samples(estate),samples(resort)];
-// Distance along the waterline is stable across zoom levels. Exclude the
-// fixed deck, pier reflections and raised leaves before painting any pass.
-const reaches=inletSamples.map(bank=>bank.map(({x,y,nx,ny},i)=>{
-  const clear=tideBridges.every(([,v])=>Math.abs(v-y)>32);
-  const weight=clear?Math.max(0,Math.min(1,i/9,(bank.length-1-i)/9,
-    ...tideBridges.map(([,v])=>(Math.abs(v-y)-32)/18))):0;
-  return {x,y,nx,ny,weight};
-}));
+function tidalReach(bank:typeof bankSamples,bridges:boolean){
+  return bank.map(({x,y,nx,ny},i)=>{
+    const fade=Math.min(1,i/7,(bank.length-1-i)/7);
+    const weight=bridges?Math.max(0,Math.min(fade,
+      ...tideBridges.map(([,v])=>(Math.abs(v-y)-32)/18))):fade;
+    return {x,y,nx,ny,weight};
+  });
+}
+const reaches=inletSamples.map(bank=>tidalReach(bank,true));
+const clubReaches=clubSamples.map(bank=>tidalReach(bank,false));
 type C=CanvasRenderingContext2D;
 
 function stone(c:C,x:number,y:number,r:number){
@@ -77,8 +96,8 @@ function stone(c:C,x:number,y:number,r:number){
   c.restore();
 }
 
-export function gardenShoals(c:C){
-  for(const bank of reaches)for(const [i,{x,y,nx,ny,weight}] of bank.entries()){
+function shoals(c:C,bank:typeof reaches[number]){
+  for(const [i,{x,y,nx,ny,weight}] of bank.entries()){
     if(weight<.6)continue;
     const shelf=Math.sin(i*.115)+.6*Math.cos(i*.19);
     if(shelf>.48 && i%3===0){
@@ -91,6 +110,15 @@ export function gardenShoals(c:C){
       c.fillRect(x+nx*2,y+ny*2,1.45,.85);
     }
   }
+}
+
+export function clubShoals(c:C,section:'club'|'link'){
+  shoals(c,clubReaches[section==='club'?0:1]);
+}
+
+export function gardenShoals(c:C){
+  for(const bank of reaches)shoals(c,bank);
+  shoals(c,clubReaches[2]);
   for(const [i,{x,y,nx,ny}] of bankSamples.entries()){
     if(i<12||i>bankSamples.length-12)continue;
     const shelf=Math.sin(i*.071)+.6*Math.cos(i*.12);
@@ -126,9 +154,15 @@ export function gardenBreakers(c:C,t:number,night:number){
 // Two staggered bands of reflected sky follow the tide. Draw before the
 // yacht so the hull and its wake always occlude the ripples.
 export function inletSurf(c:C,t:number,night:number){
+  tidalSurf(c,t,night,reaches);
+}
+export function clubSurf(c:C,t:number,night:number){
+  tidalSurf(c,t,night,clubReaches);
+}
+function tidalSurf(c:C,t:number,night:number,banks:typeof reaches){
   c.save();
   c.lineCap='round';
-  for(const bank of reaches){
+  for(const bank of banks){
     for(let i=0;i+6<bank.length;i+=7){
       const strength=Math.min(bank[i].weight,bank[i+6].weight);
       if(!strength)continue;

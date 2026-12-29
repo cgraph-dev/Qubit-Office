@@ -113,3 +113,26 @@ it('keeps the beacon gardens and quay beds clear of through routes',async()=>{
     expect(harborPlots.some(([u,v,w,h])=>u<=x-59&&u+w>=x+59&&v<=1152&&v+h>=1175)).toBe(true);
   }
 });
+
+it('carries the club surf across both terrain seams without reversing or reaching the footpath',async()=>{
+  const {clubSamples}=await import('./gardenCoast');
+  const {clubBorders}=await import('./soundPlan');
+  const {gardenLink}=await import('./mainland');
+  const points=clubSamples.flat();
+  let separation=Infinity;
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i];
+    expect(Math.hypot(a.x-b.x,a.y-b.y)).toBeLessThan(3.1);
+    expect(a.nx*b.nx+a.ny*b.ny).toBeGreaterThan(.97);
+    for(const path of harborApproaches)for(let j=2;j<path.length;j+=2){
+      const x=path[j-2],y=path[j-1],dx=path[j]-x,dy=path[j+1]-y;
+      const t=Math.max(0,Math.min(1,((b.x-x)*dx+(b.y-y)*dy)/(dx*dx+dy*dy||1)));
+      separation=Math.min(separation,Math.hypot(b.x-x-t*dx,b.y-y-t*dy));
+    }
+  }
+  expect(separation).toBeGreaterThan(15);
+  for(const [a,b] of clubBorders){
+    expect(a).toBeGreaterThan(gardenLink[2]);
+    expect(b+15).toBeLessThan(gardenLink[4]);
+  }
+});

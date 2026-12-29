@@ -1,3 +1,4 @@
+import { linkBank as westBank, clubShoals } from './gardenCoast';
 import { saddleBank as northBank } from './northernCoast';
 import { airportBank } from './stadiumPlan';
 import { airportMeadow, sandShoulder } from './airportMeadow';
@@ -22,7 +23,7 @@ type C=CanvasRenderingContext2D;
 const inletBank='L2448 -60 L2417 -46 Q2415 -84 2388 -88 Q2342 -130 2232 -88';
 // A single southern bluff backs the four slips. The yacht club and
 // lighthouse form its two outer points, with open sea between them.
-const westBank='M2692 1378 C2800 1380 2844 1558 2992 1558';
+
 // Return beneath the two timber landings, inside the headlands. Near
 // each abutment the exposed coast runs parallel to the adjacent bank.
 const marinaStart='3252 1252';
@@ -104,7 +105,7 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
         {path:trailPath(harborTrails),radius:11},
       ]:[])]);
     meadowMaterial(c,land);
-    if(index===1)plantBluff(c);
+    if(index===1){plantBluff(c);clubShoals(c,'link');}
     if(index===0){
       const slope=c.createLinearGradient(0,-1650,0,-800);
       slope.addColorStop(0,'#426969');slope.addColorStop(.55,'#325840bb');slope.addColorStop(1,'#69953400');

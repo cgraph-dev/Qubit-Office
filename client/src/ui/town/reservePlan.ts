@@ -1,4 +1,4 @@
-import { gardenBank, estateBank, resortBank } from './gardenCoast';
+import { gardenBank, saltReturn, estateBank, resortBank } from './gardenCoast';
 import { valleyPaths } from './valley';
 import { beachPier, farmLanding, lagoonPier, lagoonFork } from './geography';
 // Plan units, shared between the coast, navigation mesh and chart.
@@ -10,7 +10,7 @@ export const deltaShore=[
   // The farm is the inland neck of the western peninsula. Keep the
   // lighthouse inlet open and leave the central ferry basin clear.
   'M100 1336 C62 1198 160 1164 248 1176 C304 1181 321 1154 312 1100 C296 1004 364 981 412 970 C472 956 516 960 554 1004 C628 1090 752 1012 764 906 Q776 844 750 816 H812 Q844 816 844 788 V764 H892 V788 Q892 816 924 816 H984 Q944 900 1016 982 C1136 1072 1328 974 1444 1044 Q1600 1072 1740 1016 Q1780 980 1832 958 L2032 888 Q2172 928 2192 838 L2216 780 '+estateBank+gardenBank+'Z',
-  resortBank+' L2496 626 V856 L2744 970 Q2872 1048 2856 1164 Q2912 1260 2784 1340 L2692 1378 C2624 1376 2570 1440 2512 1440Z',
+  resortBank+' L2496 626 V856 L2744 970 Q2872 1048 2856 1164 Q2912 1260 2784 1340 L2692 1378 '+saltReturn+'Z',
 ];
 export const reedIslets=[[360,1348],[508,1284],[1936,1316],[2136,1292],[2192,1384]] as const;
 export const lagoonCircuits=[

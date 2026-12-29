@@ -1,7 +1,8 @@
+import { clubBank } from './gardenCoast';
 // Plan coordinates. Retain the resort's existing boardwalk on the north side.
 export const sailHarbor={x:3632,y:1332,w:1576,h:572};
 export const headlands=[
-  'M3040 1156 C3140 1096 3256 1144 3272 1212 Q3288 1268 3248 1320 C3192 1408 3288 1412 3392 1428 Q3540 1444 3488 1512 C3420 1600 3232 1496 3104 1536 Q3050 1558 2992 1558 Q2900 1558 2928 1420 Q2952 1352 2912 1280 Q2872 1180 3040 1156Z',
+  'M3040 1156 C3140 1096 3256 1144 3272 1212 Q3288 1268 3248 1320 '+clubBank+' Q2900 1558 2928 1420 Q2952 1352 2912 1280 Q2872 1180 3040 1156Z',
   'M3940 1176 C4076 1104 4252 1116 4312 1216 Q4360 1280 4288 1352 C4248 1416 4328 1484 4168 1548 C4072 1588 3968 1508 3824 1544 Q3664 1572 3696 1488 C3724 1416 3892 1452 3896 1344 Q3860 1212 3940 1176Z',
 ];
 export const slipways=[3376,3520,3664,3808];
@@ -52,7 +53,11 @@ export const harborTrails=[
 // including the clubhouse pennant, the fence returns and the beacon garden.
 export const quayBeds=[3328,3504,3680,3856];
 export const beaconWings=[[3976,3998],[4066,4120]] as const;
+// Group the garden walk into two short planted courts. Keep the end
+// posts clear of the north/south through route and the fork to the club.
+export const clubBorders=[[2862,2912],[2936,2984]] as const;
 export const harborPlots=[
+  ...clubBorders.map(([a,b])=>[a-5,1237,b-a+10,23]),
   [3021,1235,166,110],[3968,1405,160,73],
   ...quayBeds.map(x=>[x-60,1151,120,27]),
   ...harborBays.map(([x,y])=>[x-19,y-18,38,28]),

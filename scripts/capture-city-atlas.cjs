@@ -275,6 +275,9 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['marshWest',438,1332,1.3],['marshEast',2048,1330,1.1],['duckWest',418,1360,3],['duckEast',2014,1312,2.7],['marshBench',536,1452,2.1],['marshBend',272,1204,2.1],
           ['grainBench',1344,1196,3.8],['millBench',1392,1492,3.8],['coveBench',1920,1456,3.8],
           ['orchardBench',900,1448,3.8],['linkGravel',2808,1242,5],['quayFork',2768,1256,3.2],
+          ['clubBorder',2924,1236,2.4],['clubCorner',3008,1224,3],['clubLane',3008,1144,2.7],
+          ['clubCove',3240,1368,2],['clubRim',3488,1480,2.5],['clubBay',3184,1524,2.15],
+          ['clubRise',2900,1512,2.4],['clubShallows',2588,1408,2.15],['clubOverview',3020,1350,.56],
           ['gardenSeat',2680,1292,2.4],['gardenSeam',2814,1240,3],['gardenBay',2836,1316,.85],['gardenBank',2816,1440,1.9],
           ['bluffRocks',4560,1140,2.1],['bluffCrest',4480,1088,2],['bluffTrees',4350,1240,1.65],
           ['quayWest',3200,1186,1.75],['quayEast',3984,1186,1.75],['slipTips',3666,1352,1.8],
@@ -420,7 +423,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
                 frames[name+'-dock'+dt]=canvas.toDataURL();
               }
             }
-            if(['inletHead','inletPass','inletRocks','inletPoint','quayBank','lowCreek','hillToe','ridgeSeam','ridgeJoin','airNorth','arenaCove','shelfReef','tideTerrace','tideJoin','tideBend'].includes(name) && label==='day'){
+            if(['clubRise','clubCove','clubRim','clubJoin','gardenBank','saltJoin','inletHead','inletPass','inletRocks','inletPoint','quayBank','lowCreek','hillToe','ridgeSeam','ridgeJoin','airNorth','arenaCove','shelfReef','tideTerrace','tideJoin','tideBend'].includes(name) && label==='day'){
               c.reset();paint(x,y,t+1.9,'none',hour,z);
               frames[name+'-surge']=canvas.toDataURL();
             }
