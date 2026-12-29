@@ -1642,3 +1642,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Continue four river materials around the mouth, place rushes on the banks, inset reflections and protect crowns from shore and trail edges. Extend the main gravel width through the fork and flare the stone threshold.
 - [x] 61 tests in six suites and both TypeScript projects passed. Inspected 16 Chrome captures at eight locations after correcting the initial paving fade and reflection offsets. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/saddleBank.zip. Comparison top row uses the prior inlet and bottom row uses the initial paving capture.
 - [ ] Other terrain joins, rear sprite occlusion, physical devices and full city integration remain open.
+
+### 2026-12-29 · Marina seating
+- [x] Move all six benches off the harbor paths, add side walks and return lanes, protect planted seating areas from canopy overlap. Keep low pots on the two narrow lookouts.
+- [x] 27 tests across four suites and both TypeScript projects passed. Checked all six routes in both directions. Inspected 18 Chrome day/night views including corrected lookout planting. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/harborBays.zip. Last comparison row shows the first hedge placement and corrected pots.
+- [ ] Live simultaneous occupancy of these bays, other terrain joins, rear sprite occlusion, physical devices and full city integration remain open.
