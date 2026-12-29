@@ -209,3 +209,24 @@ it('turns the lower channel without sharp corners on either bank',async()=>{
     }
   }
 });
+
+it('carries each river band into the inlet and keeps the current inside the water',async()=>{
+  const {riverBands,inletContour}=await import('./reservePlan');
+  const {outletLines}=await import('./alpineCrossings');
+  const {track}=await import('./streetTrack');
+  for(const [width] of riverBands){
+    const {west,east}=inletContour(width);
+    const a=track(west),b=track(east);
+    expect(a[0].y-b[0].y).toBeCloseTo(width);
+    expect(Math.abs(a[0].angle)).toBeLessThan(.1);
+    expect(Math.abs(b[0].angle)).toBeLessThan(.1);
+    for(const line of outletLines()){
+      for(const p of line){
+        if(p.x<2340||p.y> -17)continue;
+        for(const bank of [a,b]){
+          expect(bank.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<1)).toBe(false);
+        }
+      }
+    }
+  }
+});

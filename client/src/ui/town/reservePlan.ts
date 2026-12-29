@@ -119,6 +119,19 @@ export const alpineBanks=westBank+' M1949.5 -233 '+eastBank;
 export const alpineLake=westBank+' L1949.5 -233 '+eastBank+'Z';
 // Match the upstream tangent and the downstream quadratic to keep both banks smooth.
 const valleyBend=' C2006 -115 1980 -103 1980 -83 C1980 -62 1992 -53.2 2024 -48 Q2184 -22 2272 -76 C2324 -110 2404 -106 2400 -42 L2398 -12';
+// Common cross-section from the lake to the last horizontal tangent.
+// Each nested inlet contour continues the corresponding stroke at full width.
+export const riverBands=[
+  [34,'#485a45','#b98758'],[31,'#aaa47a','#ffe2a0'],
+  [25,'#9ae6d3','#9ae6d3'],[21,'#388ea1','#3197af'],
+] as const;
+export function inletContour(width:number){
+  const r=width/2;
+  const y=-97.152;
+  const west=`M2339 ${y+r} C2351 ${y+r} ${2359-r} -72 ${2361-r} -56 Q${2363-r} -42 ${2369-r} -16`;
+  const east=`M2339 ${y-r} C${2368+r} ${y-r} ${2401+r} -89 ${2402+r} -46 Q${2403+r} -31 ${2406+r} -16`;
+  return {west,east,area:west+` L${2406+r} -16 Q${2403+r} -31 ${2402+r} -46 C${2401+r} -89 ${2368+r} ${y-r} 2339 ${y-r} Z`};
+}
 // The full centreline reaches into the pool for flood fill and navigation.
 // Split its painted edges at t=.3 and tuck the stroke under the lake fill.
 export const alpineRiver='M1952 -286 C1872 -198 2072 -196 2028 -142'+valleyBend;

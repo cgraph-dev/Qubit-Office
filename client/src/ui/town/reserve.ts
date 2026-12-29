@@ -18,7 +18,7 @@ import { datePalm } from './regional';
 import { gull } from './seaLife';
 import { windowFrame } from './windowFrame';
 import { tools } from '../../world/render/drawingTools';
-import { produceWalk,millWalks,millFields,millRotor,farmStalls,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,tideBridges,bayPalms,bayPalmBounds,lagoonLights,deltaFences,villaBeds,villaGate,farmLights,gardenSeatWalk,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
+import { riverBands,produceWalk,millWalks,millFields,millRotor,farmStalls,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,tideBridges,bayPalms,bayPalmBounds,lagoonLights,deltaFences,villaBeds,villaGate,farmLights,gardenSeatWalk,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -81,13 +81,14 @@ export function mountainWater(c:C){
   c.save();c.lineCap='butt';c.beginPath();c.rect(1700,-420,570,460);c.clip();
   // Finish each material across both paths before starting the next.
   // Otherwise the bank cap darkens the stream's already painted shallows.
-  const width=21;
-  for(const [rim,color] of [[13,'#485a45'],[10,'#aaa47a'],[4,'#9ae6d3']] as const){
+  const width=riverBands[3][0];
+  for(const [band,color] of riverBands.slice(0,-1)){
+    const rim=band-width;
     c.strokeStyle=color;
     c.lineWidth=width+rim;c.stroke(stream);
     c.lineWidth=rim;c.stroke(banks);
   }
-  c.lineWidth=width;c.strokeStyle='#388ea1';c.stroke(stream);
+  c.lineWidth=width;c.strokeStyle=riverBands[3][1];c.stroke(stream);
   c.fillStyle=deep;c.fill(pool);
   c.clip(pool);
   // Taper the shallows before the current narrows under the crossing.

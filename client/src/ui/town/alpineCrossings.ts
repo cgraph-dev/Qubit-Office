@@ -67,15 +67,19 @@ export function outletLight(c:C,t:number,night:number){
 // Sample only open bank segments. A closed lake path would plant a row of
 // reeds across the inlet and the outlet. The pool mask selects the land side.
 export function lakeMargins(c:C,trail:Path2D){
+  plantWaterMargin(c,trail,new Path2D(alpineLake),alpineBanks.split(/ (?=M)/),true);
+}
+
+export function plantWaterMargin(c:C,trail:Path2D,pool:Path2D,parts:string[],lake=false){
   c.save();
-  const pool=new Path2D(alpineLake),m=c.getTransform();
+  const m=c.getTransform();
   c.lineWidth=28;
-  for(const part of alpineBanks.split(/ (?=M)/)){
+  for(const part of parts){
     const bank=track(part);
     for(let i=12;i<bank.length-13;i+=3){
       if(Math.sin(i*.08)+Math.cos(i*.17)<.22)continue;
       const {x,y,angle}=bank[i];
-      if(x<1858&&y>-270)continue;
+      if(lake&&x<1858&&y>-270)continue;
       const nx=Math.sin(angle),ny=-Math.cos(angle);
       const test=new DOMPoint(x+nx*4,y+ny*4).matrixTransform(m);
       const side=c.isPointInPath(pool,test.x,test.y)?-1:1;

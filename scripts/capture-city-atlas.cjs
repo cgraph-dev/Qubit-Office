@@ -245,6 +245,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['orchardBays',746,-140,2.1],['orchardFire',525,-159,3.2],['orchardPorch',624,-47,2],
           ['valleyGarden',1576,-146,1.67],['valleyCross',1232,-205,1.64],
           ['apronWest',2690,-862,1.56],['apronEast',3892,-856,1.52],['lakeGrass',2048,-222,3.2],
+          ['saddlePaving',2540,-468,2.4],['saddleFork',2456,-808,2.2],['saddleBend',2296,-492,1.3],
           ['inletDetail',2376,-71,2.7],
           ['hospitalAccess',810,280,2.4],
           ['serviceMerge',1272,618,2.25],['prisonEntry',994,639,1.8],
