@@ -197,3 +197,16 @@ it('preserves both lanes under each timber gate and keeps the orchard crowns off
     expect(Math.min(x-left,right-x)).toBeGreaterThan(18*scale+4);
   }
 });
+
+it('reserves the orchard fence and flowers even for a crown rooted outside a corner',async()=>{
+  const {orchards,orchardScale}=await import('./summitPlan');
+  for(const {left,right,front} of orchards){
+    for(const x of [left-12,left+60,right+12]){
+      expect(orchardScale(x,front+12,18,45,1)).toBe(0);
+      const fit=orchardScale(x,front+38,18,45,1.2);
+      expect(fit).toBeGreaterThan(.5);
+      expect(front+38-fit*45).toBeGreaterThanOrEqual(front+6);
+    }
+    expect(orchardScale(right+30,front+12,18,45,1)).toBe(1);
+  }
+});

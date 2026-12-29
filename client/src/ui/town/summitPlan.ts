@@ -39,6 +39,19 @@ export const orchards=[260,492].map(left=>{
   }));
   return {left,right:left+144,front,roots};
 });
+// Scale the complete sprite before painting. Roots below the fence can
+// still send a tall crown across the garden, even outside the side hedges.
+export function orchardScale(x:number,y:number,half:number,rise:number,scale:number){
+  for(const {left,right,front} of orchards){
+    if(y<front || x+half*scale<left-4 || x-half*scale>right+4)continue;
+    const available=y-front-6;
+    if(rise*scale>available){
+      const fit=available/rise;
+      return fit<.5?0:fit;
+    }
+  }
+  return scale;
+}
 export const summitBridges=[
   [1240,-804,1360,-804],[1204,-640,1324,-640],
 ];

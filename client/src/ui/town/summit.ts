@@ -16,7 +16,7 @@ import { streetProp } from './streetProps';
 import { frontage, type StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { groundPitch } from '../../art/town/projection';
-import { lodge, terrace, meadowDeck, liftBase, mountainLots, lowerStream, outletBanks, summitBridges,summitHomes,cottageLights,orchards,summitLake,summitTrails,summitShore } from './summitPlan';
+import { lodge, terrace, meadowDeck, liftBase, mountainLots, lowerStream, outletBanks, summitBridges,summitHomes,cottageLights,orchards,orchardScale,summitLake,summitTrails,summitShore } from './summitPlan';
 
 type C=CanvasRenderingContext2D;
 const top=-1924;
@@ -189,10 +189,11 @@ export function* buildSummit(layers: StreetLayer[]){
       if(c.isPointInStroke(river,px,py))continue;
       const high=y< -1040+42*Math.sin(x/58);
       const low=!high && rand()<(grove ? .13:.31);
-      const k=low ? .56+.32*rand():.65+.61*rand();
+      const size=low ? .56+.32*rand():.65+.61*rand();
       const kind=low?(rand()<.28?'flowers':'bush'):high||stand>1.3||rand()<.34?'pine':'tree';
       const tree=streetProp(kind,x,y,x+y,true);
-      if(onRock(x,y,tree.ax*k)||!room(x,y,tree.width*k,tree.ay*k))continue;
+      const k=orchardScale(x,y,tree.ax,tree.ay,size);
+      if(!k || onRock(x,y,tree.ax*k)||!room(x,y,tree.width*k,tree.ay*k))continue;
       // The connecting saddle is painted last. Give it ownership of whole
       // trees near the join, never just the half on its side of the seam.
       if(x>=1808 && y>=-970 && y< -596){
