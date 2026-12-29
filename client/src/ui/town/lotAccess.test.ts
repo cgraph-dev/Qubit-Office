@@ -159,7 +159,12 @@ it('reaches each orchard glasshouse from the garden along its south apron',async
 });
 
 it('connects the fountain, western habitats, school walk and zoo gate without detours', () => {
-  for (const [x,y,u,v] of [[3032,508,3032,684],[3032,544,3360,544],[3228,596,3228,544]]) {
+  expect(publicSeats).toContainEqual([3076,448]);
+  for (const [x,y,u,v] of [
+    [2480,556,2612,556],[2800,556,2952,556],[2752,580,2752,636],
+    [3052,460,3076,460],[3076,448,3076,460],
+    [3032,620,3228,620],[3208,620,3208,684],
+    [3032,388,3032,684],[3032,544,3360,544],[3228,596,3228,544]]) {
     const distance = Math.abs(u-x)+Math.abs(v-y);
     for(let i=0;i<=distance;i+=4)
       expect(network.walkable((x+i*Math.sign(u-x))/4,(y+i*Math.sign(v-y))/4)).toBe(true);

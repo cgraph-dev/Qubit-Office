@@ -42,10 +42,8 @@ type C = CanvasRenderingContext2D;
 function zooCourts(c:C){
   const {box}=tools(c);
   lotFloor(c,'grove',2954,400,142,272,10);
-  for(const x of [3060]){
-    seat(c,x+15,454);
-    for(const y of [424,484])bed(c,x,y,30,2);
-  }
+  hedge(c,3042,432,3042,468);
+  for(const y of [424,484])bed(c,3060,y,30,2);
   basin(c,2992,416);
   lotFloor(c,'hearth',3072,630,126,42,5);
   for(const x of [3080,3120,3160]){
@@ -189,7 +187,7 @@ export function districtGround(layers: StreetLayer[]) {
           hedge(c,side,y+7,side,y+44);
           hedge(c,side,y+76,side,y+109);
         }
-        gardenFence(c,x+3,x+w-3,y+4);
+        gardenFence(c,x+3,x+w-3,y+(y===562?8:4));
         for(const a of [x+1,x+w-20]){
           grove(c,a,y+2,a+19,y+36);
           grove(c,a,y+71,a+19,y+101);
@@ -248,7 +246,7 @@ export function districtGround(layers: StreetLayer[]) {
             oval(u + Math.cos(i) * 12, v - 3 + Math.sin(i) * 7, 2, 1.5, i % 2 ? '#fbabce' : '#a2bf67');
         }
       }
-      for (let j = 0; j < 6; j++) bed(c, x + j * (w / 6), 548, 15, 2);
+      for (let j = 0; j < 6; j++) bed(c, x + j * (w / 6), 546, 15, 2);
     }
 
     // A sheltered orchard outside the keep and an evergreen buffer behind

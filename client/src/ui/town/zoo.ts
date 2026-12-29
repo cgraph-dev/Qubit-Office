@@ -3,7 +3,7 @@ import { passageAt } from './excursions';
 import { paintPassage } from './zooPassage';
 import { feedingRail } from './zooPath';
 import { lamp } from './lamplight';
-import { zooWest, bridgeY, boardwalkX, overlooks } from './zooPath';
+import { zooWest, bridgeY, boardwalkX, overlooks, annexPitch, picnicOffset } from './zooPath';
 export { zooWest } from './zooPath';
 import { tools } from '../../world/render/drawingTools';
 import { tr } from '../../../../shared/i18n';
@@ -73,7 +73,9 @@ function westGarden() {
   for(let y=360;y<584;y+=3){
     r(boardwalkX-4,y,8,.55,'#986053');
     r(boardwalkX-4,y+.55,8,.4,'#ffdea2');
-    if ((y-360)%12===0) {
+    // Keep both east landings open across the full width of the stone walk.
+    const offset=(y-bridgeY)*annexPitch;
+    if ((y-360)%12===0 && Math.abs(offset)>8 && Math.abs(offset-picnicOffset)>8) {
       r(boardwalkX+4,y-3,2,4,ink); r(boardwalkX+4,y-3,2,1.5,ivory);
     }
   }

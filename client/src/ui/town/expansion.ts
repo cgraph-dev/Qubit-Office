@@ -4,7 +4,7 @@ import { homeWalks } from './gardenStreets';
 import { duneWalk, eastTide, parkTurn, southRoad, southSeats, southShore, southWalks } from './southBeachPlan';
 import { inlet, islandSeat, quaySeats } from './marinaPlan';
 import { gardenGateWidth } from '../../art/town/gardenPaths';
-import { boardwalkX, bridgeY, zooDeckRise } from './zooPath';
+import { boardwalkX, bridgeY, zooDeckRise, annexPitch, picnicOffset, overlooks } from './zooPath';
 import { shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, shops } from './resortLayout';
 import { groundPitch } from '../../art/town/projection';
 import type { Lot } from '../../world/town/catalog';
@@ -26,20 +26,26 @@ export const expanded: Record<string, Lot> = {
 };
 export const estate = [2496, 396, 448, 300] as const;
 // Project the annex about the bridge, keeping its end clear of the south path.
-export const annexPitch = .85;
+export { annexPitch };
 export const annexOffset = [expanded.zoo[0]-184, expanded.zoo[1]-zooDeckRise-bridgeY*annexPitch] as const;
 const spine = annexOffset[0]+boardwalkX;
 const deck = expanded.zoo[1]-zooDeckRise;
+const picnicY = deck + picnicOffset;
+const firstBoard = 4*Math.floor((annexOffset[1]+overlooks[0][1]*annexPitch)/4);
+const fountainSeat = [3076,448] as const;
 // The two paths around the fountain avoid the benches. The timber section
 // below them is drawn by the zoo, so only its landings need stone.
 export const zooLinks = [
-  [spine,388,spine,416,spine,480,spine,516],
-  [spine,416,3052,416,3052,480,spine,480],
+  [spine,388,spine,416,spine,firstBoard],
+  [spine,416,3052,416,3052,firstBoard,spine,firstBoard],
+  [3052,460,fountainSeat[0],460,...fountainSeat],
+  [spine,picnicY,expanded.zoo[0],picnicY],
+  [3208,picnicY,3208,684],
   [spine,668,spine,684],
   [3344,deck,3360,deck],
 ] as const;
 export const zooDecks = [
-  [spine,516,spine,668],
+  [spine,firstBoard,spine,668],
   [spine,deck,3344,deck],
   [expanded.zoo[0],expanded.zoo[1],expanded.zoo[0],deck],
 ] as const;
@@ -231,6 +237,9 @@ export const estateWalks = [
   [2612,448,2704,448,2704,476],
   [2656,388,2656,448],
   ...readingSeats.map(([x,y])=>[x,y,x,448]),
+  [2480,556,2612,556],
+  [2800,556,2952,556],
+  [expanded.cemetery[0],580,expanded.cemetery[0],636],
   [2612,636,2800,636],
   ...estateCourts.map(({left,right,aisle})=>[left,aisle,right,aisle]),
   ...estateSeats.map(([x,y])=>[x,y,x,y+12]),
@@ -252,6 +261,7 @@ export const publicSeats = [
   ...readingSeats,
   ...studySeats,
   ...cafeSeats,
+  fountainSeat,
 ] as const;
 // Two low-speed accesses use the vacant stalls. Keep the platform on the
 // south side and turn into the existing bus loop on dry land.
