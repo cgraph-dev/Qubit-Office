@@ -117,7 +117,8 @@ const eastBank='C1941 -243 1938 -266 1967 -255 '+
   'C1924 -304 1922 -325 1902 -385';
 export const alpineBanks=westBank+' M1949.5 -233 '+eastBank;
 export const alpineLake=westBank+' L1949.5 -233 '+eastBank+'Z';
-const valleyBend=' C2072 -88 1928 -68 2024 -48 Q2184 -22 2272 -76 C2324 -110 2404 -106 2400 -42 L2398 -12';
+// Match the upstream tangent and the downstream quadratic to keep both banks smooth.
+const valleyBend=' C2006 -115 1980 -103 1980 -83 C1980 -62 1992 -53.2 2024 -48 Q2184 -22 2272 -76 C2324 -110 2404 -106 2400 -42 L2398 -12';
 // The full centreline reaches into the pool for flood fill and navigation.
 // Split its painted edges at t=.3 and tuck the stroke under the lake fill.
 export const alpineRiver='M1952 -286 C1872 -198 2072 -196 2028 -142'+valleyBend;

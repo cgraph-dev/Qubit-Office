@@ -198,3 +198,14 @@ it('holds the reflection lines six units either side of the bending outflow',asy
     for(const edge of [left,right])expect(Math.hypot(edge[i].x-p.x,edge[i].y-p.y)).toBeCloseTo(6);
   }
 });
+
+it('turns the lower channel without sharp corners on either bank',async()=>{
+  const {outletLines}=await import('./alpineCrossings');
+  for(const path of outletLines()){
+    for(let i=3;i<path.length-3;i++){
+      const a=path[i-3],b=path[i],c=path[i+3];
+      const first=Math.atan2(b.y-a.y,b.x-a.x),second=Math.atan2(c.y-b.y,c.x-b.x);
+      expect(Math.cos(second-first)).toBeGreaterThan(.9);
+    }
+  }
+});

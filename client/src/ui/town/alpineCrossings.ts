@@ -15,9 +15,9 @@ export const alpinePassing=alpineDecks.flatMap(([x,y,u,v])=>{
 
 // Bench, then trail junction. Only the centreline is drawn in gravel.
 export const lakeBays=[
-  [1764,-368,1784,-352],[2176,-192,2152,-196],[1748,-124,1776,-120],
+  [1764,-368,1784,-352],[2176,-192,2152,-196],[1752,-124,1776,-120],
 ] as const;
-export const lakeSpurs=lakeBays.map(([x,y,u,v])=>[u,v,x,y]);
+export const lakeSpurs:number[][]=lakeBays.map(([x,y,u,v])=>[u,v,x,y]);
 export const lakeReturns=lakeBays.map(([x,y,u,v])=>{
   const d=x<u?-4:4;
   return [x,y,x,y+d,u,v+d,u,v];
