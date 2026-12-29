@@ -11,7 +11,7 @@ export function highlands(c: Context, peaks: readonly (readonly [number,number,n
     for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
     c.closePath();c.fillStyle=fill;c.fill();
   };
-  for(const [x,y,size] of peaks){
+  for(const [x,y,size] of [...peaks].sort((a,b)=>a[1]-b[1])){
     const random=mulberry32(x*313-y);
     const east=x>=1500;
     const sun=east?['#c98f80','#a26a73','#825568','#694962']:['#b4d7ed','#82a7ce','#6085b3','#466897'];
@@ -66,12 +66,16 @@ export function highlands(c: Context, peaks: readonly (readonly [number,number,n
       polygon(side<0?'#d8f4ff4a':'#0c183866',u,v,u+side*n,v+n,u+side*n*.3,v+4*n);
     }
     // Talus descends into the forest in uneven clusters, without a flat shelf.
-    for(let j=0;j<90;j++){
-      const u=random()*108-54;
-      const v=8-Math.abs(u)*.18+random()*6;
-      const s=1+random()*4;
-      polygon(shade[2],u-s,v,u,v-s*1.4,u+s*1.5,v-.4,u+s*.3,v+1);
-      polygon(random()<.18?'#def6ff':sun[1],u-s,v,u,v-s*1.4,u+.3,v-.5);
+    for(let j=0;j<130;j++){
+      const u=random()*112-56;
+      const v=6-Math.abs(u)*.15+random()*5+Math.cos(u*.3);
+      const s=.45+random()*2.2;
+      c.save();c.translate(u,v);c.scale(s,s*.7);
+      polygon('#12203a66',-1,0,1,-1,2.4,.4,1,1,-1,.6);
+      polygon(shade[1],-1,0,-.6,-1,.5,-1.4,1.4,-.3,1,.4,-.5,.4);
+      polygon(sun[1],-1,0,-.6,-1,.5,-1.4,.25,-.2,-.6,.3);
+      polygon(!east&&random()<.6?'#def6ff':sun[0],-.9,-.6,-.6,-1,.5,-1.4,1,-.8,0,-.55);
+      c.restore();
     }
     c.restore();
   }

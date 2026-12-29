@@ -45,6 +45,14 @@ function village(c:C){
   }
 }
 
+const ridges=[
+    [1108,-1364,4.7],[772,-1296,3.8],[1420,-1292,3.9],
+    [528,-1184,3.3],[948,-1240,3.05],[1292,-1236,2.4],
+    [1608,-1152,3.55],[342,-1064,2.3],[708,-1124,3.1],
+    [1808,-1048,3.15],[508,-1104,1.8],[1604,-1024,1.85],
+    [852,-1076,1.7],[1936,-988,1.55],
+  ] as const;
+
 export function* buildSummit(layers: StreetLayer[]){
   const tile=document.createElement('canvas');
   tile.width=density*2280;tile.height=density*1720;
@@ -106,6 +114,22 @@ export function* buildSummit(layers: StreetLayer[]){
   const saddleTrees:SaddleTree[]=[],foothills:SaddleTree[]=[];
   yield;
   const [lowerX,lowerY]=liftBase(0),[upperX,upperY]=liftBase(1);
+  const [ice,iceGate]=mountainLots.cave, [vault,vaultGate]=mountainLots.dungeon;
+  const spurs=[
+    [ice-32,iceGate-93,1.64],[vault+30,vaultGate-188,1.72],
+    [ice+35,iceGate-62,1.25],[vault-24,vaultGate-140,1.37],
+    [ice-57,iceGate-37,1.04],[vault+46,vaultGate-111,1.13],
+    [ice+68,iceGate-29,.78],[vault-48,vaultGate-96,.88],
+  ] as const;
+  const faces=[...ridges,...spurs];
+  // World-space silhouette of the ridge. Reserve the scree at the toe and
+  // narrow the exclusion uphill so the forest can occupy the saddles.
+  function onRock(x:number,y:number,r:number){
+    return faces.some(([cx,base,size])=>{
+      const rise=(base-y)/size;
+      return rise>=-13 && rise<90 && Math.abs(x-cx)<size*(61-Math.max(0,rise)*.5)+r;
+    });
+  }
   const clearings=Object.values(mountainLots);
   const rand=mulberry32(27651);
   // Long groves follow the contours. The gaps between them stay low
@@ -149,7 +173,7 @@ export function* buildSummit(layers: StreetLayer[]){
       const k=low ? .56+.32*rand():.65+.61*rand();
       const kind=low?(rand()<.28?'flowers':'bush'):high||stand>1.3||rand()<.34?'pine':'tree';
       const tree=streetProp(kind,x,y,x+y,true);
-      if(!room(x,y,tree.width*k,tree.ay*k))continue;
+      if(onRock(x,y,tree.ax*k)||!room(x,y,tree.width*k,tree.ay*k))continue;
       // The connecting saddle is painted last. Give it ownership of whole
       // trees near the join, never just the half on its side of the seam.
       if(x>=1808 && y>=-970 && y< -596){
@@ -161,7 +185,7 @@ export function* buildSummit(layers: StreetLayer[]){
       }
       // Trees rooted below the visible toe belong in front of the rock.
       // Keep the entire crown on the same side of the depth cut as its root.
-      if(y>(x<600?-1048:x<925?-1060:x<1510?-1020:-970)){
+      if(faces.some(([cx,base,size])=>y>base && Math.abs(x-cx)<size*65+tree.ax*k)){
         foothills.push({tree,x,y,k});
       }else c.drawImage(tree.canvas,x-tree.ax*k,y-tree.ay*k,tree.width*k,tree.height*k);
     }
@@ -173,13 +197,7 @@ export function* buildSummit(layers: StreetLayer[]){
   const rockMask=new Path2D();
   rockMask.rect(0,top,2280,1720);rockMask.addPath(lake);
   c.clip(rockMask,'evenodd');
-  highlands(c,[
-    [1108,-1364,4.7],[772,-1296,3.8],[1420,-1292,3.9],
-    [528,-1184,3.3],[948,-1240,3.05],[1292,-1236,2.4],
-    [1608,-1152,3.55],[342,-1064,2.3],[708,-1124,3.1],
-    [1808,-1048,3.15],[508,-1104,1.8],[1604,-1024,1.85],
-    [852,-1076,1.7],[1936,-988,1.55],
-  ]);
+  highlands(c,ridges);;
   c.restore();
   // Reflect the actual north skyline in thin horizontal bands. Sample only
   // above the waterline and fade the reflection toward the lake outlet.
@@ -195,13 +213,6 @@ export function* buildSummit(layers: StreetLayer[]){
   waterfall(c);
   // Descending spurs overlap the high ridge and terminate behind the
   // facades, leaving the gate paths and offering court unobstructed.
-  const [ice,iceGate]=mountainLots.cave, [vault,vaultGate]=mountainLots.dungeon;
-  const spurs=[
-    [ice-32,iceGate-93,1.64],[vault+30,vaultGate-188,1.72],
-    [ice+35,iceGate-62,1.25],[vault-24,vaultGate-140,1.37],
-    [ice-57,iceGate-37,1.04],[vault+46,vaultGate-111,1.13],
-    [ice+68,iceGate-29,.78],[vault-48,vaultGate-96,.88],
-  ] as const;
   highlands(c,spurs);
   // Follow the irregular feet of the outcrops instead of drawing one
   // continuous row of snowy trees across the entire range.
@@ -213,7 +224,7 @@ export function* buildSummit(layers: StreetLayer[]){
       c.lineWidth=42;
       if(c.isPointInStroke(trail,x*density,(y-top)*density))continue;
       const pine=streetProp('pine',x,y),k=.53+rand()*.65;
-      if(!room(x,y,pine.width*k,pine.ay*k))continue;
+      if(onRock(x,y,pine.ax*k)||!room(x,y,pine.width*k,pine.ay*k))continue;
       foothills.push({tree:pine,x,y,k});
     }
   }
@@ -290,19 +301,19 @@ function waterfall(c:C,t?:number){
       water.addColorStop(.85,'#3985b9');water.addColorStop(1,'#8de4f9');
       c.fillStyle=water;c.fillRect(-r-1,-3,2*r+2,length+6);
       for(const side of [-1,1]){
-        for(let j=0;j<length-7;j+=6){
-          const u=side*(r+5+3*Math.sin(j*.29+x+side));
-          const size=1+.38*Math.cos(j*.4+side*x);
-          c.save();c.translate(u,j);c.scale(size,1);c.translate(-u,-j);
-          c.fillStyle='#283952';
-          c.beginPath();c.moveTo(u-8,j);c.lineTo(u+3,j-5);c.lineTo(u+12,j+2);
-          c.lineTo(u+6,j+10);c.lineTo(u-6,j+9);c.fill();
-          c.fillStyle=side>0?'#99b6d6':'#5779a5';
-          c.beginPath();c.moveTo(u-8,j);c.lineTo(u+3,j-5);c.lineTo(u+8,j+2);
-          c.lineTo(u-3,j+4);c.fill();
-          c.fillStyle='#e7fcff';c.fillRect(u-5,j,6+size,1.5);
-          c.restore();
+        // A continuous ravine along both banks with broken ice shelves.
+        const rock=mulberry32(x+side*13);
+        c.save();c.scale(side,1);
+        for(const [w,col] of [[11,'#203653'],[7,'#597299'],[3,'#9bdef5']] as const){
+          c.beginPath();c.moveTo(r-1,0);
+          for(let j=0;j<=length;j+=4)c.lineTo(r+w*(.7+.3*Math.sin(j/9+side)+.3*rock()),j);
+          c.lineTo(r+w,length);c.lineTo(r-1,length);c.fillStyle=col;c.fill();
         }
+        for(let j=0;j<length;j+=8+rock()*12){
+          c.fillStyle='#ddf9ff';c.fillRect(r-2,j,3+rock()*6,1.5);
+          c.fillStyle='#bbffff88';c.fillRect(r-3,j,1,6+rock()*9);
+        }
+        c.restore();
       }
     }else{
       c.beginPath();c.rect(4-r,0,r*2-8,length);c.clip();
@@ -323,6 +334,18 @@ function waterfall(c:C,t?:number){
 }
 
 export function lakeLife(c:C,t:number,night:number){
+  // Spindrift trails away from high cornices, fading into the lee.
+  c.save();
+  for(const [x,y,size] of ridges){
+    if(size<2.8)continue;
+    for(let i=0;i<36;i++){
+      const f=(t*.22+i*.618)%1;
+      c.globalAlpha=(1-night*.65)*.65*Math.sin(Math.PI*f);
+      c.fillStyle='#eeffff';
+      c.fillRect(x+size*(f*24-3+i%6),y-size*(72-i%11+4*Math.sin(f*5+i)),1+5*f,.9);
+    }
+  }
+  c.restore();
   c.save();
   c.clip(new Path2D(summitLake));
   for(let i=0;i<190;i++){
