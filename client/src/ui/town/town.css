@@ -1112,10 +1112,14 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
 }
 .town-tools .town-motion { grid-column: 1 / -1; display:flex; gap:8px; align-items:center; padding:6px; color:#fff1d2; }
 
-.town .town-terrain button[data-bench]:is(:hover,:focus-visible,:active) {
+.town .town-terrain button[data-bench]:focus-visible {
   outline: 2px solid #ffdc72;
   box-shadow: 0 0 0 3px #201832, inset 0 0 0 1px #201832;
   border-radius: 4px;
+}
+.town .town-terrain button[data-bench]:is(:hover,:active):not(:focus-visible) {
+  box-shadow: 0 2px #ffdc72, 0 3px #201832;
+  border-radius: 2px;
 }
 .town .town-terrain button[data-place]:is(:hover,:focus-visible,:active)::after {
   content: '';

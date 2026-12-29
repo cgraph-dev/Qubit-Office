@@ -18,16 +18,18 @@ if(!window.bayTrial && idle.size>=${count}){
       const target=benches.find(b=>b[0]===2*x&&b[1]===2*y);
       const lead=i<harborBays.length?16:0;
       Object.assign(p,walker(2*u+lead*Math.sign(x-u),2*v+lead*Math.sign(y-v),p.seed));
+      p.visits=1; // Normal break eligibility before reserve increments the visit count.
       if(!target||!reserve(p,[target])||!p.route.length)throw Error('Missing bench route '+i);
       return {id,p,target};
     });
     window.bayTrial={
+      painted:new Map(),
       gaps:harborBays.map(()=>({min:Infinity,frames:0})),
       measure(){
         if(!this.tracking)return;
         for(let i=0;i<6;i++){
           const a=group[i],b=group[i+6];
-          const p=visible.get(a.id),q=visible.get(b.id);
+          const p=this.painted.get(a.id),q=this.painted.get(b.id);
           if(!p||!q||a.p.seated&&b.p.seated)continue;
           if([a,b].every(g=>Math.hypot(g.p.x-g.target[0],g.p.y-g.target[1])>=48))continue;
           const gap=this.gaps[i];
@@ -66,6 +68,8 @@ if(!window.bayTrial && idle.size>=${count}){
       const marker='const rosterChanged =';
       assert(src.includes(marker));
       return "import {harborBays} from './soundPlan';\n"+src.replace(marker,probe+marker)
+        .replace("c.drawImage(sprite.canvas, x - sprite.ax","window.bayTrial?.painted.set(id,{x,y});c.drawImage(sprite.canvas, x - sprite.ax")
+        .replace("visible.clear();","visible.clear();window.bayTrial?.painted.clear();")
         .replace("publishVisitors(idle);","if(draw)window.bayTrial?.measure();publishVisitors(idle);")
         // Observe the selected ID before the detail drawer moves the camera.
         .replace("ctx.select({ type: 'agent', id: selected }, { focus: true });","window.bayTrial.picked=selected;");
@@ -125,7 +129,7 @@ if(!window.bayTrial && idle.size>=${count}){
       if(count===12){
         const gaps=await page.evaluate(()=>window.bayTrial.gaps);
         console.log('departure gaps',JSON.stringify(gaps));
-        for(const g of gaps)assert(g.frames>0&&g.min>=16);
+        for(const g of gaps)assert(g.frames>=8&&g.min>=16);
       }
       assert.deepEqual(errors,[]);
     }catch(error){await snapshot('failure');throw error}
