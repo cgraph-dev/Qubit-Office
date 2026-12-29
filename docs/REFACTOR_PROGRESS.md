@@ -1319,3 +1319,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Parking joins the street closure transaction. Tested two simultaneous barriers with a crossing pedestrian and busy avenue, staged reopening, and return to the club. Parking cars wait for reopening on fixed routes.
 - [x] 363 tests in 37 suites, typecheck, production build, fleet, mainland, sidewalks, geography and 18 single street closures passed. The closure check now includes both current park loop lanes. Logs alongside the screenshots.
 - [ ] Verify live tram boarding and vehicle clearance at the beach stop during arrivals. The stills show the track without a carriage. Multi-closure parking coverage is limited to the venue circuit.
+
+### Beach tram and parking | a14abb80, c63d1cbe, dda044a4
+- [x] Corrected seat reservations across overlapping legs, westbound entry and exit offsets, platform markings and passenger occlusion behind the roof. Inspected approach, exit, boarding, occupancy and departure by day and night. Timed atlas journeys use the city renderer and reservation clock. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/tramCall-review.png and tramCall-beforeDepth.png.
+- [x] Exercised eight concurrent barriers on the eight driven parking routes, checked clearance and released the fleet in two stages. Passed 381 tests in 39 suites, typecheck and production build. Logs alongside the captures.
+- [ ] Verify the full interactive follow camera and passenger selection through the beach transfer. The atlas stages three journeys and does not exercise pointer input.

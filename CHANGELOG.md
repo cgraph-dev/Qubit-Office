@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O bonde da praia agora sinaliza as portas de entrada e saída na plataforma. Corrigimos a sobreposição de passageiros no teto e a reserva duplicada de assentos em trechos compartilhados.
 - Liberamos o acesso ao píer e aos trilhos da praia. Carros em manobra agora aguardam a reabertura das ruas interditadas.
 - Desviamos o passeio da curva do ônibus, ligamos o banco à parada do parque e corrigimos a iluminação e as tábuas nas duas pontas do calçadão.
 - Ligamos a ponte aos jardins do castelo e abrimos novos caminhos entre o zoológico, o banco da fonte e a área de piquenique.
