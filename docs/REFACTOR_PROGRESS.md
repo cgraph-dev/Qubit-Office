@@ -1447,3 +1447,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome samples at 413dfcaa and b9ee9919 across six locations. Captured 28 frames per version. See ~/Projects/Qubit-City-Review/map-audit/verges/botanicRun.zip and botanicRun-comparison.jpg.
 - [x] 449 tests in 48 suites, typecheck and production build passed. Geography, sidewalk, mainland and fleet passed before the final paving clip and lantern art changes.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · Beach boardwalk edges
+- [x] Fit both side rails to path crossings, remove dry landing ripples and separate the east palm from the bench and lamp.
+- [x] Compared Chrome samples for 474d3537 and 47989ca3, six locations and 24 frames per version. See ~/Projects/Qubit-City-Review/map-audit/verges/railRun.zip and railRun-comparison.jpg.
+- [x] 450 tests in 48 suites, typecheck and production build passed. Geography, sidewalk, mainland and fleet passed before the final decorative palm and bench edits.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
