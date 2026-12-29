@@ -1776,9 +1776,14 @@ export function cityMap(
       tour?.setAttribute('aria-pressed', 'false');
       follow.value = '';
       browsing = true;
-      if(focus)frameDestination(focus,48,3.8);else showDistrict(id);
-      finder?.remember(id);
+      if(focus){
+        cancelWheel();
+        frameDestination(focus,48,3.8);
+      }else showDistrict(id);
       tools.hidePopover();
+      // Restore keyboard focus before replacing the active recent button.
+      settings.focus({preventScroll:true});
+      finder?.remember(id,focus);
     },
     visitResult,
   );

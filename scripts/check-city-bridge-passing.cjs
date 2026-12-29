@@ -9,13 +9,14 @@ const out=process.env.CITY_FRAMES||'/tmp/bridge-passing';
 // follow the actual approaches, including the turns on both short spans.
 const dense=process.argv.includes('--dense');
 const approaches=new Map([
+  [432,[384,780,368,1060]],
   [1240,[1072,-772,1536,-876]], [1204,[1024,-604,1504,-612]],
   [1832,dense?[1748,-252,2052,-384]:[1784,-352,2052,-384]], [1936,[1804,-192,2112,-192]],
   [2112,[2112,-124,2092,136]], [40,[8,dense?-68:-44,164,-48]], [260,[300,-200,312,-120]],
 ]);
 const grouped=dense||process.argv.includes('--groups');
 const source=buildSync({bundle:true,platform:'node',write:false,format:'cjs',
-  stdin:{resolveDir:process.cwd()+'/client/src/ui/town',contents:"export {pedestrianBridges} from './bridgeTraffic'"}}).outputFiles[0].text;
+  stdin:{resolveDir:process.cwd()+'/client/src/ui/town',contents:"export {throughCrossings} from './bridgeTraffic'"}}).outputFiles[0].text;
 const data={};
 new Function('module','require',source)(data,require);
 (async()=>{
@@ -35,6 +36,7 @@ new Function('module','require',source)(data,require);
       const marker='const walkers = [...crowd.values()];';
       assert.ok(code.includes(marker));
       await route.fulfill({response,body:code.replace(marker,marker+`
+        window.readCityView=()=>({cx,cy,scale,groundY,left,top,extentW,extentH});
         if(outdoorLocals.length>=2){
           window.launchPair=({span:[x,y,u,v],via})=>{
             touring=false;
@@ -103,7 +105,37 @@ new Function('module','require',source)(data,require);
     });
     await page.goto(server.resolvedUrls.local[0]+'?mock=1&city=1&sessions=8&seed=2&hora=13');
     await page.waitForFunction(()=>window.launchPair&&document.querySelector('.town-map')?.offsetWidth);
-    const spans=data.exports.pedestrianBridges.filter(span=>
+    if(process.argv.includes('--camera')){
+      await page.locator('.ui-splash').waitFor({state:'detached'});
+      const chart=page.locator('.town-finder canvas');
+      const read=()=>page.evaluate(()=>window.readCityView());
+      await page.locator('.town-settings').focus();
+      const open=async()=>{
+        await page.keyboard.press('/');
+        await chart.waitFor({state:'visible'});
+      };
+      for(const [x,y,id] of [[384,780,'tidalGardens'],[870,816,'farm']]){
+        await open();
+        const {left,top,extentW,extentH}=await read();
+        const box=await chart.boundingBox();
+        await page.mouse.click(box.x+(2*x+left)*box.width/extentW,box.y+(2*y+top)*box.height/extentH);
+        await chart.waitFor({state:'hidden'});
+        const focus=await read();
+        assert.equal(focus.cx,id==='farm'?1740:864);
+        await page.screenshot({path:out+'/focus-'+id+'.png'});
+        await page.mouse.move(640,400);
+        await page.mouse.wheel(0,-500);
+        await page.waitForTimeout(380);
+        assert.notEqual((await read()).scale,focus.scale);
+        await open();
+        await page.locator('[data-recent="'+id+'"]').click();
+        await chart.waitFor({state:'hidden'});
+        assert.deepEqual(await read(),focus);
+        console.log('Restored',id,focus);
+        await page.screenshot({path:out+'/return-'+id+'.png'});
+      }
+    }
+    const spans=data.exports.throughCrossings.filter(span=>
       !process.env.CITY_BRIDGE_X || span[0]===Number(process.env.CITY_BRIDGE_X));
     assert.ok(spans.length,'No matching pedestrian bridge');
     for(const span of spans){

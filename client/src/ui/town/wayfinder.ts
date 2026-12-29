@@ -16,7 +16,7 @@ import type { AgentInfo } from '../../../../shared/types';
 import { tr } from '../../../../shared/i18n';
 import { stadiumWalks, districtShore, farmRoad, beachRescue, terminalAccess, shuttleRoad, stadiumCircuit,airportLink, terminalParking, footbridges } from './expansion';
 import { ridgeLand, ridgeRiver } from './headlands';
-import { shoreline, river, roadHierarchy, boardwalks, isLagoonPier, lightDeck, lagoonHalfWidth, lagoonPier, lagoonFork, farmLanding, beachPier } from './geography';
+import { shoreline, river, roadHierarchy, boardwalks, isLagoonPier, lighthouseBase, lightDeck, lagoonHalfWidth, lagoonPier, lagoonFork, farmLanding, beachPier } from './geography';
 
 type Point = { x: number; y: number };
 type View = Point & { w: number; h: number };
@@ -51,10 +51,10 @@ export function wayfinder(
   box.append(info, chart, input, results, rail, recent);
   tools.prepend(box);
   const displayName = (id:string) => id==='northRidge'?'North Ridge':id==='sailHarbor'?'Sail Harbor':id==='silverRange'?'Silver Range':id==='tidalGardens'?'Tidal Gardens':id==='hillside'?'Hillside':id==='stadium'?'Qubit Stadium':id==='southBeach'?'South Beach':names.get(id);
-  const remember = (id: string) => {
+  const remember = (id: string, focus?: View) => {
     if (!displayName(id)) return;
     for (const b of Array.from(recent.children)) if (b.getAttribute('data-recent') === id) b.remove();
-    const button = choice(displayName(id)!, () => jump(id));
+    const button = choice(displayName(id)!, () => jump(id,focus));
     button.dataset.recent = id;
     recent.prepend(button);
     if (recent.childElementCount > 3) recent.lastElementChild!.remove();
@@ -146,7 +146,20 @@ export function wayfinder(
   market.rect(sandGates[0],1016,sandGates[sandGates.length-1]-sandGates[0],168);
   const hit=document.createElement('canvas').getContext('2d')!;
   const sites = Array.from(names.keys());
+  function crossing(x:number,y:number,pad=0){
+    // Frame the crossing itself rather than the nearest building across the water.
+    const [axis,start]=lagoonPier;
+    if((Math.abs(x-axis)<=lagoonHalfWidth+6+pad && y>=start-pad && y<=lagoonFork+pad) ||
+       (x>=lightDeck.left-4-pad && x<=axis+30+pad && y>=lightDeck.top-4-pad && y<=lightDeck.bottom+4+pad)){
+      const north=lighthouseBase[1]-100,south=lagoonFork+40;
+      return {id:'tidalGardens',focus:{x:2*axis,y:north+south,w:440,h:2*(south-north)}};
+    }else if(x>=farmLanding[0]-12-pad && x<=farmLanding[1]+12+pad && Math.abs(y-beachPier)<=12+pad){
+      return {id:'farm',focus:{x:farmLanding[0]+farmLanding[1],y:2*beachPier,w:656,h:440}};
+    }
+  }
   function closest(x: number, y: number) {
+    const target=crossing(x/2,y/2);
+    if(target)return target.id;
     if(Math.abs(x/2-arena.x)<456 && Math.abs(y/2-arena.y)<308)return 'stadium';
     if(x/2>=2860&&x/2<4360&&y/2>1100)return 'sailHarbor';
     if(x/2<2240&&y/2< -580)return 'northRidge';
@@ -169,14 +182,11 @@ export function wayfinder(
     const r = chart.getBoundingClientRect();
     const x=(bounds.x+(e.clientX-r.left)*bounds.w/r.width)/2;
     const y=(bounds.y+(e.clientY-r.top)*bounds.h/r.height)/2;
-    // Frame the crossing itself rather than the nearest building across the water.
-    const [axis,start]=lagoonPier;
-    if((Math.abs(x-axis)<=lagoonHalfWidth+6 && y>=start && y<=lagoonFork) ||
-       (x>=lightDeck.left-4 && x<=axis+30 && y>=lightDeck.top-4 && y<=lightDeck.bottom+4)){
-      jump('tidalGardens',{x:2*axis,y:start+lagoonFork,w:440,h:2*(lagoonFork-start+144)});
-    }else if(x>=farmLanding[0]-12 && x<=farmLanding[1]+12 && Math.abs(y-beachPier)<=12){
-      jump('farm',{x:farmLanding[0]+farmLanding[1],y:2*beachPier,w:656,h:440});
-    }else jump(closest(x*2,y*2));
+    // A chart pixel can span the whole landing. MouseEvent rounds client
+    // coordinates, so include one pixel of tolerance in plan units.
+    const target=crossing(x,y,Math.max(bounds.w/r.width,bounds.h/r.height)/2);
+    if(target)jump(target.id,target.focus);
+    else jump(closest(x*2,y*2));
   };
   const base = chart.cloneNode() as HTMLCanvasElement;
   let ready = false;

@@ -1765,3 +1765,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Show boardwalks and the platform on the chart. Exercise destination and framing requests for the lookout, lagoon crossing and farm gate in Chrome.
 - [x] Both TypeScript projects passed. The first run passed 316/317 tests. The road sampler rejected the shoreline smooth cubic command, so the water clearance assertion now runs against the native canvas path. 97 focused tests and client types passed after correction. The fleet audit passed 11,520 fleet and 2,760 coastal frames. Inspected chart and crossing captures, including the corrected farm rail. 93 atlas frames and logs in ~/Projects/Qubit-City-Review/map-audit/verges/westPass.zip. Earlier frames on the left in westPass.jpg.
 - [ ] Physical devices, full camera transitions in the running client and live opposing crowds on the crossing remain unverified.
+
+### 2026-12-29 · Western crossings in the running client
+- [x] Generate lanes and directional costs from the same crossing. Extend queue reservations and outward labels to the lagoon. All eight local demo walkers crossed and arrived with at least 16 world units of separation on the deck.
+- [x] Fix the clipped beacon, missed farm click and lost keyboard focus after replacing a recent button. Verified chart clicks and exact camera restoration after wheel zoom for both destinations in Chrome at 1280×800. Inspected initial and restored frames.
+- [x] 334 tests in 17 suites passed. Both TypeScript projects passed including the final camera changes. Screenshots, initial failures and corrected run in ~/Projects/Qubit-City-Review/map-audit/verges/lagoonFlow.zip.
+- [ ] Crowded seat turnover, physical devices and remaining island borders still need verification.
