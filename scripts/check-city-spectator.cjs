@@ -55,6 +55,11 @@ const fixture=`
     await p.evaluate(w=>window.bowl.stage(w),walk);
     if(!walk)await p.evaluate(()=>window.bowl.play());
     await p.waitForTimeout(700);
+    if(!phone){
+      const team=await p.locator('.city-team:visible').first().boundingBox();
+      const map=await p.locator('.town-map:visible').first().boundingBox();
+      assert(map.x+map.width<=team.x,'team panel overlaps the city');
+    }
     for(const n of [1,326,750,1000,null]){
       const target=await p.evaluate(n=>window.bowl.target(n??1000),n);
       if(phone){

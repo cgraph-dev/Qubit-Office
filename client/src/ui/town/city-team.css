@@ -1,11 +1,12 @@
+.ui-root { --city-team-width: min(390px, calc(100vw - 2 * var(--gap))); }
 .ui-root .city-team,.ui-root .crew-launch {position:fixed;right:var(--gap);top:calc(var(--top-h) + var(--gap));pointer-events:auto;z-index:18}
-.ui-root .city-team {display:flex;flex-direction:column;bottom:var(--gap);width:min(340px,calc(100vw - 2 * var(--gap)));overflow:hidden;background:#1f1933;color:#fff4d8}
-.ui-root .city-team{width:min(390px,calc(100vw - 2 * var(--gap)));background:
+.ui-root .city-team {display:flex;flex-direction:column;bottom:var(--gap);overflow:hidden;background:#1f1933;color:#fff4d8}
+.ui-root .city-team{width:var(--city-team-width);background:
  linear-gradient(145deg,#172e42f2,#211a36f4 58%,#301b3df2);
  border:1px solid #5ccdc6;box-shadow:0 0 0 2px #0a1220,0 18px 50px #050912cc,inset 0 1px #e6ffff32;backdrop-filter:blur(16px)}
 .ui-root .city-team[hidden],.ui-root .crew-launch[hidden],.ui-root:has(.ui-drawer.is-open) :is(.city-team,.crew-launch),.ui-sidebar:has(>.crew-left:not([hidden])) > :not(.crew-left){display:none}
-.ui-root.city-team-open:not(.has-drawer) > .town:is(.overview,.native-view)[open]{right:calc(340px + 2 * var(--gap))}
-.ui-root.city-team-open:not(.has-drawer) .ui-feed {right:calc(340px + 2 * var(--gap))}
+.ui-root.city-team-open:not(.has-drawer) > .town:is(.overview,.native-view)[open]{right:calc(var(--city-team-width) + 2 * var(--gap))}
+.ui-root.city-team-open:not(.has-drawer) .ui-feed {right:calc(var(--city-team-width) + 2 * var(--gap))}
 .crew-title {padding:10px 12px;display:flex;align-items:center;gap:8px;background:linear-gradient(100deg,#a52d66,#512656 48%,#174b59);border-bottom:2px solid #6df4dc;font:700 18px var(--font-px);text-shadow:0 2px #21142c}
 .crew-title strong{flex:1}
 .crew-left,.crew-body{padding:9px;min-height:0;overflow:auto;overscroll-behavior:contain}
@@ -258,7 +259,7 @@
    Keep the building and its south windows clear even with the log expanded. */
 @media (min-width:1160px) and (min-height:600px) {
   .ui-root.city-team-open:not(.has-drawer) > .town.native-view[open] {
-    right:calc(390px + 2 * var(--gap));
+    right:calc(var(--city-team-width) + 2 * var(--gap));
   }
   .ui-root.has-sidebar:has(> .town.native-view[open]) .ui-sidebar {
     bottom:var(--free-bottom);
