@@ -380,13 +380,22 @@ export function lakeBridge(c:C){
   const {box}=tools(c);
   const x=lakeAxis;
   c.save();
+  // Cast onto the lake before switching to local (mirrored) deck
+  // coordinates. Keep the two landings free of rectangular water tint.
+  c.save();
+  c.clip(new Path2D(lakeOutline));
+  box(x-8,426,27,246,'#15395570');
+  for(const {gate,y,dir,end} of lakeDecks){
+    box(gate+(dir>0?44:1-end),y+20,end-41,4,'#143e5490');
+  }
+  c.restore();
+  box(x-12,420,26,250,'#452e282e');
   for(const {gate,y,dir,start,end,lights} of lakeDecks){
     c.save();c.translate(gate,y);c.scale(dir,1);
     // A broad landing for the seats and a narrower flush threshold.
     box(start,-14,28,28,'#553c36');
     box(40,-29,end-39,45,'#543936');
     box(41,16,end-39,4,'#352f36');
-    box(44,20,end-41,4,'#143e5490');
     for(let d=start;d<end;d+=4){
       const top=d<40?-13:-28;
       box(d,top,3.8,14-top,d%12?'#bd7546':'#d18b53');
@@ -407,7 +416,6 @@ export function lakeBridge(c:C){
     box(end-2,-30,1,40,'#ffd688');
     c.restore();
   }
-  box(x-8,426,27,246,'#15395570');
   box(x-12,420,24,248,'#523c3e');
   for(let y=420;y<668;y+=4){
     box(x-11,y,22,3.5,y%12?'#c27945':'#dc9755');
@@ -586,6 +594,19 @@ export function raceDay(c:C,t:number,night:number){
     }
   }
   c.clip(new Path2D(lakeOutline));
+  // Mirror the central span lamps beyond the rails. End posts on
+  // paving cast no reflection because the lake mask stops at the bank.
+  if(night>0){
+    c.fillStyle='#ffda87';
+    for(const side of [-1,1])for(let y=414;y<=654;y+=60){
+      for(let j=0;j<7;j++){
+        const wave=Math.sin(t*2.2+j*.9+y);
+        const length=2+(1+wave)*(1-j/7)*3;
+        c.globalAlpha=night*(.5-.06*j);
+        c.fillRect(lakeAxis+side*(16+wave)-(side<0?length:0),y+9+2*j,length,.85);
+      }
+    }
+  }
   // Clip moving highlights to open water. The deck lamps cast broken
   // reflections below the south rail, outside the playable surface.
   for(const {gate,y,dir,lights} of lakeDecks){
