@@ -1525,3 +1525,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome samples for c1d5e72f and 1ed1a98f. Six views and 28 frames per version in ~/Projects/Qubit-City-Review/map-audit/verges/rackRun.zip and rackRun-comparison.jpg.
 - [x] 469 tests across 49 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · South Beach dune fringe
+- [x] Joined the cape tangent to the shared surf path. Planted both edges with a 22-unit minimum clearance from pool and surf samples after the first check caught a narrow setback.
+- [x] Compared Chrome samples for aaa53859 and b2219587. Seven views and 34 frames per version in ~/Projects/Qubit-City-Review/map-audit/verges/fringeRun.zip and fringeRun-comparison.jpg.
+- [x] 470 tests across 49 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.

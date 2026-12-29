@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A orla da Praia Sul acompanha a curva do cabo do farol e ganha vegetação de duna nas duas margens da piscina natural.
 - As 16 pranchas da Praia Sul agora ficam em quatro suportes na areia seca, com acesso pelo píer e dois bancos iluminados.
 - As quatro quadras da Praia Sul receberam placares legíveis, redes e sombras. A bola mantém a forma durante as partidas e as espreguiçadeiras deixam espaço para a torcida.
 - As 12 barracas da Praia Sul agora permitem selecionar produtos em cestas próprias. As rampas seguem as tábuas do deque e as floreiras ficam entre as mesas.
