@@ -13,7 +13,7 @@ import { quayHeader, quayEnd } from './quayPlan';
 import { riverBridge, isLagoonPier, lagoonHalfWidth, boardwalks, roads, railLanes, vehicleLanes } from './geography';
 import { roadClearance, track } from './streetTrack';
 import { zebras } from './yielding';
-import { footbridges, stadiumCircuit, expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, terminalParking, avenues, shuttleRoad, terminalAccess } from './expansion';
+import { resortSides, footbridges, stadiumCircuit, expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, terminalParking, avenues, shuttleRoad, terminalAccess } from './expansion';
 import { lamp } from './lamplight';
 import { lampPool } from './lampPool';
 import { shelters, stopBounds } from './transit';
@@ -67,6 +67,8 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   const venues=venueClearances();
   const badges=platforms.flat().map(p=>p.sign);
   function place(x:number,y:number,path:boolean) {
+    // Keep the entire lamp base off the timber deck, even on cove approaches.
+    if(resortSides.some(([u,start])=>y>=start && y<=1072 && Math.abs(x-u)<13))return;
     const [west,mid,east]=riverBridge;
     if(x>=west-4 && x<=east+4 && Math.abs(y-mid)<32)return;
     // Keep the reserve trail clear where it meets the cycleway.
@@ -142,6 +144,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   }
   // Light the outside of the bends without putting poles in the vehicle
   // swept path, loading apron or the accessible parking exits.
+  for(const [x,start] of resortSides)place(x-14,start+40,true);
   for(const x of [2112,2176,2240])place(x,124,true);
   for(const y of [416,484,578,624])place(4144,y,false);
   for(const y of [76,146,208,270,334])place(4116,y,false);
@@ -177,7 +180,8 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
       if(x===lakeAxis && dx===0 && v>=420 && v<=668)continue;
       if(v<0 && [ringSouth,stadiumCentre.y-300,stadiumCentre.y,expressY].some(y=>Math.abs(v-y)<34))continue;
       const waterfront=u>=marketWalk[0] && u<=marketWalk[2] && v>=740 && v<=1184;
-      const verge=waterfront ? 12 : v<0 || (u>4500 && v>=lakeGate-1 && v<740) ? 18 : 8;
+      const deckEdge=resortSides.some(([cx,start])=>u===cx && v>=start && v<=1072);
+      const verge=deckEdge ? 14 : waterfront ? 12 : v<0 || (u>4500 && v>=lakeGate-1 && v<740) ? 18 : 8;
       const offsetX=-verge*dy/length, offsetY=verge*dx/length;
       // Try the opposite verge before giving up a walking light. Both
       // sides still have to pass crossing, rail and furniture clearances.

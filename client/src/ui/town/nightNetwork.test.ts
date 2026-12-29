@@ -176,3 +176,12 @@ it('reserves both sound bridges for their integrated lanterns',()=>{
       p.y>=y-10 && p.y-(p.path?11:17)<=y+10)).toEqual([]);
   }
 });
+
+it('keeps lamp bases off both timber boardwalks',()=>{
+  const sites=lightSites();
+  for(const [x,start] of [[3008,984],[4144,712]]){
+    const along=sites.filter(s=>s.y>=start && s.y<=1072);
+    expect(along.filter(s=>Math.abs(s.x-x)<13)).toEqual([]);
+    expect(along.some(s=>Math.abs(s.x-x)<=16),String(x)).toBe(true);
+  }
+});

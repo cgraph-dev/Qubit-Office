@@ -185,7 +185,6 @@ export const coveWalks = [
   [4144,804,4464,804,4464,872,4304,872,4304,804],
   [4240,804,4240,948,4144,948],
   [4384,872,4384,1076],
-  [4144,804,4144,684],
 ];
 export const avenues = [
   duneWalk,
@@ -225,7 +224,7 @@ export const avenues = [
   [promenadeX, 684, promenadeX, 636, 4160, 636],
   [...transferSeat,transferSeat[0],636],
   [4312,636,4312,648,4336,648,4336,636],
-  [3008, 1040, 3008, 1080, eastBoardwalk, beachBase, eastBoardwalk, north, promenadeX, north, promenadeX, 684],
+  [3008, 1040, 3008, 1080, eastBoardwalk, beachBase, eastBoardwalk, north-4, promenadeX, north-4, promenadeX, 684],
 ];
 
 // Like HQ's corridor, seats occupy a side bay, with a clear lane in front.

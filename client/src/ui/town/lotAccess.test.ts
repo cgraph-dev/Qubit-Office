@@ -249,7 +249,7 @@ it('keeps walkers off the shuttle bend and connects the park waiting seat',()=>{
 
 it('walks the five resort passages, both shore loops and the pier without detours',()=>{
   const segments=[
-    [4092,684,4092,696],[4092,696,4144,696],[4144,696,4144,816],
+    [4092,684,4092,692],[4092,692,4144,692],[4144,692,4144,816],
     [4292,636,4292,648],
     ...shopPassages.flatMap(u=>[-4,0,4].map(d=>[3016+u+d,684,3016+u+d,696+deckY])),
     [3700,816,3700,1080],[3236,816,3236,968],[3008,968,3236,968],
