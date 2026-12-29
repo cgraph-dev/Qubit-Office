@@ -147,3 +147,19 @@ it('keeps the bobbing quay markers clear of decks and the shore',async()=>{
     }
   }
 });
+
+it('reserves the full lagoon and produce approaches for walkers',async()=>{
+  const {deckOpening}=await import('./pierJoints');
+  const {lightSites}=await import('./nightNetwork');
+  const sites=lightSites(lots,benches);
+  for(const [x,y,columns] of [[432,780,[428,432,436]],[872,816,[868,872]]] as const){
+    const opening=deckOpening(x,y)!;
+    expect(opening.through).toBe(y===816);
+    expect(sites.filter(p=>Math.abs(p.y-y)<9&&p.x>=opening.left&&p.x<=opening.right)).toEqual([]);
+    for(const u of columns){
+      expect(Math.min(u-opening.left,opening.right-u)).toBeGreaterThanOrEqual(6);
+      expect(clearOfJoint(u,y)).toBe(false);
+      for(let v=y;v<=y+8;v+=4)expect(walking.walkable(u/4,v/4)).toBe(true);
+    }
+  }
+});

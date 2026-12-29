@@ -1,3 +1,4 @@
+import { clearOfJoint } from './pierJoints';
 import { walkLights } from './resortWalk';
 import { nearParking,pickupLights } from './parkingPlan';
 import { pierAxis, pierEnd, duneWalk, duneLights, marketWalk, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
@@ -11,7 +12,7 @@ import { clubDecks, quaySeats, quayFurniture } from './marinaPlan';
 import { coveSeats, fishingPier, seafront, suiteRise, shopEntry } from './resortLayout';
 import { pierEntrances } from './landingLights';
 import { quayHeader, quayEnd } from './quayPlan';
-import { riverBridge, isLagoonPier, lagoonHalfWidth, boardwalks, roads, railLanes, vehicleLanes } from './geography';
+import { riverBridge, isLagoonPier, lagoonPier, lagoonHalfWidth, boardwalks, roads, railLanes, vehicleLanes } from './geography';
 import { roadClearance, track } from './streetTrack';
 import { zebras } from './yielding';
 import { resortDeck, resortSides, footbridges, stadiumCircuit, expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, terminalParking, avenues, shuttleRoad, terminalAccess } from './expansion';
@@ -206,7 +207,10 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
       continue;
     }
     const inset=5;
-    for(let d=15;d<length-5;d+=52)place(x+(dx*d-inset*dy)/length,y+(dy*d+inset*dx)/length,true);
+    for(let d=15;d<length-5;d+=52){
+      const u=x+(dx*d-inset*dy)/length,v=y+(dy*d+inset*dx)/length;
+      if(clearOfJoint(u,v))place(u,v,true);
+    }
   }
   for(const y of [-298,-248])place(-65,y,false);
   for(const y of [-496,-368,-208]){
@@ -279,6 +283,15 @@ export function streetLighting(lots?:Record<string,Lot>,benches?:Seats){
         if(night>=.02){
           c.globalAlpha=night;
           lampPool(c,x,y,path,wet,time,!sparse && m.a>.4);
+          // Reflect only installed lanterns on the open-water stretch.
+          if(x===lagoonPier[0]-lagoonHalfWidth && y>lagoonPier[1] && y<lagoonPier[3]-48){
+            for(let i=0;i<8;i++){
+              const drift=Math.sin(time*2.7+y+i*1.6);
+              c.globalAlpha=night*(.66-.07*i);
+              c.fillStyle=i%3?'#ffc478':'#fff4c2';
+              c.fillRect(x-7+drift,y+2+i*1.8,3+drift,.9);
+            }
+          }
           c.globalAlpha=1;
         }
         c.drawImage(post.canvas,x-6,y-post.height-4,12,post.height+8);

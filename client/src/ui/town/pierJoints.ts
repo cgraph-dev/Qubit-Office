@@ -1,4 +1,4 @@
-import { boardwalks } from './geography';
+import { beachPier, boardwalks, farmLanding, lagoonHalfWidth, lagoonPier } from './geography';
 
 // A landing can be partway along the other span (fishing jetty, cargo
 // wharf, lighthouse). Count physical spans, not just repeated endpoints.
@@ -16,8 +16,21 @@ export const pierJoints = boardwalks.flatMap(([x,y,u,v])=>[[x,y],[u,v]] as const
       north:spansAt(x,y-1).length>0,south:spansAt(x,y+1).length>0}];
   });
 
+// A gravel approach is absent from the timber span graph. Reserve its
+// full shoulder, and retain all three walking columns at the wider pier.
+export function deckOpening(x:number,y:number){
+  if(x===farmLanding[1] && y===beachPier)
+    return {left:farmLanding[0]-8,right:farmLanding[1]+8,through:true};
+  if(x===lagoonPier[0] && y===lagoonPier[1])
+    return {left:x-lagoonHalfWidth,right:x+lagoonHalfWidth,through:false};
+}
+
 export function clearOfJoint(x:number,y:number) {
-  return pierJoints.every(j=>Math.max(Math.abs(j.x-x),Math.abs(j.y-y))>10);
+  return pierJoints.every(j=>{
+    if(Math.abs(j.y-y)>10)return true;
+    const opening=deckOpening(j.x,j.y);
+    return opening ? x<opening.left-4 || x>opening.right+4 : Math.abs(j.x-x)>10;
+  });
 }
 
 // Finish after all spans, so the end grain and dark outline of a later
@@ -25,6 +38,24 @@ export function clearOfJoint(x:number,y:number) {
 export function finishPiers(c:CanvasRenderingContext2D) {
   c.save();
   for(const j of pierJoints){
+    const opening=deckOpening(j.x,j.y);
+    if(opening){
+      const {left,right,through}=opening;
+      const width=right-left;
+      c.fillStyle='#653e32';c.fillRect(left,j.y-6,width,12);
+      for(let v=-6;v<6;v+=3){
+        c.fillStyle=v%2?'#bc794c':'#cf925b';
+        c.fillRect(left,j.y+v,width,2.6);
+        c.fillStyle='#ffcb88';c.fillRect(left,j.y+v,width,.55);
+        c.fillStyle='#684333';
+        for(const x of [left+1,right-2])c.fillRect(x,j.y+v+1,1,1);
+      }
+      if(!through){
+        c.fillStyle='#24283b';c.fillRect(left,j.y-6,width,1.5);
+        c.fillStyle='#e2ac68';c.fillRect(left,j.y-5.7,width,.6);
+      }
+      continue;
+    }
     c.save();
     c.translate(j.x,j.y);
     c.fillStyle='#653e32';

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A passarela do farol e o acesso à feira ganharam aberturas alinhadas às trilhas. As lanternas refletem na água junto ao píer da lagoa.
 - Uma ciclovia liga o cais à fazenda ao lado do caminho de pedestres. Os ciclistas desmontam para cruzar a trilha do pomar.
 - Os moinhos ganharam janelas, lanternas e pás com ritmos diferentes. As cercas das hortas agora deixam espaço para as pás e os telhados das barracas.
 - Os patos percorrem as duas lagoas em bandos separados. A água reflete as palmeiras e os brilhos respeitam as margens e os nenúfares.

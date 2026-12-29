@@ -1,5 +1,5 @@
 import { valleyPaths } from './valley';
-import { lagoonPier } from './geography';
+import { beachPier, farmLanding, lagoonPier } from './geography';
 // Plan units, shared between the coast, navigation mesh and chart.
 export const silverRange={x:1960,y:-242,w:884,h:572};
 export const tidalGardens={x:1352,y:1336,w:2520,h:640};
@@ -61,7 +61,7 @@ export const lagoonLights=[[2664,1286],[2696,1286],[418,1008],[446,1008],[320,12
 export const gardenSeatWalk=[2680,1312,2680,1292,2684,1292,2684,1312];
 // Connect the protected riding strip to the farm walk at both ends.
 // The east-west orchard crossing remains a walking transfer.
-export const farmLane=[868,816,868,1168] as const;
+export const farmLane=[farmLanding[0],beachPier,farmLanding[0],1168] as const;
 const [farmAxis,landing,,turn]=farmLane;
 const bikeAxis=farmAxis-24;
 export const farmRide=[farmAxis,landing+20,bikeAxis,landing+20,bikeAxis,turn,farmAxis,turn];
@@ -87,7 +87,7 @@ export const deltaTrails=[
   [1464,1144,1632,1216,1840,1184],
   [2256,1044,2304,928,2288,824,2344,736,2456,736],
   [2016,1044,2256,1044,2344,1148,2344,1280],
-  [868,816,868,768,756,768,756,764,988,764,988,768,872,768,872,816],[868,816,868,1300],[920,1472,920,1440,916,1440,916,1472],
+  [farmAxis,landing,farmAxis,768,756,768,756,764,988,764,988,768,farmLanding[1],768,farmLanding[1],landing],[farmAxis,landing,farmAxis,1300],[920,1472,920,1440,916,1440,916,1472],
 ];
 export const deltaSeats=[...lagoonSeats,[920,1440],[1344,1216],[1392,1520],[1920,1480],[2296,1184],[2680,1292]];
 // Bank tangents follow the 48-unit inlet at the trail bridge and the

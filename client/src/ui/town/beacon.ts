@@ -113,6 +113,11 @@ export function beacon(x: number, y: number, tidal = true): StreetLayer {
       c.save();
       c.translate(x * 2, y * 2);
       c.scale(2, 2);
+      c.save();
+      // Leave the gangway dry as the tide expands beyond the rocks.
+      if(tidal){
+        c.beginPath();c.rect(-36,-26,72,52);c.rect(-8,10,16,16);c.clip('evenodd');
+      }
       c.strokeStyle = '#bafafc';
       c.lineWidth = 0.8;
       for (let i = 0; tidal && i < 9; i++) {
@@ -122,7 +127,7 @@ export function beacon(x: number, y: number, tidal = true): StreetLayer {
         c.ellipse(0, 0, 29 + f * 5, 19 + f * 5, 0, i * 0.7, i * 0.7 + 0.55);
         c.stroke();
       }
-      c.globalAlpha = 1;
+      c.restore();
       const angle=t*.86;
       const dx=Math.cos(angle)*86,dy=Math.sin(angle)*29;
       // The beam stays behind the masonry. The visible lamp pulses
