@@ -61,10 +61,11 @@ function club(c:C,t:number,night:number){
   c.restore();
 }
 
+const deckHalf=11;
 function boardwalk(c:C){
   const [left,y,right]=harborDecks[0];
   const {box}=tools(c);
-  const half=11;
+  const half=deckHalf;
   for(const pier of fingers)jetty(c,pier.x,y+half,fingerEnd,fingerWidth);
   // Keep the edge shadow and handrails out of all four openings.
   box(left,y-half,right-left,2*half,'#5b3733');
@@ -210,13 +211,17 @@ export function sailHarborLife(c:C,t:number,night:number){
   const {oval,box}=tools(c);
   // Broken reflections in the sheltered water between slips. Leave
   // the dock approaches alone where the deck runs over dry ground.
-  for(let x=fingers[0].x-66;x<=fingers[fingers.length-1].x+66;x+=6){
-    const d=Math.min(...fingers.map(p=>Math.abs(p.x-x)));
-    if(d<fingerWidth/2+5)continue;
-    const wave=Math.sin(t*2.4+x*.09);
-    box(x,1235,6,5+wave,'#12274766');
-    box(x+wave,1242+wave,4,1,'#c5895577');
-    if(wave>.2)box(x,1245+wave,3,1,'#ffe4b388');
+  const edge=harborDecks[0][1]+deckHalf;
+  for(let i=0;i<=fingers.length;i++){
+    const left=i ? fingers[i-1].right : fingers[0].x-66;
+    const right=i<fingers.length ? fingers[i].left : fingers[i-1].x+66;
+    box(left,edge,right-left,4,'#12274766');
+    for(let x=left+2;x<right-8;x+=5){
+      const swell=Math.sin(t*2.4+x*.09),chop=Math.cos(x*3.1-t*1.7);
+      box(x,edge+4,5,2+swell+chop,'#12274748');
+      if(chop>-.35)box(x+swell,edge+7+swell+chop,4+chop,1,'#c5895577');
+      if(swell+chop>.8)box(x,edge+10+2*chop,3+swell,1,'#ffe4b388');
+    }
   }
   for(const [i,{x}] of fingers.entries()){
     for(const side of [-1,1]){
@@ -230,13 +235,13 @@ export function sailHarborLife(c:C,t:number,night:number){
       box(post-1,fingerEnd-8,2,7,ink);box(post-1,fingerEnd-9,2,2,cream);
       lamp(c,post,fingerEnd-8,12,night,'amber');
       c.save();
+      const alpha=c.globalAlpha;
       for(let j=0;j<7;j++){
         const drift=Math.sin(t*2.6+i+side+j*1.6);
-        c.globalAlpha*=(1-j/8);
+        c.globalAlpha=alpha*(1-j/8);
         box(post-3+2*drift,fingerEnd+2+2*j,6+drift,1.3,'#102d50ad');
-        c.save();c.globalAlpha*=night;
+        c.globalAlpha*=night;
         box(post-2-drift,fingerEnd+2+2*j,4+drift,1,'#ffd582');
-        c.restore();
       }
       c.restore();
     }
