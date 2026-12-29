@@ -211,3 +211,18 @@ it('keeps the deck entrance open and seats inside the four light posts',async()=
   }
   for(let y=1184;y<=pierEnd;y+=4)expect(network.walkable(pierAxis/4,y/4)).toBe(true);
 });
+
+it('aligns the twelve beach counters with reachable aisle cells and keeps the gates open',async()=>{
+  const {beachCounters}=await import('./quayMarket');
+  expect(new Set(beachCounters.flat().map(s=>s.goods)).size).toBe(12);
+  for(const [i,row] of beachCounters.entries()){
+    expect(row).toHaveLength(3);
+    for(const {x,y,scale} of row){
+      expect(Math.abs(x-marketSites[i])+18*scale).toBeLessThan(74);
+      expect(y+4*scale).toBeLessThan(marketAisle-8);
+      const u=Math.round(x/4);
+      expect(network.walkable(u,marketAisle/4)).toBe(true);
+      expect(directions(pierAxis*2,pierEnd*2,u*8,marketAisle*2).slice(-2)).toEqual([u*8,marketAisle*2]);
+    }
+  }
+});

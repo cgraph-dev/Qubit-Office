@@ -1,3 +1,4 @@
+import { marketAisle, marketSites } from './southBeachPlan';
 import { silhouette } from '../../art/town/silhouette';
 import { crown, cupola, gable, ledge } from '../../art/town/roofForms';
 import { finishes } from '../../world/layout/roomStyle';
@@ -25,6 +26,10 @@ export const quayStalls = [
   ...catchRow.map((goods,i)=>({goods,x:770+i*38,y:702,style:'coast' as const})),
   ...gardenRow.map((goods,i)=>({goods,x:770+i*38,y:757,style:goods==='bread'?'hearth' as const:'grove' as const})),
 ];
+// Sprite, moving awning, light and DOM tray share a single local transform.
+export const beachCounters=marketSites.map((centre,i)=>[-1,0,1].map((offset,j)=>({
+  ...quayStalls[3*i+j],x:centre+46*offset,y:marketAisle-16,scale:1.13,
+})));
 type Stall = typeof quayStalls[number];
 const ink='#292037',cream='#fff0c1';
 
@@ -220,16 +225,21 @@ export function toggleTray(mask:number,index:number){
 }
 
 export function mountQuayCounters(world:HTMLElement,width:number,height:number){
-  for(const {x,y,goods} of quayStalls){
+  const counters=[
+    ...quayStalls.map(s=>({...s,scale:1,market:'quay'})),
+    ...beachCounters.flat().map(s=>({...s,market:'beach'})),
+  ];
+  for(const {x,y,goods,scale,market} of counters){
     const button=document.createElement('button');
     button.type='button';
-    button.dataset.counter=goods;
+    button.dataset.counter=market==='quay'?goods:'beach-'+goods;
+    button.dataset.market=market;
     const basket=document.createElement('canvas');
     basket.width=240;basket.height=96;
     basket.setAttribute('aria-hidden','true');
     Object.assign(button.style,{
-      left:(x-13.5)*200/width+'%',top:(y-14)*200/height+'%',
-      width:27*200/width+'%',height:14*200/height+'%',
+      left:(x-13.5*scale)*200/width+'%',top:(y-14*scale)*200/height+'%',
+      width:27*scale*200/width+'%',height:14*scale*200/height+'%',
     });
     let mask=0;
     const names=[0,1,2].map(i=>trayGoods(goods,i));

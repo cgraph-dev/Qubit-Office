@@ -9,7 +9,7 @@ import { planMetres } from '../../art/town/cityScale';
 import { tools } from '../../world/render/drawingTools';
 import { jetty, jettyBoards, jettyPosts, pierLantern } from './gardenWater';
 import { coconut } from './palm';
-import { drawStall, quayStalls, stallMotion } from './quayMarket';
+import { drawStall, beachCounters, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
 import { lookout, lookoutSeats, lookoutLamps, duneBeds, dunePalms, duneShades, marketPalms, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
@@ -170,15 +170,25 @@ export function southBeachGround(c:C){
     coconut(c,x,y,h,d,0);
   }
   for(const [i,x] of marketSites.entries()){
-    c.fillStyle='#bf8755';c.fillRect(x-76,1052,152,112);
-    for(let j=0;j<27;j++)box(x-75,1053+j*4,150,3,j%3?'#dca266':'#edb575');
-    // Carry the timber aisle through the side openings to the five
-    // paved approaches. The public walk owns the last half-width.
+    // Match the pier timber. Leave a flush threshold at each end of the aisle.
+    box(x-76,1054,155,114,'#763f3859');
+    box(x-76,1051,152,115,'#633741');
+    box(x-75,1164,150,1,'#954e35');
+    for(let j=0;j<28;j++){
+      const y=1052+j*4;
+      // Extend the same boards across both ramps. A single run keeps
+      // the joints and board highlights continuous at fractional zoom.
+      const ramp=y>=marketAisle-8 && y<marketAisle+8;
+      const start=ramp?sandGates[i]:x-75,end=ramp?sandGates[i+1]:x+75;
+      if(ramp)box(start,y,end-start,4,'#633741');
+      box(start,y+.3,end-start,3.7,j%3?'#d6965c':'#e5a56b');
+      box(start,y+.3,end-start,.55,'#ffcb87');
+      for(let u=x-55+(j%3)*16;u<end-3;u+=48){
+        box(u,y+.3,.55,3.7,'#8e4d35');
+        for(const d of [-1,1])box(u+d*1.3,y+1,.65,.85,'#643a35');
+      }
+    }
     for(const side of [-1,1]){
-      const gate=sandGates[side<0?i:i+1];
-      const start=Math.min(gate,x+side*76),width=Math.abs(gate-x)-76;
-      box(start,marketAisle-8,width,16,'#754a37');
-      for(let j=0;j<4;j++)box(start,marketAisle-7+j*4,width,3,j%2?'#dca266':'#edb575');
       for(const [a,b] of [[1058,marketAisle-10],[marketAisle+10,1162]]){
         const edge=x+side*75;
         box(edge-1,a,2,b-a,'#754a37');
@@ -188,12 +198,12 @@ export function southBeachGround(c:C){
         }
       }
     }
-    for(let j=0;j<3;j++){
-      c.save();c.translate(x+46*(j-1),marketAisle-16);c.scale(1.13,1.13);
-      drawStall(c,quayStalls[3*i+j]);c.restore();
-      parasol(c,x+46*(j-1),1145,24+(i+j)%4);
+    for(const [j,stall] of beachCounters[i].entries()){
+      c.save();c.translate(stall.x,stall.y);c.scale(stall.scale,stall.scale);
+      drawStall(c,stall);c.restore();
+      parasol(c,stall.x,1145,24+(i+j)%4);
     }
-    for(const d of [-1,1])bed(c,x+d*54-15,1163,30,i%3);
+    for(const d of [-1,1])bed(c,x+d*23-8,1161,16,i%3);
   }
   for(const x of courts)beachCourt(c,x,1308);
   for(const x of [4768,5004,5396,5632]){
@@ -280,7 +290,7 @@ export function beachLights(c:C,night:number){
   c.save();
   c.scale(2,2);
   if(visible(c,1030)){
-    for(const x of marketSites)for(const d of [-1,0,1])lamp(c,x+d*46,marketAisle-33,23,night*.67);
+    for(const row of beachCounters)for(const {x,y,scale} of row)lamp(c,x,y-15*scale,23,night*.67);
     for(const [x,y] of lookoutLamps)lamp(c,x,y-6,16,night*.78);
     for(const y of beachLanternPosts)for(const d of [-1,1])lamp(c,pierAxis+d*16,y-6,13,night*.78);
   }
@@ -328,9 +338,9 @@ export function southBeachLife(c:C,t:number,night:number){
   const view=c.getTransform();
   for(const [i,x] of marketSites.entries()){
     if((x+90)*view.a+view.e<0||(x-90)*view.a+view.e>c.canvas.width)continue;
-    for(let j=0;j<3;j++){
-      c.save();c.translate(x+46*(j-1),marketAisle-16);c.scale(1.13,1.13);
-      stallMotion(c,quayStalls[3*i+j],t,night);c.restore();
+    for(const stall of beachCounters[i]){
+      c.save();c.translate(stall.x,stall.y);c.scale(stall.scale,stall.scale);
+      stallMotion(c,stall,t,night);c.restore();
     }
   }
   if(night<.85 && visible(c,1200))for(const [i,x] of courts.entries()){

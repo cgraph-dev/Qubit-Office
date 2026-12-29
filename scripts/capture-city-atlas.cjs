@@ -215,6 +215,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['sailingLanding',3274,1226,2.1],
           ['sailingWest',3104,1292,1.52],['sailingEast',4032,1440,1.55],['sailingDeck',3522,1250,2.1],['sailingBasin',3592,1300,.55],['sailingJoin',3938,1230,2.12],
           ['transferAisle',2188,77,2.1],['transferApproach',2188,130,1.48],
+          ['beachBasket',5304,1096,3.8],['cafeRail',5304,1146,3.1],['stallSide',4992,1112,3.2],
           ['parkwayWest',4876,870,1.42],['parkwayEast',5524,870,1.42],['fishDeck',4876,1108,1.74],['produceDeck',5304,1108,1.74],['marketGate',5200,1112,2.4],['marketSpan',5200,1094,.46],
           ['tennisMerge',4512,210,.94],['tennisSouth',4300,364,1.33],['lakePaint',5200,272,.92],['marketRoad',5200,876,.84],['ringPaint',3288,-648,1.35],['ringArm',2756,-348,1.55],
           ['duneNorth',5900,270,1.56],['duneTurn',5836,585,1.24],['duneSouth',5670,830,1.15],['duneCoast',5720,553,.41],
@@ -287,7 +288,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
                 frames[name+'-'+stage]=canvas.toDataURL();
               }
             }
-            if(label==='day' && ['pierSeat','pierWake','pierJoin','eastSeats','eastRamp','eastDune','gateSeats','gateBend','gateGreen','tennisNet','tennisGates','tennisNorth','seaTerrace','lakeIn','lakeOut','courtEast','courtWest','courtSouth','lakeEastBend','lakeWestBend','lakeZebra','duneShade','duneBank','pierFoot','coveEntry','coveTip','beachUpperTurn','beachLowerTurn','beachTrestle','groveMouth','botanicGate','botanicFront','villaThreshold','villaGrove','tideHedge','marketWest','produceEast','marketPier','marinaExit','marinaLights','marinaLanding','freightPad','freightEdge','freightTurn','lightJetty','lagoonSpan','produceGate','farmRide','farmCross','millDoor','millSweep','stallRows','duckWest','duckEast','gardenSeam','gardenSeat','bluffRocks','bluffTrees','bluffCrest','quayEast','slipTips','sailingDeck','tramBorder','pierRails','tideEast','tidePier','resortSurf','fishingDeck','squareWalk','streamBend'].includes(name)){
+            if(label==='day' && ['beachBasket','cafeRail','stallSide','pierSeat','pierWake','pierJoin','eastSeats','eastRamp','eastDune','gateSeats','gateBend','gateGreen','tennisNet','tennisGates','tennisNorth','seaTerrace','lakeIn','lakeOut','courtEast','courtWest','courtSouth','lakeEastBend','lakeWestBend','lakeZebra','duneShade','duneBank','pierFoot','coveEntry','coveTip','beachUpperTurn','beachLowerTurn','beachTrestle','groveMouth','botanicGate','botanicFront','villaThreshold','villaGrove','tideHedge','marketWest','produceEast','marketPier','marinaExit','marinaLights','marinaLanding','freightPad','freightEdge','freightTurn','lightJetty','lagoonSpan','produceGate','farmRide','farmCross','millDoor','millSweep','stallRows','duckWest','duckEast','gardenSeam','gardenSeat','bluffRocks','bluffTrees','bluffCrest','quayEast','slipTips','sailingDeck','tramBorder','pierRails','tideEast','tidePier','resortSurf','fishingDeck','squareWalk','streamBend'].includes(name)){
               for(const sky of ['','rain','fog','snow']){
                 c.reset();paint(x,y,t+.85,'none',hour,z,false,sky);
                 frames[name+'-'+(sky||'motion')]=canvas.toDataURL();
@@ -920,10 +921,11 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       return frames;
     },{selectedViews:(process.env.CITY_VIEWS||"").split(",").filter(Boolean),campus:process.env.CITY_CAMPUS==="west"?"west":process.env.CITY_CAMPUS==="1",games:process.env.CITY_GAMES==="1",pond:process.env.CITY_POND==="1",crowns:process.env.CITY_CROWNS==="1",minis:process.env.CITY_MINIS==="1",lamps:process.env.CITY_LAMPS==="1",roofs:process.env.CITY_ROOFS==="1",eastern:process.env.CITY_EASTERN==="1",airfield:process.env.CITY_AIRFIELD==='1',institutions:process.env.CITY_INSTITUTIONS==='1',retail:process.env.CITY_RETAIL==='1',landmarks:process.env.CITY_LANDMARKS==='1',offices:process.env.CITY_OFFICES==='1',transport:process.env.CITY_TRANSPORT==='1',services:process.env.CITY_SERVICES==='1',venues:process.env.CITY_VENUES==='1',fronts:process.env.CITY_FRONTS==='1',seaside:process.env.CITY_SEASIDE==='1',houses:process.env.CITY_HOUSES==='1',shops:process.env.CITY_SHOPS==='1',tickets:process.env.CITY_TICKETS==='1',prison:process.env.CITY_PRISON==='1',husbandry:process.env.CITY_FARM==='1',fleet:process.env.CITY_FLEET==='1',rail:process.env.CITY_RAIL==='1',civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1',neighborhood:process.env.CITY_NEIGHBORHOOD==='1',upper:process.env.CITY_UPPER==='1'});
     for(const [id,data] of Object.entries(result)) fs.writeFileSync(out+'/'+id+'.png',Buffer.from(data.split(',')[1],'base64'));
-    if(process.env.CITY_COUNTERS==='1'){
+    if(process.env.CITY_COUNTERS==='1'||process.env.CITY_COUNTERS==='beach'){
+      const beach=process.env.CITY_COUNTERS==='beach';
       await page.addStyleTag({path:'client/src/ui/town/town.css'});
       await page.setViewportSize({width:960,height:540});
-      await page.evaluate(src=>{
+      await page.evaluate(({src,x,y})=>{
         document.body.className='town';
         const bg=document.createElement('img');bg.src=src;
         bg.style.cssText='position:fixed;inset:0;width:960px;height:540px';
@@ -931,11 +933,16 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         const world=document.createElement('div'), z=3.8;
         world.className='town-terrain close-up';
         world.style.cssText='width:'+town.width*z+'px;height:'+town.height*z*town.groundPitch+
-          'px;left:'+(480-808*2*z)+'px;top:'+(270-743*2*z*town.groundPitch)+'px';
+          'px;left:'+(480-x*2*z)+'px;top:'+(270-y*2*z*town.groundPitch)+'px';
         document.body.append(world);
         town.quay.mountQuayCounters(world,town.width,town.height);
-      },result['produce-day']);
-      const counter=page.locator('[data-counter=carrot]');
+      },beach?{src:result['beachBasket-day'],x:5304,y:1096}:{src:result['produce-day'],x:808,y:743});
+      const counter=page.locator(beach?'[data-counter=beach-carrot]':'[data-counter=carrot]');
+      if(beach){
+        if(await page.locator('[data-market=beach]').count()!==12)throw Error('Missing beach counters');
+        const b=await counter.boundingBox();
+        if(Math.abs(b.x+b.width/2-480)>1 || Math.abs(b.y+b.height-270)>1)throw Error('Beach tray anchor drift');
+      }
       const rect=await counter.boundingBox();
       const check=async n=>{
         if(!(await counter.getAttribute('title')).endsWith(n+'/3') ||
@@ -946,10 +953,31 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         await page.mouse.click(rect.x+(i+.5)*rect.width/3,rect.y+rect.height/2);
         await check(n);
       }
+      if(beach && !(await page.locator('[data-counter=carrot]').getAttribute('title')).endsWith('0/3'))
+        throw Error('Selection leaked across markets');
       await page.mouse.move(1,1);
       await page.screenshot({path:out+'/basket.png'});
       await counter.press('Escape');await check(0);
       for(const n of [1,2,3,0]){await counter.press('Enter');await check(n);}
+      if(beach){
+        // Recenter each counter at street zoom and exercise every tray.
+        for(const item of await page.locator('[data-market=beach]').all()){
+          await item.evaluate(button=>{
+            const world=button.parentElement;
+            const b=button.getBoundingClientRect();
+            world.style.left=(parseFloat(world.style.left)+480-b.x-b.width/2)+'px';
+            world.style.top=(parseFloat(world.style.top)+270-b.y-b.height/2)+'px';
+          });
+          const b=await item.boundingBox();
+          for(let i=0;i<3;i++){
+            await page.mouse.click(b.x+(i+.5)*b.width/3,b.y+b.height/2);
+            if(!(await item.getAttribute('title')).endsWith((i+1)+'/3'))throw Error('Missed beach tray');
+          }
+          await item.press('Escape');
+          if(await item.locator('canvas').isVisible())throw Error('Basket did not clear');
+        }
+        console.log('12 beach stalls, 36 tray clicks, keyboard cycle, reset and harbor isolation passed');
+      }
     }
   }finally{await browser.close()}
 })();
