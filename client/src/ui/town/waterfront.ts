@@ -923,6 +923,8 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
   }
   const finger=x===endX && y===quayHeader && endY===quayEnd;
   const water=finger?berthSide(x):0;
+  // The produce pier is backed by dry land on its west side.
+  const rescueSide=x===endX && x===1008 && endY===beachPier ? 1 : water;
   // Rotate into pier coordinates. Across a southbound deck, +k is west.
   if(finger && !cargo)for(const d of [-1,1]){
     if(water && d!==water)continue;
@@ -941,7 +943,7 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
     for (const k of [-edge, edge]) {
       // Leave both ends and the transfer points clear of mooring posts.
       if (!clearOfJoint(x+(endX-x)*i/len,y+(endY-y)*i/len)) continue;
-      if(x===endX && y===644 && !freeMarinaEdge(x,y+i,-Math.sign(k)))continue;
+      if(x===endX && endY>y && !freeMarinaEdge(x,y+i,-Math.sign(k)))continue;
       if(finger && (i===0 || i===len || (water && Math.sign(k)===water)))continue;
       if(y===quayHeader && y===endY && k<0)continue;
       // The outboard pallet occupies the first cargo post.
@@ -949,8 +951,8 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
       r(i - 2, k - 2, 4.2, 4.2, ink);
       r(i - 1.6, k - 1.6, 3.1, 3.1, '#945535');
       r(i - 1.6, k - 1.6, 3.1, 1.3, '#ffd891');
-      if (i % 64 === 32 && k === (water ? -water*edge : edge) && !(y===quayHeader && y===endY)) {
-        const hook=k+(finger?Math.sign(k)*2:0);
+      if (i % 64 === 32 && k === (rescueSide ? -rescueSide*edge : edge) && !(y===quayHeader && y===endY)) {
+        const hook=k+(finger || rescueSide ?Math.sign(k)*2:0);
         c.beginPath();
         c.arc(i, hook, 2.8, 0, Math.PI * 2);
         c.strokeStyle = '#e65d42';

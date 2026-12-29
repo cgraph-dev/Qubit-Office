@@ -25,8 +25,20 @@ export const quayStops = [
 // The east finger runs parallel to the seawall. A short timber apron
 // carries the existing walk across the wall to the first shelter.
 export const marinaExit={x:736,y:quayStops[0][1],end:quayStops[0][0]-18,half:6} as const;
+// Routes and deck notches use the same coordinates on both sides of the market.
+export const marketWalks=[
+  [marinaExit.x,716,992,716,992,744,1008,744],
+  [marinaExit.x,764,756,764],
+  [992,744,992,764,988,764],
+];
+export const marinaOpenings=[
+  marinaExit,
+  {...marinaExit,y:marketWalks[0][1]},
+  {...marinaExit,y:marketWalks[1][1]},
+  {x:marketWalks[0][6],y:marketWalks[0][7],end:marketWalks[0][4],half:6},
+];
 export const marinaLights=[
-  [508,660,7],[540,660,7],[716,660,7],[marinaExit.x,684,7],
+  [508,660,7],[540,660,7],[716,660,7],[marinaExit.x,684,7],[1008,800,7],
 ] as const;
 
 // Both sides of the old fishing jetty meet the lighthouse approach.

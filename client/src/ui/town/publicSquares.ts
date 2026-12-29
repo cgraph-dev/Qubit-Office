@@ -1,3 +1,4 @@
+import { marketWalks } from './geography';
 import { gatedFront, railing, grove, hedge, gardenFence } from './gardenStreets';
 import { pond } from './koiCrossing';
 import { greenhouseGates, conservatory, houseLights } from './conservatory';
@@ -40,7 +41,7 @@ export const squareWalks = [
   [412,224,412,236,356,236],
   [388,224,388,236],
   [200,104,172,104,172,144],
-  [736,716,992,716,992,744,1008,744],
+  ...marketWalks,
   [304,144,304,104,200,104,200,144],
   [304,104,420,104,420,144],
   [1444,420,1444,588],

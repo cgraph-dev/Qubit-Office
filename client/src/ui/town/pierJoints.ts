@@ -1,4 +1,4 @@
-import { marinaExit, marinaLights, beachPier, boardwalks, farmLanding, lagoonHalfWidth, lagoonPier } from './geography';
+import { marinaOpenings, marinaLights, beachPier, boardwalks, farmLanding, lagoonHalfWidth, lagoonPier } from './geography';
 
 // A landing can be partway along the other span (fishing jetty, cargo
 // wharf, lighthouse). Count physical spans, not just repeated endpoints.
@@ -34,33 +34,37 @@ export function clearOfJoint(x:number,y:number) {
 }
 
 export function freeMarinaEdge(x:number,y:number,side:number){
-  if(x===marinaExit.x && side>0 && Math.abs(y-marinaExit.y)<=marinaExit.half+3)return false;
+  if(marinaOpenings.some(g=>x===g.x && side===Math.sign(g.end-x) && Math.abs(y-g.y)<=g.half+3))return false;
   return !marinaLights.some(([u,v])=>x===u && y>=v-14 && y<=v+4);
 }
 
-function finishMarinaExit(c:CanvasRenderingContext2D){
-  const {x,y,end,half}=marinaExit;
-  const start=x+half-1;
+function finishMarinaExit(c:CanvasRenderingContext2D,{x,y,end,half}:typeof marinaOpenings[number]){
+  c.save();
+  c.translate(x,y);
+  c.scale(Math.sign(end-x),1);
+  const start=half-1;
+  const length=Math.abs(end-x);
   c.fillStyle='#452e30';
-  c.fillRect(start,y-half,end-start,half*2);
-  for(let u=start;u<end;u+=3){
-    c.fillStyle='#c38755';c.fillRect(u,y-half,2.8,half*2);
-    c.fillStyle='#edbb77';c.fillRect(u,y-half,.7,half*2);
+  c.fillRect(start,-half,length-start,half*2);
+  for(let u=start;u<length;u+=3){
+    c.fillStyle='#c38755';c.fillRect(u,-half,Math.min(2.8,length-u),half*2);
+    c.fillStyle='#edbb77';c.fillRect(u,-half,.7,half*2);
   }
   for(const d of [-1,1]){
-    const v=y+d*half;
-    c.fillStyle='#24283b';c.fillRect(start,v-1,end-start,2);
-    c.fillStyle='#e2ac68';c.fillRect(start,v-.7,end-start,.7);
+    const v=d*half;
+    c.fillStyle='#24283b';c.fillRect(start,v-1,length-start,2);
+    c.fillStyle='#e2ac68';c.fillRect(start,v-.7,length-start,.7);
     c.fillStyle='#654031';
-    for(let u=start+1;u<end;u+=3)c.fillRect(u,v-d*2,.8,.8);
+    for(let u=start+1;u<length;u+=3)c.fillRect(u,v-d*2,.8,.8);
   }
+  c.restore();
 }
 
 // Finish after all spans, so the end grain and dark outline of a later
 // span never cross a walking lane. Only exposed sides receive a rub rail.
 export function finishPiers(c:CanvasRenderingContext2D) {
   c.save();
-  finishMarinaExit(c);
+  for(const g of marinaOpenings)finishMarinaExit(c,g);
   for(const j of pierJoints){
     const opening=deckOpening(j.x,j.y);
     if(opening){

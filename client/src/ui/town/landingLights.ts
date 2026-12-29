@@ -14,7 +14,7 @@ const ink = '#182741';
 // Each pair stands just outside the clear deck width. Place the shore end
 // far enough down the pier to keep the 22-unit pennants clear of traffic.
 export const pierEntrances: Landing[] = [
-  ...marinaLights,[1008,752,7],
+  ...marinaLights,
   [400,764,7],[1752,744,7],[3500,184,10],
   ...[...quayWalks,148].map(x => [x,quayHeader+28,7] as const),
   ...resortSides.map(([x,start]) => [x,start+8,10] as const),
@@ -70,10 +70,10 @@ export function landingLights(): StreetLayer[] {
           }
           // The lantern reflects in the channel beside each piling.
           const slot=(x===716 && side===1) || (x===marinaExit.x && side===-1);
-          if(night>0 && !(x===marinaExit.x && side===1) && (!water || side===water) && x!==1008 && x!==4144) for(let j=0;j<4;j++){
+          if(night>0 && !(x===marinaExit.x && side===1) && (!water || side===water) && x!==4144) for(let j=0;j<4;j++){
             const ripple=Math.sin(t*2.7+x+j*1.6);
             c.globalAlpha=night*(.32+.16*ripple);
-            const centre=u+side*(water?7:3);
+            const centre=u+side*(water || x===1008 ? 7 : 3);
             box(centre-1.5+ripple*(slot ? .4 : 1),4+j*2,3+ripple,.8,lens);
           }
           c.globalAlpha=1;

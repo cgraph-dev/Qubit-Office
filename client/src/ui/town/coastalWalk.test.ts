@@ -187,3 +187,22 @@ it('keeps mooring posts out of the marina lanterns and the east transit connecti
   for(let v=y-half;v<=y+half;v++)expect(freeMarinaEdge(x,v,1)).toBe(false);
   expect(freeMarinaEdge(x,y+half+4,1)).toBe(true);
 });
+
+it('links the produce counters directly to both piers without sending shoppers out to the farm',async()=>{
+  const {marinaOpenings}=await import('./geography');
+  const {freeMarinaEdge}=await import('./pierJoints');
+  for(const g of marinaOpenings){
+    const side=Math.sign(g.end-g.x);
+    for(let d=-g.half;d<=g.half;d++)expect(freeMarinaEdge(g.x,g.y+d,side)).toBe(false);
+  }
+  for(const [x,y,target] of [[736,764,756],[1008,744,988]]){
+    const path=directions(x*2,y*2,target*2,764*2);
+    expect(path.slice(-2)).toEqual([target*2,764*2]);
+    for(let i=0;i<path.length;i+=2){
+      expect(path[i]).toBeGreaterThanOrEqual(2*Math.min(x,target));
+      expect(path[i]).toBeLessThanOrEqual(2*Math.max(x,target));
+      expect(path[i+1]).toBeGreaterThanOrEqual(2*y);
+      expect(path[i+1]).toBeLessThanOrEqual(2*764);
+    }
+  }
+});
