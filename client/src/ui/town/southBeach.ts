@@ -12,7 +12,7 @@ import { coconut } from './palm';
 import { drawStall, beachCounters, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
-import { sandEdge, capeTufts, duneReturn, palmFeet, duneAisles, loungerRows, courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, dunePalms, duneShades, marketPalms, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
+import { sandEdge, capeTufts, beachSand, pierTop, lookoutPiles, palmFeet, duneAisles, loungerRows, courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, duneGrassFits, duneShades, marketPalms, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
@@ -211,10 +211,7 @@ export function southBeachGround(c:C){
   c.save();
   // Trace the same shoreline as districtShore, then return under the
   // pavement. Leave the north lookout and its crossing on grass.
-  const sand=new Path2D(sandEdge+bluffReturn+
-    ' V752 Q4250 686 4448 724 C4620 728 4700 1004 4856 1030'+
-    ' Q5280 1018 5480 981 C5572 944 5592 816 5544 784'+
-    ` Q${parkBend.east} ${parkBend.bottom} ${parkBend.east} ${parkBend.top}`+duneReturn);
+  const sand=new Path2D(beachSand);
   const edge=new Path2D(sandEdge);
   const gradient=c.createLinearGradient(0,760,0,1480);
   gradient.addColorStop(0,'#ffdb98');gradient.addColorStop(.24,'#f3d09a');gradient.addColorStop(.75,'#ffe0a2');gradient.addColorStop(1,'#eeb976');
@@ -251,7 +248,7 @@ export function southBeachGround(c:C){
     if(y<495||y>1060||x<5800)continue;
     const setback=36+debris()*29;
     const u=x-setback*nx,v=y-setback*ny;
-    if([...dunePalms,...duneShades].some(p=>Math.hypot(p.x-u,p.y-v)<50))continue;
+    if(!duneGrassFits(u,v))continue;
     oval(u,v+1,12,3,'#b17f4255');
     for(let k=-8;k<=8;k++){
       const h=4+debris()*9;
@@ -360,8 +357,9 @@ export function southBeachGround(c:C){
   c.restore();
 }
 
-const pierTop=1198;
-export const beachLanternPosts=jettyPosts(pierTop,lookout.top).filter((_,i)=>i%3===1);
+
+const pierPosts=jettyPosts(pierTop,lookout.top);
+export const beachLanternPosts=pierPosts.filter((_,i)=>i%3===1);
 
 function surfStand(c:C){
   const {box,oval}=tools(c);
@@ -431,7 +429,7 @@ export function southBeachDeck(c:C){
   }
   // Piles, fascia and their contact shadows sit below the walking surface.
   box(left-1,top+3,half*2+6,bottom-top+6,'#10294169');
-  for(let x=left;x<=left+half*2;x+=16){
+  for(const x of lookoutPiles){
     oval(x+1,bottom+8,4,1.5,'#18385391');
     box(x-1.6,bottom,3.2,8,ink);
     box(x-1,bottom+3,1,4,'#97614a');
@@ -527,6 +525,34 @@ function tidalShelves(){
   return shelves;
 }
 
+// A section of the same four-unit polyline used for the dry beach.
+// Keep shadows, moving water and reflections off both decks and sand.
+let pierMask:{sea:Path2D,clear:Path2D}|undefined;
+function pierWater(){
+  if(pierMask)return pierMask;
+  const path=new Path2D();
+  for(let x=pierAxis-80;x<=pierAxis+80;x+=4)path.lineTo(x,surfY(x));
+  path.lineTo(pierAxis+80,lookout.bottom+48);
+  path.lineTo(pierAxis-80,lookout.bottom+48);
+  path.closePath();
+  const clear=new Path2D();
+  clear.rect(pierAxis-80,pierTop,160,lookout.bottom+48-pierTop);
+  clear.rect(pierAxis-lookout.opening,pierTop,lookout.opening*2,lookout.top-pierTop);
+  clear.rect(pierAxis-lookout.half,lookout.top,lookout.half*2,lookout.bottom-lookout.top+4);
+  return pierMask={sea:path,clear};
+}
+
+function pileRipples(c:C,t:number,x:number,y:number){
+  for(let i=0;i<2;i++){
+    const f=(t*.56+x*.053+y*.037+i*.5)%1;
+    c.strokeStyle='rgba(185,255,249,'+(.55*(1-f))+')';
+    c.lineWidth=.85;
+    c.beginPath();
+    c.ellipse(x,y+f*2,2+f*6,1+f*2,.04,.18,Math.PI-.18);
+    c.stroke();
+  }
+}
+
 export function southBeachLife(c:C,t:number,night:number){
   if(!visible(c,156))return;
   const view=c.getTransform();
@@ -606,7 +632,13 @@ export function southBeachLife(c:C,t:number,night:number){
       c.drawImage(rock.canvas,u-rock.ax*k,v-rock.ay*k,rock.width*k,rock.height*k);
     }
   }
+  if(left>pierAxis+72||right<pierAxis-72||bottom<surfY(pierAxis)-36||top>lookout.bottom+48){
+    c.restore();return;
+  }
+  const mask=pierWater();
+  c.clip(mask.sea);c.clip(mask.clear,'evenodd');
   if(left<pierAxis+68 && right>pierAxis-68 && bottom>lookout.top && top<lookout.bottom+36){
+    for(const x of lookoutPiles)pileRipples(c,t,x,lookout.bottom+8);
     for(const [x,y] of lookoutLamps){
       const side=Math.sign(x-pierAxis);
       for(let i=0;i<12;i++){
@@ -623,9 +655,14 @@ export function southBeachLife(c:C,t:number,night:number){
   // Reflections use the same post spacing as beachLights.
   if(left<pierAxis+40&&right>pierAxis-40&&bottom>surfY(pierAxis)){
     for(const d of [-1,1]){
-      const x=pierAxis+d*18;
-      c.fillStyle='#1536554a';
-      c.fillRect(x+(d<0?-5:1),surfY(x),5,lookout.top-7-surfY(x));
+      const x=pierAxis+d*(lookout.opening+2);
+      for(const post of pierPosts){
+        if(post+2>surfY(x)&&post<lookout.top-5)pileRipples(c,t,x,post+2);
+      }
+      const start=surfY(x)-24;
+      const shadow=c.createLinearGradient(x,0,x+d*7,0);
+      shadow.addColorStop(0,'#15365561');shadow.addColorStop(1,'#15365500');
+      c.fillStyle=shadow;c.fillRect(x,start,d*7,lookout.top-start);
       for(const y of beachLanternPosts){
         if(y<surfY(x)+4)continue;
         for(let i=0;i<12 && y+i*2+2<lookout.top-7;i++){

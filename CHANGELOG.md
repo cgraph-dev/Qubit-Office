@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O mapa acompanha a curva da Praia Sul e permite selecionar as dunas, a feira e o mirante. As ondas contornam os pilares do píer e a vegetação respeita as passarelas.
 - As esteiras dos iates acompanham as curvas do canal. O acesso à ponte sul ganhou um recuo para o banco e os postes ficam fora das copas junto ao lago.
 - As correntezas e a espuma acompanham as curvas do rio sem atravessar as tábuas das pontes. As margens deixam espaço para os acessos e as sombras seguem a direção do sol.
 - O calçadão da enseada acompanha a curva do cais. Três bancos ganharam jardins e acessos laterais. As copas respeitam os canteiros, os trilhos e as entradas de serviço.

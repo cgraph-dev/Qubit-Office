@@ -96,7 +96,7 @@ export const duneAisles=duneShades.map(({x,y},i)=>{
 export const duneSeats=duneAisles.flatMap(g=>g.seats);
 // The headland and beach share a vertical tangent at the crossing.
 export const eastCape='C5904 67 5952 78 5952 156 ';
-export const eastTide='C5952 228 5954 300 5954 374 C5954 484 5940 570 5952 636 ';
+export const eastTide='C5952 228 5954 300 5954 374 C5954 484 5952 570 5952 636 ';
 // Follow the shore inland with a widening strip of sand. Finish under
 // the paved return so a straight closing edge never reaches the sea.
 export const capeStart='M5856 12 ';
@@ -208,11 +208,21 @@ export const surfPoints=Array.from({length:1+(surfEast-surfWest)/4},(_,i)=>{
 });
 // Shared inland edge of the sand and the marina tile.
 export const bluffReturn=' Q4552 1040 4464 970 Q4380 960 4320 1012 Q4230 1072 4148 1044 ';
-const southernTurn='Q5940 820 '+surfEast+' '+surfY(surfEast)+' '+
+// The outer beach turns from vertical into the sampled southern strand.
+// Match both end tangents so the wet sand and the foam curve together.
+const eastSlope=(surfY(surfEast-4)-surfY(surfEast))/4;
+const southernTurn='C5952 804 5880 '+(surfY(surfEast)-40*eastSlope)+' '+surfEast+' '+surfY(surfEast)+' '+
   surfPoints.slice(0,-1).reverse().map(([x,y])=>'L'+x+' '+y.toFixed(2)).join(' ');
 export const southShore=southernTurn+bluffReturn;
 export const beachLine='M5952 156 '+eastTide+southernTurn;
 export const sandEdge=capeStart+eastCape+eastTide+southernTurn;
+export const beachSand=sandEdge+bluffReturn+
+    ' V752 Q4250 686 4448 724 C4620 728 4700 1004 4856 1030'+
+    ' Q5280 1018 5480 981 C5572 944 5592 816 5544 784'+
+    ` Q${parkBend.east} ${parkBend.bottom} ${parkBend.east} ${parkBend.top}`+duneReturn;
+export const pierTop=1198;
+export const lookoutPiles=Array.from({length:7},(_,i)=>pierAxis-lookout.half+i*lookout.half/3);
+export const pierOutline=`M${pierAxis-lookout.opening} ${pierTop} H${pierAxis+lookout.opening} V${lookout.top} H${pierAxis+lookout.half} V${lookout.bottom} H${pierAxis-lookout.half} V${lookout.top} H${pierAxis-lookout.opening} Z`;
 // The mainland paints west to east. The tide approaches the same bank
 // from the east, so reverse the control points as well as the endpoints.
 const tip=[surfWest,surfY(surfWest)],crest=[4480,1080];
@@ -239,3 +249,19 @@ export const waveLine=track(beachLine+returnBank).filter((_,i)=>i%3===0).map(({x
   const exposure=Math.max(0,Math.min(1,(x-4340)/80));
   return {x,y,nx:dy/len,ny:-dx/len,fade:Math.min(1,i/22,exposure)};
 });
+
+// Reserve the whole tuft (blades and shadow) against walking surfaces.
+// Use projected distance, including the round ends at the fork.
+const duneRoutes=[dunePaving,...duneAisles.map(a=>a.trail)];
+export function duneGrassFits(x:number,y:number){
+  if([...dunePalms,...duneShades].some(p=>Math.hypot(p.x-x,p.y-y)<50))return false;
+  if(duneLights.some(([u,v])=>Math.hypot(u-x,v-y)<24))return false;
+  for(const path of duneRoutes){
+    for(let i=2;i<path.length;i+=2){
+      const u=path[i-2],v=path[i-1],dx=path[i]-u,dy=path[i+1]-v;
+      const t=Math.max(0,Math.min(1,((x-u)*dx+(y-v)*dy)/(dx*dx+dy*dy||1)));
+      if(Math.hypot(x-u-t*dx,y-v-t*dy)<(path===dunePaving?33:26))return false;
+    }
+  }
+  return true;
+}

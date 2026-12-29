@@ -418,3 +418,37 @@ it('joins the cape and dune on the same shoreline with palms rooted above high w
   }
   expect(waveLine.every(p=>p.x+29*p.nx<eastLimit)).toBe(true);
 });
+
+it('turns smoothly from the dune coast onto the south strand',async()=>{
+  const {surfEast,beachLine}=await import('./southBeachPlan');
+  const shore=track(beachLine);
+  for(const [x,y] of [[5952,636],[surfEast,surfY(surfEast)]]){
+    const i=shore.findIndex(p=>Math.hypot(p.x-x,p.y-y)<1);
+    expect(i).toBeGreaterThan(6);
+    expect(Math.abs(shore[i-4].angle-shore[i+4].angle)).toBeLessThan(.065);
+  }
+});
+
+it('reserves the full walking surface and the ends of the dune approaches',async()=>{
+  const {duneGrassFits,duneAisles,duneLights,dunePaving}=await import('./southBeachPlan');
+  for(const line of [dunePaving,...duneAisles.map(a=>a.trail)]){
+    for(let i=2;i<line.length;i+=2){
+      const x=line[i],y=line[i+1];
+      expect(duneGrassFits(x+16,y)).toBe(false);
+      expect(duneGrassFits((x+line[i-2])/2,(y+line[i-1])/2)).toBe(false);
+    }
+  }
+  for(const [x,y] of duneLights)expect(duneGrassFits(x,y)).toBe(false);
+  expect(duneGrassFits(5840,996)).toBe(true);
+});
+
+it('lines up the lookout piles with the deck corners and the walking axis',async()=>{
+  const {lookoutPiles,lookout,pierOutline}=await import('./southBeachPlan');
+  const outline=track(pierOutline);
+  expect(lookoutPiles).toHaveLength(7);
+  expect(lookoutPiles[3]).toBe(pierAxis);
+  for(const x of lookoutPiles){
+    expect(outline.some(p=>p.x===x && p.y===lookout.bottom)).toBe(true);
+    expect(surfY(x)).toBeLessThan(lookout.top);
+  }
+});

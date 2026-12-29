@@ -1741,3 +1741,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Keep lamps clear of the full lakeside hedge and canopy. The grouped run passed 375/376 tests and exposed one western bend conflict. After correction all 53 focused tests passed, including that case. TypeScript checks passed.
 - [x] Inspect bridge passages, the bench spur, pier lighting and both lake bends. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/soundPass.zip (110 PNGs, comparison and logs). The additional lake capture process exited 143 after writing its 24 frames. Both bends were inspected by day and night.
 - [ ] Verify remaining shoreline joins beyond these sampled views and device/weather/overlay combinations.
+
+### 2026-12-29 · Eastern dunes and South Beach chart
+- [x] Share the sand contour between terrain and wayfinder. Align the east turn with the southern strand, reserve dune approaches and lamps, and keep moving pier reflections and piling ripples on water.
+- [x] 228 tests across 11 suites and both TypeScript projects passed. Preserved market selection after narrowing the beach target. Rechecked client types and dispatched eight Chrome chart clicks covering both lookout seats, all five parasols and the market. All selected South Beach. Three open-water probes were outside the sand and pier.
+- [x] Reviewed the shoreline, path fork, deck, map and weather samples. Recaptured the eastern bend under duneJoin after a camera name collision. The 85 images include six separate capeJoin views of the western inlet. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/capePass.jpg and capePass.zip.
+- [ ] Remaining citywide vegetation and paving overlaps outside these views and physical device coverage are unverified.

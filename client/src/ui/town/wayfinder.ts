@@ -7,7 +7,7 @@ import { stadiumScale, lakeAxis, lakeOutline, lakeGate, stadiumTrails, lakeDecks
 import { headlands as sailCapes, harborTrails } from './soundPlan';
 import { deltaShore,alpineLake,alpineRiver,lagoons,deltaTrails,alpineTrails } from './reservePlan';
 import { hillside, hillRoad, hillWalks } from './hillPlan';
-import { surfEast, southBeach, surfPoints, surfY } from './southBeachPlan';
+import { beachSand, pierOutline, sandGates } from './southBeachPlan';
 import { arena } from './nationalStadium';
 import { marinaSpans } from './marinaPlan';
 import { weatherLabel } from '../../world/climate';
@@ -140,6 +140,11 @@ export function wayfinder(
   const k = chart.width / bounds.w;
   const px = (x: number) => (x - bounds.x) * k;
   const py = (y: number) => (y - bounds.y) * k;
+  // The chart is scaled for display. Test clicks in plan coordinates.
+  const sand=new Path2D(beachSand),pier=new Path2D(pierOutline);
+  const market=new Path2D();
+  market.rect(sandGates[0],1016,sandGates[sandGates.length-1]-sandGates[0],168);
+  const hit=document.createElement('canvas').getContext('2d')!;
   const sites = Array.from(names.keys());
   function closest(x: number, y: number) {
     if(Math.abs(x/2-arena.x)<456 && Math.abs(y/2-arena.y)<308)return 'stadium';
@@ -151,7 +156,7 @@ export function wayfinder(
     if(x/2>=320 && x/2<=560 && y/2>=970 && y/2<=1070)return 'tidalGardens';
     if(x/2<2840&&y/2>1070)return 'tidalGardens';
     if(Math.abs(x/2-hillside.x)<hillside.w/2 && Math.abs(y/2-hillside.y)<hillside.h/2)return 'hillside';
-    if(Math.abs(x/2-southBeach.x)<960 && y/2>810 && y/2<surfY(x/2)+80)return 'southBeach';
+    if([sand,pier,market].some(path=>hit.isPointInPath(path,x/2,y/2)))return 'southBeach';
     let best = '', distance = Infinity;
     for (const id of sites) {
       const [a,b,,h] = lots[id];
@@ -175,9 +180,8 @@ export function wayfinder(
     c.fillStyle = '#285a53';
     for(const land of [...landJoins,summitShore,ridgeLand, shoreline, districtShore,...deltaShore,...sailCapes]) c.fill(new Path2D(land));
     c.fillStyle='#edcb8c';
-    c.beginPath();c.moveTo(4560,1060);
-    for(const [x,y] of surfPoints)c.lineTo(x,y);
-    c.lineTo(surfEast,1060);c.fill();
+    c.fill(sand);
+    c.fillStyle='#c9a76e';c.fill(pier);c.fill(market);
     c.fillStyle='#285a53';
     for(const {left,right} of marinaSpans) c.fillRect(left,174,right-left,143);
     c.beginPath();
