@@ -1,3 +1,4 @@
+import { farmSections, orchardLane } from './reservePlan';
 import { cycleSections } from './cycleways';
 import { tools } from '../../world/render/drawingTools';
 import { finishes } from '../../world/layout/roomStyle';
@@ -13,7 +14,14 @@ type Directions = (x:number,y:number,u:number,v:number) => number[];
 
 // Keep the exact painted centre on the bike. Walk the bike via the same
 // four-connected pavement and zebra cells as HQ agents between sections.
-export function cycleRoute(walk: Walk, directions: Directions, sections = cycleSections()) {
+export function rideSegments(){
+  return cycleSections().flatMap(({left,right,y})=>{
+    const segment={x:left,y,u:right,v:y};
+    if(y!==orchardLane.y)return [segment];
+    return [...farmSections.map(({x,top,bottom})=>({x,y:top,u:x,v:bottom})),segment];
+  });
+}
+export function cycleRoute(walk: Walk, directions: Directions) {
   const stops: Stop[] = [];
   function add(x:number,y:number,ride=false) {
     const prev = stops.at(-1);
@@ -25,7 +33,7 @@ export function cycleRoute(walk: Walk, directions: Directions, sections = cycleS
     if (!p || Math.hypot(p.x*4-x,p.y*4-y)>8) throw new Error('Missing bike landing at '+x+','+y);
     return {x:p.x*8,y:p.y*8};
   }
-  for(const {left,right,y} of sections) {
+  for(const {x:left,y,u:right,v} of rideSegments()) {
     const last = stops.at(-1);
     if (last) {
       const start = landing(last.x/2,last.y/2);
@@ -37,7 +45,7 @@ export function cycleRoute(walk: Walk, directions: Directions, sections = cycleS
       for(let i=0;i<path.length;i+=2) add(path[i],path[i+1]);
     }
     add(left*2,y*2);
-    add(right*2,y*2,true);
+    add(right*2,v*2,true);
   }
   return stops;
 }

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Uma ciclovia liga o cais à fazenda ao lado do caminho de pedestres. Os ciclistas desmontam para cruzar a trilha do pomar.
 - Os moinhos ganharam janelas, lanternas e pás com ritmos diferentes. As cercas das hortas agora deixam espaço para as pás e os telhados das barracas.
 - Os patos percorrem as duas lagoas em bandos separados. A água reflete as palmeiras e os brilhos respeitam as margens e os nenúfares.
 - O caminho entre os jardins e a marina ganhou uma bifurcação contínua e um banco com iluminação e cercas vivas.

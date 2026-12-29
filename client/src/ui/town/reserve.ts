@@ -283,7 +283,7 @@ export function* buildDelta(){
   c.restore();
   paintCycleways(c,'delta');
   // Orchard windbreaks line the farm lane between the quay and the mill.
-  for(const x of [834,902])for(let y=854;y<1160;y+=22){
+  for(const x of [814,902])for(let y=854;y<1160;y+=22){
     if(Math.abs(y-1088)>26)plant(x,y,.81+Math.sin(y)*.1,false);
   }
   horticulture(c);

@@ -1,4 +1,4 @@
-import { orchardLane } from './reservePlan';
+import { farmSections, orchardLane } from './reservePlan';
 import { finishes } from '../../world/layout/roomStyle';
 import { campusCrossings } from './expansion';
 
@@ -34,10 +34,22 @@ export function cycleSections() {
 }
 
 export function paintCycleways(c:CanvasRenderingContext2D,east:boolean|'delta') {
-  const [ink,jade]=finishes.grove;
   c.save();
   for(const {left,right,y} of cycleSections()){
     if((y>1100?'delta':left>2300)!==east)continue;
+    stripe(c,left,right,y);
+  }
+  if(east==='delta')for(const {x,top,bottom} of farmSections){
+    c.save();c.translate(x,top);c.rotate(Math.PI/2);
+    stripe(c,0,bottom-top,0);
+    c.restore();
+  }
+  c.restore();
+}
+
+// Keep the same borders, arrow pitch and bicycle emblem on either axis.
+function stripe(c:CanvasRenderingContext2D,left:number,right:number,y:number){
+    const [ink,jade]=finishes.grove;
     c.fillStyle=ink;
     c.fillRect(left,y-4,right-left,8);
     c.fillStyle=jade;
@@ -61,6 +73,4 @@ export function paintCycleways(c:CanvasRenderingContext2D,east:boolean|'delta') 
       c.stroke(new Path2D('M6 -1.6L8 0L6 1.6 M-6 -1.6L-8 0L-6 1.6'));
       c.restore();
     }
-  }
-  c.restore();
 }

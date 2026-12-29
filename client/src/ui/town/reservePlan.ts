@@ -59,7 +59,18 @@ export const bayPalms=[[588,1144],[1512,1116],[2216,976]] as const;
 export const bayPalmBounds={half:44,height:50};
 export const lagoonLights=[[2664,1286],[2696,1286],[418,1008],[446,1008],[320,1211],[484,1458],[398,1458]];
 export const gardenSeatWalk=[2680,1312,2680,1292,2684,1292,2684,1312];
+// Connect the protected riding strip to the farm walk at both ends.
+// The east-west orchard crossing remains a walking transfer.
+export const farmLane=[868,816,868,1168] as const;
+const [farmAxis,landing,,turn]=farmLane;
+const bikeAxis=farmAxis-24;
+export const farmRide=[farmAxis,landing+20,bikeAxis,landing+20,bikeAxis,turn,farmAxis,turn];
+export const farmSections=[
+  {x:bikeAxis,top:landing+32,bottom:1072},
+  {x:bikeAxis,top:1104,bottom:turn-12},
+];
 export const deltaTrails=[
+  farmRide,
   ...millWalks,
   ...lagoonSeats.map(([x,y])=>[x,y+20,x,y,x+4,y,x+4,y+20]),
   [920,1472,orchardLane.from,orchardLane.y,orchardLane.to,orchardLane.y,1080,1472],
@@ -78,7 +89,6 @@ export const deltaTrails=[
   [2016,1044,2256,1044,2344,1148,2344,1280],
   [868,816,868,768,756,768,756,764,988,764,988,768,872,768,872,816],[868,816,868,1300],[920,1472,920,1440,916,1440,916,1472],
 ];
-export const farmLane=[868,816,868,1168] as const;
 export const deltaSeats=[...lagoonSeats,[920,1440],[1344,1216],[1392,1520],[1920,1480],[2296,1184],[2680,1292]];
 // Bank tangents follow the 48-unit inlet at the trail bridge and the
 // 21-unit outflow 30% along the first river curve. Only fills close the

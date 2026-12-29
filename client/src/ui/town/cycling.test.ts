@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { cycleRoute, cyclistAt } from './cycling';
+import { cycleRoute, cyclistAt, rideSegments } from './cycling';
 import { cycleSections } from './cycleways';
 import { walking, directions } from './harbor';
 
@@ -8,7 +8,7 @@ it('connects each painted segment in both directions via walking cells', () => {
   expect(sections).toHaveLength(27);
   const tour=cycleRoute(walking,directions);
   const rides=tour.filter(p=>p.ride);
-  expect(rides).toHaveLength(sections.length);
+  expect(rides).toHaveLength(sections.length+2);
   const duration=tour[tour.length-1].at;
   for(let i=1;i<tour.length;i++){
     const a=tour[i-1],b=tour[i];
@@ -18,7 +18,7 @@ it('connects each painted segment in both directions via walking cells', () => {
     expect(forward.y).toBeCloseTo(back.y);
     expect(forward.dir).toBe(-back.dir);
     if(b.ride) {
-      expect(sections).toContainEqual({left:a.x/2,right:b.x/2,y:b.y/2});
+      expect(rideSegments()).toContainEqual({x:a.x/2,y:a.y/2,u:b.x/2,v:b.y/2});
     } else {
       expect(Math.hypot(b.x-a.x,b.y-a.y)).toBeLessThanOrEqual(17);
       if(!tour[i+1]?.ride) expect(walking.walkable(b.x/8,b.y/8)).toBe(true);
@@ -47,7 +47,8 @@ it('routes the visitor between selected doors, with walking transfers and an unc
       expect(walking.walkable(a/8,b/8)).toBe(true);
       const lane=bikeNetwork.lane(x,y,a,b);
       if(lane!==undefined){
-        expect(cycleSections().some(s=>s.y*2===lane && Math.min(a,x)>=2*s.left && Math.max(a,x)<=2*s.right)).toBe(true);
+        if(a===x)expect(lane).toBe(x);
+        else expect(cycleSections().some(s=>s.y*2===lane && Math.min(a,x)>=2*s.left && Math.max(a,x)<=2*s.right)).toBe(true);
         riding++;
       }
       x=a;y=b;
@@ -55,4 +56,24 @@ it('routes the visitor between selected doors, with walking transfers and an unc
     expect([x,y]).toEqual([u,v]);
     expect(riding>0).toBe(to!=='bank');
   }
+});
+
+it('rides north and south beside the farm but walks through the orchard junction',async()=>{
+  const {bikeNetwork}=await import('./harbor');
+  const {farmSections}=await import('./reservePlan');
+  for(const {x,top,bottom} of farmSections){
+    for(let y=top;y<bottom;y+=4){
+      expect(bikeNetwork.lane(x*2,y*2,x*2,y*2+8)).toBe(x*2);
+      expect(bikeNetwork.lane(x*2,y*2+8,x*2,y*2)).toBe(x*2);
+      expect(bikeNetwork.lane(x*2,y*2+3,x*2,y*2+8)).toBe(x*2);
+      expect(bikeNetwork.lane(1736,y*2,1736,y*2+8)).toBeUndefined();
+    }
+  }
+  for(let y=1072;y<1104;y+=4){
+    expect(walking.walkable(211,y/4)).toBe(true);
+    expect(bikeNetwork.lane(1688,y*2,1688,y*2+8)).toBeUndefined();
+  }
+  const route=directions(1736,1672,1736,2336,true);
+  expect(route.slice(-2)).toEqual([1736,2336]);
+  expect(route.some((x,i)=>i%2===0&&x===1688&&route[i+1]===1912)).toBe(true);
 });

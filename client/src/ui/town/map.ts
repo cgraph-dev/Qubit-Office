@@ -3171,10 +3171,11 @@ export function cityMap(
         pose: lane!==undefined ? 'sit' : swing || react || (hello && !quiet.checked) ? 'raise_hand' : errand ? errand.pose : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
         frame: stairs?.frame ?? (p.walk ? strideFrame(p) : Math.floor(clock * (outing?.pose === 'walk' ? 9 : 2))),
       });
-      const x = resting
+      const verticalRide=lane!==undefined && p.x===p.route[0];
+      const x = verticalRide ? lane : resting
           ? resting[0] + (spot?.side ?? 0) * 8
           : Math.round(p.x + (classic ? 0 : crossingOffset(p)) + (outing?.x ?? doorstep?.x ?? 0) + (phase === 'waiting' && !yacht ? p.curbOffset : 0)),
-        y = lane ?? resting?.[1] ?? Math.round(depthOf(p) + (phase === 'waiting' && yacht ? pierOffset(trip, p.curbOffset) : 0) + (outing?.y ?? doorstep?.y ?? 0) - (stairs ? stairs.rise / pitch : entry * 10));
+        y = (verticalRide ? undefined : lane) ?? resting?.[1] ?? Math.round(depthOf(p) + (phase === 'waiting' && yacht ? pierOffset(trip, p.curbOffset) : 0) + (outing?.y ?? doorstep?.y ?? 0) - (stairs ? stairs.rise / pitch : entry * 10));
       c.save();
       if(crossingDoor && trip?.line===throughTramLine && (phase==='boarding'?trip.from:trip.to)===3)
         clipBeachBoarding(c);
@@ -3212,7 +3213,7 @@ export function cityMap(
         c.save();
         c.translate(x,y);
         c.scale(p.route[0]<p.x?-1:1,1);
-        bicycle(c,false,ambient.night);
+        bicycle(c,verticalRide,ambient.night);
         c.restore();
       }
       if (opacity > .1) reserveWalker(x, y, lane === undefined ? 0 : 6);
