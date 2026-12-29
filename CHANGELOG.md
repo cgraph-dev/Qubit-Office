@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As duas curvas da avenida do lago ganharam sebes e árvores floridas. A calçada agora se une sem falha na travessia leste.
 - As espreguiçadeiras da praia leste ficaram na areia seca. A feira ganhou canteiros de dunas com cercas baixas e o píer ganhou lanternas alinhadas aos postes, com reflexos fora do deque.
 - O píer de pesca ganhou lanternas presas aos postes, rochas submersas e dois cardumes. Os reflexos ficam na água, fora do deque.
 - O calçadão da praia ganhou guarda-corpos com aberturas para as trilhas. Ajustados o banco e a palmeira do canto leste e removidos os reflexos das lanternas em terra seca.

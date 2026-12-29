@@ -1465,3 +1465,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome samples for 443097c6 and 9ac19d48 across eight locations, 40 frames per version. See ~/Projects/Qubit-City-Review/map-audit/verges/dunesRun.zip and dunesRun-comparison.jpg.
 - [x] 453 tests in 48 suites, geography, sidewalk, mainland, fleet, typecheck and production build passed after corrections.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · Lake road crossings and verges
+- [x] Close the triangular paving gap at the east crossing. Follow both bends with continuous hedges and staggered trees clear of the pavement and lamps.
+- [x] Compared Chrome samples for 0371551b and cf23db1f. Seven locations, 26 frames per version. See ~/Projects/Qubit-City-Review/map-audit/verges/lakeRun.zip and lakeRun-comparison.jpg.
+- [x] After the initial density failure and walking timeout, 16 focused tests and all 454 tests in 48 suites passed. Typecheck and production build passed. Geography, sidewalk, mainland and fleet passed before the final tree spacing adjustment.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
