@@ -1,6 +1,5 @@
 import { FREE, type WalkGrid } from '../../world/path/grid';
 import { cycleSections } from './cycleways';
-
 import { farmSections } from './reservePlan';
 
 // Index directed axes separately. Adjacent path cells on either side
@@ -38,7 +37,7 @@ export function bikePaths(grid: WalkGrid, northRows: number) {
     // All edge weights remain >= 1 so the HQ Manhattan heuristic still applies.
     penalty: (from: number, to: number) => centre(from, to) === undefined ? 0.6 : 0,
     lane(x: number, y: number, nextX: number, nextY: number) {
-      if (x!==nextX && y!==nextY || Math.abs(nextX-x)+Math.abs(nextY-y)>8)return;
+      if ((x!==nextX && y!==nextY) || Math.abs(nextX-x)+Math.abs(nextY-y)>8)return;
       const end = (nextY / 8 + northRows) * grid.w + nextX / 8;
       return centre(end + Math.sign(x - nextX) + grid.w*Math.sign(y-nextY), end);
     },

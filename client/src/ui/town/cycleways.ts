@@ -42,6 +42,19 @@ export function paintCycleways(c:CanvasRenderingContext2D,east:boolean|'delta') 
   if(east==='delta')for(const {x,top,bottom} of farmSections){
     c.save();c.translate(x,top);c.rotate(Math.PI/2);
     stripe(c,0,bottom-top,0);
+    // Face the yield teeth toward arriving riders. Keep the centre
+    // of the junction bare gravel, including both walking shoulders.
+    const length=bottom-top;
+    c.fillStyle='#fff9db';
+    c.fillRect(0,-3.5,.75,7);
+    c.fillRect(length-.75,-3.5,.75,7);
+    if(top===farmSections[0].top){
+      c.translate(length,0);c.scale(-1,1);
+    }
+    for(const offset of [-2,0,2]){
+      c.beginPath();c.moveTo(1.6,offset-.8);c.lineTo(1.6,offset+.8);
+      c.lineTo(4,offset);c.fill();
+    }
     c.restore();
   }
   c.restore();
@@ -49,28 +62,28 @@ export function paintCycleways(c:CanvasRenderingContext2D,east:boolean|'delta') 
 
 // Keep the same borders, arrow pitch and bicycle emblem on either axis.
 function stripe(c:CanvasRenderingContext2D,left:number,right:number,y:number){
-    const [ink,jade]=finishes.grove;
-    c.fillStyle=ink;
-    c.fillRect(left,y-4,right-left,8);
-    c.fillStyle=jade;
-    c.fillRect(left,y-3.5,right-left,7);
-    c.fillStyle='#eff7df';
-    for(const d of [-3,2.6])c.fillRect(left,y+d,right-left,.4);
-    c.strokeStyle='#fff9db';
-    c.lineWidth=.65;
-    c.lineJoin='round';
-    const count=Math.ceil((right-left)/110);
-    for(let i=0;i<count;i++){
-      c.save();
-      c.translate(left+(i+.5)*(right-left)/count,y);
-      c.beginPath();
-      for(const x of [-3,3]){
-        c.moveTo(x+1.6,1);
-        c.arc(x,1,1.6,0,Math.PI*2);
-      }
-      c.stroke();
-      c.stroke(new Path2D('M-3 1L-1.6 -1H2L0 1H-3M0 1L-2 -2H-3M3 1L1.7 -2.3H3.2'));
-      c.stroke(new Path2D('M6 -1.6L8 0L6 1.6 M-6 -1.6L-8 0L-6 1.6'));
-      c.restore();
+  const [ink,jade]=finishes.grove;
+  c.fillStyle=ink;
+  c.fillRect(left,y-4,right-left,8);
+  c.fillStyle=jade;
+  c.fillRect(left,y-3.5,right-left,7);
+  c.fillStyle='#eff7df';
+  for(const d of [-3,2.6])c.fillRect(left,y+d,right-left,.4);
+  c.strokeStyle='#fff9db';
+  c.lineWidth=.65;
+  c.lineJoin='round';
+  const count=Math.ceil((right-left)/110);
+  for(let i=0;i<count;i++){
+    c.save();
+    c.translate(left+(i+.5)*(right-left)/count,y);
+    c.beginPath();
+    for(const x of [-3,3]){
+      c.moveTo(x+1.6,1);
+      c.arc(x,1,1.6,0,Math.PI*2);
     }
+    c.stroke();
+    c.stroke(new Path2D('M-3 1L-1.6 -1H2L0 1H-3M0 1L-2 -2H-3M3 1L1.7 -2.3H3.2'));
+    c.stroke(new Path2D('M6 -1.6L8 0L6 1.6 M-6 -1.6L-8 0L-6 1.6'));
+    c.restore();
+  }
 }
