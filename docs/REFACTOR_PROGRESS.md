@@ -1324,3 +1324,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Corrected seat reservations across overlapping legs, westbound entry and exit offsets, platform markings and passenger occlusion behind the roof. Inspected approach, exit, boarding, occupancy and departure by day and night. Timed atlas journeys use the city renderer and reservation clock. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/tramCall-review.png and tramCall-beforeDepth.png.
 - [x] Exercised eight concurrent barriers on the eight driven parking routes, checked clearance and released the fleet in two stages. Passed 381 tests in 39 suites, typecheck and production build. Logs alongside the captures.
 - [ ] Verify the full interactive follow camera and passenger selection through the beach transfer. The atlas stages three journeys and does not exercise pointer input.
+
+### Tram window selection | 67f08404, 3920be92
+- [x] Pick idle agents in their occupied tram windows. Anchor riders to the carriage apertures and exclude windows behind portal jambs.
+- [x] Chrome pointer clicks selected two adjacent riders separately. With follow-selected enabled, the camera retained the second selection during exit, waiting, reboarding and departure. The isolated Vite check stages two demo trips and advances the clock. Inspected seven browser screenshots in ~/Projects/Qubit-City-Review/map-audit/verges/followTram-review.png. Original frames in followTram/ and logs alongside.
+- [x] 382 tests passed in 39 suites, typecheck and production build passed.
+- [ ] Check touch targeting on narrow screens and camera behavior at the tunnel transitions. Desktop browser coverage used the beach stop.
