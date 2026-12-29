@@ -1734,3 +1734,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Share the deck, post and landing dimensions with planting exclusions and water clipping. Use the downstream rail and the channel tangent to place the five highland wakes. Keep cast shadows aligned across both orientations.
 - [x] 203 focused tests in 17 suites and both TypeScript projects passed. The dense local Chrome run completed 56 of 56 mock trips in 3,190 sampled frames across seven bridges. Peak concurrent walkers were eight on four spans and four on three. Reviewed 21 live shots plus atlas imagery in daylight, night, fog, rain and snow. Corrected an eastern river capture name collision with the beach pier and recaptured six views. See ~/Projects/Qubit-City-Review/map-audit/verges/deckFlow.jpg and deckFlow.zip.
 - [ ] Physical devices, larger crowds and shoreline seams outside the sampled river crossings remain open.
+
+### 2026-12-29 · Drawbridge approaches and coastal lighting
+
+- [x] Join the lower bridge walk to the garden at a T, preserve bench access, taper both bridge approaches and follow both yachts' stern tracks through turns. Restrict beach glints and pier reflections to the waterline.
+- [x] Keep lamps clear of the full lakeside hedge and canopy. The grouped run passed 375/376 tests and exposed one western bend conflict. After correction all 53 focused tests passed, including that case. TypeScript checks passed.
+- [x] Inspect bridge passages, the bench spur, pier lighting and both lake bends. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/soundPass.zip (110 PNGs, comparison and logs). The additional lake capture process exited 143 after writing its 24 frames. Both bends were inspected by day and night.
+- [ ] Verify remaining shoreline joins beyond these sampled views and device/weather/overlay combinations.

@@ -221,6 +221,10 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['coveEntry',4384,886,2.2],['coveTip',4384,1050,2.85],
           ['beachUpperTurn',4144,808,1.8],['beachLowerTurn',4144,967,2.1],['beachTrestle',3008,1024,2.25],
           ['groveMouth',2480,1064,3.2],['botanicGate',2768,1064,3.2],['botanicFront',2620,1074,1.15],['botanicEast',2880,1060,1.72],['channelGrove',2580,1150,1.22],
+          ['westLakeBend',4656,599,2.1],['eastLakeBend',5744,599,2.1],
+          ['channelSeat',2296,1174,3.8],['channelCross',2344,1184,2.1],
+          ['channelNorth',2392,810,1.3],['channelSouth',2402,1396,1.43],
+          ['beachLamp',3700,1008,4.35],['beachFoam',3700,1052,3.18],
           ['northLift',2400,725,2.52],['southLift',2412,1269,2.45],['tideApproach',2472,736,3.2],['liftFork',2348,1280,2.9],
           ['villaThreshold',2016,961,2.6],['villaGrove',2016,1012,1.21],['orchardFront',960,1174,1.48],['tideHedge',1352,1380,1.5],['deltaPines',1690,1088,.93],['eastWindbreak',2296,790,1.44],
           ['marketWest',754,738,3],['produceEast',993,751,3],['marketPier',1008,791,3],['marketLoop',872,733,1.31],
@@ -323,6 +327,14 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
                 frames[name+'-rally-'+sec]=canvas.toDataURL();
               }
             }
+            if(label==='day' && (name==='channelSouth'||name==='channelNorth')){
+              const [outbound,inbound]=town.spans[Number(name==='channelSouth')].windows;
+              const delta=name==='channelSouth'?2.4:1;
+              for(const [stage,time] of [['wake',outbound[1]+delta],['inbound',inbound[0]-delta]]){
+                c.reset();paint(x,y,time,'none',hour,z);
+                frames[name+'-'+stage]=canvas.toDataURL();
+              }
+            }
             if(label==='day' && (name==='northLift'||name==='southLift')){
               const [outbound,inbound]=town.spans[Number(name==='southLift')].windows;
               for(const [stage,time,h,sky] of [
@@ -333,7 +345,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
                 frames[name+'-'+stage]=canvas.toDataURL();
               }
             }
-            if(label==='day' && ['upperDeck','bendDeck','inletDeck','outflowDeck','eastRiverDeck','westDeck','fairDeck','forestVerge','estateEast','terraceWell','tramVerge','fallsLip','creekUpperRail','fireBasin','orchardJoin','fairJoin','upperForestJoin','lowerForestJoin','airportVerge','lakeBankNorth','lakeBankSouth','lakeOutlet','lakeFoot','orchardBays','valleyGarden','creekBend','creekLanding','deerWatch','lakeDeckWest','lakeDeckEast','lakeBridge','spurNorth','spurTip','spurPalm','spurShore','spurReeds','bendNorth','bendPair','bendSouth','bendMouth','rescueWest','rescueEast','sunLane','sunEast','sunMouth','sunRows','strandWest','strandPier','strandInner','strandEast','fringeEast','fringeWest','surfJoin','surfWestRack','surfEastRack','volleyNet','volleyFan','volleyScore','beachBasket','cafeRail','stallSide','pierSeat','pierWake','pierJoin','eastSeats','eastRamp','eastDune','gateSeats','gateBend','gateGreen','tennisNet','tennisGates','tennisNorth','seaTerrace','lakeIn','lakeOut','courtEast','courtWest','courtSouth','lakeEastBend','lakeWestBend','lakeZebra','duneShade','duneBank','pierFoot','coveEntry','coveTip','beachUpperTurn','beachLowerTurn','beachTrestle','groveMouth','botanicGate','botanicFront','villaThreshold','villaGrove','tideHedge','marketWest','produceEast','marketPier','marinaExit','marinaLights','marinaLanding','freightPad','freightEdge','freightTurn','lightJetty','lagoonSpan','produceGate','farmRide','farmCross','millDoor','millSweep','stallRows','duckWest','duckEast','gardenSeam','gardenSeat','bluffRocks','bluffTrees','bluffCrest','quayEast','slipTips','sailingDeck','tramBorder','pierRails','tideEast','tidePier','resortSurf','fishingDeck','squareWalk','streamBend'].includes(name)){
+            if(label==='day' && ['westLakeBend','eastLakeBend','channelSeat','channelCross','beachLamp','beachFoam','upperDeck','bendDeck','inletDeck','outflowDeck','eastRiverDeck','westDeck','fairDeck','forestVerge','estateEast','terraceWell','tramVerge','fallsLip','creekUpperRail','fireBasin','orchardJoin','fairJoin','upperForestJoin','lowerForestJoin','airportVerge','lakeBankNorth','lakeBankSouth','lakeOutlet','lakeFoot','orchardBays','valleyGarden','creekBend','creekLanding','deerWatch','lakeDeckWest','lakeDeckEast','lakeBridge','spurNorth','spurTip','spurPalm','spurShore','spurReeds','bendNorth','bendPair','bendSouth','bendMouth','rescueWest','rescueEast','sunLane','sunEast','sunMouth','sunRows','strandWest','strandPier','strandInner','strandEast','fringeEast','fringeWest','surfJoin','surfWestRack','surfEastRack','volleyNet','volleyFan','volleyScore','beachBasket','cafeRail','stallSide','pierSeat','pierWake','pierJoin','eastSeats','eastRamp','eastDune','gateSeats','gateBend','gateGreen','tennisNet','tennisGates','tennisNorth','seaTerrace','lakeIn','lakeOut','courtEast','courtWest','courtSouth','lakeEastBend','lakeWestBend','lakeZebra','duneShade','duneBank','pierFoot','coveEntry','coveTip','beachUpperTurn','beachLowerTurn','beachTrestle','groveMouth','botanicGate','botanicFront','villaThreshold','villaGrove','tideHedge','marketWest','produceEast','marketPier','marinaExit','marinaLights','marinaLanding','freightPad','freightEdge','freightTurn','lightJetty','lagoonSpan','produceGate','farmRide','farmCross','millDoor','millSweep','stallRows','duckWest','duckEast','gardenSeam','gardenSeat','bluffRocks','bluffTrees','bluffCrest','quayEast','slipTips','sailingDeck','tramBorder','pierRails','tideEast','tidePier','resortSurf','fishingDeck','squareWalk','streamBend'].includes(name)){
               for(const sky of ['','rain','fog','snow']){
                 c.reset();paint(x,y,t+.85,'none',hour,z,false,sky);
                 frames[name+'-'+(sky||'motion')]=canvas.toDataURL();

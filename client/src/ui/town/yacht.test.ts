@@ -134,3 +134,28 @@ it('opens both leaves before either passage and lets pedestrians leave',async()=
     }
   }
 });
+
+it('leaves foam on the previous stern line in both directions and settles in port',async()=>{
+  const {coastalPose,coastalLeg,trailingWake,voyage}=await import('./yacht');
+  for(const [pose,leg] of [[shuttle,voyage],[coastalPose,coastalLeg]] as const){
+    for(let i=0;i<2*leg*4;i++){
+      const t=i/4,f=(i%13)/13;
+      const {left,right,strength}=trailingWake(pose,t,f);
+      const stern=project(pose(t-f*1.6),-25,0);
+      for(const d of [0,1])expect((left[d]+right[d])/2).toBeCloseTo(stern[d],6);
+      expect(strength).toBeGreaterThanOrEqual(0);
+      expect(strength).toBeLessThanOrEqual(1-f);
+    }
+    for(const f of [0,.5,1])expect(trailingWake(pose,leg-.1,f).strength).toBeCloseTo(0);
+  }
+});
+
+it('keeps the channel and lift signals in phase across clock wrap',async()=>{
+  const {coastalPose,coastalLeg}=await import('./yacht');
+  const {spans,liftState}=await import('./tideGates');
+  for(const span of spans)for(const [start,end] of span.windows){
+    const t=(start+end)/2,prev=t-2*coastalLeg;
+    expect(liftState(span,prev)).toEqual(liftState(span,t));
+    expect(coastalPose(prev).y).toBeCloseTo(coastalPose(t).y,6);
+  }
+});

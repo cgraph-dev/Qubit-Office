@@ -466,9 +466,21 @@ function timber(c:C,x:number,y:number,w:number,h:number){
 
 // Draw the same continuous contour in the ground cache and in the live
 // water pass. Narrow overlapping fillRect strips left seams at low zoom.
-function strand(c:C,w:number,offset:number){
-  c.beginPath();
+function strand(c:C|Path2D,w:number,offset:number){
   for(let u=0;u<=w;u+=2)c.lineTo(u,beachTide(u,w)+offset);
+}
+
+// The pier straddles the high-water line. Reuse the dry sand contour
+// for the animated wash and reflections rather than a rectangular cutoff.
+let surfWater:Path2D|undefined;
+function waterBelowStrand(w:number,h:number){
+  if(!surfWater){
+    const mask=new Path2D();
+    strand(mask,w,0);
+    mask.lineTo(w,h);mask.lineTo(0,h);mask.closePath();
+    surfWater=mask;
+  }
+  return surfWater;
 }
 
 export function resortSurf(c:C,t:number,night:number){
@@ -477,6 +489,7 @@ export function resortSurf(c:C,t:number,night:number){
   c.globalAlpha*=1-night*.45;
   c.beginPath();c.rect(1,274,w-2,h-284);
   c.rect(pierX-12,274,24,h-284);c.clip('evenodd');
+  c.clip(waterBelowStrand(w,h));
   c.lineCap=c.lineJoin='round';
   for(let row=0;row<3;row++){
     c.strokeStyle=['#fffef2db','#c5ffffac','#92fff683'][row];
@@ -527,11 +540,11 @@ export function resort(c: C) {
   c.fillStyle=depth;c.fillRect(0,274,w,h-274);
   const sand=c.createLinearGradient(0,102,0,305);
   sand.addColorStop(0,'#dfaa70');sand.addColorStop(.34,'#ffdc9b');sand.addColorStop(1,'#ffe2ac');
-  strand(c,w,0);c.lineTo(w,0);c.lineTo(0,0);c.fillStyle=sand;c.fill();
+  c.beginPath();strand(c,w,0);c.lineTo(w,0);c.lineTo(0,0);c.fillStyle=sand;c.fill();
   c.lineJoin='round';
   for(const [offset,width,color] of [[15,29,'#39ddd955'],[8,16,'#96f4db93'],
       [-10,21,'#efbf80'],[-6,13,'#d79865'],[0,8,'#ffedb9'],[0,3,'#fffde3']] as const){
-    strand(c,w,offset);c.lineWidth=width;c.strokeStyle=color;c.stroke();
+    c.beginPath();strand(c,w,offset);c.lineWidth=width;c.strokeStyle=color;c.stroke();
   }
   c.restore();
   // Drifts of scallop shells sit on the dry side of the high water mark.

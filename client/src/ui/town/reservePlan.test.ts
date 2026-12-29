@@ -230,3 +230,14 @@ it('carries each river band into the inlet and keeps the current inside the wate
     }
   }
 });
+
+it('keeps the channel lookout off the through walk and opens both approach columns',async()=>{
+  const {channelSeat:[x,y]}=await import('./reservePlan');
+  for(let u=x;u<=x+4;u+=4)for(let v=y;v<=1184;v+=4)
+    expect(walking.walkable(u/4,v/4)).toBe(true);
+  for(const [u,v] of [[2016,1184],[2480,1280],[2344,1424]]){
+    expect(directions(2*x,2*y,2*u,2*v).slice(-2)).toEqual([2*u,2*v]);
+    expect(directions(2*u,2*v,2*x,2*y).slice(-2)).toEqual([2*x,2*y]);
+  }
+  expect(walking.walkable(2320/4,1232/4)).toBe(false);
+});

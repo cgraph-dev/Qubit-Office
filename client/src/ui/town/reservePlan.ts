@@ -67,6 +67,10 @@ export const gardenBorders=[
   [2504,2560,1074],[2576,2620,1074],[2636,2692,1074],[2708,2744,1074],
 ] as const;
 export const lagoonLights=[...gardenLamps,[2664,1286],[2696,1286],[418,1008],[446,1008],[320,1211],[484,1458],[398,1458]];
+// Keep the lookout off the through lane. The return column shares its pad.
+export const channelSeat=[2296,1168] as const;
+const [seatX,seatY]=channelSeat;
+export const channelSpur=[seatX,1184,seatX,seatY,seatX+4,seatY,seatX+4,1184];
 export const gardenSeatWalk=[2680,1312,2680,1292,2684,1292,2684,1312];
 export const villaGate={axis:2016,half:11,start:949,end:981};
 export const villaBeds=[
@@ -93,19 +97,20 @@ export const deltaTrails=[
   // Two ways round the orchard from the lighthouse down to the lagoon.
   [lagoonPier[2],lagoonPier[3],432,1024,368,1060,352,1140,360,1224],
   [508,1044,488,1116,520,1160,576,1184],
-  [villaGate.axis,944,villaGate.axis,1184,1840,1184,1792,1240,1792,1352,1816,1440,1920,1480,2096,1480,2240,1492,2344,1424,2344,1280,2296,1184,2016,1184],
+  [villaGate.axis,944,villaGate.axis,1184,1840,1184,1792,1240,1792,1352,1816,1440,1920,1480,2096,1480,2240,1492,2344,1424,2344,1280],
   [gardenLandings[0],1040,gardenLandings[0],1280,2344,1280],[gardenLandings[1],1040,gardenLandings[1],1256,2680,1312,2480,1280],
-  gardenSeatWalk,
+  gardenSeatWalk,channelSpur,
+  [2016,1184,2344,1184],
   [1792,1352,1464,1352,1464,1216,1344,1216,1248,1240,928,1240,868,1300,868,1472,920,1472,1040,1472,1248,1472,1392,1520,1464,1480,1464,1352],
   [868,1352,656,1352,656,1216,576,1184,360,1224,232,1224,184,1304,216,1416,304,1472,592,1472,656,1424,656,1352],
   [1248,1472,1248,1240],[1080,1472,1080,1452,1084,1452,1084,1472],
   [432,1024,508,1044,664,1088,868,1088,1032,1088,1256,1068,1464,1144,1464,1216],
   [1464,1144,1632,1216,1840,1184],
   [2256,1044,2304,928,2288,824,2344,736,2456,736],
-  [2016,1044,2256,1044,2344,1148,2344,1280],
+  [2016,1044,2256,1044,2344,1148,2344,1184,2344,1280],
   produceWalk,[farmAxis,landing,farmAxis,1300],[920,1472,920,1440,916,1440,916,1472],
 ];
-export const deltaSeats=[...lagoonSeats,[920,1440],[1344,1216],[1392,1520],[1920,1480],[2296,1184],[2680,1292]];
+export const deltaSeats=[...lagoonSeats,[920,1440],[1344,1216],[1392,1520],[1920,1480],channelSeat,[2680,1292]];
 // Bank tangents follow the 48-unit inlet at the trail bridge and the
 // 21-unit outflow 30% along the first river curve. Only fills close the
 // two openings. Strokes and reflections use the same shore coordinates.

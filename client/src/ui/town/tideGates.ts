@@ -23,7 +23,7 @@ export const spans=tideBridges.map(([left,y,right])=>{
 });
 export function liftState(span:typeof spans[number],clock:number){
   const period=2*coastalLeg;
-  const phase=clock%period;
+  const phase=((clock%period)+period)%period;
   let gap=Infinity,closed=false;
   for(const [from,to] of span.windows){
     const until=(from-phase+period)%period;
@@ -50,14 +50,24 @@ const hinge=38, signal=42;
 // Leave the last ten units level with the path. Both lower approaches
 // turn immediately, so no rail or raised lip should cross their mouths.
 function fixedDeck(c:Brush,end:number){
-  const count=Math.round((end-hinge)/4), pitch=(end-hinge)/count;
-  c.fillStyle='#513340';c.fillRect(hinge,-9,end-hinge,20);
+  const run=end-hinge-7,count=Math.max(1,Math.round(run/4)),pitch=run/count;
+  c.fillStyle='#513340';c.fillRect(hinge,-9,run,20);
   for(let i=0;i<count;i++){
     const u=hinge+i*pitch;
     c.fillStyle=i%2?'#c68450':'#d99b60';c.fillRect(u,-8,pitch-.35,16);
     c.fillStyle='#fed194';c.fillRect(u,-8,.75,16);
     c.fillStyle='#704337';
     for(const v of [-7,6])c.fillRect(u+pitch/2,v,.9,1);
+  }
+  // Scarf the outer boards into the path. Keep both turning corners open.
+  for(let i=0;i<4;i++){
+    const u=end-7+i*2,half=9-i*.5;
+    c.fillStyle='#594237';c.fillRect(u,-half,2,2*half);
+    c.fillStyle=i%2?'#e4b979':'#d99b60';c.fillRect(u,-half+.6,1.7,2*half-1.2);
+    c.fillStyle='#ffe2a0';c.fillRect(u,-half+.6,.5,2*half-1.2);
+    for(const d of [-1,1]){
+      c.fillStyle='#775036';c.fillRect(u+.6,d*(half-2),.72,.7);
+    }
   }
   const last=end-10;
   for(const v of [-9,9]){

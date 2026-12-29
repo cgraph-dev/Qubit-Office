@@ -1,3 +1,5 @@
+import { shoreline } from './geography';
+import { deltaShore } from './reservePlan';
 import { track } from './streetTrack';
 // Orthographic projection shared by the hull, deck fittings, wake and route audit.
 export const berths = [
@@ -78,31 +80,63 @@ function paintRamp(c:CanvasRenderingContext2D,ramp:NonNullable<ReturnType<typeof
 
 // A separate coastal sailing leaves the passenger timetable and its
 // gangway windows intact. Orient the hull in unprojected water coordinates.
-const course=track('M2228 698 C2320 676 2402 646 2402 764 C2402 930 2384 1000 2404 1180 C2424 1360 2392 1440 2464 1520 Q2520 1576 2640 1576');
+const channel=track('M2228 698 C2320 676 2402 646 2402 764 C2402 930 2384 1000 2404 1180 C2424 1360 2392 1440 2464 1520 Q2520 1576 2640 1576');
 export const coastalLeg=46;
 export function coastalPose(t:number){
-  const phase=t%(2*coastalLeg);
+  const phase=((t%(2*coastalLeg))+2*coastalLeg)%(2*coastalLeg);
   const back=phase>=coastalLeg;
   const age=phase%coastalLeg;
   const u=Math.min(1,age/(coastalLeg-4));
   const progress=(1-Math.cos(u*Math.PI))/2;
-  const at=(back?1-progress:progress)*(course.length-1);
-  const i=Math.min(course.length-2,Math.floor(at)),p=course[i],q=course[i+1];
-  const a=course[Math.max(0,i-5)],b=course[Math.min(course.length-1,i+5)];
+  const at=(back?1-progress:progress)*(channel.length-1);
+  const i=Math.min(channel.length-2,Math.floor(at)),p=channel[i],q=channel[i+1];
+  const a=channel[Math.max(0,i-5)],b=channel[Math.min(channel.length-1,i+5)];
   const turn=Math.max(0,(age-coastalLeg+4)/4);
   const angle=Math.atan2((b.y-a.y)/.55,b.x-a.x)+(back?Math.PI:0)+turn*Math.PI;
   return {x:p.x+(q.x-p.x)*(at-i),y:p.y+(q.y-p.y)*(at-i),angle,speed:Math.sin(u*Math.PI)};
 }
+// Each ripple was shed from the stern at an earlier pose. The two
+// vessels turn on different schedules and stop producing foam at berth.
+type Course=typeof shuttle;
+export function trailingWake(course:Course,t:number,f:number){
+  const origin=course(t-1.6*f);
+  const spread=6+10*f+Math.sin(29*f+t)*.65;
+  return {left:project(origin,-25,-spread),right:project(origin,-25,spread),
+    strength:(1-f)*origin.speed};
+}
+
+let banks:Path2D[]|undefined;
+function wake(c:CanvasRenderingContext2D,course:Course,t:number){
+  // Separate exclusions keep the overlap of the villa and delta dry.
+  banks??=[shoreline,...deltaShore].map(edge=>{
+    const open=new Path2D(edge);
+    open.rect(1500,480,1400,1300);
+    return open;
+  });
+  c.save();
+  for(const mask of banks)c.clip(mask,'evenodd');
+  const opacity=c.globalAlpha;
+  for(let i=0;i<32;i++){
+    const f=((t/1.6+i/32)%1+1)%1;
+    const {left,right,strength}=trailingWake(course,t,f);
+    c.globalAlpha=opacity*strength;
+    c.fillStyle=i%3?'#98f8ec':'#fff';
+    for(const [x,y] of [left,right])c.fillRect(x-2,y-1,4+i%3,1.3);
+  }
+  c.restore();
+}
 export function crossing(c:CanvasRenderingContext2D,t:number){
-  drawYacht(c,t,shuttle(t),gangway(t));
+  drawYacht(c,t,shuttle,gangway(t));
 }
 export function coastalYacht(c:CanvasRenderingContext2D,t:number){
-  drawYacht(c,t,coastalPose(t));
+  drawYacht(c,t,coastalPose);
 }
-function drawYacht(c:CanvasRenderingContext2D,t:number,p:ReturnType<typeof shuttle>,ramp?:ReturnType<typeof gangway>){
+function drawYacht(c:CanvasRenderingContext2D,t:number,course:Course,ramp?:ReturnType<typeof gangway>){
+  const p=course(t);
   const view=c.getTransform();
   if((p.x+132)*view.a+view.e<0||(p.x-132)*view.a+view.e>c.canvas.width||
      (p.y+100)*view.d+view.f<0||(p.y-110)*view.d+view.f>c.canvas.height)return;
+  wake(c,course,t);
   if (ramp && ramp.y < p.y) paintRamp(c,ramp);
   c.save();
   c.translate(0, Math.sin(t * 2.7) * 0.55);
@@ -116,16 +150,6 @@ function drawYacht(c:CanvasRenderingContext2D,t:number,p:ReturnType<typeof shutt
     c.closePath();
     c.fill();
   }
-  for (let i = 0; i < 32; i++) {
-    const f = (t * 1.25 + i / 32) % 1;
-    c.globalAlpha = (1 - f) * p.speed;
-    for (const d of [-1, 1]) {
-      const [x, y] = at(-24 - 49 * f, d * (6 + f * 10 + Math.sin(i * 9)));
-      c.fillStyle = i % 3 ? '#98f8ec' : '#fff';
-      c.fillRect(x, y, 4, 1.3);
-    }
-  }
-  c.globalAlpha = 1;
   face('#0e466f88', -3, hull);
   for (let i = 0; i <= 7; i++)
     face(
