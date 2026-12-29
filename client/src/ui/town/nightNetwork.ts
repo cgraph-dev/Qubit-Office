@@ -4,7 +4,7 @@ import { walkLights } from './resortWalk';
 import { nearParking,pickupLights } from './parkingPlan';
 import { loungerRows, courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
 import { expressY } from './terminalPlan';
-import { stadiumCentre, ringSouth, gateWalk, lakeCrossings, seaTerrace, rimApproach, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails, lakeDecks } from './stadiumPlan';
+import { stadiumCentre, ringSouth, gateWalk, lakeCrossings, seaTerrace, rimApproach, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails, lakeRim, lakeDecks } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
 import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
@@ -236,7 +236,9 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
       }
       const waterfront=u>=marketWalk[0] && u<=marketWalk[2] && v>=740 && v<=1184;
       const deckEdge=resortSides.some(([cx,start])=>u===cx && v>=start && v<=1072);
-      const verge=deckEdge ? 14 : waterfront ? 12 : v<0 || (u>4500 && v>=lakeGate-1 && v<740) ? 18 : 8;
+      // Keep the entire upright above the south diagonal, including its head.
+      const southSlope=line===lakeRim && dy!==0 && Math.min(y,y+dy)>=652;
+      const verge=southSlope ? 32 : deckEdge ? 14 : waterfront ? 12 : v<0 || (u>4500 && v>=lakeGate-1 && v<740) ? 18 : 8;
       const offsetX=-verge*dy/length, offsetY=verge*dx/length;
       // Try the opposite verge before giving up a walking light. Both
       // sides still have to pass crossing, rail and furniture clearances.
