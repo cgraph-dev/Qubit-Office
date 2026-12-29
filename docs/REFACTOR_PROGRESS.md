@@ -1713,3 +1713,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Keep both rows separated to the last post on five horizontal decks. Use the same eight-unit taper for projected lanes and landing courses. Extend the creek vegetation exclusion to the ends. Preserve the walking grid.
 - [x] 125 tests across eight focused suites and both TypeScript projects passed. The local Chrome group run logged 42 crossings and arrivals across seven decks. Inspected 21 live entry, passing and exit frames and 24 terrain captures. See ~/Projects/Qubit-City-Review/map-audit/verges/landings.jpg and landings.zip.
 - [ ] Walkers still bunch visually on the single-file approaches at the fairground wheel. This pass sampled animation phases. Exhaustive phase coverage, other terrain joins, citywide vegetation occlusion and physical devices remain open.
+
+### 2026-12-29 · Fairground riverbank
+- [x] Move the through route outside the rotating cabins, carry the two pedestrian lanes to the paved junctions and increase following clearance on vertical bridge walks. Shift the creek and build a recessed opening under the sidewalk.
+- [x] Moved the carousel bend inland after the initial clearance check failed. Final results were 159 passing tests across 11 suites and both TypeScript projects. All six local mock residents crossed and arrived. Inspected 32 atlas and three live frames. Earlier views on left in ~/Projects/Qubit-City-Review/map-audit/verges/fairFinal.jpg and evidence in fairFinal.zip.
+- [ ] Other terrain joins, citywide vegetation clearance, dense crowds beyond this group and physical device coverage remain open.
