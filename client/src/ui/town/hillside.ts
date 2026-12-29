@@ -141,17 +141,7 @@ export function hillGround(c:C){
       lotFloor(c,'grass',l+7,t+7,r-l-14,b-t-14,6);
     }
   }
-  // The extra passing node is inside the porch, not a second paving strip.
-  for(const {x,y,lane} of hillHomes){
-    c.fillStyle='#77503e';
-    c.fillRect(x-9,y,18,lane-7-y);
-    for(let v=y;v<lane-7;v+=3){
-      c.fillStyle='#ca8752';
-      c.fillRect(x-8,v,16,2.6);
-      c.fillStyle='#f6c982';
-      c.fillRect(x-8,v,16,.65);
-    }
-  }
+  // residential.ts owns the timber porch and its threshold.
   basin(c,402,-288);
   for(const x of [309,469])for(const y of [-296,-257])bed(c,x,y,26,2);
   c.restore();
@@ -175,7 +165,7 @@ export function hillPlanting(c:C){
   };
   for(const [l,t,r,b] of hillBlocks){
     if(l===288&&b===-248){
-      for(const x of [310,334,470,494])for(const y of [-300,-261])tree(x,y,x===334||x===470,.43);
+      for(const x of [304,340,464,500])for(const y of [-300,-260])tree(x,y,x===340||x===464,.43);
       continue;
     }
     // Trees and hedges frame the rear gardens and the narrow side yards.
@@ -186,17 +176,12 @@ export function hillPlanting(c:C){
       grove(c,x-6,t+19,x+6,t+62);
     }
     for(const {x,lane} of hillHomes.filter(h=>h.lane===b&&h.x>l&&h.x<r)){
-      c.save();
       if(x+52<r-18){
         hedge(c,x+26,t+24,x+26,b-14);
         grove(c,x+20,t+20,x+32,b-20);
       }
       gardenFence(c,x-21,x-11,lane-8);
       gardenFence(c,x+11,x+21,lane-8);
-      c.translate(x,lane-10);
-      c.scale(.48,.48);
-      for(const u of [-39,14])bed(c,u,0,25,x%3);
-      c.restore();
     }
   }
   bluffShore(c,tree,shrub);
