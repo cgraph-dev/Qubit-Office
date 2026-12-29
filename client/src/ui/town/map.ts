@@ -1998,7 +1998,7 @@ export function cityMap(
     if(!p)return;
     e.stopPropagation();
     e.preventDefault();
-    const next=changeClosure(closures,p,[rides.planClosures,fire.planClosures,vehicles.planClosures,cargo.planClosures,nonStreet.planClosures,railPlanner]);
+    const next=changeClosure(closures,p,[rides.planClosures,fire.planClosures,vehicles.planClosures,cargo.planClosures,nonStreet.planClosures,railPlanner,...(parking?[parking.planClosures]:[])]);
     protectedRoad=next===closures?p:undefined;
     closures=next;
     dirty=true;

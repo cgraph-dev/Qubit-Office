@@ -97,6 +97,28 @@ export function parkingTraffic(ridgeBusy:()=>boolean=()=>false,avenueBusy:(x:num
   const shore=venueCircuit();
   routes.push(ridgeRun,shore);
   const cars=routes.map((legs,id)=>({legs,id,index:0,d:0,waiting:id*2,speed:0,total:0}));
+  // Compile stop zones only when the city's closure transaction changes.
+  // Parking maneuvers have no alternate aisle. Hold before the barrier,
+  // looking back across leg boundaries including the reverse into a bay.
+  let blockedSamples=new Set<Sample>();
+  function planClosures(closed:readonly Point[]){
+    const next=new Set<Sample>();
+    if(closed.length){
+      const obstructed=(p:Point)=>closed.some(q=>(q.x-p.x)**2+(q.y-p.y)**2<16**2);
+      for(const car of cars){
+        const p=pose(car);
+        if(obstructed({x:p.x/2,y:p.y/2}))return;
+        const loop=car.legs.flatMap(leg=>leg.points);
+        let lead=0;
+        for(let i=loop.length+15;i>=0;i--){
+          const point=loop[i%loop.length];
+          if(obstructed(point))lead=17;
+          if(lead>0){next.add(point);lead--;}
+        }
+      }
+    }
+    return ()=>{blockedSamples=next;};
+  }
   let time=0;
   function advance(dt:number,walkers:readonly Point[]=[]){
     while(dt>0){
@@ -109,7 +131,7 @@ export function parkingTraffic(ridgeBusy:()=>boolean=()=>false,avenueBusy:(x:num
         const here=points[at];
         const merging=car.legs===ridgeRun && car.index===0 && here.y>=-530 && here.y< -525;
         const entering=car.legs===shore && at===0 && (car.index===5 || car.index===6);
-        const blocked=(entering && avenueBusy(car.index===5?venueCurb.road:2000)) || (merging && ridgeBusy()) || walkers.some(p=>
+        const blocked=blockedSamples.has(here) || (entering && avenueBusy(car.index===5?venueCurb.road:2000)) || (merging && ridgeBusy()) || walkers.some(p=>
           Math.abs(p.x/2-ahead.x)<11 && Math.abs(p.y/2-ahead.y)<11);
         const limit=pause?0:18;
         car.speed=blocked?0:Math.min(speed,car.speed+step*20,Math.sqrt(limit**2+48*(points.length-car.d)));
@@ -137,5 +159,5 @@ export function parkingTraffic(ridgeBusy:()=>boolean=()=>false,avenueBusy:(x:num
     const car=pose(cars[cars.length-1]);
     return car.parked?undefined:car;
   }
-  return {advance,fleet,shoreCar};
+  return {advance,fleet,shoreCar,planClosures};
 }

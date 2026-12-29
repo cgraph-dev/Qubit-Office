@@ -162,3 +162,35 @@ it('waits for the studio zebra and avenue, then returns to the club',()=>{
   }
   expect(docked).toBe(true);
 });
+
+it('holds the venue car for concurrent barriers, crosswalk users and avenue traffic',()=>{
+  let busy=true;
+  const sim=parkingTraffic(undefined,()=>busy);
+  const car=()=>sim.fleet()[7];
+  const north={x:2292,y:336},avenue={x:2180,y:165};
+  const walker={x:north.x*2,y:north.y*2};
+  expect(sim.planClosures([{x:car().x/2,y:car().y/2}])).toBeUndefined();
+  sim.planClosures([north,avenue])!();
+  sim.advance(45,[walker]);
+  const stop=car().y;
+  expect(stop/2).toBeGreaterThan(360);
+  expect(car().braking).toBe(true);
+  const reopen=sim.planClosures([avenue])!;
+  sim.advance(5);
+  expect(car().y).toBe(stop);
+  reopen();
+  sim.advance(4,[walker]);
+  expect(car().y).toBeLessThan(stop);
+  expect(car().y/2).toBeGreaterThan(350);
+  sim.advance(45);
+  expect(car().y/2).toBe(205);
+  busy=false;
+  sim.advance(20);
+  expect(car().braking).toBe(true);
+  expect(car().x/2).toBeGreaterThan(2200);
+  expect(car().y/2).toBe(154);
+  sim.planClosures([])!();
+  sim.advance(61);
+  expect(car().parked).toBe(true);
+  expect(car().y).toBe(venueStops[1].y*2);
+});
