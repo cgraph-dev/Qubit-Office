@@ -3,7 +3,7 @@ import { streamBed } from './glacialFlow';
 import { paintParking } from './parking';
 import { ridgeParking,nearParking,venueCurb } from './parkingPlan';
 import { apronLength, deckRadius } from './deckProfile';
-import { creekMargins, creekChannel, creekTimber, creekLife, creekDecks } from './creek';
+import { creekMouth, creekMargins, creekChannel, creekTimber, creekLife, creekDecks } from './creek';
 import { bridgeKerb } from './fireflyRiver';
 import { canopyClearance } from './canopyClearance';
 import { hillRoad, hillWalks } from './hillPlan';
@@ -268,6 +268,7 @@ export function* headlands() {
   hillGround(c);
   lakeMargins(c,trail);
   creekMargins(c,trail);
+  creekMouth(c);
   creekTimber(c);
   // Low planting stays inside the return loop, clear of the two seat bays.
   c.save();
@@ -359,7 +360,7 @@ export function* headlands() {
   }
   // Check the paved approach beyond each trail endpoint as well as the road.
   const room=canopyClearance(c,[
-    {path:trailPath(hillWalks),radius:9},
+    {path:trailPath(hillWalks),radius:11},
     {path:edges,radius:1,solid:true},
     {path:trail,radius:8},{path:new Path2D(hillRoad),radius:19},
     {path:river,radius:14},{path:cascade,radius:28},{path:alpine,radius:12}

@@ -1,6 +1,6 @@
 import { edgedWalk } from './walkEdges';
 import { gardenFence, grove, hedge } from './gardenStreets';
-import { bluffSpurs, bluffWalks, bluffLights, bluffRails, bluffDecks, hillCircuit,hillEast,hillWest,hillLip,hillAvenue,hillBlocks,hillCrossings,hillHomes,hillRoad,hillWalks,hillTrailLinks,hillPorches } from './hillPlan';
+import { fairAccess, bluffSpurs, bluffWalks, bluffLights, bluffRails, bluffDecks, hillCircuit,hillEast,hillWest,hillLip,hillAvenue,hillBlocks,hillCrossings,hillHomes,hillRoad,hillWalks,hillTrailLinks,hillPorches } from './hillPlan';
 import { streetSurface,paintSurface } from './sidewalks';
 import { asphalt,sidewalkStone } from './streetMaterials';
 import { streetProp } from './streetProps';
@@ -15,18 +15,18 @@ export function hillGround(c:C){
   const roads=new Path2D(hillRoad);
   const stone=sidewalkStone(c);
   const verges=new Path2D(hillCircuit+" M28 -352H776 M264 -480V-224 M540 -480V-224");
-  const walks=new Path2D(),links=new Path2D();
+  const walks=new Path2D(),links=new Path2D(), fair=new Path2D();
   for(const line of hillWalks){
     // Timber owns these paths, including the ramps up from the sidewalk.
     if(hillPorches.includes(line)||bluffWalks.includes(line)||bluffSpurs.includes(line))continue;
     const [x,y,...rest]=line;
     // Gravel continues from these endpoints. A round stone cap used
     // to project past the join by half a walkway at the orchard.
-    const path=hillTrailLinks.includes(line)?links:walks;
+    const path=line===fairAccess?fair:hillTrailLinks.includes(line)?links:walks;
     path.moveTo(x,y);
     for(let i=0;i<rest.length;i+=2)path.lineTo(rest[i],rest[i+1]);
   }
-  edgedWalk(c,stone,[[verges,64],[walks,14],[links,14,'butt']]);
+  edgedWalk(c,stone,[[verges,64],[walks,14],[links,14,'butt'],[fair,18,'butt']]);
   const outline=streetSurface(984,392,g=>{
     g.translate(108,536);
     g.lineWidth=24;

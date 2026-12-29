@@ -1,5 +1,5 @@
 import { lakeBays, lakeSpurs } from './alpineCrossings';
-import { bluffSeats, fountainSeats } from './hillPlan';
+import { fairAccess, bluffSeats, fountainSeats } from './hillPlan';
 import { orchardBays, orchardSpurs, valleyGravel, valleyPaths, valleySeats } from './valley';
 import { terraceSeats, meadowSeats } from './summitPlan';
 import { alpineTrails } from './reservePlan';
@@ -12,7 +12,9 @@ const seatLoops=creekLandings.map(([x,y,lane])=>[x,lane,x,y,x+4,y,x+4,lane]);
 export const creekWalks=[
   [32,-44,32,-68,8,-68,8,-44,32,-44],
 
-  [112,-44,136,-76,148,-76,172,-92,216,-100,260,-104,284,-72],
+  // Follow the bank around the carousel and wheel. The south promenade
+  // serves boarding, so no through trip needs to cross a moving ride.
+  [112,-44,136,-76,148,-76,164,-92,180,-120,196,-124,236,-124,...fairAccess.slice(2),312,-120,340,-96],
   ...seatLoops,
 ];
 // Same four-unit lattice as the streets. Art is half the simulation scale.
@@ -32,23 +34,26 @@ export const ridgePaths = [
   [484, -12, 484, -4],
   [276, -24, 276, -12],
   [
-    20, -44, 112, -44, 164, -48, 224, -56, 284, -72, 340, -96, 392, -120, 432, -136, 464, -148, 500, -152,
+    20, -44, 112, -44, 164, -48, 192, -40,
+  ],
+  [340, -96, 392, -120, 432, -136, 464, -148, 500, -152,
     536, -152, 572, -152, 632, -152, 660, -124, 684, -96, 744, -84, 800, -84, 812, -84, 832, -104, 832, -148,
   ],
   [464, 0, 464, -48, 444, -72, 444, -104, 464, -148],
   // Park extension north of the avenue. Both ends meet the ridge walk
   // and the east spur returns to the existing marked crossing at x=464.
   [224, -56, 192, -40, 200, -24, 276, -24, 324, -32, 404, -32, 464, -48],
-  [284, -72, 312, -60, 364, -60, 392, -80, 392, -120],
+  [332,-60,336,-60],
+  [392,-120,392,-80,392,-32],
   [224,-56,208,-56,208,-60],
   [404,-44,420,-44,420,-56],
   [276,-24,280,-36],
-  [364,-60,364,-40],
+  [364,-32,364,-40],
   [336, -32, 336, -60],
   [332, -60, 332, -80],
   [404, -32, 404, -44],
   [244, -24, 244, -36],
-  [340, -96, 352, -84, 364, -60],
+  [340,-96,332,-80],
   [664, 0, 664, -12, 652, -12, 652, -80, 684, -96],
   // A cross-lane between the village crop beds joins both sides of the ridge.
   [444, -104, 468, -104, 468, -108, 524, -108, 524, -112, 536, -112],

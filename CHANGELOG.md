@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O caminho do parque contorna a roda-gigante e o carrossel. As duas faixas de pedestres continuam até as saídas da ponte e o riacho passa sob a calçada.
 - Nas passarelas horizontais, as duas filas mantêm a distância até o último poste. As entradas de madeira acompanham o estreitamento da trilha.
 - As passarelas horizontais têm mais espaço para quem cruza em sentidos opostos. Os nomes acompanham cada fila, e os postes, reflexos e sombras seguem as novas bordas.
 - Os reflexos sob as passarelas do parque agora acompanham a correnteza em cada curva e desaparecem aos poucos.

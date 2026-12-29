@@ -1,3 +1,4 @@
+import { fairAccess } from './hillPlan';
 import { lightSites } from './nightNetwork';
 import { expect,it } from 'vitest';
 import { venueStops,carParks,nearParking,terminalBay,avenueBay,pickupStops,pickupWalks } from './parkingPlan';
@@ -7,7 +8,7 @@ it('connects each parking walk to the fairground and keeps cars off the walk gri
   expect(carParks).toHaveLength(10);
   for(const {left,right,road,side,back,route} of carParks){
     const end=route.slice(-2).map(p=>p*2);
-    expect(directions(520,-208,end[0],end[1]).slice(-2)).toEqual(end);
+    expect(directions(2*fairAccess[2],2*fairAccess[3],end[0],end[1]).slice(-2)).toEqual(end);
     for(let x=left+8;x<right;x+=20){
       expect(walking.walkable(x/4,back/4)).toBe(true);
       for(let d=12;d<=36;d+=4){
@@ -31,7 +32,7 @@ it('connects both new courts to the main walking grid and keeps parked rows clea
   for(const line of [terminalParkingWalk,avenueParkingWalk,...pickupWalks]){
     for(let i=0;i<line.length;i+=2){
       const x=line[i]*2,y=line[i+1]*2;
-      expect(directions(520,-208,x,y).slice(-2)).toEqual([x,y]);
+      expect(directions(2*fairAccess[2],2*fairAccess[3],x,y).slice(-2)).toEqual([x,y]);
     }
   }
   for(const {x,y,n,side} of [...terminalRows,...avenueRows]){

@@ -1,5 +1,6 @@
 import { apronLength, landingSpread, laneRise } from './deckProfile';
 import { alpineDecks } from './alpineCrossings';
+import { fairAccess } from './hillPlan';
 import { creekDecks } from './creek';
 
 export const pedestrianBridges=[
@@ -7,9 +8,14 @@ export const pedestrianBridges=[
   ...creekDecks.map(({x,y,length,vertical})=>[x,y,x+(vertical?0:length),y+(vertical?length:0)]),
 ];
 
+// Only the fairground has straight paved approaches at both ends.
+// Keep the timber extent for drawing and the longer lane extent for traffic.
+const passingLanes=pedestrianBridges.map(span=>
+  span[0]===fairAccess[0] && span[2]===fairAccess[2] ? fairAccess : span);
+
 // Generate the mesh and the routing preference from the same deck axes.
 // Screen Y increases southward, so eastbound traffic keeps to the south.
-export const bridgeRows=pedestrianBridges.flatMap(([x,y,u,v])=>{
+export const bridgeRows=passingLanes.flatMap(([x,y,u,v])=>{
   const dx=Math.sign(u-x),dy=Math.sign(v-y);
   return [-4,4].map(d=>[x,y,x-d*dy,y+d*dx,u-d*dy,v+d*dx,u,v]);
 });
@@ -19,7 +25,7 @@ export function bridgeTraffic(width:number,northRows:number){
   const index=(x:number,y:number)=>(y/4+northRows)*width+x/4;
   // Charge only longitudinal edges. Short trips, exact stops and turnarounds
   // on the centreline remain possible even when another lane is blocked.
-  for(const [x,y,u,v] of pedestrianBridges){
+  for(const [x,y,u,v] of passingLanes){
     const dx=Math.sign(u-x),dy=Math.sign(v-y);
     for(const side of [-1,0,1]){
       const start=index(x-4*side*dy,y+4*side*dx);
@@ -44,7 +50,7 @@ export function bridgeTraffic(width:number,northRows:number){
 // merging. Include the first approach cell at each end of the deck.
 export function onBridgeApproach(x:number,y:number){
   if(y>=0)return false;
-  return pedestrianBridges.some(([a,b,u,v])=>
+  return passingLanes.some(([a,b,u,v])=>
     x>=2*a-16&&x<=2*u+16&&y>=2*b-16&&y<=2*v+16);
 }
 
@@ -68,7 +74,7 @@ export function deckDepth(x:number,y:number){
 // of their lane even when two groups exchange places in the depth sort.
 export function bridgeLabelSide(x:number,y:number){
   if(y>=0)return;
-  for(const [a,b,u,v] of pedestrianBridges){
+  for(const [a,b,u,v] of passingLanes){
     const end=a===u?10:2*apronLength;
     if(x<2*a-end||x>2*u+end||Math.abs(y-b-v)>v-b+(a===u?10:laneRise))continue;
     if(a===u)return x<2*a?'left':'right';

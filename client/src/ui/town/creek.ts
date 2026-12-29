@@ -4,10 +4,10 @@ import { lamp } from '../../art/town/lamp';
 type C=CanvasRenderingContext2D;
 export const creekDecks=[
   {x:40,y:-44,length:56,vertical:false},
-  {x:260,y:-172,length:56,vertical:true},
+  {x:260,y:-184,length:56,vertical:true},
 ] as const;
 
-const upper=[420,-194,378,-106,148,-175,90,-85] as const;
+const upper=[420,-194,378,-137,148,-203,90,-85] as const;
 const lower=[90,-85,55,-52,69,5] as const;
 export const creekChannel='M'+upper.slice(0,2).join(' ')+' C'+upper.slice(2).join(' ')+' Q'+lower.slice(2).join(' ');
 
@@ -97,6 +97,38 @@ export function creekMargins(c:C,trail:Path2D){
       c.fillStyle=i%3?'#a7c753':'#eec060';c.fillRect(x+j*1.3,y-h,.8,1.4);
     }
   }
+  c.restore();
+}
+
+// The bank disappears under the hillside sidewalk. Cut the opening
+// from the actual swept bed, including the oblique angle of entry.
+export function creekMouth(c:C){
+  const lip=-184;
+  let left=Infinity,right=-Infinity;
+  for(const p of current){
+    if(p.x<320 || Math.abs(p.y-lip)>13)continue;
+    const run=Math.sqrt(13**2-(p.y-lip)**2);
+    left=Math.min(left,p.x-run);
+    right=Math.max(right,p.x+run);
+  }
+  const a=Math.floor(left),b=Math.ceil(right);
+  c.save();
+  c.fillStyle='#21334c';
+  c.fillRect(a-5,lip-8,b-a+10,8);
+  const shade=c.createLinearGradient(0,lip-5,0,lip+2);
+  shade.addColorStop(0,'#102038');
+  shade.addColorStop(1,'#18445b00');
+  c.fillStyle=shade;c.fillRect(a,lip-5,b-a,7);
+  for(const x of [a-5,b]){
+    c.fillStyle='#333243';c.fillRect(x,lip-8,5,10);
+    for(let i=0;i<3;i++){
+      c.fillStyle=i%2?'#937965':'#ac9272';
+      c.fillRect(x+.6,lip-7+i*3,3.8,2.4);
+    }
+  }
+  c.fillStyle='#564742';c.fillRect(a-6,lip-9,b-a+12,3);
+  c.fillStyle='#ebcc96';
+  for(let x=a-6;x<b+6;x+=5)c.fillRect(x,lip-9,Math.min(4.6,b+6-x),1.6);
   c.restore();
 }
 

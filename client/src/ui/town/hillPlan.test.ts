@@ -1,3 +1,4 @@
+import { fairAccess } from './hillPlan';
 import { deckRadius } from './deckProfile';
 import { summitHomes,summitPaths,summitBridges } from './summitPlan';
 import {it,expect} from 'vitest';
@@ -14,7 +15,7 @@ it('connects each Hillside crossing and every trail landing to the old creek pat
     }
   }
   for(const [x,y] of [[596,-192],[832,-148],[4,-504],[800,-504],[448,-288]]){
-    expect(directions(520,-208,2*x,2*y).slice(-2)).toEqual([2*x,2*y]);
+    expect(directions(2*fairAccess[2],2*fairAccess[3],2*x,2*y).slice(-2)).toEqual([2*x,2*y]);
   }
 });
 
@@ -82,7 +83,7 @@ it('links the six ridge homes, both river spans and the back trails to Hillside'
     }
   }
   for(const {x,y} of [...summitHomes,{x:484,y:-1004},{x:1960,y:-640}]){
-    expect(directions(520,-208,2*x,2*y).slice(-2)).toEqual([2*x,2*y]);
+    expect(directions(2*fairAccess[2],2*fairAccess[3],2*x,2*y).slice(-2)).toEqual([2*x,2*y]);
   }
 });
 
@@ -334,4 +335,20 @@ it('keeps animated creek wakes downstream of the rails and inside the channel',a
       }
     }
   }
+});
+
+it('keeps the riverbank route out of the creek and the moving cabins',async()=>{
+  const {creekPoint}=await import('./creek');
+  const {wheelCentre,fairgroundAt,wheelCars}=await import('../../art/town/rides');
+  const water=Array.from({length:501},(_,i)=>creekPoint(0,i/500));
+  const cabins=Array.from({length:96},(_,i)=>wheelCars(fairgroundAt(i/12).cabins)).flat();
+  const path=directions(296,-152,680,-192);
+  expect(path.slice(-2)).toEqual([680,-192]);
+  expect(path.some((x,i)=>i%2===0&&x===520&&path[i+1]===-240)).toBe(true);
+  for(let i=0;i<path.length;i+=2){
+    const x=path[i]/2,y=path[i+1]/2;
+    expect(water.some(p=>Math.hypot(p.x-x,p.y-y)<25),[x,y].join()).toBe(false);
+    expect(cabins.some(p=>Math.abs(p.x+wheelCentre.x-x)<12&&p.y+wheelCentre.y-7<y+2),[x,y].join()).toBe(false);
+  }
+  expect(walking.walkable(284/4,-72/4)).toBe(false);
 });

@@ -498,7 +498,8 @@ export function queueWalkers<T extends Pedestrian>(walkers: Iterable<T>, control
     const deck=onBridgeApproach(x,y);
     // A fast visitor can travel 24 units during the longest update.
     // Leave room for that stride plus one standing character.
-    const lookahead=deck&&walker===controlled?48:32;
+    const verticalDeck=deck && route[0]===x;
+    const lookahead=deck&&walker===controlled?48:verticalDeck?40:32;
     if(deck && distance>0 && distance<=8 && (x===route[0]||y===route[1])){
       const fromX=route[0]-8*Math.sign(route[0]-x);
       const fromY=route[1]-8*Math.sign(route[1]-y);

@@ -106,3 +106,16 @@ for(const [a,b,u,v] of pedestrianBridges){
     }
   });
 }
+
+it('keeps both lanes through the fairground thresholds to the north and south junctions',async()=>{
+  const {fairAccess:[x,north,,south]}=await import('./hillPlan');
+  for(const sign of [-1,1]){
+    const [from,to]=sign>0?[north,south]:[south,north];
+    const route=directions(x*2,from*2,x*2,to*2);
+    expect(route.slice(-2)).toEqual([x*2,to*2]);
+    for(let i=0;i<route.length;i+=2){
+      const y=route[i+1];
+      if(y!==from*2&&y!==to*2)expect(route[i]).toBe(x*2-sign*8);
+    }
+  }
+});

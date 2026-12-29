@@ -10,7 +10,7 @@ const out=process.env.CITY_FRAMES||'/tmp/bridge-passing';
 const approaches=new Map([
   [1240,[1072,-772,1536,-876]], [1204,[1024,-604,1504,-612]],
   [1832,[1784,-352,2052,-384]], [1936,[1804,-192,2112,-192]],
-  [2112,[2112,-124,2092,136]], [40,[8,-44,164,-48]], [260,[300,-200,284,-72]],
+  [2112,[2112,-124,2092,136]], [40,[8,-44,164,-48]], [260,[300,-200,312,-120]],
 ]);
 const grouped=process.argv.includes('--groups');
 const source=buildSync({bundle:true,platform:'node',write:false,format:'cjs',
