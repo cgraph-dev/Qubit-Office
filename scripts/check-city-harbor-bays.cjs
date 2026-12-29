@@ -149,6 +149,18 @@ window.bayTrial?.extend();
         await button.hover();
         assert(await button.evaluate(b=>parseFloat(getComputedStyle(b,"::after").left)>b.clientWidth/2));
         await page.locator('.town-map').screenshot({path:out+'/right-open.png'});
+        // Move off the map and return by keyboard, so hover can't mask a
+        // missing focus indicator or keep the camera over the first bay.
+        await page.mouse.move(0,0);
+        await button.focus();
+        await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('ArrowLeft');
+        assert(await button.evaluate(b=>{
+          const rect=b.getBoundingClientRect();
+          return b.matches(':focus-visible') && rect.bottom<document.querySelector('#ui-feed').getBoundingClientRect().top &&
+            parseFloat(getComputedStyle(b,'::after').left)>b.clientWidth/2;
+        }));
+        await page.locator('.town-map').screenshot({path:out+'/keyboard-open.png'});
         await page.evaluate(()=>window.bayTrial.rebook(0));
         await page.waitForFunction(()=>window.bayTrial.state()[0].arrived);
         const again=await snapshot('rebooked');

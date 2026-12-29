@@ -1777,3 +1777,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] 335 tests across 17 suites and both TypeScript projects passed. In Chrome, staged 16 local demo agents, held the timers for screenshots and released all eight pairs together. All left with at least 16 world units between each pair during measured exits. The rebooking trial initially conflicted with automatic transit. The probe now cancels the two staged station walks before reversing seats at the first bay.
 - [x] Inspected eight bay frames. Fixed the hover indicator appearing on the wrong side, checked its rendered position and inspected corrected open and full states. Logs and captures in ~/Projects/Qubit-City-Review/map-audit/verges/bayTurn.zip.
 - [ ] Physical devices, keyboard indicator screenshots and unsampled island borders remain unverified.
+
+### 2026-12-29 · Southern garden bank and keyboard bench focus
+- [x] Share tangents between the ten exposed shore curves and sample by distance for rocks, shadows and moving crests. Checked trail shoulder clearance. Inspected nine day/night views and a second surge frame.
+- [x] Stop touring on bench focus and frame the seat above the activity feed. Checked arrow navigation back to the vacant right side, the indicator position and full state after rebooking in the local 16-agent Chrome trial.
+- [x] 336 tests across 17 suites, both TypeScript projects and the desktop trial passed. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/gardenShelf.zip.
+- [ ] Physical devices and island borders outside the sampled views remain unverified.

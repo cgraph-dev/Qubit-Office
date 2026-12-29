@@ -1437,7 +1437,14 @@ export function cityMap(
       if (!seat.matches(':focus-visible')) return;
       flushWheel();
       follow.value = '';
-      if (zoom > 1) focusAt(u,v);
+      if(classic){
+        if(zoom>1)focusAt(u,v);
+      }else{
+        touring=false;
+        tour?.setAttribute('aria-pressed','false');
+        browsing=true;
+        frameDestination({x:u,y:v-14,w:180,h:130},48,5.2);
+      }
     };
     seat.onkeydown = e => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
