@@ -45,12 +45,15 @@ hillWalks.push(...hillCrossings);
 // Both ends open onto the north sidewalk. The pier rail never crosses a ramp.
 export const bluffDecks = [[80,264],[552,688]] as const;
 export const bluffWalks = bluffDecks.map(([l,r])=>[l,-504,l,-528,r,-528,r,-504]);
-hillWalks.push(...bluffWalks);
+export const bluffSeats=bluffDecks.map(([l,r])=>[(l+r)/2,-540] as const);
+export const bluffSpurs=bluffSeats.map(([x,y])=>[x,-528,x,y]);
+export const bluffLights=bluffSeats.flatMap(([x,y])=>[x-19,x+19].map(u=>[u,y-8] as const));
+hillWalks.push(...bluffWalks,...bluffSpurs);
 
 // Each rear gap continues the summit trail. Keep the two raised
 // viewing bays intact and stop the post caps outside the gravel.
 export function bluffRails(i:number){
   const [l,r]=bluffDecks[i],mid=(l+r)/2,gate=bluffGates[i];
-  return [[l-7,mid-23,-535],[mid-23,mid+23,-541],
+  return [[l-7,mid-23,-535],[mid-23,mid+23,-548],
     [mid+23,gate-12,-535],[gate+12,r+7,-535]];
 }

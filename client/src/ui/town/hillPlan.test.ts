@@ -210,3 +210,20 @@ it('reserves the orchard fence and flowers even for a crown rooted outside a cor
     expect(orchardScale(right+30,front+12,18,45,1)).toBe(1);
   }
 });
+
+it('links the back parking walk directly to both summit paths and the two bluff benches',async()=>{
+  const {bluffLinks}=await import('./summitPlan');
+  const {bluffSeats}=await import('./hillPlan');
+  const {ridgeParking}=await import('./parkingPlan');
+  const {benches}=await import('./harbor');
+  for(const [i,[gate,y,end]] of bluffLinks.entries()){
+    expect(y).toBe(ridgeParking.back);
+    for(let x=Math.min(gate,end);x<=Math.max(gate,end);x+=4)
+      expect(walking.walkable(x/4,y/4)).toBe(true);
+    const [u,v]=bluffSeats[i];
+    expect(benches.filter(([x,y])=>x===2*u&&y===2*v)).toHaveLength(1);
+    const path=directions(2*end,2*y,2*u,2*v);
+    expect(path.slice(-2)).toEqual([2*u,2*v]);
+    expect(path.filter((_,j)=>j%2).every(z=>z<=-1056)).toBe(true);
+  }
+});

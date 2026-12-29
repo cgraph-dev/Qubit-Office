@@ -1,3 +1,4 @@
+import { bluffSeats } from './hillPlan';
 import { valleySeats } from './valley';
 import { terraceSeats, meadowSeats } from './summitPlan';
 import { alpineTrails } from './reservePlan';
@@ -71,4 +72,5 @@ export const ridgeBenches = [
   ...valleySeats.map(([x,y])=>[2*x,2*y] as const),
   ...meadowSeats.map(([x,y])=>[2*x,2*y] as const),
   ...terraceSeats.map(([x,y])=>[2*x,2*y] as const),
+  ...bluffSeats.map(([x,y])=>[2*x,2*y] as const),
 ] as const;
