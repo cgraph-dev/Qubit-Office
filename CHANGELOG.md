@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O estádio ganhou mil lugares selecionáveis e placar durante a partida. Unificamos a areia e a espuma da praia, corrigimos junções de trilhas e afastamos árvores e bancos das passagens.
 - Agora é possível selecionar passageiros pelas janelas do bonde nos trechos visíveis e acompanhá-los durante a transferência na praia.
 - O bonde da praia agora sinaliza as portas de entrada e saída na plataforma. Corrigimos a sobreposição de passageiros no teto e a reserva duplicada de assentos em trechos compartilhados.
 - Liberamos o acesso ao píer e aos trilhos da praia. Carros em manobra agora aguardam a reabertura das ruas interditadas.
