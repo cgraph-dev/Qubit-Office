@@ -18,7 +18,7 @@ import { streetProp } from './streetProps';
 import { frontage, type StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { groundPitch } from '../../art/town/projection';
-import { lodge, terrace, meadowDeck, liftBase, mountainLots, lowerStream, outletBanks, summitBridges,summitHomes,cottageLights,orchards,orchardScale,summitLake,parkingTrails,summitTrails,summitShore } from './summitPlan';
+import { clearsLookouts, portalPines, lodge, terrace, meadowDeck, liftBase, mountainLots, lowerStream, outletBanks, summitBridges,summitHomes,cottageLights,orchards,orchardScale,summitLake,parkingTrails,summitTrails,summitShore } from './summitPlan';
 
 type C=CanvasRenderingContext2D;
 const top=-1924;
@@ -128,6 +128,13 @@ export function* buildSummit(layers: StreetLayer[]){
   const room=canopyClearance(c,[{path:trail,radius:11},{path:river,radius:28},
     {path:lake,radius:6,solid:true}]);
   const lowerSlope=new Path2D(ridgeLand);
+  const clearLowerSlope=canopyClearance(c,[{path:lowerSlope,radius:2,solid:true}]);
+  function fits(x:number,y:number,k:number,tree:SaddleTree['tree']){
+    const rise=tree.ay*k,drop=(tree.height-tree.ay)*k,width=tree.width*k;
+    return clearsLookouts(x,y,width/2,rise,drop) &&
+      room(x,y+drop,width,rise+drop) &&
+      (y< -620 || clearLowerSlope(x,y+drop,width,rise+drop));
+  }
   const saddle=new Path2D(landJoins[0]);
   const saddleTrees:SaddleTree[]=[],foothills:SaddleTree[]=[];
   yield;
@@ -200,7 +207,7 @@ export function* buildSummit(layers: StreetLayer[]){
       const seed=kind==='bush'?Math.abs(Math.floor(x+y))%2:x+y;
       const tree=streetProp(kind,x,y,seed,true);
       const k=orchardScale(x,y,tree.ax,tree.ay,size);
-      if(!k || onRock(x,y,tree.ax*k)||!room(x,y,tree.width*k,tree.ay*k))continue;
+      if(!k || onRock(x,y,tree.ax*k)||!fits(x,y,k,tree))continue;
       // The connecting saddle is painted last. Give it ownership of whole
       // trees near the join, never just the half on its side of the seam.
       if(x>=1808 && y>=-970 && y< -596){
@@ -212,7 +219,7 @@ export function* buildSummit(layers: StreetLayer[]){
       }
       // Trees rooted below the visible toe belong in front of the rock.
       // Keep the entire crown on the same side of the depth cut as its root.
-      if(faces.some(([cx,base,size])=>y>base && Math.abs(x-cx)<size*65+tree.ax*k)){
+      if(y> -940 || faces.some(([cx,base,size])=>y>base && Math.abs(x-cx)<size*65+tree.ax*k)){
         foothills.push({tree,x,y,k});
       }else c.drawImage(tree.canvas,x-tree.ax*k,y-tree.ay*k,tree.width*k,tree.height*k);
     }
@@ -251,15 +258,24 @@ export function* buildSummit(layers: StreetLayer[]){
       c.lineWidth=42;
       if(c.isPointInStroke(trail,x*density,(y-top)*density))continue;
       const pine=streetProp('pine',x,y),k=.53+rand()*.65;
-      if(onRock(x,y,pine.ax*k)||!room(x,y,pine.width*k,pine.ay*k))continue;
+      if(onRock(x,y,pine.ax*k)||!fits(x,y,k,pine))continue;
       foothills.push({tree:pine,x,y,k});
     }
   }
-  for(const {tree,x,y,k} of foothills.sort((a,b)=>a.y-b.y)){
+  const foreground=foothills.filter(({tree,x,y,k})=>{
     // A trunk needs soil below the spur, even when the top of the
     // older forest is visible on the far side of the saddle.
-    if(spurs.some(([cx,base,size])=>y<=base+10*size&&
-      Math.abs(x-cx)<size*58+tree.ax*k&&y>base-size*92))continue;
+    return !spurs.some(([cx,base,size])=>y<=base+10*size&&
+      Math.abs(x-cx)<size*58+tree.ax*k&&y>base-size*92);
+  });
+  // Portal-edge pines share the depth order of the adjacent forest.
+  for(const [id,[cx,gate,w]] of Object.entries(mountainLots)){
+    for(const {x,y,k} of portalPines(cx,gate-(id==='dungeon'?66:0),w)){
+      const tree=streetProp('pine',x,y);
+      if(!onRock(x,y,tree.ax*k) && fits(x,y,k,tree))foreground.push({tree,x,y,k});
+    }
+  }
+  for(const {tree,x,y,k} of foreground.sort((a,b)=>a.y-b.y || a.x-b.x)){
     c.drawImage(tree.canvas,x-tree.ax*k,y-tree.ay*k,tree.width*k,tree.height*k);
   }
   // Root the portals in the snow shelf. The ritual court and its animated
@@ -282,11 +298,6 @@ export function* buildSummit(layers: StreetLayer[]){
         c.fillStyle='#19233977';c.fillRect(u-1,v,size*1.3,size*.48);
         c.fillStyle=court?'#624156':'#59678b';c.fillRect(u,v-size*.46,size,size*.69);
         c.fillStyle=court?'#cb918b':'#cfefff';c.fillRect(u,v-size*.46,size*.72,size*.26);
-      }
-      for(let j=0;j<4;j++){
-        const pine=streetProp('pine',x+side*(w/2+j*9),foot-26-j*12);
-        const scale=.64+(j%3)*.22;
-        c.drawImage(pine.canvas,side*(w/2+j*9)-pine.ax*scale,-26-j*12-pine.ay*scale,pine.width*scale,pine.height*scale);
       }
       for(let j=0;j<6;j++){
         const u=side*(w*.36+j*3+Math.sin(j*3.4)*4),v=-12-j*j*1.6;

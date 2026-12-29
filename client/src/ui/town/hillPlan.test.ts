@@ -283,3 +283,22 @@ it('connects each orchard bench with two approach cells outside the through lane
     expect(directions(2*x,2*y,2*u,2*v).slice(-2)).toEqual([2*u,2*v]);
   }
 });
+
+it('reserves the entire crown, foot shadow and lamp caps around both lookouts',async()=>{
+  const {clearsLookouts,meadowDeck,terrace}=await import('./summitPlan');
+  for(const {left,right,front,back} of [meadowDeck,terrace]){
+    expect(clearsLookouts(left-20,front+48,22,56,4)).toBe(false);
+    expect(clearsLookouts(right-8,back-15,12,30,3)).toBe(false);
+    expect(clearsLookouts(left,front+66,22,56,4)).toBe(true);
+    expect(clearsLookouts(right+28,back,22,56,4)).toBe(true);
+  }
+});
+
+it('keeps projected portal pines off both entrance sprites',async()=>{
+  const {portalPines,mountainLots}=await import('./summitPlan');
+  for(const [x,y,w] of Object.values(mountainLots)){
+    const row=portalPines(x,y,w);
+    expect(row).toHaveLength(8);
+    for(const p of row)expect(Math.abs(p.x-x)-14*p.k).toBeGreaterThan(w/2);
+  }
+});

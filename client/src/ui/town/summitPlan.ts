@@ -114,3 +114,22 @@ export function liftBase(u:number){
 
 // The planked porches are drawn by the village after the main path.
 export const summitTrails=summitPaths.filter(path=>!cottageGates.includes(path));
+
+// Rails extend two units outside the planking, lanterns eleven above
+// it and the pier shadow seven below. Include clearance for the antialias edge.
+const deckBounds=[meadowDeck,terrace].map(d=>({
+  left:d.left-4,right:d.right+5,top:d.back-13,bottom:d.front+9,
+}));
+export function clearsLookouts(x:number,y:number,half:number,rise:number,drop:number){
+  return deckBounds.every(d=>x+half<d.left || x-half>d.right ||
+    y+drop<d.top || y-rise>d.bottom);
+}
+
+// Keep the entire tree outside the doorway sprite. The tallest of
+// the four pines belongs on the outer shoulder, away from the lintel.
+export function portalPines(x:number,foot:number,width:number){
+  return [-1,1].flatMap(side=>[0,1,2,3].map(i=>{
+    const k=[.59,.77,.94,.71][i];
+    return {x:x+side*(width/2+14*k+2+i*11),y:foot-23-i*11,k};
+  }));
+}
