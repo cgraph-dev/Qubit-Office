@@ -85,6 +85,21 @@ function boardwalk(c:C){
       box(x-1.4,v-5,2.8,1.3,'#ffe79d');
     }
   }
+  // Stone shoes beneath the two landward ends. Keep the centre of
+  // each threshold level and open to the connecting gravel path.
+  for(const [x,sign] of [[left,-1],[right,1]]){
+    const edge=x+sign*7;
+    box(x,y-half,sign*7,half*2,'#483b3f');
+    for(let i=0;i<4;i++){
+      box(x,y-half+1+5*i,sign*6,4.7,'#c29d79');
+      box(x,y-half+1+5*i,sign*6,.8,cream);
+    }
+    for(const dy of [-half,half]){
+      box(edge-2,y+dy-5,5,7,ink);
+      box(edge-1,y+dy-4,3,5,'#aa6545');
+      box(edge-2,y+dy-5,5,2,cream);
+    }
+  }
   rail(left,right,y-half);
   let start=left;
   for(const pier of fingers){
@@ -130,6 +145,14 @@ export function* buildSailHarbor(layers:StreetLayer[]){
       if(!room(a,b,k*s.width,k*s.ay))continue;
       c.drawImage(s.canvas,a-s.ax*k,b-s.ay*k,s.width*k,s.height*k);
     }
+  }
+  // The curved high-water mark retreats towards the centre of the
+  // basin. Fit small sheltered gardens inside its narrowest setback.
+  for(const x of [3328,3504,3680,3856]){
+    hedge(c,x-56,1169,x-26,1169);
+    hedge(c,x+26,1169,x+56,1169);
+    bed(c,x-16,1170,32,x<3600?1:0);
+    gardenFence(c,x-58,x+58,1175);
   }
   boardwalk(c);
   // The garden rails stop outside both door approaches and the seat lane.
@@ -185,6 +208,16 @@ export function* buildSailHarbor(layers:StreetLayer[]){
 
 export function sailHarborLife(c:C,t:number,night:number){
   const {oval,box}=tools(c);
+  // Broken reflections in the sheltered water between slips. Leave
+  // the dock approaches alone where the deck runs over dry ground.
+  for(let x=fingers[0].x-66;x<=fingers[fingers.length-1].x+66;x+=6){
+    const d=Math.min(...fingers.map(p=>Math.abs(p.x-x)));
+    if(d<fingerWidth/2+5)continue;
+    const wave=Math.sin(t*2.4+x*.09);
+    box(x,1235,6,5+wave,'#12274766');
+    box(x+wave,1242+wave,4,1,'#c5895577');
+    if(wave>.2)box(x,1245+wave,3,1,'#ffe4b388');
+  }
   for(const [i,{x}] of fingers.entries()){
     for(const side of [-1,1]){
       const a=x+side*35;
@@ -196,6 +229,16 @@ export function sailHarborLife(c:C,t:number,night:number){
       const post=x+side*(fingerWidth/2-1);
       box(post-1,fingerEnd-8,2,7,ink);box(post-1,fingerEnd-9,2,2,cream);
       lamp(c,post,fingerEnd-8,12,night,'amber');
+      c.save();
+      for(let j=0;j<7;j++){
+        const drift=Math.sin(t*2.6+i+side+j*1.6);
+        c.globalAlpha*=(1-j/8);
+        box(post-3+2*drift,fingerEnd+2+2*j,6+drift,1.3,'#102d50ad');
+        c.save();c.globalAlpha*=night;
+        box(post-2-drift,fingerEnd+2+2*j,4+drift,1,'#ffd582');
+        c.restore();
+      }
+      c.restore();
     }
     for(let j=0;j<16;j++){
       const u=x+52+Math.sin(t*.6+j)*9,v=1250+(j*59)%124;

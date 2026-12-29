@@ -43,3 +43,12 @@ it('keeps both walking columns clear of each pier rail and dirt off the deck',()
     }
   }
 });
+
+it('walks straight from the seafront trail to either quay entrance',()=>{
+  for(const x of [3200,3984]){
+    const path=directions(x*2,2288,x*2,2448);
+    expect(path.slice(-2)).toEqual([x*2,2448]);
+    for(let i=0;i<path.length;i+=2)expect(path[i]).toBe(x*2);
+    for(let y=1144;y<=1224;y+=4)expect(walking.walkable(x/4,y/4)).toBe(true);
+  }
+});

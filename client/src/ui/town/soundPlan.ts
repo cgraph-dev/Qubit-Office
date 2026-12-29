@@ -11,7 +11,10 @@ export const fingerEnd=1376;
 // Each pier carries two adjacent navigation columns. Centre the planks
 // between them and split the seaward rail around the full deck width.
 export const fingers=slipways.map(x=>({x:x+2,left:x+2-fingerWidth/2,right:x+2+fingerWidth/2}));
+// Short routes from the resort trail to both ends of the quay.
+export const quayLinks=[3200,3984].map(x=>[x,1144,x,harborDecks[0][1]]);
 export const harborApproaches=[
+  ...quayLinks,
   [3008,1080,3008,1224,3008,1352,3072,1456,3200,1464,3376,1464,3424,1488,3376,1512,3200,1496,3056,1496,2980,1420,3008,1352],
   [3008,1352,3200,1352,3200,1224,3008,1224],
   [3200,1224,3220,1224],[3964,1224,3984,1224,4144,1224,4144,1080],
