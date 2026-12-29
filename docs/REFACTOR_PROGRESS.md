@@ -1405,3 +1405,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Captured seven locations, plus movement and weather at two, at 3bd3268e and aeb334a3. Captured an additional ambient rider on the new lane. See ~/Projects/Qubit-City-Review/map-audit/verges/cycleRun.zip and cycleRun-comparison.jpg.
 - [x] Build, typecheck and 438 tests in 47 suites passed after marking changes. Geography, sidewalk and mainland checks passed before the final paint change.
 - [ ] Direct player input on physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · Lighthouse and farm landings
+- [x] Matched deck openings to the lagoon and market approaches, kept posts out of the junctions, protected the beacon steps from foam and added reflections below lagoon lamps. Extended the second walking column through to the bike transfer after a clearance failure. Tapered the gravel after capture.
+- [x] 31 Chrome frames each at 167a646a and 64accda7. Compared the landings and lamp reflections by day and night, with motion and weather samples. See ~/Projects/Qubit-City-Review/map-audit/verges/jettyRun.zip and jettyRun-comparison.jpg.
+- [x] 439 tests across 47 suites, build and typecheck passed after the taper. Geography, sidewalk and mainland passed after routing changes. Fleet passed before the extra walking cells.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
