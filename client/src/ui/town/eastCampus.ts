@@ -488,7 +488,8 @@ function lakePark(c:C){
   for(let i=0;i<460;i++){
     const x=lakeAxis-170+rand()*340,y=400+rand()*289;
     box(x,y,2+rand()*11,.9,i%2?'#b9fff95c':'#0a598530');
-    if(i%8===0&&Math.abs(x-lakeAxis)>28){
+    if(i%8===0&&Math.abs(x-lakeAxis)>28 &&
+       !lakeDecks.some(d=>Math.abs(x-d.gate)<d.end+6 && y>d.y+9 && y<d.y+46)){
       oval(x,y,5,3,'#17667e');oval(x,y-1,5,2.4,'#77b456');
       if(i%3===0)oval(x,y-3,2,1.5,'#ffbebf');
     }
@@ -570,17 +571,22 @@ export function raceDay(c:C,t:number,night:number){
       c.fillStyle='#fffbcb';c.fillRect(x-2,y,4,2);
     }
   }
+  // Illuminate the actual caps before clipping reflections to water.
+  if(night>0)for(const {gate,y,dir,lights} of lakeDecks){
+    for(const d of lights)for(const v of [y-35,y+8]){
+      const x=gate+dir*d;
+      const glow=c.createRadialGradient(x,v,0,x,v,12);
+      glow.addColorStop(0,'#ffec92');glow.addColorStop(1,'#ffb03d00');
+      c.globalAlpha=night*.8;c.fillStyle=glow;c.fillRect(x-12,v-12,24,24);
+      c.fillStyle='#fffbcb';c.fillRect(x-2,v-1,4,2);
+    }
+  }
   c.clip(new Path2D(lakeOutline));
   // Clip moving highlights to open water. The deck lamps cast broken
   // reflections below the south rail, outside the playable surface.
   for(const {gate,y,dir,lights} of lakeDecks){
     for(const d of lights){
       const x=gate+dir*d;
-      if(night>0){
-        c.globalAlpha=night;
-        c.fillStyle='#ffedac';
-        c.fillRect(x-2,y+7,4,2);
-      }
       for(let j=0;j<9;j++){
         const drift=Math.sin(t*2+j*.82+x);
         c.globalAlpha=(.16+.43*night)*(1-j/10);
