@@ -1567,3 +1567,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome samples for 2928a0c3 and fa87ceb5. Eight views and 40 frames per version in ~/Projects/Qubit-City-Review/map-audit/verges/courtyard.zip and courtyard-comparison.jpg.
 - [x] 478 tests across 49 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed. Server bundle size warning persists.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · Residential lakefront
+- [x] Add two timber decks, four public benches, map footprints and animated rail reflections. End stone paving at the central bridge.
+- [x] At aa82ac0c all 79 tests in five focused suites passed, including routes from both banks and lamp clearances. Sidewalk check passed. At 8834bba0 rechecked type safety and Chrome views after the rail glow correction.
+- [x] Six camera positions in ~/Projects/Qubit-City-Review/map-audit/verges/lakeDeck.zip and lakeDeck-comparison.jpg with the older courtsRun overview.
+- [ ] Live seat reservation and physical devices remain unverified. Defer the full city matrix until the larger implementation pass is frozen.
