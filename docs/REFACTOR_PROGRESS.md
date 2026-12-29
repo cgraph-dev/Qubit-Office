@@ -1686,3 +1686,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Use the painted terrain boundary and scaled sprite bounds to assign forest trees and secondary pines to one cache. Keep new stems clear of transferred trunks. Fade slope lighting and thin the windbreak beside the airport approach.
 - [x] 68 tests across six suites and both TypeScript projects passed. Reviewed 28 Chrome atlas frames across eight locations including additional motion, rain, fog and snow samples at the upper and lower seam and airport verge. The initial straight shrub row was regrouped after screenshot review. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/saddleCrown.zip.
 - [ ] Other terrain joins, rear sprite occlusion outside the sampled forest, physical devices and full city integration remain open.
+
+### 2026-12-29 · Hillside trail and valley gardens
+- [x] Use flush ends for three stone connections to gravel. Keep the existing paths and routing. Separate western planters from grove stems. Reserve projected wind and shadow bounds around homes, rides and raised beds.
+- [x] Moved the campfire grove after its crown touched the shoulder in the first capture. Inspected 34 Chrome frames at nine locations with additional motion and weather at four. Compared the campfire, orchard and valley frontage in ~/Projects/Qubit-City-Review/map-audit/verges/orchardEdge.jpg. Logs and captures in orchardEdge.zip alongside it.
+- [x] 73 tests in seven suites and both TypeScript projects passed.
+- [ ] Other terrain joins, rear sprite occlusion outside the sampled views, physical devices and full city integration remain open.
