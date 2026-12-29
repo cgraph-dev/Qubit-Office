@@ -79,13 +79,27 @@ export function creekMargins(c:C,trail:Path2D){
 }
 
 export function creekTimber(c:C){
+  // Clip the cast shadow of both decks to the flowing channel. Use the
+  // same world-space light for the north-south and east-west crossings.
+  c.save();
+  c.beginPath();
+  for(const {x,y,length,vertical} of creekDecks){
+    const w=creekHalfWidth;
+    if(vertical)c.rect(x-w+4,y,2*w,length);
+    else c.rect(x,y-w+4,length,2*w);
+  }
+  c.clip();
+  c.strokeStyle='#1328437a';
+  c.lineWidth=26;
+  c.stroke(new Path2D(creekChannel));
+  c.restore();
   for(const {x,y,length,vertical} of creekDecks){
     c.save();
     c.translate(x,y);
     if(vertical)c.rotate(Math.PI/2);
     const w=creekHalfWidth;
-    c.fillStyle='#13284366';
-    c.fillRect(vertical?3:-2,vertical?-w+2:-w+3,length+3,2*w+1);
+    c.fillStyle='#29273547';
+    c.fillRect(0,-w-1,length,2*w+2);
     // Taper the thresholds to the gravel width. The upper landing joins stone.
     for(const end of [0,length]){
       c.save();c.translate(end,0);
@@ -136,6 +150,17 @@ export function creekLife(c:C,t:number,night:number){
     c.fillRect(-1,0,1.6+2*shimmer,.65);
     if(i%4===0)c.fillRect(-2,1.4,1.6,.5);
     c.restore();
+  }
+  // Short, broken reflections start outside the downstream rail.
+  for(const {x,y,length,vertical} of creekDecks){
+    for(let i=0;i<6;i++){
+      const drift=Math.sin(t*2.7+i*1.6);
+      const along=length/2+drift*2+i%3-1;
+      const across=creekHalfWidth+5+i*1.45;
+      c.fillStyle=i%2?'#baf6fc78':'#92e8f480';
+      if(vertical)c.fillRect(x-across,y+along-2,1,4+drift);
+      else c.fillRect(x+along-2,y+across,4+drift,1);
+    }
   }
   if(night>.01)for(const {x,y,length,vertical} of creekDecks){
     for(const a of [0,length])for(const d of [-creekHalfWidth,creekHalfWidth])

@@ -11,7 +11,8 @@ import { coversCrane } from './quayPlan';
 import { finishPiers } from './pierJoints';
 import { coversTramDeck } from './throughTram';
 import { canopyClearance } from './canopyClearance';
-import { bridgeKerb, riverBed } from './fireflyRiver';
+import { forestFootprint } from './forestBounds';
+import { bridgeKerb, cascadeBanks, riverBed } from './fireflyRiver';
 import { passageLayers, tradingGallery } from './passages';
 import { planBlocks } from '../../art/town/blocks';
 import { roadspec } from './roadProfiles';
@@ -111,6 +112,8 @@ export function* coast(
   const clearing=new Path2D(`M${gateX} ${gateY+6} C${gateX} ${gateY-4} 116 196 113 176 Q108 154 133 146`);
   const campEdge=new Path2D();
   campEdge.arc(133,146,19,0,Math.PI*2);
+  campEdge.moveTo(78,228);
+  campEdge.arc(51,228,27,0,Math.PI*2);
   campEdge.rect(86,170,10,16);
   campEdge.rect(108,186,38,16);
   const woodRoom=canopyClearance(c,[
@@ -169,7 +172,10 @@ export function* coast(
     )) return;
     if (Math.abs(x - 111) < 18 && Math.abs(y - 179) < 15) return;
     if (kind === 'tree' || kind === 'pine' || kind === 'flowers' || kind === 'bush') {
-      if (x<185 && y<265 && !woodRoom(x,y,k*(s.width+.1*s.ay),s.ay*k/groundPitch))return;
+      if(x<185 && y<320){
+        const {width,rise,drop}=forestFootprint(s.width,s.height,s.ay,k,groundPitch);
+        if(!woodRoom(x,y+drop,width,rise+drop))return;
+      }
       if (residentialPlot(x, y)) return;
       if (pondFootprint(x,y)) return;
       // The trunk may be outside the fire ring while the crown hides a seat.
@@ -605,6 +611,7 @@ export function* coast(
     for (let i = 0; i < 6; i++) r(x - 7.5 + i * 2.7, 133, 1.5, 8, cream);
     r(x - 7, 130, 6, 1, cream);
   }
+  cascadeBanks(c);
   bridgeKerb(c,riverBridge,1);
   for (const [x, y] of [...verticalCrossings, ...crossings]) {
     const vertical = verticalCrossings.some(([u, v]) => u === x && v === y);

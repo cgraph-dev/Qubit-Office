@@ -3,7 +3,7 @@ import { isLagoonPier, lagoonHalfWidth } from './geography';
 import { windowFrame } from './windowFrame';
 import { roofGallery } from './blockDepth';
 import { clearOfJoint, freeMarinaEdge } from './pierJoints';
-import { riverCurrent, shelves } from './fireflyRiver';
+import { riverCurrent, shelfEdges, shelves } from './fireflyRiver';
 import { tools } from '../../world/render/drawingTools';
 import { streetRoom } from './streetRooms';
 import { groundFinish } from '../../art/town/surfaces';
@@ -699,35 +699,38 @@ export function sea(c: C, t: number) {
     }
     c.drawImage(tile, 36, 34);
   } else headrace(c, t);
-  for (const {x,y:cy} of shelves) {
-    for (let i = 0; i < 16; i++)
-      r(x[18] - 11 + i * 1.35, cy + 18 + Math.sin(t * 4 + i) * 2, 4, 2, i % 2 ? '#eeffff' : '#9ae6ea');
+  c.save();
+  // Stagger the two impacts. Taper the foam as it enters the lower pool.
+  for(const [index,shelf] of shelves.entries()){
+    const x=shelf.x[18],y=shelf.y+18;
+    for(let i=0;i<15;i++){
+      const d=i-7;
+      const phase=t*4+i*2.7+index*3;
+      const u=x+d*1.35+Math.sin(phase)*.7;
+      const v=y+Math.sin(phase*.6)*1.1;
+      r(u-1,v,2.4,1.6,i%2?'#eeffff':'#9ae6ea');
+      const f=(t*1.65+i*.37+index*.5)%1;
+      if(i%2)r(u+d*f*.28,v-11*f*(1-f),1,1,'#ddffffbf');
+    }
+    if(index)for(let j=0;j<3;j++){
+      const f=(t*.86+j/3)%1;
+      c.beginPath();c.ellipse(x+3*f,y+1+f*5,4+6*f,1+1.6*f,.19,0,Math.PI);
+      c.strokeStyle='rgba(190,255,255,'+(.78*(1-f))+')';c.lineWidth=.65;c.stroke();
+    }
   }
+  c.restore();
 }
 
 function headrace(c: C, t: number) {
-  const r = pen(c);
-  // The headrace follows the bend of the stream, then pours over two
-  // rock shelves. Each moving ribbon starts at the lip and ends in foam.
-  for (const {x:centers,y:cy} of shelves) {
-    for (const d of [-1, 1])
-      for (let i = 0; i < 5; i++) {
-        const x = centers[i*4] + d * (12 + (i % 2) * 3) - 5,
-          y = cy + i * 4 - 4;
-        r(x, y, 11, 11, '#484056');
-        r(x + 1, y, 9, 8, '#776052');
-        r(x + 1, y, 4, 7, '#967963');
-        r(x, y - 2, 11, 4, '#496343');
-        r(x + 1, y - 2, 8, 2, '#92ba57');
-      }
-    for (let i = 0; i < 19; i++) {
-      const x = centers[i];
-      r(x - 10, cy + i, 21, 2, '#137ea3');
-      r(x - 8, cy + i, 18, 2, '#35bdd6');
-      for (let j = 0; j < 6; j++) {
-        const f = (t * 25 + j * 13) % 19;
-        r(x - 8 + j * 3, cy + i, 2, 2, i < 2 || Math.abs(i - f) < 3 ? '#d8fcff' : '#76dcee');
-      }
+  const r=pen(c);
+  // Paint each scanline once, including the step shared by the two falls.
+  for(const [i,{centre:x,y,width:w}] of shelfEdges.entries()){
+    r(x-w,y,w*2+1,1,'#197ba3');
+    r(x-w+2,y,w*2-3,1,'#39bbd1');
+    for(let j=0;j<6;j++){
+      const phase=(i-(t*25)%19+j*13+19)%19;
+      const u=x+Math.round((j-2.5)*(w-2)/2.8);
+      r(u-1,y,2,1,i<2||Math.abs(i-17)<2||Math.abs(phase)<4?'#d8fcff':'#76dcee');
     }
   }
 }

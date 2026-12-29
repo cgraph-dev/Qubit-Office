@@ -40,3 +40,20 @@ it('joins the cascade and lower pool without moving the navigation survey', () =
       expect(Math.abs(x - streamPoint(0, u).x)).toBeLessThan(0.65);
     }
 });
+
+it('joins the two rock shelves without any scanline crossing the road railing',async()=>{
+  const {shelfEdges,cascadeBanks,fallsAt}=await import('./fireflyRiver');
+  const {riverBridge}=await import('./geography');
+  const rail=riverBridge[1]+20+4.2;
+  const painted=new Set<number>();
+  const c={save(){},restore(){},fillRect(_x:number,y:number){painted.add(y)}};
+  cascadeBanks(c as unknown as CanvasRenderingContext2D);
+  expect([...painted]).toEqual(shelfEdges.map(p=>p.y));
+  expect(shelfEdges[0].y).toBeGreaterThan(rail);
+  expect(shelfEdges.at(-1)?.y).toBe(streamPoint(0,1).y);
+  for(const [i,p] of shelfEdges.entries()){
+    expect(p.y).toBe(shelves[0].y+i);
+    expect(Math.abs(p.centre-fallsAt(p.y))).toBeLessThanOrEqual(.5);
+    expect(p.width).toBeLessThan(13);
+  }
+});
