@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A calçada do jardim agora alcança as duas trilhas do delta. As entradas ganharam lanternas, cercas e sebes, com espaço para as copas das árvores.
 - As pontes levadiças abrem mais cedo para o iate. Os acessos ganharam guarda-corpos, marcas de espera e sinais com reflexos na água.
 - As árvores do delta respeitam a profundidade dos bosques e as margens. A entrada da mansão ganhou canteiros, grades e uma transição de pedra para a trilha.
 - A feira ganhou acesso direto aos dois píeres da marina. Os postes e a boia do lado leste deixam a passagem livre.

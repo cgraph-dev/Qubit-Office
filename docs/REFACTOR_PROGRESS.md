@@ -1441,3 +1441,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome samples at 53e8f832 and de9b7874. Six locations, 22 frames per version including both yacht passages and night rain. See ~/Projects/Qubit-City-Review/map-audit/verges/liftRun.zip and liftRun-comparison.jpg.
 - [x] 448 tests in 48 suites, fleet, typecheck and production build passed. Geography, sidewalk and mainland passed before the final timing and lighting revisions.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · Southern garden walks
+- [x] Joined both gravel approaches to the stone sidewalk, protected delta tree crowns from the district layer and added hedges, fencing and paired lanterns. Extended the west paving clip after the first capture exposed a diagonal cut.
+- [x] Compared Chrome samples at 413dfcaa and b9ee9919 across six locations. Captured 28 frames per version. See ~/Projects/Qubit-City-Review/map-audit/verges/botanicRun.zip and botanicRun-comparison.jpg.
+- [x] 449 tests in 48 suites, typecheck and production build passed. Geography, sidewalk, mainland and fleet passed before the final paving clip and lantern art changes.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
