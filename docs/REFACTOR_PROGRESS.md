@@ -1393,3 +1393,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Captured 22 Chrome frames each at 8ffc3269 and 99b4dbf3. Earlier frames at left in ~/Projects/Qubit-City-Review/map-audit/verges/lagoonRun-comparison.jpg. Captures and logs in lagoonRun.zip alongside it.
 - [x] Build, typecheck, geography, sidewalks, mainland and 436 tests across 47 suites passed. Sampled 360 phases per circuit for bank, planting and flock clearance.
 - [ ] Physical devices, unsampled island joins and exhaustive animation and overlay combinations remain unverified.
+
+### 2026-12-29 · Farm mills and market
+- [x] Set crops back from the full rotor sweep and stall roofs. Integrated farm sash windows, timber doors, lanterns and independently turning sails. Adjusted the orchard row and centred the gravel approaches after the first captures.
+- [x] Captured 28 Chrome frames per revision at 4d39d5ed and 6d3b1757. Reviewed both mills and the stalls across day, night, movement, rain, snow and fog. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/farmRun.zip and farmRun-comparison.jpg.
+- [x] 437 tests across 47 suites, build and typecheck passed after correction. Mainland, geography and sidewalks passed before the final artwork adjustment.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
