@@ -1597,3 +1597,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] At eb4076ab both benches accepted desktop clicks and emulated 390×844 taps in Chrome demo, with held reservations and exact arrival from parking. 57 focused tests across five suites and TypeScript passed.
 - [x] Inspected the two landing approaches, crossings and parking. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/hillLinkRun.zip and hillLinkRun-comparison.jpg. Earlier views from creek and pickups.
 - [ ] Physical devices, unsampled joins and the full city integration matrix remain open.
+
+### 2026-12-29 · Hillside fountain
+- [x] Connect all four garden approaches around the basin, recess four reservable benches and separate trees from planters. Keep the 16 cottage porches on the residential layer.
+- [x] Captured six Chrome views by day and night at fbcc0465 and 872675db. Inspected selected frames including the revised planters and gates. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/hillCourtRun.zip and hillCourtRun-comparison.jpg.
+- [x] 58 tests across five suites, TypeScript and sidewalk audit passed.
+- [ ] Physical devices, unsampled terrain joins and full city integration matrix remain open.
