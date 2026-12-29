@@ -1307,3 +1307,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Connected the picnic terrace to the zoo gate, boardwalk and south sidewalk. Opened both deck landings and connected the fountain seat to the visitor network.
 - [x] Passed 337 tests across 35 suites, typecheck, production build, mainland, sidewalk (2,352 pairs) and geography checks (53,993 walking cells). Inspected 18 day/night views and the comparison. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/cloister-review.png and cloister-comparison.png (before above, after below). Logs alongside.
 - [ ] Continue the eastern waterfront clearance review beyond the zoo toward the pool and beach. Concurrent closures and traffic during parking remain unverified.
+
+### Pool and resort waterfront | 29c2c603
+- [x] Removed a duplicate cove spur and routed the promenade around the shuttle turn outside the beach footprint. Connected the park waiting seat and kept lamp bases off both timber approaches.
+- [x] Drew the boardwalk after the joining mainland terrain. Inspected twelve final day/night frames in ~/Projects/Qubit-City-Review/map-audit/verges/eastBend-review.png. Compare the bottom two rows with eastBend-beforePlanks.png.
+- [x] Final typecheck, production build and 339 tests in 35 suites passed. Fleet, mainland, sidewalks (2,352 pairs) and geography (53,996 cells) passed on the corrected routes before the last paint-order change. Logs alongside the images.
+- [ ] Review the remaining south pier and tree clearance along the rail line. Simultaneous traffic and closures during parking still need coverage.
