@@ -183,3 +183,17 @@ it('keeps both passing lanes on the walk grid and clears the hull through each t
   }
   expect(estateWalk.slice(0,2)).toEqual([ferryDecks[1].x,ferryDecks[1].shore]);
 });
+
+it('keeps the channel buoy outside the turning envelope of both yachts', async()=>{
+  const {buoys}=await import('./seaLife');
+  const {coastalPose,coastalLeg,voyage}=await import('./yacht');
+  // Maximum projected bow radius plus the marker, drift and reflection.
+  for(const [pose,leg] of [[shuttle,voyage],[coastalPose,coastalLeg]] as const){
+    let margin=Infinity;
+    for(let i=0;i<60*leg;i++){
+      const {x,y}=pose(i/30);
+      for(const [u,v] of buoys)margin=Math.min(margin,Math.hypot((x-u)/61,(y-v)/39));
+    }
+    expect(margin).toBeGreaterThan(1);
+  }
+});

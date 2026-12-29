@@ -179,6 +179,11 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         const views=[
           ['hillMeadow',496,-935,2.4],['hillDeck',172,-532,2.6],['hillReturn',620,-534,2.6],
           ['railVerge',4,308,2.1],['curveVerge',0,436,2.1],['dockVerge',0,628,2.1],
+          ['inletBuoy',2176,694,1.95],['inletHead',2300,732,1.9],['inletBend',2244,768,2.4],['inletTop',2392,822,1.85],
+          ['inletGrove',2318,929,1.75],['inletPass',2400,996,1.4],['inletGarden',2460,1088,1.75],
+          ['inletFork',2344,1184,2.1],['inletSteps',2480,1280,2.25],['inletWest',2344,1280,2.25],
+          ['inletRocks',2402,1374,1.85],['inletMouth',2444,1440,1.45],['inletPoint',2356,1490,2.2],
+          ['inletWide',2400,1080,.4],
           ['shipGate',196,716,2.4],['shipHeader',150,766,2.45],['shipRail',156,822,2.55],
           ['shipWide',148,761,1.3],['shipWest',84,800,3.8],['shipEast',228,800,3.8],
           ['ferryMain',1816,670,3],['ferryVilla',2112,761,3],['ferryLane',1960,718,1.28],
@@ -415,7 +420,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
                 frames[name+'-dock'+dt]=canvas.toDataURL();
               }
             }
-            if(['quayBank','lowCreek','hillToe','ridgeSeam','ridgeJoin','airNorth','arenaCove','shelfReef','tideTerrace','tideJoin','tideBend'].includes(name) && label==='day'){
+            if(['inletHead','inletPass','inletRocks','inletPoint','quayBank','lowCreek','hillToe','ridgeSeam','ridgeJoin','airNorth','arenaCove','shelfReef','tideTerrace','tideJoin','tideBend'].includes(name) && label==='day'){
               c.reset();paint(x,y,t+1.9,'none',hour,z);
               frames[name+'-surge']=canvas.toDataURL();
             }

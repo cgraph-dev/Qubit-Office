@@ -132,6 +132,13 @@ export function paintLifts(c:Brush,t:number,night:number){
       c.fillStyle='#303046';c.fillRect(34,-12,9,29);
       c.fillStyle='#867571';c.fillRect(35,-11,7,25);
       c.fillStyle='#eed1a1';c.fillRect(35,-11,7,2);
+      // Project a short reflection below the footing, keeping both
+      // ends inside the channel even where the bank turns inland.
+      for(let j=0;j<4;j++){
+        const drift=Math.sin(t*2.6+side+j*1.9);
+        c.fillStyle=j%2?'#a4f3e7a6':'#17405d72';
+        c.fillRect(hinge-10+drift*1.5,17+j*1.8,5+drift,.9);
+      }
       fixedDeck(c,end);
       c.lineJoin='round';
       c.beginPath();c.moveTo(hinge,7);c.lineTo(hinge-reach,7-rise);
@@ -151,6 +158,13 @@ export function paintLifts(c:Brush,t:number,night:number){
         }
       }
       c.restore();
+      // The axle stays horizontal in screen space as the leaf rises.
+      for(const row of [-10,10]){
+        c.fillStyle='#18273b';c.fillRect(hinge-3,row-2,6,5);
+        c.fillStyle='#547286';c.fillRect(hinge-2.5,row-1.6,5,3);
+        c.fillStyle='#bdd5db';c.fillRect(hinge-2.5,row-1.6,5,.75);
+        c.fillStyle='#ffc86b';c.fillRect(hinge-1,row-.8,2,2);
+      }
       bridgeLights(c,t,night,closed);
       c.restore();
     }

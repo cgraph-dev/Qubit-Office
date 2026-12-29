@@ -6,17 +6,37 @@ const knots=[
   [842,1476,-26,-30],[748,1472,-41,16],[596,1536,-49,29],
   [350,1556,-88,31],[100,1336,-38,-138],
 ];
-const segments=knots.slice(1).map(([x,y,u,v],i)=>{
-  const [a,b,h,k]=knots[i];
-  return [a,b,a+h,b+k,x-u,y-v,x,y];
-});
-export const gardenBank=segments.map(p=>'C'+p.slice(2).join(' ')).join(' ');
+function curves(points:number[][]){
+  return points.slice(1).map(([x,y,u,v],i)=>{
+    const [a,b,h,k]=points[i];
+    return [a,b,a+h,b+k,x-u,y-v,x,y];
+  });
+}
+function commands(segments:number[][]){
+  return segments.map(p=>'C'+p.slice(2).join(' ')).join(' ');
+}
+const segments=curves(knots);
+export const gardenBank=commands(segments);
+
+// Travel with land on the right, so the seaward normal also works on the
+// opposite bank. The first and last controls meet the adjoining coast.
+const estate=curves([
+  [2216,780,28,1],[2304,718,36,-7],[2362,768,0,42],
+  [2358,1176,14,92],[2388,1410,15,40],knots[0],
+]);
+const resort=curves([
+  [2512,1440,-102,0],[2452,1272,-8,-80],[2450,976,13,-113],
+  [2446,780,-10,-56],[2456,650,15,-34],
+]);
+export const estateBank=commands(estate);
+export const resortBank='M2512 1440 '+commands(resort);
+export const tideBridges=[[2344,736,2456,736],[2344,1280,2480,1280]];
 
 // Uniform distances along the shoreline keep the foam speed and spacing
 // independent of the length and curvature of each cubic.
-function samples(){
+function samples(segments:number[][]){
   const points=[];
-  let x=knots[0][0],y=knots[0][1],travel=0,next=0;
+  let x=segments[0][0],y=segments[0][1],travel=0,next=0;
   for(const [a,b,h,k,p,q,u,v] of segments){
     for(let i=1;i<=200;i++){
       const t=i/200,s=1-t;
@@ -32,7 +52,16 @@ function samples(){
   }
   return points;
 }
-export const bankSamples=samples();
+export const bankSamples=samples(segments);
+export const inletSamples=[samples(estate),samples(resort)];
+// Distance along the waterline is stable across zoom levels. Exclude the
+// fixed deck, pier reflections and raised leaves before painting any pass.
+const reaches=inletSamples.map(bank=>bank.map(({x,y,nx,ny},i)=>{
+  const clear=tideBridges.every(([,v])=>Math.abs(v-y)>32);
+  const weight=clear?Math.max(0,Math.min(1,i/9,(bank.length-1-i)/9,
+    ...tideBridges.map(([,v])=>(Math.abs(v-y)-32)/18))):0;
+  return {x,y,nx,ny,weight};
+}));
 type C=CanvasRenderingContext2D;
 
 function stone(c:C,x:number,y:number,r:number){
@@ -49,6 +78,19 @@ function stone(c:C,x:number,y:number,r:number){
 }
 
 export function gardenShoals(c:C){
+  for(const bank of reaches)for(const [i,{x,y,nx,ny,weight}] of bank.entries()){
+    if(weight<.6)continue;
+    const shelf=Math.sin(i*.115)+.6*Math.cos(i*.19);
+    if(shelf>.48 && i%3===0){
+      const size=(2.3+shelf*1.35+Math.sin(i*2))*weight;
+      const inset=2+2*Math.sin(i*1.7);
+      stone(c,x+nx*inset,y+ny*inset,size);
+      if(i%2)stone(c,x+nx*6+ny*3,y+ny*6-nx*3,size*.48);
+    }else if(i%2===0){
+      c.fillStyle=i%4?'#d89c647f':'#fff3c4';
+      c.fillRect(x+nx*2,y+ny*2,1.45,.85);
+    }
+  }
   for(const [i,{x,y,nx,ny}] of bankSamples.entries()){
     if(i<12||i>bankSamples.length-12)continue;
     const shelf=Math.sin(i*.071)+.6*Math.cos(i*.12);
@@ -76,6 +118,35 @@ export function gardenBreakers(c:C,t:number,night:number){
       c.lineTo(x+d*nx,y+d*ny);
     }
     c.stroke();
+  }
+  c.restore();
+}
+
+
+// Two staggered bands of reflected sky follow the tide. Draw before the
+// yacht so the hull and its wake always occlude the ripples.
+export function inletSurf(c:C,t:number,night:number){
+  c.save();
+  c.lineCap='round';
+  for(const bank of reaches){
+    for(let i=0;i+6<bank.length;i+=7){
+      const strength=Math.min(bank[i].weight,bank[i+6].weight);
+      if(!strength)continue;
+      const phase=t*1.6-i*.11+Math.cos(i*.09);
+      const crest=.5+.5*Math.sin(phase);
+      for(const outer of [false,true]){
+        c.globalAlpha=strength*(1-night*.62)*(outer ? .14+.18*crest : .16+.55*crest);
+        c.strokeStyle=outer?'#81ebe0':'#edfff8';
+        c.lineWidth=outer?1.6:.6+.55*crest;
+        c.beginPath();
+        for(let j=0;j<=(outer?3:6);j++){
+          const {x,y,nx,ny}=bank[i+j+(outer?2:0)];
+          const d=(outer?19:12)+2*Math.cos(phase)+Math.sin((i+j)*.47+t);
+          c.lineTo(x+nx*d,y+ny*d);
+        }
+        c.stroke();
+      }
+    }
   }
   c.restore();
 }

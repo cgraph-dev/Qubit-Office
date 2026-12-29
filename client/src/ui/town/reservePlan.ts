@@ -1,13 +1,11 @@
-import { gardenBank } from './gardenCoast';
+import { gardenBank, estateBank, resortBank } from './gardenCoast';
 import { valleyPaths } from './valley';
 import { beachPier, farmLanding, lagoonPier, lagoonFork } from './geography';
 // Plan units, shared between the coast, navigation mesh and chart.
 export const silverRange={x:1960,y:-242,w:884,h:572};
 export const tidalGardens={x:1352,y:1336,w:2520,h:640};
 // The fairway remains open from the marina and estate to the southern sea.
-export const estateBank='C2244 781 2254 728 2304 718 Q2362 708 2362 768 C2364 944 2344 1084 2358 1176 S2362 1340 2388 1410 Q2398 1452 2356 1490';
-export const resortBank='M2512 1440 C2410 1440 2460 1352 2452 1272 S2436 1104 2450 976 Q2464 860 2446 780 Q2434 700 2456 650';
-export const tideBridges=[[2344,736,2456,736],[2344,1280,2480,1280]];
+export { estateBank, resortBank, tideBridges } from './gardenCoast';
 export const deltaShore=[
   // The farm is the inland neck of the western peninsula. Keep the
   // lighthouse inlet open and leave the central ferry basin clear.

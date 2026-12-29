@@ -1,4 +1,4 @@
-import { gardenShoals } from './gardenCoast';
+import { gardenShoals, inletSamples } from './gardenCoast';
 import { deckLandings, deckRadius } from './deckProfile';
 import { bridgeBeacons, outletLight } from './alpineCrossings';
 import { districtShore } from './expansion';
@@ -285,6 +285,7 @@ export function* buildDelta(){
   // The garden is painted after this tile. Screen the complete sprite
   // against its curved corners, including the shadow below the trunk.
   const gardenRoom=canopyClearance(c,[{path:new Path2D(districtShore),radius:1,solid:true}]);
+  const bankRoom=canopyClearance(c,[{path:land,radius:4}]);
   function plant(x:number,y:number,k:number,palm:boolean){
     const s=streetProp('tree',x,y);
     const cell=rootCell(x,y);
@@ -295,6 +296,7 @@ export function* buildDelta(){
     if(!c.isPointInPath(land,3*x,root) ||
       !c.isPointInPath(land,3*x-bank,root) || !c.isPointInPath(land,3*x+bank,root) ||
       !c.isPointInPath(land,3*x,root-bank) || !c.isPointInPath(land,3*x,root+bank))return;
+    if(x>2200 && !fitsPlant(bankRoom,s,x,y,k))return;
     if(x>2400 && y<1140 && !fitsPlant(gardenRoom,s,x,y,k))return;
     if(!fitsPlant(room,s,x,y,k))return;
     roots.add(cell);
@@ -383,6 +385,18 @@ export function* buildDelta(){
     if(!c.isPointInPath(land,px,py)||c.isPointInStroke(land,px,py))continue;
     if(c.isPointInStroke(walk,px,py)||c.isPointInStroke(walk,px,py-48))continue;
     if(grove()>.22)plant(a,b,.6+.42*grove(),false);
+  }
+  // Small groves follow the dry shoulder instead of a rectangular scatter.
+  // Leave the garden terrace, the lift approaches and existing roots intact.
+  for(const bank of inletSamples){
+    for(let i=12;i<bank.length-10;i+=4){
+      const {x,y,nx,ny}=bank[i];
+      if((x>2400 && y<1100) || Math.sin(i*.077)<-.2)continue;
+      const inset=26+6*Math.cos(i*.32);
+      const u=Math.round(x-nx*inset),v=Math.round(y-ny*inset);
+      if(trees.some(tree=>Math.hypot(u-tree.x,v-tree.y)<12))continue;
+      plant(u,v,.63+.1*Math.sin(i),i%12===0);
+    }
   }
   // Orchard windbreaks flank the grain rows. Keep both mills and the
   // approaches to the bridges free of branches.

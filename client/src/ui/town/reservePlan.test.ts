@@ -321,3 +321,20 @@ it('keeps the continuous garden bank clear of every southern trail shoulder',asy
   expect(clearance).toBeGreaterThan(15);
   expect(turn).toBeGreaterThan(.98);
 });
+
+it('keeps the inlet surf on the channel side of both banks and follows the orchard bend',async()=>{
+  const {inletSamples,bankSamples}=await import('./gardenCoast');
+  const [west,east]=inletSamples;
+  for(const bank of inletSamples){
+    for(let i=1;i<bank.length;i++){
+      const a=bank[i-1],b=bank[i];
+      expect(Math.hypot(a.x-b.x,a.y-b.y)).toBeCloseTo(3,1);
+      expect(a.nx*b.nx+a.ny*b.ny).toBeGreaterThan(.97);
+    }
+  }
+  for(const p of west)if(p.y>780 && p.y<1400)expect(p.nx).toBeGreaterThan(.9);
+  for(const p of east)if(p.y>780 && p.y<1300)expect(p.nx).toBeLessThan(-.9);
+  const a=west.at(-1)!,b=bankSamples[0];
+  expect(Math.hypot(a.x-b.x,a.y-b.y)).toBeLessThan(3.1);
+  expect(a.nx*b.nx+a.ny*b.ny).toBeGreaterThan(.99);
+});

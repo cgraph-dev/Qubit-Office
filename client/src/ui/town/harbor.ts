@@ -1,4 +1,4 @@
-import { gardenBreakers } from './gardenCoast';
+import { gardenBreakers, inletSurf } from './gardenCoast';
 import { lakeReturns } from './alpineCrossings';
 import { pierReflections } from './resortWalk';
 import { coveRipples } from './resortCove';
@@ -889,14 +889,15 @@ function* buildHarbor() {
     } else paintLand(c);
     c.save();
     c.scale(2, 2);
-    coastalYacht(c,t);
-    drawTerrainFx(c, t);
 
     // Bounds are in half-scale art coordinates. Cull only entire effects
     // including the widest drift, keeping the global phase on re-entry.
     const visible = (x: number, y: number, right: number, bottom: number) =>
       view.e + right * 2 * view.a >= 0 && view.e + x * 2 * view.a < w &&
       view.f + bottom * 2 * view.d >= 0 && view.f + y * 2 * view.d < h;
+    if(visible(2188,622,2540,1518))inletSurf(c,t,night);
+    coastalYacht(c,t);
+    drawTerrainFx(c, t);
     if(visible(1170,-980,1990,-310))riverLight(c,t,night);
     if(visible(1800,-350,2450,0))valleyReflections(c,t,night,true);
     if(visible(80,1316,2380,1650))gardenBreakers(c,t,night);
