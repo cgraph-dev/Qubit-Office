@@ -1614,3 +1614,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Separate gravel paths from the stone grid and porch walks serving 26 homes. Keep five orchard benches off through routes and light their bays and two valley seats. Reserve Hillside approaches in forest placement.
 - [x] 61 tests across five suites and TypeScript passed at b660cce6. Sidewalk scan at 74f6c930 before the canopy-only correction. Inspected selected Chrome renders including east descent after removing overlapping trees. Nine views, 26 frames in ~/Projects/Qubit-City-Review/map-audit/verges/valleyStone.zip. Earlier garden samples compared in valleyStone-comparison.jpg.
 - [ ] Remaining terrain joins, physical devices and full city integration matrix.
+
+### 2026-12-29 · Alpine crossings and lake circuit
+- [x] Add side routes and illuminated rail ends to five spans. Place three seats off the trail and protect the planting around the lake inlet and outlet. Smooth the downstream bend and follow it with the animated current.
+- [x] At 92ac046c all 66 focused tests across six suites passed, along with TypeScript and the sidewalk audit. Inspected selected day, night and rain frames. Captured 34 frames from 12 views in ~/Projects/Qubit-City-Review/map-audit/verges/alpineJoin.zip. Earlier lake captures and new bend details in alpineJoin-comparison.jpg.
+- [ ] Live multi-agent passing on the new routes, remaining citywide terrain joins, physical devices and full integration matrix.
