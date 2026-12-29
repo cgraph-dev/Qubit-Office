@@ -1815,4 +1815,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Shared both boarding lanes, light mounts and deck geometry with the walk grid. Added outer quay guards and water glints, paved the estate approach and moved planting clear of the route.
 - [x] The first visual pass found a bench in the approach and buoys too close to the flags. Moved them, shifted the mainland berth to expose the gangway and matched the shore tangents at the eastern bend.
 - [x] 471 tests passed in 26 focused suites and both TypeScript projects passed. Reviewed 15 day/night pairs and six docking frames. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/southPass.zip.
-- [ ] Follow the shore east from the estate bend through the garden inlet. Physical devices and exhaustive island-wide coverage remain open.
+- [x] Follow the shore east from the estate bend through the garden inlet. See below.
+
+### 2026-12-29 · Garden inlet and lift bridges
+- [x] Both banks share curves with their rock beds and animated reflections. Reserve moving leaves and path shoulders before planting. Add pivot caps and pier glints.
+- [x] Moved the channel buoy off the coastal yacht stern. The first relocation failed the turn clearance regression. The final placement clears both routes at 30 samples per second.
+- [x] 473 tests passed across 26 suites. Both TypeScript projects passed. Chrome evidence includes 20 day and night pairs and 16 additional bridge, wake and wave phases in ~/Projects/Qubit-City-Review/map-audit/verges/inletPass.zip.
+- [ ] Continue east along the garden and marina connection. Physical devices and exhaustive island-wide coverage remain open.
