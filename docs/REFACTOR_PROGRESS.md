@@ -1495,3 +1495,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome samples for 9cc15958 and cdc25276. Replaced miniature trees inside the loop with a hedge after inspection. Five views and 22 frames per version in ~/Projects/Qubit-City-Review/map-audit/verges/gateRun.zip and gateRun-comparison.jpg.
 - [x] 460 tests across 48 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · East lake crossing and dune entrance
+- [x] Connect the diagonal to the east crossing through a two-bench garden. Test both approaches for both gardens. Close the taper between curb and paving, bring sand to the landing and clip shallow water to the seaward side.
+- [x] Moved the planter off the diagonal after inspection. Compared Chrome samples for 22ed5ac9 and 373c920b. Six views and 28 frames per version in ~/Projects/Qubit-City-Review/map-audit/verges/rimRun.zip and rimRun-comparison.jpg.
+- [x] 461 tests across 48 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.

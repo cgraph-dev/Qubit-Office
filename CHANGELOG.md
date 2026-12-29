@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O acesso leste à praia ganhou calçamento contínuo, jardim iluminado e dois bancos. A cor da água rasa agora fica no mar.
 - Um caminho junto às quadras liga a travessia ao lago por um jardim iluminado com dois bancos.
 - As três quadras de tênis ganharam redes, alambrados, iluminação e acessos ligados à calçada, com dois novos bancos.
 - A orla norte ganhou um mirante com bancos e dois acessos. Os três estacionamentos do lago agora têm calçadas entre as entradas, setas e corredores alinhados aos carros. Os postes ficam fora das travessias.
