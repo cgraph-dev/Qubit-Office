@@ -177,6 +177,13 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       if(campus==='west'){
         // Close views of the arts district and both station approaches.
         const views=[
+          ['hillMeadow',496,-935,2.4],['hillDeck',172,-532,2.6],['hillReturn',620,-534,2.6],
+          ['railVerge',4,308,2.1],['curveVerge',0,436,2.1],['dockVerge',0,628,2.1],
+          ['quayTurn',-14,720,1.6],['quayBank',-96,558,1.35],['lowWest',-81,354,1.45],
+          ['lowBay',-80,160,1.4],['lowBend',-65,4,1.6],['lowCreek',-4,-120,1.95],
+          ['lowCut',-65,-256,1.65],['lowTunnel',-30,-350,2.1],['lowBluff',-26,-486,1.6],
+          ['hillToe',96,-570,2.3],['hillCross',264,-352,2.3],['hillNorth',540,-480,2.1],
+          ['hillSouth',540,-224,2.15],['hillEast',776,-352,2.1],['hillWide',378,-337,.58],
           ['ridgeToe',108,-748,1.35],['ridgeSurf',145,-1070,1.2],['ridgeIce',612,-1604,1.15],
           ['summitSurf',940,-1778,1.2],['summitLip',1470,-1670,1.05],['ridgeHook',1800,-1540,1.2],
           ['ridgeDrop',1996,-1312,1.3],['ridgeSeam',2072,-1124,1.9],['ridgeBay',2250,-970,1.65],
@@ -396,7 +403,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
             if(name.endsWith('Parking')||name==='airportWest'||name==='cityCourt')city.parking.advance(3,[]);
             c.reset();paint(x,y,t,'none',hour,z);
             frames[name+'-'+label]=canvas.toDataURL();
-            if(['ridgeSeam','ridgeJoin','airNorth','arenaCove','shelfReef','tideTerrace','tideJoin','tideBend'].includes(name) && label==='day'){
+            if(['quayBank','lowCreek','hillToe','ridgeSeam','ridgeJoin','airNorth','arenaCove','shelfReef','tideTerrace','tideJoin','tideBend'].includes(name) && label==='day'){
               c.reset();paint(x,y,t+1.9,'none',hour,z);
               frames[name+'-surge']=canvas.toDataURL();
             }

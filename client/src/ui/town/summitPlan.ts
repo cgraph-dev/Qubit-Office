@@ -1,4 +1,4 @@
-import { mountainBank } from './northernCoast';
+import { mountainBank, toeCurve } from './northernCoast';
 import { ridgeParking } from './parkingPlan';
 
 // Plan units. The southern saddle tucks underneath the existing snow line.
@@ -7,7 +7,7 @@ export const summitShore=mountainBank+
   ' L2032 -1044 L2156 -900 Q2268 -744 2100 -632 '+
   'C2144 -560 2160 -320 1980 -292 Q1612 -208 1388 -268 '+
   'C1200 -268 1072 -254 896 -268 Q524 -324 332 -392 '+
-  'C148 -384 100 -462 96 -540 C94 -618 159 -647 112 -696Z';
+  'C148 -384 84 -462 96 -570 '+toeCurve+'Z';
 const basin='Q1028 -956 992 -1064 C938 -1184 1148 -1216 1212 -1156 C1272 -1100 1396 -1220 1440 -1092';
 export const summitLake='M1192 -960 '+basin+' C1488 -976 1292 -900 1192 -960Z';
 // Open at the bridge. Fill closes beneath the planks while the stroke
@@ -89,7 +89,12 @@ export const summitPaths=[
   [544,-788,...lodgeSteps,lodge.x+4,lodgeSteps[1],548,-788],
   [...meadowWest,412,meadowDeck.lane,meadowDeck.left,meadowDeck.lane,
     meadowDeck.right,meadowDeck.lane,568,meadowDeck.lane,...meadowEast],
-  ...meadowSeats.map(([x,y])=>[x,meadowDeck.lane,x,y]),
+  // Return along the deck on the inside of the lanterns. Each seat
+  // retains its direct approach and a second exit to the through lane.
+  ...meadowSeats.map(([x,y],i)=>{
+    const aisle=x+(i? -12:12);
+    return [x,meadowDeck.lane,x,y,aisle,y,aisle,meadowDeck.lane];
+  }),
   [1536,-876,1504,-612],
   [1024,-604,1024,-448],
   ...cottageGates,

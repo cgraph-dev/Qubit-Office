@@ -1,4 +1,4 @@
-import { mountainBank, saddleBank } from './northernCoast';
+import { lowlandBank, mountainToe, mountainBank, saddleBank } from './northernCoast';
 import {track} from './streetTrack';
 import {airportStart,airportBank,lakeAxis,lakeCrossings,lakeShore,lakeShoreStart} from './stadiumPlan';
 
@@ -261,14 +261,30 @@ function bankPoints(path:string,end:{x:number;y:number}){
 const capePoints=bankPoints(lakeShoreStart+lakeShore+eastCape,strand[0]);
 const runwayPoints=bankPoints(airportStart+airportBank,capePoints[0]);
 const saddlePoints=bankPoints(saddleBank,runwayPoints[0]);
-const northPoints=[...bankPoints(mountainBank,saddlePoints[0]),...saddlePoints,...runwayPoints,...capePoints];
+const ridgePoints=bankPoints(mountainBank,saddlePoints[0]);
+const toePoints=bankPoints(mountainToe,ridgePoints[0]);
+const northPoints=[...bankPoints(lowlandBank,toePoints[0]),...toePoints,
+  ...ridgePoints,...saddlePoints,...runwayPoints,...capePoints];
 const northSteps=northPoints.length;
-export const tideLine=[...northPoints,...strand].map(({x,y},i,line)=>{
+const coastline=[...northPoints,...strand].map(({x,y},i,line)=>{
   const a=line[Math.max(0,i-5)],b=line[Math.min(line.length-1,i+5)];
   const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
   const step=i-northSteps;
   const exposure=step<0?i/32:(x-4340)/80;
   return {x,y,nx:dy/len,ny:-dx/len,fade:Math.max(0,Math.min(1,exposure)),step};
+});
+// In concave coves outward normals converge. Restrict the outer wash
+// before it can double back on itself, easing over the adjacent samples.
+export const tideLine=coastline.map((p,i)=>{
+  let spread=1;
+  if(p.step<0)for(let j=Math.max(1,i-9);j<=Math.min(i+9,northSteps-1);j++){
+    const a=coastline[j-1],b=coastline[j+1];
+    const turn=(a.nx*b.ny-a.ny*b.nx);
+    if(turn>=0)continue;
+    const radius=Math.hypot(b.x-a.x,b.y-a.y)/Math.hypot(b.nx-a.nx,b.ny-a.ny);
+    spread=Math.min(spread,.78*radius/31+Math.abs(i-j)/12);
+  }
+  return {...p,spread};
 });
 // Only the sandy strand hosts shells, the rocky spit and deck approaches.
 export const waveLine=tideLine.slice(northSteps);

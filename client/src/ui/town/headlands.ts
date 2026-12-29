@@ -1,3 +1,6 @@
+import { northTide } from './southBeachPlan';
+import { lowlandBank } from './northernCoast';
+import { sandShoulder } from './airportMeadow';
 import { lakeBays, lakeMargins } from './alpineCrossings';
 import { streamBed } from './glacialFlow';
 import { paintParking } from './parking';
@@ -42,10 +45,8 @@ import { headlandNorth } from './stadiumPlan';
 export const rimNorth = 584;
 export const margin = { side: 156, north: headlandNorth, south: 48 };
 
-export const ridgeLand =
-  'M3 773 Q-38 767 -34 680 C-29 598 -146 632 -120 480 C-113 430 -117 367 -78 310 ' +
-  'Q-152 215 -74 127 C-42 85 -143 9 -67 -57 Q-14 -89 36 -112 C62 -124 57 -134 26 -139 ' +
-  'C-36 -149 -122 -120 -120 -268 C-142 -354 -78 -366 -76 -438 Q-68 -536 42 -536 Q98 -536 94 -582 C138 -532 182 -596 302 -560 Q378 -530 452 -546 C514 -530 554 -566 634 -556 C752 -532 824 -572 854 -536 Q874 -526 884 -504 ' +
+export const ridgeLand = lowlandBank+
+  ' C138 -532 182 -596 302 -560 Q378 -530 452 -546 C514 -530 554 -566 634 -556 C752 -532 824 -572 854 -536 Q874 -526 884 -504 ' +
   'C912 -548 1050 -472 1210 -531 Q1410 -586 1556 -430 C1652 -386 1620 -570 1832 -534 Q1940 -500 2064 -538 ' +
   'C2256 -582 2402 -416 2352 -308 Q2300 -228 2376 -156 L2350 -84 ' +
   'C2330 -34 2384 20 2370 106 Q2356 154 2372 244 C2392 332 2348 349 2364 427 ' +
@@ -83,6 +84,8 @@ export function* headlands() {
   meadowMaterial(c, land);
   yield;
   dryCoast(c);
+  const shore=new Path2D(lowlandBank);
+  sandShoulder(c,shore);
   const river = new Path2D(ridgeRiver);
   const trail=trailPath(ridgeFootpaths);
   stroke(river, 35, '#496749');
@@ -376,12 +379,41 @@ export function* headlands() {
     edges.rect(...deckBounds([x,y,x+(vertical?0:length),y+(vertical?length:0)],2));
   }
   // Check the paved approach beyond each trail endpoint as well as the road.
+  // Reserve the entire swaying crown beside the moving surf, tunnel
+  // cuttings and curb. The road surface includes its raised outer lip.
+  // Reserve the west edge of the city from the tunnel to the quay.
+  // The outside curb extends past x=0 on the commercial bend.
+  edges.rect(-6,0,36,773);
+  edges.rect(-74,-234,52,55);
+  edges.rect(814,-378,52,52);
   const room=canopyClearance(c,[
+    {path:shore,radius:5},
+    {path:north,radius:26},
     {path:trailPath(hillWalks),radius:11},
     {path:edges,radius:1,solid:true},
     {path:trail,radius:8},{path:new Path2D(hillRoad),radius:19},
     {path:river,radius:14},{path:cascade,radius:28},{path:alpine,radius:12}
   ]);
+  // The scrub follows the bank rather than the rectangular map tile.
+  // Reserve each grouping before the wind-animated forest is generated.
+  const ledges=new Path2D();
+  for(const {x,y,nx,ny,step} of northTide){
+    if(y<=-540 || x>0 || step%5 || Math.cos(step*.09)+Math.sin(step*.22)<.28)continue;
+    const distance=18+3*Math.sin(step*.64);
+    const u=x-nx*distance,v=y-ny*distance;
+    if(u> -14 || !probe(land,u+margin.side,v+rimNorth,true)||!room(u,v+3,17,14))continue;
+    const rock=streetProp('rock',u,v,Math.abs(step)%4);
+    const size=.41+.11*Math.cos(step*.48);
+    ledges.rect(u-9,v-11,18,14);
+    c.fillStyle='#15393148';c.beginPath();c.ellipse(u,v,7,2,0,0,Math.PI*2);c.fill();
+    c.drawImage(rock.canvas,u-rock.ax*size,v-rock.ay*size,rock.width*size,rock.height*size);
+    for(let i=0;i<5;i++){
+      const base=u-7+i;
+      c.beginPath();c.moveTo(base-1,v);c.lineTo(base+i-2,v-4-2*Math.sin(step+i));c.lineTo(base+1,v);
+      c.fillStyle=i%2?'#b7c969':'#477846';c.fill();
+    }
+  }
+  const clearLedges=canopyClearance(c,[{path:ledges,radius:1,solid:true}]);
   const forest: { x: number; y: number; k: number; ax: number; ay: number; canvas: HTMLCanvasElement }[] = [];
   yield;
   for (let y = -556; y < 770; y += 9) {
@@ -437,6 +469,7 @@ export function* headlands() {
       }
       if ((b< -440 || a>2300) && nearParking(a,b,s.width*k,height))continue;
       if(!room(a,b+drop,width,height+drop))continue;
+      if(a<20 && !clearLedges(a,b+drop,width,height+drop))continue;
       const density = canvas.width / s.width;
       forest.push({ x: a, y: b, k: k / density, ax: s.ax * density, ay: s.ay * density, canvas });
     }

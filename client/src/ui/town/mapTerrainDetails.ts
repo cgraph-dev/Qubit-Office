@@ -59,5 +59,14 @@ export function meadowMaterial(c: CanvasRenderingContext2D, shore: Path2D) {
   c.globalAlpha = 0.42;
   c.fillStyle = meadow;
   c.fill(shore);
+  // Firefly Woods straddles the city and headland caches. Shade the
+  // meadow in world space before paths, water and vegetation are drawn.
+  const shade=c.createRadialGradient(54,130,22,54,130,172);
+  shade.addColorStop(0,'#1c563acc');
+  shade.addColorStop(1,'#23623c00');
+  c.globalAlpha=1;
+  c.fillStyle=shade;
+  c.clip(shore);
+  c.fillRect(-118,-42,344,344);
   c.restore();
 }

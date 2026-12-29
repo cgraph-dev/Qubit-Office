@@ -564,9 +564,9 @@ let northShelves: {path:Path2D;tint:string}[]|undefined;
 export function northShallows(c:C){
   northShelves??=([[31,'#28aaa94d'],[19,'#54dfce61'],[11,'#99ffe64d']] as const).map(([depth,tint])=>{
     const path=new Path2D();
-    for(const {x,y,nx,ny,fade,step} of northTide){
+    for(const {x,y,nx,ny,fade,step,spread} of northTide){
       const taper=Math.min(fade,-step/54);
-      const width=depth*taper*(.83+.12*Math.sin(step*.07)+.05*Math.cos(step*.2));
+      const width=depth*spread*taper*(.83+.12*Math.sin(step*.07)+.05*Math.cos(step*.2));
       path.lineTo(x+nx*width,y+ny*width);
     }
     for(let i=northTide.length-1;i>=0;i--)path.lineTo(northTide[i].x,northTide[i].y);
@@ -606,7 +606,7 @@ export function coastalWaves(c:C,t:number){
     c.lineWidth=1.5+j*.3;c.beginPath();
     let connected=false;
     let previous=-Infinity;
-    for(const range of visibleRanges)for(const {x,y,nx,ny,fade,step:i} of range.points){
+    for(const range of visibleRanges)for(const {x,y,nx,ny,fade,spread,step:i} of range.points){
       if(i!==previous+1)connected=false;
       previous=i;
       if(x<left||x>right||y<top||y>bottom||fade===0){
@@ -617,7 +617,7 @@ export function coastalWaves(c:C,t:number){
       // The north bank has a stone lip. Keep the inner wash outside it
       // and gradually lower the crest onto the sand at the cape.
       const lip=Math.min(1,Math.max(0,-i/40));
-      const offset=(i<0?1:fade)*(4+j*10+swell+lip*(6-j*2-.45*swell));
+      const offset=(i<0?spread:fade)*(4+j*10+swell+lip*(6-j*2-.45*swell));
       const u=x+nx*offset,v=y+ny*offset;
       if((u>=bx && u<=bx+bw && v>=by && v<=by+bh)||
          (i>=0 && Math.abs(u-pierAxis)<20)||Math.cos(phase)+1.2<j*.44+2.2*(1-fade)){

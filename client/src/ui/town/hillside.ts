@@ -1,6 +1,6 @@
 import { edgedWalk } from './walkEdges';
 import { gardenFence, grove, hedge } from './gardenStreets';
-import { fairAccess, bluffSpurs, bluffWalks, bluffLights, bluffRails, bluffDecks, hillCircuit,hillEast,hillWest,hillLip,hillAvenue,hillBlocks,hillCrossings,hillHomes,hillRoad,hillWalks,hillTrailLinks,hillPorches } from './hillPlan';
+import { fairAccess, bluffSpurs, bluffWalks, bluffLights, bluffRails, bluffDecks, hillCircuit,hillEast,hillWest,hillLip,hillAvenue,hillBlocks,hillBars,hillMarks,hillTurns,hillHomes,hillRoad,hillWalks,hillTrailLinks,hillPorches } from './hillPlan';
 import { streetSurface,paintSurface } from './sidewalks';
 import { asphalt,sidewalkStone } from './streetMaterials';
 import { streetProp } from './streetProps';
@@ -37,22 +37,23 @@ export function hillGround(c:C){
   paintSurface(c,street,asphalt(c),true);
   c.save();
   const stripes=new Path2D();
-  stripes.rect(-88,-512,922,320);
-  for(const x of [28,264,540,776])for(const y of [-480,-352,-224]){
-    if(x===264||x===540||y===-352) stripes.rect(x-14,y-14,28,28);
+  for(const [x,y,u,v] of hillMarks){
+    stripes.moveTo(x,y);stripes.lineTo(u,v);
   }
-  for(const [x,y,u,v] of hillCrossings) stripes.rect((x+u)/2-8,(y+v)/2-8,16,16);
-  c.clip(stripes,'evenodd');
   c.lineCap='butt';
-  c.setLineDash([8,6]);
   c.strokeStyle='#ffdc91';
   c.lineWidth=1;
-  c.stroke(roads);
+  c.stroke(stripes);
+  for(const {path,pitch} of hillTurns){
+    c.setLineDash([pitch*.58,pitch*.42]);
+    c.lineDashOffset=-pitch*.21;
+    c.stroke(new Path2D(path));
+  }
   c.restore();
-  for(const [x,y,u,v] of hillCrossings){
+  for(const {x,y,across} of hillBars){
     c.save();
-    c.translate((x+u)/2,(y+v)/2);
-    if(x===u)c.rotate(Math.PI/2);
+    c.translate(x,y);
+    if(across)c.rotate(Math.PI/2);
     c.fillStyle='#ffefd2';
     for(let i=-11;i<12;i+=3)c.fillRect(i,-5,1.8,10);
     // Mark only the approaching lane, leaving a gap at the centreline.

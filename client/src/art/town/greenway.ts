@@ -15,11 +15,6 @@ type C = CanvasRenderingContext2D;
 export function promenadeGround(c: C) {
   const { box, oval, stroke } = tools(c);
   c.save();
-  const shade = c.createRadialGradient(54, 130, 22, 54, 130, 172);
-  shade.addColorStop(0, '#1c563acc');
-  shade.addColorStop(1, '#23623c00');
-  c.fillStyle = shade;
-  c.fillRect(0, 0, 245, 310);
   const apron = new Path2D(
     'M50 300V275Q50 235 96 235H136Q152 235 152 215V200L196 160H332L352 144H448L456 120H468V301H165L152 300Z',
   );

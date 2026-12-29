@@ -1803,3 +1803,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Correct the western tip and the horizontal snow cutoff seen in the initial captures. Cover every snow row in the high ridge regression and require a single fully exposed sample at each bank join.
 - [x] 369 tests passed in 20 focused suites. Client and server type checks passed after narrowing the snow painter's context type. Inspected 25 day/night view pairs and six additional wave phases. Initial and revised captures, comparison and logs are in ~/Projects/Qubit-City-Review/map-audit/verges/ridgeTide.zip.
 - [ ] Review remaining western lowland shore and road transitions beyond the mountain toe. Whole-island and physical-device verification remain open.
+
+### 2026-12-29 · Western lowlands and Hillside
+- [x] Continue the shared shore from the quay to the mountain toe. Reserve the full moving canopy along the water, rail portal and west curb. Move the Firefly Woods shade onto the world-space meadow.
+- [x] Fit full centre dashes around 19 crossings, five curves and the Hillside junctions. Keep both tunnel mouths aligned with the traffic path.
+- [x] The first sidewalk scan found four one-exit grid cells. Added return aisles within the existing meadow and bluff decks. The repeat scan found zero one-exit or isolated cells in the northern rows.
+- [x] Passed 413 tests across 22 suites after the deck fixes. Follow-up runs passed 174 tests for shading and 91 for shoreline curvature, including a new shelf-direction regression. Both TypeScript projects passed. Reviewed 27 day/night pairs and six additional wave phases in Chrome. Evidence and comparisons in ~/Projects/Qubit-City-Review/map-audit/verges/westTide.zip.
+- [ ] Continue along the southern quay and ferry approaches. Physical devices and exhaustive island-wide visual coverage remain open.

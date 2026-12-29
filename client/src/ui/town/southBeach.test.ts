@@ -74,7 +74,7 @@ it('fits the parkway trees between the crossing sidewalks and the two public pat
 });
 
 it('carries the tide continuously around the headland and out toward open water',()=>{
-  expect(tideLine[0]).toMatchObject({x:112,y:-696,fade:0});
+  expect(tideLine[0]).toMatchObject({x:3,y:773,fade:0});
   expect(waveLine[0]).toMatchObject({x:5952,y:156,fade:1});
   expect(waveLine.at(-1)?.fade).toBe(0);
   expect(waveLine.filter(p=>p.y<640).every(p=>p.nx>.9)).toBe(true);
@@ -458,7 +458,7 @@ it('carries unbroken high water past the northern terrace into the dune coast',a
   const {northTide}=await import('./southBeachPlan');
   const {seaPaving,eastLimit}=await import('./stadiumPlan');
   const path=track(seaPaving);
-  for(const [x,y] of [[2072,-1124],[2540,-1340],[4564,-184]]){
+  for(const [x,y] of [[96,-570],[112,-696],[2072,-1124],[2540,-1340],[4564,-184]]){
     expect(northTide.filter(p=>p.x===x && p.y===y && p.fade===1)).toHaveLength(1);
   }
   const joint=northTide.length-1;
@@ -485,5 +485,17 @@ it('keeps the curved promenade on the pedestrian grid and its four junctions pin
     const distance=Math.min(...path.map(p=>Math.hypot(p.x-x,p.y-y)));
     const pinned=lakeCrossings.includes(x)||x===seaTerrace.west||x===seaTerrace.east;
     expect(distance,[x,y].join(',')).toBeLessThan(pinned?1:6);
+  }
+});
+
+it('keeps the outer shelf advancing through the western inlet',()=>{
+  const west=tideLine.filter(p=>p.x<110 && p.y> -570);
+  expect(west.length).toBeGreaterThan(400);
+  for(let i=1;i<west.length;i++){
+    const a=west[i-1],b=west[i];
+    const dx=b.x-a.x,dy=b.y-a.y;
+    const ux=dx+31*(b.nx*b.spread-a.nx*a.spread);
+    const uy=dy+31*(b.ny*b.spread-a.ny*a.spread);
+    expect(dx*ux+dy*uy).toBeGreaterThan(0);
   }
 });

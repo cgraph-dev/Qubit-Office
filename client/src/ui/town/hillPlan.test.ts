@@ -365,3 +365,19 @@ it('serves every midway seat and ride without routing under the marquee',async()
   expect(lane.slice(-2)).toEqual([784,-64]);
   expect(lane.every((value,i)=>i%2===1||value===784)).toBe(true);
 });
+
+it('keeps whole centre dashes off the nineteen crossings and the central junctions',async()=>{
+  const {hillBars,hillMarks,hillTurns,hillAxes,hillAvenue}=await import('./hillPlan');
+  expect(hillTurns).toHaveLength(5);
+  expect(hillMarks.length).toBeGreaterThan(100);
+  for(const [x,y,u,v] of hillMarks){
+    expect(Math.hypot(u-x,v-y)).toBeGreaterThan(4);
+    for(const {x:a,y:b} of hillBars){
+      const distance=Math.hypot(Math.max(x-a,a-u,0),Math.max(y-b,b-v,0));
+      expect(distance).toBeGreaterThan(9);
+    }
+    for(const a of hillAxes){
+      expect(Math.hypot(Math.max(x-a,a-u,0),Math.max(y-hillAvenue,hillAvenue-v,0))).toBeGreaterThan(14);
+    }
+  }
+});
