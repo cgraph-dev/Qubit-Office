@@ -12,7 +12,7 @@ import { coconut } from './palm';
 import { drawStall, beachCounters, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
-import { duneAisles, loungerRows, courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, dunePalms, duneShades, marketPalms, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
+import { sandEdge, capeTufts, duneReturn, palmFeet, duneAisles, loungerRows, courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, dunePalms, duneShades, marketPalms, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
@@ -185,32 +185,51 @@ function beachAccess(c:C){
   }
 }
 
+function capeGrass(c:C){
+  const rand=mulberry32(1028);
+  const {oval,box}=tools(c);
+  for(const [i,p] of capeTufts.entries()){
+    if(i%2)continue;
+    const x=p.x+rand()*2-1,y=p.y;
+    oval(x,y,3,2,'#beaf64');
+    oval(x-1,y-1,2.4,1.8,'#9dac5a');
+    box(x+rand()*3,y,1.5,.7,'#ffe8ab');
+    if(i%8 || p.width<8)continue;
+    oval(x,y,3.8,1.2,'#76573666');
+    for(let d=-2;d<=2;d++){
+      const h=3+rand()*5;
+      c.beginPath();c.moveTo(x-1,y);c.lineTo(x+d*2,y-h);c.lineTo(x+1,y);
+      c.fillStyle=['#427a50','#98bd55','#dfcf69','#6b9b48','#3c7855'][d+2];c.fill();
+    }
+  }
+}
+
 export function southBeachGround(c:C){
-  if(!visible(c,156))return;
+  if(!visible(c,12))return;
   const {box,oval}=tools(c);
   const rand=mulberry32(932);
   c.save();
   // Trace the same shoreline as districtShore, then return under the
   // pavement. Leave the north lookout and its crossing on grass.
-  const sand=new Path2D(beachLine+bluffReturn+
+  const sand=new Path2D(sandEdge+bluffReturn+
     ' V752 Q4250 686 4448 724 C4620 728 4700 1004 4856 1030'+
     ' Q5280 1018 5480 981 C5572 944 5592 816 5544 784'+
-    ` Q${parkBend.east} ${parkBend.bottom} ${parkBend.east} ${parkBend.top} V188 Q5920 196 5952 156Z`);
-  const edge=new Path2D(beachLine);
+    ` Q${parkBend.east} ${parkBend.bottom} ${parkBend.east} ${parkBend.top}`+duneReturn);
+  const edge=new Path2D(sandEdge);
   const gradient=c.createLinearGradient(0,760,0,1480);
   gradient.addColorStop(0,'#ffdb98');gradient.addColorStop(.24,'#f3d09a');gradient.addColorStop(.75,'#ffe0a2');gradient.addColorStop(1,'#eeb976');
   c.lineJoin='round';
   function band(width:number,color:string){
-    const wash=c.createLinearGradient(surfWest,surfY(surfWest),5952,156);
+    const wash=c.createLinearGradient(surfWest,surfY(surfWest),5952,94);
     const clear=color.slice(0,7)+'00';
     wash.addColorStop(0,clear);wash.addColorStop(.045,color);
-    wash.addColorStop(.975,color);wash.addColorStop(1,clear);
+    wash.addColorStop(.97,color);wash.addColorStop(1,clear);
     c.lineWidth=width;c.strokeStyle=wash;c.stroke(edge);
   }
   // Close around open water so the shallow-water tint cannot spill onto
   // the planted headland or through the mouth of the dune walk.
   c.save();
-  c.clip(new Path2D(beachLine+' L4300 1800 H6100 V156 Z'));
+  c.clip(new Path2D(sandEdge+' L4300 1800 H6100 V12 Z'));
   band(68,'#45e2d844');band(38,'#9bfff196');
   c.restore();
   c.fillStyle=gradient;c.fill(sand);
@@ -245,11 +264,9 @@ export function southBeachGround(c:C){
   }
   for(let j=0;j<6200;j++)box(surfWest+rand()*(surfEast-surfWest),974+rand()*568,rand()*2+.5,.8,j%3?'#ac623431':'#fffad4ac');
   c.restore();
+  capeGrass(c);
   duneAccess(c);
-  for(const [i,{x,y,h}] of dunePalms.entries()){
-    const lean=i%2?1:-1;
-    coconut(c,x-lean*5*h/36,y+35*h/36,h,lean,0);
-  }
+  for(const {x,y,h,lean} of palmFeet)coconut(c,x,y,h,lean,0);
   for(const [i,{x,y}] of duneShades.entries())parasol(c,x,y,3+i*3);
   // The parkway and paths are painted later. Fit the full silhouettes,
   // including their shadows, between the finished paving edges.
@@ -557,7 +574,14 @@ export function southBeachLife(c:C,t:number,night:number){
     }
   }
   for(let j=0;j<3;j++){
-    c.strokeStyle=['#ffffffe0','#dcffffaa','#9afff280'][j];
+    const color=['#ffffffe0','#dcffffaa','#9afff280'][j];
+    // Fade the crests independently at the cape. Pulling their offsets
+    // to zero made three lines meet in a bright spike on the waterline.
+    if(top<222 && right>5900){
+      const wash=c.createLinearGradient(0,156,0,222);
+      wash.addColorStop(0,color.slice(0,7)+'00');wash.addColorStop(1,color);
+      c.strokeStyle=wash;
+    }else c.strokeStyle=color;
     c.lineWidth=1.5+j*.3;c.beginPath();
     let connected=false;
     for(let i=0;i<waveLine.length;i++){
@@ -566,9 +590,9 @@ export function southBeachLife(c:C,t:number,night:number){
         connected=false;continue;
       }
       const phase=i*.09-t*.97+j*2;
-      const offset=fade*(4+j*10+Math.sin(i*.18+t*1.6+j)*2+Math.sin(phase)*3);
+      const offset=(y<222?1:fade)*(4+j*10+Math.sin(i*.18+t*1.6+j)*2+Math.sin(phase)*3);
       const u=x+nx*offset,v=y+ny*offset;
-      if(Math.abs(u-pierAxis)<20||Math.cos(phase)+1.2<j*.44+1-fade){
+      if(Math.abs(u-pierAxis)<20||Math.cos(phase)+1.2<j*.44+(y<222?0:1-fade)){
         connected=false;continue;
       }
       if(connected)c.lineTo(u,v);else c.moveTo(u,v);

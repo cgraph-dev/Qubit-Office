@@ -397,3 +397,24 @@ it('links all ten east bend loungers to the curved walk without crossing vegetat
     }
   }
 });
+
+it('joins the cape and dune on the same shoreline with palms rooted above high water',async()=>{
+  const {capeBank,capeTufts,capeStart,eastCape,eastTide,palmFeet}=await import('./southBeachPlan');
+  const {districtShore}=await import('./expansion');
+  const {seaWalk,eastLimit}=await import('./stadiumPlan');
+  expect(districtShore).toContain(eastCape+eastTide);
+  const cape=track(capeStart+eastCape);
+  expect(Math.abs(cape.at(-1)!.angle-Math.PI/2)).toBeLessThan(.03);
+  expect(Math.abs(waveLine[0].ny)).toBeLessThan(.03);
+  const pavement=track('M'+seaWalk.slice(0,2).join(' ')+seaWalk.slice(2).map((u,i)=>(i%2?' ':' L')+u).join(''));
+  for(const [i,p] of capeBank.entries()){
+    if(i)expect(p.width).toBeGreaterThanOrEqual(capeBank[i-1].width);
+  }
+  for(const p of capeTufts){
+    expect(pavement.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>20)).toBe(true);
+  }
+  for(const {x,y,h} of palmFeet){
+    expect(waveLine.every(p=>Math.hypot(p.x-x,p.y-y)>23+13*h/36),[x,y].join(',')).toBe(true);
+  }
+  expect(waveLine.every(p=>p.x+29*p.nx<eastLimit)).toBe(true);
+});

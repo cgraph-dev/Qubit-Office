@@ -65,8 +65,8 @@ export const duneLights=[
   [5628,866],[5628,920],[5652,980],
 ];
 export const dunePalms=[
-  {x:east+55,y:260,h:23},{x:east+57,y:338,h:27},
-  ...[.09,.195,.303,.415,.535,.66,.78].map((t,i)=>({...dunePoint(t,60),h:29+i%3*3})),
+  {x:east+52,y:260,h:22},{x:east+54,y:338,h:24},
+  ...[.09,.195,.303,.415,.535,.66,.78].map((t,i)=>({...dunePoint(t,i===0?53:60),h:i===0?22:29+i%3*3})),
 ];
 // The beach narrows at the headland. Start past the pinch and keep
 // both the lounger feet and the canopy inside the dry sand.
@@ -94,7 +94,29 @@ export const duneAisles=duneShades.map(({x,y},i)=>{
   return {trail,seats,mat:approach.length>2,paths:[trail,...seats.map(([u,v])=>[u/2,feet,u/2,v/2])]};
 });
 export const duneSeats=duneAisles.flatMap(g=>g.seats);
-export const eastTide='Q5928 260 5960 374 C5984 524 5944 570 5952 636 ';
+// The headland and beach share a vertical tangent at the crossing.
+export const eastCape='C5904 67 5952 78 5952 156 ';
+export const eastTide='C5952 228 5954 300 5954 374 C5954 484 5940 570 5952 636 ';
+// Follow the shore inland with a widening strip of sand. Finish under
+// the paved return so a straight closing edge never reaches the sea.
+export const capeStart='M5856 12 ';
+export const capeBank=track(capeStart+eastCape).map(({x,y,angle})=>{
+  const t=Math.max(0,Math.min(1,(y-72)/84));
+  const width=18*t*t*(3-2*t);
+  return {x:x-width*Math.sin(angle),y:y+width*Math.cos(angle),width};
+});
+// Tuck the tail of the bank below the stone apron, tapering the
+// planted strip before it reaches the outer curb.
+const apron=track('M5934 156 Q5934 196 5912 196');
+const bankEdge=[...capeBank,...apron.map(({x,y})=>({x,y,width:18}))];
+export const capeTufts=bankEdge.filter(p=>p.width>=4 && (p.y<156||p.x>=5933));
+export const duneReturn=' V196 H5912 '+
+  bankEdge.slice().reverse().map(({x,y})=>'L'+x.toFixed(2)+' '+y.toFixed(2)).join(' ')+'Z';
+export const palmFeet=dunePalms.map(({x,y,h},i)=>{
+  // Lean the two narrowest palms toward the sea so their roots stay dry.
+  const lean=i<3||i%2?1:-1;
+  return {x:x-lean*5*h/36,y:y+35*h/36,h,lean};
+});
 export const southRoad='M4848 784V916Q4848 968 4900 968H5500Q5552 968 5552 916V784';
 export const crossings=[lakeCrossings[0],pierAxis,lakeCrossings[1]];
 export const sandGates=[4760,...crossings,5640];
@@ -190,6 +212,7 @@ const southernTurn='Q5940 820 '+surfEast+' '+surfY(surfEast)+' '+
   surfPoints.slice(0,-1).reverse().map(([x,y])=>'L'+x+' '+y.toFixed(2)).join(' ');
 export const southShore=southernTurn+bluffReturn;
 export const beachLine='M5952 156 '+eastTide+southernTurn;
+export const sandEdge=capeStart+eastCape+eastTide+southernTurn;
 // The mainland paints west to east. The tide approaches the same bank
 // from the east, so reverse the control points as well as the endpoints.
 const tip=[surfWest,surfY(surfWest)],crest=[4480,1080];
