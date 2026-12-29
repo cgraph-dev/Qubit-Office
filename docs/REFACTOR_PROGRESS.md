@@ -1708,3 +1708,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Separate opposing rows on the five horizontal crossings using sprite height and ground pitch. Ease back to the existing lane at both ends. Retain the grid, vertical spans and actor scale. Align planks, rails, light positions, wake origins and caption sides with deck orientation.
 - [x] 125 tests across eight focused suites and both TypeScript projects passed. In a local Chrome mock session all 42 trips crossed and arrived across seven spans. Inspected seven group frames and 24 terrain frames, including weather on both creek orientations. Before on left, after on right in ~/Projects/Qubit-City-Review/map-audit/verges/decks.jpg. Captures and logs in decks.zip alongside it.
 - [ ] The landing taper returns to closer spacing. Full animation coverage there, other terrain joins, citywide occlusion and physical device checks remain open.
+
+### 2026-12-29 · Bridge landing transitions
+- [x] Keep both rows separated to the last post on five horizontal decks. Use the same eight-unit taper for projected lanes and landing courses. Extend the creek vegetation exclusion to the ends. Preserve the walking grid.
+- [x] 125 tests across eight focused suites and both TypeScript projects passed. The local Chrome group run logged 42 crossings and arrivals across seven decks. Inspected 21 live entry, passing and exit frames and 24 terrain captures. See ~/Projects/Qubit-City-Review/map-audit/verges/landings.jpg and landings.zip.
+- [ ] Walkers still bunch visually on the single-file approaches at the fairground wheel. This pass sampled animation phases. Exhaustive phase coverage, other terrain joins, citywide vegetation occlusion and physical devices remain open.
