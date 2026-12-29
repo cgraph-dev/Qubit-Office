@@ -36,13 +36,14 @@ export const farmLights=[
 ];
 // Set the benches back from both bends. Each opening has two walk cells.
 export const lagoonSeats=[[272,1204],[536,1452]] as const;
-export const lagoonRails=[...lagoonSeats,[2680,1280]].flatMap(([x,y])=>[
+export const lagoonRails=lagoonSeats.flatMap(([x,y])=>[
   [x-44,x-18,y+3],[x+18,x+44,y+3],
-]);
+]).concat([[2644,2662,1271],[2698,2716,1271]]);
 // Each pair fans outward by 17 units plus the leaning crown and wind.
 export const bayPalms=[[588,1144],[1512,1116],[2216,976]] as const;
 export const bayPalmBounds={half:44,height:50};
-export const lagoonLights=[[2664,1294],[2696,1294],[418,1008],[446,1008],[320,1211],[484,1458],[398,1458]];
+export const lagoonLights=[[2664,1286],[2696,1286],[418,1008],[446,1008],[320,1211],[484,1458],[398,1458]];
+export const gardenSeatWalk=[2680,1312,2680,1292,2684,1292,2684,1312];
 export const deltaTrails=[
   ...millWalks,
   ...lagoonSeats.map(([x,y])=>[x,y+20,x,y,x+4,y,x+4,y+20]),
@@ -52,7 +53,7 @@ export const deltaTrails=[
   [508,1044,488,1116,520,1160,576,1184],
   [2016,944,2016,1184,1840,1184,1792,1240,1792,1352,1816,1440,1920,1480,2096,1480,2240,1492,2344,1424,2344,1280,2296,1184,2016,1184],
   [2480,1040,2480,1280,2344,1280],[2768,1040,2768,1256,2680,1312,2480,1280],
-  [2680,1312,2680,1292,2684,1292,2684,1312],
+  gardenSeatWalk,
   [1792,1352,1464,1352,1464,1216,1344,1216,1248,1240,928,1240,868,1300,868,1472,920,1472,1040,1472,1248,1472,1392,1520,1464,1480,1464,1352],
   [868,1352,656,1352,656,1216,576,1184,360,1224,232,1224,184,1304,216,1416,304,1472,592,1472,656,1424,656,1352],
   [1248,1472,1248,1240],[1080,1472,1080,1452,1084,1452,1084,1472],

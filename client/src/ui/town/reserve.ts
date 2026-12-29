@@ -14,7 +14,7 @@ import { groundTiles } from './groundTiles';
 import { streetProp } from './streetProps';
 import { datePalm } from './regional';
 import { gull } from './seaLife';
-import { farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,lagoonRails,farmLights,deltaTrails,deltaShore,lagoons } from './reservePlan';
+import { farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,lagoonRails,farmLights,gardenSeatWalk,deltaTrails,deltaShore,lagoons } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -161,7 +161,10 @@ export function* buildDelta(){
   c.scale(3,3);c.translate(0,-600);
   c.lineJoin=c.lineCap='round';
   const land=new Path2D(deltaShore.join(' ')),water=new Path2D(lagoons.join(' '));
-  const walk=trailPath(deltaTrails);
+  // The return column is a navigation lane, not another gravel cap.
+  // Stop both ends inside the through path at the bend.
+  const paths=deltaTrails.map(p=>p===gardenSeatWalk ? [2680,1308,2680,1292,2684,1292,2684,1308] : p);
+  const walk=trailPath(paths);
   // These decks are painted after the delta canopy. Reserve the actual
   // span plus the piles and the outer shadow, including the farm crossing.
   const borders=new Path2D();
@@ -206,7 +209,7 @@ export function* buildDelta(){
   for(const [left,y,right] of tideBridges)openings.rect((left+right)/2-38,y-17,76,34);
   c.clip(openings,"evenodd");
   c.beginPath();c.rect(0,600,marinaSeam,1084);c.clip();
-  ridgeTrail(c,walk,[...deltaTrails,gardenLink],.74,trailPath([gardenLink]),marinaScale);
+  ridgeTrail(c,walk,[...paths,gardenLink],.74,trailPath([gardenLink]),marinaScale);
   c.restore();
   paintCycleways(c,'delta');
   // Orchard windbreaks line the farm lane between the quay and the mill.
