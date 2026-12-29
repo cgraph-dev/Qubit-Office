@@ -4,7 +4,8 @@ import { streamBed } from './glacialFlow';
 import { nearParking } from './parkingPlan';
 import { canopyClearance } from './canopyClearance';
 import { ridgeLand } from "./headlands";
-import { landJoins, type SaddleTree } from './mainland';
+import { saddleOwner } from './saddleForest';
+import { landJoins, saddleTile, type SaddleTree } from './mainland';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { bed } from '../../art/town/horticulture';
 import { snowfield } from './biomes';
@@ -135,7 +136,7 @@ export function* buildSummit(layers: StreetLayer[]){
       room(x,y+drop,width,rise+drop) &&
       (y< -620 || clearLowerSlope(x,y+drop,width,rise+drop));
   }
-  const saddle=new Path2D(landJoins[0]);
+  const owner=saddleOwner(c,new Path2D(landJoins[0]),saddleTile);
   const saddleTrees:SaddleTree[]=[],foothills:SaddleTree[]=[];
   yield;
   const [lowerX,lowerY]=liftBase(0),[upperX,upperY]=liftBase(1);
@@ -208,14 +209,12 @@ export function* buildSummit(layers: StreetLayer[]){
       const tree=streetProp(kind,x,y,seed,true);
       const k=orchardScale(x,y,tree.ax,tree.ay,size);
       if(!k || onRock(x,y,tree.ax*k)||!fits(x,y,k,tree))continue;
-      // The connecting saddle is painted last. Give it ownership of whole
-      // trees near the join, never just the half on its side of the seam.
-      if(x>=1808 && y>=-970 && y< -596){
-        c.lineWidth=2*k*Math.hypot(tree.ax,tree.ay);
-        if(c.isPointInStroke(saddle,px,py)||c.isPointInPath(saddle,px,py)){
-          saddleTrees.push({x,y,k,tree});
-          continue;
-        }
+      const entry={x,y,k,tree};
+      const layer=owner(entry);
+      if(layer==='edge')continue;
+      if(layer==='saddle'){
+        saddleTrees.push(entry);
+        continue;
       }
       // Trees rooted below the visible toe belong in front of the rock.
       // Keep the entire crown on the same side of the depth cut as its root.
@@ -259,7 +258,10 @@ export function* buildSummit(layers: StreetLayer[]){
       if(c.isPointInStroke(trail,x*density,(y-top)*density))continue;
       const pine=streetProp('pine',x,y),k=.53+rand()*.65;
       if(onRock(x,y,pine.ax*k)||!fits(x,y,k,pine))continue;
-      foothills.push({tree:pine,x,y,k});
+      const entry={tree:pine,x,y,k};
+      const layer=owner(entry);
+      if(layer==='saddle')saddleTrees.push(entry);
+      else if(layer==='summit')foothills.push(entry);
     }
   }
   const foreground=foothills.filter(({tree,x,y,k})=>{

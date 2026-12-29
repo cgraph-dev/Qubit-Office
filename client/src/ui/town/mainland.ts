@@ -1,3 +1,4 @@
+import { stemClearance } from './saddleForest';
 import { coversTramDeck } from './throughTram';
 import { resortDeck } from './expansion';
 import { canopyClearance } from './canopyClearance';
@@ -46,8 +47,9 @@ export const ridgeLinks=[
   highApproach,
   [2180,-288,2272,-336,2296,-492,2232,-688,2456,-808],
 ];
+export const saddleTile={x:1780,y:-1380,w:1080,h:1368};
 const joinTiles=[
-  {x:1780,y:-1380,w:1080,h:1368,edges:[northBank,'M2512 -148 '+inletBank],paths:ridgeLinks},
+  {...saddleTile,edges:[northBank,'M2512 -148 '+inletBank],paths:ridgeLinks},
   {x:2584,y:896,w:2160,h:704,edges:[westBank,beachBank,marinaLip],paths:southLinks},
 ];
 
@@ -102,7 +104,14 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       c.save();c.clip(land);c.fillStyle=slope;c.fillRect(x,y,w,h);
       const forestLight=c.createLinearGradient(2390,0,2570,0);
       forestLight.addColorStop(0,'#82ac5900');forestLight.addColorStop(1,'#82ac59');
-      c.fillStyle=forestLight;c.fillRect(2390,y,172,510);c.restore();
+      // Match the slope fade at -800 instead of cutting the light off
+      // along a horizontal line behind the windbreak.
+      c.fillStyle=forestLight;
+      for(let v=y;v< -800;v+=2){
+        c.globalAlpha=Math.min(1,(-800-v)/150);
+        c.fillRect(2390,v,172,2);
+      }
+      c.restore();
     }
     c.lineJoin='round';
     if(index===0){
@@ -145,9 +154,10 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
         const {x:u,y:v,k,tree}=entry;
         c.lineWidth=24+k*tree.width;
         if(!c.isPointInStroke(trail,2*(u-x),2*(v-y)) &&
-           room(u,v,k*tree.width,k*tree.ay))trees.push(entry);
+           room(u,v+k*(tree.height-tree.ay),k*tree.width,k*tree.height))trees.push(entry);
       }
     }
+    const clearStem=stemClearance(trees);
     const random=mulberry32(191+x);
     for(let b=y+14;b<y+h;b+=12){
       for(let a=x+8;a<x+w;a+=14){
@@ -165,8 +175,13 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
         if(index===1 && (u<2820 && v<1344 || v<1100))continue;
         if(!belt && index===0 && v> -924 && u>2120 && Math.sin(u/56+v/75)+Math.cos(v/46)<.36)continue;
         if(random()<(index===0 && u>2420 && v< -905?.13:.18+.28*Math.sin(u/42+v/75)+.2*Math.cos(v/31)))continue;
-        const k=.62+.52*random();
-        const s=streetProp(random()<(index===0?.48:.12)?'pine':'tree',u,v,0,true);
+        const size=.62+.52*random();
+        const species=random()<(index===0?.48:.12)?'pine':'tree';
+        // Thin out towards the airport road. The lower fringe used to
+        // form a single straight line of full-height trees beside the bend.
+        const low=belt && u>2546+13*Math.cos(v/33)+Math.max(0,Math.min(1,(-v-780)/120))*33;
+        const k=low?size*.79:size;
+        const s=streetProp(low?'bush':species,u,v,low?Math.abs(u+v)%2:0,true);
         // Preserve the full upright sprite at cache boundaries. Check
         // its crown as well as its trunk against the rounded path.
         if(u-x<s.ax*k || x+w-u<(s.width-s.ax)*k ||
@@ -179,7 +194,9 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
           if(top<1100 && u+k*s.width/2>4230 && u-k*s.width/2<4530)continue;
           if(top<=landing+12 && u+k*(s.width-s.ax)>=left-10 && u-k*s.ax<=right+10)continue;
         }
-        if(!room(u,v,k*s.width,k*s.ay))continue;
+        if(index===0){
+          if(!clearStem(u,v,k*s.width)||!room(u,v+k*(s.height-s.ay),k*s.width,k*s.height))continue;
+        }else if(!room(u,v,k*s.width,k*s.ay))continue;
         trees.push({x:u,y:v,k,tree:s});
       }
       if((b-y-14)%240===0)yield;
