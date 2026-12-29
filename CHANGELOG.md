@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O caminho dos jardins ao clube náutico ganhou canteiros, cercas e iluminação. Rochas e ondas acompanham a costa e as copas respeitam a margem.
 - As margens do canal dos jardins ganharam curvas suaves, rochas, vegetação e ondas. As pontes levadiças ganharam eixos e reflexos, e a boia saiu da rota dos iates.
 - As duas paradas da balsa ganharam passarelas mais largas e luzes de embarque. A curva da orla acompanha o caminho da mansão e o cais de carga ganhou guarda-corpos.
 - As ondas agora chegam ao cais oeste. As faixas de Hillside acompanham as curvas e travessias, os bancos dos mirantes ganharam caminhos de volta e a sombra do bosque acompanha a margem.

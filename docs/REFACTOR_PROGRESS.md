@@ -1821,4 +1821,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Both banks share curves with their rock beds and animated reflections. Reserve moving leaves and path shoulders before planting. Add pivot caps and pier glints.
 - [x] Moved the channel buoy off the coastal yacht stern. The first relocation failed the turn clearance regression. The final placement clears both routes at 30 samples per second.
 - [x] 473 tests passed across 26 suites. Both TypeScript projects passed. Chrome evidence includes 20 day and night pairs and 16 additional bridge, wake and wave phases in ~/Projects/Qubit-City-Review/map-audit/verges/inletPass.zip.
-- [ ] Continue east along the garden and marina connection. Physical devices and exhaustive island-wide coverage remain open.
+- [x] Continue east along the garden and marina connection. See below.
+
+### 2026-12-29 · Garden walk and yacht club
+- [x] Share the three coastal curves with the shoals and wave passes. Check the crown and shadow against the exposed bank while allowing trees across the inland turf seam.
+- [x] Drop duplicate gravel passes at the marina approaches and reserve both planted borders before placing trees. Keep the existing walking grid and bench identities.
+- [x] 474 tests passed in 26 suites, including the new coast and path separation regression. Both TypeScript projects passed. Reviewed 26 day/night pairs, six wave phases and 32 weather and motion captures in ~/Projects/Qubit-City-Review/map-audit/verges/clubPass.zip.
+- [ ] Continue around the eastern beacon, pier returns and beach approach. Physical devices and exhaustive island-wide visual coverage remain open.
