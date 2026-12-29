@@ -5,7 +5,7 @@ import { fishingPier } from "./resortLayout";
 import { venueCurb } from "./parkingPlan";
 import { airportParking,paintParking } from './parking';
 import { campusParking } from './parkingPlan';
-import { dunePaving, duneWalk, marketWalk, surfPaths } from './southBeachPlan';
+import { dunePaving, duneWalk, marketWalk, deckPaths } from './southBeachPlan';
 import { expressArrows } from './roadMarkings';
 import { terminalY,terminalCrossings,airportStop } from './terminalPlan';
 import { tennisGates, seaTerrace, lakeCourts, lakeRim, stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate } from './stadiumPlan';
@@ -97,7 +97,7 @@ export function districtGround(layers: StreetLayer[]) {
   const walks = new Path2D(),porches=new Path2D();
   for (const line of [...avenues,...stadiumTrails]) {
     // The gate has a flush landing instead of a round path cap.
-    if(line===gateWalk || line===marketWalk || surfPaths.includes(line) || line===fishingPier)continue;
+    if(line===gateWalk || line===marketWalk || deckPaths.includes(line) || line===fishingPier)continue;
     if(tennisGates.includes(line)){
       porches.moveTo(line[0],line[1]);porches.lineTo(line[2],line[3]);continue;
     }

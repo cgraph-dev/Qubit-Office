@@ -4,7 +4,7 @@ import { northRidge } from './summitPlan';
 import { sailHarbor } from './soundPlan';
 import { silverRange,tidalGardens } from './reservePlan';
 import { hillside } from './hillPlan';
-import { southBeach } from './southBeachPlan';
+import { cafeFacing, southBeach } from './southBeachPlan';
 import { visibleActivity, visibleStreetLayer } from './streetVisibility';
 import { layoutCaptions, type StreetCaption } from './captionLayout';
 import { walkerTrace } from './trackedWalker';
@@ -207,6 +207,10 @@ export function chooseBench(
     if (bench === visitor) continue;
     const here = reserved.filter((r) => r.bench === bench);
     if (visitor && 'bench' in visitor && visitor.bench === bench) here.push(visitor);
+    if (cafeFacing.has(bench)) {
+      if (!here.length) vacant ??= { bench, side: 0 };
+      continue;
+    }
     if (here.length === 1) return { bench, side: -here[0].side };
     if (!here.length) vacant ??= { bench, side: -1 };
   }
@@ -1432,7 +1436,7 @@ export function cityMap(
       const held = Array.from(crowd.values()).flatMap(p => p.reservation ?? []);
       const open = chooseBench([bench], held, undefined, 0);
       if (!open) return;
-      if (e.detail && !held.some(r => r.bench === bench)) {
+      if (e.detail && open.side !== 0 && !held.some(r => r.bench === bench)) {
         const rect = seat.getBoundingClientRect();
         open.side = e.clientX > rect.left + rect.width / 2 ? 1 : -1;
       }
@@ -1808,7 +1812,7 @@ export function cityMap(
     const guest = crowd.get(guestId)!;
     const taken = new Set(Array.from(crowd.values(), w => w.reservation?.bench));
     const distance = ([x,y]: Bench) => Math.hypot(host.x-x,host.y-y) + Math.hypot(guest.x-x,guest.y-y);
-    const candidates = benches.filter(b => b !== seat?.bench && !taken.has(b) && !stopBenches.includes(b))
+    const candidates = benches.filter(b => b !== seat?.bench && !cafeFacing.has(b) && !taken.has(b) && !stopBenches.includes(b))
       .sort((a,b) => distance(a)-distance(b));
     for (const bench of candidates.slice(0,4)) {
       const a = walkTo(host, bench[0], bench[1], 2);
@@ -3166,7 +3170,7 @@ export function cityMap(
       const sprite = characterSprite({
         appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
         held: errand ? errand.held : carrying ?? outing?.held,
-        dir: spot?.stadium ? grandstand[spot.stadium-1].dir : swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? 'down' : p.dir),
+        dir: spot?.stadium ? grandstand[spot.stadium-1].dir : swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? cafeFacing.get(resting) ?? 'down' : p.dir),
         seated: lane!==undefined || !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait',
         pose: lane!==undefined ? 'sit' : swing || react || (hello && !quiet.checked) ? 'raise_hand' : errand ? errand.pose : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
         frame: stairs?.frame ?? (p.walk ? strideFrame(p) : Math.floor(clock * (outing?.pose === 'walk' ? 9 : 2))),

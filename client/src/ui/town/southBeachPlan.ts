@@ -91,7 +91,25 @@ export const surfBays=[-1,1].map(side=>{
   return {side,seat,racks,light:[at(24),aisle-14] as const,
     paths:[[pierAxis,aisle,at(128),aisle],[...seat,seat[0],aisle]]};
 });
-export const surfPaths=surfBays.flatMap(b=>b.paths);
+// Approach chairs from the sides of each parasol. Adjacent tables share
+// one approach, so no route threads through the table or a seated guest.
+export const cafeTables=marketSites.map(x=>[-48,0,48].map(dx=>({x:x+dx,y:1144})));
+export const cafeSeats=cafeTables.flat().flatMap(({x,y})=>
+  [-12,12].map(dx=>[2*(x+dx),2*y] as const));
+export const cafeFacing=new Map<readonly [number,number],'left'|'right'>(
+  cafeSeats.map((seat,i)=>[seat,i%2?'left':'right']));
+export const cafePaths=marketSites.flatMap((x,i)=>[-1,1].flatMap(d=>{
+  const y=cafeTables[i][0].y,inner=x+d*24,outer=x+d*68;
+  return [[inner,marketAisle,inner,y],[x+d*12,y,x+d*36,y],
+    [outer,marketAisle,outer,y,x+d*60,y]];
+}));
+export const marketHedges=marketSites.flatMap((centre,i)=>[-1,1].flatMap(d=>{
+  const gate=sandGates[d<0?i:i+1];
+  const x=(gate-d*15+centre+d*76)/2;
+  return [[1058,marketAisle-17],[marketAisle+20,1160]].map(([start,end])=>({x,start,end,gate,centre}));
+}));
+// These walking paths already have a timber surface and their own lighting.
+export const deckPaths=[...surfBays.flatMap(b=>b.paths),...cafePaths];
 export const southSeats=[
   [4876,1032],[5096,1032],[5304,1032],[5524,1032],
   ...lookoutSeats,
@@ -103,7 +121,7 @@ export const southWalks=[
   ...crossings.map(x=>[x,740,x,1184]),
   ...parkWalks.map(y=>[crossings[0],y,crossings[2],y]),
   marketWalk,
-  ...surfPaths,
+  ...deckPaths,
   [pierAxis,1184,pierAxis,pierEnd],
   ...lookoutSeats.map(([x,y])=>[pierAxis,pierEnd,x,pierEnd,x,y,pierAxis,y]),
   ...southSeats.slice(0,4).map(([x,y])=>[x,y,x,1016]),

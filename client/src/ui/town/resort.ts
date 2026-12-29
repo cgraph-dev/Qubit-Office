@@ -85,7 +85,7 @@ export function parasol(c: C, x: number, y: number, index:number) {
   const { box, oval } = tools(c);
   oval(x + 3, y, 17, 6, '#49243936');
   if (dining) {
-    for (const dx of [-11, 11]) {
+    for (const dx of [-12, 12]) {
       box(x + dx - 3, y - 3, 6, 7, ink);
       box(x + dx - 2, y - 2, 4, 4, '#edab66');
     }

@@ -12,7 +12,7 @@ import { coconut } from './palm';
 import { drawStall, beachCounters, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
-import { surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, dunePalms, duneShades, marketPalms, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
+import { cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, dunePalms, duneShades, marketPalms, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
@@ -207,6 +207,10 @@ export function southBeachGround(c:C){
     oval(x+6,y,16,4,'#a764435a');
     coconut(c,x,y,h,d,0);
   }
+  for(const {x,start,end} of marketHedges){
+    hedge(c,x,start,x,end);
+    gardenFence(c,x-4,x+4,end+4);
+  }
   for(const [i,x] of marketSites.entries()){
     // Match the pier timber. Leave a flush threshold at each end of the aisle.
     box(x-76,1054,155,114,'#763f3859');
@@ -239,7 +243,8 @@ export function southBeachGround(c:C){
     for(const [j,stall] of beachCounters[i].entries()){
       c.save();c.translate(stall.x,stall.y);c.scale(stall.scale,stall.scale);
       drawStall(c,stall);c.restore();
-      parasol(c,stall.x,1145,24+(i+j)%4);
+      const table=cafeTables[i][j];
+      parasol(c,table.x,table.y,24+(i+j)%4);
     }
     for(const d of [-1,1])bed(c,x+d*23-8,1161,16,i%3);
   }

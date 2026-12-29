@@ -281,3 +281,29 @@ it('keeps dune planting clear of the landing, pool and breaking waves',async()=>
     expect(edges.every(p=>Math.hypot(p.x-x,p.y-y)>22)).toBe(true);
   }
 });
+
+it('routes to all market chairs from the pier without crossing a tabletop',async()=>{
+  const {cafeSeats,cafeTables}=await import('./southBeachPlan');
+  const {benches}=await import('./harbor');
+  expect(new Set(cafeSeats.map(p=>p.join(','))).size).toBe(24);
+  for(const chair of cafeSeats){
+    expect(benches).toContain(chair);
+    expect(directions(pierAxis*2,pierEnd*2,...chair).slice(-2)).toEqual(chair);
+  }
+  for(const {x,y} of cafeTables.flat()){
+    for(let dx=-8;dx<=8;dx+=4)expect(network.walkable((x+dx)/4,y/4)).toBe(false);
+  }
+});
+
+it('keeps hedges and fence posts inside the sand strips on both sides of each ramp',async()=>{
+  const {marketHedges}=await import('./southBeachPlan');
+  const {lightSites}=await import('./nightNetwork');
+  const lights=lightSites();
+  expect(marketHedges).toHaveLength(16);
+  for(const {x,start,end,gate,centre} of marketHedges){
+    expect(Math.abs(x-gate)-6).toBeGreaterThan(15);
+    expect(Math.abs(x-centre)-6).toBeGreaterThan(76);
+    expect(end+5<marketAisle-8 || start-8>marketAisle+8).toBe(true);
+    expect(lights.some(p=>Math.abs(p.x-x)<9 && p.y>=start-8 && p.y-10<=end+5)).toBe(false);
+  }
+});
