@@ -105,6 +105,11 @@ if(!window.bayTrial && idle.size>=${count}){
         const panel=page.locator('.ui-drawer.is-open');
         const hero=panel.locator('.ui-agent-view .ui-hero__name');
         const inspect=i=>page.evaluate(n=>window.bayTrial.inspect(n),i);
+        // Recomputing the view rectangle can introduce sub-nanounit rounding.
+        const stable=([x,y,z],[a,b,c])=>{
+          assert.equal(z,c);
+          assert(Math.hypot(x-a,y-b)<1e-8,JSON.stringify({x,y,a,b}));
+        };
         const capture=name=>page.screenshot({path:out+'/'+name+'.png'});
         for(let i=0;i<6;i++){
           await page.evaluate(n=>window.bayTrial.aim(n),i);
@@ -122,7 +127,7 @@ if(!window.bayTrial && idle.size>=${count}){
             assert.equal(current.id,seated[j].id);
             assert.equal(await hero.innerText(),current.name);
             assert(current.open);
-            assert.deepEqual(current.camera,before.camera);
+            stable(current.camera,before.camera);
             const close=panel.locator('.ui-drawer__bar button');
             if(touch)await close.tap({timeout:3000});
             else await close.click({timeout:3000});
@@ -131,7 +136,7 @@ if(!window.bayTrial && idle.size>=${count}){
             const after=await inspect(j);
             assert.equal(after.id,undefined);
             assert(after.open);
-            assert.deepEqual(after.camera,before.camera);
+            stable(after.camera,before.camera);
             console.log('closed',j);
           }
           await capture('return-'+i);
