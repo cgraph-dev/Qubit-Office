@@ -1,22 +1,37 @@
 import { mulberry32 } from '../../../../shared/hash';
 
 export function ridgeTrail(c:CanvasRenderingContext2D,trail:Path2D,paths:readonly (readonly number[])[],scale=1,trunk?:Path2D,trunkScale=1,branches?:readonly (readonly number[])[]){
+  paintTrails(c,[{shape:trail,scale},...(trunk?[{shape:trunk,scale:trunkScale}]:[])],
+    paths,path=>branches&&!branches.includes(path)?trunkScale:scale);
+}
+
+type Line=readonly number[];
+type TrailGroup={paths:readonly Line[],scale:number};
+
+export function joinedTrails(c:CanvasRenderingContext2D,groups:TrailGroup[]){
+  const bands=groups.map(({paths,scale})=>({shape:trailPath(paths),scale}));
+  const widths=new Map(groups.flatMap(({paths,scale})=>paths.map(p=>[p,scale] as const)));
+  paintTrails(c,bands,Array.from(widths.keys()),path=>widths.get(path)!);
+}
+
+function paintTrails(c:CanvasRenderingContext2D,bands:{shape:Path2D,scale:number}[],
+  paths:readonly Line[],widthFor:(path:Line)=>number){
   c.save();
   c.lineJoin=c.lineCap='round';
-  // Paint each material across both widths before painting the next band.
+  // Paint each material across all widths before painting the next band.
   // This keeps the two shoulders out of the junction at the branch.
   function band(width:number,color:string){
     c.strokeStyle=color;
-    c.lineWidth=width*scale;c.stroke(trail);
-    if(trunk){c.lineWidth=width*trunkScale;c.stroke(trunk)}
+    for(const {shape,scale} of bands){c.lineWidth=width*scale;c.stroke(shape)}
   }
   c.save();c.translate(1,2);band(24,'#1f342948');c.restore();
   for(const [width,color] of [[23,'#665234'],[21,'#c89a5f'],[19,'#f1cb85'],[16,'#d5a467'],[11,'#dfb374']] as const){
     band(width,color);
   }
-  const grain=mulberry32(1728);
   for(const path of paths){
-    const grainScale=branches&&!branches.includes(path)?trunkScale:scale;
+    // A shared segment must carry the same texture in either terrain cache.
+    const grain=mulberry32(1728+path[0]*137+path[1]*977+path[2]*37+path[3]);
+    const grainScale=widthFor(path);
     let x=path[0],y=path[1],next=0;
     function segment(u:number,v:number){
       const dx=u-x,dy=v-y,length=Math.hypot(dx,dy);

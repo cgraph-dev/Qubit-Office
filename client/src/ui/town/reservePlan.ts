@@ -18,11 +18,29 @@ export const lagoonCircuits=[
   {x:442,y:1358,rx:35,ry:20,speed:.34},
   {x:2036,y:1312,rx:43,ry:23,speed:-.28},
 ] as const;
+function flockPhase(pool:number,bird:number,t:number){
+  const {speed}=lagoonCircuits[pool];
+  return speed*t+pool*2.1-Math.sign(speed)*bird*.64;
+}
 export function duckPosition(pool:number,bird:number,t:number){
   const {x,y,rx,ry,speed}=lagoonCircuits[pool];
-  const phase=speed*t+pool*2.1-Math.sign(speed)*bird*.64;
+  const phase=flockPhase(pool,bird,t);
   return {x:x+rx*Math.sin(phase),y:y+ry*Math.cos(phase),dir:Math.sign(speed*Math.cos(phase))||1};
 }
+// Sample behind the bird by arc length. A constant time offset would
+// shorten the wake at the narrow end of each elliptical circuit.
+export function wakePoint(pool:number,bird:number,t:number,distance:number){
+  const {rx,ry,speed}=lagoonCircuits[pool];
+  const phase=flockPhase(pool,bird,t);
+  const rate=(p:number)=>Math.hypot(rx*Math.cos(p),ry*Math.sin(p));
+  const mid=phase-Math.sign(speed)*distance/(2*rate(phase));
+  const age=distance/(Math.abs(speed)*rate(mid));
+  const p=phase-speed*age;
+  const {x,y}=duckPosition(pool,bird,t-age);
+  const k=Math.sign(speed)/rate(p);
+  return {x,y,nx:ry*Math.sin(p)*k,ny:rx*Math.cos(p)*k};
+}
+
 export const lagoons=[
   'M284 1312 C284 1240 398 1284 450 1240 C542 1190 640 1256 580 1312 Q532 1340 578 1380 C606 1456 432 1396 366 1420 Q246 1434 284 1312Z',
   'M1856 1300 C1874 1176 1972 1292 2060 1244 C2180 1160 2316 1240 2228 1308 C2176 1356 2316 1400 2180 1432 Q2096 1444 2024 1392 C1952 1336 1836 1412 1856 1300Z',
@@ -69,9 +87,21 @@ export const gardenBorders=[
 export const lagoonLights=[...gardenLamps,[2664,1286],[2696,1286],[418,1008],[446,1008],[320,1211],[484,1458],[398,1458]];
 // Keep the lookout off the through lane. The return column shares its pad.
 export const channelSeat=[2296,1168] as const;
-const [seatX,seatY]=channelSeat;
-export const channelSpur=[seatX,1184,seatX,seatY,seatX+4,seatY,seatX+4,1184];
-export const gardenSeatWalk=[2680,1312,2680,1292,2684,1292,2684,1312];
+// Keep the reservation order stable when moving a seat off the trail.
+// Both columns share one narrow gravel stem, even at a diagonal turn.
+export const deltaBays=[
+  ...lagoonSeats.map(([x,y])=>[x,y,y+20,4]),
+  [900,1440,1472,4],[1344,1188,1216,4],[1392,1492,1520,4],
+  [1920,1452,1480,4],[...channelSeat,1184,4],[2680,1292,1312,4],
+].map(([x,y,lane,offset])=>({
+  x,y,lane,offset,
+  route:[x,lane,x,y,x+offset,y,x+offset,lane],
+  stem:[x+offset/2,lane-4,x+offset/2,y+4],
+}));
+export const deltaSeats=deltaBays.map(({x,y})=>[x,y]);
+export const bayStems=deltaBays.map(b=>b.stem);
+export const bayRoutes=deltaBays.map(b=>b.route);
+export const bayLights=deltaBays.slice(2,6).flatMap(({x,y})=>[x-17,x+17].map(u=>[u,y+1]));
 export const villaGate={axis:2016,half:11,start:949,end:981};
 export const villaBeds=[
   [1884,1960],[1986,2002],[2030,2068],[2092,2166],
@@ -92,14 +122,13 @@ export const produceWalk=[farmAxis,landing,farmAxis,768,756,768,756,764,988,764,
 export const deltaTrails=[
   farmRide,
   ...millWalks,
-  ...lagoonSeats.map(([x,y])=>[x,y+20,x,y,x+4,y,x+4,y+20]),
+  ...bayRoutes,
   [920,1472,orchardLane.from,orchardLane.y,orchardLane.to,orchardLane.y,1080,1472],
   // Two ways round the orchard from the lighthouse down to the lagoon.
   [lagoonPier[2],lagoonPier[3],432,1024,368,1060,352,1140,360,1224],
   [508,1044,488,1116,520,1160,576,1184],
   [villaGate.axis,944,villaGate.axis,1184,1840,1184,1792,1240,1792,1352,1816,1440,1920,1480,2096,1480,2240,1492,2344,1424,2344,1280],
   [gardenLandings[0],1040,gardenLandings[0],1280,2344,1280],[gardenLandings[1],1040,gardenLandings[1],1256,2680,1312,2480,1280],
-  gardenSeatWalk,channelSpur,
   [2016,1184,2344,1184],
   [1792,1352,1464,1352,1464,1216,1344,1216,1248,1240,928,1240,868,1300,868,1472,920,1472,1040,1472,1248,1472,1392,1520,1464,1480,1464,1352],
   [868,1352,656,1352,656,1216,576,1184,360,1224,232,1224,184,1304,216,1416,304,1472,592,1472,656,1424,656,1352],
@@ -108,9 +137,8 @@ export const deltaTrails=[
   [1464,1144,1632,1216,1840,1184],
   [2256,1044,2304,928,2288,824,2344,736,2456,736],
   [2016,1044,2256,1044,2344,1148,2344,1184,2344,1280],
-  produceWalk,[farmAxis,landing,farmAxis,1300],[920,1472,920,1440,916,1440,916,1472],
+  produceWalk,[farmAxis,landing,farmAxis,1300],
 ];
-export const deltaSeats=[...lagoonSeats,[920,1440],[1344,1216],[1392,1520],[1920,1480],channelSeat,[2680,1292]];
 // Bank tangents follow the 48-unit inlet at the trail bridge and the
 // 21-unit outflow 30% along the first river curve. Only fills close the
 // two openings. Strokes and reflections use the same shore coordinates.

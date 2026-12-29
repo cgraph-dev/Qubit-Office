@@ -1753,3 +1753,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Anchor sixteen lines to the four finger piers and eight moving boats. Align ripples to the attachment points and limit quay reflections to open water using both banks and the mainland contour.
 - [x] 231 tests across 14 suites and both TypeScript projects passed. Chrome captured 64 frames. Inspected entrances, shore joins, moorings, overview and weather samples. Earlier club and lighthouse views on the left in ~/Projects/Qubit-City-Review/map-audit/verges/quayPass.jpg. Frames and logs in quayPass.zip.
 - [ ] Remaining island-wide clearance, physical devices and full crowd coverage outside these samples remain unverified.
+
+### 2026-12-29 · Tidal gardens, farm paths and lagoon seating
+- [x] Move three seats off through paths and one clear of the orchard hedge. Keep all eight reservation indices and two access columns per bay. Reserve the paving, guide lamps and planted borders together.
+- [x] Join gravel widths in one material pass with consistent grain across the yacht club boundary. Follow both swimming circuits with curved wakes.
+- [x] 313 tests in 19 suites and both TypeScript projects passed. The first captures exposed the orchard hedge covering a lamp. After moving that bay, 39 checks in four focused suites and client types passed. Recaptured the orchard and inspected both lights and the approach. 98 frames and logs in ~/Projects/Qubit-City-Review/map-audit/verges/lagoonBays.zip. Earlier lagoon and garden seating on the left in lagoonBays.jpg.
+- [ ] Unsampled island borders, live crowded seat turnover and physical devices remain unverified.

@@ -1,6 +1,6 @@
 import {it,expect} from 'vitest';
 import {directions,walking,lots} from './harbor';
-import {valleyDecks,bayPalms,bayPalmBounds,lagoonLights,lagoonSeats,farmLights,farmMills,orchardLane,farmLane,alpineTrails,deltaTrails,deltaSeats} from './reservePlan';
+import {deltaBays,bayLights,bayRoutes,valleyDecks,bayPalms,bayPalmBounds,lagoonLights,lagoonSeats,farmLights,farmMills,orchardLane,farmLane,alpineTrails,deltaTrails,deltaSeats} from './reservePlan';
 
 it('connects each island lookout and the alpine circuit to existing sidewalks',()=>{
   for(const [x,y] of [...deltaSeats,[1880,-376],[2152,-196],[1776,-120]]){
@@ -64,7 +64,7 @@ it('routes from the market to both mill thresholds and separates the orchard rid
 });
 
 it('keeps mill and lagoon lamp bases clear of every trail segment',()=>{
-  for(const [a,b] of [...farmLights,...lagoonLights])for(const path of deltaTrails){
+  for(const [a,b] of [...farmLights,...lagoonLights,...bayLights])for(const path of deltaTrails){
     for(let i=2;i<path.length;i+=2){
       const x=path[i-2],y=path[i-1],dx=path[i]-x,dy=path[i+1]-y;
       const t=Math.max(0,Math.min(1,((a-x)*dx+(b-y)*dy)/(dx*dx+dy*dy||1)));
@@ -240,4 +240,44 @@ it('keeps the channel lookout off the through walk and opens both approach colum
     expect(directions(2*u,2*v,2*x,2*y).slice(-2)).toEqual([2*x,2*y]);
   }
   expect(walking.walkable(2320/4,1232/4)).toBe(false);
+});
+
+it('keeps eight reserved benches and both access columns off the through lanes',()=>{
+  expect(deltaBays).toHaveLength(8);
+  const routes=deltaTrails.filter(p=>!bayRoutes.includes(p));
+  for(const {x,y,lane,offset,stem} of deltaBays){
+    expect(stem[0]).toBe(x+offset/2);
+    for(const dx of [0,offset])for(let v=y;v<=lane;v+=4)
+      expect(walking.walkable((x+dx)/4,v/4),[x+dx,v].join()).toBe(true);
+    for(const path of routes)for(let i=2;i<path.length;i+=2){
+      const a=path[i-2],b=path[i-1],dx=path[i]-a,dy=path[i+1]-b;
+      const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)));
+      expect(Math.hypot(x-a-t*dx,y-b-t*dy),[x,y,a,b].join()).toBeGreaterThanOrEqual(16);
+    }
+    const start=[x*2,y*2] as const;
+    expect(directions(...start,4960,2080).slice(-2)).toEqual([4960,2080]);
+  }
+});
+
+it('trails each swimming bird continuously through both direction changes',async()=>{
+  const {duckPosition,wakePoint,lagoonCircuits}=await import('./reservePlan');
+  for(const [pool,{speed}] of lagoonCircuits.entries()){
+    for(let i=0;i<4;i++)for(let tick=0;tick<360;tick++){
+      const t=tick*Math.PI/180/Math.abs(speed);
+      const a=duckPosition(pool,i,t),b=wakePoint(pool,i,t,8);
+      const prev=wakePoint(pool,i,t-.01,8);
+      const distance=Math.hypot(a.x-b.x,a.y-b.y);
+      if(distance<7.4||distance>8.3||Math.hypot(prev.x-b.x,prev.y-b.y)>.2||
+        Math.abs(Math.hypot(b.nx,b.ny)-1)>1e-6)throw Error('Wake discontinuity '+[pool,i,tick]);
+    }
+  }
+});
+
+it('fits the whole orchard bay between the farm hedge and the western path',async()=>{
+  const {expanded}=await import('./expansion');
+  const [farmX,,width]=expanded.farm;
+  const {x}=deltaBays[2];
+  // Include both lantern shadows and the rounded corners of the gravel.
+  expect(x+21).toBeLessThan(farmX-width/2-3);
+  expect(x-21).toBeGreaterThan(farmLane[0]+10);
 });

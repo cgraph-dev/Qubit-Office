@@ -6,7 +6,7 @@ import { hedge, gardenFence } from './gardenStreets';
 import { lamp } from '../../art/town/lamp';
 import { canopyClearance, fitsPlant } from './canopyClearance';
 import {gardenLink,landJoins,marinaScale,marinaSeam,southLinks} from './mainland';
-import { ridgeTrail, trailPath } from './ridgeTrail';
+import { joinedTrails, trailPath } from './ridgeTrail';
 import { pier } from "./waterfront";
 import { paintCycleways } from './cycleways';
 import { drawStall,quayStalls,stallMotion } from './quayMarket';
@@ -19,7 +19,7 @@ import { datePalm } from './regional';
 import { gull } from './seaLife';
 import { windowFrame } from './windowFrame';
 import { tools } from '../../world/render/drawingTools';
-import { riverBands,produceWalk,millWalks,millFields,millRotor,farmStalls,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,tideBridges,bayPalms,bayPalmBounds,lagoonLights,deltaFences,villaBeds,villaGate,farmLights,channelSeat,channelSpur,gardenSeatWalk,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
+import { riverBands,produceWalk,millWalks,millFields,millRotor,farmStalls,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,tideBridges,bayPalms,bayPalmBounds,lagoonLights,deltaFences,villaBeds,villaGate,farmLights,deltaBays,bayStems,bayRoutes,bayLights,wakePoint,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -244,22 +244,19 @@ export function* buildDelta(){
   const land=new Path2D(deltaShore.join(' ')),water=new Path2D(lagoons.join(' '));
   // The return column is a navigation lane, not another gravel cap.
   // Stop both ends inside the through path at the bend.
-  const paths=deltaTrails.map(p=>{
+  const paths=deltaTrails.filter(p=>!bayRoutes.includes(p)).map(p=>{
     // Let the shoulder narrow inside the main trail before the turn.
     // The second walking column stays inside the gravel throughout.
     if(p===produceWalk)return [...p.slice(0,-4),p.at(-4)!,p[1]+4,p[0],p.at(-1)!];
-    if(p===channelSpur)return [p[0],p[1],p[2],p[3]+4];
-    if(p===gardenSeatWalk)return [2680,1308,2680,1292,2684,1292,2684,1308];
     // Both walk cells share one surfaced approach, centred on the door.
     if(p===millWalks[2]||p===millWalks[3])return p.slice(0,4);
     return p;
   });
-  const walk=trailPath(paths);
+  const walk=trailPath([...paths,...bayStems]);
   // These decks are painted after the delta canopy. Reserve the actual
   // span plus the piles and the outer shadow, including the farm crossing.
   const borders=new Path2D();
-  const [seatX,seatY]=channelSeat;
-  borders.rect(seatX-20,seatY-18,40,26);
+  for(const {x,y} of deltaBays)borders.rect(x-21,y-19,42,28);
   for(const [left,y,right] of tideBridges){
     // Include the signal caps, raised leaves and curved foot approaches.
     borders.rect(left-10,y-19,right-left+20,36);
@@ -326,15 +323,24 @@ export function* buildDelta(){
   for(const [left,y,right] of tideBridges)openings.rect((left+right)/2-38,y-17,76,34);
   c.clip(openings,"evenodd");
   c.beginPath();c.rect(0,600,marinaSeam,1084);c.clip();
-  ridgeTrail(c,walk,[...paths,gardenLink],.74,trailPath([gardenLink]),marinaScale);
+  // Weld the three travel widths one material at a time. Both terrain
+  // caches now use the same grain seed and spacing on the shared link.
+  joinedTrails(c,[
+    {paths,scale:.74},{paths:bayStems,scale:.54},{paths:[gardenLink],scale:marinaScale},
+  ]);
   c.restore();
-  // A stone resting bay at the junction, open to the two walking cells.
-  for(const [inset,tone] of [[0,'#70513c'],[1,'#f8deb0'],[2,'#d7ad79']] as const){
-    c.fillStyle=tone;c.beginPath();
-    c.roundRect(seatX-14+inset,seatY-7+inset,28-2*inset,14-2*inset,4-inset);c.fill();
+  for(const {x,y,offset} of deltaBays){
+    c.fillStyle='#50423342';
+    c.beginPath();c.roundRect(x-13,y-5,28,14,4);c.fill();
+    for(const [inset,tone] of [[0,'#70513c'],[1,'#f8deb0'],[2,'#d7ad79']] as const){
+      c.fillStyle=tone;c.beginPath();
+      c.roundRect(x-14+inset,y-7+inset,28-2*inset,14-2*inset,4-inset);c.fill();
+    }
+    // An open threshold to the paired walking cells.
+    c.fillStyle='#d7ad79';c.fillRect(x+offset/2-5,y+4,10,3);
+    hedge(c,x-13,y-11,x+13,y-11);
+    gardenFence(c,x-14,x+14,y-7);
   }
-  hedge(c,seatX-15,seatY-10,seatX+15,seatY-10);
-  gardenFence(c,seatX-16,seatX+16,seatY-7);
   paintCycleways(c,'delta');
   // Orchard windbreaks line the farm lane between the quay and the mill.
   for(const x of [814,902])for(let y=854;y<1160;y+=22){
@@ -406,7 +412,7 @@ export function* buildDelta(){
   };
 }
 
-const deltaLights=[...farmLights,...lagoonLights];
+const deltaLights=[...farmLights,...lagoonLights,...bayLights];
 function trailLantern(c:C,x:number,y:number,night:number){
   const {box,oval}=tools(c);
   const iron='#202d41';
@@ -446,18 +452,24 @@ export function reserveLife(c:C,t:number,north:boolean,night:number){
     for(let i=0;i<4;i++){
       const {x,y,dir}=duckPosition(pool,i,t);
       const phase=t*2.4+i;
-      c.save();c.translate(x,y);c.scale(dir,1);
+      c.save();
+      const near=wakePoint(pool,i,t,2);
+      const mid=wakePoint(pool,i,t,5);
+      const tail=wakePoint(pool,i,t,8);
+      c.strokeStyle='#c2fff1a6';c.lineWidth=.75;
+      c.beginPath();
+      for(const d of [-1,1]){
+        const spread=d*(2.5+.6*Math.sin(phase));
+        c.moveTo(near.x+d*near.nx,near.y+d*near.ny);
+        c.quadraticCurveTo(mid.x+2*d*mid.nx,mid.y+2*d*mid.ny,
+          tail.x+spread*tail.nx,tail.y+spread*tail.ny);
+      }
+      c.stroke();
+      c.translate(x,y);c.scale(dir,1);
       // A low wake and a broken reflection sit below the swimming sprite.
       c.fillStyle='#15324b66';
       c.fillRect(-3,2,6,1);
       c.fillRect(Math.sin(phase),3.6,3,1);
-      c.strokeStyle='#c2fff1a6';c.lineWidth=.75;
-      c.beginPath();
-      for(const d of [-1,1]){
-        c.moveTo(-2,d);
-        c.quadraticCurveTo(-5,d*2,-8,d*(2.5+.6*Math.sin(phase)));
-      }
-      c.stroke();
       const oval=(u:number,v:number,w:number,h:number,hue:string)=>{
         c.fillStyle=hue;c.beginPath();c.ellipse(u,v,w,h,0,0,7);c.fill();
       };

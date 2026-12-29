@@ -6,7 +6,7 @@ import {lamp} from '../../art/town/lamp';
 import {tools} from '../../world/render/drawingTools';
 import {windowFrame} from './windowFrame';
 import {meadowMaterial} from './mapTerrainDetails';
-import {ridgeTrail,trailPath} from './ridgeTrail';
+import {joinedTrails,trailPath} from './ridgeTrail';
 import {gardenFence, hedge} from './gardenStreets';
 import {jetty} from './gardenWater';
 import {streetProp} from './streetProps';
@@ -163,8 +163,10 @@ export function* buildSailHarbor(layers:StreetLayer[]){
   meadowMaterial(c,land);
   const paths=[...harborTrails,...southLinks];
   const trail=trailPath(paths);
-  const dirt=[...harborApproaches,...southLinks,...harborSpurs];
-  ridgeTrail(c,trailPath(dirt),dirt,.61,trailPath([...harborApproaches,...southLinks]),marinaScale,harborSpurs);
+  joinedTrails(c,[
+    {paths:[...harborApproaches,...southLinks],scale:marinaScale},
+    {paths:harborSpurs,scale:.61},
+  ]);
   const room=canopyClearance(c,[
     {path:trail,radius:11},{path:harborPlantBuffer(),radius:1,solid:true},
   ]);
