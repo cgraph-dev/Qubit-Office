@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As 16 pranchas da Praia Sul agora ficam em quatro suportes na areia seca, com acesso pelo píer e dois bancos iluminados.
 - As quatro quadras da Praia Sul receberam placares legíveis, redes e sombras. A bola mantém a forma durante as partidas e as espreguiçadeiras deixam espaço para a torcida.
 - As 12 barracas da Praia Sul agora permitem selecionar produtos em cestas próprias. As rampas seguem as tábuas do deque e as floreiras ficam entre as mesas.
 - O mirante do píer da Praia Sul ganhou guarda-corpos, pilares e quatro lanternas com reflexos na água. Os dois bancos continuam acessíveis.

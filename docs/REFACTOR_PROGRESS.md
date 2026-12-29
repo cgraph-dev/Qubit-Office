@@ -1519,3 +1519,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome samples for 165ca51d and ebcd4537. Six views, 30 frames per version including six rally instants in ~/Projects/Qubit-City-Review/map-audit/verges/volleyRun.zip and volleyRun-comparison.jpg.
 - [x] 468 tests across 49 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · South Beach surf racks
+- [x] Move 16 boards onto four racks and connect the two lit seating bays through openings between pier piles. After a failed clearance check, move both decks one pile interval inland and check distance to the curved tide line.
+- [x] Compared Chrome samples for c1d5e72f and 1ed1a98f. Six views and 28 frames per version in ~/Projects/Qubit-City-Review/map-audit/verges/rackRun.zip and rackRun-comparison.jpg.
+- [x] 469 tests across 49 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
