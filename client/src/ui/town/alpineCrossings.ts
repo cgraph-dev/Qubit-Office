@@ -6,13 +6,6 @@ import { lamp } from '../../art/town/lamp';
 type C=CanvasRenderingContext2D;
 export const alpineDecks=[...summitBridges,...valleyDecks];
 
-// The rail posts occupy the outer two units on each side. Return to the
-// centre on the deck itself so a turn never crosses a railing.
-export const alpinePassing=alpineDecks.flatMap(([x,y,u,v])=>{
-  const dx=Math.sign(u-x),dy=Math.sign(v-y);
-  return [-4,4].map(d=>[x,y,x-d*dy,y+d*dx,u-d*dy,v+d*dx,u,v]);
-});
-
 // Bench, then trail junction. Only the centreline is drawn in gravel.
 export const lakeBays=[
   [1764,-368,1784,-352],[2176,-192,2152,-196],[1752,-124,1776,-120],

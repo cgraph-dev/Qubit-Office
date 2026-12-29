@@ -1,0 +1,40 @@
+import { alpineDecks } from './alpineCrossings';
+import { creekDecks } from './creek';
+
+export const pedestrianBridges=[
+  ...alpineDecks,
+  ...creekDecks.map(({x,y,length,vertical})=>[x,y,x+(vertical?0:length),y+(vertical?length:0)]),
+];
+
+// Generate the mesh and the routing preference from the same deck axes.
+// Screen Y increases southward, so eastbound traffic keeps to the south.
+export const bridgeRows=pedestrianBridges.flatMap(([x,y,u,v])=>{
+  const dx=Math.sign(u-x),dy=Math.sign(v-y);
+  return [-4,4].map(d=>[x,y,x-d*dy,y+d*dx,u-d*dy,v+d*dx,u,v]);
+});
+
+export function bridgeTraffic(width:number,northRows:number){
+  const costs=new Map<number,number>();
+  const index=(x:number,y:number)=>(y/4+northRows)*width+x/4;
+  // Charge only longitudinal edges. Short trips, exact stops and turnarounds
+  // on the centreline remain possible even when another lane is blocked.
+  for(const [x,y,u,v] of pedestrianBridges){
+    const dx=Math.sign(u-x),dy=Math.sign(v-y);
+    for(const side of [-1,0,1]){
+      const start=index(x-4*side*dy,y+4*side*dx);
+      const step=dx+width*dy;
+      for(let i=0;i<Math.hypot(u-x,v-y)/4;i++){
+        const a=start+i*step,b=a+step;
+        const key=Math.min(a,b)*4+(dy?2:0);
+        if(side<=0)costs.set(key+Number(step<0),side===0?1:2);
+        if(side>=0)costs.set(key+Number(step>0),side===0?1:2);
+      }
+    }
+  }
+  const last=northRows*width;
+  return (from:number,to:number)=>{
+    if(from>=last)return 0;
+    const key=Math.min(from,to)*4+(Math.abs(to-from)===1?0:2)+Number(to<from);
+    return costs.get(key)??0;
+  };
+}

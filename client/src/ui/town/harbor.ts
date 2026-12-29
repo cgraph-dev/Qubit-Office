@@ -1,4 +1,4 @@
-import { alpinePassing, lakeReturns } from './alpineCrossings';
+import { lakeReturns } from './alpineCrossings';
 import { pierReflections } from './resortWalk';
 import { coveRipples } from './resortCove';
 import { riverLight } from './glacialFlow';
@@ -6,7 +6,7 @@ import { resortSurf } from './resort';
 import { parkingTraffic } from './parkingTraffic';
 import { venueGardenWalk,venueParkingWalk,carParks,terminalParkingWalk,avenueParkingWalk,pickupWalks,ridgeParking,exitBay } from './parkingPlan';
 import { orchardBays } from './valley';
-import { passingRows } from './creek';
+import { bridgeRows, bridgeTraffic } from './bridgeTraffic';
 import { shorelinePainter } from "./shoreUnderlay";
 import { paintLifts } from "./tideGates";
 import { coastalYacht } from './yacht';
@@ -689,7 +689,7 @@ for (const [x,y] of [...orchardBays,[332,-80],
 for (const [x,y] of [[364,-40],[276,-12],[484,-4]]) {
   trace(routes,northRows,[x,y,x+4,y,x+4,y-4,x,y-4]);
 }
-for(const line of [...passingRows,...alpinePassing,...lakeReturns])trace(routes,northRows,line);
+for(const line of [...bridgeRows,...lakeReturns])trace(routes,northRows,line);
 reserveStreetFeet(routes, northRows, benches, promenade);
 export const walking = {
   walkable(x: number, y: number) {
@@ -702,9 +702,11 @@ export const walking = {
 };
 const finder = new PathFinder(routes);
 export const bikeNetwork = bikePaths(routes, northRows);
+const bridgePenalty=bridgeTraffic(routes.w,northRows);
+const cyclingPenalty=(from:number,to:number)=>bridgePenalty(from,to)+bikeNetwork.penalty(from,to);
 export function directions(x: number, y: number, tx: number, ty: number, bike = false) {
   const result: number[] = [];
-  finder.find(x / 8, y / 8 + northRows, tx / 8, ty / 8 + northRows, result, bike ? bikeNetwork.penalty : undefined);
+  finder.find(x / 8, y / 8 + northRows, tx / 8, ty / 8 + northRows, result, bike ? cyclingPenalty : bridgePenalty);
   return result.map((v, i) => (v - (i % 2 ? northRows : 0)) * 8);
 }
 

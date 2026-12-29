@@ -20,12 +20,6 @@ export function creekPoint(reach:0|1,t:number){
   return {x:axis(0),y:axis(1)};
 }
 
-// Two walking rows flank the original centre. Keep the end grain and
-// handrails outside all three lines, even at the rotated crossing.
-export const passingRows=creekDecks.flatMap(({x,y,length,vertical})=>
-  [-4,4].map(d=>vertical?[x,y,x+d,y,x+d,y+length,x,y+length]:
-    [x,y,x,y+d,x+length,y+d,x+length,y]));
-
 // A single distance axis through both bends keeps speed and direction continuous.
 // Sample the curve once for the cached banks and moving surface highlights.
 const current=(()=>{
