@@ -7,12 +7,12 @@ const launch=require('./city-browser.cjs');
 const out=process.env.CITY_FRAMES||'/tmp/bridge-passing';
 // Full through trips begin and end on the adjoining paths. Use A* to
 // follow the actual approaches, including the turns on both short spans.
+const dense=process.argv.includes('--dense');
 const approaches=new Map([
   [1240,[1072,-772,1536,-876]], [1204,[1024,-604,1504,-612]],
-  [1832,[1784,-352,2052,-384]], [1936,[1804,-192,2112,-192]],
-  [2112,[2112,-124,2092,136]], [40,[8,-44,164,-48]], [260,[300,-200,312,-120]],
+  [1832,dense?[1748,-252,2052,-384]:[1784,-352,2052,-384]], [1936,[1804,-192,2112,-192]],
+  [2112,[2112,-124,2092,136]], [40,[8,dense?-68:-44,164,-48]], [260,[300,-200,312,-120]],
 ]);
-const dense=process.argv.includes('--dense');
 const grouped=dense||process.argv.includes('--groups');
 const source=buildSync({bundle:true,platform:'node',write:false,format:'cjs',
   stdin:{resolveDir:process.cwd()+'/client/src/ui/town',contents:"export {pedestrianBridges} from './bridgeTraffic'"}}).outputFiles[0].text;

@@ -1729,3 +1729,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Follow the curved waterfront with stone paving and edging. Move three benches clear of the waterfront loop and connect both walking columns. Preserve reservation order.
 - [x] 198 tests across 16 suites and both TypeScript projects passed before the waterfront correction. The final focused run passed 70 tests across five suites and the client type check. Eight local mock residents crossed the fairground bridge and arrived over 349 sampled frames with at most four on the deck. Inspected daytime, nighttime, weather and live captures. Pre-correction views on the left in ~/Projects/Qubit-City-Review/map-audit/verges/cityWells.jpg and 76 atlas frames plus live evidence in cityWells.zip.
 - [ ] Other island seams, dense traffic on other bridges and physical devices still need review.
+
+### 2026-12-29 · River crossings and planted approaches
+- [x] Share the deck, post and landing dimensions with planting exclusions and water clipping. Use the downstream rail and the channel tangent to place the five highland wakes. Keep cast shadows aligned across both orientations.
+- [x] 203 focused tests in 17 suites and both TypeScript projects passed. The dense local Chrome run completed 56 of 56 mock trips in 3,190 sampled frames across seven bridges. Peak concurrent walkers were eight on four spans and four on three. Reviewed 21 live shots plus atlas imagery in daylight, night, fog, rain and snow. Corrected an eastern river capture name collision with the beach pier and recaptured six views. See ~/Projects/Qubit-City-Review/map-audit/verges/deckFlow.jpg and deckFlow.zip.
+- [ ] Physical devices, larger crowds and shoreline seams outside the sampled river crossings remain open.

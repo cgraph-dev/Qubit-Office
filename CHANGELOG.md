@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As correntezas e a espuma acompanham as curvas do rio sem atravessar as tábuas das pontes. As margens deixam espaço para os acessos e as sombras seguem a direção do sol.
 - O calçadão da enseada acompanha a curva do cais. Três bancos ganharam jardins e acessos laterais. As copas respeitam os canteiros, os trilhos e as entradas de serviço.
 - O parque ganhou acessos próprios aos bancos e às atrações. As curvas das trilhas acompanham o cascalho e a vegetação deixa as passagens livres no estádio, no aeroporto e na marina.
 - O caminho do parque contorna a roda-gigante e o carrossel. As duas faixas de pedestres continuam até as saídas da ponte e o riacho passa sob a calçada.
