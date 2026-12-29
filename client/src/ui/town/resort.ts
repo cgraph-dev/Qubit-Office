@@ -577,9 +577,9 @@ export function resort(c: C) {
       bed(c, left, 151, 28, i);
       seat(c, left + 49, 150, 'coast');
       if (i !== 1){
-        // Bend the last crown inland, clear of the lamp and boardwalk rail.
+        // Keep the last crown compact, clear of the lamp and boardwalk rail.
         const corner=left+110>w;
-        const root=left+(corner?70:78);
+        const root=left+(corner?74:78);
         oval(root+6,164,18,3,'#653d3144');
         for(const side of [-1,1]){
           const a=root+side*(corner?8:11);
@@ -589,7 +589,7 @@ export function resort(c: C) {
             c.lineTo(a+k+2,162);c.fillStyle=k%2?'#437448':'#8cb64e';c.fill();
           }
         }
-        coconut(c,root,163,corner?29:38,corner?-.5:1,0);
+        coconut(c,root,163,corner?24:38,corner?.45:1,0);
       }
     }
     if (u > 500) floor(918, 166, 178, 98, 'coast');
