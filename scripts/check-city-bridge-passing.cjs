@@ -10,7 +10,7 @@ const out=process.env.CITY_FRAMES||'/tmp/bridge-passing';
 const approaches=new Map([
   [1240,[1072,-772,1536,-876]], [1204,[1024,-604,1504,-612]],
   [1832,[1784,-352,2052,-384]], [1936,[1804,-192,2112,-192]],
-  [2112,[2112,-124,2092,136]], [40,[8,-44,164,-48]], [260,[260,-200,284,-72]],
+  [2112,[2112,-124,2092,136]], [40,[8,-44,164,-48]], [260,[300,-200,284,-72]],
 ]);
 const grouped=process.argv.includes('--groups');
 const source=buildSync({bundle:true,platform:'node',write:false,format:'cjs',
@@ -89,6 +89,7 @@ new Function('module','require',source)(data,require);
     await page.goto(server.resolvedUrls.local[0]+'?mock=1&city=1&sessions=8&seed=2&hora=13');
     await page.waitForFunction(()=>window.launchPair&&document.querySelector('.town-map')?.offsetWidth);
     for(const span of data.exports.pedestrianBridges){
+      if(process.env.CITY_BRIDGE_X && span[0]!==Number(process.env.CITY_BRIDGE_X))continue;
       await page.waitForFunction(s=>window.launchPair(s),{span,via:grouped?approaches.get(span[0]):null});
       await page.waitForFunction(()=>window.pairRun.done,null,{timeout:24000}).catch(()=>{});
       const {image,...result}=await page.evaluate(()=>window.pairRun);
