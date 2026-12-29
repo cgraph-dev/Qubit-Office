@@ -102,7 +102,10 @@ export function plantWaterMargin(c:C,trail:Path2D,pool:Path2D,parts:string[],lak
       }
       c.save();c.clip(pool);
       c.fillStyle='#183f5944';
-      c.fillRect(x-side*nx*4-1.5,y-side*ny*4,3,1.3);
+      // The inlet contour runs on the outer soil edge, the lake contour
+      // through the middle of its bank. Reflect only on the water side.
+      const inset=lake?4:9;
+      c.fillRect(x-side*nx*inset-1.5,y-side*ny*inset,3,1.3);
       c.restore();
     }
   }

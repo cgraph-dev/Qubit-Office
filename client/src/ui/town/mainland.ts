@@ -90,7 +90,7 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
     if(index===0){
       trail.addPath(trailPath(alpineTrails));
     }
-    const room=canopyClearance(c,[{path:trail,radius:10},
+    const room=canopyClearance(c,[{path:trail,radius:index===0?13:10},
       {path:shore,radius:8},
       ...(index===0?[{path:new Path2D(alpineRiver),radius:19}]:[]),
       ...(index===1?[{path:new Path2D(headlands.join(' ')),radius:1,solid:true}]:[])]);
@@ -117,13 +117,21 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       c.restore();
     }
     if(index===0){
-      // Transition to the continuous stadium paving inside its first
-      // straight run. Keep both round caps out of the visible walking line.
+      // Reveal the cached stone walk through a splayed threshold. The
+      // tapered cheeks widen the 23-unit trail to the 29-unit paving.
       c.save();
-      const fade=c.createLinearGradient(2540,0,2560,0);
-      fade.addColorStop(0,'#0000');fade.addColorStop(1,'#000');
-      c.globalCompositeOperation='destination-out';c.fillStyle=fade;
-      c.fillRect(2540,-492,60,48);c.restore();
+      const apron=new Path2D('M2540 -479.5 L2556 -484 H2600 V-452 H2556 L2540 -456.5 Z');
+      c.globalCompositeOperation='destination-out';
+      c.fillStyle='#000';c.fill(apron);
+      c.globalCompositeOperation='source-over';
+      for(const side of [-1,1]){
+        c.beginPath();c.moveTo(2540,-468+side*11);
+        c.lineTo(2556,-468+side*15.25);
+        c.strokeStyle='#85633e';c.lineWidth=1.2;c.stroke();
+      }
+      c.fillStyle='#967351';c.fillRect(2539,-479,1,22);
+      c.fillStyle='#ffe2ad';c.fillRect(2540,-479,1,22);
+      c.restore();
       // Carve the outlet after the joining ground. Both banks follow the
       // very same river centreline used by the headland and minimap.
       c.save();c.beginPath();c.rect(2200,-180,318,168);c.clip();
