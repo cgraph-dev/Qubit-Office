@@ -4,7 +4,7 @@ import { walkLights } from './resortWalk';
 import { nearParking,pickupLights } from './parkingPlan';
 import { pierAxis, pierEnd, duneWalk, duneLights, marketWalk, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
 import { expressY } from './terminalPlan';
-import { stadiumCentre, ringSouth, gateWalk, seaTerrace, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
+import { stadiumCentre, ringSouth, gateWalk, lakeCrossings, seaTerrace, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
 import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
@@ -92,6 +92,9 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
       if(offset===undefined)return;
       x+=offset;
     }
+    // Keep the entire fixture outside the 29-unit zebra approaches.
+    // The parking signs occupy the west verge of the southern walks.
+    if(y>=168 && y<=352 && lakeCrossings.some(u=>Math.abs(x-u)<18))return;
     if(x>=seaTerrace.west-12 && x<=seaTerrace.east+12 && y>=140 && y<=224 &&
        !seaTerrace.lights.some(([a,b])=>a===x && b===y))return;
     if(crossesStage(x,y,path))return;
@@ -157,6 +160,10 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   }
   // Light the outside of the bends without putting poles in the vehicle
   // swept path, loading apron or the accessible parking exits.
+  for(const gate of lakeCrossings){
+    place(gate+20,238,true);
+    place(gate+20,324,true);
+  }
   for(const [x,y] of seaTerrace.lights)place(x,y,true);
   for(const {mid,aisle} of lakeCourts){
     for(const d of [-1,1])place(mid+d*42,aisle-18,true);

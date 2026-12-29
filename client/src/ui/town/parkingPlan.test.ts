@@ -269,3 +269,13 @@ it('connects each terrace bench to both lake crossings with lamps off the aisle'
   for(let x=seaTerrace.west;x<=seaTerrace.east;x+=4)
     expect(walking.walkable(x/4,seaTerrace.level/4)).toBe(true);
 });
+
+it('lights both verges without putting a pole on a lake crossing approach',async()=>{
+  const {lakeCrossings}=await import('./stadiumPlan');
+  const sites=lightSites();
+  for(const gate of lakeCrossings){
+    const nearby=sites.filter(p=>Math.abs(p.x-gate)<24 && p.y>=168 && p.y<=352);
+    expect(nearby.every(p=>Math.abs(p.x-gate)>=18)).toBe(true);
+    for(const y of [238,324])expect(nearby.some(p=>p.y===y),[gate,y].join()).toBe(true);
+  }
+});
