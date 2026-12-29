@@ -10,7 +10,7 @@ import { paintLifts } from "./tideGates";
 import { coastalYacht } from './yacht';
 import { eastLimit } from './stadiumPlan';
 import { buildMainland,ridgeLinks,southLinks } from './mainland';
-import { buildSummit, lakeLife } from './summit';
+import { buildSummit, lakeLife, terraceLanterns } from './summit';
 import { lodge, mountainLots, summitPaths } from './summitPlan';
 import { stadiumTrails } from './stadiumPlan';
 import { cafePocket, cafeLeft, cafeWalk, cityBorders } from './gardenStreets';
@@ -911,6 +911,7 @@ function* buildHarbor() {
       c.scale(2, 2);
       ridgeLife(c, t, night);
       if (visible(660,-1340,1860,-580)) lakeLife(c,t,night);
+      terraceLanterns(c,t,night);
       c.restore();
     }
     c.beginPath();

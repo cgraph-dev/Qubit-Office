@@ -369,7 +369,6 @@ export function lakeLife(c:C,t:number,night:number){
     c.fillStyle=glow;c.fillRect(1042,-1230,140,140);c.restore();
   }
   waterfall(c,t);
-  for(const deck of overlooks)terraceLanterns(c,t,night,deck);
   // Light pools are on the ground behind the portal sprites and walkers.
   for(const [id,[x,y,w]] of Object.entries(mountainLots)){
     const ice=id==='cave';
@@ -432,10 +431,10 @@ function timberTerrace(c:C,deck:Overlook){
   }
   c.restore();
 }
-function terraceLanterns(c:C,t:number,night:number,deck:Overlook){
+export function terraceLanterns(c:C,t:number,night:number){
   if(!night)return;
   c.save();
-  for(const x of deck.lights){
+  for(const deck of overlooks)for(const x of deck.lights){
     const y=deck.back-6;
     const glow=c.createRadialGradient(x,y,1,x,y,17+Math.sin(t*2+x));
     glow.addColorStop(0,'#ffec99');glow.addColorStop(1,'#ff952600');
