@@ -1,0 +1,63 @@
+// Local demo only. Set the camera and visitor position through Vite. All
+// clicks, reservations, routing and arrivals run in map.ts.
+const launchCityBrowser = require('./city-browser.cjs');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const out = process.env.CITY_FRAMES || '/tmp/qubit-chairs';
+const setup = `
+if (!window.cafeTest) {
+  const targets=benches.filter(b=>cafeFacing.has(b));
+  window.cafeTest={
+    count:targets.length,
+    aim(){
+      touring=false;
+      browsing=true;
+      follow.value='';
+      const [x,y]=targets[8];
+      Object.assign(me,walker(x-24,y-64,me.seed));
+      frameDestination({x,y:y-14,w:245,h:180},48);
+      return benches.indexOf(targets[8]);
+    },
+    state(){return [seat?.bench===targets[8],seat?.side,me.route.length,me.x,me.y,...targets[8]];}
+  };
+}
+`;
+(async()=>{
+  fs.mkdirSync(out,{recursive:true});
+  const {createServer}=await import('vite');
+  const server=await createServer({server:{host:'127.0.0.1',port:4874},plugins:[{
+    name:'cafe-visit',enforce:'pre',transform(src,id){
+      if(!id.endsWith('/ui/town/map.ts'))return;
+      const start='if (draw && touring && clock >= nextStop)';
+      assert(src.includes(start));
+      return src.replace(start,setup+start);
+    }
+  }]});
+  await server.listen();
+  const browser=await launchCityBrowser();
+  try {
+    const touch=process.argv.includes('--touch');
+    const page=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1440,height:910},
+      hasTouch:touch,isMobile:touch && process.env.CITY_BROWSER!=='firefox',deviceScaleFactor:touch?2:1,serviceWorkers:'block'});
+    const errors=[];
+    page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+    await page.goto(server.resolvedUrls.local[0]+'?mock=1&city=demo&speed=0.001&sessions=24&lang=en&seed=2&hora=13');
+    await page.locator('.ui-splash').waitFor({state:'detached'});
+    if(!await page.locator('dialog.town[open]').count())await page.getByRole('button',{name:'Map',exact:true}).click();
+    await page.waitForFunction(()=>window.cafeTest);
+    assert.equal(await page.evaluate(()=>window.cafeTest.count),24);
+    const id=await page.evaluate(()=>window.cafeTest.aim());
+    const chair=page.locator('.town-map [data-bench="'+id+'"]');
+    await page.waitForTimeout(800);
+    const capture=name=>page.locator('.town-map').screenshot({path:out+'/'+name+(touch?'-touch':'')+'.png'});
+    await capture('ready');
+    if(touch)await chair.tap({timeout:5000});else await chair.click({timeout:5000});
+    await page.waitForFunction(()=>window.cafeTest.state()[0] && !window.cafeTest.state()[2],null,{timeout:10000});
+    const result=await page.evaluate(()=>window.cafeTest.state());
+    console.log(result);
+    assert.deepEqual(result.slice(0,3),[true,0,0]);
+    assert.deepEqual(result.slice(3,5),result.slice(5));
+    await capture('seated');
+    assert.deepEqual(errors,[]);
+  } finally {await browser.close();await server.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

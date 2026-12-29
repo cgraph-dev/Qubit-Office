@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As 24 cadeiras das mesas na Praia Sul agora recebem um visitante por vez. As novas cercas vivas deixam as rampas do mercado livres.
 - A orla da Praia Sul acompanha a curva do cabo do farol e ganha vegetação de duna nas duas margens da piscina natural.
 - As 16 pranchas da Praia Sul agora ficam em quatro suportes na areia seca, com acesso pelo píer e dois bancos iluminados.
 - As quatro quadras da Praia Sul receberam placares legíveis, redes e sombras. A bola mantém a forma durante as partidas e as espreguiçadeiras deixam espaço para a torcida.

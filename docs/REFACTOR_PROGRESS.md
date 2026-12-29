@@ -1531,3 +1531,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome samples for aaa53859 and b2219587. Seven views and 34 frames per version in ~/Projects/Qubit-City-Review/map-audit/verges/fringeRun.zip and fringeRun-comparison.jpg.
 - [x] 470 tests across 49 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · South Beach café seating
+- [x] Route visitors to 24 individual seats at 12 tables. Keep paired reservations on benches. Plant 16 fenced hedges outside the ramp mouths and lamp clearances.
+- [x] Compared 6d7d5786 and b3a6dfe6 in Chrome. Seven views, 26 frames per version and four live screenshots in ~/Projects/Qubit-City-Review/map-audit/verges/cafeRun.zip and cafeRun-comparison.jpg.
+- [x] Desktop click and emulated 390×844 touch both reached the selected chair at (10168, 2288) with zero offset. All 24 seats tested for routes and reservations. 473 tests across 49 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
