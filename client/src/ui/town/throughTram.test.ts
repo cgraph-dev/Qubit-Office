@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { directions, lots } from './harbor';
-import { connectedWalk, connectRide, onward, platform, reserveDeparture, throughTramLine, type Journey, lines } from './journeys';
+import { railDoors } from './rollingStock';
+import { busSeats, doorStep, journeyPhase, connectedWalk, connectRide, onward, platform, reserveDeparture, throughTramLine, type Journey, lines } from './journeys';
 import { coversTramDeck, tramSpans, throughTramAt, throughTramCalls, throughTramPeriod, throughTramStops } from './throughTram';
 
 it('keeps the citywide tram in the required order and reaches each destination door', () => {
@@ -78,5 +79,37 @@ it('reserves the projected crown at both tram portals without clearing the whole
       expect(coversTramDeck(x, y + 23, 12, 21)).toBe(true);
       expect(coversTramDeck(x, y + 38, 12, 21)).toBe(false);
     }
+  }
+});
+
+it('reserves overlapping legs in either booking order and reuses released seats',()=>{
+  function book(from:number,to:number,others:Journey[]){
+    const j:Journey={line:throughTramLine,from,to,service:'tram',destination:throughTramStops[to][2]};
+    reserveDeparture(j,0,others);
+    return j;
+  }
+  for(const reverse of [false,true]){
+    const first=reverse?book(3,0,[]):book(2,1,[]);
+    const second=reverse?book(2,1,[first]):book(3,0,[first]);
+    expect(first.seat).not.toBe(second.seat);
+  }
+  const terminating=book(2,3,[]);
+  expect(book(3,0,[terminating]).seat).toBe(terminating.seat);
+  const full:Journey[]=[];
+  for(let i=0;i<busSeats;i++)full.push(book(2,1,full));
+  expect(book(3,0,full).departure).toBeCloseTo(throughTramCalls[3].departure+throughTramPeriod);
+});
+
+it('steps through the separate beach doors on the platform side during the dwell',()=>{
+  for(const exiting of [true,false]){
+    const j:Journey={line:throughTramLine,from:exiting?2:3,to:exiting?3:0,
+      service:'tram',destination:exiting?'beach':'station'};
+    reserveDeparture(j,0,[]);
+    const t=exiting?j.arrival!+.0001:j.departure!-.4501;
+    const tram=throughTramAt(t),step=doorStep(j,t,exiting);
+    expect(tram.stopped).toBe(true);
+    expect(journeyPhase(j,t)).toBe(exiting?'alighting':'boarding');
+    expect(step.x/2).toBeCloseTo(tram.x-(exiting?railDoors.exit:railDoors.entry));
+    expect(step.y/2).toBeCloseTo(tram.y-5);
   }
 });

@@ -300,11 +300,17 @@ export function reserveDeparture(j: Journey, now: number, others: Iterable<Journ
     let slot = Math.ceil((now + 1.25 - call.departure) / throughTramPeriod);
     for (;; slot++) {
       const departure = call.departure + slot * throughTramPeriod;
-      const seats = new Set(othersHere.filter(o => o.departure === departure).map(o => o.seat));
+      // Riders who boarded upstream keep their window through intermediate
+      // stops. An alighting passenger clears it before the next boarding.
+      const arrival = departure + throughTramTravel(j.from, j.to);
+      const seats = new Set(othersHere.filter(o =>
+        o.departure !== undefined && o.arrival !== undefined &&
+        o.departure < arrival && departure < o.arrival
+      ).map(o => o.seat));
       let seat = 0;
       while (seats.has(seat)) seat++;
       if (seat >= busSeats) continue;
-      Object.assign(j, { vehicle: 0, seat, departure, arrival: departure + throughTramTravel(j.from, j.to) });
+      Object.assign(j, { vehicle: 0, seat, departure, arrival });
       return;
     }
   }
@@ -411,8 +417,12 @@ export function doorStep(j: Journey, now: number, exiting: boolean) {
   const dy = py - vehicle.y;
   // Approach the side facing the shelter, letting riders off at the rear.
   const cos = Math.cos(vehicle.angle), sin = Math.sin(vehicle.angle);
-  const side = (dy * cos - dx * sin < 0 ? -1 : 1) * (railFor(j) ? 10 : j.service === 'bus' ? 11 : 9);
-  const along = railFor(j) ? 2 * (exiting ? railDoors.exit : railDoors.entry) * cos : j.service === 'bus' ? (exiting ? -14 : 14) : 0;
+  // The beach carriage faces west. Its local entry and exit offsets
+  // rotate with the vehicle, unlike the fixed orientation of commuter rail.
+  const exposed = j.line===throughTramLine && (exiting ? j.to : j.from)===3;
+  const side = (dy * cos - dx * sin < 0 ? -1 : 1) * (exposed || railFor(j) ? 10 : j.service === 'bus' ? 11 : 9);
+  const aperture = 2 * (exiting ? railDoors.exit : railDoors.entry);
+  const along = exposed ? aperture : railFor(j) ? aperture * cos : j.service === 'bus' ? (exiting ? -14 : 14) : 0;
   const doorX = along * cos - side * sin, doorY = along * sin + side * cos;
   const u = (dx - doorX) * (exiting ? 1 : -1);
   const v = (dy - doorY) * (exiting ? 1 : -1);

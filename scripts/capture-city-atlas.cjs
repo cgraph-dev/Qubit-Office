@@ -14,6 +14,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {residences} from './residential';
     export {portals} from './geography';
     export {sailings,sailingAt} from './harborFleet';
+    export {throughTramCalls,throughTramAt} from './throughTram';
+    export {throughTramLine,reserveDeparture,journeyPhase,doorStep} from './journeys';
     export {railLines,railCalls} from './railSchedule';
     export {labPlatform,hallPlatform} from './commercialPlan';
     export {venueStop} from './entertainmentBlock';
@@ -90,14 +92,16 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const lightStreets=town.streetLighting(lots,town.benches);
       const lightCity=town.cityLighting(lots,city.layers,lightStreets);
       const landings=town.thresholdLights(lots);
-      function paint(x,y,time,theme,hour,zoom,expand=false,sky='',openings=new Map(),counter,culling=true,visitors=new Map()){
+      function paint(x,y,time,theme,hour,zoom,expand=false,sky='',openings=new Map(),counter,culling=true,visitors=new Map(),trips=[]){
         town.choose(sky);
         const ambient={...town.outdoorAmbient(hour),solar:hour};
         const {night}=ambient;
         const scale=zoom;
         c.setTransform(scale,0,0,scale*town.groundPitch,canvas.width/2-2*x*scale,canvas.height/2-2*y*scale*town.groundPitch);
         c.save();
-        town.prepareLights(c); city.ground(c,time,[],night); landings(c,night,sky==="rain",time,false);
+        const riders=trips.filter(j=>town.journeyPhase(j,time)==='riding');
+        const seats=riders.reduce((mask,j)=>mask|(1<<j.seat),0);
+        town.prepareLights(c); city.ground(c,time,[0,0,seats],night); landings(c,night,sky==="rain",time,false);
         lightStreets(c,night,"fixtures",sky==="rain",time); town.dispatch(c,time,false,undefined,true);
         for(const id of ['farm','garden','park','court','pool','football','beach','marina','pingpong']){
           const m=c.getTransform();
@@ -110,6 +114,16 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         const cars=town.streetTraffic(city.passingCars(),[],undefined,city.cyclists(time));
         const birds=[];
         town.flights(c,time,night,birds);
+        for(const [index,j] of trips.entries()){
+          const phase=town.journeyPhase(j,time);
+          if(phase!=='alighting' && phase!=='boarding')continue;
+          const step=town.doorStep(j,time,phase==='alighting');
+          const sprite=town.characterSprite({appearance:town.appearanceFromSeed(388+index,{}),pose:'walk',dir:step.dir,frame:Math.floor(time*8)%4});
+          birds.push({depth:step.y,paint:()=>{
+            c.save();c.globalAlpha*=step.alpha;
+            c.drawImage(sprite.canvas,step.x-sprite.ax,step.y-sprite.ay);c.restore();
+          }});
+        }
         // Staged occlusion probes at the back and front of each counter.
         if(pond && counter){
           const route=town.directions(1072*2,472*2,1224*2,472*2);
@@ -194,6 +208,22 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['lowerGate',2412,1280,2.1],['lodgeTrail',490,-842,.83],['estuaryWide',2100,260,.114],['farmNeck',868,807,1.58],['ridgeLodge',492,-848,2.1],['formerLodge',984,48,1.53],['strait',2400,238,.41],['riverMouth',2360,-53,1.36],['estateSailing',2230,708,1.25],['tideGate',2400,735,1.46],['soundExit',2410,1338,.8],['fairway',2310,1064,.242],['northBay',2320,-1140,.72],['lowerLake',1980,-274,1.08],['outfall',2340,-60,1.55],['habitats',3060,542,1.04],['keep',2710,538,1.43],['westCourt',2550,552,2],['eastCourt',2872,552,2],['zooGate',3228,584,1.9],['zooSeat',3052,450,2.4],['memorialWalk',2752,607,2.3],['picnicWay',3120,632,1.65],['poolWalk',3980,663,2],['resortBend',4112,681,2.4],['parkTransfer',4324,636,2.4],['eastDeck',4144,814,1.55],['tramWest',3072,1092,1.9],['tramEast',3900,1092,1.9],['tramBeach',3576,1090,2],['resortPier',3700,1064,2],['resortWest',3008,1024,1.55],['resortShore',4144,996,1.45],['pitchLive',3296,-348,.88],['northCrown',1154,-1810,1.9],['westCrown',427,-1458,1.52],['saddleFork',2420,-815,1.02],['westExpress',2612,-410,1.06],['eastExpress',3948,-348,1.14],['westGate',2848,-348,1.14],['saddleEdge',2030,-860,.89],['capeTrees',475,1030,1.2],['rimTrees',274,-487,1.51],['riverWalk',1290,-754,1.04],['lakeDeck',1124,-913,1.78],['liftWalk',772,-786,1.01],['glacier',1112,-1232,.99],['range',1120,-1240,.226],['iceGate',816,-952,1.56],['vaultGate',1712,-867,1.34],['mountainPass',1232,-920,.39],['oldGate',1124,55,1.28],['forecourt',556,226,1.48],['civicBlock',480,202,.49],['bluffSurf',4536,1144,.64],['beachFront',5200,1212,.29],['pierLanding',5200,1390,.53],['stalls',5096,1100,1.08],['duneTurn',5680,875,.55],['eastShore',5200,276,.197],['westBank',4900,464,.75],['eastBank',5512,484,.76],['point',5636,164,.56],['frontage',1268,-248,.64],['lowerRidge',1160,-424,.235],['estateJoin',2128,884,.57],['basin',1320,932,.35],['orchardRoad',864,1012,.49],['southern',2340,1100,.106],['capeJoin',2792,1228,.42],['slips',3640,1200,.28],['cable',756,-780,.39],['valley',1312,-368,.37],['ridgeFull',1136,-892,.117],['eastCoast',5740,608,.25],['eastBluff',5160,124,.18],['sailJoin',4100,1090,.6],['gardensJoin',2460,1032,.7],['spine',2320,-688,.31],['peninsula',2680,1150,.26],['campusFull',3296,-668,.18],['orchardLane',648,-86,1.14],['venues',2144,360,.74],['venueShore',2296,390,.92],['studioParking',2300,288,2],['clubParking',2300,462,2],['venueLanding',2326,552,2],['soundBridge',2400,556,2],['soundNorth',2400,132,2],['soundGarden',2520,556,1.4],['northVenues',2144,246,1.36],['southVenues',2144,488,1.34],['orchards',1444,510,1.35],["summit",1120,-1050,.163],["snowline",900,-1244,.43],["northVillage",400,-732,.82],["gorge",1312,-810,.78],["gateNorth",3296,-96,1.05],["westTrail",2752,-470,.5],["eastTrail",3820,-426,.42],["airPort",3284,-1068,.45],["arrivals",3284,-824,.95],["apronNorth",3170,-1162,.76],["interchange",2800,84,1.22],["headland",3296,-348,.45],["stadiumLake",5200,530,.47],["deckNorth",5200,410,1.34],["sportsCoast",4460,-360,.076],["eastYards",1808,376,.85],["gardenCourt",1464,280,1.52],["hillRow",157,-420,1.7],['lagoon',436,1000,.56],['cape',432,1088,1.3],["cloisters",2720,548,.89],['homesEast',3968,466,1.85],['schoolLane',3548,463,1.45],['narrows',4320,-145,.6],['lookout',4232,-176,1.3],['artsWalk',348,204,1.25],['gateway',4240,-54,.25],['finance',874,508,1.22],['exchangeWalk',816,506,2.1],['bankWalk',922,500,2.1],['birdbaths',896,566,2.5],['retail',496,448,1.39],['cafeCorner',390,458,2.4],['cinemaGate',2080,315,2.2],['studioGate',2216,320,2.2],['clubGate',2212,535,2.2],['cabaretGate',2080,530,2.2],['islands',3300,-320,.066],['theatrePark',304,99,1.56],['transfer',200,393,1.55],['bluff',172,-466,1.42],['bay',612,-456,1.46],['west',1150,348,.2],['arts',266,169,.78],['lane',1176,326,.78],
           ['civicPark',564,222,.76],['stationPlaza',168,298,1.36],['pierPark',1074,584,.8],
           ['eastBlocks',1944,380,.45],['hillside',404,-352,.5],['waterwalk',568,502,.8]];
+        if(selectedViews.includes('beachBoarding')){
+          const trips=[];
+          for(const [from,to] of [[2,3],[2,0],[3,0]]){
+            const j={line:town.throughTramLine,from,to,service:'tram',destination:to?'beach':'station',boardOffset:-16};
+            town.reserveDeparture(j,0,trips);
+            trips.push(j);
+          }
+          for(const [label,hour] of [['day',12],['night',22]]){
+            for(const [name,offset] of [['approach',-3],['exit',-1.68],['entry',-.72],['seated',-.2],['away',1]]){
+              const time=town.throughTramCalls[3].departure+offset;
+              if(town.throughTramAt(time).stopped!== (offset>=-2 && offset<0))throw Error('Tram dwell drift');
+              c.reset();paint(3576,1085,time,'none',hour,3.8,false,'',new Map(),undefined,true,new Map(),trips);
+              frames['boarding-'+name+'-'+label]=canvas.toDataURL();
+            }
+          }
+        }
         const pickups=views.filter(([name])=>selectedViews.includes(name)&&
           ['peakParking','cityCourt','airportWest','studioParking','clubParking'].includes(name));
         if(pickups.length){

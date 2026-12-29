@@ -1,7 +1,7 @@
 import { terminalGate, terminalY } from './terminalPlan';
 import { tools } from '../../world/render/drawingTools';
 import { track } from './streetTrack';
-import { railCar } from './rollingStock';
+import { railCar, railDoors } from './rollingStock';
 
 // The citywide tram is a continuous loop linking the central station,
 // civic downtown, airport forecourt and beach promenade. Stop coordinates are
@@ -81,6 +81,22 @@ export function paintThroughTram(c: CanvasRenderingContext2D, clock:number, seat
     for(let i=8;i<width;i+=32){
       bar(i,6,4,4,'#28354c');
       bar(i,6,3,1,'#ffd181');
+    }
+    // A flush platform bridges the gap between the planks and the
+    // north side of the westbound carriage. Keep the through walk clear.
+    const [stopX,stopY]=throughTramStops[3];
+    if(stopX>=left && stopX<=right){
+      const x=stopX-left;
+      const edge=stopY-y+4;
+      bar(x-24,edge,48,-6-edge,'#233348');
+      bar(x-23,edge+1,46,-8-edge,'#a4b7bb');
+      for(let i=-21;i<=21;i+=3)bar(x+i,-9,2,1,'#ffde87');
+      for(const door of [railDoors.entry,railDoors.exit]){
+        bar(x-door-3,edge,6,6,'#245467');
+        bar(x-door-2,edge+1,4,1,tram.stopped && tram.leg===3?'#7effbb':'#ffce79');
+        const sign=door===railDoors.entry?1:-1;
+        for(let i=-1;i<=1;i++)bar(x-door+i,edge+4-sign*Math.abs(i),1,1,'#fffada');
+      }
     }
     if(tram.y===y && tram.x>left-18 && tram.x<right+18){
       c.save();
