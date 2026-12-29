@@ -225,3 +225,15 @@ it('lights both lake banks without poles on cottage fences or bench approaches',
     for(const {x} of block)expect(Math.min(Math.abs(x-gate),Math.abs(x-turn))).toBeGreaterThan(18);
   }
 });
+
+it('keeps projected lamp heads and shafts clear of the lake shelterbelts',async()=>{
+  const {lakeVerges}=await import('./lakeVerge');
+  const lamps=lightSites();
+  for(const {edge,trees} of lakeVerges){
+    const areas=[...edge.map(p=>({...p,r:8})),...trees.map(p=>({x:p.x,y:p.y-21*p.k,r:p.k*30}))];
+    for(const {x,y,path} of lamps){
+      const top=y-(path?11:17);
+      expect(areas.some(p=>Math.hypot(p.x-x,p.y-Math.max(top,Math.min(p.y,y+2)))<=p.r+4)).toBe(false);
+    }
+  }
+});

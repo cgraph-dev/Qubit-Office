@@ -65,3 +65,21 @@ export function bankPlantings(clear:(x:number,y:number,width:number,height:numbe
   }
   return plants.sort((a,b)=>a.y-b.y);
 }
+
+// Reserve the hedge nodes as well as each canopy. The
+// lighting planner can try the opposite curb when either blocks the pole.
+const lakePlantings=lakeVerges.flatMap(({trees,edge})=>[
+  ...trees.map(({x,y,k})=>({x,y:y-21*k,r:30*k})),
+  ...edge.map(({x,y})=>({x,y,r:8})),
+]);
+const west=Math.min(...lakePlantings.map(p=>p.x-p.r));
+const east=Math.max(...lakePlantings.map(p=>p.x+p.r));
+export function touchesLakeVerge(x:number,top:number,bottom:number,radius:number){
+  if(x+radius<west || x-radius>east)return false;
+  return lakePlantings.some(p=>{
+    const d=p.r+radius,dx=p.x-x;
+    if(Math.abs(dx)>d)return false;
+    const dy=Math.max(top-p.y,p.y-bottom,0);
+    return dx*dx+dy*dy<=d*d;
+  });
+}

@@ -1,3 +1,4 @@
+import { touchesLakeVerge } from './lakeVerge';
 import { tideBridges, gardenLamps } from './reservePlan';
 import { clearOfJoint } from './pierJoints';
 import { walkLights } from './resortWalk';
@@ -110,6 +111,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
       (x-d.gate)*d.dir<=d.end+8))return;
     if(crossesStage(x,y,path))return;
     const cap=y-(path?11:17);
+    if(touchesLakeVerge(x,cap,y+2,4))return;
     if(coveSeats.some(([u,v])=>Math.abs(u-x)<21 && cap<=v+16 && y>=v-29))return;
     if(nearParking(x,y,8,y-cap))return;
     // The sound decks have their own lanterns on the piles. Keep poles
