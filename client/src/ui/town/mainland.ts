@@ -4,7 +4,7 @@ import { canopyClearance } from './canopyClearance';
 import { headlands } from './soundPlan';
 import { alpineRiver, alpineTrails, deltaTrails } from './reservePlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
-import { bluffReturn, surfWest, surfY } from './southBeachPlan';
+import { beachBank, bluffReturn, surfWest, surfY } from './southBeachPlan';
 import { mulberry32 } from '../../../../shared/hash';
 import { meadowMaterial } from './mapTerrainDetails';
 import { streetProp } from './streetProps';
@@ -18,8 +18,6 @@ const inletBank='L2448 -60 L2417 -46 Q2415 -84 2388 -88 Q2342 -130 2232 -88';
 // A single southern bluff backs the four slips. The yacht club and
 // lighthouse form its two outer points, with open sea between them.
 const westBank='M2692 1378 C2800 1380 2844 1558 2992 1558';
-// The bluff turns into the first beach sample along the same tangent.
-const beachBank='M4224 1292 C4380 1332 4400 1104 4480 1080 Q4536 1081 '+surfWest+' '+surfY(surfWest);
 // Return beneath the two timber landings, inside the headlands. Near
 // each abutment the exposed coast runs parallel to the adjacent bank.
 const marinaStart='3252 1252';

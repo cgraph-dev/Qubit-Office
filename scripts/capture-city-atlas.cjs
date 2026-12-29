@@ -189,6 +189,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['cargoWide',158,743,1.24],['cargoWest',76,785,2.35],['cargoEast',221,784,2.35],['cargoGate',148,761,2.05],['fireBridge',65,24,2.25],['fireTrail',116,168,2.05],['fireBasin',66,207,1.64],['fireWide',78,114,1.15],
           ['lightJetty',424,760,1.9],['lightSpan',432,886,1.24],['lightFork',444,1030,1.4],['lightNorth',278,1216,1.6],['lightSouth',520,1460,1.6],['lightPool',422,1330,.62],
           ['millWest',1020,1186,1.22],['millEast',1352,1364,1.72],['orchardBike',1036,1466,1.49],['orchardCove',820,1450,1.47],['lagoonCove',1640,1450,1.26],['deltaFarm',1156,1330,.55],
+          ['bluffRocks',4560,1140,2.1],['bluffCrest',4480,1088,2],['bluffTrees',4350,1240,1.65],
           ['quayWest',3200,1186,1.75],['quayEast',3984,1186,1.75],['slipTips',3666,1352,1.8],
           ['sailingLanding',3274,1226,2.1],
           ['sailingWest',3104,1292,1.52],['sailingEast',4032,1440,1.55],['sailingDeck',3522,1250,2.1],['sailingBasin',3592,1300,.55],['sailingJoin',3938,1230,2.12],
@@ -255,7 +256,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
             if(name.endsWith('Parking')||name==='airportWest'||name==='cityCourt')city.parking.advance(3,[]);
             c.reset();paint(x,y,t,'none',hour,z);
             frames[name+'-'+label]=canvas.toDataURL();
-            if(label==='day' && ['quayEast','slipTips','sailingDeck','tramBorder','pierRails','tideEast','tidePier','resortSurf','fishingDeck','squareWalk','streamBend'].includes(name)){
+            if(label==='day' && ['bluffRocks','bluffTrees','bluffCrest','quayEast','slipTips','sailingDeck','tramBorder','pierRails','tideEast','tidePier','resortSurf','fishingDeck','squareWalk','streamBend'].includes(name)){
               for(const sky of ['','rain','fog','snow']){
                 c.reset();paint(x,y,t+.85,'none',hour,z,false,sky);
                 frames[name+'-'+(sky||'motion')]=canvas.toDataURL();

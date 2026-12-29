@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A água rasa e as ondas acompanham a curva da enseada até a mata da marina.
 - A marina ganhou dois atalhos para pedestres, jardins à beira da água, soleiras de pedra e reflexos nos píeres.
 - O calçadão da praia ganhou guarda-corpos, luminárias com reflexos na água e canteiros junto ao bonde. As trilhas agora terminam sob as tábuas nas duas entradas.
 - As calçadas seguem a pedra clara da praça, com juntas e reflexos de luz. A praia ganhou ondas contínuas, palmeiras e um deque de pesca iluminado. A casa do lago agora tem telhado de cobre sem neve.

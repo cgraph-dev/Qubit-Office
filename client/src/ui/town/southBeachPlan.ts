@@ -83,11 +83,22 @@ const southernTurn='Q5940 820 '+surfEast+' '+surfY(surfEast)+' '+
   surfPoints.slice(0,-1).reverse().map(([x,y])=>'L'+x+' '+y.toFixed(2)).join(' ');
 export const southShore=southernTurn+bluffReturn;
 export const beachLine='M5952 156 '+eastTide+southernTurn;
+// The mainland paints west to east. The tide approaches the same bank
+// from the east, so reverse the control points as well as the endpoints.
+const tip=[surfWest,surfY(surfWest)],crest=[4480,1080],cape=[4224,1292];
+const bend=[4536,1081],rise=[4380,1332],fall=[4400,1104];
+const xy=(p:number[])=>p.join(' ');
+export const beachBank='M'+xy(cape)+' C'+[rise,fall,crest].map(xy).join(' ')+
+  ' Q'+xy(bend)+' '+xy(tip);
+const returnBank=' Q'+xy(bend)+' '+xy(crest)+' C'+[fall,rise,cape].map(xy).join(' ');
 // Follow increasing distance round the headland. Average over a few
 // metres so small changes of tangent don't fold the outer foam line.
-export const waveLine=track(beachLine).filter((_,i)=>i%3===0).map(({x,y},i,line)=>{
+export const waveLine=track(beachLine+returnBank).filter((_,i)=>i%3===0).map(({x,y},i,line)=>{
   const last=line.length-1;
   const a=line[Math.max(0,i-5)],b=line[Math.min(last,i+5)];
   const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
-  return {x,y,nx:dy/len,ny:-dx/len,fade:Math.min(1,i/22,(last-i)/22)};
+  // The lighthouse headland obscures the far end of this bank.
+  // Taper the foam over open water, before it reaches the trees.
+  const exposure=Math.max(0,Math.min(1,(x-4340)/80));
+  return {x,y,nx:dy/len,ny:-dx/len,fade:Math.min(1,i/22,exposure)};
 });

@@ -89,7 +89,7 @@ export function southBeachGround(c:C){
   const debris=mulberry32(8127);
   for(let i=18;i<waveLine.length-24;i+=9+Math.floor(debris()*12)){
     const {x,y,nx,ny}=waveLine[i];
-    if(Math.abs(x-pierAxis)<40)continue;
+    if(x<surfWest || Math.abs(x-pierAxis)<40)continue;
     for(let n=0;n<6;n++){
       const depth=12+debris()*10,along=debris()*26-13;
       const u=x-depth*nx-along*ny,v=y-depth*ny+along*nx;
@@ -222,6 +222,27 @@ export function beachLights(c:C,night:number){
   c.restore();
 }
 
+let shelves:{path:Path2D;tint:string}[]|undefined;
+function tidalShelves(){
+  if(shelves)return shelves;
+  const bank=waveLine.filter(p=>p.x<=surfWest+64 && p.fade>0);
+  const bands=[[35,'#30cace38'],[21,'#65ead94d'],[11,'#a8ffe86b']] as const;
+  shelves=bands.map(([depth,tint])=>{
+    const path=new Path2D();
+    for(const {x,y,nx,ny,fade} of bank){
+      const size=depth*fade*Math.min(1,(surfWest+64-x)/64);
+      path.lineTo(x+nx*(2+size),y+ny*(2+size));
+    }
+    for(let i=bank.length-1;i>=0;i--){
+      const {x,y,nx,ny}=bank[i];
+      path.lineTo(x+nx*2,y+ny*2);
+    }
+    path.closePath();
+    return {path,tint};
+  });
+  return shelves;
+}
+
 export function southBeachLife(c:C,t:number,night:number){
   if(!visible(c,156))return;
   const view=c.getTransform();
@@ -248,6 +269,13 @@ export function southBeachLife(c:C,t:number,night:number){
   c.lineCap='round';c.lineJoin='round';
   const left=-view.e/view.a-36,right=left+c.canvas.width/view.a+72;
   const top=-view.f/view.d-36,bottom=top+c.canvas.height/view.d+72;
+  // Submerged shelves wrap around the rocky spit. Draw only on the
+  // seaward side, leaving the planted bank and boulders untouched.
+  if(left<surfWest+100 && right>4340 && top<1320 && bottom>1060){
+    for(const {path,tint} of tidalShelves()){
+      c.fillStyle=tint;c.fill(path);
+    }
+  }
   for(let j=0;j<3;j++){
     c.strokeStyle=['#ffffffe0','#dcffffaa','#9afff280'][j];
     c.lineWidth=1.5+j*.3;c.beginPath();

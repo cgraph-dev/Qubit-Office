@@ -119,3 +119,17 @@ it('reserves the whole palm crown beside the diagonal market approach',async()=>
   }
   expect(lightSites().filter(p=>p.y>=1184&&p.y<=pierEnd&&Math.abs(p.x-pierAxis)<20)).toEqual([]);
 });
+
+it('follows the exposed bluff past the rocky point and fades before the wooded cape',async()=>{
+  const {beachBank,surfWest}=await import('./southBeachPlan');
+  const {track}=await import('./streetTrack');
+  const bank=track(beachBank);
+  const live=waveLine.filter(p=>p.x<surfWest && p.fade>0);
+  expect(live.length).toBeGreaterThan(70);
+  expect(live.every(p=>p.x>4340 && p.ny>0)).toBe(true);
+  for(const p of live){
+    expect(bank.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<1)).toBe(true);
+    if(p.x>4420)expect(p.fade).toBe(1);
+  }
+  expect(waveLine.filter(p=>p.x<=4340).every(p=>p.fade===0)).toBe(true);
+});
