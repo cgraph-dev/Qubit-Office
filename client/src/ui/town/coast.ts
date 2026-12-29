@@ -51,7 +51,7 @@ import { wind, bed } from '../../art/town/horticulture';
 import { spring } from './highlands';
 import {
   cityWidth,
-  quayStops, quayBoardingY,
+  coveSeats, quayStops, quayBoardingY,
   ambulanceExit, hospitalEmergency, hotelParking,
   precinct,
   fleetSizes,
@@ -130,7 +130,26 @@ export function* coast(
     const [x, y] = serviceLots[id];
     return { x, y, ...bays[id] };
   });
-  const planted=plantingSpace();
+  const shadeGroves=[
+    {left:1056,top:16,right:1108,bottom:72},
+    {left:1160,top:32,right:1216,bottom:88},
+  ];
+  const wells = [
+    ...terraceTrees.map(([x,y])=>({x,y,k:.39})),
+    ...cafeTrees.map(([x,y])=>({x,y,k:.38})),
+    ...cityBorders.flatMap(({x,width,roots})=>roots.map(y=>({x,y,k:width/37}))),
+  ].map(({x,y,k})=>{
+    const tree=streetProp('tree',x,y),{width,rise,drop}=forestFootprint(tree.width,tree.height,tree.ay,k,groundPitch);
+    return {tree,x,y,k,left:x-width/2,right:x+width/2,top:y-rise,bottom:y+drop};
+  });
+  const planted=plantingSpace([...wells,...shadeGroves,...venueGardens,...eastBacks,
+    ...eastYards,...theatreBanks,...civicGardens,...financeGardens,...hallBeds]);
+  const corridor=canopyClearance(c,[
+    {path:express,radius:25.5},{path:roads,radius:21.5},{path:rail,radius:15.5},
+    {path:driveways,radius:16},{path:emergency,radius:16},
+  ]);
+  const shore=new Path2D(shoreline);
+  const inland=canopyClearance(c,[{path:shore,radius:2}]);
   const facades=blocks.flatMap(({id,lot:[x,y],span})=>{
     if(id in expanded || (!setback(id) && !(id in serviceLots)))return [];
     const half=span/2+1;
@@ -156,33 +175,30 @@ export function* coast(
   }
   // Surveyed tree wells have their own clearance and must not consume
   // the random stream for the rest of the city.
-  for (const [x,y] of terraceTrees) foliage(streetProp('tree', x, y), x, y, .39);
-  for(const [x,y] of cafeTrees) foliage(streetProp('tree',x,y),x,y,.38);
-  for(const {x,width,roots} of cityBorders){
-    for(const y of roots) foliage(streetProp("tree",x,y),x,y,width/37);
-  }
+  for(const {tree,x,y,k} of wells)foliage(tree,x,y,k);
   function prop(kind: StreetProp, x: number, y: number, k = 0.55) {
     const s = streetProp(kind,x,y,rand(100));
-    if(extraParking(x,y,s.width*k,s.ay*k/groundPitch))return;
+    const {width,rise,drop}=forestFootprint(s.width,s.height,s.ay,k,groundPitch);
+    const top=y-rise,bottom=y+drop,height=rise+drop;
+    if(extraParking(x,bottom,width,height))return;
     if (x > 878 && x < 980 && y < 94) return; // Clearing for the herd and hare tracks.
     if (near(driveways, x, y, 32) || near(emergency,x,y,32)) return;
     if (aprons.some((site) =>
-      y >= site.y && y - site.y <= s.ay * k / groundPitch + 3 &&
-      Math.abs(Math.abs(x - site.x) - site.offset) < (site.width + k * s.width) / 2 + 2
+      bottom >= site.y && top <= site.y + 3 &&
+      Math.abs(Math.abs(x - site.x) - site.offset) < (site.width + width) / 2 + 2
     )) return;
     if (Math.abs(x - 111) < 18 && Math.abs(y - 179) < 15) return;
     if (kind === 'tree' || kind === 'pine' || kind === 'flowers' || kind === 'bush') {
       if(x<185 && y<320){
-        const {width,rise,drop}=forestFootprint(s.width,s.height,s.ay,k,groundPitch);
-        if(!woodRoom(x,y+drop,width,rise+drop))return;
+        if(!woodRoom(x,bottom,width,height))return;
       }
       if (residentialPlot(x, y)) return;
       if (pondFootprint(x,y)) return;
       // The trunk may be outside the fire ring while the crown hides a seat.
       if (Math.abs(x-133)<18+k*s.width/2 && y>126 && y-s.ay*k/groundPitch<162) return;
       if (Math.abs(x-1464)<106+s.width*k/2 && y>215 && y-s.ay*k/groundPitch<354) return;
-      if (coversCrane(x,y,s.width*k,s.ay*k/groundPitch)) return;
-      if (coversTramDeck(x, y, s.width*k, s.ay*k/groundPitch)) return;
+      if (coversCrane(x,bottom,width,height)) return;
+      if (coversTramDeck(x,bottom,width,height)) return;
       if (x > 2270 && y >= 76 && y - s.ay*k/groundPitch < 122) return;
       if (x >= 2240 && [132,556].some(lane => y >= lane-14 && y-s.ay*k/groundPitch <= lane+14)) return;
       if (x >= memorial.x - 3 && x <= memorial.x + memorial.w + 3 &&
@@ -196,29 +212,13 @@ export function* coast(
       }
       // Reserve the passing lane as well as the asphalt below a canopy.
       if (network.nearestWalkable(Math.round(x/4),Math.round(y/4),1)) return;
-      const clearance = 43 + k * s.width;
-      if(blocksRoad(x,y,clearance/2,s.ay*k/groundPitch))return;
-      if (
-        [0, 0.5, 1].some(
-          (f) =>
-            near(roads, x, y - (f * s.ay * k) / groundPitch, clearance) ||
-            near(express, x, y - (f * s.ay * k) / groundPitch, clearance + 8) ||
-            near(rail, x, y - (f * s.ay * k) / groundPitch, clearance - 12),
-        )
-      )
-        return;
-      if (
-        near(roads, x, y, 40) ||
-        near(roads, x, y - s.ay * k, 32) ||
-        near(roads, x, y - (s.ay * k) / 2, 36) ||
-        near(rail, x, y, 37) ||
-        near(rail, x, y - s.ay * k, 28) ||
-        near(water, x, y, 34)
-      )
-        return;
+      if(blocksRoad(x,bottom,21.5+width/2,height))return;
+      if(!corridor(x,bottom,width,height))return;
       if ((x < 75 && y > 195 && y < 258) || !c.isPointInPath(shore, 3 * x, 3 * y)) return;
-      const reach=k*(s.width/2+s.ay*.05);
-      const bounds={left:x-reach,right:x+reach,top:y-s.ay*k/groundPitch,bottom:y+(s.height-s.ay)*k/groundPitch};
+      // The northern tile edge adjoins the hills. At the waterfront keep
+      // the roots and cast shadow on soil, allowing fronds over the water.
+      if(y>540 && !inland(x,bottom,width*.55,drop))return;
+      const bounds={left:x-width/2,right:x+width/2,top,bottom};
       // The service centreline ends at the truck axle. Reserve the full
       // receiving pad, gate posts and the transfer cart beyond that endpoint.
       if(overlaps({left:214,right:receivingBay.x+13,top:receivingBay.gate-13,
@@ -269,7 +269,6 @@ export function* coast(
   }
   const ink = '#242437',
     cream = '#fff0c8';
-  const shore = new Path2D(shoreline);
   c.fillStyle = '#82ad59';
   c.fill(shore);
   c.save();
@@ -450,7 +449,10 @@ export function* coast(
     g.fillRect(160,36,336,104);
     g.fillRect(1608,165,2284-1608,368-165);
     g.fillRect(1608,368,2148-1608,598-368);
-    // Carry the four waterfront seating bays to the curved quay.
+    // The point samples for the bench approaches leave grass islands
+    // between adjacent spurs. Join the full promenade to the block above.
+    // The shared shoreline clip trims the outer edge to the actual bay.
+    g.fillRect(1000,598,580,156);
     g.fillRect(1752,598,482,58);
     for(let y=0;y<network.h;y++) for(let x=0;x<cityWidth/4;x++){
       if(network.walkable(x,y)) g.fillRect(x*4-11,y*4-11,22,22);
@@ -462,6 +464,26 @@ export function* coast(
   c.save();
   c.clip(shore);
   paintSurface(c,walks,pavingFinish,false);
+  // A continuous stone coping follows the water even around the quay corners.
+  c.save();
+  c.beginPath();c.rect(1020,620,1204,134);c.clip();
+  c.lineJoin='round';
+  line(shore,8,'#826046');
+  line(shore,6,'#e1bd87');
+  line(shore,3,'#fff0c8');
+  c.restore();
+  // Back each seat with a planted border. Leave the stone approach
+  // open on the south side, including the second walking column.
+  for(const [index,[x,y]] of coveSeats.entries()){
+    for(const side of [-1,1]){
+      const left=x+(side<0?-21:10);
+      lotFloor(c,'grass',left,y-7,11,12,2);
+      c.save();c.translate(left+.5,y+3);c.scale(.5,.5);
+      bed(c,0,0,20,(index+(side>0?1:0))%4);
+      c.restore();
+    }
+    hedge(c,x-18,y-6,x+18,y-6);
+  }
   // The walk mask spans the road bridge. Cut the channel back through
   // that stone before the asphalt and its railing close over the stream.
   riverBed(c, water);
@@ -875,10 +897,10 @@ export function* coast(
   ])
     prop('lamp', x, y, 0.6);
   // Keep the entire canopy above the pavement mask, with the feet on grass.
-  grove(c,1056,16,1108,70);
-  grove(c,1160,32,1216,86);
-  gardenFence(c,1058,1106,72);
-  gardenFence(c,1160,1214,88);
+  for(const {left,right,top,bottom} of shadeGroves){
+    grove(c,left,top,right,bottom-2);
+    gardenFence(c,left+2,right-2,bottom);
+  }
   // Slatted front fences break at the door walk and any through path.
   for (const id of ['suburb', 'homes', 'school']) {
     const [x, y, w] = doors[id];

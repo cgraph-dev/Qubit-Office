@@ -8,6 +8,8 @@ export const cityWidth = 2324;
 export const cityHeight = 1000;
 export const estateShore =
   'M1816 877 Q1804 804 1860 780 Q1920 760 2018 773 C2148 748 2160 812 2216 780 Q2240 870 2190 952 Q2154 991 2016 980 Q1850 996 1828 942Z';
+// Bench centre and through-lane ordinate in ground units.
+export const coveSeats=[[1352,652,668],[1472,628,640],[1536,620,632]] as const;
 export const beachPier = 816;
 // Two adjacent walk columns connect the produce row across the timber.
 export const farmLanding=[868,872] as const;

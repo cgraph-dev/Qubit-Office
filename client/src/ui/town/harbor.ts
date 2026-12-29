@@ -64,7 +64,7 @@ import { traffic } from './yielding';
 import { orchard, alpineLife, gondolas } from "./ridgeWildlife";
 import { cascade, springSite } from './highlands';
 import { drivingLine } from './driving';
-import { marinaExit, lagoonPier, northAlignment, hotelCrossingX, crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, railLanes, vehicleLanes } from './geography';
+import { coveSeats, marinaExit, lagoonPier, northAlignment, hotelCrossingX, crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, railLanes, vehicleLanes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -136,11 +136,7 @@ export const prisonHeight = facadeHeight('prison', doors);
 export const lots: typeof doors = Object.fromEntries(
   Object.entries(doors).map(([id, [x, y, w, h]]) => [id, [x * 2, y * 2, w * 2, h * 2]]),
 );
-const gardenSeats = [
-  [2704, 1336],
-  [2912, 1280],
-  [3072, 1264],
-] as const;
+const gardenSeats=coveSeats.map(([x,y])=>[2*x,2*y] as const);
 // Centre the seat between the two crossings, far enough north for a
 // seated visitor's feet to clear the projected fire lookout.
 const refugeSeat = {x:1204, y:568};
@@ -348,6 +344,7 @@ street(
   608,
 );
 street(1444, 608, 1444, 640);
+for(const [x,y,lane] of coveSeats)street(x,lane,x,y,x+4,y,x+4,lane);
 street(1224, 128, 1224, 188, 1216, 188, 1216, 416);
 street(1164, 356, 1216, 356);
 street(1216, 416, 1216, 556, 1184, 556, 1184, 624);

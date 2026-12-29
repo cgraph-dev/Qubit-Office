@@ -67,3 +67,13 @@ it('pairs lane arrows in opposite directions away from junctions',()=>{
     expect(insideJunction(a.x,a.y)||insideJunction(b.x,b.y)).toBe(false);
   }
 });
+
+it('protects the full union of overlapping surveyed gardens before adding volunteer trees',()=>{
+  const put=plantingSpace([
+    {left:16,right:39,top:15,bottom:29},
+    {left:33,right:71,top:22,bottom:45},
+  ]);
+  expect(put({left:65,right:78,top:40,bottom:51})).toBe(false);
+  expect(put({left:15,right:21,top:13,bottom:16})).toBe(false);
+  expect(put({left:71,right:78,top:40,bottom:51})).toBe(true);
+});

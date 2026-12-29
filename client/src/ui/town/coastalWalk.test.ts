@@ -1,7 +1,7 @@
 import { coversCrane, cranes } from './quayPlan';
 import { clearOfJoint, pierJoints } from './pierJoints';
 import { expect, it } from 'vitest';
-import { boardwalks, lighthouseBase, lighthouseSeat } from './geography';
+import { coveSeats, boardwalks, lighthouseBase, lighthouseSeat } from './geography';
 import { benches, directions, lots, walking } from './harbor';
 import { residences } from './residential';
 
@@ -204,5 +204,15 @@ it('links the produce counters directly to both piers without sending shoppers o
       expect(path[i+1]).toBeGreaterThanOrEqual(2*y);
       expect(path[i+1]).toBeLessThanOrEqual(2*764);
     }
+  }
+});
+
+it('keeps the waterfront loop open while each inset seat has an approach and return',()=>{
+  for(const [x,y,lane] of coveSeats){
+    expect(benches).toContainEqual([2*x,2*y]);
+    for(const dx of [0,4])for(let v=y;v<=lane;v+=4)
+      expect(walking.walkable((x+dx)/4,v/4)).toBe(true);
+    expect(directions(2624,1216,x*2,y*2).slice(-2)).toEqual([x*2,y*2]);
+    expect(directions(x*2,y*2,3152,1216).slice(-2)).toEqual([3152,1216]);
   }
 });
