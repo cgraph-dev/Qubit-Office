@@ -58,7 +58,7 @@ export const dunePaving=[5896,192,...Array.from({length:57},(_,i)=>{
 export const duneWalk=dunePaving.map(snap);
 export const duneLights=[
   [5908,224],[5908,308],
-  ...[.055,.15,.25,.36,.48,.60,.72,.84].map(t=>{
+  ...[.055,.15,.25,.36,.49,.61,.73,.84].map(t=>{
     const {x,y}=dunePoint(t,40);
     return [Math.round(x),Math.round(y)];
   }),
@@ -70,7 +70,30 @@ export const dunePalms=[
 ];
 // The beach narrows at the headland. Start past the pinch and keep
 // both the lounger feet and the canopy inside the dry sand.
-export const duneShades=[.48,.566,.652,.738,.824].map(t=>dunePoint(t,121));
+export const duneShades=[.48,.566,.652,.738,.824].map(t=>{
+  const p=dunePoint(t,121);
+  return {x:snap(p.x),y:snap(p.y)};
+});
+// Enter between crowns at sampled sidewalk nodes. The middle two
+// parasols share a fork, with a separate approach to each footrest.
+const entrance=(sample:number)=>duneWalk.slice(2+2*sample,4+2*sample);
+const fork=[...entrance(36),5796,776,5824,804];
+const duneEntries=[
+  [...entrance(29),5864,712],
+  fork, fork.slice(-2),
+  [...entrance(44),5732,808,5716,844],
+  [...entrance(52),5656,860],
+];
+export const duneAisles=duneShades.map(({x,y},i)=>{
+  const approach=duneEntries[i];
+  const lane=approach[approach.length-2],feet=y+20;
+  const seats=[x-8,x+8].map(u=>[2*u,2*(y+8)] as const);
+  const trail=[...approach];
+  if(trail.at(-1)!==feet)trail.push(lane,feet);
+  trail.push(x+Math.sign(x-lane)*8,feet);
+  return {trail,seats,mat:approach.length>2,paths:[trail,...seats.map(([u,v])=>[u/2,feet,u/2,v/2])]};
+});
+export const duneSeats=duneAisles.flatMap(g=>g.seats);
 export const eastTide='Q5928 260 5960 374 C5984 524 5944 570 5952 636 ';
 export const southRoad='M4848 784V916Q4848 968 4900 968H5500Q5552 968 5552 916V784';
 export const crossings=[lakeCrossings[0],pierAxis,lakeCrossings[1]];
@@ -114,7 +137,7 @@ export const cafeSeats=cafeTables.flat().flatMap(({x,y})=>
 export const cafeFacing=new Map<readonly [number,number],'left'|'right'>(
   cafeSeats.map((seat,i)=>[seat,i%2?'left':'right']));
 export const singleFacing=new Map<readonly [number,number],'left'|'right'|'down'>(cafeFacing);
-for(const seat of loungerSeats)singleFacing.set(seat,'down');
+for(const seat of [...loungerSeats,...duneSeats])singleFacing.set(seat,'down');
 export const cafePaths=marketSites.flatMap((x,i)=>[-1,1].flatMap(d=>{
   const y=cafeTables[i][0].y,inner=x+d*24,outer=x+d*68;
   return [[inner,marketAisle,inner,y],[x+d*12,y,x+d*36,y],
@@ -135,8 +158,8 @@ export const courtLandings=volleyCourts.map(court=>{
   return {court,x,top,half,seats,lights,paths};
 });
 export const courtSeats=courtLandings.flatMap(b=>b.seats.map(([x,y])=>[2*x,2*y] as const));
-// These walking paths already have a timber surface and their own lighting.
-export const deckPaths=[...loungerRows.flatMap(g=>g.paths),...surfBays.flatMap(b=>b.paths),...cafePaths,...courtLandings.flatMap(b=>b.paths)];
+// Decks and beach approaches own their surfaces and lighting.
+export const deckPaths=[...duneAisles.flatMap(g=>g.paths),...loungerRows.flatMap(g=>g.paths),...surfBays.flatMap(b=>b.paths),...cafePaths,...courtLandings.flatMap(b=>b.paths)];
 export const southSeats=[
   [4876,1032],[5096,1032],[5304,1032],[5524,1032],
   ...lookoutSeats,

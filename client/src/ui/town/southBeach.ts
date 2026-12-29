@@ -12,7 +12,7 @@ import { coconut } from './palm';
 import { drawStall, beachCounters, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
-import { loungerRows, courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, dunePalms, duneShades, marketPalms, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
+import { duneAisles, loungerRows, courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, dunePalms, duneShades, marketPalms, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
@@ -128,6 +128,44 @@ function rescueChair(c:C,x:number,y:number){
   c.restore();
 }
 
+// A single compound stroke keeps the shared fork free of end caps.
+// The sidewalk paints over the inland ends, so even the diagonal mats
+// meet its curve without crossing the paving.
+function duneAccess(c:C){
+  const paths=new Path2D(),mats=new Path2D();
+  const {oval}=tools(c);
+  c.save();
+  c.lineJoin=c.lineCap='round';
+  for(const {mat,trail} of duneAisles){
+    const [x,y,u,v]=trail;
+    paths.moveTo(x,y);
+    for(let i=2;i<trail.length;i+=2)paths.lineTo(trail[i],trail[i+1]);
+    if(!mat)continue;
+    const k=32/Math.hypot(u-x,v-y);
+    mats.moveTo(x,y);mats.lineTo(x+(u-x)*k,y+(v-y)*k);
+  }
+  for(const [w,color] of [[11,'#aa653523'],[9,'#ffecb259']] as const){
+    c.strokeStyle=color;c.lineWidth=w;c.stroke(paths);
+  }
+  for(const {trail} of duneAisles){
+    for(let i=2;i<trail.length;i+=2){
+      const x=trail[i-2],y=trail[i-1],dx=trail[i]-x,dy=trail[i+1]-y;
+      const len=Math.hypot(dx,dy);
+      for(let d=3;d<len;d+=5){
+        const offset=d%2?1:-1;
+        const u=x+(dx*d-dy*offset)/len,v=y+(dy*d+dx*offset)/len;
+        oval(u,v,1.3,.85,'#ae653c52');oval(u,v+.6,1,.4,'#fff6c9bf');
+      }
+    }
+  }
+  c.lineCap='butt';
+  for(const [w,color] of [[11,'#946545'],[10,'#317c79'],[8,'#b67c52']] as const){
+    c.lineWidth=w;c.strokeStyle=color;c.stroke(mats);
+  }
+  c.setLineDash([2.4,.6]);c.strokeStyle='#f4d296';c.stroke(mats);
+  c.restore();
+}
+
 function beachAccess(c:C){
   const {box,oval}=tools(c);
   for(const {lane,bottom,rows} of loungerRows){
@@ -207,6 +245,7 @@ export function southBeachGround(c:C){
   }
   for(let j=0;j<6200;j++)box(surfWest+rand()*(surfEast-surfWest),974+rand()*568,rand()*2+.5,.8,j%3?'#ac623431':'#fffad4ac');
   c.restore();
+  duneAccess(c);
   for(const [i,{x,y,h}] of dunePalms.entries()){
     const lean=i%2?1:-1;
     coconut(c,x-lean*5*h/36,y+35*h/36,h,lean,0);

@@ -6,10 +6,11 @@ const fs = require('node:fs');
 const out = process.env.CITY_FRAMES || '/tmp/qubit-chairs';
 const courts=process.argv.includes('--courts');
 const beach=process.argv.includes('--loungers');
+const dunes=process.argv.includes('--dunes');
 const setup = `
 if (!window.cafeTest) {
-  const targets=benches.filter(b=>${courts?'courtSeats.includes(b)':beach?'loungerSeats.includes(b)':"singleFacing.has(b) && !loungerSeats.includes(b)"});
-  const target=${beach?"targets.find(([x,y])=>x===9984 && y===2568)":courts?"targets[2]":"targets[8]"};
+  const targets=${dunes?'duneSeats':courts?'courtSeats':beach?'loungerSeats':'cafeSeats'};
+  const target=${dunes?'targets[5]':beach?"targets.find(([x,y])=>x===9984 && y===2568)":courts?"targets[2]":"targets[8]"};
   window.cafeTest={
     count:targets.length,
     aim(){
@@ -17,7 +18,7 @@ if (!window.cafeTest) {
       browsing=true;
       follow.value='';
       const [x,y]=target;
-      Object.assign(me,walker(${beach?"9896,2368":courts?"x+24,y-72":"x-24,y-64"},me.seed));
+      Object.assign(me,walker(${dunes?"11568,1440":beach?"9896,2368":courts?"x+24,y-72":"x-24,y-64"},me.seed));
       frameDestination({x,y:y-14,w:245,h:180},48);
       return benches.indexOf(target);
     },
@@ -33,7 +34,7 @@ if (!window.cafeTest) {
       if(!id.endsWith('/ui/town/map.ts'))return;
       const start='if (draw && touring && clock >= nextStop)';
       assert(src.includes(start));
-      return ("import {courtSeats,loungerSeats} from './southBeachPlan';\n")+src.replace(start,setup+start);
+      return ("import {courtSeats,loungerSeats,duneSeats,cafeSeats} from './southBeachPlan';\n")+src.replace(start,setup+start);
     }
   }]});
   await server.listen();
@@ -49,11 +50,11 @@ if (!window.cafeTest) {
     if(!await page.locator('dialog.town[open]').count())await page.getByRole('button',{name:'Map',exact:true}).click();
     await page.waitForFunction(()=>window.cafeTest);
     const count=await page.evaluate(()=>window.cafeTest.count);
-    assert.equal(count,beach?60:courts?8:24);
+    assert.equal(count,dunes?10:beach?60:courts?8:24);
     const id=await page.evaluate(()=>window.cafeTest.aim());
     const chair=page.locator('.town-map [data-bench="'+id+'"]');
     await page.waitForTimeout(800);
-    const capture=name=>page.locator('.town-map').screenshot({path:out+'/'+(beach?'sun-':courts?'court-':'')+name+(touch?'-touch':'')+'.png'});
+    const capture=name=>page.locator('.town-map').screenshot({path:out+'/'+(dunes?'dune-':beach?'sun-':courts?'court-':'')+name+(touch?'-touch':'')+'.png'});
     await capture('ready');
     if(touch)await chair.tap({timeout:5000});else await chair.click({timeout:5000});
     await page.waitForFunction(()=>window.cafeTest.state()[0] && !window.cafeTest.state()[2],null,{timeout:20000});

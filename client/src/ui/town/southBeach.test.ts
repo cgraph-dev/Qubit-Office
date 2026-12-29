@@ -367,3 +367,33 @@ it('reaches each individual sunbed from the promenade without crossing other sea
     }
   }
 });
+
+it('links all ten east bend loungers to the curved walk without crossing vegetation or wet sand',async()=>{
+  const {duneAisles,duneSeats,duneLights,singleFacing}=await import('./southBeachPlan');
+  const {benches}=await import('./harbor');
+  const {chooseBench}=await import('./map');
+  expect(duneSeats).toHaveLength(10);
+  expect(duneAisles.filter(g=>g.mat)).toHaveLength(4);
+  for(const seat of duneSeats){
+    expect(benches).toContain(seat);
+    expect(singleFacing.get(seat)).toBe('down');
+    const guest=chooseBench([seat],[],undefined,0)!;
+    expect(chooseBench([seat],[guest],undefined,0)).toBeUndefined();
+    for(const start of [[5912,192],[5640,1016]]){
+      const path=directions(start[0]*2,start[1]*2,...seat);
+      expect(path.slice(-2)).toEqual(seat);
+      for(let i=0;i<path.length-2;i+=2)
+        expect(duneSeats.some(([x,y])=>path[i]===x && path[i+1]===y)).toBe(false);
+    }
+  }
+  for(const {trail} of duneAisles){
+    const points=track('M'+trail.slice(0,2).join(' ')+trail.slice(2).map((u,i)=>(i%2?' ':' L')+u).join(''));
+    for(const {x,y} of points){
+      const tag=x.toFixed(1)+','+y.toFixed(1);
+      expect(duneLights.every(([u,v])=>Math.hypot(u-x,v-y)>11),tag).toBe(true);
+      expect(dunePalms.every(p=>Math.hypot(p.x-x,p.y-y)>p.h*.72+5),tag).toBe(true);
+      expect(dunePalms.every(p=>Math.hypot(p.x-x,p.y+p.h-y)>13),tag).toBe(true);
+      expect(waveLine.every(p=>Math.hypot(p.x-x,p.y-y)>29),tag).toBe(true);
+    }
+  }
+});
