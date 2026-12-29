@@ -127,6 +127,21 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       ridgeTrail(c,trail,[...paths,approach,crossing,...alpineTrails],.68,trunk);
       c.restore();
     }
+    if(index===0){
+      // Transition to the continuous stadium paving inside its first
+      // straight run. Keep both round caps out of the visible walking line.
+      c.save();
+      const fade=c.createLinearGradient(2540,0,2560,0);
+      fade.addColorStop(0,'#0000');fade.addColorStop(1,'#000');
+      c.globalCompositeOperation='destination-out';c.fillStyle=fade;
+      c.fillRect(2540,-492,60,48);c.restore();
+      // Carve the outlet after the joining ground. Both banks follow the
+      // very same river centreline used by the headland and minimap.
+      c.save();c.beginPath();c.rect(2200,-180,318,168);c.clip();
+      const stream=new Path2D(alpineRiver);
+      paintEstuary(c,stream);
+      c.restore();
+    }
     const trees:SaddleTree[]=[];
     if(index===0){
       for(const entry of saddleTrees){
