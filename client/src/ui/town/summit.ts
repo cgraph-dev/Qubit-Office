@@ -422,8 +422,8 @@ function timberTerrace(c:C,deck:Overlook){
       c.fillStyle='#ffd38e';c.fillRect(x-2,y-7,4,2);
     }
   }
-  // Reserve the full bench width beneath the rear planting.
-  for(const x of [left+16,(left+right)/2-8,right-32])bed(c,x,back+10,16,2);
+  // Keep the seated silhouettes clear of the rear planting.
+  bed(c,(left+right)/2-11,back+10,22,2);
   for(const x of deck.lights){
     c.fillStyle='#182a3e';c.fillRect(x-1,back-6,2,15);
     c.fillRect(x-3,back-10,6,8);c.fillRect(x-4,back-11,8,2);

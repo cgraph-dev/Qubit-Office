@@ -42,8 +42,8 @@ const [westGate,eastGate]=bluffGates;
 // Branch at two grid nodes above the meadow. Both approaches enter
 // from the sides so walkers stay behind the rail, clear of the herd.
 const meadowWest=[388,-944],meadowEast=[580,-972];
-export const meadowDeck={left:440,right:536,lane:-924,back:-960,front:-908};
-export const meadowSeats=[464,512].map(x=>[x,meadowDeck.lane-16] as const);
+export const meadowDeck={left:448,right:544,lane:-924,back:-960,front:-908};
+export const meadowSeats=[meadowDeck.left+24,meadowDeck.right-24].map(x=>[x,meadowDeck.lane-16] as const);
 export const summitPaths=[
   [westGate,-528,westGate,-688,eastGate,-688,eastGate,-528],
   [224,-688,164,-800,296,-888,...meadowWest,484,-1004,...meadowEast,672,-944,700,iceY,iceX,iceY,iceX+40,iceY,884,-872,884,-840,972,-808,1072,-772,
