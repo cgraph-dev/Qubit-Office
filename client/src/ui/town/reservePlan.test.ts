@@ -41,8 +41,9 @@ it('walks from the lighthouse to the lagoon without a detour across the farm',as
   const [x,y,,end]=lagoonPier;
   const path=directions(x*2,y*2,720,2448);
   expect(path.slice(-2)).toEqual([720,2448]);
-  for(let v=y+4;v<=end;v+=4)
-    expect(path.slice((v-y-4)/2,(v-y)/2)).toEqual([x*2,v*2]);
+  // One lateral step into the southbound lane, then straight to shore.
+  for(let v=y;v<=end;v+=4)
+    expect(path.slice((v-y)/2,(v-y)/2+2)).toEqual([x*2-8,v*2]);
 });
 
 it('reaches the mountain lodge steps from city hall and returns',async()=>{

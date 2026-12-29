@@ -4,11 +4,11 @@ import { cityScale } from '../../art/town/cityScale';
 import { bridgeLabelSide } from './bridgeTraffic';
 import { crossingDepth } from './yielding';
 import { expect,it } from 'vitest';
-import { pedestrianBridges } from './bridgeTraffic';
+import { throughCrossings, pedestrianBridges } from './bridgeTraffic';
 import { directions,walking } from './harbor';
 import { advanceWalker,queueWalkers } from './yielding';
 
-for(const [x,y,u,v] of pedestrianBridges){
+for(const [x,y,u,v] of throughCrossings){
   it('passes opposing walkers on the right at '+x+','+y,()=>{
     const dx=Math.sign(u-x),dy=Math.sign(v-y);
     for(const bike of [false,true]){
@@ -47,7 +47,7 @@ it('reserves an occupied final step even when the fast follower is processed fir
   expect(queueWalkers([behind,opposing],behind).size).toBe(0);
 });
 
-for(const [x,y,u,v] of pedestrianBridges){
+for(const [x,y,u,v] of throughCrossings){
   it('clears two groups with a fast follower and staggered updates at '+x+','+y,()=>{
     const dx=Math.sign(u-x),dy=Math.sign(v-y);
     const group=[1,-1].flatMap(sign=>[0,1,2].map(rank=>{
@@ -69,12 +69,14 @@ for(const [x,y,u,v] of pedestrianBridges){
   });
 }
 
-for(const [a,b,u,v] of pedestrianBridges){
+for(const [a,b,u,v] of throughCrossings){
   it('keeps projected feet, sorting and captions inside the deck at '+a,()=>{
     const vertical=a===u;
     const feet=(x:number,y:number)=>crossingDepth({x,y,route:[]});
     if(vertical){
       expect(feet(a*2+8,b+v)).toBe(b+v);
+      expect(bridgeLabelSide(a*2-8,b+v)).toBe('left');
+      expect(bridgeLabelSide(a*2+8,b+v)).toBe('right');
       return;
     }
     const rear=feet(a+u,b*2-8),front=feet(a+u,b*2+8);

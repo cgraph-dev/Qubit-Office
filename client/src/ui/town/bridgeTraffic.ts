@@ -1,3 +1,4 @@
+import { lagoonPier, lagoonFork } from './geography';
 import { apronLength, landingSpread, laneRise } from './deckProfile';
 import { alpineDecks } from './alpineCrossings';
 import { fairAccess } from './hillPlan';
@@ -8,9 +9,13 @@ export const pedestrianBridges=[
   ...creekDecks.map(({x,y,length,vertical})=>[x,y,x+(vertical?0:length),y+(vertical?length:0)]),
 ];
 
-// Only the fairground has straight paved approaches at both ends.
-// Keep the timber extent for drawing and the longer lane extent for traffic.
-const passingLanes=pedestrianBridges.map(span=>
+// Keep through traffic separated past the last planks to the gravel fork.
+// The fairground also has longer paved approaches than its timber span.
+export const throughCrossings=[
+  ...pedestrianBridges,
+  [lagoonPier[0],lagoonPier[1],lagoonPier[2],lagoonFork],
+];
+const passingLanes=throughCrossings.map(span=>
   span[0]===fairAccess[0] && span[2]===fairAccess[2] ? fairAccess : span);
 
 // Generate the mesh and the routing preference from the same deck axes.
@@ -38,7 +43,7 @@ export function bridgeTraffic(width:number,northRows:number){
       }
     }
   }
-  const last=northRows*width;
+  const last=(northRows+lagoonFork/4+1)*width;
   return (from:number,to:number)=>{
     if(from>=last)return 0;
     const key=Math.min(from,to)*4+(Math.abs(to-from)===1?0:2)+Number(to<from);
@@ -49,7 +54,7 @@ export function bridgeTraffic(width:number,northRows:number){
 // Queue the occupied edge as well as future steps while crossing or
 // merging. Include the first approach cell at each end of the deck.
 export function onBridgeApproach(x:number,y:number){
-  if(y>=0)return false;
+  if(y>=0 && Math.abs(x-2*lagoonPier[0])>16)return false;
   return passingLanes.some(([a,b,u,v])=>
     x>=2*a-16&&x<=2*u+16&&y>=2*b-16&&y<=2*v+16);
 }
@@ -73,7 +78,7 @@ export function deckDepth(x:number,y:number){
 // World coordinates use twice the plan scale. Keep labels on the outside
 // of their lane even when two groups exchange places in the depth sort.
 export function bridgeLabelSide(x:number,y:number){
-  if(y>=0)return;
+  if(y>=0 && Math.abs(x-2*lagoonPier[0])>16)return;
   for(const [a,b,u,v] of passingLanes){
     const end=a===u?10:2*apronLength;
     if(x<2*a-end||x>2*u+end||Math.abs(y-b-v)>v-b+(a===u?10:laneRise))continue;
