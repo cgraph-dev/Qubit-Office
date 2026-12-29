@@ -1453,3 +1453,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome samples for 474d3537 and 47989ca3, six locations and 24 frames per version. See ~/Projects/Qubit-City-Review/map-audit/verges/railRun.zip and railRun-comparison.jpg.
 - [x] 450 tests in 48 suites, typecheck and production build passed. Geography, sidewalk, mainland and fleet passed before the final decorative palm and bench edits.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · Eastern fishing cove
+- [x] Anchor six lanterns to pier posts, keep surface effects off timber and add two animated shoals above submerged rocks.
+- [x] Compared Chrome samples for b0804693 and e66deb34. Six views and 28 frames per version. See ~/Projects/Qubit-City-Review/map-audit/verges/coveRun.zip and coveRun-comparison.jpg.
+- [x] 451 tests in 48 suites, geography, sidewalk, mainland, fleet, typecheck and production build passed.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.

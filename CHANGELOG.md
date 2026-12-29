@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O píer de pesca ganhou lanternas presas aos postes, rochas submersas e dois cardumes. Os reflexos ficam na água, fora do deque.
 - O calçadão da praia ganhou guarda-corpos com aberturas para as trilhas. Ajustados o banco e a palmeira do canto leste e removidos os reflexos das lanternas em terra seca.
 - A calçada do jardim agora alcança as duas trilhas do delta. As entradas ganharam lanternas, cercas e sebes, com espaço para as copas das árvores.
 - As pontes levadiças abrem mais cedo para o iate. Os acessos ganharam guarda-corpos, marcas de espera e sinais com reflexos na água.
