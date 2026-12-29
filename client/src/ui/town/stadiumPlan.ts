@@ -64,14 +64,14 @@ const returnY=244;
 export const gateGarden={
   walk:[4592,192,4592,148,4656,148,4656,returnY],
   seats:[[4600,132],[4636,132]],
-  lamps:[[4576,130],[4660,130],[4616,276]],
+  lamps:[[4576,130],[4660,130],[4616,276],[4672,296]],
 };
 // The east road turns later than the tennis bend. Keep its terrace
 // lower and use the stepped lake rim as the second entrance.
 export const eastGarden={
   walk:[5744,returnY,5744,168,5812,168,5812,192],
   seats:[[5760,152],[5796,152]],
-  lamps:[[5738,150],[5818,150],[5788,276]],
+  lamps:[[5738,150],[5818,150],[5788,276],[5732,296]],
 };
 export const rimGardens=[gateGarden,eastGarden];
 export const rimApproach=[

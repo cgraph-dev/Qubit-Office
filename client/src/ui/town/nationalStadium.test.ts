@@ -279,8 +279,13 @@ it('keeps the lake garden returns continuous and the lanterns off the walking la
   const {walking}=await import('./harbor');
   const {lightSites}=await import('./nightNetwork');
   for(const [i,{walk,lamps}] of rimGardens.entries()){
-    const [west,, ,north,east]=walk;
+    const [west,,,north,east]=walk;
     const south=Math.max(walk[1],walk[7]);
+    const [a,b,u,v]=i?rimApproach.slice(-6,-2):rimApproach.slice(2,6);
+    for(const {x,y} of lightSites()){
+      const t=((x-a)*(u-a)+(y-b)*(v-b))/((u-a)**2+(v-b)**2);
+      if(t>=0&&t<=1)expect(Math.hypot(x-a-t*(u-a),y-b-t*(v-b))).toBeGreaterThan(18);
+    }
     expect(i?rimApproach.slice(-4):rimApproach.slice(0,4)).toEqual([west,south,east,south]);
     for(let x=west;x<=east;x+=4)
       expect(walking.walkable(x/4,south/4)).toBe(true);

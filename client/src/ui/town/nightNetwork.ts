@@ -4,7 +4,7 @@ import { walkLights } from './resortWalk';
 import { nearParking,pickupLights } from './parkingPlan';
 import { loungerRows, courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
 import { expressY } from './terminalPlan';
-import { stadiumCentre, ringSouth, gateWalk, lakeCrossings, seaTerrace, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
+import { stadiumCentre, ringSouth, gateWalk, lakeCrossings, seaTerrace, rimApproach, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
 import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
@@ -200,6 +200,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   for(const line of [...avenues,...stadiumTrails]) for(let i=2;i<line.length;i+=2){
     const x=line[i-2],y=line[i-1],dx=line[i]-x,dy=line[i+1]-y;
     const length=Math.hypot(dx,dy);
+    if(line===rimApproach && (i<=4 || i>=line.length-4))continue;
     for(let d=38;d<length-14;d+=78){
       if(rimGardens.some(g=>g.walk===line) || line===seaTerrace.walk || lakeCourts.some(g=>g.walk===line))continue;
       if(line===gateWalk || line===fishingPier || line===duneWalk || line===marketWalk || deckPaths.includes(line))continue;

@@ -315,12 +315,12 @@ export function eastCampus(c:C){
       hedge(c,4676,228,4706,228);
       gardenFence(c,4674,4708,238);
     }
-    if(view.e+5688*view.a<c.canvas.width && view.e+5812*view.a>0 &&
-       view.f+152*view.d<c.canvas.height && view.f+246*view.d>0){
+    if(view.e+5684*view.a<c.canvas.width && view.e+5812*view.a>0 &&
+       view.f+152*view.d<c.canvas.height && view.f+248*view.d>0){
       grove(c,5698,164,5726,212);
       hedge(c,5696,220,5722,220);
-      gardenFence(c,5694,5724,248);
-      bed(c,5700,237,18,1);
+      gardenFence(c,5686,5709,246);
+      bed(c,5689,238,18,1);
     }
     if(view.f+700*view.d<c.canvas.height)cove(c);
     if(view.e+4600*view.a<c.canvas.width){
