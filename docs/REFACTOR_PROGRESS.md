@@ -1561,3 +1561,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome samples for bb648379 and 49a1e368. Nine views and 42 frames per version in ~/Projects/Qubit-City-Review/map-audit/verges/spurRun.zip and spurRun-comparison.jpg.
 - [x] 477 tests across 49 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · Stadium lake gardens
+- [x] Reconnect both bench walks around planted courts. Keep fences and lanterns off the diagonal approaches. Rechecked the east fence after the first capture showed clipping.
+- [x] Compared Chrome samples for 2928a0c3 and fa87ceb5. Eight views and 40 frames per version in ~/Projects/Qubit-City-Review/map-audit/verges/courtyard.zip and courtyard-comparison.jpg.
+- [x] 478 tests across 49 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed. Server bundle size warning persists.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.

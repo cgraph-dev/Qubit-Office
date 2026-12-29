@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Lago do estádio — as calçadas contornam os canteiros nas duas entradas. Cercas e postes ficam fora das passagens diagonais.
 - Praia leste — areia e ondas acompanham a curva da costa junto à faixa de pedestres. Ajustadas as palmeiras e a vegetação entre a calçada e a maré.
 - As dez espreguiçadeiras da curva leste da Praia Sul agora podem ser reservadas. Quatro acessos com esteiras e pegadas ligam o calçadão às fileiras entre as palmeiras.
 - As 60 espreguiçadeiras da Praia Sul agora podem ser reservadas individualmente. Quatro esteiras ligam as fileiras ao calçadão e os postos de salvamento ganharam iluminação e bandeiras animadas.
