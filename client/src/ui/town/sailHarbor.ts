@@ -70,8 +70,19 @@ function harborGardens(c:C){
     c.beginPath();c.roundRect(x-12,y-6,24,12,2);
     c.strokeStyle='#836343';c.lineWidth=1.5;c.stroke();
     c.fillStyle=stone;c.fill();
-    // Entry from the north needs the entire rear of the bench open.
-    if(v<y){
+    // The two lookout loops narrow behind the bench. Keep flowers
+    // inside the paving instead of extending a hedge onto the upper trail.
+    if(v-y===24){
+      for(const side of [-1,1]){
+        const u=x+side*10;
+        c.fillStyle='#563d35';c.fillRect(u-1.7,y-1,3.4,3);
+        c.fillStyle='#cb7147';c.fillRect(u-1.2,y,2.4,1.4);
+        c.fillStyle='#235b43';c.fillRect(u-2,y-3,4,2.5);
+        c.fillStyle='#9ec74f';c.fillRect(u-1.6,y-3.5,3.2,1.5);
+        c.fillStyle=cream;c.fillRect(u-1.4,y-4,1,1);
+        c.fillStyle='#ffae54';c.fillRect(u+.3,y-3,1,1);
+      }
+    }else if(v<y){
       for(const side of [-1,1]){
         const u=x+side*14;
         hedge(c,u,y-5,u,y+4);
