@@ -1,7 +1,7 @@
 import { pickStadiumSeat } from './stadiumPicker';
 import { tideTraffic } from "./tideGates";
 import { northRidge } from './summitPlan';
-import { sailHarbor } from './soundPlan';
+import { benchGeometry, sailHarbor } from './soundPlan';
 import { silverRange,tidalGardens } from './reservePlan';
 import { hillside } from './hillPlan';
 import { singleFacing, southBeach } from './southBeachPlan';
@@ -1402,6 +1402,7 @@ export function cityMap(
   // the group keeps a long waterfront from trapping keyboard navigation.
   const seats = benches.map((bench, i) => {
     const [u,v] = bench;
+    const {half}=benchGeometry(bench);
     // A boarding bench already has a button fitted to its roof or tablet.
     // Reuse it for arrow navigation without covering the adjacent pavement.
     const stop = platforms?.get(bench);
@@ -1413,8 +1414,8 @@ export function cityMap(
       seat.type = 'button';
       seat.setAttribute('aria-label', tr('Sentar-se') + ' · ' + (i + 1));
       Object.assign(seat.style, {
-        left: (u - 15) * 100 / width + '%', top: (v - 16) * 100 / height + '%',
-        width: 30 * 100 / width + '%', height: 20 * 100 / height + '%',
+        left: (u - half) * 100 / width + '%', top: (v - 16) * 100 / height + '%',
+        width: 2 * half * 100 / width + '%', height: 20 * 100 / height + '%',
       });
     }
     seat.onfocus = () => {
@@ -1474,11 +1475,11 @@ export function cityMap(
         const spot = a.seated ? a.reservation : undefined;
         const local = localPosition(a);
         const feet = activeFeet.get(id);
-        const u = feet?.x ?? (spot ? spot.bench[0] + spot.side * 8 : a.x + (local?.x ?? 0)),
+        const u = feet?.x ?? (spot ? spot.bench[0] + spot.side * benchGeometry(spot.bench).offset : a.x + (local?.x ?? 0)),
           v = feet?.y ?? spot?.bench[1] ?? a.y + (local?.y ?? 0);
         if (
           !a.inside &&
-          Math.abs(u - x) < (spot ? 8 : 11 * streetScale) &&
+          Math.abs(u - x) < (spot ? benchGeometry(spot.bench).offset : 11 * streetScale) &&
           y < v &&
           y > v - (spot ? 24 : 30 * streetScale) / pitch &&
           ctx.agent(id)?.status === 'idle'
@@ -3184,7 +3185,7 @@ export function cityMap(
       });
       const verticalRide=lane!==undefined && p.x===p.route[0];
       const x = verticalRide ? lane : resting
-          ? resting[0] + (spot?.side ?? 0) * 8
+          ? resting[0] + (spot?.side ?? 0) * benchGeometry(resting).offset
           : Math.round(p.x + (classic ? 0 : crossingOffset(p)) + (outing?.x ?? doorstep?.x ?? 0) + (phase === 'waiting' && !yacht ? p.curbOffset : 0)),
         y = (verticalRide ? undefined : lane) ?? resting?.[1] ?? Math.round(depthOf(p) + (phase === 'waiting' && yacht ? pierOffset(trip, p.curbOffset) : 0) + (outing?.y ?? doorstep?.y ?? 0) - (stairs ? stairs.rise / pitch : entry * 10));
       c.save();

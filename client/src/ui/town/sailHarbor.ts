@@ -83,7 +83,7 @@ function harborGardens(c:C,layers:StreetLayer[]){
     // inside the paving instead of extending a hedge onto the upper trail.
     if(v-y===24){
       for(const side of [-1,1]){
-        const u=x+side*10;
+        const u=x+side*11;
         c.fillStyle='#563d35';c.fillRect(u-1.7,y-1,3.4,3);
         c.fillStyle='#cb7147';c.fillRect(u-1.2,y,2.4,1.4);
         c.fillStyle='#235b43';c.fillRect(u-2,y-3,4,2.5);

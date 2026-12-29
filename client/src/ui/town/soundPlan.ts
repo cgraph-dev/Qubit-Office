@@ -30,6 +30,13 @@ export const harborBays=[
   [3784,1492,3784,1516],[4104,1364,4104,1392],[4236,1272,4208,1272],
 ] as const;
 export const harborSeats=harborBays.map(([x,y])=>[x,y]);
+// World-space bench identities are shared by rendering, picking and booking.
+export const marinaBenches=harborSeats.map(([x,y])=>[x*2,y*2] as const);
+const paired=new Set<readonly [number,number]>(marinaBenches);
+export function benchGeometry(bench:readonly [number,number]){
+  return paired.has(bench)?wide:standard;
+}
+const wide={half:19,offset:10},standard={half:15,offset:8};
 export const harborSpurs=harborBays.map(([x,y,u,v])=>[u,v,x,y]);
 export const harborReturns=harborBays.map(([x,y,u,v])=>{
   const dx=y===v?0:4,dy=x===u?0:4;

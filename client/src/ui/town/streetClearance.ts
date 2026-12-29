@@ -1,3 +1,4 @@
+import { benchGeometry } from './soundPlan';
 import { lighthouseSeat } from './geography';
 import { FREE, SEAT, type WalkGrid } from '../../world/path/grid';
 import { shelters, stopBounds } from './transit';
@@ -12,10 +13,11 @@ export function reserveStreetFeet(grid: WalkGrid, northRows: number,
       if (grid.get(x, row) === FREE) grid.set(x, row, SEAT);
     }
   }
-  for (const [x, y] of benches) {
+  for (const bench of benches) {
+    const [x,y]=bench;
     // The lighthouse bench faces down the single-file jetty. Reserve just
     // the end seat so a visit never detours around it over the water.
-    const reach = x === lighthouseSeat[0]*2 && y === lighthouseSeat[1]*2 ? 0 : 15;
+    const reach = x === lighthouseSeat[0]*2 && y === lighthouseSeat[1]*2 ? 0 : benchGeometry(bench).half;
     reserve(x - reach, x + reach, y);
   }
   for (const {x, y} of pots) reserve(x - 7, x + 7, y);

@@ -16,7 +16,7 @@ import { buildSummit, lakeLife, terraceLanterns } from './summit';
 import { lodge, mountainLots, summitPaths } from './summitPlan';
 import { stadiumTrails } from './stadiumPlan';
 import { cafePocket, cafeLeft, cafeWalk, cityBorders } from './gardenStreets';
-import { harborReturns, harborSeats, harborTrails } from './soundPlan';
+import { harborReturns, marinaBenches, benchGeometry, harborTrails } from './soundPlan';
 import { buildSailHarbor, sailHarborLife } from './sailHarbor';
 import { buildDelta, reserveLife, valleyReflections } from './reserve';
 import { deltaSeats,deltaTrails } from './reservePlan';
@@ -146,7 +146,7 @@ const gardenSeats = [
 const refugeSeat = {x:1204, y:568};
 export const benches = [
   ...ridgeBenches,
-  ...harborSeats.map(([x,y])=>[x*2,y*2] as const),
+  ...marinaBenches,
   ...deltaSeats.map(([x,y])=>[x*2,y*2] as const),
   ...birdSeats,
   [344, 552],
@@ -821,7 +821,8 @@ function* buildHarbor() {
     if(singleFacing.has(bench))continue;
     const [x,y]=bench;
     const finish = district(x / 2, y / 2);
-    const stamp = settledPaint(x - 16, y - 17, 33, 20, c => seat(c, x, y, finish));
+    const {half}=benchGeometry(bench);
+    const stamp = settledPaint(x-half-1, y-17, 2*half+3, 20, c => seat(c, x, y, finish, half));
     layers.push({ x, y, paint: (c) => stamp(c) });
   }
   const paintSound=yield* buildSailHarbor(layers);

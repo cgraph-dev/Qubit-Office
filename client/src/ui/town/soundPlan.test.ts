@@ -70,3 +70,19 @@ it('reserves six harbor seats off the through trails and connects each in both d
     expect(directions(2*x,2*y,2*u,2*v).slice(-2)).toEqual([2*u,2*v]);
   }
 });
+
+it('assigns opposite ends of each wide bench and rejects a third booking',async()=>{
+  const {benchGeometry,marinaBenches}=await import('./soundPlan');
+  const {chooseBench}=await import('./map');
+  const {benches}=await import('./harbor');
+  for(const bench of marinaBenches){
+    expect(benches.includes(bench)).toBe(true);
+    const first=chooseBench([bench],[],undefined,0)!;
+    const second=chooseBench([bench],[first],undefined,0)!;
+    const {offset,half}=benchGeometry(bench);
+    expect((second.side-first.side)*offset).toBe(20);
+    expect(half-offset).toBeGreaterThanOrEqual(9);
+    expect(chooseBench([bench],[first,second],undefined,0)).toBeUndefined();
+  }
+  expect(benchGeometry([0,0])).toEqual({half:15,offset:8});
+});

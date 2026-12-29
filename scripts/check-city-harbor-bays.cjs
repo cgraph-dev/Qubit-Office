@@ -1,21 +1,23 @@
-// Local demo only. Stage one idle colleague per trail junction, then let
+// Local demo only. Stage one or two idle colleagues per trail junction, then let
 // normal reservation, routing, seating timers and departures run unmodified.
 const launch=require('./city-browser.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const out=process.env.CITY_FRAMES||'/tmp/harbor-bays';
+const count=process.argv.includes('--pairs')?12:6;
 const probe=`
-if(!window.bayTrial && idle.size>=harborBays.length){
-  const ids=[...idle.keys()].filter(id=>!rides.passengers.has(id)&&!returning(id)).slice(0,harborBays.length);
-  if(ids.length===harborBays.length){
+if(!window.bayTrial && idle.size>=${count}){
+  const ids=[...idle.keys()].filter(id=>!rides.passengers.has(id)&&!returning(id)).slice(0,${count});
+  if(ids.length===${count}){
     touring=false;
     browsing=true;
     follow.value='';
     const group=ids.map((id,i)=>{
-      const [x,y,u,v]=harborBays[i];
+      const [x,y,u,v]=harborBays[i%harborBays.length];
       const p=crowd.get(id);
       const target=benches.find(b=>b[0]===2*x&&b[1]===2*y);
-      Object.assign(p,walker(2*u,2*v,p.seed));
+      const lead=i<harborBays.length?16:0;
+      Object.assign(p,walker(2*u+lead*Math.sign(x-u),2*v+lead*Math.sign(y-v),p.seed));
       if(!target||!reserve(p,[target])||!p.route.length)throw Error('Missing bench route '+i);
       return {id,p,target};
     });
@@ -26,7 +28,7 @@ if(!window.bayTrial && idle.size>=harborBays.length){
       },
       state(){
         return group.map(({id,p,target})=>({
-          id,active:crowd.get(id)===p,
+          id,side:p.reservation?.side,feet:visible.get(id),active:crowd.get(id)===p,
           arrived:p.seated&&p.reservation?.bench===target&&!p.route.length&&p.x===target[0]&&p.y===target[1],
           left:p.reservation?.bench!==target&&Math.hypot(p.x-target[0],p.y-target[1])>=24,
           x:p.x,y:p.y
@@ -55,7 +57,7 @@ if(!window.bayTrial && idle.size>=harborBays.length){
     const page=await browser.newPage({viewport:{width:1360,height:840},serviceWorkers:'block'});
     const errors=[];
     page.on('pageerror',err=>{errors.push(err.message);console.error(err.message)});
-    await page.goto(server.resolvedUrls.local[0]+'?mock=1&city=demo&speed=0.001&sessions=24&lang=en&seed=2&hora=21');
+    await page.goto(server.resolvedUrls.local[0]+'?mock=1&city=demo&speed=0.001&sessions=48&lang=en&seed=2&hora=21');
     await page.locator('.ui-splash').waitFor({state:'detached'});
     if(!await page.locator('dialog.town[open]').count())await page.getByRole('button',{name:'Map',exact:true}).click();
     const snapshot=async phase=>{
@@ -64,14 +66,20 @@ if(!window.bayTrial && idle.size>=harborBays.length){
       return state;
     };
     try{
-      await page.waitForFunction(()=>window.bayTrial?.state().every(p=>p.active&&p.arrived));
+      await page.waitForFunction(()=>window.bayTrial?.state().every(p=>p.active&&p.arrived&&p.feet));
       const seated=await snapshot('seated');
-      assert.equal(new Set(seated.map(p=>p.id)).size,6);
+      assert.equal(new Set(seated.map(p=>p.id)).size,count);
       for(let i=0;i<6;i++){
+        if(count===12){
+          const a=seated[i],b=seated[i+6];
+          assert.equal(a.side,-b.side);
+          assert.equal(a.feet.y,b.feet.y);
+          assert.equal(b.feet.x-a.feet.x,20);
+        }
         await page.evaluate(n=>window.bayTrial.aim(n),i);
         await page.waitForTimeout(300);
         await page.locator('.town-map').screenshot({path:out+'/occupied-'+i+'.png'});
-        assert(await page.evaluate(n=>window.bayTrial.state()[n].arrived,i));
+        assert(await page.evaluate(n=>window.bayTrial.state().every((p,j)=>j%6!==n||p.arrived),i));
       }
       await page.waitForFunction(()=>window.bayTrial.state().every(p=>p.active&&p.left),null,{timeout:55000});
       await snapshot('departed');

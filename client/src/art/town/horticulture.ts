@@ -12,25 +12,25 @@ type C = CanvasRenderingContext2D;
 export function turf(c:C,x:number,y:number,w:number,h:number){
   paintOrganicGround(c,x,y,w,h,'meadow');
 }
-export function seat(c: C, x: number, y: number, finish: Finish = 'grove') {
+export function seat(c: C, x: number, y: number, finish: Finish = 'grove', half = 15) {
   const [ink, enamel, brass, light] = finishes[finish];
   const r = tools(c).box;
-  r(x - 15, y - 2, 31, 3, '#30213755');
-  for (const a of [x - 13, x + 10]) {
+  r(x - half, y - 2, 2*half+1, 3, '#30213755');
+  for (const a of [x - half+2, x + half-5]) {
     r(a, y - 16, 3, 16, ink);
     r(a + 1, y - 15, 1, 14, '#718191');
   }
   for (const b of [y - 16, y - 12, y - 7, y - 5]) {
-    r(x - 15, b, 30, 4, '#483041');
-    r(x - 14, b, 28, 3, b < y - 8 ? enamel : '#b56036');
-    r(x - 14, b, 28, 1, b < y - 8 ? brass : '#ffc784');
-    for (const a of [x - 12, x + 11]) r(a, b + 1, 1, 1, '#4e3843');
+    r(x - half, b, 2*half, 4, '#483041');
+    r(x - half+1, b, 2*half-2, 3, b < y - 8 ? enamel : '#b56036');
+    r(x - half+1, b, 2*half-2, 1, b < y - 8 ? brass : '#ffc784');
+    for (const a of [x - half+3, x + half-4]) r(a, b + 1, 1, 1, '#4e3843');
   }
-  for (const a of [x - 15, x + 12]) {
+  for (const a of [x - half, x + half-3]) {
     r(a, y - 9, 3, 6, '#32384a');
     r(a, y - 9, 3, 1, light);
   }
-  for (const dx of [-13, 10]) {
+  for (const dx of [2-half, half-5]) {
     r(x + dx, y - 17, 3, 2, brass);
     r(x + dx + 1, y - 17, 1, 1, light);
   }
