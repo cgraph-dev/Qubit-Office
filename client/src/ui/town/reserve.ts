@@ -1,4 +1,4 @@
-import { deckRadius } from './deckProfile';
+import { deckLandings, deckRadius } from './deckProfile';
 import { bridgeBeacons, outletLight } from './alpineCrossings';
 import { districtShore } from './expansion';
 import { boardwalks, lagoonHalfWidth, lagoonPier, shoreline } from './geography';
@@ -34,18 +34,7 @@ export function bridge(c:C,[x,y,u,v]:readonly number[]){
   const span=Math.hypot(u-x,v-y),w=deckRadius(x===u);
   c.fillStyle='#15364e88';c.fillRect(4,2-w,span,2*w+1);
   c.fillStyle='#51373b';c.fillRect(0,-w,span,2*w);
-  // Recessed stone abutments taper into the narrower gravel approach.
-  for(const end of [0,span]){
-    c.save();c.translate(end,0);
-    if(!end)c.scale(-1,1);
-    for(let i=0;i<3;i++){
-      const half=w-i*(x===u?1:3);
-      c.fillStyle='#62483c';c.fillRect(2*i,-half,2,half*2);
-      c.fillStyle='#bb9166';c.fillRect(2*i,-half+.5,1.7,half*2-1);
-      c.fillStyle='#f9d99b';c.fillRect(2*i,-half+.5,.55,half*2-1);
-    }
-    c.restore();
-  }
+  deckLandings(c,span,x===u);
   // Fit whole boards and equal railing bays even on diagonal spans.
   const boards=Math.max(1,Math.round(span/4)),pitch=span/boards;
   for(let n=0;n<boards;n++){

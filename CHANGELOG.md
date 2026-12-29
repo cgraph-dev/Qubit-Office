@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Nas passarelas horizontais, as duas filas mantêm a distância até o último poste. As entradas de madeira acompanham o estreitamento da trilha.
 - As passarelas horizontais têm mais espaço para quem cruza em sentidos opostos. Os nomes acompanham cada fila, e os postes, reflexos e sombras seguem as novas bordas.
 - Os reflexos sob as passarelas do parque agora acompanham a correnteza em cada curva e desaparecem aos poucos.
 - O riacho agora passa sob a ponte sem uma faixa de calçada no topo da cascata. As duas passarelas de madeira projetam sombras sobre a água.

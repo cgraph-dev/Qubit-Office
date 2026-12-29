@@ -1,4 +1,4 @@
-import { deckRadius } from './deckProfile';
+import { deckLandings, deckRadius } from './deckProfile';
 import { lamp } from '../../art/town/lamp';
 
 type C=CanvasRenderingContext2D;
@@ -122,19 +122,7 @@ export function creekTimber(c:C){
     const w=deckRadius(vertical);
     c.fillStyle='#29273547';
     c.fillRect(0,-w-1,length,2*w+2);
-    // Taper the thresholds to the gravel width. The upper landing joins stone.
-    for(const end of [0,length]){
-      c.save();c.translate(end,0);
-      if(!end)c.scale(-1,1);
-      for(let j=0;j<3;j++){
-        const span=w-j*(vertical?1:3);
-        c.fillStyle='#594237';c.fillRect(j*2,-span,2,2*span);
-        c.fillStyle=vertical&&!end?'#dec49a':'#c48c5c';
-        c.fillRect(j*2,-span+.6,1.7,2*span-1.2);
-        c.fillStyle='#ffe0a2';c.fillRect(j*2,-span+.6,.5,2*span-1.2);
-      }
-      c.restore();
-    }
+    deckLandings(c,length,vertical,true);
     c.fillStyle='#473039';c.fillRect(0,-w,length,2*w);
     for(let i=0;i<length;i+=4){
       c.fillStyle=i%8?'#b97443':'#c38755';c.fillRect(i+.25,1-w,3.55,2*w-2);

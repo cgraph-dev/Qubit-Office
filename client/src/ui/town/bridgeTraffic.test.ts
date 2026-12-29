@@ -1,4 +1,4 @@
-import { deckRadius, laneRise } from './deckProfile';
+import { apronLength, deckRadius, laneRise } from './deckProfile';
 import { groundPitch } from '../../art/town/projection';
 import { cityScale } from '../../art/town/cityScale';
 import { bridgeLabelSide } from './bridgeTraffic';
@@ -83,10 +83,21 @@ for(const [a,b,u,v] of pedestrianBridges){
     expect(bridgeLabelSide(a+u,front)).toBe('below');
     for(const dir of [-1,1]){
       const y=b*2+dir*8;
-      expect(feet(2*a,y)).toBe(y);
-      expect(feet(2*u,y)).toBe(y);
+      for(const [end,sign] of [[2*a,-1],[2*u,1]]){
+        let previous=laneRise;
+        for(let d=0;d<=2*apronLength;d+=.25){
+          const x=end+sign*d;
+          const rise=dir*(feet(x,y)-2*b);
+          expect(rise).toBeLessThanOrEqual(previous);
+          expect(previous-rise).toBeLessThan(.25);
+          expect(bridgeLabelSide(x,feet(x,y))).toBe(dir<0?'above':'below');
+          previous=rise;
+        }
+        expect(previous).toBe(8);
+      }
       for(let x=2*a;x<=2*u;x++){
         const depth=feet(x,y);
+        expect(depth).toBe(b*2+dir*laneRise);
         expect(depth).toBe(crossingDepth({x,y,route:[x+dir*8,y]}));
         expect(Math.abs(depth-b*2)).toBeLessThan(2*deckRadius(false)-4);
         expect(Math.abs(depth-feet(x+1,y))).toBeLessThan(1);

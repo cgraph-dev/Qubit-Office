@@ -55,6 +55,7 @@ new Function('module','require',source)(data,require);
             });
             const run=window.pairRun={closest:Infinity,frames:0,done:false,seeds:people.map(p=>p.seed),
               maxOffset:0,arrived:people.map(()=>false),crossed:people.map(()=>false),peak:0};
+            const landings=run.landings={};
             const sample=()=>{
               const active=[];
               people.forEach((p,i)=>{
@@ -62,6 +63,16 @@ new Function('module','require',source)(data,require);
                 if(!p.route.length&&p.x===ends[i][2]&&p.y===ends[i][3])run.arrived[i]=true;
                 const along=x===u?p.y-2*y:p.x-2*x;
                 const across=x===u?p.x-2*x:p.y-2*y;
+                // Sample both thresholds on each through trip, after the
+                // walker turns into a lane and before merging at the exit.
+                if(via && Math.abs(across)===8){
+                  const length=2*Math.hypot(u-x,v-y);
+                  const travelled=i<3?along:length-along;
+                  if(!landings.entry && travelled>=3 && travelled<=14)
+                    landings.entry=canvas.toDataURL();
+                  if(!landings.exit && travelled>=length-14 && travelled<=length-3)
+                    landings.exit=canvas.toDataURL();
+                }
                 if(along>=12&&along<=2*Math.hypot(u-x,v-y)-12)
                   run.maxOffset=Math.max(run.maxOffset,Math.abs(across));
                 if(along>=12&&along<=2*Math.hypot(u-x,v-y)-12&&Math.abs(across)<=8){
@@ -96,8 +107,12 @@ new Function('module','require',source)(data,require);
     for(const span of spans){
       await page.waitForFunction(s=>window.launchPair(s),{span,via:grouped?approaches.get(span[0]):null});
       await page.waitForFunction(()=>window.pairRun.done,null,{timeout:24000}).catch(()=>{});
-      const {image,...result}=await page.evaluate(()=>window.pairRun);
-      console.log(JSON.stringify({span,...result}));
+      const {image,landings,...result}=await page.evaluate(()=>window.pairRun);
+      console.log(JSON.stringify({span,landings:Object.keys(landings),...result}));
+      if(grouped)for(const key of ['entry','exit']){
+        assert.ok(landings[key],'Missing '+key+' at '+span[0]);
+        fs.writeFileSync(out+'/'+key+'-'+span[0]+'.png',Buffer.from(landings[key].split(',')[1],'base64'));
+      }
       if(image)fs.writeFileSync(out+(grouped?'/group-':'/pass-')+span[0]+'.png',Buffer.from(image.split(',')[1],'base64'));
       assert.ok(result.maxOffset<=8,'Resident left the deck lanes');
       assert.ok(result.done&&result.crossed.every(Boolean)&&result.peak>=(grouped?4:2)
