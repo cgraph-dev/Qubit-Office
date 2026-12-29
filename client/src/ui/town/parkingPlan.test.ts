@@ -262,7 +262,10 @@ it('connects each terrace bench to both lake crossings with lamps off the aisle'
     for(const gate of lakeCrossings)
       expect(directions(gate*2,704,x*2,y*2).slice(-2)).toEqual([x*2,y*2]);
   }
-  for(const [x,y] of seaTerrace.lights)expect(sites.some(p=>p.x===x && p.y===y)).toBe(true);
+  for(const [x,y] of seaTerrace.lights){
+    expect(sites.some(p=>p.x===x && p.y===y)).toBe(true);
+    for(const [seat] of seaTerrace.seats)expect(Math.abs(x-seat)).toBeGreaterThan(30);
+  }
   for(let x=seaTerrace.west;x<=seaTerrace.east;x+=4)
     expect(walking.walkable(x/4,seaTerrace.level/4)).toBe(true);
 });

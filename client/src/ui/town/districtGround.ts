@@ -342,8 +342,8 @@ export function districtGround(layers: StreetLayer[]) {
     const {west:lo,east:hi,level,seats}=seaTerrace;
     c.save();
     c.fillStyle=paving;
-    c.fillRect(lo-13,level-28,hi-lo+26,60);
-    railing(c,lo-13,hi+13,level-28);
+    c.fillRect(lo-14.5,level-28,hi-lo+29,60);
+    railing(c,lo-14.5,hi+14.5,level-28);
     for(const [x] of seats){
       for(const d of [-1,1])bed(c,x+d*18-6,level-14,12,d<0?1:2);
       hedge(c,x-32,level+67,x+32,level+67);

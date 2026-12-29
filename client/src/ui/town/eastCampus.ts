@@ -92,7 +92,7 @@ function shoreCircuit(c:C){
 // Keep runway thresholds clear. The exposed edges use low stone and scrub,
 // rising into irregular woods in the lee of the inlet and the arena.
 export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
-  const {oval,box}=tools(c);
+  const {oval}=tools(c);
   const m=c.getTransform();
   const road=new Path2D(stadiumCircuit+" "+airportLink);
   const saddle=new Path2D(landJoins[0]);
@@ -135,10 +135,19 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
       const fringe=c.isPointInStroke(shore,p.x,p.y);
       if(fringe || (a<4100&&Math.abs(b-airfieldTop)<24)){
         if(rand()<.38)continue;
-        const r=2+rand()*6;
-        oval(a,b,r,3,'#574d45');oval(a,b-2,r,3,'#948674');
-        oval(a-1,b-3,r*.72,1.7,'#d7c299');
-        for(let j=0;j<4;j++)box(a+j*1.6,b-4-rand()*3,1,4,'#52703c');
+        const size=.48+rand()*.55;
+        // Keep the entire rock and grass silhouette inland of the surf.
+        c.lineWidth=2*(11*size+4);
+        if(fringe && c.isPointInStroke(shore,p.x,p.y))continue;
+        const rock=streetProp('rock',a,b,Math.floor(rand()*4));
+        c.drawImage(rock.canvas,a-rock.ax*size,b-rock.ay*size,rock.width*size,rock.height*size);
+        const dir=rand()<.5?1:-1;
+        const x=a+dir*6*size;
+        oval(x,b,3*size,1.3*size,'#58473573');
+        for(let j=-2;j<=2;j++){
+          c.beginPath();c.moveTo(x-1,b);c.lineTo(x+j*1.6*size,b-(4+rand()*6)*size);
+          c.lineTo(x+1,b);c.fillStyle=j%2?'#436345':'#95b757';c.fill();
+        }
         continue;
       }
       if(a>4560 && b<270){

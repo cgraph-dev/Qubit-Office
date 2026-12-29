@@ -83,7 +83,7 @@ export const seaTerrace={
   west,east,level,
   walk:[west,here(west),west,level,east,level,east,here(east)],
   seats:[-52,52].map(d=>[lakeAxis+d,level-16] as const),
-  lights:[west+18,lakeAxis,east-18].map(x=>[x,level-16] as const),
+  lights:[lakeAxis-86,lakeAxis,lakeAxis+86].map(x=>[x,level-16] as const),
 };
 
 export const lakeHomes=lakeCrossings.flatMap((gate,index)=>[52,120,188].map((offset,i)=>({
