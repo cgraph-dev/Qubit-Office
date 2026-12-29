@@ -143,7 +143,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   // Light the outside of the bends without putting poles in the vehicle
   // swept path, loading apron or the accessible parking exits.
   for(const x of [2112,2176,2240])place(x,124,true);
-  for(const y of [416,484,578,676])place(4144,y,false);
+  for(const y of [416,484,578,624])place(4144,y,false);
   for(const y of [76,146,208,270,334])place(4116,y,false);
   for(const path of paths) {
     for(let i=32;i<path.length-12;i+=72){

@@ -94,6 +94,10 @@ export const beachGates=shops.map(u=>({
 const [beachCentre,beachBase,beachWidth,beachHeight]=expanded.beach;
 const west=beachCentre-beachWidth/2, north=beachBase-beachHeight;
 const promenade=north+deckY;
+// Turn at the resort boundary, south of the shuttle return at y=680.
+// The previous walk cut across the vehicle envelope at the bend.
+const eastBoardwalk = west+beachWidth+8;
+const transferSeat = [4292,648] as const;
 export const beachWalks=[
   ...[-4,0,4].flatMap(d=>[
     [west-8,promenade+d,west+beachWidth+8,promenade+d],
@@ -219,8 +223,9 @@ export const avenues = [
   [3872,532,3872,684],
   [3360, 532, 4160, 532, 4160, 636, 4520, 636, 4520, 400, 4160, 400, 4160, 532],
   [promenadeX, 684, promenadeX, 636, 4160, 636],
+  [...transferSeat,transferSeat[0],636],
   [4312,636,4312,648,4336,648,4336,636],
-  [3008, 1040, 3008, 1080, 4144, 1080, 4144, 684, 4100, 684],
+  [3008, 1040, 3008, 1080, eastBoardwalk, beachBase, eastBoardwalk, north, promenadeX, north, promenadeX, 684],
 ];
 
 // Like HQ's corridor, seats occupy a side bay, with a clear lane in front.
@@ -262,6 +267,7 @@ export const publicSeats = [
   ...studySeats,
   ...cafeSeats,
   fountainSeat,
+  transferSeat,
 ] as const;
 // Two low-speed accesses use the vacant stalls. Keep the platform on the
 // south side and turn into the existing bus loop on dry land.
@@ -306,4 +312,4 @@ export const airportLink = 'M2520 144H4036 M2800 144V358 M3712 144V358 M2800 144
 
 // First plank, last plank and centre of each public footbridge.
 export const footbridges = [[2296,2466,132],[2342,2466,556]] as const;
-export const resortSides = [[3008,984],[4144,712]] as const;
+export const resortSides = [[3008,984],[eastBoardwalk,north+16]] as const;

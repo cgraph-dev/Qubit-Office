@@ -236,8 +236,21 @@ it('connects each campus and recreation entrance directly to its public sidewalk
   }
 });
 
+it('keeps walkers off the shuttle bend and connects the park waiting seat',()=>{
+  expect(publicSeats).toContainEqual([4292,648]);
+  for(let x=4124;x<=4144;x+=4){
+    expect(walking.walkable(x/4,684/4)).toBe(false);
+  }
+  for(const [x,y] of [[4292,648],[4324,648],[3980,668],[4144,816]]){
+    const path=directions(x*2,y*2,4092*2,684*2);
+    expect(path.slice(-2)).toEqual([4092*2,684*2]);
+  }
+});
+
 it('walks the five resort passages, both shore loops and the pier without detours',()=>{
   const segments=[
+    [4092,684,4092,696],[4092,696,4144,696],[4144,696,4144,816],
+    [4292,636,4292,648],
     ...shopPassages.flatMap(u=>[-4,0,4].map(d=>[3016+u+d,684,3016+u+d,696+deckY])),
     [3700,816,3700,1080],[3236,816,3236,968],[3008,968,3236,968],
     [3916,816,3916,968],[3916,968,4144,968],

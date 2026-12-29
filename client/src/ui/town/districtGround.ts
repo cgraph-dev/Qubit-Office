@@ -554,8 +554,8 @@ export function districtGround(layers: StreetLayer[]) {
     }
     for(const x of campusCrossings)
       for(const y of [345,386])box(x-7,y,14,2,'#f1bb59');
-    lotFloor(c,'transit',4300,638,48,13,3);
-    seat(c,4294,646,'coast');
+    // Extend the boarding pad under the accessible waiting seat.
+    lotFloor(c,'transit',4280,638,68,13,3);
     resort(c);
     courtyardFurniture(c);
     campusYards(c);
