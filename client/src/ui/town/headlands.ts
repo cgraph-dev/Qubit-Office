@@ -287,7 +287,8 @@ export function* headlands() {
   }
   // Leave the diagonal sight line open from the hill to the orchard.
   plantGrove(c,739,-118,778,-94);
-  plantGrove(c,627,-181,654,-161);
+  // Stay below the inside edge of the bend, clear of the lower lane.
+  plantGrove(c,598,-179,625,-162);
   for(const [x,y] of [...lakeBays,...orchardBays]){
     hedge(c,x-12,y-8,x+12,y-8);
     gardenFence(c,x-12,x+12,y-6);
