@@ -1572,4 +1572,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Add two timber decks, four public benches, map footprints and animated rail reflections. End stone paving at the central bridge.
 - [x] At aa82ac0c all 79 tests in five focused suites passed, including routes from both banks and lamp clearances. Sidewalk check passed. At 8834bba0 rechecked type safety and Chrome views after the rail glow correction.
 - [x] Six camera positions in ~/Projects/Qubit-City-Review/map-audit/verges/lakeDeck.zip and lakeDeck-comparison.jpg with the older courtsRun overview.
-- [ ] Live seat reservation and physical devices remain unverified. Defer the full city matrix until the larger implementation pass is frozen.
+- [ ] Physical devices remain unverified. Lake bench checks follow below. Defer the full city matrix until the larger implementation pass is frozen.
+
+### 2026-12-29 · Lake cottage paths and deck reservations
+- [x] At 12c97ac3 all four lake benches passed desktop clicks and 390×844 Chrome touch emulation with exact arrival and held reservations in the running demo.
+- [x] Set fences back from both diagonals and account for lamp height on each slope. Checked 7be43f78 in daytime and night captures. TypeScript and 80 tests in five focused suites passed.
+- [x] Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/lakeHomesRun.zip and lakeHomesRun-comparison.jpg.
+- [ ] Physical devices, unsampled terrain transitions and final city integration matrix remain open.

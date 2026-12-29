@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Alameda do lago — reposicionados os postes junto às casas e às curvas. Novas cercas, flores e sebes nas duas entradas dos jardins.
 - Lago do estádio — dois deques de madeira com quatro bancos acessíveis pelas duas margens, iluminação nos corrimãos e reflexos animados. A calçada termina nas entradas da ponte.
 - Lago do estádio — as calçadas contornam os canteiros nas duas entradas. Cercas e postes ficam fora das passagens diagonais.
 - Praia leste — areia e ondas acompanham a curva da costa junto à faixa de pedestres. Ajustadas as palmeiras e a vegetação entre a calçada e a maré.
