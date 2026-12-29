@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os pedestres usam o lado direito nas sete passarelas da montanha e do riacho. Flores silvestres e arbustos naturais substituem as jardineiras na encosta.
 - As cinco pontes da montanha ganharam espaço para pedestres em ambos os sentidos, apoios de pedra e iluminação. O rio acompanha a curva do vale e os bancos ficam fora das trilhas.
 - As calçadas do vale e do pomar seguem o piso da praça. Os bancos ganharam iluminação e acessos fora das trilhas, com espaço para a passagem sob a encosta.
 - O riacho da feira ganhou correnteza contínua, vegetação nas margens, acessos às pontes e pisos de pedra nos três bancos.

@@ -1619,3 +1619,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Add side routes and illuminated rail ends to five spans. Place three seats off the trail and protect the planting around the lake inlet and outlet. Smooth the downstream bend and follow it with the animated current.
 - [x] At 92ac046c all 66 focused tests across six suites passed, along with TypeScript and the sidewalk audit. Inspected selected day, night and rain frames. Captured 34 frames from 12 views in ~/Projects/Qubit-City-Review/map-audit/verges/alpineJoin.zip. Earlier lake captures and new bend details in alpineJoin-comparison.jpg.
 - [ ] Live multi-agent passing on the new routes, remaining citywide terrain joins, physical devices and full integration matrix.
+
+### 2026-12-29 · Bridge traffic and mountain vegetation
+- [x] Generate lane preferences from the same seven deck footprints used for walking. Keep both directions and exact destinations available.
+- [x] At 212b3a5e all 14 opposing resident trips arrived in the local Chrome mock with at least 16 world units between their feet. Inspected seven live midpoint frames. 73 tests across seven suites, sidewalk scan and TypeScript passed.
+- [x] Replaced mountain flower boxes, clipped hedges and agaves with wildflowers and free-growing shrubs. Rechecked types and inspected the changed bank views at c161535b. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/bridgePass.zip with bridgePass-live.jpg and bridgePass-banks.jpg.
+- [ ] Larger groups, physical devices, unsampled terrain joins and full city integration matrix.
