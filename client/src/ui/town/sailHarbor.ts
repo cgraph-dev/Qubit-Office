@@ -14,7 +14,7 @@ import {coconut} from './palm';
 import {vessel,sailings} from './harborFleet';
 import {landJoins,marinaScale,marinaSeam,southLinks} from './mainland';
 import {sidewalkStone} from "./streetMaterials";
-import {headlands,harborBays,harborSpurs,harborDecks,harborTrails,harborApproaches,fingerWidth,fingerEnd,fingers} from './soundPlan';
+import {harborPlantBuffer,berths,deckEdge,deckHalf,quayBeds,beaconWings,headlands,harborBays,harborSpurs,harborDecks,harborTrails,harborApproaches,fingerWidth,fingerEnd,fingers} from './soundPlan';
 import {groundTiles} from './groundTiles';
 import {beacon} from './beacon';
 import type {StreetLayer} from './frontage';
@@ -62,7 +62,7 @@ function club(c:C,t:number,night:number){
   c.restore();
 }
 
-const deckHalf=11;
+
 function harborGardens(c:C,layers:StreetLayer[]){
   const stone=sidewalkStone(c);
   c.save();
@@ -165,12 +165,9 @@ export function* buildSailHarbor(layers:StreetLayer[]){
   const trail=trailPath(paths);
   const dirt=[...harborApproaches,...southLinks,...harborSpurs];
   ridgeTrail(c,trailPath(dirt),dirt,.61,trailPath([...harborApproaches,...southLinks]),marinaScale,harborSpurs);
-  const bays=new Path2D();
-  for(const [x,y] of harborBays)bays.rect(x-18,y-18,36,26);
-  // Reserve the planted borders before placing the windbreak behind them.
-  for(const x of [3328,3504,3680,3856])bays.rect(x-59,1150,118,28);
-  for(const x of [3040,3168])bays.rect(x-20,1233,40,41);
-  const room=canopyClearance(c,[{path:trail,radius:10},{path:bays,radius:1,solid:true}]);
+  const room=canopyClearance(c,[
+    {path:trail,radius:11},{path:harborPlantBuffer(),radius:1,solid:true},
+  ]);
   const rng=mulberry32(7181);
   for(let y=1132;y<1580;y+=12){
     if(y%48===28)yield;
@@ -178,7 +175,6 @@ export function* buildSailHarbor(layers:StreetLayer[]){
       const a=x+Math.floor(rng()*10),b=y+Math.floor(rng()*10);
       const u=(a-marinaSeam)*3,v=(b-1068)*3;
       if(!c.isPointInPath(land,u,v))continue;
-      if((a>3024&&a<3184&&b>1232&&b<1360)||(a>3976&&a<4088&&b>1400))continue;
       c.lineWidth=44;
       if(c.isPointInStroke(trail,u,v)||c.isPointInStroke(trail,u,v-72))continue;
       if(c.isPointInStroke(land,u,v)){
@@ -197,7 +193,7 @@ export function* buildSailHarbor(layers:StreetLayer[]){
   }
   // The curved high-water mark retreats towards the centre of the
   // basin. Fit small sheltered gardens inside its narrowest setback.
-  for(const x of [3328,3504,3680,3856]){
+  for(const x of quayBeds){
     hedge(c,x-56,1169,x-26,1169);
     hedge(c,x+26,1169,x+56,1169);
     bed(c,x-16,1170,32,x<3600?1:0);
@@ -210,7 +206,28 @@ export function* buildSailHarbor(layers:StreetLayer[]){
     gardenFence(c,left,right,1340);
     hedge(c,left+4,1247,right-4,1247);
   }
-  for(const [left,right] of [[3992,4016],[4048,4080]]){
+  // The paths run under the thresholds. Finish the last few metres in
+  // flush stone without running a border across the gravel through-route.
+  const stone=sidewalkStone(c);
+  for(const [x,y,w,h] of [[3104,1332,36,11],[4032,1473,24,6]]){
+    c.fillStyle=stone;c.fillRect(x-w/2,y,w,h);
+    for(const side of [-1,1]){
+      const u=x+side*w/2;
+      c.fillStyle='#775438';c.fillRect(u-1,y,2,h);
+      c.fillStyle=cream;c.fillRect(u-.5,y,1,h);
+    }
+  }
+  for(const [left,right] of beaconWings){
+    const mid=(left+right)/2;
+    hedge(c,left,1420,right,1420);
+    bed(c,left,1458,right-left,left<4032?1:0);
+    const positions=right-left<30?[0]:[-1,1];
+    for(const side of positions){
+      const x=mid+side*(right-left)*.25;
+      const tree=streetProp(side===1?'pine':'tree',x,1445,0,true);
+      const k=Math.min(19/tree.height,(right-left)*.84/positions.length/tree.width);
+      c.drawImage(tree.canvas,x-tree.width*k/2,1439-tree.height*k,tree.width*k,tree.height*k);
+    }
     hedge(c,left,1470,right,1470);
     gardenFence(c,left-1,right+1,1475);
   }
@@ -256,14 +273,33 @@ export function* buildSailHarbor(layers:StreetLayer[]){
   return (ctx:C)=>{ctx.save();ctx.translate(marinaSeam*2,2136);draw(ctx);ctx.restore();};
 }
 
+// Measure open water once, including the ten-unit shoreline rim. Keep
+// each glint inside the narrowest span of its animated reflection.
+let quayWater:readonly [number,number]|undefined;
+function openWater(){
+  if(quayWater)return quayWater;
+  const probe=document.createElement('canvas').getContext('2d')!;
+  probe.lineWidth=20;
+  const shores=[...headlands,landJoins[1]].map(d=>new Path2D(d));
+  function bank(x:number,step:number){
+    for(;step*(fingers[step>0?0:fingers.length-1].x-x)>0;x+=step){
+      if(shores.every(path=>[deckEdge,deckEdge+6,deckEdge+13].every(y=>
+        !probe.isPointInPath(path,x,y)&&!probe.isPointInStroke(path,x,y))))break;
+    }
+    return x;
+  }
+  return quayWater=[bank(harborDecks[0][0],1),bank(harborDecks[0][2],-1)];
+}
+
 export function sailHarborLife(c:C,t:number,night:number){
   const {oval,box}=tools(c);
   // Broken reflections in the sheltered water between slips. Leave
   // the dock approaches alone where the deck runs over dry ground.
-  const edge=harborDecks[0][1]+deckHalf;
+  const edge=deckEdge;
+  const [west,east]=openWater();
   for(let i=0;i<=fingers.length;i++){
-    const left=i ? fingers[i-1].right : fingers[0].x-66;
-    const right=i<fingers.length ? fingers[i].left : fingers[i-1].x+66;
+    const left=i ? fingers[i-1].right : west;
+    const right=i<fingers.length ? fingers[i].left : east;
     box(left,edge,right-left,4,'#12274766');
     for(let x=left+2;x<right-8;x+=5){
       const swell=Math.sin(t*2.4+x*.09),chop=Math.cos(x*3.1-t*1.7);
@@ -272,31 +308,46 @@ export function sailHarborLife(c:C,t:number,night:number){
       if(swell+chop>.8)box(x,edge+10+2*chop,3+swell,1,'#ffe4b388');
     }
   }
-  for(const [i,{x}] of fingers.entries()){
-    for(const side of [-1,1]){
-      const a=x+side*35;
-      const b=1314+side*21+Math.sin(t*1.6+i+side);
-      oval(a,b+3,18,24,'#07376055');
-      c.save();c.translate(a,b);c.scale(1.13,1.13);
-      vessel(c,sailings[(i+(side+1))%2?1:6],Math.PI/2+.028*Math.sin(t+i),t);
-      c.restore();
-      const post=x+side*(fingerWidth/2-1);
-      box(post-1,fingerEnd-8,2,7,ink);box(post-1,fingerEnd-9,2,2,cream);
-      lamp(c,post,fingerEnd-8,12,night,'amber');
-      c.save();
-      const alpha=c.globalAlpha;
-      for(let j=0;j<7;j++){
-        const drift=Math.sin(t*2.6+i+side+j*1.6);
-        c.globalAlpha=alpha*(1-j/8);
-        box(post-3+2*drift,fingerEnd+2+2*j,6+drift,1.3,'#102d50ad');
-        c.globalAlpha*=night;
-        box(post-2-drift,fingerEnd+2+2*j,4+drift,1,'#ffd582');
-      }
-      c.restore();
-    }
+  for(const {x} of fingers){
     for(let j=0;j<16;j++){
       const u=x+52+Math.sin(t*.6+j)*9,v=1250+(j*59)%124;
       box(u,v,4+Math.sin(t+j)*2,1,'#a2f6ec9c');
     }
+  }
+  for(const {i,side,x:a,y,rail:post,posts} of berths){
+    const b=y+Math.sin(t*1.6+i+side);
+    const edgeX=post+side;
+    const shade=c.createLinearGradient(edgeX,0,edgeX+side*9,0);
+    shade.addColorStop(0,'#0b25467a');shade.addColorStop(1,'#0b254600');
+    c.fillStyle=shade;c.fillRect(edgeX,edge,side*9,fingerEnd-edge);
+    oval(a,b+3,18,24,'#07376055');
+    c.save();
+    for(const [j,v] of posts.entries()){
+      const end=b+(j?1:-1)*15;
+      const mid=(a+post)/2;
+      c.beginPath();c.moveTo(post,v-4);
+      c.quadraticCurveTo(mid,(v+end)/2+4,a,end);
+      c.strokeStyle='#263349';c.lineWidth=1.65;c.stroke();
+      c.strokeStyle='#ffe2a3';c.lineWidth=.72;c.stroke();
+      const f=(t*.63+i*.23+j*.5+side*.14+1)%1;
+      c.beginPath();
+      c.ellipse(edgeX,v+2,2+6*f,1+2*f,0,side>0?-1.35:1.79,side>0?1.35:4.49);
+      c.strokeStyle='rgba(186,255,255,'+(.65*(1-f))+')';c.lineWidth=.9;c.stroke();
+    }
+    c.translate(a,b);c.scale(1.13,1.13);
+    vessel(c,sailings[(i+(side+1))%2?1:6],Math.PI/2+.028*Math.sin(t+i),t);
+    c.restore();
+    box(post-1,fingerEnd-8,2,7,ink);box(post-1,fingerEnd-9,2,2,cream);
+    lamp(c,post,fingerEnd-8,12,night,'amber');
+    c.save();
+    const alpha=c.globalAlpha;
+    for(let j=0;j<7;j++){
+      const drift=Math.sin(t*2.6+i+side+j*1.6);
+      c.globalAlpha=alpha*(1-j/8);
+      box(post-3+2*drift,fingerEnd+2+2*j,6+drift,1.3,'#102d50ad');
+      c.globalAlpha*=night;
+      box(post-2-drift,fingerEnd+2+2*j,4+drift,1,'#ffd582');
+    }
+    c.restore();
   }
 }

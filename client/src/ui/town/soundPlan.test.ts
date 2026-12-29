@@ -86,3 +86,30 @@ it('assigns opposite ends of each wide bench and rejects a third booking',async(
   }
   expect(benchGeometry([0,0])).toEqual({half:15,offset:8});
 });
+
+it('moors each vessel to two real uprights outside the walking columns',async()=>{
+  const {berths,deckEdge}=await import('./soundPlan');
+  const {jettyPosts}=await import('./gardenWater');
+  const uprights=jettyPosts(deckEdge,fingerEnd);
+  expect(berths).toHaveLength(8);
+  for(const {i,side,rail,posts,x,y} of berths){
+    expect(rail).toBe(side<0?fingers[i].left+1:fingers[i].right-1);
+    expect((x-rail)*side).toBeGreaterThan(20);
+    expect(posts[0]).toBeLessThan(y-1);
+    expect(posts[1]).toBeGreaterThan(y+1);
+    for(const v of posts)expect(uprights).toContain(v);
+    for(const col of [slipways[i],slipways[i]+4])expect(Math.abs(rail-col)).toBeGreaterThan(6);
+  }
+});
+
+it('keeps the beacon gardens and quay beds clear of through routes',async()=>{
+  const {beaconWings,quayBeds,quayLinks,harborPlots}=await import('./soundPlan');
+  for(const [a,b] of beaconWings){
+    expect(b<4000||a>4064).toBe(true);
+    expect(harborPlots.some(([x,y,w,h])=>x<=a-4&&x+w>=b+4&&y<=1413&&y+h>=1476)).toBe(true);
+  }
+  for(const x of quayBeds){
+    for(const [u] of quayLinks)expect(Math.abs(x-u)).toBeGreaterThan(72);
+    expect(harborPlots.some(([u,v,w,h])=>u<=x-59&&u+w>=x+59&&v<=1152&&v+h>=1175)).toBe(true);
+  }
+});

@@ -47,3 +47,27 @@ export const harborTrails=[
   ...harborApproaches,...harborDecks,
   ...slipways.map(x=>[x,1224,x,fingerEnd-8,x+4,fingerEnd-8,x+4,1224]),
 ];
+
+// Both ground caches meet here. Reserve the complete painted silhouette,
+// including the clubhouse pennant, the fence returns and the beacon garden.
+export const quayBeds=[3328,3504,3680,3856];
+export const beaconWings=[[3976,3998],[4066,4120]] as const;
+export const harborPlots=[
+  [3021,1235,166,110],[3968,1405,160,73],
+  ...quayBeds.map(x=>[x-60,1151,120,27]),
+  ...harborBays.map(([x,y])=>[x-19,y-18,38,28]),
+];
+export function harborPlantBuffer(){
+  const path=new Path2D();
+  for(const [x,y,w,h] of harborPlots)path.rect(x,y,w,h);
+  return path;
+}
+
+export const deckHalf=11;
+export const deckEdge=harborDecks[0][1]+deckHalf;
+export const berths=fingers.flatMap(({x},i)=>[-1,1].map(side=>{
+  const y=1314+side*21;
+  // Tie the bow and stern to existing rail uprights, away from the footway.
+  const posts=[-1,1].map(end=>deckEdge+4+16*Math.round((y+end*17-deckEdge-4)/16));
+  return {i,side,x:x+side*35,y,rail:x+side*(fingerWidth/2-1),posts};
+}));

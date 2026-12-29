@@ -923,7 +923,7 @@ function* buildHarbor() {
 
     sea(c, t);
     if(visible(2330,660,2490,1310))paintLifts(c,t,night);
-    if(visible(3280,1200,3900,1420))sailHarborLife(c,t,night);
+    if(visible(3220,1200,3964,1420))sailHarborLife(c,t,night);
     if(visible(170,812,2840,1650))reserveLife(c,t,false,night);
     if (visible(springSite.x-14, springSite.y-18, springSite.x+14, springSite.y+18)) cascade(c, t);
     c.save();

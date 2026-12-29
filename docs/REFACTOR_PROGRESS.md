@@ -1747,3 +1747,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] 228 tests across 11 suites and both TypeScript projects passed. Preserved market selection after narrowing the beach target. Rechecked client types and dispatched eight Chrome chart clicks covering both lookout seats, all five parasols and the market. All selected South Beach. Three open-water probes were outside the sand and pier.
 - [x] Reviewed the shoreline, path fork, deck, map and weather samples. Recaptured the eastern bend under duneJoin after a camera name collision. The 85 images include six separate capeJoin views of the western inlet. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/capePass.jpg and capePass.zip.
 - [ ] Remaining citywide vegetation and paving overlaps outside these views and physical device coverage are unverified.
+
+### 2026-12-29 · Marina approaches, lighthouse gardens and moorings
+- [x] Reserve full crowns and shadows around the club, beacon, garden rails, seating and quay trails in both ground caches. Fit stone thresholds and a planted lighthouse garden outside the access lane.
+- [x] Anchor sixteen lines to the four finger piers and eight moving boats. Align ripples to the attachment points and limit quay reflections to open water using both banks and the mainland contour.
+- [x] 231 tests across 14 suites and both TypeScript projects passed. Chrome captured 64 frames. Inspected entrances, shore joins, moorings, overview and weather samples. Earlier club and lighthouse views on the left in ~/Projects/Qubit-City-Review/map-audit/verges/quayPass.jpg. Frames and logs in quayPass.zip.
+- [ ] Remaining island-wide clearance, physical devices and full crowd coverage outside these samples remain unverified.
