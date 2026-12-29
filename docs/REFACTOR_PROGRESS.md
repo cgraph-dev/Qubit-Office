@@ -1549,3 +1549,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared 19268f8e and 98e4de3f in Chrome. Seven views, 38 frames per version and four live screenshots in ~/Projects/Qubit-City-Review/map-audit/verges/sunRun.zip and sunRun-comparison.jpg.
 - [x] Desktop click and emulated 390×844 touch reached the same lounger at (9984, 2568). All 60 tested for routes and reservations. 475 tests across 49 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · Eastern beach bend
+- [x] Connect ten more loungers via four mats and sand paths. Reroute the southern approach after a crown clearance failure and move three lamps away from entrances.
+- [x] Compared 9f754a16 and 398aff03 in Chrome. Seven views, 38 frames per version and four live screenshots in ~/Projects/Qubit-City-Review/map-audit/verges/bendRun.zip and bendRun-comparison.jpg.
+- [x] Desktop click and emulated 390×844 touch reached (11616, 1672). Verified reservations and routes from both ends of the promenade for all ten loungers. 476 tests across 49 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
