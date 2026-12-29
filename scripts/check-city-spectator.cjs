@@ -3,17 +3,23 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const launch=require('./city-browser.cjs');
 const out=process.env.CITY_FRAMES||'output/playwright/spectator';
+const phone=!!process.env.PHONE;
+const walk=!!process.env.DOWNTOWN;
 const fixture=`
   window.bowl={
     ready:()=>crowd.size>=2,
-    stage(){
+    stage(walk){
       touring=false;
-      Object.assign(me,{x:stadiumEntrance[0],y:stadiumEntrance[1],route:[]});
+      Object.assign(me,{x:walk?homeX:stadiumEntrance[0],y:walk?homeY:stadiumEntrance[1],route:[]});
+      showDistrict('stadium');
+      dirty=true;
+    },
+    position:()=>({x:me.x,y:me.y,left:me.route.length,gate:stadiumEntrance}),
+    play(){
       for(const id of crowd.keys()){
         if(ctx.agent(id)?.status==='idle')stadium.join(id,clock-14);
         if(stadium.seats.size===2)break;
       }
-      showDistrict('stadium');
       dirty=true;
     },
     target(n){
@@ -31,23 +37,54 @@ const fixture=`
   const server=await vite.createServer({server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'error',plugins:[{
     name:'spectator-check',enforce:'pre',transform(code,id){
       if(!id.endsWith('/ui/town/map.ts'))return;
+      if(walk)code=code.replace('const dt = Math.min(quiet.checked','const dt = me.route.length ? .25 : Math.min(quiet.checked');
       return code.replace('  let closures:StreetPoint[]=[];',fixture+'  let closures:StreetPoint[]=[];');
     }
   }]});
   await server.listen();
   const b=await launch();
   try{
-    const p=await b.newPage({viewport:{width:1440,height:910},serviceWorkers:'block'});
+    const p=await b.newPage({viewport:phone?{width:390,height:844}:{width:1440,height:910},isMobile:phone,hasTouch:phone,serviceWorkers:'block'});
     const errors=[];
     p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
     await p.route('**/api/**',r=>r.abort());
     await p.goto(server.resolvedUrls.local[0]+'?mock=1&city=demo&speed=0.001&sessions=24&seed=2&hora=13');
+    await p.locator('.ui-splash').waitFor({state:'detached',timeout:90000});
+    if(!await p.locator('.town-map:visible').count())await p.getByRole('button',{name:'Map',exact:true}).click();
     await p.waitForFunction(()=>window.bowl?.ready(),null,{timeout:90000});
-    await p.evaluate(()=>window.bowl.stage());
+    await p.evaluate(w=>window.bowl.stage(w),walk);
+    if(!walk)await p.evaluate(()=>window.bowl.play());
     await p.waitForTimeout(700);
     for(const n of [1,326,750,1000,null]){
       const target=await p.evaluate(n=>window.bowl.target(n??1000),n);
-      await p.mouse.click(...target);
+      if(phone){
+        await p.touchscreen.tap(...target);
+        const picker=p.locator('.stadium-picker');
+        await picker.waitFor({timeout:5000});
+        if(n===1){
+          await picker.locator('button').first().tap();
+          await picker.getByText('1000',{exact:true}).waitFor();
+          await picker.locator('button').nth(1).tap();
+        }
+        const chair=picker.getByText(String(n??1000),{exact:true});
+        const rect=await chair.boundingBox();
+        assert(rect.width>=44&&rect.height>=44);
+        await p.screenshot({path:out+'/section-'+n+'.png'});
+        await chair.tap();
+      }else await p.mouse.click(...target);
+      if(walk && n===1){
+        const position=()=>p.evaluate(()=>window.bowl.position());
+        const start=await position();
+        console.log('HQ departure',start);
+        assert(start.left>100);
+        await p.waitForFunction(len=>window.bowl.position().left<len,start.left/2,{timeout:180000});
+        await p.screenshot({path:out+'/approach.png'});
+        await p.waitForFunction(()=>!window.bowl.position().left,null,{timeout:180000});
+        const end=await position();
+        console.log('gate arrival',end);
+        assert.deepEqual([end.x,end.y],end.gate);
+        await p.evaluate(()=>window.bowl.play());
+      }
       await p.waitForFunction(n=>(window.bowl.selected()??null)===n,n,{timeout:8000});
       await p.waitForTimeout(300);
       const selected=await p.evaluate(()=>window.bowl.selected());
