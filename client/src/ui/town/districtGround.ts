@@ -98,7 +98,7 @@ export function districtGround(layers: StreetLayer[]) {
     }
     // The bridge apron stops at the sidewalk. A round cap centred on
     // the crossing at 148 previously covered the expressway's north lane.
-    walks.moveTo(x === 2260 && y === 556 ? 2302 : x, x === 2260 && y === 148 ? 132 : y);
+    walks.moveTo(x === 2260 && y === 556 ? 2324 : x, x === 2260 && y === 148 ? 132 : y);
     for (let i = 0; i < rest.length; i += 2) walks.lineTo(rest[i], rest[i + 1]);
   }
   const cloisters = new Path2D();
@@ -661,7 +661,9 @@ export function districtLife(c: C, t: number, night: number) {
   }
   for (const [start,end,y] of footbridges)
     for (let x = start; x < end; x += 24) {
-      oval(x, y === 132 ? y + 3 : y - 15, 2, 2, '#ffec9d');
-      if (night > 0.1) oval(x, y === 132 ? y + 3 : y - 15, 8, 8, '#ffdc7355');
+      for(const cap of y===132?[y+3]:[y-15,y+3]){
+        oval(x,cap,2,2,'#ffec9d');
+        if(night>.1)oval(x,cap,8,8,`rgba(255,220,115,${.32*night})`);
+      }
     }
 }

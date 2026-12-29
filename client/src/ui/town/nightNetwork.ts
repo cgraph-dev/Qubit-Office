@@ -13,7 +13,7 @@ import { quayHeader, quayEnd } from './quayPlan';
 import { riverBridge, isLagoonPier, lagoonHalfWidth, boardwalks, roads, railLanes, vehicleLanes } from './geography';
 import { roadClearance, track } from './streetTrack';
 import { zebras } from './yielding';
-import { stadiumCircuit, expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, terminalParking, avenues, shuttleRoad, terminalAccess } from './expansion';
+import { footbridges, stadiumCircuit, expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, terminalParking, avenues, shuttleRoad, terminalAccess } from './expansion';
 import { lamp } from './lamplight';
 import { lampPool } from './lampPool';
 import { shelters, stopBounds } from './transit';
@@ -87,6 +87,9 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     if(crossesStage(x,y,path))return;
     const cap=y-(path?11:17);
     if(nearParking(x,y,8,y-cap))return;
+    // The sound decks have their own lanterns on the piles. Keep poles
+    // and their projected heads off both the boards and the ramp mouths.
+    if(footbridges.some(([a,b,v])=>x>=a-10 && x<=b+10 && y>=v-10 && cap<=v+10))return;
     if(path && x>=marketWalk[0]-15 && x<=marketWalk[2]+15){
       if(Math.abs(y-marketAisle)<18)return;
       if(sandGates.some(g=>Math.abs(x-g)<16) &&

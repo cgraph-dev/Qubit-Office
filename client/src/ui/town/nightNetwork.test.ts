@@ -9,7 +9,7 @@ import { it, expect } from 'vitest';
 import { lightSites } from './nightNetwork';
 import { railLanes, vehicleLanes } from './geography';
 import { track } from './streetTrack';
-import { expanded, beachRescue, terminalParking, farmRoad, shuttleRoad } from './expansion';
+import { footbridges, expanded, beachRescue, terminalParking, farmRoad, shuttleRoad } from './expansion';
 
 it('keeps poles out of traffic and serves the campus and central streets',()=>{
   const sites=lightSites();
@@ -166,4 +166,12 @@ it('lights the transfer gate without blocking the reserve trail',()=>{
 it('keeps street lamps on dry ground at both Firefly bridge abutments',async()=>{
   const {riverBridge:[west,mid,east]}=await import('./geography');
   expect(lightSites().filter(({x,y})=>x>=west && x<=east && Math.abs(y-mid)<=24)).toEqual([]);
+});
+
+it('reserves both sound bridges for their integrated lanterns',()=>{
+  const sites=lightSites();
+  for(const [a,b,y] of footbridges){
+    expect(sites.filter(p=>p.x>=a-10 && p.x<=b+10 &&
+      p.y>=y-10 && p.y-(p.path?11:17)<=y+10)).toEqual([]);
+  }
 });

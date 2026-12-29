@@ -295,5 +295,5 @@ export const districtShore =
 export const airportLink = 'M2520 144H4036 M2800 144V358 M3712 144V358 M2800 144'+arrivalsCurve;
 
 // First plank, last plank and centre of each public footbridge.
-export const footbridges = [[2296,2466,132],[2302,2466,556]] as const;
+export const footbridges = [[2296,2466,132],[2342,2466,556]] as const;
 export const resortSides = [[3008,984],[4144,712]] as const;
