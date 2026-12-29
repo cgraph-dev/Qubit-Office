@@ -16,7 +16,7 @@ import { streetProp } from './streetProps';
 import { frontage, type StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { groundPitch } from '../../art/town/projection';
-import { lodge, terrace, liftBase, mountainLots, lowerStream, outletBanks, summitBridges,summitHomes,summitLake,summitPaths,summitShore } from './summitPlan';
+import { lodge, terrace, meadowDeck, liftBase, mountainLots, lowerStream, outletBanks, summitBridges,summitHomes,summitLake,summitPaths,summitShore } from './summitPlan';
 
 type C=CanvasRenderingContext2D;
 const top=-1924;
@@ -151,7 +151,7 @@ export function* buildSummit(layers: StreetLayer[]){
       // Keep the lift towers clear between the last cottage and the lookout.
       if(y>=upperY-22 && y<=lowerY+28 &&
         Math.abs(x-(lowerX+(upperX-lowerX)*(y-lowerY)/(upperY-lowerY)))<42)continue;
-      if(x>=terrace.left-18 && x<=terrace.right+18 && y>=terrace.back-4 && y<=terrace.front+28)continue;
+      if(overlooks.some(d=>x>=d.left-18 && x<=d.right+18 && y>=d.back-4 && y<=d.front+28))continue;
       if(Math.hypot((x-lodge.x+50)/137,(y-lodge.y+22)/78)<1)continue;
       if(y> -794 && y< -624 && x>238 && x<654)continue;
       const stand=Math.sin(x/61+y/44)+Math.cos(y/67-x/75)+Math.cos(x/31);
@@ -278,7 +278,7 @@ export function* buildSummit(layers: StreetLayer[]){
     if(court)layers.push(ruinCourt(c,x,y));
     layers.push(frontage(id,x,foot,w,Math.round((h-court)*groundPitch)));
   }
-  lakeTerrace(c);
+  for(const deck of overlooks)timberTerrace(c,deck);
   for(const span of summitBridges)bridge(c,span);
   const draw=yield* groundTiles(tile,density);
   return {saddleTrees,paintSummit(ctx:C){ctx.save();ctx.translate(0,2*top);draw(ctx);ctx.restore()}};
@@ -369,7 +369,7 @@ export function lakeLife(c:C,t:number,night:number){
     c.fillStyle=glow;c.fillRect(1042,-1230,140,140);c.restore();
   }
   waterfall(c,t);
-  lakeLanterns(c,t,night);
+  for(const deck of overlooks)terraceLanterns(c,t,night,deck);
   // Light pools are on the ground behind the portal sprites and walkers.
   for(const [id,[x,y,w]] of Object.entries(mountainLots)){
     const ice=id==='cave';
@@ -394,9 +394,10 @@ export function lakeLife(c:C,t:number,night:number){
   }
 }
 
-const terraceLights=[terrace.left+8,terrace.right-8];
-function lakeTerrace(c:C){
-  const {left,right,front,back}=terrace;
+const overlooks=[terrace,meadowDeck].map(d=>({...d,lights:[d.left+8,d.right-8]}));
+type Overlook=typeof overlooks[number];
+function timberTerrace(c:C,deck:Overlook){
+  const {left,right,front,back}=deck;
   const width=right-left;
   c.save();
   // Local split-stone piers support the raised cedar deck.
@@ -421,8 +422,9 @@ function lakeTerrace(c:C){
       c.fillStyle='#ffd38e';c.fillRect(x-2,y-7,4,2);
     }
   }
-  for(const x of [left+16,left+48,right-32])bed(c,x,back+10,16,2);
-  for(const x of terraceLights){
+  // Reserve the full bench width beneath the rear planting.
+  for(const x of [left+16,(left+right)/2-8,right-32])bed(c,x,back+10,16,2);
+  for(const x of deck.lights){
     c.fillStyle='#182a3e';c.fillRect(x-1,back-6,2,15);
     c.fillRect(x-3,back-10,6,8);c.fillRect(x-4,back-11,8,2);
     c.fillStyle='#ffd591';c.fillRect(x-2,back-8,4,5);
@@ -430,11 +432,11 @@ function lakeTerrace(c:C){
   }
   c.restore();
 }
-function lakeLanterns(c:C,t:number,night:number){
+function terraceLanterns(c:C,t:number,night:number,deck:Overlook){
   if(!night)return;
   c.save();
-  for(const x of terraceLights){
-    const y=terrace.back-6;
+  for(const x of deck.lights){
+    const y=deck.back-6;
     const glow=c.createRadialGradient(x,y,1,x,y,17+Math.sin(t*2+x));
     glow.addColorStop(0,'#ffec99');glow.addColorStop(1,'#ff952600');
     c.globalAlpha=night;c.fillStyle=glow;c.fillRect(x-20,y-20,40,40);

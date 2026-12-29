@@ -1,5 +1,5 @@
 import { valleySeats } from './valley';
-import { terraceSeats } from './summitPlan';
+import { terraceSeats, meadowSeats } from './summitPlan';
 import { alpineTrails } from './reservePlan';
 import { cottagePaths } from './residential';
 // Birdwatching bays sit outside the loop, clear of the carousel canopy.
@@ -69,5 +69,6 @@ export const ridgeBenches = [
   [1576, -312],
   [1480, -288],
   ...valleySeats.map(([x,y])=>[2*x,2*y] as const),
+  ...meadowSeats.map(([x,y])=>[2*x,2*y] as const),
   ...terraceSeats.map(([x,y])=>[2*x,2*y] as const),
 ] as const;

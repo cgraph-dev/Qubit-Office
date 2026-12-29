@@ -39,14 +39,22 @@ export const mountainLots = {
 const [iceX,iceY]=mountainLots.cave, [vaultX,vaultY]=mountainLots.dungeon;
 export const bluffGates=[224,672] as const;
 const [westGate,eastGate]=bluffGates;
+// Branch at two grid nodes above the meadow. Both approaches enter
+// from the sides so walkers stay behind the rail, clear of the herd.
+const meadowWest=[388,-944],meadowEast=[580,-972];
+export const meadowDeck={left:440,right:536,lane:-924,back:-960,front:-908};
+export const meadowSeats=[464,512].map(x=>[x,meadowDeck.lane-16] as const);
 export const summitPaths=[
   [westGate,-528,westGate,-688,eastGate,-688,eastGate,-528],
-  [224,-688,164,-800,296,-888,484,-1004,672,-944,700,iceY,iceX,iceY,iceX+40,iceY,884,-872,884,-840,972,-808,1072,-772,
+  [224,-688,164,-800,296,-888,...meadowWest,484,-1004,...meadowEast,672,-944,700,iceY,iceX,iceY,iceX+40,iceY,884,-872,884,-840,972,-808,1072,-772,
     1240,-804,1360,-804,1536,-876,1616,vaultY,vaultX,vaultY,vaultX+48,vaultY,1800,-756,1960,-640,1712,-608,
     1504,-612,1324,-640,1204,-640,1024,-604,832,-604,672,-688],
   [672,-688,856,-852,884,-840],
   [296,-888,316,-824,364,-788,544,-788,608,-804,636,-888,672,-944],
   [544,-788,...lodgeSteps,lodge.x+4,lodgeSteps[1],548,-788],
+  [...meadowWest,412,meadowDeck.lane,meadowDeck.left,meadowDeck.lane,
+    meadowDeck.right,meadowDeck.lane,568,meadowDeck.lane,...meadowEast],
+  ...meadowSeats.map(([x,y])=>[x,meadowDeck.lane,x,y]),
   [1536,-876,1504,-612],
   [1024,-604,1024,-448],
   ...summitHomes.map(({x,y,lane})=>[x,lane,x,y,x+4,y,x+4,lane]),

@@ -163,3 +163,19 @@ it('leaves an open rail and walkable approach at both mountain gates',async()=>{
     for(let y=-688;y<=-528;y+=4)expect(walking.walkable(x/4,y/4)).toBe(true);
   }
 });
+
+it('reaches the meadow lookout from each upper fork and the lodge without crossing the herd',async()=>{
+  const {meadowDeck,meadowSeats,lodgeSteps}=await import('./summitPlan');
+  const {ridgeBenches}=await import('./ridge');
+  const {left,right,lane,front}=meadowDeck;
+  for(let x=left;x<=right;x+=4)expect(walking.walkable(x/4,lane/4)).toBe(true);
+  for(const [x,y] of meadowSeats){
+    expect(ridgeBenches).toContainEqual([2*x,2*y]);
+    for(const [u,v] of [[388,-944],[580,-972],lodgeSteps]){
+      const path=directions(2*u,2*v,2*x,2*y);
+      expect(path.slice(-2)).toEqual([2*x,2*y]);
+      for(let i=0;i<path.length;i+=2)
+        expect(path[i]<748||path[i]>1000||path[i+1]<=2*front||path[i+1]>=-1610).toBe(true);
+    }
+  }
+});
