@@ -1,5 +1,5 @@
 import { paintParking } from './parking';
-import { ridgeParking,nearParking } from './parkingPlan';
+import { ridgeParking,nearParking,venueCurb } from './parkingPlan';
 import { creekChannel, creekTimber, creekLife, creekDecks } from './creek';
 import { bridgeKerb } from './fireflyRiver';
 import { canopyClearance } from './canopyClearance';
@@ -19,7 +19,7 @@ import { groundPitch } from '../../art/town/projection';
 import { meadowMaterial } from './mapTerrainDetails';
 import { terrainProbe } from './pathMask';
 import { forestLayer } from './forestLayer';
-import { asphalt, ridgePaving } from './streetMaterials';
+import { asphalt, ridgePaving, sidewalkStone } from './streetMaterials';
 import { attractions } from '../../art/town/midway';
 import { fairground } from '../../art/town/greenway';
 import { residentialPlot, residentialGround } from './residential';
@@ -265,6 +265,9 @@ export function* headlands() {
   c.clip(land);
   // The northern half of the expressway crosses the terrain cache seam.
   // Continue the same pavement to its curb on the ridge side.
+  // Continue the eastern half of the pavement past the city tile.
+  c.fillStyle=sidewalkStone(c);
+  c.fillRect(cityWidth-2,venueCurb.north-6,venueCurb.walk+9-cityWidth,venueCurb.south-venueCurb.north+12);
   const north = new Path2D(roads[4]);
   const viaduct = new Path2D([shuttleRoad,...terminalAccess].join(' '));
   c.save();
@@ -349,7 +352,7 @@ export function* headlands() {
         if (b> -340 && stand<.64) continue;
         if (b<=-340 && stand< -1.32) continue;
       }
-      if (b< -440 && nearParking(a,b,s.width*k,height))continue;
+      if ((b< -440 || a>2300) && nearParking(a,b,s.width*k,height))continue;
       if(!room(a,b,k*s.width+height*.09,height))continue;
       const density = canvas.width / s.width;
       forest.push({ x: a, y: b, k: k / density, ax: s.ax * density, ay: s.ay * density, canvas });

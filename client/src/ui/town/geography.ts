@@ -1,3 +1,4 @@
+import { venueCurb } from "./parkingPlan";
 import { quayEnd, quayHeader, quayWalks, quayPassage, shippingOffice } from './quayPlan';
 import { financeLink, marketBend } from './commercialPlan';
 import { roadspec } from './roadProfiles';
@@ -348,6 +349,7 @@ export const verticalCrossings = [
   [734, 272],
   [312, 416],
   [2282, 556],
+  [venueCurb.road,venueCurb.north],
 ] as const;
 export const crossings = [
   [464, 16],

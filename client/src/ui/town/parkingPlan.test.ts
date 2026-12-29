@@ -109,3 +109,24 @@ it('does not pull across the ridge walk until approaching traffic clears',()=>{
   sim.advance(6);
   expect(sim.fleet()[6].x).toBeLessThan(car.x-40);
 });
+
+it('links the venue lay-bys to both crossings without routing through parked vehicles',async()=>{
+  const {venueCurb,venueParking}=await import('./parkingPlan');
+  const {fleetDimensions}=await import('../../art/town/cityScale');
+  const {walk,edge,outer,north,south}=venueCurb;
+  expect(venueParking.flatMap(l=>l.stalls)).toHaveLength(5);
+  for(let y=north;y<=south;y+=4)expect(walking.walkable(walk/4,y/4),String(y)).toBe(true);
+  for(const y of [north,south]){
+    for(let x=2260;x<=walk;x+=4)expect(walking.walkable(x/4,y/4),[x,y].join(',')).toBe(true);
+    const target=[walk*2,y*2] as const;
+    expect(directions(4520,2*y,...target).slice(-2)).toEqual(target);
+  }
+  for(const {stalls} of venueParking)for(const {x,y,model} of stalls){
+    const {length,width}=fleetDimensions(model<0?1:model);
+    expect(length).toBeLessThan(32);
+    expect(x-width/2).toBeGreaterThan(edge);
+    expect(x+width/2).toBeLessThan(outer);
+    for(let u=edge;u<=outer;u+=4)for(let v=y-16;v<=y+16;v+=4)
+      expect(walking.walkable(u/4,v/4),[u,v].join(',')).toBe(false);
+  }
+});

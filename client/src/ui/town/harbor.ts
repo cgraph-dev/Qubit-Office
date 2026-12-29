@@ -1,5 +1,5 @@
 import { parkingTraffic } from './parkingTraffic';
-import { carParks,terminalParkingWalk,avenueParkingWalk,pickupWalks,ridgeParking,exitBay } from './parkingPlan';
+import { venueParkingWalk,carParks,terminalParkingWalk,avenueParkingWalk,pickupWalks,ridgeParking,exitBay } from './parkingPlan';
 import { passingRows } from './creek';
 import { shorelinePainter } from "./shoreUnderlay";
 import { paintLifts } from "./tideGates";
@@ -613,6 +613,7 @@ for(const path of squareWalks)street(...path);
 street(152,344,152,352,164,352,164,344);
 street(1728,144,1920,144);
 for (const path of avenues) street(...path);
+street(...venueParkingWalk);
 widenPromenades(network);
 for (const path of [...dockWalks,...quayWalks,...campusWalks,...estateWalks,...zooLinks,...zooDecks]) street(...path);
 // Shared landings at the park and garrison. The northern edge of each

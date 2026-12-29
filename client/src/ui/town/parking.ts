@@ -1,4 +1,4 @@
-import { exitBay,terminalBay,avenueBay,pickupStops,pickupLights } from './parkingPlan';
+import { venueCurb,venueParking,exitBay,terminalBay,avenueBay,pickupStops,pickupLights } from './parkingPlan';
 import { terminalHead,terminalRows,avenueRows,terminalParkingWalk,avenueParkingWalk } from './parkingPlan';
 import type { CarPark } from './parkingPlan';
 import { asphalt,sidewalkStone } from './streetMaterials';
@@ -157,6 +157,7 @@ export function airportParking(c:C){
   c.restore();
 }
 export function cityParking(c:C){
+  venueSpaces(c);
   c.save();
   path(c,avenueParkingWalk);
   apron(c,[[1246,21,104,59],[1254,66,28,84],[1260,93,89,22],[1327,62,22,53]]);
@@ -169,5 +170,30 @@ export function cityParking(c:C){
   marker(c,1248,114);
   for(const x of [1294,1306,1318])plant(c,x,90);
   c.fillStyle=sidewalkStone(c);c.fillRect(1284,118,64,6);
+  c.restore();
+}
+
+function venueSpaces(c:C){
+  const {edge,outer}=venueCurb;
+  c.save();
+  for(const {top,bottom,stalls} of venueParking){
+    c.fillStyle='#ffefcb';
+    for(let y=top+6;y<bottom-5;y+=8)c.fillRect(edge,y,1,4);
+    for(const {x,y,model} of stalls){
+      for(const side of [-1,1]){
+        c.fillStyle='#fff0d4';
+        c.fillRect(edge+1,y+side*16-.5,outer-edge-4,1);
+        c.fillStyle='#ffbe56';
+        c.fillRect(outer-3,y+side*13-2,1.5,4);
+      }
+      if(model<0)continue;
+      c.save();
+      c.translate(x,y);
+      roadVehicle(c,model,-Math.PI/2,0,false,true);
+      c.restore();
+    }
+    marker(c,edge+8,bottom+24);
+    for(const x of [edge+6,edge+13])plant(c,x,top-3);
+  }
   c.restore();
 }

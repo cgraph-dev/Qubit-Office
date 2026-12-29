@@ -1,7 +1,7 @@
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { valleyApproach } from './reservePlan';
 import { cityParking } from './parking';
-import { extraParking } from './parkingPlan';
+import { extraParking, venueCurb, venueParking } from './parkingPlan';
 import { venueGardens } from './entertainmentBlock';
 import { civicLots, hallBeds, civicGardens, theatreBanks, financeGardens } from './commercialPlan';
 import { railing, cafeTrees, cityBorders, plantedBorders, grove, hedge, gardenFence } from './gardenStreets';
@@ -480,6 +480,9 @@ export function* coast(
   c.lineJoin = 'round';
   const carriageway = streetSurface(cityWidth,cityHeight,g=>{
     g.lineWidth=roadspec.local.width;g.stroke(roads);
+    // Merge the lay-bys before outlining the curb so there is no internal lip.
+    for(const {top,bottom} of venueParking)
+      g.fillRect(venueCurb.road,top,venueCurb.outer-venueCurb.road,bottom-top);
     // Trace the spur and avenue together, including the diagonal merge.
     g.lineWidth=15;g.stroke(driveways);
     g.fillRect(...prisonYard);
