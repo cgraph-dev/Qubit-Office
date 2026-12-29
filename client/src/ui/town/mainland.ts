@@ -179,7 +179,19 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
         const species=random()<(index===0?.48:.12)?'pine':'tree';
         // Thin out towards the airport road. The lower fringe used to
         // form a single straight line of full-height trees beside the bend.
-        const low=belt && u>2546+13*Math.cos(v/33)+Math.max(0,Math.min(1,(-v-780)/120))*33;
+        let low=false;
+        if(index===0 && v> -850 && v< -540 && u>2470){
+          // Reserve the shoulder on both sides, then taper clusters along
+          // the diagonal approach. Keep the terrain seed stream unchanged.
+          const lane=2520+Math.min(0,(v+680)/2);
+          if(u>lane){
+            const distance=u-lane;
+            const centre=47+9*Math.sin(v/27);
+            const patch=Math.cos(v/16)+.45*Math.sin(u/9+v/11);
+            if(v> -790 && (patch<-.35 || Math.abs(distance-centre)>18+patch*7))continue;
+            low=distance>centre+4 || patch<.48;
+          }
+        }
         const k=low?size*.79:size;
         const s=streetProp(low?'bush':species,u,v,low?Math.abs(u+v)%2:0,true);
         // Preserve the full upright sprite at cache boundaries. Check
