@@ -1,3 +1,4 @@
+import { venueCurb } from './parkingPlan';
 import { scheduledTraffic } from './transit';
 import { reserveDeparture, journeyPhase, type Journey } from './journeys';
 import { expect, it } from 'vitest';
@@ -137,7 +138,9 @@ it('separates opposing eastern pedestrians and merges before the curb turns',()=
 
 it('keeps opposing feet on separate sides of every east-west crossing and merges at the curb', () => {
   const sites=zebras.filter(z=>z.verticalRoad);
-  expect(sites.filter(z=>z.y>=0)).toHaveLength(26);
+  const city=sites.filter(z=>z.y>=0);
+  expect(city).toHaveLength(27);
+  expect(city.filter(z=>z.x===venueCurb.road&&z.y===venueCurb.north)).toHaveLength(1);
   expect(sites.filter(z=>z.y<0)).toHaveLength(8);
   for(const z of sites){
     const x=z.x*2,y=z.y*2;
