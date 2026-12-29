@@ -1,6 +1,6 @@
 import { bed } from '../../art/town/horticulture';
 import { tools } from '../../world/render/drawingTools';
-import { resortDeck, resortSides } from './expansion';
+import { avenues, beachWalks, resortDeck, resortSides } from './expansion';
 import { hedge, railing } from './gardenStreets';
 import { throughTramStops, tramSpans } from './throughTram';
 
@@ -25,6 +25,45 @@ export const walkBeds=[
   }));
 });
 
+// Split each edge independently. A path arriving from the garden should
+// open the garden rail without breaking the rail facing the water.
+export const sideRails=resortSides.flatMap(([x,start])=>[-1,1].flatMap(side=>{
+  const edge=x+side*8;
+  const openings:number[]=[];
+  for(const path of [...avenues,...beachWalks]){
+    for(let i=2;i<path.length;i+=2){
+      const a=path[i-2],b=path[i],v=path[i+1];
+      if(path[i-1]===v && Math.min(a,b)<=edge && Math.max(a,b)>=edge)
+        openings.push(v);
+    }
+  }
+  let from=start+13;
+  const runs:{edge:number;from:number;to:number}[]=[];
+  for(const v of [...openings.sort((a,b)=>a-b),y]){
+    const to=v-12;
+    if(to-from>=14)runs.push({edge,from,to});
+    from=Math.max(from,v+16);
+  }
+  return runs;
+}));
+
+function sideGuards(c:C){
+  const {box}=tools(c);
+  for(const {edge,from,to} of sideRails){
+    const length=to-from;
+    box(edge-1,from,3,length+2,'#432d3066');
+    box(edge-1,from-4,2,length,'#192e42');
+    box(edge-.65,from-4,.7,length,'#83a4a8');
+    const bays=Math.ceil(length/18);
+    for(let i=0;i<=bays;i++){
+      const v=Math.round(from+i*length/bays);
+      box(edge-1.6,v-7,3.2,8,'#19273a');
+      box(edge-.8,v-5,1.3,5,'#ad6843');
+      box(edge-1.6,v-6,3.2,1.3,'#ffcb83');
+    }
+  }
+}
+
 export function timberWalk(c:C){
   const m=c.getTransform();
   if((left-12)*m.a+m.e>c.canvas.width||(right+12)*m.a+m.e<0||
@@ -39,6 +78,7 @@ export function timberWalk(c:C){
       for(const d of [-7,6])box(x+d,v+1,1,1,'#77402e');
     }
   }
+  sideGuards(c);
   // Shade the inner retaining wall without tinting the swimmer or beach.
   const shade=c.createLinearGradient(0,y-23,0,y-8);
   shade.addColorStop(0,'#10406000');shade.addColorStop(1,'#112947b8');

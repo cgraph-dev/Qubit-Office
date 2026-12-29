@@ -146,3 +146,14 @@ it('reserves the pier, boarding doors and entire rail corridor along the resort'
     expect(foot+2).toBeLessThan(1144-10);
   }
 });
+
+it('protects the water edges while leaving the garden, cove and beach walks open',async()=>{
+  const {sideRails}=await import('./resortWalk');
+  const guarded=(x:number,y:number)=>sideRails.some(r=>r.edge===x && y>=r.from-7 && y<=r.to+1);
+  for(const [x,y] of [[3000,1040],[4136,812],[4136,820],[4136,968],[4152,804],[4152,948]]){
+    for(let d=-8;d<=8;d++)expect(guarded(x,y+d),[x,y,d].join()).toBe(false);
+  }
+  for(const x of [3016,4136]){
+    for(let y=1012;y<=1064;y++)expect(guarded(x,y)).toBe(true);
+  }
+});

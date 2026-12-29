@@ -24,6 +24,7 @@ export const pierEntrances: Landing[] = [
 
 export function landingLights(): StreetLayer[] {
   return pierEntrances.map(([x,y,span]) => {
+    const dryEntrance=resortSides.some(([cx,start])=>cx===x && y===start+8);
     const ferry = landings.some(([u]) => u===x);
     const open = (t:number) => ferry && gangway(t)?.x===x;
     const accent = ferry ? '#d9513e' : x<300 ? '#dc8539' : '#1d857e';
@@ -70,7 +71,7 @@ export function landingLights(): StreetLayer[] {
           }
           // The lantern reflects in the channel beside each piling.
           const slot=(x===716 && side===1) || (x===marinaExit.x && side===-1);
-          if(night>0 && !(x===marinaExit.x && side===1) && (!water || side===water) && x!==4144) for(let j=0;j<4;j++){
+          if(night>0 && !(x===marinaExit.x && side===1) && (!water || side===water) && !dryEntrance) for(let j=0;j<4;j++){
             const ripple=Math.sin(t*2.7+x+j*1.6);
             c.globalAlpha=night*(.32+.16*ripple);
             const centre=u+side*(water || x===1008 ? 7 : 3);
