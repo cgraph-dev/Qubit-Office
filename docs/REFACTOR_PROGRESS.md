@@ -1399,3 +1399,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Captured 28 Chrome frames per revision at 4d39d5ed and 6d3b1757. Reviewed both mills and the stalls across day, night, movement, rain, snow and fog. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/farmRun.zip and farmRun-comparison.jpg.
 - [x] 437 tests across 47 suites, build and typecheck passed after correction. Mainland, geography and sidewalks passed before the final artwork adjustment.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · Farm cycleway
+- [x] Added a separate north–south riding strip alongside the farm walk. Both visitor routing and the ambient tour use it. The orchard junction remains a walking transfer. Added yield markings after the first capture.
+- [x] Captured seven locations, plus movement and weather at two, at 3bd3268e and aeb334a3. Captured an additional ambient rider on the new lane. See ~/Projects/Qubit-City-Review/map-audit/verges/cycleRun.zip and cycleRun-comparison.jpg.
+- [x] Build, typecheck and 438 tests in 47 suites passed after marking changes. Geography, sidewalk and mainland checks passed before the final paint change.
+- [ ] Direct player input on physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
