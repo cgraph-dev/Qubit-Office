@@ -1,5 +1,5 @@
 import { nearParking,pickupLights } from './parkingPlan';
-import { duneWalk, duneLights, marketWalk, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
+import { pierAxis, pierEnd, duneWalk, duneLights, marketWalk, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
 import { expressY } from './terminalPlan';
 import { stadiumCentre, ringSouth, gateWalk, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
@@ -67,6 +67,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   const venues=venueClearances();
   const badges=platforms.flat().map(p=>p.sign);
   function place(x:number,y:number,path:boolean) {
+    if(y>=1184 && y<=pierEnd+16 && Math.abs(x-pierAxis)<(y>pierEnd-36?55:22))return;
     if(x>=resortDeck.left-10 && x<=resortDeck.right+10 &&
        y>=resortDeck.y-10 && y<=resortDeck.y+25)return;
     // Keep the entire lamp base off the timber deck, even on cove approaches.

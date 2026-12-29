@@ -195,7 +195,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['parkwayWest',4876,870,1.42],['parkwayEast',5524,870,1.42],['fishDeck',4876,1108,1.74],['produceDeck',5304,1108,1.74],['marketGate',5200,1112,2.4],['marketSpan',5200,1094,.46],
           ['tennisMerge',4512,210,.94],['tennisSouth',4300,364,1.33],['lakePaint',5200,272,.92],['marketRoad',5200,876,.84],['ringPaint',3288,-648,1.35],['ringArm',2756,-348,1.55],
           ['duneNorth',5900,270,1.56],['duneTurn',5836,585,1.24],['duneSouth',5670,830,1.15],['duneCoast',5720,553,.41],
-          ['lakeHouse',1816,-211,3],['squareWalk',532,382,1.52],['resortFull',3720,930,.42],['coveWalk',4372,890,1.07],['fishingDeck',4384,1014,2.1],['marketBend',4640,1040,1.38],['southStrip',4464,1096,.225],['bayDining',4028,922,1.75],
+          ['lakeHouse',1816,-232,2.25],['marketEast',5716,1044,1.33],['coveWest',4180,956,1.63],['squareWalk',532,382,1.52],['resortFull',3720,930,.42],['coveWalk',4372,890,1.07],['fishingDeck',4384,1014,2.1],['marketBend',4640,1040,1.38],['southStrip',4464,1096,.225],['bayDining',4028,922,1.75],
           ['valleyFlow',1510,-478,1.08],['streamBend',1332,-560,1.88],['inletDeck',1880,-376,2.1],
           ['tideWrap',5850,1010,1.25],['tidePier',5200,1510,1.24],['parkBeds',4936,873,1.6],['courtBeach',5070,1310,.77],['tideEast',5940,681,1.8],
           ['schoolEast',3968,466,1.85],['schoolWest',3560,466,1.85],['lakeEast',5512,484,.76],['lakeWest',4888,484,.76],['eastReturn',5648,446,.91],['westReturn',4752,446,.91],

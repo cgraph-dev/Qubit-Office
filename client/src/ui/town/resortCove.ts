@@ -54,8 +54,23 @@ export function coveLanding(c:C){
 
 export function coveRipples(c:C,t:number,night:number){
   water??=new Path2D(tidePool);
-  c.save();c.clip(water);
+  c.save();
   const [x,,,end]=fishingPier;
+  if(night>.02){
+    for(const d of [-1,1])for(const v of [984,1032,end-9]){
+      const u=x+d*(v===end-9?20:10);
+      const pool=c.createRadialGradient(u,v-4,0,u,v-4,15);
+      pool.addColorStop(0,'#fffaaf');pool.addColorStop(.24,'#ffbf608c');pool.addColorStop(1,'#ff923800');
+      c.globalAlpha=night;c.fillStyle=pool;c.fillRect(u-15,v-19,30,30);
+      c.fillStyle='#fff7c0';c.fillRect(u-1.6,v-5,3.2,2);
+      for(let i=0;i<8;i++){
+        c.globalAlpha=night*(1-i/8)*.72;
+        c.fillStyle=i%2?'#ffe5a7':'#ffc566';
+        c.fillRect(u+5*d+Math.sin(i*3+t*2)*2-2,v+2*i,4,.85);
+      }
+    }
+  }
+  c.clip(water);
   c.beginPath();c.rect(4260,944,260,160);
   c.rect(x-13,948,26,end-960);c.rect(x-24,end-12,48,18);c.clip('evenodd');
   for(let i=0;i<124;i++){

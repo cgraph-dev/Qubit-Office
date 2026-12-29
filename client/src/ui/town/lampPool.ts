@@ -1,3 +1,4 @@
+import { grid } from '../../art/town/worldStyle';
 type C = CanvasRenderingContext2D;
 
 // Two fixed-size light maps, independent of camera scale and weather.
@@ -42,7 +43,17 @@ export function lampPool(c:C,x:number,y:number,path:boolean,wet:boolean,t:number
       const span=(path?3:4)*(.6+fade+.38*ripple);
       c.fillStyle=i%3===0?'#fffbe6':'#ffce77';
       c.globalAlpha=power*fade*(wet?.94:.38)*(.84+.16*ripple);
-      c.fillRect(Math.round(ripple*(1+i*.11)-span/2),3+i*(path?.86:1.24),span,i%4===0?1:.56);
+      const dy=3+i*(path?.86:1.24);
+      const row=Math.floor((y+dy)/grid.tile);
+      const joint=(y+dy)-row*grid.tile;
+      if(joint>grid.tile-grid.edge)continue;
+      const start=Math.round(ripple*(1+i*.11)-span/2);
+      const period=2*grid.tile;
+      const seam=Math.ceil((x+start+row*grid.tile)/period)*period-row*grid.tile-x;
+      const height=Math.min(i%4===0?1:.56,grid.tile-grid.edge-joint);
+      const first=Math.min(span,seam-start-grid.edge);
+      if(first>0)c.fillRect(start,dy,first,height);
+      if(start+span>seam)c.fillRect(seam,dy,start+span-seam,height);
     }
   }
   c.restore();

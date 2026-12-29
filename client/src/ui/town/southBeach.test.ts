@@ -107,3 +107,15 @@ it('preserves the level swim entrance and keeps the shore off the return decks',
     if(shoreLoops.some(([u,v])=>(x-u)*(x-v)<=0))expect(y).toBeGreaterThan(shoreY+10);
   }
 });
+
+it('reserves the whole palm crown beside the diagonal market approach',async()=>{
+  const {marketPalms}=await import('./southBeachPlan');
+  const {lightSites}=await import('./nightNetwork');
+  const approach=southWalks[0];
+  const walk=track('M'+approach.slice(0,2).join(' ')+approach.slice(2).map((u,i)=>(i%2?' ':' L')+u).join(''));
+  for(const [x,y,h,d] of marketPalms){
+    const cx=x+d*5*h/36,cy=y-35*h/36;
+    expect(walk.every(p=>Math.hypot(p.x-cx,p.y-cy)>24*h/36+15),String(x)).toBe(true);
+  }
+  expect(lightSites().filter(p=>p.y>=1184&&p.y<=pierEnd&&Math.abs(p.x-pierAxis)<20)).toEqual([]);
+});

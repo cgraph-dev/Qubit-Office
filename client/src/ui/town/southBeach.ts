@@ -11,7 +11,7 @@ import { coconut } from './palm';
 import { drawStall, quayStalls, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
-import { dunePalms, duneShades, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, pierEnd, sandGates, waveLine, surfY } from './southBeachPlan';
+import { dunePalms, duneShades, marketPalms, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, pierEnd, sandGates, waveLine, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
@@ -150,8 +150,7 @@ export function southBeachGround(c:C){
   }
   // The gates and stalls fill the entire market frontage. Group palms
   // on the two sandy flanks and leave the walk to the courts open.
-  for(const [x,y,h,d] of [[4624,964,38,1],[4664,993,34,-1],[4687,1084,44,1],
-    [4645,1102,34,-1],[4698,1146,48,1],[5706,1080,38,-1],[5742,1102,46,1],[5708,1146,40,1]]){
+  for(const [x,y,h,d] of marketPalms){
     oval(x+6,y,16,4,'#a764435a');
     coconut(c,x,y,h,d,0);
   }
