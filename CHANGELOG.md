@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Liberamos o acesso ao píer e aos trilhos da praia. Carros em manobra agora aguardam a reabertura das ruas interditadas.
 - Desviamos o passeio da curva do ônibus, ligamos o banco à parada do parque e corrigimos a iluminação e as tábuas nas duas pontas do calçadão.
 - Ligamos a ponte aos jardins do castelo e abrimos novos caminhos entre o zoológico, o banco da fonte e a área de piquenique.
 - Um carro agora estaciona de ré junto ao clube e ao estúdio. Corrigimos o acesso à ponte, a iluminação dos pilares e os postes sobre a água.

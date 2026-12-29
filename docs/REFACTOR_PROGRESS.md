@@ -1313,3 +1313,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Drew the boardwalk after the joining mainland terrain. Inspected twelve final day/night frames in ~/Projects/Qubit-City-Review/map-audit/verges/eastBend-review.png. Compare the bottom two rows with eastBend-beforePlanks.png.
 - [x] Final typecheck, production build and 339 tests in 35 suites passed. Fleet, mainland, sidewalks (2,352 pairs) and geography (53,996 cells) passed on the corrected routes before the last paint-order change. Logs alongside the images.
 - [ ] Review the remaining south pier and tree clearance along the rail line. Simultaneous traffic and closures during parking still need coverage.
+
+### South tram and parking closures | 78083e36, 5cb6a6ab, 29972a06
+- [x] Reserved projected tree crowns against the seafront tram and deck. Moved piles clear of pier and trail entries and excluded projecting poles. Inspected twelve day/night frames in ~/Projects/Qubit-City-Review/map-audit/verges/southTram-review.png.
+- [x] Parking joins the street closure transaction. Tested two simultaneous barriers with a crossing pedestrian and busy avenue, staged reopening, and return to the club. Parking cars wait for reopening on fixed routes.
+- [x] 363 tests in 37 suites, typecheck, production build, fleet, mainland, sidewalks, geography and 18 single street closures passed. The closure check now includes both current park loop lanes. Logs alongside the screenshots.
+- [ ] Verify live tram boarding and vehicle clearance at the beach stop during arrivals. The stills show the track without a carriage. Multi-closure parking coverage is limited to the venue circuit.
