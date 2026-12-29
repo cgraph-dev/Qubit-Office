@@ -1,3 +1,4 @@
+import { bridgeLabelSide, pedestrianBridges } from "./bridgeTraffic";
 import { expect, it } from 'vitest';
 import { layoutCaptions } from './captionLayout';
 
@@ -18,4 +19,32 @@ it('limits stacks at entrances and ignores hidden speakers', () => {
 
 it('suppresses a caption trapped between the viewport and a sign', () => {
   expect(layoutCaptions([name], [{left: 0, right: 50, top: 5, bottom: 50}], 0, -70, 1)).toEqual([]);
+});
+
+
+for(const [a,b,u,v] of pedestrianBridges){
+  it('keeps six names clear of walkers on the bridge at '+a,()=>{
+    const vertical=a===u;
+    const people=[-8,8].flatMap(d=>[-32,0,32].map(step=>{
+      const x=a+u+(vertical?d:step), y=b+v+(vertical?step:d);
+      const side=bridgeLabelSide(x,y)!;
+      expect(side).toBe(vertical?(d<0?'left':'right'):(d<0?'above':'below'));
+      const feet=(y-b-v)*1.6+180;
+      return {...name,width:86,x:(x-a-u)*2+240,y:feet-90,lane:{side,feet,size:2}};
+    }));
+    const obstacles=people.map(({x,lane:{feet}})=>({left:x-20,right:x+20,top:feet-62,bottom:feet+4}));
+    const labels=layoutCaptions(people,obstacles,0,0,1,480,360);
+    expect(labels).toHaveLength(6);
+    for(const [i,l] of labels.entries()){
+      expect(l.y).toBeGreaterThan(0);
+      expect(obstacles.some(o=>o.left<l.x+43 && o.right>l.x-43 && o.top<l.y+15 && o.bottom>l.y)).toBe(false);
+      expect(labels.slice(i+1).some(o=>Math.abs(o.x-l.x)<86&&Math.abs(o.y-l.y)<16)).toBe(false);
+    }
+  });
+}
+
+it('keeps bridge names in the viewport when the outer lane is at the edge',()=>{
+  const [label]=layoutCaptions([{...name,lane:{side:'left',feet:120,size:1}}],[],0,0,1,160,160);
+  expect(label.x).toBe(name.x);
+  expect(label.pointer).toBeUndefined();
 });

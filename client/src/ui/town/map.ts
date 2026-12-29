@@ -6,6 +6,7 @@ import { silverRange,tidalGardens } from './reservePlan';
 import { hillside } from './hillPlan';
 import { singleFacing, southBeach } from './southBeachPlan';
 import { visibleActivity, visibleStreetLayer } from './streetVisibility';
+import { bridgeLabelSide } from './bridgeTraffic';
 import { layoutCaptions, type StreetCaption } from './captionLayout';
 import { walkerTrace } from './trackedWalker';
 import { publicSigns } from './publicSigns';
@@ -2664,11 +2665,11 @@ export function cityMap(
     const labelScale = Math.min(1, 1.25 / (streetScale * scale));
     // Keep boarding labels in the same screen-space layout as the people
     // at the stop. Zooming should never enlarge a rider's name over the road.
-    function caption(text: string, x: number, y: number, accent: boolean, alpha = 1, side = 0) {
+    function caption(text: string, x: number, y: number, accent: boolean, alpha = 1, side = 0, lane?:StreetCaption['lane']) {
       const width = captionWidth(text);
       const labelX = x / labelScale + side * Math.max(0, width / 2 - 7);
       const anchor = (y * pitch - 32 * streetScale) / labelScale - 16;
-      pendingCaptions.push({x: labelX, y: anchor, width, text, speaking: accent, alpha});
+      pendingCaptions.push({x: labelX, y: anchor, width, text, speaking: accent, alpha, lane});
     }
     const serviceHold=serviceTraffic(clock,incident,bypass), gatesClosed=tideTraffic(clock);
     const hold=classic?undefined:(p:Parameters<typeof serviceHold>[0])=>gatesClosed(p)||serviceHold(p);
@@ -2715,7 +2716,11 @@ export function cityMap(
           pin.style.transform = 'translate(' + px + 'px,' + py + 'px)';
         if (!old || old.x !== px || old.y !== py || old.w !== w || old.h !== h)
           pinBounds.set(pin, { w, h, x: px, y: py });
-        if (scale >= 1.4 && (!compactLabel || pin.matches(':hover,:focus-visible'))) caption(pin.getAttribute('aria-label') ?? '', x, y - 6, true);
+        if (scale >= 1.4 && (!compactLabel || pin.matches(':hover,:focus-visible'))) {
+          const side = !classic && bridgeLabelSide(x,y);
+          caption(pin.getAttribute('aria-label') ?? '', x, y - 6, true, 1, 0,
+            side ? {side, feet:y*pitch/labelScale, size:streetScale/labelScale} : undefined);
+        }
         return true;
     }
     const hosts: { depth: number; paint: () => void }[] = [];
@@ -3412,7 +3417,7 @@ export function cityMap(
       }
     }
     // Names sit above foreground props and stack when walkers meet at a doorway.
-    const captions = layoutCaptions(pendingCaptions, exclusions, ox, oy, scale * labelScale);
+    const captions = layoutCaptions(pendingCaptions, exclusions, ox, oy, scale * labelScale, canvas.width, canvas.height);
     c.save();
     c.scale(labelScale, labelScale / pitch);
     c.font = captionFont;
@@ -3427,6 +3432,17 @@ export function cityMap(
       c.strokeStyle=box.speaking?'#f5b960':'#56b4b1';
       c.lineWidth=.85;
       c.stroke();
+      if(box.pointer){
+        const {x,y}=box.pointer;
+        const edgeX=y ? box.x-x : box.x+x*box.width/2;
+        const edgeY=box.y+7.5+y*7.5;
+        c.fillStyle=c.strokeStyle;
+        c.beginPath();
+        c.moveTo(edgeX-3*y,edgeY-(y?0:3));
+        c.lineTo(edgeX+(y?0:x*4),edgeY+y*4);
+        c.lineTo(edgeX+3*y,edgeY+(y?0:3));
+        c.fill();
+      }
       c.fillStyle=box.speaking?'#ffda88':'#9dffe5';
       c.fillRect(left+4,box.y+5,3,5);
       c.fillText(box.text,box.x+3,box.y+11,box.width-14);

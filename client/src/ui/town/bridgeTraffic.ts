@@ -46,3 +46,14 @@ export function onBridgeApproach(x:number,y:number){
   return pedestrianBridges.some(([a,b,u,v])=>
     x>=2*a-16&&x<=2*u+16&&y>=2*b-16&&y<=2*v+16);
 }
+
+// World coordinates use twice the plan scale. Keep labels on the outside
+// of their lane even when two groups exchange places in the depth sort.
+export function bridgeLabelSide(x:number,y:number){
+  if(y>=0)return;
+  for(const [a,b,u,v] of pedestrianBridges){
+    if(x<2*a-10||x>2*u+10||y<2*b-10||y>2*v+10)continue;
+    if(a===u)return x<2*a?'left':'right';
+    return y<2*b?'above':'below';
+  }
+}
