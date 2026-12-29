@@ -81,7 +81,7 @@ export function orchard(c: C, t: number) {
 export function alpineLife(c: C, t: number,night:number) {
   c.save();
   c.scale(.5,.5);
-  refuge(c,lodge.x,lodge.y,t,night);
+  refuge(c,lodge.x,lodge.y,t,night,'summit');
   c.restore();
   c.save();
   c.translate(lodge.x,lodge.y);

@@ -258,7 +258,8 @@ export function cascade(c: Context, t: number) {
 }
 
 // A timber rest stop sits below the west scree, just off the ridge trail.
-export function refuge(c: Context, x: number, y: number, t: number, night: number) {
+export function refuge(c: Context, x: number, y: number, t: number, night: number, site:'lake'|'summit') {
+  const snow=site==='summit';
   c.save();
   c.scale(2, 2);
   c.translate(x, y);
@@ -286,6 +287,16 @@ export function refuge(c: Context, x: number, y: number, t: number, night: numbe
   for (let j=-24;j<=24;j++) {
     const back = -44 + Math.abs(j)*.67;
     r(j,back,1.1,13,'#283953');
+    if(!snow){
+      // Standing seam copper, with a folded drip edge on both pitches.
+      r(j,back+1,1.1,9,j<0?'#428987':'#255565');
+      if(j%4===0){
+        r(j,back+1,1,9,'#163749');
+        r(j+.7,back+1,.55,9,j<0?'#9ccabc':'#518993');
+      }
+      r(j,back+10,1.1,1.25,'#d7a15f');
+      continue;
+    }
     r(j,back+1,1.1,9,j<0?'#e1f4ff':'#8ca9ce');
     r(j,back+1,1.1,3,'#ffffff');
     if (j % 5 === 0) r(j,back+2,.65,8,'#5c799d77');
@@ -294,7 +305,7 @@ export function refuge(c: Context, x: number, y: number, t: number, night: numbe
   }
   r(10,-41,5,12,wood);
   r(11,-40,2,10,'#c47150');
-  r(9,-42,7,2,'#f4fcfe');
+  r(9,-42,7,2,snow?'#f4fcfe':'#e2a35f');
   r(-19,-16,38,2,'#73403e');
   for (const a of [-12, 0, 12]) {
     const v = a === 0 ? -25 : -13;
@@ -306,16 +317,16 @@ export function refuge(c: Context, x: number, y: number, t: number, night: numbe
       r(u,top,w,h*.46,'#fff6b8');
       c.restore();
     });
-    r(a-5,v-1,10,1,'#dafff4');
-    r(a-4,v+10,8,1,'#d7fff8');
+    r(a-5,v-1,10,1,snow?'#dafff4':'#e2a35f');
+    r(a-4,v+10,8,1,snow?'#d7fff8':'#e2a35f');
   }
   r(-5, -12, 10, 14, '#2f3448');
   r(-3, -11, 6, 12, '#834739');
-  r(-5, -13, 10, 2, '#e0fffb');
+  r(-5, -13, 10, 2, snow?'#e0fffb':'#e2a35f');
   r(1, -5, 1.5, 1.5, '#ffd658');
   for (let i = 0; i < 3; i++) {
     r(-5 - i, 1 + i * 2, 10 + 2 * i, 2, wood);
-    r(-5 - i, 1 + i * 2, 10 + 2 * i, 1, '#c9e6f4');
+    r(-5 - i, 1 + i * 2, 10 + 2 * i, 1, snow?'#c9e6f4':'#e2a35f');
   }
   // Snow-covered verandas and a warm lantern under each roof bracket.
   for (const d of [-1, 1]) {
@@ -328,8 +339,12 @@ export function refuge(c: Context, x: number, y: number, t: number, night: numbe
     r(left, 1, 15, 3, '#67464a');
     for (let j = 0; j < 5; j++) r(left + 3*j, -3, 1.5, 5, wood);
     r(left, -4, 15, 1.6, '#915039');
-    r(left, -5, 15, 1.3, '#edffff');
-    for (let j=0; j<4; j++) {
+    r(left, -5, 15, 1.3, snow?'#edffff':'#e2a35f');
+    if(!snow){
+      r(left+2,-4,11,3,'#9b5039');
+      r(left+1,-5,13,2,'#326449');
+      for(let j=0;j<5;j++)r(left+2+j*2.2,-6-j%2,1.6,2,j%2?'#ff9572':'#ffe180');
+    }else for (let j=0; j<4; j++) {
       const px = d*(8+j*3);
       r(px, -19, 1, 2 + j%2, '#c6e7ff');
     }

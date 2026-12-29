@@ -279,7 +279,7 @@ export function reserveLife(c:C,t:number,north:boolean,night:number){
   if(north){
     c.save();
     c.scale(.5,.5);
-    refuge(c,1816,-205,t,night);
+    refuge(c,1816,-205,t,night,'lake');
     c.restore();
   }else{
     for(const [i,stall] of quayStalls.slice(6,10).entries()){
