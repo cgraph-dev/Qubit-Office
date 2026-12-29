@@ -177,6 +177,9 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       if(campus==='west'){
         // Close views of the arts district and both station approaches.
         const views=[
+          ['shelfWest',180,1470,1.35],['shelfPoint',350,1556,2.4],['shelfBay',694,1492,2.4],
+          ['shelfFarm',868,1480,2.5],['shelfReef',1080,1560,3.8],['shelfSouth',1340,1576,1.3],
+          ['shelfLagoon',1660,1446,2.2],['shelfReeds',1920,1536,2.2],['shelfMouth',2280,1512,1.8],
           ['bayBend',1342,661,1.76],['marketEdge',1653,700,1.78],['baySweep',1592,662,.57],
           ['upperDeck',1300,-790,2.95],['bendDeck',1264,-625,2.95],
           ['inletDeck',1880,-362,2.95],['outflowDeck',1990,-179,2.95],
@@ -381,6 +384,10 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
             if(name.endsWith('Parking')||name==='airportWest'||name==='cityCourt')city.parking.advance(3,[]);
             c.reset();paint(x,y,t,'none',hour,z);
             frames[name+'-'+label]=canvas.toDataURL();
+            if(name==='shelfReef' && label==='day'){
+              c.reset();paint(x,y,t+1.9,'none',hour,z);
+              frames['shelfReef-surge']=canvas.toDataURL();
+            }
             if(name==='volleyMatch' && label==='day'){
               for(const sec of [.48,2.4,4.08,4.5,5.1,143.5]){
                 c.reset();paint(x,y,sec,'none',hour,z);

@@ -1,3 +1,4 @@
+import { gardenBreakers } from './gardenCoast';
 import { lakeReturns } from './alpineCrossings';
 import { pierReflections } from './resortWalk';
 import { coveRipples } from './resortCove';
@@ -896,6 +897,7 @@ function* buildHarbor() {
       view.f + bottom * 2 * view.d >= 0 && view.f + y * 2 * view.d < h;
     if(visible(1170,-980,1990,-310))riverLight(c,t,night);
     if(visible(1800,-350,2450,0))valleyReflections(c,t,night,true);
+    if(visible(80,1316,2380,1650))gardenBreakers(c,t,night);
     if(visible(240,1180,2260,1460))valleyReflections(c,t,night,false);
     if(visible(4260,944,4520,1104))coveRipples(c,t,night);
     if(visible(3016,970,4136,1076))resortSurf(c,t,night);

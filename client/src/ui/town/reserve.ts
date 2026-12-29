@@ -1,3 +1,4 @@
+import { gardenShoals } from './gardenCoast';
 import { deckLandings, deckRadius } from './deckProfile';
 import { bridgeBeacons, outletLight } from './alpineCrossings';
 import { districtShore } from './expansion';
@@ -300,6 +301,7 @@ export function* buildDelta(){
     trees.push({x,y,k,palm});
   }
   meadowMaterial(c,land);
+  gardenShoals(c);
   // A windbreak follows the cove all the way up to the eastern footbridge.
   const windbreak=mulberry32(2137);
   c.lineWidth=44;

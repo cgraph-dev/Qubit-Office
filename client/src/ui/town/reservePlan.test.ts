@@ -302,3 +302,22 @@ it('takes each side of the eight bays without walking through a seated neighbour
     expect(seatApproach(a,{walkable:u=>u===x/4})).toBe(bench);
   }
 });
+
+it('keeps the continuous garden bank clear of every southern trail shoulder',async()=>{
+  const {bankSamples}=await import('./gardenCoast');
+  let clearance=Infinity,turn=1;
+  for(const [i,{x,y,nx,ny}] of bankSamples.entries()){
+    if(i){
+      const prev=bankSamples[i-1];
+      turn=Math.min(turn,nx*prev.nx+ny*prev.ny);
+      expect(Math.hypot(x-prev.x,y-prev.y)).toBeCloseTo(3,1);
+    }
+    for(const path of deltaTrails)for(let k=2;k<path.length;k+=2){
+      const a=path[k-2],b=path[k-1],dx=path[k]-a,dy=path[k+1]-b;
+      const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)));
+      clearance=Math.min(clearance,Math.hypot(x-a-dx*t,y-b-dy*t));
+    }
+  }
+  expect(clearance).toBeGreaterThan(15);
+  expect(turn).toBeGreaterThan(.98);
+});
