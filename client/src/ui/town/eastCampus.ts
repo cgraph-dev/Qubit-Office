@@ -14,8 +14,7 @@ import { mulberry32 } from '../../../../shared/hash';
 import { crossings } from './southBeachPlan';
 import { jet } from '../../art/town/flight';
 import { tools } from '../../world/render/drawingTools';
-import { strokeStadiumRoads, airportLink, channelDeck, lookoutWalk, coveWalks, stadiumCircuit, stadiumRing, stadiumWalks } from './expansion';
-import { jetty } from './gardenWater';
+import { strokeStadiumRoads, airportLink, channelDeck, lookoutWalk, stadiumCircuit, stadiumRing, stadiumWalks } from './expansion';
 import { nationalStadium, stadiumLife, onOval, arena, ovalLength } from './nationalStadium';
 import { coconut } from './palm';
 import { parasol } from './resort';
@@ -265,7 +264,8 @@ function tennis(c:C){
 
 function cove(c:C){
   const {box,oval}=tools(c);
-  for(let i=0;i<1400;i++)box(4150+i*113%385,748+i*137%180,1.6,.8,i%2?'#e7b66c':'#fff4bf');
+  const sand=mulberry32(715);
+  for(let i=0;i<2900;i++)box(4156+sand()*453,768+sand()*184,.55+sand()*1.5,.75,i%3?'#fff8cdac':'#a9623945');
   for(let i=0;i<26;i++){
     const x=4160+17*i,y=754+Math.sin(i*.72)*12;
     oval(x,y,15,4,'#bbad55');
@@ -275,14 +275,7 @@ function cove(c:C){
     }
   }
   for(let i=0;i<10;i++)coconut(c,4175+i*41,783,34+i%3*6,i%2?1:-1,0);
-  for(const [x,y] of [[4190,865],[4190,913],[4272,862],[4280,934],[4340,922],[4418,922],[4512,874],[4572,806]])parasol(c,x,y,x%7);
-  c.lineWidth=15;c.strokeStyle='#c69260';
-  for(const [x,y,...rest] of coveWalks.slice(0,2)){
-    c.beginPath();c.moveTo(x,y);
-    for(let i=0;i<rest.length;i+=2)c.lineTo(rest[i],rest[i+1]);
-    c.stroke();
-  }
-  jetty(c,4384,872,1076,20);
+  for(const [x,y] of [[4190,865],[4190,913],[4272,862],[4272,922],[4340,928],[4426,928],[4512,874],[4572,814],[4334,846],[4383,846],[4432,846],[4536,942],[4584,943]])parasol(c,x,y,x%7);
 }
 
 export function eastCampus(c:C){

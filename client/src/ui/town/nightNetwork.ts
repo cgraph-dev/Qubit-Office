@@ -7,7 +7,7 @@ import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
 import { groundPitch } from '../../art/town/projection';
 import { clubDecks, quaySeats, quayFurniture } from './marinaPlan';
-import { seafront, suiteRise, shopEntry } from './resortLayout';
+import { fishingPier, seafront, suiteRise, shopEntry } from './resortLayout';
 import { pierEntrances } from './landingLights';
 import { quayHeader, quayEnd } from './quayPlan';
 import { riverBridge, isLagoonPier, lagoonHalfWidth, boardwalks, roads, railLanes, vehicleLanes } from './geography';
@@ -171,7 +171,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     const x=line[i-2],y=line[i-1],dx=line[i]-x,dy=line[i+1]-y;
     const length=Math.hypot(dx,dy);
     for(let d=38;d<length-14;d+=78){
-      if(line===gateWalk || line===duneWalk || line===marketWalk)continue;
+      if(line===gateWalk || line===fishingPier || line===duneWalk || line===marketWalk)continue;
       const u=x+dx*d/length, v=y+dy*d/length;
       // The inner verge carries the garden hedge on both lake approaches.
       if(lakeReturns.includes(line)){

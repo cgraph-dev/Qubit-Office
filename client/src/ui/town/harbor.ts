@@ -1,3 +1,4 @@
+import { coveRipples } from './resortCove';
 import { riverLight } from './glacialFlow';
 import { resortSurf } from './resort';
 import { parkingTraffic } from './parkingTraffic';
@@ -885,6 +886,7 @@ function* buildHarbor() {
     if(visible(1170,-980,1990,-310))riverLight(c,t,night);
     if(visible(1800,-350,2450,0))valleyReflections(c,t,night,true);
     if(visible(240,1180,2260,1460))valleyReflections(c,t,night,false);
+    if(visible(4260,944,4520,1104))coveRipples(c,t,night);
     if(visible(3016,970,4136,1076))resortSurf(c,t,night);
     drawTrees(c,t);
     if (visible(455,-149,531,-74)) orchard(c,t);

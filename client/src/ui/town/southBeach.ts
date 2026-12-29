@@ -70,8 +70,8 @@ export function southBeachGround(c:C){
     ' Q5280 1018 5480 981 C5572 944 5592 816 5544 784'+
     ` Q${parkBend.east} ${parkBend.bottom} ${parkBend.east} ${parkBend.top} V224 Q5940 225 5952 156Z`);
   const edge=new Path2D(beachLine);
-  const gradient=c.createLinearGradient(0,1000,0,1480);
-  gradient.addColorStop(0,'#e1ba76');gradient.addColorStop(.24,'#f3d09a');gradient.addColorStop(.75,'#ffe0a2');gradient.addColorStop(1,'#eeb976');
+  const gradient=c.createLinearGradient(0,760,0,1480);
+  gradient.addColorStop(0,'#ffdb98');gradient.addColorStop(.24,'#f3d09a');gradient.addColorStop(.75,'#ffe0a2');gradient.addColorStop(1,'#eeb976');
   c.lineJoin='round';
   function band(width:number,color:string){
     const wash=c.createLinearGradient(surfWest,surfY(surfWest),5952,156);
@@ -148,10 +148,12 @@ export function southBeachGround(c:C){
     }
     for(let j=0;j<4;j++)oval(x+j*2-4,y-4-rand()*3,1.3,1.3,'#ffe184');
   }
-  for(let i=0;i<23;i++){
-    const x=4660+i*48;
-    if(sandGates.some(u=>Math.abs(u-x)<36)||marketSites.some(u=>Math.abs(u-x)<104))continue;
-    coconut(c,x,1110+Math.sin(i*2)*18,36+rand()*24,i%2?1:-1,0);
+  // The gates and stalls fill the entire market frontage. Group palms
+  // on the two sandy flanks and leave the walk to the courts open.
+  for(const [x,y,h,d] of [[4624,964,38,1],[4664,993,34,-1],[4687,1084,44,1],
+    [4645,1102,34,-1],[4698,1146,48,1],[5706,1080,38,-1],[5742,1102,46,1],[5708,1146,40,1]]){
+    oval(x+6,y,16,4,'#a764435a');
+    coconut(c,x,y,h,d,0);
   }
   for(const [i,x] of marketSites.entries()){
     c.fillStyle='#bf8755';c.fillRect(x-76,1052,152,112);
@@ -192,7 +194,11 @@ export function southBeachGround(c:C){
       const x=pierAxis+s*(52+i*18);
       const y=surfY(x)-35;
       oval(x+2,y+2,5,19,'#67393755');oval(x,y,5,19,ink);
-      oval(x,y,4,18,['#f15a49','#fed671','#22abbb'][i%3]);box(x-.5,y-16,1,32,white);
+      oval(x,y,4,18,['#f15a49','#fed671','#22abbb'][i%3]);
+      box(x-.5,y-16,1,32,white);
+      for(const v of [-10,-7,8])box(x-3.5,y+v,7,1,white);
+      oval(x,y+3,2.6,4,ink);oval(x,y+2,1.9,3,white);
+      box(x+1,y+11,1.5,4,ink);
     }
   }
   c.restore();

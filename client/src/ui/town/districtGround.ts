@@ -1,3 +1,5 @@
+import { coveLanding } from './resortCove';
+import { fishingPier } from "./resortLayout";
 import { venueCurb } from "./parkingPlan";
 import { airportParking,paintParking } from './parking';
 import { campusParking } from './parkingPlan';
@@ -61,6 +63,7 @@ function zooCourts(c:C){
 // The south headland and its paths overlap the resort tile at both corners.
 // Lay the continuous deck after those ground layers, before actors and lamps.
 export function resortBoardwalk(c:C){
+  coveLanding(c);
   const m=c.getTransform();
   if(2998*m.a+m.e>c.canvas.width || 4156*m.a+m.e<0 ||
      708*m.d+m.f>c.canvas.height || 1092*m.d+m.f<0)return;
@@ -113,7 +116,7 @@ export function districtGround(layers: StreetLayer[]) {
   const walks = new Path2D(),porches=new Path2D();
   for (const line of [...avenues,...stadiumTrails]) {
     // The gate has a flush landing instead of a round path cap.
-    if(line===gateWalk || line===marketWalk)continue;
+    if(line===gateWalk || line===marketWalk || line===fishingPier)continue;
     if(line===duneWalk){
       for(let i=0;i<dunePaving.length;i+=2)dunePath.lineTo(dunePaving[i],dunePaving[i+1]);
       continue;

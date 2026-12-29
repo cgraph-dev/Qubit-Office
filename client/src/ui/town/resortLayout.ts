@@ -70,6 +70,7 @@ export const shops=seafront.map(site=>site.centre);
 // All walking axes are local multiples of the four-unit routing grid.
 export const shopPassages = [176,352,560,768,948] as const;
 export const deckY = 120;
+export const fishingPier=[4384,872,4384,1076];
 export const pierX = 684;
 export const pierLights = [296,320,344,368] as const;
 export const shoreLoops = [[220,0],[900,1120]] as const;
@@ -94,6 +95,7 @@ export function tasselOffset(time:number,index:number,side:number){
 
 // Local waterline before the dry sand inset and translucent foam bands.
 export function beachTide(i:number,width:number){
-  return 288 + Math.min(1, Math.max(0, (Math.abs(i-width/2)-115)/48)) *
+  const edge=Math.min(1, Math.max(0, (Math.abs(i-width/2)-115)/48));
+  return 288 + edge*edge*(3-2*edge) *
     (15*(1+Math.cos(i/47))+3*Math.sin(i/12));
 }

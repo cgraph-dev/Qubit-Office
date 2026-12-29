@@ -195,6 +195,7 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
           const {left,right,y:landing}=resortDeck;
           const top=v-k*s.ay;
           if(coversTramDeck(u,v,k*s.width,k*s.ay))continue;
+          if(top<1100 && u+k*s.width/2>4230 && u-k*s.width/2<4530)continue;
           if(top<=landing+12 && u+k*(s.width-s.ax)>=left-10 && u-k*s.ax<=right+10)continue;
         }
         if(!room(u,v,k*s.width,k*s.ay))continue;

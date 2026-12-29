@@ -461,27 +461,48 @@ function timber(c:C,x:number,y:number,w:number,h:number){
   c.restore();
 }
 
+// Draw the same continuous contour in the ground cache and in the live
+// water pass. Narrow overlapping fillRect strips left seams at low zoom.
+function strand(c:C,w:number,offset:number){
+  c.beginPath();
+  for(let u=0;u<=w;u+=2)c.lineTo(u,beachTide(u,w)+offset);
+}
+
 export function resortSurf(c:C,t:number,night:number){
   const [x,y,w,h]=expanded.beach;
   c.save();c.translate(x-w/2,y-h);
   c.globalAlpha*=1-night*.45;
-  for(let u=0;u<w;u+=2){
-    if(Math.abs(u-pierX)<11)continue;
-    const wave=Math.sin(u*.043+t*1.6)+.48*Math.sin(u*.13-t*2);
-    const line=beachTide(u,w);
-    const v=line+4*wave;
-    c.fillStyle='#70efde66';c.fillRect(u,v,2,12-wave*3);
-    c.fillStyle='#fffde6cc';c.fillRect(u,v,2,1.3+wave*.6);
-    if(Math.sin(u*.23+t)>.1)c.fillRect(u,v+4+wave,2,1);
+  c.beginPath();c.rect(1,274,w-2,h-284);
+  c.rect(pierX-12,274,24,h-284);c.clip('evenodd');
+  c.lineCap=c.lineJoin='round';
+  for(let row=0;row<3;row++){
+    c.strokeStyle=['#fffef2db','#c5ffffac','#92fff683'][row];
+    c.lineWidth=1.5-row*.25;
+    c.beginPath();
+    let pen=false;
+    for(let u=0;u<=w;u+=2){
+      const phase=u*.043+t*1.6+row*.88;
+      const wave=Math.sin(phase)+.48*Math.sin(u*.13-t*2+row);
+      const v=beachTide(u,w)+3+row*9+wave*3;
+      if(row&&Math.cos(phase*1.4)<-.9+row*.35){pen=false;continue}
+      if(pen)c.lineTo(u,v);else c.moveTo(u,v);
+      pen=true;
+    }
+    c.stroke();
+  }
+  for(let u=0;u<w;u+=4){
     const shine=Math.sin(t*2.7+u*.36);
     if(shine>.55){
-      c.fillStyle='#ddfffb99';c.fillRect(u,line+15+(u*7)%29+wave,3+shine,1);
+      c.fillStyle='#ddfffb99';c.fillRect(u,beachTide(u,w)+13+(u*7)%29+shine,3+shine,1);
     }
   }
-  for(const d of [-1,1])for(let i=0;i<34;i++){
-    const u=pierX+d*12+Math.sin(i+t*2)*2;
-    c.fillStyle='#1b344666';c.fillRect(u-2,310+i*2,5,1.7);
-    if(i%8===0){c.fillStyle='#ffd786bb';c.fillRect(u-1,311+i*2,3,1)}
+  for(const d of [-1,1])for(const post of pierLights){
+    for(let i=0;i<14;i++){
+      const phase=i*2.7+post+t*2;
+      const u=pierX+d*(14+Math.sin(phase)*2);
+      c.fillStyle=i%3?'#1b344678':night>.4?'#ffe38acd':'#affffcb0';
+      c.fillRect(u-2,post+i*1.45,5+Math.cos(phase)*3,1);
+    }
   }
   c.restore();
 }
@@ -497,29 +518,29 @@ export function resort(c: C) {
     lotFloor(c,style==='civic'?'promenade':style,u,v,a,b,Math.min(9,a/4,b/4));
   };
   const tide = (i:number) => beachTide(i,w);
-  for (const [dy, col] of [
-    [8, '#cffffc88'],
-    [4, linen],
-    [2, '#daa06c'],
-    [-5, '#ffdb98'],
-  ] as const) {
-    c.fillStyle = col;
-    c.beginPath();
-    c.moveTo(0, 0);
-    c.lineTo(w, 0);
-    for (let i = w; i >= 0; i -= 2) c.lineTo(i, tide(i) + dy);
-    c.fill();
+  c.save();c.beginPath();c.rect(0,0,w,h-6);c.clip();
+  const depth=c.createLinearGradient(0,289,0,h);
+  depth.addColorStop(0,'#2cb8c9bc');depth.addColorStop(.58,'#12669372');depth.addColorStop(1,'#0e45597a');
+  c.fillStyle=depth;c.fillRect(0,274,w,h-274);
+  const sand=c.createLinearGradient(0,102,0,305);
+  sand.addColorStop(0,'#dfaa70');sand.addColorStop(.34,'#ffdc9b');sand.addColorStop(1,'#ffe2ac');
+  strand(c,w,0);c.lineTo(w,0);c.lineTo(0,0);c.fillStyle=sand;c.fill();
+  c.lineJoin='round';
+  for(const [offset,width,color] of [[15,29,'#39ddd955'],[8,16,'#96f4db93'],
+      [-10,21,'#efbf80'],[-6,13,'#d79865'],[0,8,'#ffedb9'],[0,3,'#fffde3']] as const){
+    strand(c,w,offset);c.lineWidth=width;c.strokeStyle=color;c.stroke();
   }
-  // Sample the same tide as the moving foam. Wet sand follows the
-  // changing elevation of the shore all the way around both coves.
-  for(let u=0;u<w;u+=2){
-    const v=tide(u);
-    const sand=c.createLinearGradient(0,103,0,v);
-    sand.addColorStop(0,'#dfa764');sand.addColorStop(.28,'#ffd991');
-    sand.addColorStop(.72,'#ffe2ac');sand.addColorStop(.94,'#e5ad76');
-    sand.addColorStop(1,'#c88762');
-    c.fillStyle=sand;c.fillRect(u,103,2,v-103);
-    box(u,v-12+2*Math.cos(u*.09),2,3,'#fff6c65e');
+  c.restore();
+  // Drifts of scallop shells sit on the dry side of the high water mark.
+  const shell=mulberry32(147);
+  for(let u=12;u<w;u+=22+shell()*32){
+    if(Math.abs(u-w/2)<142||Math.abs(u-pierX)<30)continue;
+    for(let n=0;n<6;n++){
+      const a=u+shell()*14-7,v=tide(a)-8-shell()*9;
+      if(v<shoreY+10)continue;
+      oval(a,v+.8,1.9,1,'#a36346a1');oval(a,v,1.6,1,n%3?'#fff5ce':'#ff9877');
+      box(a-.5,v-1,.8,1.3,'#e2a568');
+    }
   }
   for(let i=0;i<8200;i++){
     const u=rand()*w,v=132+rand()*(tide(u)-136);
@@ -535,6 +556,11 @@ export function resort(c: C) {
   for(const x of shopPassages){
     const half=x===560?13:10;
     floor(x-half,0,half*2,83,'civic');
+  }
+  box(0,deckY+21,w,3,'#8c522c4a');
+  for(const [u,edge] of shoreLoops){
+    box(u+9,141,2,shoreY-141,'#83472b50');
+    box(Math.min(u,edge),shoreY+8,Math.abs(edge-u),2,'#83472b50');
   }
   floor(0, deckY-19, w, 40, 'coast');
   for(const [x,edge] of shoreLoops){

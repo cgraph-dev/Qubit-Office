@@ -5,7 +5,7 @@ import { duneWalk, eastTide, parkTurn, southRoad, southSeats, southShore, southW
 import { inlet, islandSeat, quaySeats } from './marinaPlan';
 import { gardenGateWidth } from '../../art/town/gardenPaths';
 import { boardwalkX, bridgeY, zooDeckRise, annexPitch, picnicOffset, overlooks } from './zooPath';
-import { shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, shops } from './resortLayout';
+import { fishingPier, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, shops } from './resortLayout';
 import { groundPitch } from '../../art/town/projection';
 import type { Lot } from '../../world/town/catalog';
 
@@ -185,7 +185,7 @@ export const stadiumWalks = [
 export const coveWalks = [
   [4144,804,4464,804,4464,872,4304,872,4304,804],
   [4240,804,4240,948,4144,948],
-  [4384,872,4384,1076],
+  fishingPier,
 ];
 export const avenues = [
   duneWalk,

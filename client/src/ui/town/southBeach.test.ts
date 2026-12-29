@@ -1,7 +1,7 @@
 import { track } from './streetTrack';
 import { expect, it } from 'vitest';
 import { directions, height, lots, network } from './harbor';
-import { waveLine, duneWalk, dunePalms, duneShades, parkBend, parkTurn, crossings, marketSites, pierAxis, pierEnd, sandGates, southSeats, southWalks, surfY } from './southBeachPlan';
+import { marketAisle, waveLine, duneWalk, dunePalms, duneShades, parkBend, parkTurn, crossings, marketSites, pierAxis, pierEnd, sandGates, southSeats, southWalks, surfY } from './southBeachPlan';
 
 it('keeps new beach routes on the grid, with stalls clear of entrances',()=>{
   for(const path of southWalks)for(const value of path)expect(value%4).toBe(0);
@@ -84,4 +84,26 @@ it('carries the tide continuously around the headland and out toward open water'
     const a=waveLine[Math.max(0,i-1)];
     return Math.hypot(x-a.x,y-a.y)<=3.001 && Math.abs(1-Math.hypot(nx,ny))<1e-6;
   })).toBe(true);
+});
+
+it('keeps the cove landing accessible from the market and the resort',async()=>{
+  const {fishingPier}=await import('./resortLayout');
+  const {coveWalks}=await import('./expansion');
+  expect(coveWalks).toContain(fishingPier);
+  const [x,y,,end]=fishingPier;
+  for(let v=y;v<=end;v+=4)expect(network.walkable(x/4,v/4)).toBe(true);
+  for(const [a,b] of [lots.beach,[pierAxis*2,marketAisle*2]]){
+    expect(directions(a,b,x*2,end*2).slice(-2)).toEqual([x*2,end*2]);
+  }
+});
+
+it('preserves the level swim entrance and keeps the shore off the return decks',async()=>{
+  const {beachTide,shoreLoops,shoreY}=await import('./resortLayout');
+  const {expanded}=await import('./expansion');
+  const width=expanded.beach[2];
+  for(let x=0;x<=width;x++){
+    const y=beachTide(x,width);
+    if(Math.abs(x-width/2)<=115)expect(y).toBe(288);
+    if(shoreLoops.some(([u,v])=>(x-u)*(x-v)<=0))expect(y).toBeGreaterThan(shoreY+10);
+  }
 });
