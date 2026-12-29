@@ -19,21 +19,21 @@ function room(x:number,y:number){
 export const lakeVerges=[-1,1].map(side=>{
   const edge:{x:number;y:number}[]=[];
   const trees:{x:number;y:number;k:number;variant:number}[]=[];
-  for(const [row,inset] of [38,62,85].entries()){
+  for(const [row,inset] of [38,57,76].entries()){
     let last:{x:number;y:number}|undefined;
     for(let i=0;i<=200;i++){
       const p=dunePoint(i/200,-inset);
       const x=lakeAxis+side*(p.x-lakeAxis),y=p.y;
-      if(last && Math.hypot(x-last.x,y-last.y)<(row?21:10))continue;
+      if(last && Math.hypot(x-last.x,y-last.y)<(row?18:8))continue;
       if(!row){
         if(room(x,y)<32)continue;
         edge.push({x,y});
       }else{
-        const k=.74+.12*Math.sin(i+side);
+        const k=(row===1?.71:.56)+.09*Math.sin(i+side);
         // Enclose the 36 x 48 sprite about its visual centre. The
         // trunk anchor sits 21 units below that centre.
-        if(room(x,y)<30+30*k)continue;
-        trees.push({x,y:y+21*k,k,variant:(i+row)%5});
+        if(room(x,y)<25+30*k)continue;
+        trees.push({x,y:y+21*k,k,variant:(trees.length+row)%5});
       }
       last={x,y};
     }

@@ -183,6 +183,7 @@ it('keeps both lake shelterbelts outside the finished paving and lamp bases',asy
   for(const {edge,trees} of lakeVerges){
     expect(trees.length).toBeGreaterThan(8);
     expect(edge.length).toBeGreaterThan(20);
+    for(const [i,p] of edge.entries())if(i)expect(Math.hypot(p.x-edge[i-1].x,p.y-edge[i-1].y)).toBeLessThan(13);
     const crowns=trees.map(({x,y,k})=>({x,y:y-21*k,r:30*k}));
     for(const {x,y,r} of [...crowns,...edge.map(p=>({...p,r:8}))]){
       const label=[x,y].join(',');

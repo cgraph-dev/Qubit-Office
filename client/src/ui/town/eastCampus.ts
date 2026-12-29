@@ -378,7 +378,7 @@ function lakeShelter(c:C){
   for(const {edge,trees} of lakeVerges){
     for(let i=1;i<edge.length;i++){
       const {x,y}=edge[i],a=edge[i-1];
-      if(Math.hypot(x-a.x,y-a.y)>12)continue;
+      if(Math.hypot(x-a.x,y-a.y)>13)continue;
       hedge(c,a.x,a.y,x,y);
     }
     for(const {x,y,k,variant} of trees){
