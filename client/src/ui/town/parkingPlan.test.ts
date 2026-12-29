@@ -194,3 +194,41 @@ it('holds the venue car for concurrent barriers, crosswalk users and avenue traf
   expect(car().parked).toBe(true);
   expect(car().y).toBe(venueStops[1].y*2);
 });
+
+it('holds every parking circuit at concurrent closures and releases the fleet in stages',()=>{
+  // Select barriers on actual driven paths, clear of the starting bays.
+  const baseline=parkingTraffic(),starts=baseline.fleet();
+  const barriers=new Map<number,{x:number;y:number}>();
+  for(let frame=0;frame<900 && barriers.size<starts.length;frame++){
+    baseline.advance(.05);
+    for(const [i,p] of baseline.fleet().entries()){
+      if(barriers.has(i) || starts.some(s=>Math.hypot(s.x-p.x,s.y-p.y)<110))continue;
+      if([...barriers.values()].some(b=>Math.hypot(b.x-p.x/2,b.y-p.y/2)<40))continue;
+      barriers.set(i,{x:p.x/2,y:p.y/2});
+    }
+  }
+  expect(barriers.size).toBe(8);
+  const sim=parkingTraffic();
+  const blocks=starts.map((_,i)=>barriers.get(i)!);
+  sim.planClosures(blocks)!();
+  let clearance=Infinity;
+  for(let frame=0;frame<1000;frame++){
+    sim.advance(.05);
+    for(const p of sim.fleet())for(const b of blocks)
+      clearance=Math.min(clearance,Math.hypot(p.x/2-b.x,p.y/2-b.y));
+  }
+  expect(clearance).toBeGreaterThan(16);
+  const held=sim.fleet();
+  expect(held.every(p=>p.braking && !p.parked)).toBe(true);
+  sim.planClosures(blocks.slice(4))!();
+  sim.advance(1);
+  for(const [i,p] of sim.fleet().entries()){
+    const moved=Math.hypot(held[i].x-p.x,held[i].y-p.y);
+    if(i<4)expect(moved).toBeGreaterThan(1);
+    else expect(moved).toBe(0);
+  }
+  sim.planClosures([])!();
+  sim.advance(1);
+  for(const [i,p] of sim.fleet().entries())
+    expect(Math.hypot(held[i].x-p.x,held[i].y-p.y)).toBeGreaterThan(1);
+});
