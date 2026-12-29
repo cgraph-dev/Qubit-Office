@@ -53,7 +53,7 @@ const fixture=`
       const selected=await p.evaluate(()=>window.bowl.selected());
       console.log({n,target,selected});
       assert.equal(selected,n??undefined);
-      await p.screenshot({path:out+'/chair-'+n+'.png'});
+      await p.screenshot({path:out+'/chair-'+(n??"exit")+'.png'});
     }
     assert.equal(await p.evaluate(()=>window.bowl.players()),2);
     assert.deepEqual(errors,[]);

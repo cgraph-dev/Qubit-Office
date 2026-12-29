@@ -3320,7 +3320,7 @@ export function cityMap(
         (dx, top, w, h) => !protectedPoints.some(([a, b]) =>
           Math.abs((a - x) * scale - dx) < w / 2 + 2 &&
           Math.abs((b - y) * groundY - top - h / 2) < h / 2 + 2),
-        depthOf(p)>p.y));
+        depthOf(p)>p.y,!!spot?.stadium));
       c.restore();
     }
     publishVisitors(idle);
