@@ -58,7 +58,16 @@ export const lakeCourts=lakeReturns.map(([lane],i)=>{
   const seat=[mid,aisle-16] as const;
   return {lane,side,mid,aisle,mouth,seat,walk:[lane,aisle,mouth,aisle]};
 });
+// Both mouths land on existing rim nodes. The diagonal rises 104 per
+// 128 units, so its midpoint is exactly on the navigation lattice.
+export const gateGarden={
+  walk:[4580,192,4580,148,4656,148,4656,244],
+  seats:[[4600,132],[4636,132]],
+  lamps:[[4576,130],[4660,130]],
+};
 export const lakeWalks = [
+  gateGarden.walk,
+  ...gateGarden.seats.map(([x,y])=>[x,y,x,148]),
   ...lakeGardens.flatMap(({gate,turn,aisle,seats})=>[
     [turn,552,turn,aisle,gate,aisle],
     ...seats.map(([x,y])=>[x,y,x,aisle]),

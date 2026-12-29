@@ -10,7 +10,7 @@ import { lotFloor } from '../../art/town/surfaces';
 import { trailPath } from './ridgeTrail';
 import { landJoins, ridgeLinks } from './mainland';
 import { airfieldScale, airfieldTop, terminalGate, terminalSpan, runwayShift, terminalY, terminalDepth, taxiways } from './terminalPlan';
-import { eastLimit, seaTerrace, lakeCourts, lakeGardens, lakeHomes, stadiumScale, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
+import { eastLimit, seaTerrace, gateGarden, lakeCourts, lakeGardens, lakeHomes, stadiumScale, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { gardenFence, hedge, grove, groveTrees } from './gardenStreets';
 import { track } from './streetTrack';
 import { mulberry32 } from '../../../../shared/hash';
@@ -293,6 +293,19 @@ export function eastCampus(c:C){
   if(view.e+4100*view.a<c.canvas.width){
     shoreCircuit(c);
     tennis(c);
+    if(view.e+4560*view.a<c.canvas.width && view.e+4700*view.a>0 &&
+       view.f+88*view.d<c.canvas.height && view.f+240*view.d>0){
+      const [[left,y],[right]]=gateGarden.seats;
+      grove(c,left-30,95,right+24,y-12);
+      gardenFence(c,left-25,right+24,y-10);
+      bed(c,left+9,y,18,1);
+      // Step the canopy back from the curved road and the diagonal ramp.
+      grove(c,4676,158,4696,188);
+      grove(c,4676,188,4706,222);
+      hedge(c,4676,228,4706,228);
+      hedge(c,4602,174,4633,174);
+      bed(c,4620,194,16,2);
+    }
     if(view.f+700*view.d<c.canvas.height)cove(c);
     if(view.e+4600*view.a<c.canvas.width){
       lakeShelter(c);

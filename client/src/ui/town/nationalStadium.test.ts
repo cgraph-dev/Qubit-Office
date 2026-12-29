@@ -250,3 +250,23 @@ it('keeps tennis gates connected and the painted fences off the public walks',as
   }
   expect(sites.filter(p=>p.x>=4145 && p.x<=4516 && p.y>=32 && p.y<=346)).toEqual([]);
 });
+
+it('connects both garden benches to the tennis crossing and the lake diagonal',async()=>{
+  const {gateGarden}=await import('./stadiumPlan');
+  const {walking,benches}=await import('./harbor');
+  const {lightSites}=await import('./nightNetwork');
+  for(const [x,y] of gateGarden.lamps)
+    expect(lightSites().some(p=>p.x===x && p.y===y)).toBe(true);
+  for(const [x,y] of gateGarden.seats){
+    expect(benches).toContainEqual([x*2,y*2]);
+    for(const [u,v] of [[4508,192],[4720,296]])
+      expect(directions(u*2,v*2,x*2,y*2).slice(-2)).toEqual([x*2,y*2]);
+  }
+  const line=gateGarden.walk;
+  for(let i=2;i<line.length;i+=2){
+    let x=line[i-2],y=line[i-1];
+    const endX=line[i],endY=line[i+1];
+    for(;x!==endX||y!==endY;x+=4*Math.sign(endX-x),y+=4*Math.sign(endY-y))
+      expect(walking.walkable(x/4,y/4)).toBe(true);
+  }
+});
