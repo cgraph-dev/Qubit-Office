@@ -1,7 +1,7 @@
 import { track } from './streetTrack';
 import { expect, it } from 'vitest';
 import { directions, height, lots, network } from './harbor';
-import { duneWalk, dunePalms, duneShades, parkBend, parkTurn, crossings, marketSites, pierAxis, pierEnd, sandGates, southSeats, southWalks, surfY } from './southBeachPlan';
+import { waveLine, duneWalk, dunePalms, duneShades, parkBend, parkTurn, crossings, marketSites, pierAxis, pierEnd, sandGates, southSeats, southWalks, surfY } from './southBeachPlan';
 
 it('keeps new beach routes on the grid, with stalls clear of entrances',()=>{
   for(const path of southWalks)for(const value of path)expect(value%4).toBe(0);
@@ -71,4 +71,17 @@ it('fits the parkway trees between the crossing sidewalks and the two public pat
       expect(y+3*k).toBeLessThan(parkWalks[1]-15);
     }
   }
+});
+
+it('carries the tide continuously around the headland and out toward open water',()=>{
+  expect(waveLine[0]).toMatchObject({x:5952,y:156,fade:0});
+  expect(waveLine.at(-1)?.fade).toBe(0);
+  expect(waveLine.filter(p=>p.y<640).every(p=>p.nx>.9)).toBe(true);
+  const pier=waveLine.find(p=>Math.abs(p.x-pierAxis)<2);
+  expect(pier?.ny).toBeGreaterThan(.8);
+  expect(pier?.y).toBeCloseTo(surfY(pier!.x),0);
+  expect(waveLine.every(({x,y,nx,ny},i)=>{
+    const a=waveLine[Math.max(0,i-1)];
+    return Math.hypot(x-a.x,y-a.y)<=3.001 && Math.abs(1-Math.hypot(nx,ny))<1e-6;
+  })).toBe(true);
 });

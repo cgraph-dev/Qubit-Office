@@ -1,3 +1,4 @@
+import {track} from './streetTrack';
 import {lakeAxis,lakeCrossings} from './stadiumPlan';
 
 export const pierAxis=lakeAxis;
@@ -74,6 +75,15 @@ export const surfPoints=Array.from({length:1+(surfEast-surfWest)/4},(_,i)=>{
 });
 // Shared inland edge of the sand and the marina tile.
 export const bluffReturn=' Q4552 1040 4464 970 Q4380 960 4320 1012 Q4230 1072 4148 1044 ';
-export const southShore='Q5940 820 '+surfEast+' '+surfY(surfEast)+' '+
-  surfPoints.slice(0,-1).reverse().map(([x,y])=>'L'+x+' '+y.toFixed(2)).join(' ')+
-  bluffReturn;
+const southernTurn='Q5940 820 '+surfEast+' '+surfY(surfEast)+' '+
+  surfPoints.slice(0,-1).reverse().map(([x,y])=>'L'+x+' '+y.toFixed(2)).join(' ');
+export const southShore=southernTurn+bluffReturn;
+export const beachLine='M5952 156 '+eastTide+southernTurn;
+// Follow increasing distance round the headland. Average over a few
+// metres so small changes of tangent don't fold the outer foam line.
+export const waveLine=track(beachLine).filter((_,i)=>i%3===0).map(({x,y},i,line)=>{
+  const last=line.length-1;
+  const a=line[Math.max(0,i-5)],b=line[Math.min(last,i+5)];
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+  return {x,y,nx:dy/len,ny:-dx/len,fade:Math.min(1,i/22,(last-i)/22)};
+});

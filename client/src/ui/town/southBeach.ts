@@ -11,7 +11,7 @@ import { coconut } from './palm';
 import { drawStall, quayStalls, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
-import { dunePalms, duneShades, eastTide, parkBend, southShore, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, pierEnd, sandGates, surfPoints, surfY } from './southBeachPlan';
+import { dunePalms, duneShades, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, pierEnd, sandGates, waveLine, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
@@ -65,22 +65,47 @@ export function southBeachGround(c:C){
   c.save();
   // Trace the same shoreline as districtShore, then return under the
   // pavement. Leave the north lookout and its crossing on grass.
-  const sand=new Path2D('M5952 156 '+eastTide+southShore+
+  const sand=new Path2D(beachLine+bluffReturn+
     ' V752 Q4250 686 4448 724 C4620 728 4700 1004 4856 1030'+
     ' Q5280 1018 5480 981 C5572 944 5592 816 5544 784'+
     ` Q${parkBend.east} ${parkBend.bottom} ${parkBend.east} ${parkBend.top} V224 Q5940 225 5952 156Z`);
-  const edge=new Path2D();
-  for(const [x,y] of surfPoints)edge.lineTo(x,y);
+  const edge=new Path2D(beachLine);
   const gradient=c.createLinearGradient(0,1000,0,1480);
   gradient.addColorStop(0,'#e1ba76');gradient.addColorStop(.24,'#f3d09a');gradient.addColorStop(.75,'#ffe0a2');gradient.addColorStop(1,'#eeb976');
   c.fillStyle=gradient;c.fill(sand);
-  for(const [width,color] of [[90,'#50dfda46'],[52,'#a1f2de8a'],[20,'#fff0c1'],[9,'#fffae2']] as const){
-    const wash=c.createLinearGradient(surfWest,0,surfEast,0);
+  c.lineJoin='round';
+  function band(width:number,color:string){
+    const wash=c.createLinearGradient(surfWest,surfY(surfWest),5952,156);
     wash.addColorStop(0,'transparent');wash.addColorStop(.045,color);
-    wash.addColorStop(.955,color);wash.addColorStop(1,'transparent');
+    wash.addColorStop(.975,color);wash.addColorStop(1,'transparent');
     c.lineWidth=width;c.strokeStyle=wash;c.stroke(edge);
   }
+  band(68,'#45e2d844');band(38,'#9bfff196');
   c.save();c.clip(sand);
+  band(46,'#dfad70');band(30,'#ce955c');band(18,'#f1c784');
+  c.restore();
+  band(10,'#fff0c1');band(4,'#ffffeb');
+  c.save();c.clip(sand);
+  const debris=mulberry32(8127);
+  for(let i=18;i<waveLine.length-24;i+=9+Math.floor(debris()*12)){
+    const {x,y,nx,ny}=waveLine[i];
+    if(Math.abs(x-pierAxis)<40)continue;
+    for(let n=0;n<6;n++){
+      const depth=12+debris()*10,along=debris()*26-13;
+      const u=x-depth*nx-along*ny,v=y-depth*ny+along*nx;
+      oval(u,v+1,1.8,.85,'#90563185');
+      oval(u,v,1.5,.9,n%3?'#ffe9b8':'#e98e67');
+    }
+    if(y<495||y>1060||x<5800)continue;
+    const u=x-43*nx,v=y-43*ny;
+    if([...dunePalms,...duneShades].some(p=>Math.hypot(p.x-u,p.y-v)<50))continue;
+    oval(u,v+1,12,3,'#b17f4255');
+    for(let k=-8;k<=8;k++){
+      const h=4+debris()*9;
+      c.beginPath();c.moveTo(u+k*.6,v);c.lineTo(u+k*1.6,v-h);c.lineTo(u+k*.6+3,v);
+      c.fillStyle=['#427a5e','#8aae57','#d0cd70'][(k+8)%3];c.fill();
+    }
+  }
   for(let i=0;i<1400;i++){
     box(5650+rand()*310,120+rand()*930,1+rand()*2,.9,i%2?'#aa703543':'#fffad4bd');
   }
@@ -192,9 +217,8 @@ export function beachLights(c:C,night:number){
 }
 
 export function southBeachLife(c:C,t:number,night:number){
-  if(!visible(c,1040))return;
-  const view=c.getTransform(),start=Math.max(0,Math.floor((-view.e/view.a-surfWest)/4));
-  const end=Math.min(surfPoints.length,2+Math.ceil(((c.canvas.width-view.e)/view.a-surfWest)/4));
+  if(!visible(c,156))return;
+  const view=c.getTransform();
   for(const [i,x] of marketSites.entries()){
     if((x+90)*view.a+view.e<0||(x-90)*view.a+view.e>c.canvas.width)continue;
     for(let j=0;j<3;j++){
@@ -214,18 +238,47 @@ export function southBeachLife(c:C,t:number,night:number){
     });
     c.restore();
   }
-  if(start>=end)return;
   c.save();
+  c.lineCap='round';c.lineJoin='round';
+  const left=-view.e/view.a-36,right=left+c.canvas.width/view.a+72;
+  const top=-view.f/view.d-36,bottom=top+c.canvas.height/view.d+72;
   for(let j=0;j<3;j++){
-    c.strokeStyle=['#ffffffad','#dcffffaa','#9afff280'][j];
+    c.strokeStyle=['#ffffffe0','#dcffffaa','#9afff280'][j];
     c.lineWidth=1.5+j*.3;c.beginPath();
-    for(let i=Math.max(start,4);i<Math.min(end,surfPoints.length-4);i++){
-      const [x,y]=surfPoints[i];
-      if(Math.abs(x-pierAxis)<19)continue;
-      const v=y+9+j*12+Math.sin(i*.27+t*1.6+j)*3+Math.sin(i*.08-t)*4;
-      if(i===start||x===pierAxis+20)c.moveTo(x,v);else c.lineTo(x,v);
+    let connected=false;
+    for(let i=0;i<waveLine.length;i++){
+      const {x,y,nx,ny,fade}=waveLine[i];
+      if(x<left||x>right||y<top||y>bottom||fade===0){
+        connected=false;continue;
+      }
+      const phase=i*.09-t*.97+j*2;
+      const offset=fade*(4+j*10+Math.sin(i*.18+t*1.6+j)*2+Math.sin(phase)*3);
+      const u=x+nx*offset,v=y+ny*offset;
+      if(Math.abs(u-pierAxis)<20||Math.cos(phase)+1.2<j*.44+1-fade){
+        connected=false;continue;
+      }
+      if(connected)c.lineTo(u,v);else c.moveTo(u,v);
+      connected=true;
     }
     c.stroke();
+  }
+  // Reflections use the same post spacing as beachLights.
+  if(left<pierAxis+40&&right>pierAxis-40&&bottom>surfY(pierAxis)){
+    for(const d of [-1,1]){
+      const x=pierAxis+d*18;
+      c.fillStyle='#1536554a';
+      c.fillRect(x-2,surfY(x),6,pierEnd-30-surfY(x));
+      for(let y=1210;y<pierEnd-30;y+=48){
+        if(y<surfY(x))continue;
+        for(let i=0;i<12;i++){
+          const phase=i*3.1+y+t*3;
+          c.globalAlpha=(.28+.18*Math.cos(phase))*(1-i/12);
+          c.fillStyle=night>.4?'#ffe286':'#c6fff7';
+          c.fillRect(x+d*(4+Math.sin(phase)*3)-4,y+i*2,8+4*Math.sin(phase),1.25);
+        }
+      }
+      c.globalAlpha=1;
+    }
   }
   c.restore();
 }
