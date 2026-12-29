@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As calçadas seguem a pedra clara da praça, com juntas e reflexos de luz. A praia ganhou ondas contínuas, palmeiras e um deque de pesca iluminado. A casa do lago agora tem telhado de cobre sem neve.
 - O rio da montanha agora contorna o vale sem cortes na água. A correnteza acompanha a curva e forma pequenas ondas depois das três pontes.
 - A espuma acompanha a curva da praia leste até o sul. Acrescentamos conchas, vegetação de duna e reflexos de luz junto ao píer.
 - No celular, toque na arquibancada para escolher um lugar numerado. O painel da equipe não cobre mais a lateral do estádio. A vegetação respeita o deque da feira.

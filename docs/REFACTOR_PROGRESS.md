@@ -1356,3 +1356,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Captured 23 frames each at e6e711d2 and 168757ed using the same atlas views. Inspected the bends, decks, lower lake, path fork and mountain toes. The glacier and two mountain toe daylight frames remained byte-identical. See ~/Projects/Qubit-City-Review/map-audit/verges/current.zip and current-compare.jpg (previous on left).
 - [x] Typecheck, build, mainland, sidewalks, geography and 407 tests across 45 suites passed after correction.
 - [ ] Physical devices, remaining terrain joins and full weather coverage of the updated river remain open.
+
+### 2026-12-29 · Resort, cove, plaza paving and lake house
+- [x] Retained the lakeside house with a copper roof and planted porch. Kept the snowy mountain lodge and wildlife. Aligned promenade paving with the square and split light reflections at stone joints.
+- [x] Extended wet sand and foam around the resort, reclaimed the fishing jetty from the paving layer and added a sheltered water landing. Reviewed the market path twice to clear palm crowns and lamp heads from the walk and loungers.
+- [x] 58 paired Chrome captures from 1a4ddfbf and 4ad50cf8, including day and night for 20 views, motion, rain, fog and snow at four views and two additional movement frames. See ~/Projects/Qubit-City-Review/map-audit/verges/strand.zip and strand-compare.jpg (previous on left).
+- [x] Passed 431 tests across 47 suites, build, typecheck and 10,080 motion/weather compositions. Geography, mainland, sidewalks and translations passed before the final lamp and lounger clearance adjustment. Agent routes from resort and market to the fishing deck passed.
+- [ ] Physical devices, unsampled island joins, and exhaustive weather and overlay combinations remain unverified.
