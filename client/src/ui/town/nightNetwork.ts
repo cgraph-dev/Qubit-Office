@@ -2,7 +2,7 @@ import { tideBridges, gardenLamps } from './reservePlan';
 import { clearOfJoint } from './pierJoints';
 import { walkLights } from './resortWalk';
 import { nearParking,pickupLights } from './parkingPlan';
-import { courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
+import { loungerRows, courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
 import { expressY } from './terminalPlan';
 import { stadiumCentre, ringSouth, gateWalk, lakeCrossings, seaTerrace, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
@@ -211,6 +211,11 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
       // Preserve the full ramp from the promenade centre to the timber.
       // Move displaced lamps along the same curb, beyond the deck rail.
       if(v===1184 && dy===0){
+        const row=loungerRows.find(b=>Math.abs(u-b.lane)<12);
+        if(row){
+          place(row.lane+16,v+12,true);
+          continue;
+        }
         const deck=courtLandings.find(b=>Math.abs(u-b.x)<12);
         if(deck){
           place(deck.x+deck.half+6,v+12,true);

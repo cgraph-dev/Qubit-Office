@@ -36,7 +36,7 @@ import { linkApproaches, joinVerges, widenPromenades } from './sidewalks';
 import { garageCrossingY } from './dispatch';
 import { greenhouseWalks, squareWalks } from './publicSquares';
 import {groundPitch} from '../../art/town/projection';
-import { cafeSeats, cafeFacing, courtSeats } from './southBeachPlan';
+import { cafeSeats, singleFacing, courtSeats, loungerSeats } from './southBeachPlan';
 import { transferGate, lookoutWalk, campusWalks, estateWalks, zooLinks, zooDecks, beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
 import { districtGround, resortBoardwalk } from './districtGround';
 import { exteriorDistrict } from '../../art/town/exteriorPlans';
@@ -170,6 +170,7 @@ export const benches = [
   [2 * lighthouseSeat[0], 2 * lighthouseSeat[1]],
   ...cafeSeats,
   ...courtSeats,
+  ...loungerSeats,
 ] as const;
 export const promenade = [
   [686, 266],
@@ -812,7 +813,7 @@ function* buildHarbor() {
   // The parasol sprite owns the chair art. Keep the same interaction
   // and reservation records without painting street benches on top.
   for (const bench of benches) {
-    if(cafeFacing.has(bench))continue;
+    if(singleFacing.has(bench))continue;
     const [x,y]=bench;
     const finish = district(x / 2, y / 2);
     const stamp = settledPaint(x - 16, y - 17, 33, 20, c => seat(c, x, y, finish));

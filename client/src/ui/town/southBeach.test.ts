@@ -335,3 +335,35 @@ it('routes spectators to both benches at every court without entering play or th
     expect(chooseBench([bench],[first],undefined,0)?.side).toBe(-first.side);
   }
 });
+
+it('reaches each individual sunbed from the promenade without crossing other seats',async()=>{
+  const {loungerRows,loungerSeats,singleFacing,sunbeds,volleyCourts}=await import('./southBeachPlan');
+  const {benches}=await import('./harbor');
+  const {chooseBench}=await import('./map');
+  const {lightSites}=await import('./nightNetwork');
+  const lamps=lightSites();
+  const keys=new Set(loungerSeats.map(p=>p.join(',')));
+  expect(keys.size).toBe(2*sunbeds.length);
+  for(const {x,canopyLimit} of sunbeds){
+    expect(canopyLimit).toBeGreaterThanOrEqual(14);
+    expect(loungerRows.every(g=>Math.abs(g.lane-x)>5+canopyLimit)).toBe(true);
+  }
+  for(const seat of loungerSeats){
+    expect(benches).toContain(seat);
+    expect(singleFacing.get(seat)).toBe('down');
+    const guest=chooseBench([seat],[],undefined,0)!;
+    expect(guest.side).toBe(0);
+    expect(chooseBench([seat],[guest],undefined,0)).toBeUndefined();
+  }
+  for(const {lane,bottom,rows} of loungerRows){
+    expect(lamps.every(p=>p.y<1184||Math.abs(p.x-lane)>9)).toBe(true);
+    expect(volleyCourts.every(x=>Math.abs(x-lane)>=44)).toBe(true);
+    expect(bottom+26).toBeLessThan(surfY(lane));
+    for(const {seats} of rows)for(const [x,y] of seats){
+      const path=directions(lane*2,1184*2,x*2,y*2);
+      expect(path.slice(-2)).toEqual([x*2,y*2]);
+      for(let i=0;i<path.length-2;i+=2)
+        expect(keys.has(path[i]+','+path[i+1])).toBe(false);
+    }
+  }
+});

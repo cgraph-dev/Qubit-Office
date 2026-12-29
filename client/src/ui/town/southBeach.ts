@@ -12,7 +12,7 @@ import { coconut } from './palm';
 import { drawStall, beachCounters, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
-import { courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, dunePalms, duneShades, marketPalms, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
+import { loungerRows, courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, dunePalms, duneShades, marketPalms, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
@@ -82,19 +82,69 @@ function beachCourt(c:C,x:number,y:number){
 }
 
 function rescueChair(c:C,x:number,y:number){
+  c.save();c.translate(x,y);
   const {box,oval}=tools(c);
-  oval(x+3,y,19,4,'#65362f44');
+  const red='#d74c40',timber='#dc9456';
+  oval(4,0,20,3.8,'#65362f44');
+  // Cast the slatted ladder and platform to the same side as the pier.
+  c.save();c.transform(1,0,-.52,.38,0,0);
+  box(-15,-35,31,12,'#66323a35');
+  for(const d of [-1,1])box(d*10-1,-35,2,35,'#54273559');
+  for(let i=0;i<5;i++)box(-8,-i*4,16,2,'#69373952');
+  c.restore();
   for(const d of [-1,1]){
-    box(x+d*10-1,y-36,3,36,ink);
-    box(x+d*10,y-35,1,35,'#f4b474');
+    box(d*11-1.6,-37,3.2,37,ink);
+    box(d*11-1,-36,1.4,35,timber);
+    box(d*11-2,-2,4,2,ink);
+    box(d*7-1,-18,2,18,'#5e3a32');
   }
-  for(let i=0;i<5;i++)box(x-9,y-i*4,19,1.8,'#976043');
-  box(x-14,y-26,28,8,ink);box(x-13,y-25,26,6,'#cf5745');
   for(let i=0;i<5;i++){
-    box(x-15+i*6,y-41,6,6,i%2?white:'#ce4c40');
-    box(x-15+i*6,y-35,6,2,ink);
+    box(-8,-i*3.5-2,16,2,'#713936');
+    box(-8,-i*3.5-2,16,.9,'#ffc980');
   }
-  oval(x,y-22,5,5,white);oval(x,y-22,3,3,'#e94d42');oval(x,y-22,2,2,ink);
+  box(-13,-36,26,13,ink);
+  for(const u of [-10,-3,4]){
+    box(u,-34,6,9,'#336183');
+    box(u,-33,6,2,'#78cbcb');
+    box(u,-31,2,3,'#a1e2d9');
+    box(u,-28,6,2,'#274056');
+  }
+  box(-16,-26,32,10,ink);box(-15,-25,30,7,red);
+  box(-15,-25,30,1,'#ffb070');box(-15,-19,30,1,'#9b3341');
+  for(const u of [-13,7])box(u,-22,6,1,white);
+  oval(0,-20,6,6,ink);oval(0,-21,5.5,5.5,white);
+  for(const d of [-1,1]){
+    box(d*4-1,-22,2,2,red);box(-1,d*4-22,2,2,red);
+  }
+  oval(0,-21,3,3,ink);
+  box(-16,-41,32,7,ink);
+  for(let i=0;i<5;i++){
+    box(-15+i*6,-40,6,4,i%2?white:red);
+    box(-15+i*6,-36,6,1.5,i%2?'#e1ae6e':'#99334a');
+  }
+  box(-15,-40,30,.8,'#ffd991');
+  box(14,-31,1.5,9,ink);
+  box(13,-32,4,4,ink);box(14,-31,2,2,'#ffe690');
+  c.restore();
+}
+
+function beachAccess(c:C){
+  const {box,oval}=tools(c);
+  for(const {lane,bottom,rows} of loungerRows){
+    // Woven beach mats start flush with the last row of paving stones.
+    box(lane-5,1198,10,bottom-1198+4,'#a87449');
+    for(let v=1199;v<bottom+4;v+=2){
+      box(lane-4.5,v,9,1.7,v%6===1?'#eabb79':'#f3d396');
+    }
+    for(const d of [-1,1])box(lane+d*4-.45,1199,.9,bottom-1196,'#448882');
+    for(const {feet,end} of rows){
+      const direction=Math.sign(end-lane);
+      for(let u=lane+direction*8;Math.abs(u-lane)<Math.abs(end-lane);u+=direction*5){
+        const v=feet+Math.sin(u)*1.3;
+        oval(u,v,1.5,.75,'#ad623843');oval(u,v+.6,1.2,.35,'#fff5bdaa');
+      }
+    }
+  }
 }
 
 export function southBeachGround(c:C){
@@ -250,7 +300,7 @@ export function southBeachGround(c:C){
   }
   for(const x of courts)beachCourt(c,x,volleyLayout.y);
   for(const x of rescuePosts)rescueChair(c,x,1244);
-  for(const {x,y} of sunbeds)parasol(c,x,y,Math.floor(rand()*24));
+  for(const {x,y,canopyLimit} of sunbeds)parasol(c,x,y,Math.floor(rand()*24),canopyLimit);
   c.restore();
 }
 
@@ -307,6 +357,7 @@ export function southBeachDeck(c:C){
   const left=pierAxis-half;
   jetty(c,pierAxis,pierTop,top,opening*2,surfLanding.aisle);
   for(const y of beachLanternPosts)for(const d of [-1,1])pierLantern(c,pierAxis+d*opening,y);
+  beachAccess(c);
   surfStand(c);
   for(const {x,top:rear,half:radius,lights} of courtLandings){
     const edge=x-radius;
@@ -376,6 +427,7 @@ export function beachLights(c:C,night:number){
   if(visible(c,1030)){
     for(const row of beachCounters)for(const {x,y,scale} of row)lamp(c,x,y-15*scale,23,night*.67);
     for(const {light:[x,y]} of surfBays)lamp(c,x,y-6,18,night*.78);
+    for(const x of rescuePosts)lamp(c,x+15,1214,13,night*.78);
     for(const deck of courtLandings)for(const [x,y] of deck.lights)lamp(c,x,y-6,14,night*.78);
     for(const [x,y] of lookoutLamps)lamp(c,x,y-6,16,night*.78);
     for(const y of beachLanternPosts)for(const d of [-1,1])lamp(c,pierAxis+d*16,y-6,13,night*.78);
@@ -427,6 +479,18 @@ export function southBeachLife(c:C,t:number,night:number){
     for(const stall of beachCounters[i]){
       c.save();c.translate(stall.x,stall.y);c.scale(stall.scale,stall.scale);
       stallMotion(c,stall,t,night);c.restore();
+    }
+  }
+  if(visible(c,1200)){
+    const {box}=tools(c);
+    for(const x of rescuePosts){
+      if((x+34)*view.a+view.e<0||(x-16)*view.a+view.e>c.canvas.width)continue;
+      box(x+15,1206,1,10,ink);
+      for(let j=0;j<15;j++){
+        const v=1207+Math.round(Math.sin(t*4+x+j*.5)*j/10);
+        box(x+16+j,v,1.1,3,'#ffdc63');
+        box(x+16+j,v+3,1.1,3,'#bb3642');
+      }
     }
   }
   if(night<.85 && visible(c,1200))for(const [i,x] of courts.entries()){

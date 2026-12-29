@@ -78,7 +78,7 @@ function tradeSign(c:C,x:number,style:number){
 
 const styles=['coast','hearth','crystal','grove','theatre','studio'] as const;
 
-export function parasol(c: C, x: number, y: number, index:number) {
+export function parasol(c: C, x: number, y: number, index:number, canopyLimit=Infinity) {
   const dining=index>=24;
   const color=colors[index%4];
   const design=Math.floor(index/4);
@@ -122,7 +122,10 @@ export function parasol(c: C, x: number, y: number, index:number) {
   const scallop=[0,2,3,1.5][cut];
   c.scale([1,.88,1,.94][cut],[1,1.08,.88,1.16][cut]);
 
-  const radius=[16,15,19,16,15,17,14][design];
+  // Reserve room for outward scallops and rim studs without scaling
+  // the cushions or shifting the seated visitor's anchor.
+  const allowance=cut===2?0:scallop;
+  const radius=Math.min([16,15,19,16,15,17,14][design],canopyLimit-allowance);
   c.rotate([0,.39,.785,0,.26,0,.52][design]+[0,.12,-.12,.22][cut]);
   for (let i = 0; i < sides; i++) {
     c.beginPath();

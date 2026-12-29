@@ -274,7 +274,7 @@ it('stacks separate waiting positions at every single-user entrance and advances
   }
 });
 
-import { cafeSeats, cafeFacing } from './southBeachPlan';
+import { cafeSeats, cafeFacing, singleFacing } from './southBeachPlan';
 it('centres one guest per café chair and keeps the opposite chair available',()=>{
   for(const [i,chair] of cafeSeats.entries()){
     const guest=chooseBench([chair],[],undefined,0)!;
@@ -287,10 +287,10 @@ it('centres one guest per café chair and keeps the opposite chair available',()
   }
 });
 
-it('fills both places per bench and one per café chair without double booking', () => {
+it('fills both places per bench and one per chair or lounger without double booking', () => {
   const all = [...bay.benches, ...stopBenches];
   const occupied: NonNullable<ReturnType<typeof chooseBench>>[] = [];
-  for (let i = 0; i < all.length * 2 - cafeSeats.length; i++) {
+  for (let i = 0; i < all.length * 2 - singleFacing.size; i++) {
     const seat = chooseBench(all, occupied, undefined, i)!;
     expect(seat).toBeDefined();
     expect(occupied).not.toContainEqual(seat);

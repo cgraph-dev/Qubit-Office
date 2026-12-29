@@ -5,14 +5,29 @@ export const pierAxis=lakeAxis;
 export const volleyCourts=[4904,5104,5296,5496];
 export const volleyLayout={y:1308,scaleX:.54,originX:110,originY:94,boardX:28,boardY:14};
 export const rescuePosts=[4768,5004,5396,5632];
-export const sunbeds=rescuePosts.flatMap((x,i)=>{
-  // Shift the inside rows away from each west touchline spectator.
-  const centre=x+(i===1||i===2?-6:0);
-  return [1276,1328,1380].flatMap(y=>[-32,0,32].flatMap(dx=>{
-    const u=centre+dx;
-    return y+52<surfY(u)&&volleyCourts.every(cx=>Math.abs(cx-u)>60)?[{x:u,y}]:[];
-  }));
+// Approach each lounger from its foot. Four-unit coordinates keep the
+// rendered cushions, hit targets and walking grid in the same position.
+export const loungerRows=rescuePosts.map((post,i)=>{
+  const centre=post-(i===1||i===2?4:0);
+  const lane=post+(i===0?56:-56);
+  const rows=[1276,1328,1380].flatMap(y=>{
+    const beds=[centre-32,centre,centre+32].filter(x=>
+      y+52<surfY(x)&&volleyCourts.every(cx=>Math.abs(cx-x)>60));
+    if(!beds.length)return [];
+    const feet=y+20;
+    const seats=beds.flatMap(x=>[x-8,x+8].map(u=>[u,y+8] as const));
+    const end=lane<centre?beds[beds.length-1]+8:beds[0]-8;
+    return [{beds,y,feet,end,seats}];
+  });
+  const bottom=rows[rows.length-1].feet;
+  const paths=[[lane,1184,lane,bottom],...rows.flatMap(({feet,end,seats})=>[
+    [lane,feet,end,feet],...seats.map(([u,v])=>[u,feet,u,v]),
+  ])];
+  return {lane,bottom,rows,paths};
 });
+export const sunbeds=loungerRows.flatMap(({lane,rows})=>rows.flatMap(({beds,y})=>
+  beds.map(x=>({x,y,canopyLimit:Math.min(15,Math.abs(x-lane)-6)}))));
+export const loungerSeats=loungerRows.flatMap(g=>g.rows.flatMap(r=>r.seats.map(([x,y])=>[2*x,2*y] as const)));
 export const pierEnd=1640;
 // The final jetty plank meets the landing without a transverse rail.
 export const lookout={top:pierEnd-30,bottom:pierEnd+14,half:48,opening:16};
@@ -98,6 +113,8 @@ export const cafeSeats=cafeTables.flat().flatMap(({x,y})=>
   [-12,12].map(dx=>[2*(x+dx),2*y] as const));
 export const cafeFacing=new Map<readonly [number,number],'left'|'right'>(
   cafeSeats.map((seat,i)=>[seat,i%2?'left':'right']));
+export const singleFacing=new Map<readonly [number,number],'left'|'right'|'down'>(cafeFacing);
+for(const seat of loungerSeats)singleFacing.set(seat,'down');
 export const cafePaths=marketSites.flatMap((x,i)=>[-1,1].flatMap(d=>{
   const y=cafeTables[i][0].y,inner=x+d*24,outer=x+d*68;
   return [[inner,marketAisle,inner,y],[x+d*12,y,x+d*36,y],
@@ -119,7 +136,7 @@ export const courtLandings=volleyCourts.map(court=>{
 });
 export const courtSeats=courtLandings.flatMap(b=>b.seats.map(([x,y])=>[2*x,2*y] as const));
 // These walking paths already have a timber surface and their own lighting.
-export const deckPaths=[...surfBays.flatMap(b=>b.paths),...cafePaths,...courtLandings.flatMap(b=>b.paths)];
+export const deckPaths=[...loungerRows.flatMap(g=>g.paths),...surfBays.flatMap(b=>b.paths),...cafePaths,...courtLandings.flatMap(b=>b.paths)];
 export const southSeats=[
   [4876,1032],[5096,1032],[5304,1032],[5524,1032],
   ...lookoutSeats,
