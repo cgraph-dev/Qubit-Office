@@ -192,7 +192,7 @@ function venueSpaces(c:C){
       roadVehicle(c,model,-Math.PI/2,0,false,true);
       c.restore();
     }
-    marker(c,edge+8,bottom+24);
+    marker(c,edge+8,bottom<venueCurb.north?venueCurb.north+32:bottom+24);
     for(const x of [edge+6,edge+13])plant(c,x,top-3);
   }
   c.restore();

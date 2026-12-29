@@ -72,7 +72,7 @@ export const pickupLights=pickupStops.flatMap(({x,y,vertical})=>
 // Both groups feed the same shore walk, clear of the tram and bridge ramps.
 export const venueCurb={road:2284,edge:2300,outer:2316,walk:2324,returnWalk:2344,turn:248,north:336,south:556};
 export const venueParking=[
-  {top:276,models:[4,-1]},
+  {top:244,models:[4,-1]},
   {top:404,models:[-1,2,7]},
 ].map(({top,models})=>({
   top,bottom:top+models.length*40,
