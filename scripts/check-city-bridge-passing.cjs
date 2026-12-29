@@ -12,7 +12,8 @@ const approaches=new Map([
   [1832,[1784,-352,2052,-384]], [1936,[1804,-192,2112,-192]],
   [2112,[2112,-124,2092,136]], [40,[8,-44,164,-48]], [260,[300,-200,312,-120]],
 ]);
-const grouped=process.argv.includes('--groups');
+const dense=process.argv.includes('--dense');
+const grouped=dense||process.argv.includes('--groups');
 const source=buildSync({bundle:true,platform:'node',write:false,format:'cjs',
   stdin:{resolveDir:process.cwd()+'/client/src/ui/town',contents:"export {pedestrianBridges} from './bridgeTraffic'"}}).outputFiles[0].text;
 const data={};
@@ -38,7 +39,8 @@ new Function('module','require',source)(data,require);
           window.launchPair=({span:[x,y,u,v],via})=>{
             touring=false;
             focusAt(x+u,y+v);
-            const count=via?6:2;
+            const count=via?${dense?8:6}:2;
+            const last=(count/2-1)*8;
             const people=outdoorLocals.filter(p=>p.route.length).slice(0,count);
             if(people.length!==count)return false;
             const ends=[];
@@ -46,8 +48,8 @@ new Function('module','require',source)(data,require);
               if(!via){ends.push([2*a,2*b,2*g,2*h]);continue;}
               const start=[2*a,2*b,...directions(2*a,2*b,via[i]*2,via[i+1]*2)];
               const end=[2*g,2*h,...directions(2*g,2*h,via[2-i]*2,via[3-i]*2)];
-              if(start.length<18||end.length<18)throw Error('Missing approach at '+a+','+b);
-              for(const j of [0,8,16])ends.push([start[j],start[j+1],end[16-j],end[17-j]]);
+              if(start.length<last+2||end.length<last+2)throw Error('Missing approach at '+a+','+b);
+              for(let j=0;j<=last;j+=8)ends.push([start[j],start[j+1],end[last-j],end[last-j+1]]);
             }
             people.forEach((p,i)=>{
               const [a,b,g,h]=ends[i];
@@ -67,7 +69,7 @@ new Function('module','require',source)(data,require);
                 // walker turns into a lane and before merging at the exit.
                 if(via && Math.abs(across)===8){
                   const length=2*Math.hypot(u-x,v-y);
-                  const travelled=i<3?along:length-along;
+                  const travelled=i<count/2?along:length-along;
                   if(!landings.entry && travelled>=3 && travelled<=14)
                     landings.entry=canvas.toDataURL();
                   if(!landings.exit && travelled>=length-14 && travelled<=length-3)
