@@ -1,12 +1,31 @@
 import { fishingPier } from './resortLayout';
 import { mulberry32 } from '../../../../shared/hash';
 import { tools } from '../../world/render/drawingTools';
-import { jetty } from './gardenWater';
+import { jetty, jettyPosts } from './gardenWater';
 import { coconut } from './palm';
 
 type C=CanvasRenderingContext2D;
 export const tidePool='M4270 1032 C4270 997 4315 1010 4341 982 C4374 950 4410 958 4444 981 C4478 1004 4506 1040 4465 1066 C4428 1092 4382 1095 4346 1079 C4314 1065 4270 1067 4270 1032Z';
 let water:Path2D|undefined;
+
+const [axis,entrance,,tip]=fishingPier;
+const top=entrance+8;
+const posts=jettyPosts(top,tip-10);
+const offshore=posts.filter(v=>v>=968 && v<tip-20);
+export const coveLanterns=[-1,1].flatMap(side=>[
+  ...offshore.filter((_,i)=>i%3===0).map(v=>({u:axis+10*side,v,side})),
+  {u:axis+20*side,v:tip-9,side},
+]);
+
+// Use the very same exclusion for fish, surface glints and reflected light.
+// The two cutouts touch at the landing, so even-odd never reopens a strip.
+function openWater(c:C){
+  c.clip(water!);
+  c.beginPath();c.rect(4260,944,260,160);
+  c.rect(axis-13,948,26,tip-12-948);
+  c.rect(axis-24,tip-12,48,18);
+  c.clip('evenodd');
+}
 
 // The saddle cache meets the beach under this inlet. Finish the banks
 // only after both land surfaces, so neither can paint over the pier.
@@ -26,7 +45,17 @@ export function coveLanding(c:C){
   for(const [w,color] of [[32,'#78efc74d'],[16,'#a8ffe158'],[6,'#bcffe194']] as const){
     c.strokeStyle=color;c.lineWidth=w;c.stroke(water);
   }
-  box(4377,959,25,121,'#102b4780');
+  const reef=mulberry32(950);
+  for(const [cx,cy] of [[4302,1030],[4344,1006],[4437,1040],[4415,993],[4330,1051]]){
+    for(let i=0;i<16;i++){
+      const u=cx+reef()*22-11,v=cy+reef()*12-6,r=1+reef()*4;
+      oval(u+1,v+1,r,r*.65,'#09395265');
+      oval(u,v,r*.86,r*.5,i%3?'#367e89a8':'#63ad9b99');
+      oval(u-1,v-.6,r*.55,.46,'#aff8c971');
+    }
+  }
+  box(axis-7,959,25,tip-959,'#102b4780');
+  box(axis-19,tip-6,45,14,'#102b4780');
   c.restore();
   const grain=mulberry32(831);
   for(const [x,y] of [[4256,1036],[4324,983],[4455,974],[4497,1040],[4316,1082]]){
@@ -39,8 +68,16 @@ export function coveLanding(c:C){
   for(const [x,y,d] of [[4251,1024,-1],[4274,994,1],[4494,1006,1],[4520,1017,-1]]){
     coconut(c,x,y,32+(x%11),d,0);
   }
-  const [x,start,,end]=fishingPier;
-  jetty(c,x,start+8,end,20);
+  const x=axis,end=tip;
+  jetty(c,x,top,end,20);
+  // Low brass-edged stringers along both sides of the timber approach.
+  for(const side of [-1,1]){
+    const u=x+10*side;
+    for(const v of posts.slice(1)){
+      box(u-1,v-18,2,14,'#503342');
+      box(u-.6,v-18,.72,14,'#f1ae67');
+    }
+  }
   box(x-22,end-10,44,14,'#593949');
   for(let i=0;i<10;i++){
     box(x-21+i*4.2,end-9,3.8,12,i%2?'#be7a41':'#d69250');
@@ -49,30 +86,40 @@ export function coveLanding(c:C){
   for(const u of [x-20,x+20])for(const v of [end-9,end+2]){
     box(u-1.6,v-3,3.2,5,'#543542');oval(u,v-3,2,1.3,'#ffda88');
   }
+  for(const {u,v} of coveLanterns){
+    box(u-2,v-9,4,6,'#16263e');
+    box(u-1.3,v-8,2.6,3.8,'#ffe7a4');
+    box(u-2.6,v-10,5.2,1.5,'#233c4d');
+    box(u-1.6,v-11,3.2,1,'#ffcb73');
+  }
   c.restore();
+}
+
+// Each shoal turns in its own basin, away from the deck and banks.
+function shoals(c:C,t:number,night:number){
+  const {oval}=tools(c);
+  c.globalAlpha=.72-night*.4;
+  for(const [cx,cy,phase] of [[4329,1031,t*.34],[4426,1023,-t*.41]]){
+    for(let i=0;i<5;i++){
+      const a=phase+i*.22,r=17+i%3*4;
+      c.save();
+      c.translate(cx+r*Math.cos(a),cy+r*.66*Math.sin(a));
+      c.rotate(Math.atan2(.66*Math.cos(a),-Math.sin(a))+(cx>axis?Math.PI:0));
+      oval(1,2,3.8,1.4,'#082b4f80');
+      oval(-3,Math.sin(t*7+i)*.62,1,1.26,'#ffae65');
+      oval(0,0,2.6,1.13,i%2?'#ff9256':'#dbfff3');
+      oval(1.45,-.25,.4,.4,'#17324b');
+      c.restore();
+    }
+  }
 }
 
 export function coveRipples(c:C,t:number,night:number){
   water??=new Path2D(tidePool);
   c.save();
-  const [x,,,end]=fishingPier;
-  if(night>.02){
-    for(const d of [-1,1])for(const v of [984,1032,end-9]){
-      const u=x+d*(v===end-9?20:10);
-      const pool=c.createRadialGradient(u,v-4,0,u,v-4,15);
-      pool.addColorStop(0,'#fffaaf');pool.addColorStop(.24,'#ffbf608c');pool.addColorStop(1,'#ff923800');
-      c.globalAlpha=night;c.fillStyle=pool;c.fillRect(u-15,v-19,30,30);
-      c.fillStyle='#fff7c0';c.fillRect(u-1.6,v-5,3.2,2);
-      for(let i=0;i<8;i++){
-        c.globalAlpha=night*(1-i/8)*.72;
-        c.fillStyle=i%2?'#ffe5a7':'#ffc566';
-        c.fillRect(u+5*d+Math.sin(i*3+t*2)*2-2,v+2*i,4,.85);
-      }
-    }
-  }
-  c.clip(water);
-  c.beginPath();c.rect(4260,944,260,160);
-  c.rect(x-13,948,26,end-960);c.rect(x-24,end-12,48,18);c.clip('evenodd');
+  const x=axis;
+  openWater(c);
+  shoals(c,t,night);
   for(let i=0;i<124;i++){
     const a=4270+i*83%238,b=964+i*37%126,f=t*1.72+i*3.86;
     c.globalAlpha=(.28+.18*Math.sin(f))*(1-night*.6);
@@ -82,6 +129,23 @@ export function coveRipples(c:C,t:number,night:number){
   for(const d of [-1,1])for(let i=0;i<34;i++){
     c.fillStyle=i%5?'#102f54':'#f9ce87';
     c.fillRect(x+d*(16+Math.sin(t*2+i)*1.6)-3,968+i*2.8,6,1.4);
+  }
+  c.restore();
+  if(night<=.02)return;
+  c.save();
+  for(const {u,v} of coveLanterns){
+    const pool=c.createRadialGradient(u,v-6,0,u,v-6,15);
+    pool.addColorStop(0,'#fffaaf');pool.addColorStop(.24,'#ffbf608c');pool.addColorStop(1,'#ff923800');
+    c.globalAlpha=night;c.fillStyle=pool;c.fillRect(u-15,v-21,30,30);
+    c.fillStyle='#fff7c0';c.fillRect(u-1.3,v-8,2.6,3.8);
+  }
+  openWater(c);
+  for(const {u,v,side} of coveLanterns){
+    for(let i=0;i<8;i++){
+      c.globalAlpha=night*(1-i/8)*.72;
+      c.fillStyle=i%2?'#ffe5a7':'#ffc566';
+      c.fillRect(u+7*side+Math.sin(i*3+t*2)*2-2,v+2*i,4,.85);
+    }
   }
   c.restore();
 }

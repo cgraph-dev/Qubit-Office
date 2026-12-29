@@ -133,3 +133,16 @@ it('follows the exposed bluff past the rocky point and fades before the wooded c
   }
   expect(waveLine.filter(p=>p.x<=4340).every(p=>p.fade===0)).toBe(true);
 });
+
+it('mounts the cove lanterns in pairs on actual posts and outside the walking lane',async()=>{
+  const {coveLanterns}=await import('./resortCove');
+  const {fishingPier:[x,y,,end]}=await import('./resortLayout');
+  const {jettyPosts}=await import('./gardenWater');
+  const posts=jettyPosts(y+8,end-10);
+  expect(coveLanterns).toHaveLength(6);
+  for(const {u,v,side} of coveLanterns){
+    expect(u).toBe(x+side*(v===end-9?20:10));
+    if(v!==end-9)expect(posts).toContain(v);
+    expect(coveLanterns).toContainEqual({u:2*x-u,v,side:-side});
+  }
+});

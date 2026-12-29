@@ -9,6 +9,12 @@ type C=CanvasRenderingContext2D;
 
 export const bridges=[1540,1740,1952];
 
+export function jettyPosts(top:number,bottom:number){
+  const posts:number[]=[];
+  for(let y=top+4;y<=bottom;y+=16)posts.push(y);
+  return posts;
+}
+
 export function jetty(c:C,x:number,top:number,bottom:number,width:number){
   const {box,oval}=tools(c);
   const a=width/2;
@@ -19,11 +25,12 @@ export function jetty(c:C,x:number,top:number,bottom:number,width:number){
     box(x-a+1,y,width-2,.65,'#ffcb87');
     for(const d of [-1,1])box(x+d*(a-2),y+1,.6,1,'#763c39');
   }
+  const posts=jettyPosts(top,bottom);
   for(const d of [-1,1]){
     const u=x+d*a;
     box(u-.8,top,1.6,bottom-top,'#713748');
     box(u-.5,top,1,bottom-top,'#f4b457');
-    for(let y=top+4;y<=bottom;y+=16){
+    for(const y of posts){
       box(u-1.6,y-4,3.2,6,'#473040');box(u-1,y-4,1,5,'#ce744b');
       oval(u,y-4,2,1.4,'#402638');oval(u,y-4.4,1.6,1,'#ffe797');
     }
