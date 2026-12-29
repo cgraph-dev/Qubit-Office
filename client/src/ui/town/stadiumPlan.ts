@@ -39,12 +39,24 @@ export const lakeGardens=lakeCrossings.map(gate=>{
     seats:[64,132].map(d=>[gate+side*d,aisle-12] as const)};
 });
 export const lakeRim=[4508,192,4592,192,4592,300,4640,476,4736,652,4856,740,5544,740,5664,652,5760,476,5812,300,5812,192];
+// The ends meet the middle of the sloping rim segments. Snap only the
+// walking node to the four-unit grid. Both paths use the same stone bond.
+export const lakeCourts=lakeReturns.map(([lane],i)=>{
+  const side=Math.sign(lane-lakeAxis);
+  const mid=lane+68*side;
+  const [x,y,u,v]=lakeRim.slice(i?-6:4,i?-2:8);
+  const aisle=(y+v)/2;
+  const mouth=4*Math.round((x+u)/8);
+  const seat=[mid,aisle-16] as const;
+  return {lane,side,mid,aisle,mouth,seat,walk:[lane,aisle,mouth,aisle]};
+});
 export const lakeWalks = [
   ...lakeGardens.flatMap(({gate,turn,aisle,seats})=>[
     [turn,552,turn,aisle,gate,aisle],
     ...seats.map(([x,y])=>[x,y,x,aisle]),
   ]),
   ...lakeReturns,
+  ...lakeCourts.flatMap(({walk,seat,aisle})=>[walk,[...seat,seat[0],aisle]]),
   [4592,192,4720,296,4752,308,4856,lakeGate,5544,lakeGate,5648,308,5680,296,5812,192],
   ...[...lakeCrossings,lakeAxis].map(x=>[x,lakeGate,x,740]),
   [4736,652,4752,552,4992,552],

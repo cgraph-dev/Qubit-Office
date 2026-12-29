@@ -9,7 +9,7 @@ import { lotFloor } from '../../art/town/surfaces';
 import { trailPath } from './ridgeTrail';
 import { landJoins, ridgeLinks } from './mainland';
 import { airfieldScale, airfieldTop, terminalGate, terminalSpan, runwayShift, terminalY, terminalDepth, taxiways } from './terminalPlan';
-import { eastLimit, lakeGardens, lakeHomes, stadiumScale, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
+import { eastLimit, lakeCourts, lakeGardens, lakeHomes, stadiumScale, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { gardenFence, hedge, grove, groveTrees } from './gardenStreets';
 import { track } from './streetTrack';
 import { mulberry32 } from '../../../../shared/hash';
@@ -301,6 +301,7 @@ export function eastCampus(c:C){
     if(view.f+700*view.d<c.canvas.height)cove(c);
     if(view.e+4600*view.a<c.canvas.width){
       lakeShelter(c);
+      cottageWalks(c);
       lakePark(c);
       for(let x=4880;x<5520;x+=26){
         if(crossings.some(gate=>Math.abs(x-gate)<=32))continue;
@@ -391,6 +392,33 @@ function lakeShelter(c:C){
   }
 }
 
+// Let the two side gardens narrow towards the diagonal paths. Keep
+// the full crown inside each terrace and the bench spur open to the south.
+function cottageWalks(c:C){
+  const m=c.getTransform();
+  if(m.f+286*m.d>c.canvas.height||m.f+548*m.d<0)return;
+  for(const {mid,aisle,side} of lakeCourts){
+    if(m.e+(mid+52)*m.a<0||m.e+(mid-52)*m.a>c.canvas.width)continue;
+    const at=(d:number)=>mid+d*side;
+    const planting=(from:number,to:number,top:number,bottom:number)=>{
+      const a=at(from),b=at(to);
+      grove(c,Math.min(a,b),top,Math.max(a,b),bottom);
+    };
+    planting(-8,42,aisle-91,aisle-43);
+    planting(-37,-8,aisle-65,aisle-43);
+    gardenFence(c,mid-35,mid+35,aisle-36);
+    for(const d of [-25,25])bed(c,mid+d-8,aisle-18,16,side<0?1:2);
+    // Opposite the bench, side rails and low flowers follow the slope.
+    hedge(c,at(-36),aisle+27,at(-36),aisle+144);
+    hedge(c,at(38),aisle+27,at(-10),aisle+136);
+    planting(-30,12,aisle+29,aisle+73);
+    planting(-30,-2,aisle+74,aisle+114);
+    planting(-30,-15,aisle+115,aisle+143);
+    for(const d of [-20,9])bed(c,at(d)-12,aisle+29,24,d<0?2:0);
+    gardenFence(c,mid-32,mid+32,aisle+34);
+  }
+}
+
 function lakePark(c:C){
   const m=c.getTransform();
   if(m.f+lakeGate*m.d>c.canvas.height||m.f+740*m.d<0)return;
@@ -416,7 +444,7 @@ function lakePark(c:C){
   c.restore();
   // Stagger groups on both sides of the walks between the park and track.
   for(const side of [-1,1]){
-    for(const [offset,y,w,h] of [[470,364,44,94],[72,378,72,32],[44,682,84,29]]){
+    for(const [offset,y,w,h] of [[72,378,72,32],[44,682,84,29]]){
       const x=lakeAxis+side*offset-(side<0?w:0);
       if(m.e+x*m.a>c.canvas.width||m.e+(x+w)*m.a<0)continue;
       for(const tree of groveTrees(x,y,x+w,y+h)){

@@ -210,3 +210,22 @@ it('addresses every chair independently without picking the pitch or gate',()=>{
   expect(stadiumSeatAt(arena.x*2,arena.y*2)).toBeUndefined();
   expect(stadiumSeatAt(arena.x*2,-184)).toBeUndefined();
 });
+
+it('links the lake rim to both residential walks with a lit bench off each shortcut',async()=>{
+  const {lakeCourts}=await import('./stadiumPlan');
+  const {walking,benches}=await import('./harbor');
+  const {lightSites}=await import('./nightNetwork');
+  const lights=lightSites();
+  expect(lakeCourts).toHaveLength(2);
+  for(const {lane,side,mid,aisle,mouth,seat} of lakeCourts){
+    expect(aisle-seat[1]).toBeGreaterThanOrEqual(16);
+    expect(benches).toContainEqual([mid*2,seat[1]*2]);
+    for(let x=lane;(mouth-x)*side>=0;x+=side*4)
+      expect(walking.walkable(x/4,aisle/4),[x,aisle].join()).toBe(true);
+    for(const x of [lane,mouth]){
+      expect(directions(x*2,aisle*2,mid*2,seat[1]*2).slice(-2)).toEqual([mid*2,seat[1]*2]);
+    }
+    for(const d of [-1,1])
+      expect(lights.some(p=>p.x===mid+d*42 && p.y===aisle-18)).toBe(true);
+  }
+});
