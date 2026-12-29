@@ -48,7 +48,8 @@ const fixture=`
     for(const n of [1,326,750,1000,null]){
       const target=await p.evaluate(n=>window.bowl.target(n??1000),n);
       await p.mouse.click(...target);
-      await p.waitForTimeout(550);
+      await p.waitForFunction(n=>(window.bowl.selected()??null)===n,n,{timeout:8000});
+      await p.waitForTimeout(300);
       const selected=await p.evaluate(()=>window.bowl.selected());
       console.log({n,target,selected});
       assert.equal(selected,n??undefined);

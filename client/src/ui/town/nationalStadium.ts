@@ -161,7 +161,7 @@ export function stadiumLighting(c:C,night:number){
     c.fillStyle=light;c.fillRect(x-608,y-608,1216,1216);
   }
   c.restore();
-  for(const x of [-560,560])for(const y of [-445,445]){
+  for(const x of [-640,640])for(const y of [-456,550]){
     c.fillStyle='#fffee6';c.fillRect(x-32,y-76,64,20);
     const halo=c.createRadialGradient(x,y-66,0,x,y-66,94);
     halo.addColorStop(0,'#fffbcdae');halo.addColorStop(1,'#fff9ea00');
@@ -174,7 +174,7 @@ export function stadiumLife(c:C,t:number,night:number){
   const view=c.getTransform();
   if(view.a*(arena.x-940)+view.e>c.canvas.width||view.a*(arena.x+940)+view.e<0)return;
   c.save();c.translate(arena.x,arena.y);c.scale(stadiumScale,stadiumScale);
-  for(const x of [-560,560])for(const y of [-445,445]){
+  for(const x of [-640,640])for(const y of [-456,550]){
     if(night>0){
       const pool=c.createRadialGradient(x,y-48,0,x,y-48,186);
       pool.addColorStop(0,'#fff6d2');pool.addColorStop(1,'#ffecaa00');

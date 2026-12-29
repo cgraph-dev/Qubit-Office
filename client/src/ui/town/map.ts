@@ -1496,8 +1496,13 @@ export function cityMap(
       const chair=!classic && stadiumSeatAt(x,y);
       if(chair){
         e.stopPropagation();
-        go(...stadiumEntrance,seat?.stadium===chair.number ? undefined :
-          {bench:chair.bench,side:0,stadium:chair.number});
+        if(seat?.stadium===chair.number){
+          seat=undefined;
+          viewedSeat=undefined;
+          dirty=true;
+        }else{
+          go(...stadiumEntrance,{bench:chair.bench,side:0,stadium:chair.number});
+        }
         return;
       }
       go(x, y);
@@ -2433,8 +2438,8 @@ export function cityMap(
     let matchScore='';
     if(!seat?.stadium)viewedSeat=undefined;
     if(draw && stadium.seats.size){
-      const score=matchScore=stadium.paint(c,clock,idle,activeFeet,streetScale);
-      for(const [id,p] of activeFeet)describe(id,tr('Jogando futebol')+' · '+score,p.x,p.y-36/pitch);
+      matchScore=stadium.paint(c,clock,idle,activeFeet,streetScale) ?? '';
+      for(const [id,p] of activeFeet)describe(id,tr('Jogando futebol')+' · '+matchScore,p.x,p.y-36/pitch);
     }
     if (draw && !classic) bankAndPuddles(c,stopBenches,currentWeather() === 'rain',quiet.checked ? 0 : clock,ambient.night,sparse.getAttribute('aria-pressed') === 'true');
     if (draw && chapelPath) duskTrail(c, chapelPath.path, ambient.night, clock);
