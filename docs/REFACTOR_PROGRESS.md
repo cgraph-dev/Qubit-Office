@@ -1579,3 +1579,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Set fences back from both diagonals and account for lamp height on each slope. Checked 7be43f78 in daytime and night captures. TypeScript and 80 tests in five focused suites passed.
 - [x] Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/lakeHomesRun.zip and lakeHomesRun-comparison.jpg.
 - [ ] Physical devices, unsampled terrain transitions and final city integration matrix remain open.
+
+### 2026-12-29 · Lodge wildlife overlook
+- [x] Connect both ridge forks to two reservable benches above the grazing area. Use shared cedar rails, stone footings and lanterns with the alpine lake terrace.
+- [x] 53 focused tests in five suites passed at c847d0b9. Fixed off-camera lake culling of the meadow lights at a3ebb346 and rechecked TypeScript and Chrome close-ups including night.
+- [x] ~/Projects/Qubit-City-Review/map-audit/verges/deerRun.zip and deerRun-comparison.jpg include the earlier afterSeams lodge view.
+- [ ] Live meadow seat clicks, physical devices, unsampled terrain joins and full city integration remain unverified.
