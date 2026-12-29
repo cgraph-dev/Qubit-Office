@@ -212,7 +212,7 @@ function bluffShore(c:C,tree:(x:number,y:number,pine:boolean,k:number)=>void,
     }
     const rails=bluffRails(index);
     // End the planks exactly at each step in the rear rail.
-    for(const [start,end,top] of [rails[0],rails[1],[rails[2][0],r+7,rails[2][2]]]){
+    for(const [start,end,top] of [[l-7,mid-23,-535],[mid-23,mid+23,-548],[mid+23,r+7,-535]]){
       for(let x=start;x<end;x+=3){
         const w=Math.min(3,end-x);
         rect(x,top,w,-519-top,'#563c3b');

@@ -72,13 +72,17 @@ export const bluffLinks=bluffGates.map((gate,i)=>{
   const x=ridgeParking.route[i?4:2];
   return [gate,ridgeParking.back,x,ridgeParking.back];
 });
+// The east landing is west of its summit gate. A direct spur avoids
+// sending walkers around the parking aisle and back along the street.
+export const bluffCut=[568,ridgeParking.back,568,-528];
+export const parkingTrails=[...bluffLinks,bluffCut];
 // Branch at two grid nodes above the meadow. Both approaches enter
 // from the sides so walkers stay behind the rail, clear of the herd.
 const meadowWest=[388,-944],meadowEast=[580,-972];
 export const meadowDeck={left:448,right:544,lane:-924,back:-960,front:-908};
 export const meadowSeats=[meadowDeck.left+24,meadowDeck.right-24].map(x=>[x,meadowDeck.lane-16] as const);
 export const summitPaths=[
-  ...bluffLinks,
+  ...parkingTrails,
   [westGate,-528,westGate,-688,eastGate,-688,eastGate,-528],
   [224,-688,164,-800,296,-888,...meadowWest,484,-1004,...meadowEast,672,-944,700,iceY,iceX,iceY,iceX+40,iceY,884,-872,884,-840,972,-808,1072,-772,
     1240,-804,1360,-804,1536,-876,1616,vaultY,vaultX,vaultY,vaultX+48,vaultY,1800,-756,1960,-640,1712,-608,

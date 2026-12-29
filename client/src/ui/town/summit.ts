@@ -17,7 +17,7 @@ import { streetProp } from './streetProps';
 import { frontage, type StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { groundPitch } from '../../art/town/projection';
-import { lodge, terrace, meadowDeck, liftBase, mountainLots, lowerStream, outletBanks, summitBridges,summitHomes,cottageLights,orchards,orchardScale,summitLake,summitTrails,summitShore } from './summitPlan';
+import { lodge, terrace, meadowDeck, liftBase, mountainLots, lowerStream, outletBanks, summitBridges,summitHomes,cottageLights,orchards,orchardScale,summitLake,parkingTrails,summitTrails,summitShore } from './summitPlan';
 
 type C=CanvasRenderingContext2D;
 const top=-1924;
@@ -80,7 +80,7 @@ export function* buildSummit(layers: StreetLayer[]){
   c.scale(density,density);c.translate(0,-top);
   c.lineJoin=c.lineCap='round';
   const land=new Path2D(summitShore), lake=new Path2D(outletBanks), river=new Path2D(lowerStream);
-  const trail=trailPath(summitTrails);
+  const trail=trailPath(summitTrails.filter(line=>!parkingTrails.includes(line)));
   // Keep the connection to the saddle free of trees on both tiles.
   trail.moveTo(1960,-640);trail.lineTo(2112,-720);
   function bands(path:Path2D,colors:[number,string][]){
@@ -117,7 +117,9 @@ export function* buildSummit(layers: StreetLayer[]){
   streamBed(c);
   c.save();c.clip(land);
   c.lineCap='round';
-  ridgeTrail(c,trail,summitTrails);
+  const feeders=trailPath(parkingTrails);
+  ridgeTrail(c,feeders,summitTrails,.68,trail,1,parkingTrails);
+  trail.addPath(feeders);
   c.restore();
   // Only terrain paint is shoreline-clipped. Roots are checked against the
   // bank below, but the tops of upright pines can project over the beach.

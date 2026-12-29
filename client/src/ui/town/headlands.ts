@@ -29,7 +29,7 @@ import { bed, wind } from '../../art/town/horticulture';
 import { dryCoast, snowDepth, aridity } from './biomes';
 import { creekBays, ridgePaths, ridgeBenches } from './ridge';
 import { cityWidth, roads, riverBridge } from './geography';
-import { bluffGates, bluffLinks, valleyInlet } from './summitPlan';
+import { bluffGates, parkingTrails, valleyInlet } from './summitPlan';
 import { ridgeLinks } from './mainland';
 import { streetProp } from './streetProps';
 
@@ -105,9 +105,10 @@ export function* headlands() {
   const alpine=new Path2D(alpineRiver+' '+alpineLake), pool=new Path2D(alpineLake);
   // Both terrain caches must carry the same approaches across their seam.
   const approaches=[...bluffGates,1024].map(x=>[x,-600,x,x===1024?-448:-528]);
-  const trunk=trailPath([...approaches,...bluffLinks]);
+  const trunk=trailPath(approaches);
+  trail.addPath(trailPath(parkingTrails));
   trail.addPath(trunk);
-  ridgeTrail(c,trail,[...ridgePaths,...approaches,...bluffLinks],.68,trunk);
+  ridgeTrail(c,trail,[...ridgePaths,...approaches,...parkingTrails],.68,trunk);
   ridgeDecks(c);
   for (const [x, y] of ridgeBenches) {
     c.fillStyle = '#dbc587';

@@ -1,4 +1,4 @@
-import { bluffGates } from './summitPlan';
+import { bluffGates, bluffCut } from './summitPlan';
 // Plan coordinates. Every landing and threshold lies on the four-unit walk grid.
 export const hillside = {x:400,y:-352,w:832,h:336};
 export const hillCircuit='M52 -480H752Q776 -480 776 -456V-248Q776 -224 752 -224H52Q28 -224 28 -248V-456Q28 -480 52 -480Z';
@@ -54,6 +54,8 @@ hillWalks.push(...bluffWalks,...bluffSpurs);
 // viewing bays intact and stop the post caps outside the gravel.
 export function bluffRails(i:number){
   const [l,r]=bluffDecks[i],mid=(l+r)/2,gate=bluffGates[i];
-  return [[l-7,mid-23,-535],[mid-23,mid+23,-548],
+  const cut=bluffCut[0];
+  const rear=cut>l&&cut<mid ? [[l-7,cut-8,-535],[cut+8,mid-23,-535]] : [[l-7,mid-23,-535]];
+  return [...rear,[mid-23,mid+23,-548],
     [mid+23,gate-12,-535],[gate+12,r+7,-535]];
 }

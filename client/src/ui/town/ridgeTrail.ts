@@ -1,6 +1,6 @@
 import { mulberry32 } from '../../../../shared/hash';
 
-export function ridgeTrail(c:CanvasRenderingContext2D,trail:Path2D,paths:readonly (readonly number[])[],scale=1,trunk?:Path2D,trunkScale=1){
+export function ridgeTrail(c:CanvasRenderingContext2D,trail:Path2D,paths:readonly (readonly number[])[],scale=1,trunk?:Path2D,trunkScale=1,branches?:readonly (readonly number[])[]){
   c.save();
   c.lineJoin=c.lineCap='round';
   // Paint each material across both widths before painting the next band.
@@ -16,11 +16,12 @@ export function ridgeTrail(c:CanvasRenderingContext2D,trail:Path2D,paths:readonl
   }
   const grain=mulberry32(1728);
   for(const path of paths){
+    const grainScale=branches&&!branches.includes(path)?trunkScale:scale;
     for(let i=2;i<path.length;i+=2){
       const x=path[i-2],y=path[i-1],dx=path[i]-x,dy=path[i+1]-y;
       const length=Math.hypot(dx,dy);
       for(let d=0;d<length;d+=1.3){
-        const off=(grain()-.5)*17*scale;
+        const off=(grain()-.5)*17*grainScale;
         c.fillStyle=grain()<.52?'#fff5cd73':'#84543150';
         c.fillRect(x+(dx*d-dy*off)/length,y+(dy*d+dx*off)/length,.7+grain()*1.7,.7);
       }
