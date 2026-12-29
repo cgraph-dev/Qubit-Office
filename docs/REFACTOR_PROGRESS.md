@@ -1663,3 +1663,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Chrome demo selected 12/12 expected agent IDs by mouse before drawer dispatch. All 12 walked at least 48 units away. Initial switchback minimum 13.15, final minimum 18.97 world units across 904 rendered pair samples. Inspected six night screenshots. Logs and captures in ~/Projects/Qubit-City-Review/map-audit/verges/bayExit.zip.
 - [x] 59 tests across six suites, both TypeScript projects and citation checks passed.
 - [ ] Detail drawer interaction, physical devices, other terrain joins, rear sprite occlusion and full city integration remain open.
+
+### 2026-12-29 · Marina visitor details and phone follow
+- [x] Preserve the map on seat inspection with follow off. Track the selected seat and account for the narrow detail sheet outside the stadium.
+- [x] Chrome demo with 12 staged visitors held in place for drawer testing. All six pairs opened the expected name and ID and closed without losing the map or changing zoom on desktop and emulated 390×844 touch. Desktop rerun allowed 1e-8 position tolerance after a 4.5e-13 rounding delta.
+- [x] Desktop follow centered the right seat. Phone capture exposed a covered visitor, then the touch rerun after 5b98322e put the sprite target at y=210 above the panel at y=346. Compared screenshots from separate demo sessions at the same bench. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/bayDrawer.zip and bayDrawer-comparison.jpg.
+- [x] 59 focused tests across six suites passed before the phone adjustment. Both TypeScript projects passed again after it.
+- [ ] Physical devices, other terrain joins, rear sprite occlusion and full city integration remain open.

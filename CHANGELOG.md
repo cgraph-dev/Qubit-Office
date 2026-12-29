@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Na cidade, abrir os detalhes de alguém sentado preserva o enquadramento. Ao seguir no celular, a câmera mantém a pessoa acima do painel.
 - Na marina, quem está mais perto da saída do banco sai primeiro. O realce do ponteiro aparece abaixo dos visitantes.
 - Os bancos da marina têm espaço para dois visitantes, com assentos e áreas de seleção alinhados.
 - Luzes âmbar embutidas marcam os cantos das seis áreas de descanso da marina à noite.
