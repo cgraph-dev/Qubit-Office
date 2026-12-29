@@ -12,11 +12,11 @@ import { coconut } from './palm';
 import { drawStall, beachCounters, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
-import { lookout, lookoutSeats, lookoutLamps, duneBeds, dunePalms, duneShades, marketPalms, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
+import { volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, dunePalms, duneShades, marketPalms, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
-const courts=[4904,5104,5296,5496];
+
 function visible(c:C,top:number){
   const v=c.getTransform();
   return v.a*4100+v.e<c.canvas.width && v.f+v.d*top<c.canvas.height;
@@ -27,18 +27,56 @@ function beachCourt(c:C,x:number,y:number){
   const w=planMetres(8),h=planMetres(16);
   c.save();
   c.translate(x,y);
-  c.fillStyle='#d6955359';c.fillRect(-w/2-9,-h/2-9,w+18,h+18);
+  const {oval,box}=tools(c);
+  const post=w/2+3;
+  const sand=mulberry32(x);
+  // The display stays mounted when play stops after dark.
+  const {boardX,boardY,originX,originY,scaleX}=volleyLayout;
+  const sx=(boardX-originX)*scaleX,sy=boardY-originY;
+  oval(sx+2,sy+10,13,2,'#73353442');
+  for(const d of [-1,1]){
+    box(sx+8*d-1,sy+5,2,5,ink);
+    box(sx+8*d-2,sy+9,4,1,'#774233');
+  }
+  box(sx-13,sy-7,26,14,ink);
+  box(sx-12,sy-6,24,12,'#17203a');
+  box(sx-13,sy-7,26,1,'#617c89');
+  // Raked perimeter, scuffs and fixed tape anchors. Preserve the
+  // underlying sand grain through the entire playing surface.
+  for(let i=0;i<5;i++){
+    c.strokeStyle='#c6824435';c.lineWidth=.65;
+    c.strokeRect(-w/2-3-i,-h/2-3-i,w+6+i*2,h+6+i*2);
+  }
+  box(-w/2,-h/2,w,h,'#db924636');
+  for(let i=0;i<95;i++){
+    const u=(sand()-.5)*(w-5),v=(sand()-.5)*(h-6);
+    oval(u,v,1.5,.7,'#ad61352a');oval(u,v+.6,1,.32,'#fff2bb82');
+  }
+  c.strokeStyle='#984e3977';c.lineWidth=2;c.strokeRect(-w/2,-h/2+.6,w,h);
   c.strokeStyle=white;c.lineWidth=1.5;c.strokeRect(-w/2,-h/2,w,h);
-  c.fillStyle='#683b3655';c.fillRect(-w/2,1,w,4);
-  c.fillStyle='#203f58a6';
-  for(let i=-34;i<=34;i+=3)c.fillRect(i,-18,.6,10);
-  for(let j=-18;j<=-8;j+=2)c.fillRect(-36,j,72,.6);
-  c.fillStyle=white;c.fillRect(-36,-20,72,2);
+  for(const d of [-1,1])for(const v of [-1,1]){
+    box(d*w/2-1.6,v*h/2-1.6,3.2,3.2,'#b65536');
+    box(d*w/2-1,v*h/2-1,2,2,white);
+  }
+  // Project the mesh onto the sand, anchored to both posts.
+  c.save();
+  c.transform(1,0,.4,1,0,0);
+  for(let i=-post;i<post;i+=3)box(i,2,.6,4,'#65343242');
+  for(let i=2;i<=6;i+=2)box(-post,i,post*2,.55,'#65343242');
+  for(const d of [-1,1])box(d*post-1,0,2,6,'#65343255');
+  c.restore();
+  box(-post+2,6,post*2,.8,'#65343255');
+  for(let i=-post;i<post;i+=3)box(i,-18,.55,10,'#203f58a6');
+  for(let j=-18;j<=-8;j+=2)box(-post,j,2*post,.6,'#203f58a6');
+  box(-post,-20,2*post,2,white);
+  box(-post,-8,2*post,1,white);
   for(const s of [-1,1]){
-    const u=s*(w/2+3);
-    c.fillStyle=ink;c.fillRect(u-2,-22,4,22);
-    c.fillStyle='#f9b442';c.fillRect(u-1,-21,2,18);
-    c.fillStyle=white;c.fillRect(u-2,-22,4,3);
+    const u=s*post;
+    oval(u+1,1,4,1.5,'#683b3655');
+    box(u-2,-22,4,22,ink);
+    box(u-1,-21,2,18,s<0?'#ff8746':'#47cfd4');
+    box(u-2,-22,4,3,white);
+    for(let j=0;j<4;j++)box(u-s*3,-26+j*2,1,2,j%2?white:'#d9493c');
   }
   c.restore();
 }
@@ -205,14 +243,9 @@ export function southBeachGround(c:C){
     }
     for(const d of [-1,1])bed(c,x+d*23-8,1161,16,i%3);
   }
-  for(const x of courts)beachCourt(c,x,1308);
-  for(const x of [4768,5004,5396,5632]){
-    rescueChair(c,x,1224);
-    for(let row=0;row<3;row++)for(let j=-1;j<=1;j++){
-      const u=x+j*34, y=1276+row*52;
-      if(y+52<surfY(u) && courts.every(cx=>Math.abs(cx-u)>60))parasol(c,u,y,Math.floor(rand()*24));
-    }
-  }
+  for(const x of courts)beachCourt(c,x,volleyLayout.y);
+  for(const x of rescuePosts)rescueChair(c,x,1244);
+  for(const {x,y} of sunbeds)parasol(c,x,y,Math.floor(rand()*24));
   for(const s of [-1,1]){
     for(let i=0;i<8;i++){
       const x=pierAxis+s*(52+i*18);
@@ -346,13 +379,14 @@ export function southBeachLife(c:C,t:number,night:number){
   if(night<.85 && visible(c,1200))for(const [i,x] of courts.entries()){
     if((x+62)*view.a+view.e<0||(x-62)*view.a+view.e>c.canvas.width)continue;
     const age=t+i*7.31;
-    c.save();c.translate(x,1308);c.scale(.54,1);c.translate(-110,-94);
+    const {y,scaleX,originX,originY}=volleyLayout;
+    c.save();c.translate(x,y);c.scale(scaleX,1);c.translate(-originX,-originY);
     volleyball(c,age,.83,(u,v,pose,dir,player,lean)=>{
       const seed=typeof player==='number'?player:player.seed;
       const s=characterSprite({appearance:appearanceFromSeed(seed+17*i),pose,dir,frame:Math.floor(age*8)%4});
-      c.save();c.translate(u,v);c.scale(.5/.54,.5/groundPitch);c.rotate(lean);
+      c.save();c.translate(u,v);c.scale(.5/scaleX,.5/groundPitch);c.rotate(lean);
       c.drawImage(s.canvas,-s.ax,-s.ay);c.restore();
-    });
+    },undefined,undefined,{...volleyLayout,pitch:groundPitch/scaleX});
     c.restore();
   }
   c.save();

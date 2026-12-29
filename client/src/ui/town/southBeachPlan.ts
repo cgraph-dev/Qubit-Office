@@ -2,6 +2,17 @@ import {track} from './streetTrack';
 import {lakeAxis,lakeCrossings} from './stadiumPlan';
 
 export const pierAxis=lakeAxis;
+export const volleyCourts=[4904,5104,5296,5496];
+export const volleyLayout={y:1308,scaleX:.54,originX:110,originY:94,boardX:28,boardY:14};
+export const rescuePosts=[4768,5004,5396,5632];
+export const sunbeds=rescuePosts.flatMap((x,i)=>{
+  // Shift the inside rows away from each west touchline spectator.
+  const centre=x+(i===1||i===2?-6:0);
+  return [1276,1328,1380].flatMap(y=>[-32,0,32].flatMap(dx=>{
+    const u=centre+dx;
+    return y+52<surfY(u)&&volleyCourts.every(cx=>Math.abs(cx-u)>60)?[{x:u,y}]:[];
+  }));
+});
 export const pierEnd=1640;
 // The final jetty plank meets the landing without a transverse rail.
 export const lookout={top:pierEnd-30,bottom:pierEnd+14,half:48,opening:16};

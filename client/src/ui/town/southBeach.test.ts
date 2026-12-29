@@ -226,3 +226,23 @@ it('aligns the twelve beach counters with reachable aisle cells and keeps the ga
     }
   }
 });
+
+it('separates beach spectators, loungers, rescue chairs and promenade paving',async()=>{
+  const {sunbeds,rescuePosts,volleyCourts,volleyLayout}=await import('./southBeachPlan');
+  const {originX,scaleX}=volleyLayout;
+  expect(volleyCourts).toHaveLength(4);
+  const scoreY=volleyLayout.y-volleyLayout.originY+volleyLayout.boardY;
+  expect(scoreY-7).toBeGreaterThan(1184+16);
+  expect(scoreY+10).toBeLessThan(volleyLayout.y-67);
+  expect(sunbeds.length).toBeGreaterThan(20);
+  for(const {x,y} of sunbeds){
+    expect(y+15).toBeLessThan(surfY(x)-35);
+    for(const court of volleyCourts){
+      expect(Math.abs(x-court)).toBeGreaterThan(60);
+      const spectator=court+(17-originX)*scaleX;
+      expect(Math.abs(x-spectator)).toBeGreaterThan(19);
+    }
+    for(const post of rescuePosts)
+      if(Math.abs(x-post)<30)expect(y-25).toBeGreaterThan(1244);
+  }
+});

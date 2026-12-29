@@ -49,12 +49,22 @@ export function volleyAt(seconds: number, size: number, long = false, pattern = 
 export function volleyball(
   c: CanvasRenderingContext2D, age: number, height: number,
   actor: (x: number, y: number, pose: Pose, dir: Dir, player: AgentInfo | number, lean: number) => void,
-  near?: AgentInfo, far?: AgentInfo,
+  near?: AgentInfo, far?: AgentInfo, projection?: {pitch:number;boardX:number;boardY:number},
 ) {
+  const pitch=projection?.pitch??1;
   const { elapsed, pattern, long, score } = setAt(age);
   const { touches } = rallies[pattern];
   const {x, y, x0, y0, leg, u} = volleyAt(elapsed, height, long, pattern);
   const scored = elapsed >= 5;
+  // Project the shadow onto the sand between successive players' feet.
+  // A ball that has landed stays on its own shadow through the reset.
+  if(projection){
+    const from=lanes[touches[leg]][1],to=leg===4?(long?49:rallies[pattern].landing[1]):lanes[touches[leg+1]][1];
+    const ground=from+(to-from)*u;
+    const spread=Math.min(1,Math.max(0,ground-y)/55);
+    c.fillStyle='rgba(75,42,45,'+(.35-.2*spread)+')';
+    c.beginPath();c.ellipse(x,ground,5+2*spread,1.8,0,0,Math.PI*2);c.fill();
+  }
   // A courtside fan stays outside the west boundary and the landing zone.
   actor(17, 134, scored ? 'cheer' : 'stand', 'right', 9120, 0);
   for (const slot of [1, 2, 3, 0]) {
@@ -75,17 +85,21 @@ export function volleyball(
     const lean = (slot % 2 ? -1 : 1) * (.5 * dig + .32 * chase);
     actor(pxNow, pyNow, dig ? 'use' : pose, front ? 'up' : 'down', guest ?? 9100 + slot, lean);
   }
-  scoreBoard(c, 35, 14, score, .6);
-  if (scored) {
-    impact(c, x, y, elapsed - 5, .82);
-  } else {
-    impact(c, x0, y0, u, leg === 4 ? .8 : .42);
-    if (leg === 4) strike(c, x0, y0, Math.atan2(y - y0, x - x0), u, 0);
-    const prev = volleyAt(Math.max(leg, elapsed - .16), height, long, pattern);
-    streak(c, x, y, x - prev.x, y - prev.y, 4, leg === 1 || leg === 2 ? 1 : 0);
-  }
+  // Keep the original court coordinates for the actors. Undo the
+  // ground projection for upright digits, circular effects and the ball.
   c.save();
-  c.translate(x, y);
+  c.scale(1,1/pitch);
+  if(projection)scoreBoard(c,projection.boardX,projection.boardY*pitch,score,.9);
+  else scoreBoard(c,35,14,score,.6);
+  if (scored) {
+    impact(c, x, y*pitch, elapsed - 5, .82);
+  } else {
+    impact(c, x0, y0*pitch, u, leg === 4 ? .8 : .42);
+    if (leg === 4) strike(c, x0, y0*pitch, Math.atan2((y - y0)*pitch, x - x0), u, 0);
+    const prev = volleyAt(Math.max(leg, elapsed - .16), height, long, pattern);
+    streak(c, x, y*pitch, x - prev.x, (y - prev.y)*pitch, 4, leg === 1 || leg === 2 ? 1 : 0);
+  }
+  c.translate(x, y*pitch);
   c.rotate(elapsed * 6);
   c.beginPath();
   c.arc(0, 0, 5, 0, Math.PI * 2);
