@@ -18,6 +18,9 @@ export const creekWalks=[
   ...seatLoops,
 ];
 // Same four-unit lattice as the streets. Art is half the simulation scale.
+// Reservation order is stable. Keep viewing bays off the boarding lanes.
+export const fairBays=[[244,-36],[332,-80],[404,-44],[368,-88],[276,-12]] as const;
+const fairSeats=fairBays.map(([x,y])=>[2*x,2*y] as const);
 export const ridgePaths = [
   ...cottagePaths,
   ...alpineTrails,
@@ -36,21 +39,19 @@ export const ridgePaths = [
   [
     20, -44, 112, -44, 164, -48, 192, -40,
   ],
-  [340, -96, 392, -120, 432, -136, 464, -148, 500, -152,
+  [340, -96, 368, -108, 392, -120, 432, -136, 464, -148, 500, -152,
     536, -152, 572, -152, 632, -152, 660, -124, 684, -96, 744, -84, 800, -84, 812, -84, 832, -104, 832, -148,
   ],
   [464, 0, 464, -48, 444, -72, 444, -104, 464, -148],
   // Park extension north of the avenue. Both ends meet the ridge walk
   // and the east spur returns to the existing marked crossing at x=464.
-  [224, -56, 192, -40, 200, -24, 276, -24, 324, -32, 404, -32, 464, -48],
-  [332,-60,336,-60],
-  [392,-120,392,-80,392,-32],
-  [224,-56,208,-56,208,-60],
-  [404,-44,420,-44,420,-56],
+  [192, -40, 200, -24, 276, -24, 324, -32, 404, -32, 420, -36, 464, -48],
+  [368,-108,368,-88],
+  [392,-120,392,-32],
+  [192,-40,208,-48,208,-60],
+  [420,-36,420,-56],
   [276,-24,280,-36],
   [364,-32,364,-40],
-  [336, -32, 336, -60],
-  [332, -60, 332, -80],
   [404, -32, 404, -44],
   [244, -24, 244, -36],
   [340,-96,332,-80],
@@ -66,12 +67,9 @@ export const ridgeBenches = [
   ...fountainSeats.map(([x,y])=>[2*x,2*y] as const),
   [40, -56],
   ...orchardReservations.slice(0,3),
-  [488, -72],
-  [664, -160],
-  [808, -88],
-  [784, -160],
+  ...fairSeats.slice(0,4),
   [968, -8],
-  [552, -24],
+  fairSeats[4],
   ...creekSeats,
   ...orchardReservations.slice(3),
   ...valleySeats.map(([x,y])=>[2*x,2*y] as const),
@@ -86,6 +84,11 @@ export const ridgeFootpaths=ridgePaths.filter(path=>
   (!valleyPaths.includes(path)||valleyGravel.includes(path)) &&
   !cottagePaths.includes(path)
 ).map(path=>{
+  if(path.length===4 && fairBays.some(([x,y])=>x===path[2]&&y===path[3])){
+    // Hide the rounded gravel cap under the stone without shortening the route.
+    const [u,v,x,y]=path;
+    return [u,v,x+Math.sign(u-x)*2,y+Math.sign(v-y)*4];
+  }
   if(lakeSpurs.includes(path)){
     const [u,v,x,y]=path;
     return [u,v,x+Math.sign(u-x)*7,y+Math.sign(v-y)*3];

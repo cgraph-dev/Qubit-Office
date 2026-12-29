@@ -143,7 +143,7 @@ export function fairground(c: C, t: number, exteriorNight?:number) {
   // The posts sit outside the boarding aprons. Bulbs and pennants run
   // behind the attractions so they cannot cover riders or the FAIR sign.
   c.save();
-  for (const [left, right, base] of [[177, 248, -68], [313, 354, -70], [388, 440, -64]]) {
+  for (const [left, right, base] of [[177, 248, -68], [313, 354, -70], [400, 440, -64]]) {
     const top = base - 34;
     for (const x of [left, right]) {
       oval(x, base, 4, 1.5, '#53394a77');

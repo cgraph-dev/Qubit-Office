@@ -352,3 +352,16 @@ it('keeps the riverbank route out of the creek and the moving cabins',async()=>{
   }
   expect(walking.walkable(284/4,-72/4)).toBe(false);
 });
+
+it('serves every midway seat and ride without routing under the marquee',async()=>{
+  const {fairBays,ridgeBenches}=await import('./ridge');
+  for(const [x,y] of fairBays)expect(ridgeBenches).toContainEqual([2*x,2*y]);
+  for(const [x,y] of [...fairBays,[208,-60],[420,-56],[280,-36],[364,-40]]){
+    expect(directions(520,-240,2*x,2*y).slice(-2)).toEqual([2*x,2*y]);
+    expect(directions(2*x,2*y,520,-240).slice(-2)).toEqual([520,-240]);
+  }
+  expect(walking.walkable(336/4,-60/4)).toBe(false);
+  const lane=directions(784,-240,784,-64);
+  expect(lane.slice(-2)).toEqual([784,-64]);
+  expect(lane.every((value,i)=>i%2===1||value===784)).toBe(true);
+});

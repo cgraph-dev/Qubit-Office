@@ -55,7 +55,7 @@ import { trainAt, railLines } from './railSchedule';
 import { railCar } from './rollingStock';
 import { frontageStop, zooTour } from './excursions';
 import { courtyards, birdSeats } from './courtyards';
-import { ridgeBenches, ridgePaths } from './ridge';
+import { fairBays, ridgeBenches, ridgePaths } from './ridge';
 import { excludeTraffic } from './pavement';
 import { rimNorth, headlands, margin, ridgeLife } from './headlands';
 import { turnSignal, type StreetVehicle } from './vehicles';
@@ -682,11 +682,11 @@ for (const points of ridgeLinks) trace(routes,northRows,points);
 for (const points of summitPaths) trace(routes, northRows, points);
 // The ten-unit ridge paths fit a second four-unit return beside the seats
 // and cottage thresholds. Keep the creek bridge on its existing deck.
-for (const [x,y] of [...orchardBays,[332,-80],
-  [208,-60],[420,-56],[244,-36],[280,-36],...cottages.map(({x,y})=>[x,y])]) {
+for (const [x,y] of [...orchardBays,...fairBays.slice(0,4),
+  [208,-60],[420,-56],[280,-36],...cottages.map(({x,y})=>[x,y])]) {
   trace(routes,northRows,[x,y,x+4,y,x+4,y+4,x,y+4]);
 }
-for (const [x,y] of [[364,-40],[276,-12],[484,-4]]) {
+for (const [x,y] of [[364,-40],fairBays[4],[484,-4]]) {
   trace(routes,northRows,[x,y,x+4,y,x+4,y-4,x,y-4]);
 }
 for(const line of [...bridgeRows,...lakeReturns,...harborReturns])trace(routes,northRows,line);

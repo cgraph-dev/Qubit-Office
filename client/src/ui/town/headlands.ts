@@ -30,7 +30,7 @@ import { cottagePaths, residentialPlot, residentialGround } from './residential'
 import { groundFinish } from '../../art/town/surfaces';
 import { bed, wind } from '../../art/town/horticulture';
 import { dryCoast, snowDepth, aridity } from './biomes';
-import { creekBays, creekLandings, ridgeFootpaths, ridgeBenches } from './ridge';
+import { fairBays, creekBays, creekLandings, ridgeFootpaths, ridgeBenches } from './ridge';
 import { cityWidth, roads, riverBridge } from './geography';
 import { bluffGates, parkingTrails, valleyInlet } from './summitPlan';
 import { ridgeLinks } from './mainland';
@@ -114,7 +114,7 @@ export function* headlands() {
   trail.addPath(trunk);
   ridgeTrail(c,trail,[...ridgeFootpaths,...approaches,...parkingTrails],.68,trunk);
   ridgeDecks(c);
-  const landings=[...lakeBays,...creekLandings,...orchardBays,...valleySeats];
+  const landings=[...lakeBays,...creekLandings,...orchardBays,...valleySeats,...fairBays];
   for (const [x, y] of ridgeBenches) {
     if(landings.some(([u,v])=>2*u===x&&2*v===y))continue;
     c.fillStyle = '#dbc587';
@@ -276,12 +276,29 @@ export function* headlands() {
   c.scale(.4,.4);
   bed(c,0,0,25,2);
   c.restore();
+  // The midway planks composite after terrain. Cut out the stone inlays
+  // from that layer so they survive both near and overview rendering.
+  // Reserve the queue beside the ring-toss stall.
+  const padRadius=(x:number,y:number)=>x===fairBays[2][0]&&y===fairBays[2][1]?9:13;
+  pavers.save();
+  pavers.globalCompositeOperation='destination-out';
+  for(const [x,y] of fairBays){
+    const r=padRadius(x,y);
+    pavers.beginPath();pavers.roundRect(x-r,y-7,2*r,13,3);pavers.fill();
+  }
+  pavers.restore();
+  c.save();
+  c.translate(325,-45);
+  c.scale(.48,.48);
+  bed(c,0,0,46,3);
+  c.restore();
   // Give the creek benches a level stone landing, open toward the trail.
   for(const [x,y] of landings){
+    const r=padRadius(x,y);
     c.fillStyle='#79563c';
-    c.beginPath();c.roundRect(x-13,y-7,26,13,3);c.fill();
+    c.beginPath();c.roundRect(x-r,y-7,2*r,13,3);c.fill();
     c.fillStyle=sidewalkStone(c);
-    c.beginPath();c.roundRect(x-12,y-6,24,11,2);c.fill();
+    c.beginPath();c.roundRect(x-r+1,y-6,2*r-2,11,2);c.fill();
   }
   for(const [x,y] of creekBays){
     hedge(c,x-11,y-10,x+11,y-10);
@@ -345,6 +362,7 @@ export function* headlands() {
   // raised planters and fire circle, against wind at both extremes.
   for(const [x,y,w,h] of attractions)edges.rect(x-1,y-1,w+2,h+2);
   for(const [x,y,w] of borders)edges.rect(x,y-10,w*.55+2,12);
+  edges.rect(321,-69,31,26); // marquee, feet and flower border
   edges.rect(fireRing.x-15,fireRing.y-18,30,28);
   for(const {lane,doors} of valleyRows){
     const back=valleyRear(lane);

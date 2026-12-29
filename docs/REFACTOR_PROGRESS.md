@@ -1718,3 +1718,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Move the through route outside the rotating cabins, carry the two pedestrian lanes to the paved junctions and increase following clearance on vertical bridge walks. Shift the creek and build a recessed opening under the sidewalk.
 - [x] Moved the carousel bend inland after the initial clearance check failed. Final results were 159 passing tests across 11 suites and both TypeScript projects. All six local mock residents crossed and arrived. Inspected 32 atlas and three live frames. Earlier views on left in ~/Projects/Qubit-City-Review/map-audit/verges/fairFinal.jpg and evidence in fairFinal.zip.
 - [ ] Other terrain joins, citywide vegetation clearance, dense crowds beyond this group and physical device coverage remain open.
+
+### 2026-12-29 · Midway access and verge clearance
+- [x] Separate the midway through walk from the sign, viewing seats and boarding queues. Move the obstructing seat above the swings while retaining its reservation slot. Fit gravel to the same bends as the path. Include off-centre crowns, shadows and rounded path ends in planting checks.
+- [x] 191 tests in 14 focused suites and both TypeScript projects passed. Six simulated residents crossed and arrived over 313 frames. Inspected 74 atlas views and three live captures. Trimmed visible gravel caps and narrowed the queue-side landing after close inspection. Recaptured the midway and reran the 26 hill tests and client type check successfully. Earlier views at left in ~/Projects/Qubit-City-Review/map-audit/verges/parkBelt.jpg and captures with logs in parkBelt.zip.
+- [ ] Remaining terrain seams and vegetation across the full island, denser crowds and physical device coverage remain unverified.

@@ -17,15 +17,26 @@ export function ridgeTrail(c:CanvasRenderingContext2D,trail:Path2D,paths:readonl
   const grain=mulberry32(1728);
   for(const path of paths){
     const grainScale=branches&&!branches.includes(path)?trunkScale:scale;
-    for(let i=2;i<path.length;i+=2){
-      const x=path[i-2],y=path[i-1],dx=path[i]-x,dy=path[i+1]-y;
-      const length=Math.hypot(dx,dy);
-      for(let d=0;d<length;d+=1.3){
-        const off=(grain()-.5)*17*grainScale;
+    let x=path[0],y=path[1],next=0;
+    function segment(u:number,v:number){
+      const dx=u-x,dy=v-y,length=Math.hypot(dx,dy);
+      // Keep grain spacing continuous across the short chords of a bend.
+      for(;next<length;next+=1.3){
+        const off=(grain()-.5)*12*grainScale;
         c.fillStyle=grain()<.52?'#fff5cd73':'#84543150';
-        c.fillRect(x+(dx*d-dy*off)/length,y+(dy*d+dx*off)/length,.7+grain()*1.7,.7);
+        const w=.7+grain()*1.7;
+        c.fillRect(x+(dx*next-dy*off)/length-w/2,y+(dy*next+dx*off)/length-.35,w,.7);
       }
+      next-=length;
+      x=u;y=v;
     }
+    traceBends(path,segment,(cx,cy,u,v)=>{
+      const a=x,b=y;
+      for(let j=1;j<=6;j++){
+        const t=j/6,r=1-t;
+        segment(r*r*a+2*r*t*cx+t*t*u,r*r*b+2*r*t*cy+t*t*v);
+      }
+    });
   }
   c.restore();
 }
@@ -36,15 +47,20 @@ export function trailPath(paths:readonly (readonly number[])[]){
   const p=new Path2D();
   for(const a of paths){
     p.moveTo(a[0],a[1]);
-    for(let i=2;i<a.length-2;i+=2){
-      const x=a[i],y=a[i+1],dx=x-a[i-2],dy=y-a[i-1],ex=a[i+2]-x,ey=a[i+3]-y;
-      const before=Math.hypot(dx,dy),after=Math.hypot(ex,ey);
-      const r=Math.min(11,before*.32,after*.32);
-      if(!r || dx*ex+dy*ey<0){p.lineTo(x,y);continue;}
-      p.lineTo(x-r*dx/before,y-r*dy/before);
-      p.quadraticCurveTo(x,y,x+r*ex/after,y+r*ey/after);
-    }
-    p.lineTo(a[a.length-2],a[a.length-1]);
+    traceBends(a,(x,y)=>p.lineTo(x,y),(cx,cy,x,y)=>p.quadraticCurveTo(cx,cy,x,y));
   }
   return p;
+}
+
+function traceBends(a:readonly number[],line:(x:number,y:number)=>void,
+  curve:(cx:number,cy:number,x:number,y:number)=>void){
+  for(let i=2;i<a.length-2;i+=2){
+    const x=a[i],y=a[i+1],dx=x-a[i-2],dy=y-a[i-1],ex=a[i+2]-x,ey=a[i+3]-y;
+    const before=Math.hypot(dx,dy),after=Math.hypot(ex,ey);
+    const r=Math.min(11,before*.32,after*.32);
+    if(!r || dx*ex+dy*ey<0){line(x,y);continue;}
+    line(x-r*dx/before,y-r*dy/before);
+    curve(x,y,x+r*ex/after,y+r*ey/after);
+  }
+  line(a[a.length-2],a[a.length-1]);
 }
