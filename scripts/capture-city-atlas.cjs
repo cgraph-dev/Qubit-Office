@@ -177,6 +177,10 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       if(campus==='west'){
         // Close views of the arts district and both station approaches.
         const views=[
+          ['tideStart',4632,-128,2.1],['tideHead',4752,-62,2.6],['tideBay',4900,84,2.1],
+          ['tideTerrace',5200,156,2.2],['tideRim',5484,72,2.6],['tideBend',5720,-32,2.25],
+          ['tideCape',5856,16,2.4],['tideJoin',5934,156,3.2],['tideWalk',5900,302,1.9],
+          ['tideWide',5240,72,.54],['tideBluff',4500,1080,1.7],['tideSouth',5840,1160,1.65],
           ['shelfWest',180,1470,1.35],['shelfPoint',350,1556,2.4],['shelfBay',694,1492,2.4],
           ['shelfFarm',868,1480,2.5],['shelfReef',1080,1560,3.8],['shelfSouth',1340,1576,1.3],
           ['shelfLagoon',1660,1446,2.2],['shelfReeds',1920,1536,2.2],['shelfMouth',2280,1512,1.8],
@@ -384,9 +388,9 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
             if(name.endsWith('Parking')||name==='airportWest'||name==='cityCourt')city.parking.advance(3,[]);
             c.reset();paint(x,y,t,'none',hour,z);
             frames[name+'-'+label]=canvas.toDataURL();
-            if(name==='shelfReef' && label==='day'){
+            if(['shelfReef','tideTerrace','tideJoin','tideBend'].includes(name) && label==='day'){
               c.reset();paint(x,y,t+1.9,'none',hour,z);
-              frames['shelfReef-surge']=canvas.toDataURL();
+              frames[name+'-surge']=canvas.toDataURL();
             }
             if(name==='volleyMatch' && label==='day'){
               for(const sec of [.48,2.4,4.08,4.5,5.1,143.5]){

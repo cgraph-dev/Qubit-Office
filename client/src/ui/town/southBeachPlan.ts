@@ -1,5 +1,5 @@
 import {track} from './streetTrack';
-import {lakeAxis,lakeCrossings} from './stadiumPlan';
+import {lakeAxis,lakeCrossings,lakeShore,lakeShoreStart} from './stadiumPlan';
 
 export const pierAxis=lakeAxis;
 export const volleyCourts=[4904,5104,5296,5496];
@@ -95,7 +95,7 @@ export const duneAisles=duneShades.map(({x,y},i)=>{
 });
 export const duneSeats=duneAisles.flatMap(g=>g.seats);
 // The headland and beach share a vertical tangent at the crossing.
-export const eastCape='C5904 67 5952 78 5952 156 ';
+export const eastCape='C5904 66.857 5952 78 5952 156 ';
 export const eastTide='C5952 228 5954 300 5954 374 C5954 484 5952 570 5952 636 ';
 // Follow the shore inland with a widening strip of sand. Finish under
 // the paved return so a straight closing edge never reaches the sea.
@@ -240,15 +240,30 @@ export const beachBank='M'+xy(join)+' C'+[rise,fall,crest].map(xy).join(' ')+
 const returnBank=' Q'+xy(bend)+' '+xy(crest)+' C'+[fall,rise,join].map(xy).join(' ');
 // Follow increasing distance round the headland. Average over a few
 // metres so small changes of tangent don't fold the outer foam line.
-export const waveLine=track(beachLine+returnBank).filter((_,i)=>i%3===0).map(({x,y},i,line)=>{
-  const last=line.length-1;
-  const a=line[Math.max(0,i-5)],b=line[Math.min(last,i+5)];
-  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
-  // The lighthouse headland obscures the far end of this bank.
-  // Taper the foam over open water, before it reaches the trees.
-  const exposure=Math.max(0,Math.min(1,(x-4340)/80));
-  return {x,y,nx:dy/len,ny:-dx/len,fade:Math.min(1,i/22,exposure)};
+// Work back from the cape joint so the dune, pier and driftwood retain
+// their original phase. Include the joint only once, on the beach side.
+const northBank=track(lakeShoreStart+lakeShore+eastCape);
+const strand=track(beachLine+returnBank).filter((_,i)=>i%3===0);
+// track() drops the final fractional interval. Distribute that remainder
+// across the bank rather than leaving a longer step at the cape.
+const lastNorth=northBank.at(-1)!;
+const bankLength=northBank.length-1+Math.hypot(lastNorth.x-strand[0].x,lastNorth.y-strand[0].y);
+const northSteps=Math.round(bankLength/3);
+const northPoints=Array.from({length:northSteps},(_,i)=>{
+  const d=i*bankLength/northSteps,j=Math.floor(d);
+  const a=northBank[j],b=northBank[j+1];
+  return {x:a.x+(b.x-a.x)*(d-j),y:a.y+(b.y-a.y)*(d-j)};
 });
+export const tideLine=[...northPoints,...strand].map(({x,y},i,line)=>{
+  const a=line[Math.max(0,i-5)],b=line[Math.min(line.length-1,i+5)];
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+  const step=i-northSteps;
+  const exposure=step<0?i/32:(x-4340)/80;
+  return {x,y,nx:dy/len,ny:-dx/len,fade:Math.max(0,Math.min(1,exposure)),step};
+});
+// Only the sandy strand hosts shells, the rocky spit and deck approaches.
+export const waveLine=tideLine.slice(northSteps);
+export const northTide=tideLine.slice(0,northSteps+1);
 
 // Reserve the whole tuft (blades and shadow) against walking surfaces.
 // Use projected distance, including the round ends at the fork.

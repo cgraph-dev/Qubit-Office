@@ -14,7 +14,7 @@ import { eastLimit, seaTerrace, rimGardens, lakeCourts, lakeGardens, lakeHomes, 
 import { gardenFence, hedge, grove } from './gardenStreets';
 import { track } from './streetTrack';
 import { mulberry32 } from '../../../../shared/hash';
-import { crossings } from './southBeachPlan';
+import { crossings, northTide } from './southBeachPlan';
 import { jet } from '../../art/town/flight';
 import { tools } from '../../world/render/drawingTools';
 import { strokeStadiumRoads, airportLink, channelDeck, lookoutWalk, stadiumCircuit, stadiumRing, stadiumWalks } from './expansion';
@@ -102,6 +102,31 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
   const room=canopyClearance(c,[{path:paving,radius:17},{path:road,radius:26},{path:trail,radius:18},
     {path:saddle,radius:1,solid:true}]);
   c.save();
+  // Use the exposed contour for grouped rock gardens in the narrow strip
+  // between high water and the coastal walk. Exclude both the terrace and
+  // the taper into the sand. Keep a separate seed from the taller trees.
+  const ledges=new Path2D();
+  for(const {x,y,nx,ny,step} of northTide){
+    if(step%4 || step>-45 || x<4600 || Math.sin(step*.092)+Math.cos(step*.053)<.43)continue;
+    const random=mulberry32(51921+step);
+    const depth=10+random()*5;
+    const a=x-nx*depth,b=y-ny*depth;
+    if(a>seaTerrace.west-24 && a<seaTerrace.east+24 && b>seaTerrace.level-41)continue;
+    if(!room(a,b+3,17,14))continue;
+    ledges.rect(a-8,b-10,16,13);
+    const stone=streetProp('rock',a,b,Math.floor(random()*4));
+    const k=.38+random()*.28;
+    oval(a,b+1,7,2,'#293d4059');
+    c.drawImage(stone.canvas,a-stone.ax*k,b-stone.ay*k,stone.width*k,stone.height*k);
+    const side=random()<.5?1:-1;
+    for(let i=0;i<5;i++){
+      const u=a+side*(3+i),h=2+5*random();
+      c.beginPath();c.moveTo(u-1,b);c.lineTo(u+side*1.3,b-h);c.lineTo(u+1,b);
+      c.fillStyle=i%2?'#497c49':'#afc451';c.fill();
+      if(i===2 && random()>.4)oval(u+side,b-h,1.3,1,'#ffe8ac');
+    }
+  }
+  const ledgeRoom=canopyClearance(c,[{path:ledges,radius:1,solid:true}]);
   // Test the root against land, leaving the full crown above the coast.
   for(let y=-headlandNorth;y<760;y+=11){
     if(m.f+(y+12)*m.d<0||m.f+(y-60)*m.d>c.canvas.height)continue;
@@ -142,6 +167,7 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
         c.lineWidth=2*(11*size+4);
         if(fringe && c.isPointInStroke(shore,p.x,p.y))continue;
         if(!room(a,b+3*size,22*size,14*size))continue;
+        if(a>4560&&!ledgeRoom(a,b+3*size,22*size,14*size))continue;
         const rock=streetProp('rock',a,b,Math.floor(rand()*4));
         c.drawImage(rock.canvas,a-rock.ax*size,b-rock.ay*size,rock.width*size,rock.height*size);
         const dir=rand()<.5?1:-1;
@@ -175,6 +201,7 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
       const k=low ? .48+size*.38 : size*(.58+.42*maturity);
       if(distance<Math.max(s.ax,s.width-s.ax)*k+4)continue;
       if(!fitsPlant(room,s,a,b,k))continue;
+      if(a>4560&&!fitsPlant(ledgeRoom,s,a,b,k))continue;
       c.drawImage(s.canvas,a-s.ax*k,b-s.ay*k,s.width*k,s.height*k);
     }
   }

@@ -115,10 +115,13 @@ export const lakeOutline = 'M5044 520 C5064 416 5116 376 5176 440 Q5200 468 5232
 
 // Follow the road bends around the cove. The seaward walk returns
 // across the east zebra to meet the inner loop.
+// The sea walk and eastern cape share the same high-water contour.
+// Opposing handles at each knot keep the shallow shelf tangent to land.
+export const lakeShoreStart='M4564 -184 ';
 export const lakeShore =
-  'C4600 -128 4680 -132 4740 -76 C4804 4 4820 104 4952 88 '+
-  'C5060 64 5100 148 5180 124 C5280 96 5408 148 5484 68 '+
-  'C5592 12 5744 -116 5856 12 ';
+  'C4600 -101.2 4680 -136 4740 -76 C4810 -6 4820 110 4952 88 '+
+  'C5060 70 5100 148 5180 124 C5280 94 5400 124 5484 68 '+
+  'C5592 -4 5744 -116 5856 12 ';
 export const seaWalk=[
   4472,-72,4568,-44,4660,-36,4720,32,4784,144,4892,184,
   4992,196,5104,212,5200,204,5304,216,5408,188,5460,176,
@@ -134,6 +137,21 @@ export const seaTerrace={
   seats:[-52,52].map(d=>[lakeAxis+d,level-16] as const),
   lights:[lakeAxis-86,lakeAxis,lakeAxis+86].map(x=>[x,level-16] as const),
 };
+
+// Round the long promenade bends inside the pavement. Keep the terrace,
+// zebras and the short final return pinned to their navigation nodes.
+export const seaPaving=seaWalk.reduce((path,x,i)=>{
+  if(i%2)return path;
+  const y=seaWalk[i+1];
+  if(i===0)return 'M'+x+' '+y;
+  if(i>=seaWalk.length-6 || lakeCrossings.includes(x) || x===west || x===east)return path+' L'+x+' '+y;
+  const trim=(j:number)=>{
+    const dx=seaWalk[j]-x,dy=seaWalk[j+1]-y;
+    const k=Math.min(.38,24/Math.hypot(dx,dy));
+    return (x+dx*k).toFixed(3)+' '+(y+dy*k).toFixed(3);
+  };
+  return path+' L'+trim(i-2)+' Q'+x+' '+y+' '+trim(i+2);
+},'');
 
 export const lakeHomes=lakeCrossings.flatMap((gate,index)=>[52,120,188].map((offset,i)=>({
   x:gate+(index?offset:-offset),y:524,lane:552,district:i%2?'homes' as const:'suburb' as const,

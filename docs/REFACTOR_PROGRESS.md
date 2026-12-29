@@ -1783,3 +1783,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Stop touring on bench focus and frame the seat above the activity feed. Checked arrow navigation back to the vacant right side, the indicator position and full state after rebooking in the local 16-agent Chrome trial.
 - [x] 336 tests across 17 suites, both TypeScript projects and the desktop trial passed. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/gardenShelf.zip.
 - [ ] Physical devices and island borders outside the sampled views remain unverified.
+
+### 2026-12-29 · Northern terrace and eastern cape
+- [x] Continue moving crests and shallow water around the cape. Shape the promenade inside its existing walking corridor, retain all four junctions and reserve the rock gardens against surrounding paths and trees.
+- [x] Initial checks caught a fractional sampling gap at the cape (358/360). Redistributed the remainder and corrected the visible sand stroke ending on grass. Final run passed 361 tests in 18 suites and both TypeScript projects.
+- [x] Inspected 12 day/night pairs and three additional wave phases in Chrome. The initial cape and corrected captures are in ~/Projects/Qubit-City-Review/map-audit/verges/eastTide.zip.
+- [ ] Physical devices and unreviewed northern airport and stadium shoreline segments remain outside this pass.

@@ -1,7 +1,7 @@
 import { track } from './streetTrack';
 import { expect, it } from 'vitest';
 import { directions, height, lots, network } from './harbor';
-import { marketAisle, waveLine, duneWalk, dunePalms, duneShades, parkBend, parkTurn, crossings, marketSites, pierAxis, pierEnd, sandGates, southSeats, southWalks, surfY } from './southBeachPlan';
+import { marketAisle, tideLine, waveLine, duneWalk, dunePalms, duneShades, parkBend, parkTurn, crossings, marketSites, pierAxis, pierEnd, sandGates, southSeats, southWalks, surfY } from './southBeachPlan';
 
 it('keeps new beach routes on the grid, with stalls clear of entrances',()=>{
   for(const path of southWalks)for(const value of path)expect(value%4).toBe(0);
@@ -74,7 +74,8 @@ it('fits the parkway trees between the crossing sidewalks and the two public pat
 });
 
 it('carries the tide continuously around the headland and out toward open water',()=>{
-  expect(waveLine[0]).toMatchObject({x:5952,y:156,fade:0});
+  expect(tideLine[0]).toMatchObject({x:4564,y:-184,fade:0});
+  expect(waveLine[0]).toMatchObject({x:5952,y:156,fade:1});
   expect(waveLine.at(-1)?.fade).toBe(0);
   expect(waveLine.filter(p=>p.y<640).every(p=>p.nx>.9)).toBe(true);
   const pier=waveLine.find(p=>Math.abs(p.x-pierAxis)<2);
@@ -401,12 +402,12 @@ it('links all ten east bend loungers to the curved walk without crossing vegetat
 it('joins the cape and dune on the same shoreline with palms rooted above high water',async()=>{
   const {capeBank,capeTufts,capeStart,eastCape,eastTide,palmFeet}=await import('./southBeachPlan');
   const {districtShore}=await import('./expansion');
-  const {seaWalk,eastLimit}=await import('./stadiumPlan');
+  const {seaPaving,eastLimit}=await import('./stadiumPlan');
   expect(districtShore).toContain(eastCape+eastTide);
   const cape=track(capeStart+eastCape);
   expect(Math.abs(cape.at(-1)!.angle-Math.PI/2)).toBeLessThan(.03);
   expect(Math.abs(waveLine[0].ny)).toBeLessThan(.03);
-  const pavement=track('M'+seaWalk.slice(0,2).join(' ')+seaWalk.slice(2).map((u,i)=>(i%2?' ':' L')+u).join(''));
+  const pavement=track(seaPaving);
   for(const [i,p] of capeBank.entries()){
     if(i)expect(p.width).toBeGreaterThanOrEqual(capeBank[i-1].width);
   }
@@ -450,5 +451,36 @@ it('lines up the lookout piles with the deck corners and the walking axis',async
   for(const x of lookoutPiles){
     expect(outline.some(p=>p.x===x && p.y===lookout.bottom)).toBe(true);
     expect(surfY(x)).toBeLessThan(lookout.top);
+  }
+});
+
+it('carries unbroken high water past the northern terrace into the dune coast',async()=>{
+  const {northTide}=await import('./southBeachPlan');
+  const {seaPaving,eastLimit}=await import('./stadiumPlan');
+  const path=track(seaPaving);
+  const joint=northTide.length-1;
+  expect(tideLine[joint]).toBe(waveLine[0]);
+  expect(tideLine.filter(p=>p.step===0)).toHaveLength(1);
+  let minTurn=1,clearance=Infinity;
+  for(let i=1;i<=joint+10;i++){
+    const p=tideLine[i],prev=tideLine[i-1];
+    minTurn=Math.min(minTurn,p.nx*prev.nx+p.ny*prev.ny);
+    expect(Math.hypot(p.x-prev.x,p.y-prev.y)).toBeCloseTo(3,1);
+    expect(p.x+29*p.nx).toBeLessThan(eastLimit);
+    if(i>32)expect(p.fade).toBe(1);
+    for(const q of path)clearance=Math.min(clearance,Math.hypot(q.x-p.x,q.y-p.y));
+  }
+  expect(minTurn).toBeGreaterThan(.99);
+  expect(clearance).toBeGreaterThan(18);
+});
+
+it('keeps the curved promenade on the pedestrian grid and its four junctions pinned',async()=>{
+  const {seaPaving,seaWalk,seaTerrace,lakeCrossings}=await import('./stadiumPlan');
+  const path=track(seaPaving);
+  for(let i=0;i<seaWalk.length;i+=2){
+    const x=seaWalk[i],y=seaWalk[i+1];
+    const distance=Math.min(...path.map(p=>Math.hypot(p.x-x,p.y-y)));
+    const pinned=lakeCrossings.includes(x)||x===seaTerrace.west||x===seaTerrace.east;
+    expect(distance,[x,y].join(',')).toBeLessThan(pinned?1:6);
   }
 });

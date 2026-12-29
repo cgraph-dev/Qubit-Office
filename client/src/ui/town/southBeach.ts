@@ -12,7 +12,7 @@ import { coconut } from './palm';
 import { drawStall, beachCounters, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
-import { sandEdge, capeTufts, beachSand, pierTop, lookoutPiles, palmFeet, duneAisles, loungerRows, courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, duneGrassFits, duneShades, marketPalms, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
+import { tideLine, northTide, sandEdge, capeTufts, beachSand, pierTop, lookoutPiles, palmFeet, duneAisles, loungerRows, courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, duneGrassFits, duneShades, marketPalms, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
@@ -220,7 +220,10 @@ export function southBeachGround(c:C){
     const wash=c.createLinearGradient(surfWest,surfY(surfWest),5952,94);
     const clear=color.slice(0,7)+'00';
     wash.addColorStop(0,clear);wash.addColorStop(.045,color);
-    wash.addColorStop(.97,color);wash.addColorStop(1,clear);
+    // The diagonal wash reaches the cape before its gradient endpoint.
+    // Fade the entire stroke (including its round cap) while the bank is
+    // still grass, and bring it back as the sandy strip widens.
+    wash.addColorStop(.925,color);wash.addColorStop(.966,clear);
     c.lineWidth=width;c.strokeStyle=wash;c.stroke(edge);
   }
   // Close around open water so the shallow-water tint cannot spill onto
@@ -553,8 +556,26 @@ function pileRipples(c:C,t:number,x:number,y:number){
   }
 }
 
+// Render the rocky bank before the walk and its vegetation. The shelf
+// tapers at both ends and hands over to the dune wash around the cape.
+let northShelves: {path:Path2D;tint:string}[]|undefined;
+export function northShallows(c:C){
+  northShelves??=([[31,'#28aaa94d'],[19,'#54dfce61'],[11,'#99ffe64d']] as const).map(([depth,tint])=>{
+    const path=new Path2D();
+    for(const {x,y,nx,ny,fade,step} of northTide){
+      const taper=Math.min(fade,-step/54);
+      const width=depth*taper*(.83+.12*Math.sin(step*.07)+.05*Math.cos(step*.2));
+      path.lineTo(x+nx*width,y+ny*width);
+    }
+    for(let i=northTide.length-1;i>=0;i--)path.lineTo(northTide[i].x,northTide[i].y);
+    path.closePath();
+    return {path,tint};
+  });
+  for(const band of northShelves){c.fillStyle=band.tint;c.fill(band.path)}
+}
+
 export function southBeachLife(c:C,t:number,night:number){
-  if(!visible(c,156))return;
+  if(!visible(c,-224))return;
   const view=c.getTransform();
   for(const [i,x] of marketSites.entries()){
     if((x+90)*view.a+view.e<0||(x-90)*view.a+view.e>c.canvas.width)continue;
@@ -601,24 +622,21 @@ export function southBeachLife(c:C,t:number,night:number){
   }
   for(let j=0;j<3;j++){
     const color=['#ffffffe0','#dcffffaa','#9afff280'][j];
-    // Fade the crests independently at the cape. Pulling their offsets
-    // to zero made three lines meet in a bright spike on the waterline.
-    if(top<222 && right>5900){
-      const wash=c.createLinearGradient(0,156,0,222);
-      wash.addColorStop(0,color.slice(0,7)+'00');wash.addColorStop(1,color);
-      c.strokeStyle=wash;
-    }else c.strokeStyle=color;
+    c.strokeStyle=color;
     c.lineWidth=1.5+j*.3;c.beginPath();
     let connected=false;
-    for(let i=0;i<waveLine.length;i++){
-      const {x,y,nx,ny,fade}=waveLine[i];
+    for(const {x,y,nx,ny,fade,step:i} of tideLine){
       if(x<left||x>right||y<top||y>bottom||fade===0){
         connected=false;continue;
       }
       const phase=i*.09-t*.97+j*2;
-      const offset=(y<222?1:fade)*(4+j*10+Math.sin(i*.18+t*1.6+j)*2+Math.sin(phase)*3);
+      const swell=Math.sin(i*.18+t*1.6+j)*2+Math.sin(phase)*3;
+      // The north bank has a stone lip. Keep the inner wash outside it
+      // and gradually lower the crest onto the sand at the cape.
+      const lip=Math.min(1,Math.max(0,-i/40));
+      const offset=(i<0?1:fade)*(4+j*10+swell+lip*(6-j*2-.45*swell));
       const u=x+nx*offset,v=y+ny*offset;
-      if(Math.abs(u-pierAxis)<20||Math.cos(phase)+1.2<j*.44+(y<222?0:1-fade)){
+      if((i>=0 && Math.abs(u-pierAxis)<20)||Math.cos(phase)+1.2<j*.44+2.2*(1-fade)){
         connected=false;continue;
       }
       if(connected)c.lineTo(u,v);else c.moveTo(u,v);

@@ -8,10 +8,10 @@ import { campusParking } from './parkingPlan';
 import { dunePaving, duneWalk, marketWalk, deckPaths } from './southBeachPlan';
 import { expressArrows } from './roadMarkings';
 import { terminalY,terminalCrossings,airportStop } from './terminalPlan';
-import { tennisGates, seaTerrace, lakeCourts, lakeRim, stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate, lakeSpine, lakeDeckPaths } from './stadiumPlan';
+import { tennisGates, seaWalk, seaPaving, seaTerrace, lakeCourts, lakeRim, stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate, lakeSpine, lakeDeckPaths } from './stadiumPlan';
 import { edgedWalk } from './walkEdges';
 import { railing, campusYards, hedge, gardenFence, grove } from './gardenStreets';
-import { southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
+import { northShallows, southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
 import { eastLimit } from './stadiumPlan';
 import { lakeBridge, coastalBelt, eastCampus, stadiumCrossings, raceDay } from './eastCampus';
 import { campusBuildings } from './campusBuildings';
@@ -108,6 +108,7 @@ export function districtGround(layers: StreetLayer[]) {
     if(tennisGates.includes(line)){
       porches.moveTo(line[0],line[1]);porches.lineTo(line[2],line[3]);continue;
     }
+    if(line===seaWalk){walks.addPath(new Path2D(seaPaving));continue;}
     if(line===duneWalk){
       for(let i=0;i<dunePaving.length;i+=2)dunePath.lineTo(dunePaving[i],dunePaving[i+1]);
       continue;
@@ -209,6 +210,7 @@ export function districtGround(layers: StreetLayer[]) {
     lotFloor(c,'grass',fx-fw/2-14,fy-fh-14,fw+28,fh+28,14);
     grove(c,4400,652,4510,690);
     c.restore();
+    northShallows(c);
     southBeachGround(c);
     coastalBelt(c,shore,walks);
     eastCampus(c);
