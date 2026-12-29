@@ -1,6 +1,6 @@
 import { edgedWalk } from './walkEdges';
 import { gardenFence, grove, hedge } from './gardenStreets';
-import { bluffSpurs, bluffWalks, bluffLights, bluffRails, bluffDecks, hillCircuit,hillEast,hillWest,hillLip,hillAvenue,hillBlocks,hillCrossings,hillHomes,hillRoad,hillWalks } from './hillPlan';
+import { bluffSpurs, bluffWalks, bluffLights, bluffRails, bluffDecks, hillCircuit,hillEast,hillWest,hillLip,hillAvenue,hillBlocks,hillCrossings,hillHomes,hillRoad,hillWalks,hillPorches } from './hillPlan';
 import { streetSurface,paintSurface } from './sidewalks';
 import { asphalt,sidewalkStone } from './streetMaterials';
 import { streetProp } from './streetProps';
@@ -18,7 +18,7 @@ export function hillGround(c:C){
   const walks=new Path2D();
   for(const line of hillWalks){
     // Timber owns these paths, including the ramps up from the sidewalk.
-    if(bluffWalks.includes(line)||bluffSpurs.includes(line))continue;
+    if(hillPorches.includes(line)||bluffWalks.includes(line)||bluffSpurs.includes(line))continue;
     const [x,y,...rest]=line;
     walks.moveTo(x,y);
     for(let i=0;i<rest.length;i+=2)walks.lineTo(rest[i],rest[i+1]);
@@ -109,10 +109,29 @@ export function hillGround(c:C){
     }
     c.restore();
   }
-  c.beginPath();
-  c.ellipse(402,-288,38,30,0,0,Math.PI*2);
+  // Continue the same world-aligned pavers through the four seat bays.
   c.fillStyle=stone;
-  c.fill();
+  c.fillRect(356,-328,92,80);
+  c.save();
+  c.translate(402,-288);
+  for(const [radius,color] of [[32,'#81634a'],[31,'#fff0c7'],[30,'#d7b688'],
+    [29,'#f3d9ae'],[24,'#ae805e'],[23,'#ffe7b9']] as const){
+    c.fillStyle=color;
+    c.beginPath();
+    c.ellipse(0,0,radius,radius*.79,0,0,Math.PI*2);
+    c.fill();
+  }
+  c.lineWidth=.6;
+  for(let i=0;i<32;i++){
+    const angle=i*Math.PI/16;
+    const dx=Math.cos(angle),dy=.79*Math.sin(angle);
+    c.strokeStyle='#a9825e';
+    c.beginPath();
+    c.moveTo(dx*24,dy*24);
+    c.lineTo(dx*30,dy*30);
+    c.stroke();
+  }
+  c.restore();
   // The garden is continuous behind the houses, split only by the public paths.
   for(const [l,t,r,b] of hillBlocks){
     if(l===288 && b===-248){
@@ -122,8 +141,19 @@ export function hillGround(c:C){
       lotFloor(c,'grass',l+7,t+7,r-l-14,b-t-14,6);
     }
   }
+  // The extra passing node is inside the porch, not a second paving strip.
+  for(const {x,y,lane} of hillHomes){
+    c.fillStyle='#77503e';
+    c.fillRect(x-9,y,18,lane-7-y);
+    for(let v=y;v<lane-7;v+=3){
+      c.fillStyle='#ca8752';
+      c.fillRect(x-8,v,16,2.6);
+      c.fillStyle='#f6c982';
+      c.fillRect(x-8,v,16,.65);
+    }
+  }
   basin(c,402,-288);
-  for(const x of [310,468])for(const y of [-299,-262])bed(c,x,y,26,2);
+  for(const x of [309,469])for(const y of [-296,-257])bed(c,x,y,26,2);
   c.restore();
 }
 
@@ -145,15 +175,15 @@ export function hillPlanting(c:C){
   };
   for(const [l,t,r,b] of hillBlocks){
     if(l===288&&b===-248){
-      for(const x of [314,338,466,490])for(const y of [-302,-265])tree(x,y,x===338||x===466,.57);
+      for(const x of [310,334,470,494])for(const y of [-300,-261])tree(x,y,x===334||x===470,.43);
       continue;
     }
     // Trees and hedges frame the rear gardens and the narrow side yards.
     gardenFence(c,l+9,r-9,t+13);
-    grove(c,l+7,t+5,r-7,t+27);
+    grove(c,l+8,t+8,r-8,t+27);
     for(const x of [l+13,r-13]){
       hedge(c,x,t+28,x,t+64);
-      grove(c,x-8,t+19,x+8,t+62);
+      grove(c,x-6,t+19,x+6,t+62);
     }
     for(const {x,lane} of hillHomes.filter(h=>h.lane===b&&h.x>l&&h.x<r)){
       c.save();

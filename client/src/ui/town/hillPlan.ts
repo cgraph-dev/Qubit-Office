@@ -13,6 +13,8 @@ export const hillWalks:number[][]=[
   [4,-504,800,-504,800,-200,4,-200,4,-504],
   [260,-200,260,-104], [596,-200,596,-192], [800,-200,832,-168,832,-148],
 ];
+export const hillPorches:number[][]=[];
+export const fountainSeats=[[368,-308],[436,-308],[368,-264],[436,-264]] as const;
 export const hillCrossings:number[][]=[];
 export const hillBlocks:number[][]=[];
 export const hillHomes:{x:number;y:number;lane:number;district:'suburb'|'homes'}[]=[];
@@ -29,13 +31,25 @@ for(const lane of [-376,-248]){
     if(left===288 && lane===-248){
       for(const x of [356,448])hillWalks.push([x,top,x,lane]);
       hillWalks.push([left,-288,356,-288],[448,-288,right,-288]);
+      // Stay outside the stone lip even at the inside of a diagonal step.
+      for(const side of [-1,1]){
+        const y=-288+24*side;
+        hillWalks.push([356,-288,372,-288,380,-288+16*side,392,y,416,y,
+          424,-288+16*side,432,-288,448,-288],[mid,y,mid,-288+40*side]);
+      }
+      for(const [x,y] of fountainSeats){
+        const edge=x<mid?356:448;
+        hillWalks.push([edge,y,x,y,x,y+4,edge,y+4]);
+      }
       continue;
     }
     const row=left===288?[324,376,428,480]:[left+40,left+92,left+144];
     row.forEach((x,i)=>{
       const y=lane-16;
       hillHomes.push({x,y,lane,district:(i+(lane===-248?1:0))%2?'homes':'suburb'});
-      hillWalks.push([x,lane,x,y,x+4,y,x+4,y+4,x,y+4]);
+      const porch=[x,lane,x,y,x+4,y,x+4,y+4,x,y+4];
+      hillPorches.push(porch);
+      hillWalks.push(porch);
     });
   }
 }

@@ -227,3 +227,17 @@ it('links the back parking walk directly to both summit paths and the two bluff 
     expect(path.filter((_,j)=>j%2).every(z=>z<=-1056)).toBe(true);
   }
 });
+
+it('crosses the fountain garden without cutting through the basin or seat bays',async()=>{
+  const {fountainSeats}=await import('./hillPlan');
+  for(const [x,y] of [[288,-288],[404,-328]]){
+    const target=[2*(x===288?516:x),2*(-576-y)];
+    const path=directions(x*2,y*2,target[0],target[1]);
+    expect(path.slice(-2)).toEqual(target);
+    for(let i=0;i<path.length;i+=2){
+      const u=path[i]/2,v=path[i+1]/2;
+      expect(Math.hypot((u-402)/22,(v+288)/18)).toBeGreaterThan(1);
+      expect(fountainSeats).not.toContainEqual([u,v]);
+    }
+  }
+});
