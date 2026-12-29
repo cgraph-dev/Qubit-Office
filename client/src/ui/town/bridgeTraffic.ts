@@ -38,3 +38,11 @@ export function bridgeTraffic(width:number,northRows:number){
     return costs.get(key)??0;
   };
 }
+
+// Queue the occupied edge as well as future steps while crossing or
+// merging. Include the first approach cell at each end of the deck.
+export function onBridgeApproach(x:number,y:number){
+  if(y>=0)return false;
+  return pedestrianBridges.some(([a,b,u,v])=>
+    x>=2*a-16&&x<=2*u+16&&y>=2*b-16&&y<=2*v+16);
+}

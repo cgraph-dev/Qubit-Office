@@ -1,3 +1,4 @@
+import { onBridgeApproach } from './bridgeTraffic';
 import { hillAvenue, hillCrossings } from './hillPlan';
 import { stationCrossing, stationWarning } from './railSchedule';
 import { resortCrossings } from './expansion';
@@ -483,14 +484,32 @@ export function traffic<T extends Point>(
 
 // Reserve the next few directed steps, including bends. Opposing walkers
 // can pass, and identical departures use stable roster order to break ties.
-export function queueWalkers<T extends Pedestrian>(walkers: Iterable<T>) {
+export function queueWalkers<T extends Pedestrian>(walkers: Iterable<T>, controlled?: T) {
   const held = new Set<T>();
   const steps = new Map<string, { walker: T; distance: number }>();
   for (const walker of walkers) {
     const { route, x, y } = walker;
     if (!route.length) continue;
     let distance = Math.hypot(route[0] - x, route[1] - y);
-    for (let i = 0; i + 3 < route.length && distance < 32; i += 2) {
+    const deck=onBridgeApproach(x,y);
+    // A fast visitor can travel 24 units during the longest update.
+    // Leave room for that stride plus one standing character.
+    const lookahead=deck&&walker===controlled?48:32;
+    if(deck && distance>0 && distance<=8 && (x===route[0]||y===route[1])){
+      const fromX=route[0]-8*Math.sign(route[0]-x);
+      const fromY=route[1]-8*Math.sign(route[1]-y);
+      const key=fromX+','+fromY+'>'+route[0]+','+route[1];
+      const first=steps.get(key);
+      // Negative progress puts an actual occupant before a future request,
+      // regardless of the order in which the two walkers were enumerated.
+      if(first && first.distance<=distance-8){
+        held.add(walker);
+        continue;
+      }
+      if(first)held.add(first.walker);
+      steps.set(key,{walker,distance:distance-8});
+    }
+    for (let i = 0; i + 3 < route.length && distance < lookahead; i += 2) {
       const key = route[i] + ',' + route[i + 1] + '>' + route[i + 2] + ',' + route[i + 3];
       const first = steps.get(key);
       if (first && first.distance <= distance) {

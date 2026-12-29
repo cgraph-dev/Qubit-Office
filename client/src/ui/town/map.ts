@@ -2673,7 +2673,9 @@ export function cityMap(
     const serviceHold=serviceTraffic(clock,incident,bypass), gatesClosed=tideTraffic(clock);
     const hold=classic?undefined:(p:Parameters<typeof serviceHold>[0])=>gatesClosed(p)||serviceHold(p);
     const walkers = [...crowd.values()];
-    const queued = queueWalkers([...walkers, ...outdoorLocals, ...(!classic && !onboard ? [me] : [])]);
+    const visitorWalking = !classic && !onboard;
+    const queued = queueWalkers([...walkers, ...outdoorLocals, ...(visitorWalking ? [me] : [])],
+      visitorWalking ? me : undefined);
     if (boarding.size) {
       for (const [person, offset] of queuePlatforms(boarding, queued)) person.curbOffset = offset;
     }

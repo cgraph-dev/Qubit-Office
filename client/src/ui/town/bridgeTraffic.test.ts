@@ -30,3 +30,36 @@ for(const [x,y,u,v] of pedestrianBridges){
     }
   });
 }
+
+it('reserves an occupied final step even when the fast follower is processed first',()=>{
+  const front={x:156,y:-80,route:[160,-80]};
+  const behind={x:112,y:-80,route:[120,-80,128,-80,136,-80,144,-80,152,-80,160,-80]};
+  const opposing={x:160,y:-96,route:[152,-96,144,-96]};
+  for(const order of [[front,behind,opposing],[opposing,behind,front]]){
+    expect([...queueWalkers(order,behind)]).toEqual([behind]);
+    expect(queueWalkers(order).size).toBe(0);
+  }
+  expect(queueWalkers([behind,opposing],behind).size).toBe(0);
+});
+
+for(const [x,y,u,v] of pedestrianBridges){
+  it('clears two groups with a fast follower and staggered updates at '+x+','+y,()=>{
+    const dx=Math.sign(u-x),dy=Math.sign(v-y);
+    const group=[1,-1].flatMap(sign=>[0,1,2].map(rank=>{
+      const a=sign>0?x:u,b=sign>0?y:v;
+      const start=(2-rank)*32*sign,end=-rank*32*sign;
+      const sx=2*a+dx*start-dy*8*sign,sy=2*b+dy*start+dx*8*sign;
+      const tx=2*(x+u-a)+dx*end-dy*8*sign,ty=2*(y+v-b)+dy*end+dx*8*sign;
+      return {x:sx,y:sy,tx,ty,route:directions(sx,sy,tx,ty)};
+    }));
+    for(let i=0;i<600&&group.some(p=>p.route.length);i++){
+      const held=queueWalkers(i%2?group:[...group].reverse(),group[2]);
+      for(const p of group)if(!held.has(p)&&p.route.length)
+        advanceWalker(p,[.25,1/30,1/60][i%3],p===group[2]);
+      for(let j=0;j<group.length;j++)for(const p of group.slice(j+1)){
+        expect(Math.hypot(group[j].x-p.x,group[j].y-p.y)).toBeGreaterThanOrEqual(15.99);
+      }
+    }
+    for(const p of group)expect([p.x,p.y,...p.route]).toEqual([p.tx,p.ty]);
+  });
+}
