@@ -1,3 +1,4 @@
+import { deckRadius } from './deckProfile';
 import { lamp } from '../../art/town/lamp';
 
 type C=CanvasRenderingContext2D;
@@ -5,7 +6,7 @@ export const creekDecks=[
   {x:40,y:-44,length:56,vertical:false},
   {x:260,y:-172,length:56,vertical:true},
 ] as const;
-export const creekHalfWidth=10;
+
 const upper=[420,-194,378,-106,148,-175,90,-85] as const;
 const lower=[90,-85,55,-52,69,5] as const;
 export const creekChannel='M'+upper.slice(0,2).join(' ')+' C'+upper.slice(2).join(' ')+' Q'+lower.slice(2).join(' ');
@@ -50,7 +51,7 @@ export function creekSample(phase:number,offset:number){
 // The horizontal span sits on a bend, so its midpoint is not the flow axis.
 export const creekOutflows=creekDecks.map(({x,y,vertical,length})=>{
   const across=(p:{x:number,y:number})=>vertical?x-p.x:p.y-y;
-  const edge=creekHalfWidth+5;
+  const edge=deckRadius(vertical)+5;
   const i=current.findIndex((p,i)=>{
     const along=vertical?p.y-y:p.x-x;
     return i>0 && along>=0 && along<=length && across(p)>=edge && across(current[i-1])<edge;
@@ -70,7 +71,7 @@ export function wakePoint(start:number,i:number,t:number){
 export function underDeck(x:number,y:number,margin:number){
   return creekDecks.some(d=>{
     const along=d.vertical?y-d.y:x-d.x,across=d.vertical?x-d.x:y-d.y;
-    return along>=-margin&&along<=d.length+margin&&Math.abs(across)<=creekHalfWidth+margin;
+    return along>=-margin&&along<=d.length+margin&&Math.abs(across)<=deckRadius(d.vertical)+margin;
   });
 }
 
@@ -105,7 +106,7 @@ export function creekTimber(c:C){
   c.save();
   c.beginPath();
   for(const {x,y,length,vertical} of creekDecks){
-    const w=creekHalfWidth;
+    const w=deckRadius(vertical);
     if(vertical)c.rect(x-w+4,y,2*w,length);
     else c.rect(x,y-w+4,length,2*w);
   }
@@ -118,7 +119,7 @@ export function creekTimber(c:C){
     c.save();
     c.translate(x,y);
     if(vertical)c.rotate(Math.PI/2);
-    const w=creekHalfWidth;
+    const w=deckRadius(vertical);
     c.fillStyle='#29273547';
     c.fillRect(0,-w-1,length,2*w+2);
     // Taper the thresholds to the gravel width. The upper landing joins stone.
@@ -126,7 +127,7 @@ export function creekTimber(c:C){
       c.save();c.translate(end,0);
       if(!end)c.scale(-1,1);
       for(let j=0;j<3;j++){
-        const span=w-j;
+        const span=w-j*(vertical?1:3);
         c.fillStyle='#594237';c.fillRect(j*2,-span,2,2*span);
         c.fillStyle=vertical&&!end?'#dec49a':'#c48c5c';
         c.fillRect(j*2,-span+.6,1.7,2*span-1.2);
@@ -186,7 +187,7 @@ export function creekLife(c:C,t:number,night:number){
     c.restore();
   }
   if(night>.01)for(const {x,y,length,vertical} of creekDecks){
-    for(const a of [0,length])for(const d of [-creekHalfWidth,creekHalfWidth])
+    for(const a of [0,length])for(const d of [-deckRadius(vertical),deckRadius(vertical)])
       lamp(c,x+(vertical?-d:a),y+(vertical?a:d),11,night*.78);
   }
   c.restore();

@@ -1,3 +1,8 @@
+import { deckRadius, laneRise } from './deckProfile';
+import { groundPitch } from '../../art/town/projection';
+import { cityScale } from '../../art/town/cityScale';
+import { bridgeLabelSide } from './bridgeTraffic';
+import { crossingDepth } from './yielding';
 import { expect,it } from 'vitest';
 import { pedestrianBridges } from './bridgeTraffic';
 import { directions,walking } from './harbor';
@@ -61,5 +66,32 @@ for(const [x,y,u,v] of pedestrianBridges){
       }
     }
     for(const p of group)expect([p.x,p.y,...p.route]).toEqual([p.tx,p.ty]);
+  });
+}
+
+for(const [a,b,u,v] of pedestrianBridges){
+  it('keeps projected feet, sorting and captions inside the deck at '+a,()=>{
+    const vertical=a===u;
+    const feet=(x:number,y:number)=>crossingDepth({x,y,route:[]});
+    if(vertical){
+      expect(feet(a*2+8,b+v)).toBe(b+v);
+      return;
+    }
+    const rear=feet(a+u,b*2-8),front=feet(a+u,b*2+8);
+    expect((front-rear)*groundPitch).toBeGreaterThan(cityScale.standingHeight);
+    expect(bridgeLabelSide(a+u,rear)).toBe('above');
+    expect(bridgeLabelSide(a+u,front)).toBe('below');
+    for(const dir of [-1,1]){
+      const y=b*2+dir*8;
+      expect(feet(2*a,y)).toBe(y);
+      expect(feet(2*u,y)).toBe(y);
+      for(let x=2*a;x<=2*u;x++){
+        const depth=feet(x,y);
+        expect(depth).toBe(crossingDepth({x,y,route:[x+dir*8,y]}));
+        expect(Math.abs(depth-b*2)).toBeLessThan(2*deckRadius(false)-4);
+        expect(Math.abs(depth-feet(x+1,y))).toBeLessThan(1);
+      }
+      expect(feet(a+u,y)).toBe(b*2+dir*laneRise);
+    }
   });
 }

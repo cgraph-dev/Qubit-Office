@@ -1,3 +1,4 @@
+import { deckRadius } from './deckProfile';
 import { summitHomes,summitPaths,summitBridges } from './summitPlan';
 import {it,expect} from 'vitest';
 import {bluffDecks,hillCrossings,hillHomes,hillWalks} from './hillPlan';
@@ -133,10 +134,10 @@ it('keeps the valley garden lanes continuous and the seat approaches open',async
 });
 
 it('keeps three continuous walking lines inside each fairground bridge',async()=>{
-  const {creekDecks,creekHalfWidth,creekPoint}=await import('./creek');
+  const {creekDecks,creekPoint}=await import('./creek');
   for(const {x,y,length,vertical} of creekDecks){
     for(const offset of [-4,0,4]){
-      expect(Math.abs(offset)+4).toBeLessThan(creekHalfWidth);
+      expect(Math.abs(offset)+4).toBeLessThan(deckRadius(vertical));
       for(let d=0;d<=length;d+=4){
         const a=x+(vertical?offset:d),b=y+(vertical?d:offset);
         expect(walking.walkable(a/4,b/4),[a,b].join(',')).toBe(true);
@@ -320,7 +321,7 @@ it('ends each stone course flush at the gravel junction without changing adjacen
 });
 
 it('keeps animated creek wakes downstream of the rails and inside the channel',async()=>{
-  const {creekDecks,creekOutflows,creekHalfWidth,wakePoint,creekSample}=await import('./creek');
+  const {creekDecks,creekOutflows,wakePoint,creekSample}=await import('./creek');
   const course=Array.from({length:500},(_,i)=>creekSample(i/500,0));
   for(const [index,start] of creekOutflows.entries()){
     const d=creekDecks[index];
@@ -328,7 +329,7 @@ it('keeps animated creek wakes downstream of the rails and inside the channel',a
       const p=wakePoint(start,i,frame/30);
       for(const sign of [-1,1]){
         const x=p.x+sign*p.dy*p.width/2,y=p.y-sign*p.dx*p.width/2;
-        expect(d.vertical?d.x-x:y-d.y).toBeGreaterThan(creekHalfWidth+2);
+        expect(d.vertical?d.x-x:y-d.y).toBeGreaterThan(deckRadius(d.vertical)+2);
         expect(course.some(q=>Math.hypot(x-q.x,y-q.y)<10)).toBe(true);
       }
     }

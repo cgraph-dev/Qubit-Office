@@ -1,3 +1,4 @@
+import { deckRadius } from './deckProfile';
 import { summitBridges } from './summitPlan';
 import { alpineBanks, alpineLake, valleyDecks, valleyOutflow } from './reservePlan';
 import { track } from './streetTrack';
@@ -20,7 +21,8 @@ export function bridgeBeacons(c:C,night:number){
   if(night<.01)return;
   for(const [x,y,u,v] of alpineDecks){
     const dx=Math.sign(u-x),dy=Math.sign(v-y);
-    for(const d of [-9,9]){
+    const rail=deckRadius(x===u)-1;
+    for(const d of [-rail,rail]){
       lamp(c,x-d*dy,y+d*dx,10,night*.78);
       lamp(c,u-d*dy,v+d*dx,10,night*.78);
     }
@@ -49,7 +51,7 @@ export function outletLight(c:C,t:number,night:number){
   c.save();
   c.beginPath();c.rect(1880,-242,560,230);c.clip();
   for(const [x,y,u,v] of valleyDecks){
-    if(y>=-242)c.rect(x-14,y-14,u-x+28,v-y+28);
+    if(y>=-242)c.rect(x-14,y-18,u-x+28,v-y+36);
   }
   c.clip('evenodd');
   c.lineCap='round';

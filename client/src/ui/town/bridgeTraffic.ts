@@ -1,3 +1,4 @@
+import { laneRise } from './deckProfile';
 import { alpineDecks } from './alpineCrossings';
 import { creekDecks } from './creek';
 
@@ -47,12 +48,25 @@ export function onBridgeApproach(x:number,y:number){
     x>=2*a-16&&x<=2*u+16&&y>=2*b-16&&y<=2*v+16);
 }
 
+// Unfold only the three walking rows. Ease the displacement to zero
+// at the landing so entering, waiting and reversing keep the same feet.
+const spans=pedestrianBridges.filter(([a,,u])=>a!==u);
+export function deckDepth(x:number,y:number){
+  for(const [a,b,u] of spans){
+    const offset=y-2*b;
+    if(Math.abs(offset)>8||x<=2*a||x>=2*u)continue;
+    const t=Math.min(1,(x-2*a)/24,(2*u-x)/24);
+    return y+offset*(laneRise/8-1)*t*t*(3-2*t);
+  }
+  return y;
+}
+
 // World coordinates use twice the plan scale. Keep labels on the outside
 // of their lane even when two groups exchange places in the depth sort.
 export function bridgeLabelSide(x:number,y:number){
   if(y>=0)return;
   for(const [a,b,u,v] of pedestrianBridges){
-    if(x<2*a-10||x>2*u+10||y<2*b-10||y>2*v+10)continue;
+    if(x<2*a-10||x>2*u+10||Math.abs(y-b-v)>v-b+(a===u?10:laneRise))continue;
     if(a===u)return x<2*a?'left':'right';
     return y<2*b?'above':'below';
   }

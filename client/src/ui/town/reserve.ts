@@ -1,3 +1,4 @@
+import { deckRadius } from './deckProfile';
 import { bridgeBeacons, outletLight } from './alpineCrossings';
 import { districtShore } from './expansion';
 import { boardwalks, lagoonHalfWidth, lagoonPier, shoreline } from './geography';
@@ -30,15 +31,15 @@ export function bridge(c:C,[x,y,u,v]:readonly number[]){
   c.save();
   c.translate(x,y);
   c.rotate(Math.atan2(v-y,u-x));
-  const span=Math.hypot(u-x,v-y);
-  c.fillStyle='#15364e88';c.fillRect(4,-8,span,21);
-  c.fillStyle='#51373b';c.fillRect(0,-10,span,20);
+  const span=Math.hypot(u-x,v-y),w=deckRadius(x===u);
+  c.fillStyle='#15364e88';c.fillRect(4,2-w,span,2*w+1);
+  c.fillStyle='#51373b';c.fillRect(0,-w,span,2*w);
   // Recessed stone abutments taper into the narrower gravel approach.
   for(const end of [0,span]){
     c.save();c.translate(end,0);
     if(!end)c.scale(-1,1);
     for(let i=0;i<3;i++){
-      const half=10-i;
+      const half=w-i*(x===u?1:3);
       c.fillStyle='#62483c';c.fillRect(2*i,-half,2,half*2);
       c.fillStyle='#bb9166';c.fillRect(2*i,-half+.5,1.7,half*2-1);
       c.fillStyle='#f9d99b';c.fillRect(2*i,-half+.5,.55,half*2-1);
@@ -49,13 +50,13 @@ export function bridge(c:C,[x,y,u,v]:readonly number[]){
   const boards=Math.max(1,Math.round(span/4)),pitch=span/boards;
   for(let n=0;n<boards;n++){
     const i=n*pitch;
-    c.fillStyle=n%3?'#b97d4a':'#c88951';c.fillRect(i,-9,pitch-.2,18);
-    c.fillStyle='#edb775';c.fillRect(i,-8,.6,16);
+    c.fillStyle=n%3?'#b97d4a':'#c88951';c.fillRect(i,1-w,pitch-.2,2*w-2);
+    c.fillStyle='#edb775';c.fillRect(i,2-w,.6,2*w-4);
     c.fillStyle='#644236';
-    for(const side of [-7,6])c.fillRect(i+pitch*.45,side,.8,.85);
+    for(const side of [3-w,w-4])c.fillRect(i+pitch*.45,side,.8,.85);
   }
   const bays=Math.max(1,Math.round(span/16));
-  for(const side of [-9,9]){
+  for(const side of [1-w,w-1]){
     c.fillStyle='#683c33';c.fillRect(0,side-1,span,2);
     c.fillStyle='#ffcf80';c.fillRect(0,side-1,span,.8);
     for(let n=0;n<=bays;n++){

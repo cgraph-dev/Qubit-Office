@@ -2,6 +2,7 @@ import { lakeBays, lakeMargins } from './alpineCrossings';
 import { streamBed } from './glacialFlow';
 import { paintParking } from './parking';
 import { ridgeParking,nearParking,venueCurb } from './parkingPlan';
+import { deckRadius } from './deckProfile';
 import { creekMargins, creekChannel, creekTimber, creekLife, creekDecks } from './creek';
 import { bridgeKerb } from './fireflyRiver';
 import { canopyClearance } from './canopyClearance';
@@ -348,13 +349,13 @@ export function* headlands() {
     const back=valleyRear(lane);
     for(const x of doors)edges.rect(x-30,back-7,60,lane-7-back);
   }
-  for(const [x,y,u,v] of valleyDecks)edges.rect(x-14,Math.min(y,v)-14,u-x+28,Math.abs(v-y)+28);
+  for(const [x,y,u,v] of valleyDecks)edges.rect(x-14,y-18,u-x+28,v-y+36);
   for(const x of bluffGates)edges.rect(x-12,-584,24,56);
   trail.addPath(paving);trail.addPath(frontage);
   for(const [x,y] of landings)edges.rect(x-14,y-17,28,26);
   for(const {x,y,length,vertical} of creekDecks){
     if(vertical)edges.rect(x-12,y-4,24,length+8);
-    else edges.rect(x-4,y-12,length+8,24);
+    else edges.rect(x-4,y-deckRadius(false)-2,length+8,2*deckRadius(false)+4);
   }
   // Check the paved approach beyond each trail endpoint as well as the road.
   const room=canopyClearance(c,[

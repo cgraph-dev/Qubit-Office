@@ -1,4 +1,4 @@
-import { onBridgeApproach } from './bridgeTraffic';
+import { deckDepth, onBridgeApproach } from './bridgeTraffic';
 import { hillAvenue, hillCrossings } from './hillPlan';
 import { stationCrossing, stationWarning } from './railSchedule';
 import { resortCrossings } from './expansion';
@@ -122,6 +122,10 @@ function passingLane(line:typeof zebras | undefined, along:number, offset:number
 // Sort on the same foot position that we paint. The narrower causeways
 // have shorter approaches but still use a twelve-unit wide zebra.
 export function crossingDepth(p:Pedestrian) {
+  if(p.y<0){
+    const projected=deckDepth(p.x,p.y);
+    if(projected!==p.y)return projected;
+  }
   if(p.route[1]!==p.y)return p.y;
   return p.y+passingLane(eastWest.get(p.y),p.x,Math.sign(p.route[0]-p.x)*10);
 }
