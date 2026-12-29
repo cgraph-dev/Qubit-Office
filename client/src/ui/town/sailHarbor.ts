@@ -12,7 +12,7 @@ import {jetty} from './gardenWater';
 import {streetProp} from './streetProps';
 import {coconut} from './palm';
 import {vessel,sailings} from './harborFleet';
-import {landJoins,southLinks} from './mainland';
+import {landJoins,marinaScale,marinaSeam,southLinks} from './mainland';
 import {headlands,harborDecks,harborTrails,harborApproaches,fingerWidth,fingerEnd,fingers} from './soundPlan';
 import {groundTiles} from './groundTiles';
 import {beacon} from './beacon';
@@ -113,23 +113,23 @@ function boardwalk(c:C){
 
 export function* buildSailHarbor(layers:StreetLayer[]){
   const tile=document.createElement('canvas');
-  tile.width=4560;tile.height=1632;
+  tile.width=(4380-marinaSeam)*3;tile.height=1632;
   const c=tile.getContext('2d',{willReadFrequently:true})!;
-  c.scale(3,3);c.translate(-2860,-1068);
+  c.scale(3,3);c.translate(-marinaSeam,-1068);
   c.lineCap=c.lineJoin='round';
   const land=new Path2D(headlands.join(' '));
   meadowMaterial(c,land);
   const paths=[...harborTrails,...southLinks];
   const trail=trailPath(paths);
   const dirt=[...harborApproaches,...southLinks];
-  ridgeTrail(c,trailPath(dirt),dirt,.8);
+  ridgeTrail(c,trailPath(dirt),dirt,marinaScale);
   const room=canopyClearance(c,[{path:trail,radius:10}]);
   const rng=mulberry32(7181);
   for(let y=1132;y<1580;y+=12){
     if(y%48===28)yield;
     for(let x=2900;x<4350;x+=12){
       const a=x+Math.floor(rng()*10),b=y+Math.floor(rng()*10);
-      const u=(a-2860)*3,v=(b-1068)*3;
+      const u=(a-marinaSeam)*3,v=(b-1068)*3;
       if(!c.isPointInPath(land,u,v))continue;
       if((a>3024&&a<3184&&b>1232&&b<1360)||(a>3976&&a<4088&&b>1400))continue;
       c.lineWidth=44;
@@ -183,7 +183,7 @@ export function* buildSailHarbor(layers:StreetLayer[]){
     for(;ripples<7;ripples++){
       const v=(y-18-2*ripples-1068)*3;
       if([-4,0,6].some(dx=>{
-        const px=(u+dx-2860)*3;
+        const px=(u+dx-marinaSeam)*3;
         return c.isPointInPath(land,px,v)||c.isPointInPath(mainland,px,v)||
           c.isPointInStroke(land,px,v)||c.isPointInStroke(mainland,px,v);
       }))break;
@@ -204,7 +204,7 @@ export function* buildSailHarbor(layers:StreetLayer[]){
     c.save();c.scale(2,2);club(c,t,night);c.restore();
   }});
   const draw=yield* groundTiles(tile);
-  return (ctx:C)=>{ctx.save();ctx.translate(5720,2136);draw(ctx);ctx.restore();};
+  return (ctx:C)=>{ctx.save();ctx.translate(marinaSeam*2,2136);draw(ctx);ctx.restore();};
 }
 
 export function sailHarborLife(c:C,t:number,night:number){

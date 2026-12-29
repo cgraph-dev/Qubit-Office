@@ -2,7 +2,7 @@ import { coversTramDeck } from './throughTram';
 import { resortDeck } from './expansion';
 import { canopyClearance } from './canopyClearance';
 import { headlands } from './soundPlan';
-import { alpineRiver, alpineTrails, deltaTrails } from './reservePlan';
+import { alpineRiver, alpineTrails } from './reservePlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { beachBank, bluffReturn } from './southBeachPlan';
 import { mulberry32 } from '../../../../shared/hash';
@@ -23,8 +23,13 @@ const westBank='M2692 1378 C2800 1380 2844 1558 2992 1558';
 const marinaStart='3252 1252';
 const marinaCurve='C3292 1228 3250 1192 3320 1186 Q3400 1176 3500 1192 T3744 1188 C3924 1180 3870 1216 3920 1256';
 const marinaLip='M'+marinaStart+' '+marinaCurve;
+// Both gravel caches meet on a straight run, west of the first opaque
+// mainland pixel at x=2828. Keep the entire fork in the delta cache.
+export const marinaSeam=2808;
+export const marinaScale=.8;
+export const gardenLink=[2768,1256,2860,1224,3008,1224];
 export const southLinks=[
-  [2768,1256,2860,1224,3008,1224],
+  gardenLink,
   [3008,1224,3008,1080],
   [4144,1224,4144,1080],
   [3008,1144,4144,1144],
@@ -120,29 +125,6 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       c.beginPath();c.rect(x,y,w,-570-y);c.rect(2130,-570,500,340);c.clip();
       const trunk=trailPath([approach,highApproach]);
       ridgeTrail(c,trail,[...paths,approach,crossing,...alpineTrails],.68,trunk);
-      c.restore();
-    }else{
-      // Stop mid-segment. At the fork draw the incoming delta branches
-      // and the harbor path in one stroke per material, including the kerb.
-      c.save();c.beginPath();c.rect(2720,y,w,h);c.clip();
-      const junction=deltaTrails.filter(path=>path.includes(2768));
-      const combined=[...paths,...junction];
-      ridgeTrail(c,trailPath(combined),combined,.8);
-      c.restore();
-    }
-    if(index===0){
-      // Transition to the continuous stadium paving inside its first
-      // straight run. Keep both round caps out of the visible walking line.
-      c.save();
-      const fade=c.createLinearGradient(2540,0,2560,0);
-      fade.addColorStop(0,'#0000');fade.addColorStop(1,'#000');
-      c.globalCompositeOperation='destination-out';c.fillStyle=fade;
-      c.fillRect(2540,-492,60,48);c.restore();
-      // Carve the outlet after the joining ground. Both banks follow the
-      // very same river centreline used by the headland and minimap.
-      c.save();c.beginPath();c.rect(2200,-180,318,168);c.clip();
-      const stream=new Path2D(alpineRiver);
-      paintEstuary(c,stream);
       c.restore();
     }
     const trees:SaddleTree[]=[];

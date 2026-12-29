@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O caminho entre os jardins e a marina ganhou uma bifurcação contínua e um banco com iluminação e cercas vivas.
 - A água rasa e as ondas acompanham a curva da enseada até a mata da marina.
 - A marina ganhou dois atalhos para pedestres, jardins à beira da água, soleiras de pedra e reflexos nos píeres.
 - O calçadão da praia ganhou guarda-corpos, luminárias com reflexos na água e canteiros junto ao bonde. As trilhas agora terminam sob as tábuas nas duas entradas.

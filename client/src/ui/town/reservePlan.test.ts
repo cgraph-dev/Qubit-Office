@@ -99,3 +99,15 @@ it('reserves the moving palm crowns and their rocks outside the trail shoulders'
     }
   }
 });
+
+it('joins the garden bench to the yacht club across the straight gravel seam',async()=>{
+  const {gardenLink,marinaSeam}=await import('./mainland');
+  const [x,y,u,v]=gardenLink;
+  expect(marinaSeam).toBeGreaterThan(x+20);
+  expect(marinaSeam).toBeLessThan(u-20);
+  for(let px=x;px<=u;px+=4){
+    const py=y+(px-x)*(v-y)/(u-x);
+    expect(walking.walkable(px/4,Math.round(py/4))).toBe(true);
+  }
+  expect(directions(5360,2584,6208,2680).slice(-2)).toEqual([6208,2680]);
+});

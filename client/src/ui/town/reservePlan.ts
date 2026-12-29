@@ -36,13 +36,13 @@ export const farmLights=[
 ];
 // Set the benches back from both bends. Each opening has two walk cells.
 export const lagoonSeats=[[272,1204],[536,1452]] as const;
-export const lagoonRails=lagoonSeats.flatMap(([x,y])=>[
+export const lagoonRails=[...lagoonSeats,[2680,1280]].flatMap(([x,y])=>[
   [x-44,x-18,y+3],[x+18,x+44,y+3],
 ]);
 // Each pair fans outward by 17 units plus the leaning crown and wind.
 export const bayPalms=[[588,1144],[1512,1116],[2216,976]] as const;
 export const bayPalmBounds={half:44,height:50};
-export const lagoonLights=[[418,1008],[446,1008],[320,1211],[484,1458],[398,1458]];
+export const lagoonLights=[[2664,1294],[2696,1294],[418,1008],[446,1008],[320,1211],[484,1458],[398,1458]];
 export const deltaTrails=[
   ...millWalks,
   ...lagoonSeats.map(([x,y])=>[x,y+20,x,y,x+4,y,x+4,y+20]),

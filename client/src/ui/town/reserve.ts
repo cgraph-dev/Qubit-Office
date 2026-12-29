@@ -2,7 +2,7 @@ import { boardwalks, lagoonHalfWidth, lagoonPier, shoreline } from './geography'
 import { hedge, gardenFence } from './gardenStreets';
 import { lamp } from '../../art/town/lamp';
 import { canopyClearance } from './canopyClearance';
-import {landJoins,southLinks} from './mainland';
+import {gardenLink,landJoins,marinaScale,marinaSeam,southLinks} from './mainland';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { pier } from "./waterfront";
 import { paintCycleways } from './cycleways';
@@ -205,7 +205,8 @@ export function* buildDelta(){
   const openings=new Path2D();openings.rect(0,600,2880,1084);
   for(const [left,y,right] of tideBridges)openings.rect((left+right)/2-38,y-17,76,34);
   c.clip(openings,"evenodd");
-  ridgeTrail(c,walk,deltaTrails,.74);
+  c.beginPath();c.rect(0,600,marinaSeam,1084);c.clip();
+  ridgeTrail(c,walk,[...deltaTrails,gardenLink],.74,trailPath([gardenLink]),marinaScale);
   c.restore();
   paintCycleways(c,'delta');
   // Orchard windbreaks line the farm lane between the quay and the mill.
