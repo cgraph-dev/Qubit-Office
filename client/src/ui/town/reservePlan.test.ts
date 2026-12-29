@@ -111,3 +111,20 @@ it('joins the garden bench to the yacht club across the straight gravel seam',as
   }
   expect(directions(5360,2584,6208,2680).slice(-2)).toEqual([6208,2680]);
 });
+
+it('keeps both flocks and their wakes clear of the banks, lilies and other ducks for a full lap',async()=>{
+  const {duckPosition,lagoonCircuits,reedIslets,lagoons}=await import('./reservePlan');
+  const {track}=await import('./streetTrack');
+  for(const [pool,{speed}] of lagoonCircuits.entries()){
+    const bank=track(lagoons[pool]);
+    for(let frame=0;frame<360;frame++){
+      const t=frame*Math.PI/180/Math.abs(speed);
+      const flock=Array.from({length:4},(_,i)=>duckPosition(pool,i,t));
+      for(const [i,{x,y}] of flock.entries()){
+        if(bank.some(p=>(x-p.x)**2+(y-p.y)**2<100))throw Error('Wake touches bank');
+        for(const [u,v] of reedIslets)expect(((x-u)/44)**2+((y-v)/29)**2).toBeGreaterThan(1);
+        for(const other of flock.slice(0,i))expect(Math.hypot(x-other.x,y-other.y)).toBeGreaterThan(12);
+      }
+    }
+  }
+});

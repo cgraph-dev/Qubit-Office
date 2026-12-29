@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os patos percorrem as duas lagoas em bandos separados. A água reflete as palmeiras e os brilhos respeitam as margens e os nenúfares.
 - O caminho entre os jardins e a marina ganhou uma bifurcação contínua e um banco com iluminação e cercas vivas.
 - A água rasa e as ondas acompanham a curva da enseada até a mata da marina.
 - A marina ganhou dois atalhos para pedestres, jardins à beira da água, soleiras de pedra e reflexos nos píeres.

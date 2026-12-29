@@ -14,7 +14,7 @@ import { groundTiles } from './groundTiles';
 import { streetProp } from './streetProps';
 import { datePalm } from './regional';
 import { gull } from './seaLife';
-import { farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,lagoonRails,farmLights,gardenSeatWalk,deltaTrails,deltaShore,lagoons } from './reservePlan';
+import { farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,lagoonRails,farmLights,gardenSeatWalk,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -257,7 +257,7 @@ export function* buildDelta(){
   for(const [x,y,count] of [[898,1174,3],[1016,1144,4],[1312,1196,7],[1104,1524,7]]){
     for(let i=0;i<count;i++)plant(x+i*18,y+Math.sin(i)*4,.65+random()*.17,false);
   }
-  for(const [x,y] of [[360,1348],[508,1284],[1936,1316],[2136,1292],[2192,1384]]){
+  for(const [x,y] of reedIslets){
     for(const [r,hue] of [[27,'#70c7ac'],[23,'#f1ce86'],[18,'#8eae54']] as const){
       c.fillStyle=hue;c.beginPath();c.ellipse(x,y,r,r*.49,0,0,7);c.fill();
     }
@@ -310,12 +310,22 @@ export function reserveLife(c:C,t:number,north:boolean,night:number){
       lamp(c,a,b-6,14,night*.78);
     }
   }
-  // Keep the entire motion envelope inside the lagoon coves.
-  if(!north)for(const [x,y] of [[420,1372],[2036,1316]]){
+  if(!north)for(let pool=0;pool<lagoonCircuits.length;pool++){
     for(let i=0;i<4;i++){
-      const phase=t*.42+i*.18;
-      const a=x+Math.sin(phase)*32-7*i,b=y+Math.cos(phase)*8+3*i;
-      c.save();c.translate(a,b);c.scale(Math.cos(phase)<0?-1:1,1);
+      const {x,y,dir}=duckPosition(pool,i,t);
+      const phase=t*2.4+i;
+      c.save();c.translate(x,y);c.scale(dir,1);
+      // A low wake and a broken reflection sit below the swimming sprite.
+      c.fillStyle='#15324b66';
+      c.fillRect(-3,2,6,1);
+      c.fillRect(Math.sin(phase),3.6,3,1);
+      c.strokeStyle='#c2fff1a6';c.lineWidth=.75;
+      c.beginPath();
+      for(const d of [-1,1]){
+        c.moveTo(-2,d);
+        c.quadraticCurveTo(-5,d*2,-8,d*(2.5+.6*Math.sin(phase)));
+      }
+      c.stroke();
       const oval=(u:number,v:number,w:number,h:number,hue:string)=>{
         c.fillStyle=hue;c.beginPath();c.ellipse(u,v,w,h,0,0,7);c.fill();
       };
@@ -327,7 +337,8 @@ export function reserveLife(c:C,t:number,north:boolean,night:number){
       c.restore();
     }
   }
-  for(const [x,y,w,h] of north?[[1936,-290,94,18]]:[[410,1332,100,36],[2048,1312,164,29]]){
+  if(north){
+    const [x,y,w,h]=[1936,-290,94,18];
     for(let i=0;i<24;i++){
       c.fillStyle=i%2?'#a1f2de':'#77cfc9';
       c.fillRect(x+Math.cos(i*37)*w+Math.sin(t+i)*4,y+Math.sin(i*82)*h,4+2*Math.cos(t+i),1);
@@ -336,6 +347,35 @@ export function reserveLife(c:C,t:number,north:boolean,night:number){
   c.restore();
 }
 
+
+// The shore is a closed water mask. Subtract the planted cores and
+// their lily rings, even where an outer ring approaches a bank.
+let marshOpenings:Path2D;
+function lagoonReflections(c:C,t:number,night:number){
+  if(!marshOpenings){
+    marshOpenings=new Path2D();
+    marshOpenings.rect(240,1180,2040,300);
+    for(const [x,y] of reedIslets){
+      marshOpenings.moveTo(x+34,y);
+      marshOpenings.ellipse(x,y,34,19,0,0,Math.PI*2);
+    }
+  }
+  c.clip(marshOpenings,'evenodd');
+  for(const [x,y] of reedIslets){
+    const s=streetProp('tree',x+3,y);
+    const palm=datePalm({canvas:{width:s.width,height:s.height},ax:s.ax,ay:s.ay},1);
+    // Reflect the same crown in narrow displaced strips. The mirrored
+    // image is shorter than the tree and fades towards its outer edge.
+    c.save();c.translate(x+3,y+10);c.scale(1,-.72);
+    for(let k=0;k<12;k++){
+      const drift=Math.sin(x+t*2+k*1.6)*1.6;
+      c.globalAlpha=(.36-k*.017)*(1-night*.55);
+      c.drawImage(palm,0,k*palm.height/12,palm.width,palm.height/12,
+        -s.ax*1.08+drift,(k*s.height/12-s.ay)*1.08,s.width*1.08,s.height*1.08/14);
+    }
+    c.restore();
+  }
+}
 
 let lakeMask:Path2D, marshMask:Path2D, channel:Path2D;
 export function valleyReflections(c:C,t:number,night:number,north:boolean){
@@ -358,6 +398,7 @@ export function valleyReflections(c:C,t:number,night:number,north:boolean){
   }
   const mask=north?(lakeMask??=new Path2D(alpineLake)):(marshMask??=new Path2D(lagoons.join(' ')));
   c.clip(mask);
+  if(!north)lagoonReflections(c,t,night);
   for(let i=0;i<(north?94:290);i++){
     const x=(north?1800:i%2?1840:250)+i*137%(north?312:410);
     const y=(north?-339:1202)+i*37%(north?99:244);
