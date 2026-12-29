@@ -1,7 +1,7 @@
 import { stemClearance } from './saddleForest';
 import { coversTramDeck } from './throughTram';
 import { resortDeck } from './expansion';
-import { canopyClearance } from './canopyClearance';
+import { canopyClearance, fitsPlant } from './canopyClearance';
 import { headlands } from './soundPlan';
 import { plantWaterMargin } from './alpineCrossings';
 import { alpineRiver, alpineTrails, riverBands, inletContour } from './reservePlan';
@@ -154,7 +154,7 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
         const {x:u,y:v,k,tree}=entry;
         c.lineWidth=24+k*tree.width;
         if(!c.isPointInStroke(trail,2*(u-x),2*(v-y)) &&
-           room(u,v+k*(tree.height-tree.ay),k*tree.width,k*tree.height))trees.push(entry);
+           fitsPlant(room,tree,u,v,k))trees.push(entry);
       }
     }
     const clearStem=stemClearance(trees);
@@ -206,9 +206,8 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
           if(top<1100 && u+k*s.width/2>4230 && u-k*s.width/2<4530)continue;
           if(top<=landing+12 && u+k*(s.width-s.ax)>=left-10 && u-k*s.ax<=right+10)continue;
         }
-        if(index===0){
-          if(!clearStem(u,v,k*s.width)||!room(u,v+k*(s.height-s.ay),k*s.width,k*s.height))continue;
-        }else if(!room(u,v,k*s.width,k*s.ay))continue;
+        if(index===0 && !clearStem(u,v,k*s.width))continue;
+        if(!fitsPlant(room,s,u,v,k))continue;
         trees.push({x:u,y:v,k,tree:s});
       }
       if((b-y-14)%240===0)yield;

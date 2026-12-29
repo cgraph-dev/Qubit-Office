@@ -1,4 +1,4 @@
-import { canopyClearance } from './canopyClearance';
+import { canopyClearance, fitsPlant } from './canopyClearance';
 import {bed} from '../../art/town/horticulture';
 import {mulberry32} from '../../../../shared/hash';
 import {gable} from '../../art/town/roofForms';
@@ -167,6 +167,9 @@ export function* buildSailHarbor(layers:StreetLayer[]){
   ridgeTrail(c,trailPath(dirt),dirt,.61,trailPath([...harborApproaches,...southLinks]),marinaScale,harborSpurs);
   const bays=new Path2D();
   for(const [x,y] of harborBays)bays.rect(x-18,y-18,36,26);
+  // Reserve the planted borders before placing the windbreak behind them.
+  for(const x of [3328,3504,3680,3856])bays.rect(x-59,1150,118,28);
+  for(const x of [3040,3168])bays.rect(x-20,1233,40,41);
   const room=canopyClearance(c,[{path:trail,radius:10},{path:bays,radius:1,solid:true}]);
   const rng=mulberry32(7181);
   for(let y=1132;y<1580;y+=12){
@@ -181,13 +184,14 @@ export function* buildSailHarbor(layers:StreetLayer[]){
       if(c.isPointInStroke(land,u,v)){
         if(rng()<.5){
           const height=24+rng()*18,side=rng()>.5?1:-1;
-          if(room(a,b,1.55*height,1.5*height))coconut(c,a,b,height,side,0);
+          // Match the leaning fronds and the cast shadow of the 36-unit palm.
+          if(fitsPlant(room,{width:48,height:59,ax:24-5*side,ay:56},a,b,height/36))coconut(c,a,b,height,side,0);
         }
         continue;
       }
       if(rng()>.68)continue;
       const s=streetProp(rng()>.8?'pine':'tree',a,b),k=.53+rng()*.52;
-      if(!room(a,b,k*s.width,k*s.ay))continue;
+      if(!fitsPlant(room,s,a,b,k))continue;
       c.drawImage(s.canvas,a-s.ax*k,b-s.ay*k,s.width*k,s.height*k);
     }
   }

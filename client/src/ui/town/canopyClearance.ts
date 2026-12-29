@@ -6,7 +6,10 @@ type Exclusion = { path:Path2D; radius:number; solid?:boolean };
 export function canopyClearance(c:CanvasRenderingContext2D,zones:Exclusion[]){
   const m=c.getTransform();
   return (x:number,y:number,width:number,height:number)=>{
-    const old=c.lineWidth;
+    // A previous paving pass may leave butt caps or bevels active.
+    // The swept crown must also clear the tip of an open trail.
+    const old=c.lineWidth,cap=c.lineCap,join=c.lineJoin;
+    c.lineCap=c.lineJoin='round';
     const steps=Math.max(1,Math.ceil(height/10));
     const radius=Math.hypot(width/2,height/(steps*2));
     const px=x*m.a+y*m.c+m.e,py=x*m.b+y*m.d+m.f;
@@ -20,6 +23,13 @@ export function canopyClearance(c:CanvasRenderingContext2D,zones:Exclusion[]){
         }
       }
       return true;
-    }finally{c.lineWidth=old}
+    }finally{c.lineWidth=old;c.lineCap=cap;c.lineJoin=join}
   };
+}
+
+// Static scenery uses the sprite's logical draw rectangle, including its
+// below-anchor shadow. The art canvas may have a different pixel density.
+type Stamp={width:number;height:number;ax:number;ay:number};
+export function fitsPlant(room:ReturnType<typeof canopyClearance>,s:Stamp,x:number,y:number,k:number){
+  return room(x+(s.width/2-s.ax)*k,y+(s.height-s.ay)*k,s.width*k,s.height*k);
 }

@@ -4,7 +4,7 @@ import { districtShore } from './expansion';
 import { boardwalks, lagoonHalfWidth, lagoonPier, shoreline } from './geography';
 import { hedge, gardenFence } from './gardenStreets';
 import { lamp } from '../../art/town/lamp';
-import { canopyClearance } from './canopyClearance';
+import { canopyClearance, fitsPlant } from './canopyClearance';
 import {gardenLink,landJoins,marinaScale,marinaSeam,southLinks} from './mainland';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { pier } from "./waterfront";
@@ -284,9 +284,8 @@ export function* buildDelta(){
     if(!c.isPointInPath(land,3*x,root) ||
       !c.isPointInPath(land,3*x-bank,root) || !c.isPointInPath(land,3*x+bank,root) ||
       !c.isPointInPath(land,3*x,root-bank) || !c.isPointInPath(land,3*x,root+bank))return;
-    const foot=y+k*(s.height-s.ay);
-    if(x>2400 && y<1140 && !gardenRoom(x,foot,k*s.width,k*s.height))return;
-    if(!room(x,foot,k*s.width,k*s.height))return;
+    if(x>2400 && y<1140 && !fitsPlant(gardenRoom,s,x,y,k))return;
+    if(!fitsPlant(room,s,x,y,k))return;
     roots.add(cell);
     trees.push({x,y,k,palm});
   }

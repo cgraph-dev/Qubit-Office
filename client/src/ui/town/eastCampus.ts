@@ -21,7 +21,7 @@ import { strokeStadiumRoads, airportLink, channelDeck, lookoutWalk, stadiumCircu
 import { nationalStadium, stadiumLife, onOval, arena, ovalLength } from './nationalStadium';
 import { coconut } from './palm';
 import { parasol } from './resort';
-import { canopyClearance } from './canopyClearance';
+import { canopyClearance, fitsPlant } from './canopyClearance';
 import { asphalt, sidewalkStone } from './streetMaterials';
 import { streetProp } from './streetProps';
 
@@ -141,6 +141,7 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
         // Keep the entire rock and grass silhouette inland of the surf.
         c.lineWidth=2*(11*size+4);
         if(fringe && c.isPointInStroke(shore,p.x,p.y))continue;
+        if(!room(a,b+3*size,22*size,14*size))continue;
         const rock=streetProp('rock',a,b,Math.floor(rand()*4));
         c.drawImage(rock.canvas,a-rock.ax*size,b-rock.ay*size,rock.width*size,rock.height*size);
         const dir=rand()<.5?1:-1;
@@ -173,7 +174,7 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
       const s=streetProp(low?'bush':treeKind,a,b,x+y);
       const k=low ? .48+size*.38 : size*(.58+.42*maturity);
       if(distance<Math.max(s.ax,s.width-s.ax)*k+4)continue;
-      if(!room(a,b,k*s.width,k*s.ay))continue;
+      if(!fitsPlant(room,s,a,b,k))continue;
       c.drawImage(s.canvas,a-s.ax*k,b-s.ay*k,s.width*k,s.height*k);
     }
   }
@@ -192,6 +193,7 @@ function arenaVerge(c:C){
   const m=c.getTransform(),road=new Path2D(stadiumCircuit+" "+airportLink);
   c.save();
   c.lineCap=c.lineJoin='round';
+  const vergeRoom=canopyClearance(c,[{path:paths,radius:9},{path:road,radius:14}]);
   for(let i=0;i<ringSamples.length;i+=17){
     const {x,y,angle}=ringSamples[i];
     const a=x-32*Math.sin(angle),b=y+32*Math.cos(angle)+4;
@@ -203,6 +205,7 @@ function arenaVerge(c:C){
     c.lineWidth=46;
     if(c.isPointInStroke(road,u,v)||c.isPointInStroke(road,u,v-9*m.d))continue;
     const s=streetProp(i%4===0?'flowers':'bush',a,b,i);
+    if(!fitsPlant(vergeRoom,s,a,b,.61))continue;
     c.drawImage(s.canvas,a-s.ax*.61,b-s.ay*.61,s.width*.61,s.height*.61);
   }
   for(let i=0;i<230;i++){
@@ -216,6 +219,8 @@ function arenaVerge(c:C){
     if(c.isPointInStroke(road,u,v)||c.isPointInStroke(road,u,v-20*m.d))continue;
     c.lineWidth=40;
     if(c.isPointInStroke(paths,u,v)||c.isPointInStroke(paths,u,v-16*m.d))continue;
+    // Reserve the cypress tip, flowering crown and offset ground shadow.
+    if(!vergeRoom(x,y+2,24,35))continue;
     c.save();c.translate(x,y);c.scale(.66,.66);c.translate(-x,-y);planting(c,x,y,i);c.restore();
   }
   c.restore();
