@@ -2679,8 +2679,8 @@ export function cityMap(
     const walkers = [...crowd.values()];
     const visitorWalking = !classic && !onboard;
     const leaving=marinaExit.prepare(walkers,clock);
-    const moving=leaving.size?walkers.filter(p=>!leaving.has(p)):walkers;
-    const queued = queueWalkers([...moving, ...outdoorLocals, ...(visitorWalking ? [me] : [])],
+    const queueCandidates=leaving.size?walkers.filter(p=>!leaving.has(p)):walkers;
+    const queued = queueWalkers([...queueCandidates, ...outdoorLocals, ...(visitorWalking ? [me] : [])],
       visitorWalking ? me : undefined);
     for(const p of walkers)if(leaving.has(p))queued.add(p);
     if (boarding.size) {
