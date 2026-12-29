@@ -1276,9 +1276,9 @@ export function cityMap(
     if (!person || !agent || !canVisit(agent, ctx.dismissed) || !connected(ctx)) return;
     dismissTower();
     const offset = localPosition(person);
-    const playingAtStadium=stadium.seats.has(id)?activeFeet.get(id):undefined;
-    const x = playingAtStadium?.x ?? person.x + (offset?.x ?? 0);
-    const y = playingAtStadium?.y ?? person.y + (offset?.y ?? 0);
+    const renderedFeet = stadium.seats.has(id) ? activeFeet.get(id) : person.seated ? visible.get(id) : undefined;
+    const x = renderedFeet?.x ?? person.x + (offset?.x ?? 0);
+    const y = renderedFeet?.y ?? person.y + (offset?.y ?? 0);
     focusAt(x, y);
     if (track) follow.value = id;
     ctx.citySound?.('sparkle');
@@ -1494,7 +1494,16 @@ export function cityMap(
       }
       if (selected) {
         e.stopPropagation();
-        ctx.select({ type: 'agent', id: selected }, { focus: true });
+        // Inspect either seat without losing the framing of the pair.
+        const inspectSeat = crowd.get(selected)?.seated && !stadium.seats.has(selected) && !ctx.world.getOptions().followSelected;
+        if (inspectSeat) {
+          touring = false;
+          tour?.setAttribute('aria-pressed', 'false');
+          browsing = true;
+          follow.value = '';
+          dismissTower();
+        }
+        ctx.select({ type: 'agent', id: selected }, { focus: !inspectSeat });
         if(stadium.seats.has(selected)){
           const feet=activeFeet.get(selected)!;
           focusAt(feet.x,feet.y);
@@ -3497,7 +3506,8 @@ export function cityMap(
       const offset = localPosition(tracked);
       const field=stadium.seats.has(follow.value)?activeFeet.get(follow.value):undefined;
       const wide=field && scale*840<=map.clientWidth+1;
-      const tx = wide ? 2*arena.x : field ? field.x : offset ? tracked.x + offset.x : site ? lots[site][0] : tracked.x;
+      const seatedFeet = tracked.seated ? visible.get(follow.value) : undefined;
+      const tx = wide ? 2*arena.x : field ? field.x : seatedFeet ? seatedFeet.x : offset ? tracked.x + offset.x : site ? lots[site][0] : tracked.x;
       const ty = wide ? cy : field ? field.y-16 : offset ? tracked.y + offset.y - 20 : site ? lots[site][1] - lots[site][3] / 2 : tracked.y;
       const blend = 1 - Math.exp(-7 * dt);
       if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.2) {

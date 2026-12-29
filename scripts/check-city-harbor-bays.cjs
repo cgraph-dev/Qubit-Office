@@ -4,7 +4,9 @@ const launch=require('./city-browser.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const out=process.env.CITY_FRAMES||'/tmp/harbor-bays';
-const count=process.argv.includes('--pairs')?12:6;
+const touch=process.argv.includes('--touch');
+const drawer=touch||process.argv.includes('--drawer');
+const count=drawer||process.argv.includes('--pairs')?12:6;
 const probe=`
 if(!window.bayTrial && idle.size>=${count}){
   const ids=[...idle.keys()].filter(id=>!rides.passengers.has(id)&&!returning(id)).slice(0,${count});
@@ -37,6 +39,10 @@ if(!window.bayTrial && idle.size>=${count}){
           gap.frames++;
         }
       },
+      inspect(i){
+        return {name:ctx.agent(group[i].id)?.name,id:ctx.selection()?.id,camera:[cx,cy,zoom],open:parent.open};
+      },
+      hold(){for(const {p} of group)p.pause=clock+120},
       point(i){
         const feet=visible.get(group[i].id),bounds=world.getBoundingClientRect();
         this.picked=null;
@@ -71,15 +77,15 @@ if(!window.bayTrial && idle.size>=${count}){
         .replace("c.drawImage(sprite.canvas, x - sprite.ax","window.bayTrial?.painted.set(id,{x,y});c.drawImage(sprite.canvas, x - sprite.ax")
         .replace("visible.clear();","visible.clear();window.bayTrial?.painted.clear();")
         .replace("publishVisitors(idle);","if(draw)window.bayTrial?.measure();publishVisitors(idle);")
-        // Observe the selected ID before the detail drawer moves the camera.
-        .replace("ctx.select({ type: 'agent', id: selected }, { focus: true });","window.bayTrial.picked=selected;");
+        // Isolate timed departure measurements from the separate drawer run.
+        .replace("ctx.select({ type: 'agent', id: selected }, { focus: !inspectSeat });",drawer?"$&":"window.bayTrial.picked=selected;");
     }
   }]});
   let browser;
   try{
     await server.listen();
     browser=await launch();
-    const page=await browser.newPage({viewport:{width:1360,height:840},serviceWorkers:'block'});
+    const page=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1360,height:840},hasTouch:touch,isMobile:touch,deviceScaleFactor:touch?2:1,serviceWorkers:'block'});
     const errors=[];
     page.on('pageerror',err=>{errors.push(err.message);console.error(err.message)});
     await page.goto(server.resolvedUrls.local[0]+'?mock=1&city=demo&speed=0.001&sessions=48&lang=en&seed=2&hora=21');
@@ -94,6 +100,58 @@ if(!window.bayTrial && idle.size>=${count}){
       await page.waitForFunction(()=>window.bayTrial?.state().every(p=>p.active&&p.arrived&&p.feet));
       const seated=await snapshot('seated');
       assert.equal(new Set(seated.map(p=>p.id)).size,count);
+      if(drawer){
+        await page.evaluate(()=>window.bayTrial.hold());
+        const panel=page.locator('.ui-drawer.is-open');
+        const hero=panel.locator('.ui-agent-view .ui-hero__name');
+        const inspect=i=>page.evaluate(n=>window.bayTrial.inspect(n),i);
+        const capture=name=>page.screenshot({path:out+'/'+name+'.png'});
+        for(let i=0;i<6;i++){
+          await page.evaluate(n=>window.bayTrial.aim(n),i);
+          await page.waitForTimeout(300);
+          const before=await inspect(i);
+          for(const j of [i,i+6]){
+            const [x,y]=await page.evaluate(n=>window.bayTrial.point(n),j);
+            if(touch)await page.touchscreen.tap(x,y);
+            else await page.mouse.click(x,y);
+            await hero.waitFor({timeout:4000});
+            await page.waitForTimeout(300);
+            const current=await inspect(j);
+            console.log('opened',j,current);
+            await capture('open-'+j);
+            assert.equal(current.id,seated[j].id);
+            assert.equal(await hero.innerText(),current.name);
+            assert(current.open);
+            assert.deepEqual(current.camera,before.camera);
+            const close=panel.locator('.ui-drawer__bar button');
+            if(touch)await close.tap({timeout:3000});
+            else await close.click({timeout:3000});
+            await panel.waitFor({state:'hidden',timeout:3000});
+            await page.waitForTimeout(300);
+            const after=await inspect(j);
+            assert.equal(after.id,undefined);
+            assert(after.open);
+            assert.deepEqual(after.camera,before.camera);
+            console.log('closed',j);
+          }
+          await capture('return-'+i);
+        }
+        const [x,y]=await page.evaluate(()=>window.bayTrial.point(11));
+        if(touch)await page.touchscreen.tap(x,y);
+        else await page.mouse.click(x,y);
+        const follow=panel.locator('.ui-status__actions button[aria-pressed]').first();
+        if(touch)await follow.tap({timeout:4000});
+        else await follow.click({timeout:4000});
+        await page.waitForTimeout(500);
+        const tracked=await inspect(11);
+        console.log('follow',tracked,seated[11].feet);
+        await capture('follow');
+        assert.equal(tracked.id,seated[11].id);
+        assert.equal(await follow.getAttribute('aria-pressed'),'true');
+        assert(Math.abs(tracked.camera[0]-seated[11].feet.x)<1);
+        assert.deepEqual(errors,[]);
+        return;
+      }
       if(count===12)await page.evaluate(()=>window.bayTrial.tracking=true);
       for(let i=0;i<6;i++){
         if(count===12){
@@ -132,6 +190,6 @@ if(!window.bayTrial && idle.size>=${count}){
         for(const g of gaps)assert(g.frames>=8&&g.min>=16);
       }
       assert.deepEqual(errors,[]);
-    }catch(error){await snapshot('failure');throw error}
+    }catch(error){await page.screenshot({path:out+'/failure.png'});await snapshot('failure');throw error}
   }finally{await browser?.close();await server.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});
