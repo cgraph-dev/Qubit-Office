@@ -1507,3 +1507,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Moved the shadow and reflection clear of the entrance rails after inspection. Compared Chrome samples for 262c0e2d and be6415c6. Six views and 32 frames per version in ~/Projects/Qubit-City-Review/map-audit/verges/pierRun.zip and pierRun-comparison.jpg.
 - [x] 462 tests across 48 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · South Beach market
+- [x] Share counter placement across the 12 scaled beach stalls, lighting, animation and local basket controls. Align boards through eight ramp openings. Move planters between tables.
+- [x] Compared Chrome samples for ec1605d9 and 7c697609. Seven views and 26 frames per version, plus two basket screenshots in ~/Projects/Qubit-City-Review/map-audit/verges/beachRun.zip and beachRun-comparison.jpg.
+- [x] Atlas browser harness clicked 36 trays, checked keyboard reset and isolation from the harbor, and exercised the original harbor control. 463 tests across 48 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.

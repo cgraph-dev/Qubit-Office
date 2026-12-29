@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As 12 barracas da Praia Sul agora permitem selecionar produtos em cestas próprias. As rampas seguem as tábuas do deque e as floreiras ficam entre as mesas.
 - O mirante do píer da Praia Sul ganhou guarda-corpos, pilares e quatro lanternas com reflexos na água. Os dois bancos continuam acessíveis.
 - O acesso leste à praia ganhou calçamento contínuo, jardim iluminado e dois bancos. A cor da água rasa agora fica no mar.
 - Um caminho junto às quadras liga a travessia ao lago por um jardim iluminado com dois bancos.
