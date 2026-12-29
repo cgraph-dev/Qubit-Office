@@ -1,5 +1,5 @@
 import { bluffSeats, fountainSeats } from './hillPlan';
-import { valleySeats } from './valley';
+import { orchardBays, orchardSpurs, valleyGravel, valleyPaths, valleySeats } from './valley';
 import { terraceSeats, meadowSeats } from './summitPlan';
 import { alpineTrails } from './reservePlan';
 import { cottagePaths } from './residential';
@@ -23,9 +23,8 @@ export const ridgePaths = [
   [812,-84,844,-68,844,-12,808,-12],
   ...creekWalks,
   // Return from the high lookout without doubling back along cottage lane.
-  [832, -148, 788, -140, 740, -128, 704, -116, 684, -96],
-  [788, -140, 788, -156],
-  [740, -128, 740, -144],
+  [832, -148, 788, -140, 752, -132, 740, -128, 704, -116, 684, -96],
+  ...orchardSpurs,
   // Join the cottage lane directly to the fairground walk. The viewing
   // seats are short spurs, clear of through traffic and the moving rides.
   [464, -12, 492, -12],
@@ -55,12 +54,12 @@ export const ridgePaths = [
   [536, -152, 536, -112, 536, -80, 652, -80],
 ];
 
+const orchardReservations=orchardBays.map(([x,y])=>[x*2,y*2] as const);
 export const ridgeBenches = [
   [3528,-736],[4352,-384],[3552,-240],
   ...fountainSeats.map(([x,y])=>[2*x,2*y] as const),
   [40, -56],
-  [1072, -304],
-  [1184, -160],
+  ...orchardReservations.slice(0,2),
   [1664, -296],
   [488, -72],
   [664, -160],
@@ -69,8 +68,7 @@ export const ridgeBenches = [
   [968, -8],
   [552, -24],
   ...creekSeats,
-  [1576, -312],
-  [1480, -288],
+  ...orchardReservations.slice(2),
   ...valleySeats.map(([x,y])=>[2*x,2*y] as const),
   ...meadowSeats.map(([x,y])=>[2*x,2*y] as const),
   ...terraceSeats.map(([x,y])=>[2*x,2*y] as const),
@@ -78,7 +76,15 @@ export const ridgeBenches = [
 ] as const;
 
 // Two routing lanes share one approach. Stop the gravel cap under the stone.
-export const ridgeFootpaths=ridgePaths.map(path=>{
+// Do not stamp gravel beneath the paved valley grid or timber porches.
+export const ridgeFootpaths=ridgePaths.filter(path=>
+  (!valleyPaths.includes(path)||valleyGravel.includes(path)) &&
+  !cottagePaths.includes(path)
+).map(path=>{
+  if(orchardSpurs.includes(path)){
+    const [u,v,x,y]=path;
+    return [u,v,x+Math.sign(u-x)*4,y+4];
+  }
   if(!seatLoops.includes(path))return path;
   const [x,lane,,seat]=path;
   return [x,lane,x,seat+4*Math.sign(lane-seat)];

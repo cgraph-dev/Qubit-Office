@@ -1,3 +1,4 @@
+import { gardenLights } from './valley';
 import { bluffLights } from './hillPlan';
 import { streamBed } from './glacialFlow';
 import { nearParking } from './parkingPlan';
@@ -456,7 +457,7 @@ function timberTerrace(c:C,deck:Overlook){
 export function terraceLanterns(c:C,t:number,night:number){
   if(!night)return;
   c.save();
-  for(const [x,y] of [...cottageLights,...bluffLights]){
+  for(const [x,y] of [...cottageLights,...bluffLights,...gardenLights]){
     const glow=c.createRadialGradient(x,y-8,1,x,y-8,13);
     glow.addColorStop(0,'#ffec92');glow.addColorStop(1,'#ffac4900');
     c.globalAlpha=night*.8;c.fillStyle=glow;c.fillRect(x-13,y-21,26,26);

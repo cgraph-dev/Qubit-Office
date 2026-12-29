@@ -4,6 +4,7 @@ import { riverLight } from './glacialFlow';
 import { resortSurf } from './resort';
 import { parkingTraffic } from './parkingTraffic';
 import { venueGardenWalk,venueParkingWalk,carParks,terminalParkingWalk,avenueParkingWalk,pickupWalks,ridgeParking,exitBay } from './parkingPlan';
+import { orchardBays } from './valley';
 import { passingRows } from './creek';
 import { shorelinePainter } from "./shoreUnderlay";
 import { paintLifts } from "./tideGates";
@@ -680,7 +681,7 @@ for (const points of ridgeLinks) trace(routes,northRows,points);
 for (const points of summitPaths) trace(routes, northRows, points);
 // The ten-unit ridge paths fit a second four-unit return beside the seats
 // and cottage thresholds. Keep the creek bridge on its existing deck.
-for (const [x,y] of [[788,-156],[740,-144],[332,-80],
+for (const [x,y] of [...orchardBays,[332,-80],
   [208,-60],[420,-56],[244,-36],[280,-36],...cottages.map(({x,y})=>[x,y])]) {
   trace(routes,northRows,[x,y,x+4,y,x+4,y+4,x,y+4]);
 }

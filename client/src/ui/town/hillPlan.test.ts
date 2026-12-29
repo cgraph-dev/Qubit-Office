@@ -259,3 +259,27 @@ it('carries ripples downstream through the bend and masks only the bridge footpr
   }
   expect(creekSample(1,0)).toEqual(creekSample(0,0));
 });
+
+it('separates porch and valley paving from the gravel renderer',async()=>{
+  const {valleyGravel,valleyPaths}=await import('./valley');
+  const {ridgeFootpaths,ridgePaths}=await import('./ridge');
+  const {cottagePaths}=await import('./residential');
+  for(const path of [...valleyPaths,...cottagePaths]){
+    expect(ridgePaths.includes(path)).toBe(true);
+    expect(ridgeFootpaths.includes(path)).toBe(valleyGravel.includes(path));
+  }
+});
+
+it('connects each orchard bench with two approach cells outside the through lane',async()=>{
+  const {orchardBays}=await import('./valley');
+  const {ridgeBenches}=await import('./ridge');
+  for(const [x,y,u,v] of orchardBays){
+    expect(ridgeBenches).toContainEqual([x*2,y*2]);
+    expect(v-y).toBeGreaterThanOrEqual(16);
+    for(const dx of [0,4])for(const dy of [0,4]){
+      expect(walking.walkable((x+dx)/4,(y+dy)/4)).toBe(true);
+    }
+    expect(directions(2*u,2*v,2*x,2*y).slice(-2)).toEqual([2*x,2*y]);
+    expect(directions(2*x,2*y,2*u,2*v).slice(-2)).toEqual([2*u,2*v]);
+  }
+});

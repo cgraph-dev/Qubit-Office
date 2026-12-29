@@ -8,7 +8,8 @@ import { hillRoad } from './hillPlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { forestBounds, forestCacheBounds } from './forestBounds';
 import { gardenFence, hedge, grove as plantGrove } from './gardenStreets';
-import { valleyRows, valleyPaving } from './valley';
+import { edgedWalk } from './walkEdges';
+import { gardenLights, orchardBays, valleyRows, valleyLanes, valleySeats } from './valley';
 import { mountainWater, ridgeDecks, reserveLife } from './reserve';
 import { alpineLake,alpineRiver,valleyDecks } from './reservePlan';
 import { hillGround,hillPlanting } from './hillside';
@@ -23,7 +24,7 @@ import { forestLayer } from './forestLayer';
 import { asphalt, ridgePaving, sidewalkStone } from './streetMaterials';
 import { attractions } from '../../art/town/midway';
 import { fairground } from '../../art/town/greenway';
-import { residentialPlot, residentialGround } from './residential';
+import { cottagePaths, residentialPlot, residentialGround } from './residential';
 import { groundFinish } from '../../art/town/surfaces';
 import { bed, wind } from '../../art/town/horticulture';
 import { dryCoast, snowDepth, aridity } from './biomes';
@@ -51,6 +52,7 @@ export const ridgeRiver = creekChannel;
 // Channel irrigation and raised rows on the two terraces beside the farm lane.
 // Raised borders sit in the gaps
 // between the walking loop and the seats, leaving their fronts open.
+const fireRing={x:526,y:-174};
 const borders = [
   [216, -35, 28], [309, -44, 24],
   [402, -13, 30], [236, -8, 48], [292, -12, 42], [344, -12, 42], [426, -14, 36],
@@ -110,8 +112,9 @@ export function* headlands() {
   trail.addPath(trunk);
   ridgeTrail(c,trail,[...ridgeFootpaths,...approaches,...parkingTrails],.68,trunk);
   ridgeDecks(c);
+  const landings=[...creekLandings,...orchardBays,...valleySeats];
   for (const [x, y] of ridgeBenches) {
-    if(creekLandings.some(([u,v])=>2*u===x&&2*v===y))continue;
+    if(landings.some(([u,v])=>2*u===x&&2*v===y))continue;
     c.fillStyle = '#dbc587';
     c.beginPath();
     c.ellipse(x / 2, y / 2, 14, 9, 0, 0, Math.PI * 2);
@@ -204,9 +207,10 @@ export function* headlands() {
     c.fillStyle=groundFinish(c,'grass');
     for(const x of doors)c.fillRect(x-30,rear,60,front-rear);
     for(const [i,x] of doors.entries()){
-      hedge(c,x-30,rear,x+30,rear);
-      hedge(c,x-30,rear+4,x-30,front);
-      if(doors[i+1]!==x+60)hedge(c,x+30,rear+4,x+30,front);
+      hedge(c,x-27,rear,x+27,rear);
+      const left=i && doors[i-1]===x-60?x-30:x-27;
+      hedge(c,left,rear+4,left,front);
+      if(doors[i+1]!==x+60)hedge(c,x+27,rear+4,x+27,front);
       const side=(i+(lane===-80?1:0))%2?1:-1;
       const trunk=x+side*13,root=rear+30;
       const tree=streetProp(i%4===2?'pine':'tree',trunk,root,0,true);
@@ -219,28 +223,28 @@ export function* headlands() {
       gardenFence(c,x+9,x+28,front);
     }
   }
-  // Stroke each course over the entire network, so no end kerb runs
-  // across a junction. The outer paths meet the gravel at the corners.
-  const paving=trailPath(valleyPaving);
+  // The valley grid and orchard frontage share the city stone origin.
+  // Routing loops at the benches serve a single paved approach.
+  const paving=trailPath([...valleyLanes,...valleySeats.map(([x,y])=>[x,-144,x,y])]);
+  const frontage=trailPath([cottagePaths[0]]);
   c.lineCap=c.lineJoin='round';
-  for(const [width,color] of [[17,'#9e835e'],[15,'#f8e6bf'],[13,'#eed9b0']] as const){
-    c.strokeStyle=color;c.lineWidth=width;c.stroke(paving);
+  edgedWalk(c,sidewalkStone(c),[[paving,14],[frontage,11]]);
+  // Carry the paving through the kerb where a gravel path meets the grid.
+  c.fillStyle=sidewalkStone(c);
+  for(const [x,y] of [[956,-208],[956,-80],[1232,-208],[1636,-208]]){
+    c.beginPath();c.roundRect(x-9,y-9,18,18,4);c.fill();
   }
-  c.fillStyle='#d5bc94';
-  for(const {lane} of valleyRows){
-    for(let x=968;x<1630;x+=12){
-      if([1232,1512,1576].every(u=>Math.abs(x-u)>9))c.fillRect(x,lane-6,1,12);
+  for(const x of [492,652,808]){
+    c.beginPath();c.roundRect(x-7,-19,14,14,3);c.fill();
+  }
+  // Narrow mixed borders between the long western walk and the first gardens.
+  for(const [top,bottom] of [[-312,-225],[-188,-96]]){
+    plantGrove(c,966,top,977,bottom);
+    for(let y=top+22;y<bottom;y+=32){
+      c.save();c.translate(966,y);c.scale(.48,.48);
+      bed(c,0,0,23,1);c.restore();
     }
   }
-  // Continue the slab joints down the side lanes, stopping before
-  // intersections and the two accessible bench landings.
-  for(const x of [956,1232,1512,1576,1636]){
-    for(let y=-196;y<=-92;y+=12){
-      if(x>=1512 && Math.abs(y+144)<10)continue;
-      c.fillRect(x-6,y,12,1);
-    }
-  }
-  for(const x of [1526,1538,1564,1588,1614,1626])c.fillRect(x,-150,1,12);
   // Each corner bed faces the shared path. Leave the two seat bays open.
   for(const left of [1525,1587]){
     const right=left+36;
@@ -264,7 +268,7 @@ export function* headlands() {
   bed(c,0,0,25,2);
   c.restore();
   // Give the creek benches a level stone landing, open toward the trail.
-  for(const [x,y] of creekLandings){
+  for(const [x,y] of landings){
     c.fillStyle='#79563c';
     c.beginPath();c.roundRect(x-13,y-7,26,13,3);c.fill();
     c.fillStyle=sidewalkStone(c);
@@ -273,6 +277,18 @@ export function* headlands() {
   for(const [x,y] of creekBays){
     hedge(c,x-11,y-10,x+11,y-10);
     gardenFence(c,x-12,x+12,y-7);
+  }
+  for(const [x,y] of orchardBays){
+    hedge(c,x-12,y-8,x+12,y-8);
+    gardenFence(c,x-12,x+12,y-6);
+  }
+  for(const [x,y] of gardenLights){
+    c.fillStyle='#322e40';c.fillRect(x-1,y-7,2,9);
+    c.fillStyle='#af7d4a';c.fillRect(x-.65,y-5,.65,6);
+    c.fillStyle='#253143';c.fillRect(x-2.5,y-11,5,6);
+    c.fillRect(x-3.5,y-11,7,1);
+    c.fillStyle='#ffbe69';c.fillRect(x-1.6,y-10,3.2,4);
+    c.fillStyle='#fff4c2';c.fillRect(x-1,y-10,1.3,3);
   }
   residentialGround(c,true);
   // Clip terrain only. The bluff trees and viewing decks project
@@ -314,7 +330,8 @@ export function* headlands() {
   const edges=new Path2D();
   for(const [x,y,u,v] of valleyDecks)edges.rect(x-14,Math.min(y,v)-14,u-x+28,Math.abs(v-y)+28);
   for(const x of bluffGates)edges.rect(x-12,-584,24,56);
-  for(const [x,y] of creekBays)edges.rect(x-14,y-17,28,26);
+  trail.addPath(paving);trail.addPath(frontage);
+  for(const [x,y] of landings)edges.rect(x-14,y-17,28,26);
   for(const {x,y,length,vertical} of creekDecks){
     if(vertical)edges.rect(x-12,y-4,24,length+8);
     else edges.rect(x-4,y-12,length+8,24);
@@ -342,7 +359,7 @@ export function* headlands() {
       if (probe(trail, px, py)) continue;
       if (attractions.some(([x,y,w,h])=>a>x-4 && a<x+w+4 && b>y && b<y+h+8)) continue;
       if (a > 456 && a < 530 && b > -146 && b < -65) continue;
-      if (Math.hypot(a - 536, b + 174) < 23) continue;
+      if (Math.hypot(a-fireRing.x,b-fireRing.y) < 23) continue;
       if (a < 450 && a > 188 && b > -80 && b < 0 &&
           borders.some(([x, y, w]) => b > y - 10 && b < y + 22 && a > x - 10 && a < x + w * .55 + 10))
         continue;
@@ -385,7 +402,7 @@ export function* headlands() {
   }
   c.globalAlpha = 1;
 
-  c.translate(536, -174);
+  c.translate(fireRing.x,fireRing.y);
   c.fillStyle = '#907349';
   c.beginPath();
   c.ellipse(0, 0, 14, 8, 0, 0, Math.PI * 2);
@@ -494,7 +511,7 @@ export function ridgeLife(c: CanvasRenderingContext2D, t: number, night=0) {
   fairground(c, t, night);
   creekLife(c,t,night);
   c.save();
-  c.translate(536, -174);
+  c.translate(fireRing.x,fireRing.y);
   const light = c.createRadialGradient(0, -3, 1, 0, -3, 17 + Math.sin(t * 7));
   light.addColorStop(0, '#ffb329aa');
   light.addColorStop(1, '#ff942400');
