@@ -16,13 +16,13 @@ function surface<T extends string>(texture:T, base:string, edge:Edge, priority:n
   return { texture, base, edge, priority, detail, seed, scale:grid.textureScale, neighbors:neighbors[edge] };
 }
 export const materials = {
-  urban:surface('sidewalk','#ccc9bb','bond',3,'running bond'),
+  urban:surface('sidewalk','#f3dfb9','bond',3,'running bond'),
   plaza:surface('marble','#f3dfb9','bond',4,'ashlar'),
   commercial:surface('tile_white','#ded2bc','bond',4,'ceramic'),
   residential:surface('wood','#d89d72','bond',4,'deck boards'),
   industrial:surface('concrete','#aebac1','bond',4,'aggregate'),
   asphalt:surface('street','#333e59','curb',6,'aggregate'),
-  sidewalk:surface('sidewalk','#ccc9bb','bond',3,'running bond'),
+  sidewalk:surface('sidewalk','#f3dfb9','bond',3,'running bond'),
   curb:surface('stone','#c8af90','curb',5,'bevel'),
   grass:surface('meadow','#80b654','verge',1,'wildflowers'),
   park:surface('meadow','#80b654','verge',1,'tufts',419),

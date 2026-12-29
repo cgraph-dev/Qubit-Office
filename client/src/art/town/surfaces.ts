@@ -54,25 +54,30 @@ function buildTexture(style:keyof typeof paving) {
   } else if (style === 'promenade' || style === 'civic') {
     // Match joint spacing at the plaza edge. Start alternate rows half a
     // slab offscreen so the running bond crosses the texture seam.
-    const civic = style === 'civic';
-    g.fillStyle = '#c1a581';
+    const width=2*TILE;
+    g.fillStyle='#b89d7b';
     g.fillRect(0,0,tile.width,tile.height);
-    for (let row=0; row<tile.height/TILE; row++) {
-      const y = row*TILE;
-      for (let x=-(row%2)*TILE; x<tile.width; x+=2*TILE) {
-        g.fillStyle = style === 'promenade' ? '#b79b78' : paving[style].base;
-        g.fillRect(x,y,2*TILE-1,TILE-1);
-        g.fillStyle = (row*3 + x/TILE) % 5 === 0 ? '#3d508410' : '#ffebc511';
-        g.fillRect(x,y,2*TILE-1,TILE-1);
-        g.fillStyle = '#fff9e385';
-        g.fillRect(x,y,2*TILE-1,1);
-        g.fillRect(x,y+1,1,TILE-2);
-        g.fillStyle = '#493f5217';
-        g.fillRect(x,y+TILE-2,2*TILE-1,1);
-        if (style === 'promenade') {
-          g.fillStyle = '#8f765c18';
-          g.fillRect(x + TILE, y, 1, TILE - 1);
+    for(let row=0;row<tile.height/TILE;row++){
+      const y=row*TILE;
+      for(let x=-(row%2)*TILE;x<tile.width;x+=width){
+        // The two visible halves of a wrapping slab share the same grain.
+        const column=((x+tile.width)%tile.width)/TILE;
+        const seed=(row*71+column*31+row*column*7)%97;
+        g.fillStyle=library.plaza.base;
+        g.fillRect(x,y,width-1,TILE-1);
+        const sheen=g.createLinearGradient(x,y,x+12,y+TILE);
+        sheen.addColorStop(0,'#fffbee48');
+        sheen.addColorStop(.42,seed%3?'#fff5cd18':'#9862460c');
+        sheen.addColorStop(1,'#91573816');
+        g.fillStyle=sheen;g.fillRect(x,y,width-1,TILE-1);
+        for(let i=0;i<4;i++){
+          g.fillStyle=i%2?'#fffae941':'#9767401a';
+          g.fillRect(x+2+(seed*13+i*11)%24,y+2+(seed+i*3)%10,1+(seed+i)%3,1);
         }
+        g.fillStyle='#fff9e6cd';
+        g.fillRect(x,y,width-1,1);g.fillRect(x,y+1,1,TILE-2);
+        g.fillStyle='#93644545';
+        g.fillRect(x+1,y+TILE-2,width-2,1);g.fillRect(x+width-2,y+1,1,TILE-3);
       }
     }
   } else if (style === 'street') {
