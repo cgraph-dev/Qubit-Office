@@ -278,6 +278,9 @@ export function* headlands() {
     hedge(c,x-11,y-10,x+11,y-10);
     gardenFence(c,x-12,x+12,y-7);
   }
+  // Leave the diagonal sight line open from the hill to the orchard.
+  plantGrove(c,739,-118,778,-94);
+  plantGrove(c,627,-181,654,-161);
   for(const [x,y] of orchardBays){
     hedge(c,x-12,y-8,x+12,y-8);
     gardenFence(c,x-12,x+12,y-6);

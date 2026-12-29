@@ -32,11 +32,11 @@ export const valleyPaths=[
 ];
 
 // Seat centres and their connections to the through trail. Preserve the
-// order of the four seats in the ridge reservation list.
+// order of the seats in the ridge reservation list.
 export const orchardBays=[
   [500,-168,500,-152],[688,-132,704,-116],
-  [788,-156,788,-140],[752,-156,752,-132],
+  [800,-112,800,-84],[788,-156,788,-140],[752,-156,752,-132],
 ] as const;
-export const orchardSpurs=orchardBays.map(([x,y,u,v])=>[u,v,x,y]);
+export const orchardSpurs:number[][]=orchardBays.map(([x,y,u,v])=>[u,v,x,y]);
 export const gardenLights=[...orchardBays,...valleySeats].flatMap(([x,y])=>
   [x-11,x+11].map(u=>[u,y] as const));

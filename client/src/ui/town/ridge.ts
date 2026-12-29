@@ -32,7 +32,7 @@ export const ridgePaths = [
   [276, -24, 276, -12],
   [
     20, -44, 112, -44, 164, -48, 224, -56, 284, -72, 340, -96, 392, -120, 432, -136, 464, -148, 500, -152,
-    536, -152, 572, -152, 632, -152, 660, -124, 684, -96, 744, -84, 812, -84, 832, -104, 832, -148,
+    536, -152, 572, -152, 632, -152, 660, -124, 684, -96, 744, -84, 800, -84, 812, -84, 832, -104, 832, -148,
   ],
   [464, 0, 464, -48, 444, -72, 444, -104, 464, -148],
   // Park extension north of the avenue. Both ends meet the ridge walk
@@ -59,8 +59,7 @@ export const ridgeBenches = [
   [3528,-736],[4352,-384],[3552,-240],
   ...fountainSeats.map(([x,y])=>[2*x,2*y] as const),
   [40, -56],
-  ...orchardReservations.slice(0,2),
-  [1664, -296],
+  ...orchardReservations.slice(0,3),
   [488, -72],
   [664, -160],
   [808, -88],
@@ -68,7 +67,7 @@ export const ridgeBenches = [
   [968, -8],
   [552, -24],
   ...creekSeats,
-  ...orchardReservations.slice(2),
+  ...orchardReservations.slice(3),
   ...valleySeats.map(([x,y])=>[2*x,2*y] as const),
   ...meadowSeats.map(([x,y])=>[2*x,2*y] as const),
   ...terraceSeats.map(([x,y])=>[2*x,2*y] as const),
