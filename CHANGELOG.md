@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Encosta — ligações diretas do estacionamento às trilhas e aos bancos dos mirantes. Novas lanternas, linhas de retenção e pisos táteis nas travessias.
 - Chalés da montanha — entradas de madeira com lanternas, gramado contínuo e pomares ajustados para manter a trilha e as cercas visíveis.
 - Montanha — novo mirante acima do chalé com dois bancos, acesso pelas duas trilhas e iluminação independente da visibilidade do lago.
 - Alameda do lago — reposicionados os postes junto às casas e às curvas. Novas cercas, flores e sebes nas duas entradas dos jardins.

@@ -1591,3 +1591,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] At 0e889ca7 both meadow benches accepted desktop clicks and emulated 390×844 taps in Chrome demo, with held reservations and exact arrival from opposite forks.
 - [x] At 0db95237 TypeScript and 55 focused tests in five suites passed. Inspected both orchard and cottage views after the crown correction. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/ridgeGateRun.zip and ridgeGateRun-comparison.jpg.
 - [ ] Physical devices, unsampled joins and the full city integration matrix remain open.
+
+### 2026-12-29 · Hillside trailheads
+- [x] Connect both rear parking corners to the mountain circuit and open two usable deck benches. Direct east spur avoids a detour via the street. Add lanterns and crossing markings.
+- [x] At eb4076ab both benches accepted desktop clicks and emulated 390×844 taps in Chrome demo, with held reservations and exact arrival from parking. 57 focused tests across five suites and TypeScript passed.
+- [x] Inspected the two landing approaches, crossings and parking. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/hillLinkRun.zip and hillLinkRun-comparison.jpg. Earlier views from creek and pickups.
+- [ ] Physical devices, unsampled joins and the full city integration matrix remain open.
