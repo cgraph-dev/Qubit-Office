@@ -189,3 +189,12 @@ it('keeps lamp bases off both timber boardwalks',()=>{
 it('leaves the south pier and tram platform clear of projecting lamps',()=>{
   expect(lightSites().filter(({x,y})=>x>=2998 && x<=4154 && y>=1070 && y<=1105)).toEqual([]);
 });
+
+it('keeps projected lamp heads off the cove umbrellas and loungers',async()=>{
+  const {coveSeats}=await import('./resortLayout');
+  const sites=lightSites();
+  for(const [x,y] of coveSeats){
+    expect(sites.filter(p=>Math.abs(p.x-x)<21 && p.y>=y-29 &&
+      p.y-(p.path?11:17)<=y+16)).toEqual([]);
+  }
+});

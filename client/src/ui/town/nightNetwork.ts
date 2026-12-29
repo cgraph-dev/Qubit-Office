@@ -7,7 +7,7 @@ import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
 import { groundPitch } from '../../art/town/projection';
 import { clubDecks, quaySeats, quayFurniture } from './marinaPlan';
-import { fishingPier, seafront, suiteRise, shopEntry } from './resortLayout';
+import { coveSeats, fishingPier, seafront, suiteRise, shopEntry } from './resortLayout';
 import { pierEntrances } from './landingLights';
 import { quayHeader, quayEnd } from './quayPlan';
 import { riverBridge, isLagoonPier, lagoonHalfWidth, boardwalks, roads, railLanes, vehicleLanes } from './geography';
@@ -91,6 +91,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     }
     if(crossesStage(x,y,path))return;
     const cap=y-(path?11:17);
+    if(coveSeats.some(([u,v])=>Math.abs(u-x)<21 && cap<=v+16 && y>=v-29))return;
     if(nearParking(x,y,8,y-cap))return;
     // The sound decks have their own lanterns on the piles. Keep poles
     // and their projected heads off both the boards and the ramp mouths.

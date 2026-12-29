@@ -51,8 +51,8 @@ export const parkGardens=crossings.slice(1).map((right,i)=>({
   top:parkWalks[0]+18,bottom:parkWalks[1]-18,
 }));
 export const marketPalms=[
-  [4572,1040,38,1],[4615,1036,34,-1],[4687,1108,44,1],[4645,1102,34,-1],
-  [4698,1146,48,1],[5706,1080,38,-1],[5742,1102,46,1],[5708,1146,40,1],
+  [4572,1040,38,1],[4615,1036,34,-1],[4686,1085,32,1],[4645,1102,34,-1],
+  [4706,1156,38,1],[5706,1080,38,-1],[5742,1102,46,1],[5708,1146,40,1],
 ] as const;
 export const marketAisle=1112;
 export const marketWalk=[sandGates[0],marketAisle,sandGates[sandGates.length-1],marketAisle];

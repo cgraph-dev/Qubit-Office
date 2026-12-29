@@ -71,6 +71,8 @@ export const shops=seafront.map(site=>site.centre);
 export const shopPassages = [176,352,560,768,948] as const;
 export const deckY = 120;
 export const fishingPier=[4384,872,4384,1076];
+export const coveSeats=[[4190,865],[4190,913],[4272,862],[4272,922],[4340,928],[4426,928],
+  [4512,874],[4334,842],[4383,842],[4432,842],[4536,942],[4584,943]] as const;
 export const pierX = 684;
 export const pierLights = [296,320,344,368] as const;
 export const shoreLoops = [[220,0],[900,1120]] as const;
