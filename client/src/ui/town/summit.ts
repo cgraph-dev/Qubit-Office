@@ -16,33 +16,51 @@ import { streetProp } from './streetProps';
 import { frontage, type StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { groundPitch } from '../../art/town/projection';
-import { lodge, terrace, meadowDeck, liftBase, mountainLots, lowerStream, outletBanks, summitBridges,summitHomes,summitLake,summitPaths,summitShore } from './summitPlan';
+import { lodge, terrace, meadowDeck, liftBase, mountainLots, lowerStream, outletBanks, summitBridges,summitHomes,cottageLights,orchards,summitLake,summitTrails,summitShore } from './summitPlan';
 
 type C=CanvasRenderingContext2D;
 const top=-1924;
 const density=2;
 function village(c:C){
-  for(const {x,y,lane} of summitHomes){
-    c.fillStyle='#a1bc62';c.fillRect(x-32,y-62,64,76);
-    hedge(c,x-32,y-62,x+32,y-62);
-    hedge(c,x-32,y-58,x-32,y+10);
-    gardenFence(c,x-30,x-10,y+12);
-    gardenFence(c,x+10,x+30,y+12);
-    c.fillStyle='#c39865';c.fillRect(x-9,y,18,lane-y-8);
-    c.fillStyle='#f1d999';
-    for(let v=y;v<lane-8;v+=4)c.fillRect(x-8,v,16,3.5);
+  const first=summitHomes[0],last=summitHomes[summitHomes.length-1];
+  const left=first.x-32,right=last.x+32,back=first.y-57,front=first.lane-13;
+  // A continuous lawn keeps the next plot from cutting the shared hedge.
+  c.fillStyle='#98b959';c.fillRect(left,back,right-left,front-back);
+  const grain=mulberry32(186);
+  for(let i=0;i<850;i++){
+    c.fillStyle=i%3?'#668c4544':'#e6ef9155';
+    c.fillRect(left+grain()*(right-left-2),back+grain()*(front-back-1),2,1);
   }
-  hedge(c,640,-770,640,-702);
-  // A pair of orchard gardens frame the walk from the southern decks.
-  for(const left of [260,492]){
-    gardenFence(c,left,left+144,-636);
-    hedge(c,left,-665,left,-640);
-    hedge(c,left+144,-665,left+144,-640);
-    for(let i=0;i<5;i++){
-      const x=left+18+i*27;
-      const tree=streetProp('tree',x,-648,0,true);
-      c.drawImage(tree.canvas,x-tree.ax,-648-tree.ay,tree.width,tree.height);
+  hedge(c,left,back,right,back);
+  for(const {x,y,lane} of summitHomes){
+    hedge(c,x-32,back,x-32,front-4);
+    gardenFence(c,x-30,x-10,front);
+    gardenFence(c,x+10,x+30,front);
+    // Stop at the compacted shoulder, with a sill spanning the threshold.
+    c.fillStyle='#78513f';c.fillRect(x-9,y,18,lane-y-9);
+    for(let v=y;v<lane-9;v+=3){
+      c.fillStyle='#d5a362';c.fillRect(x-8,v,16,2.6);
+      c.fillStyle='#ffe2a0';c.fillRect(x-8,v,16,.65);
+      c.fillStyle='#845037';
+      for(const d of [-7,6])c.fillRect(x+d,v+1,1,.8);
     }
+  }
+  hedge(c,right,back,right,front-4);
+  for(const [x,y] of cottageLights){
+    c.fillStyle='#293148';c.fillRect(x-1.5,y-10,3,10);
+    c.fillRect(x-3,y-11,6,6);c.fillRect(x-4,y-12,8,2);
+    c.fillStyle='#f9b753';c.fillRect(x-2,y-10,4,4);
+    c.fillStyle='#fff4c2';c.fillRect(x-1,y-10,2,3);
+  }
+  for(const {left,right,front,roots} of orchards){
+    hedge(c,left,front-26,left,front-4);
+    hedge(c,right,front-26,right,front-4);
+    for(const {x,y,scale} of roots){
+      const tree=streetProp('tree',x,y,0,true);
+      c.drawImage(tree.canvas,x-tree.ax*scale,y-tree.ay*scale,tree.width*scale,tree.height*scale);
+    }
+    gardenFence(c,left,right,front);
+    for(const d of [23,100])bed(c,left+d,front+4,21,1);
   }
 }
 
@@ -61,7 +79,7 @@ export function* buildSummit(layers: StreetLayer[]){
   c.scale(density,density);c.translate(0,-top);
   c.lineJoin=c.lineCap='round';
   const land=new Path2D(summitShore), lake=new Path2D(outletBanks), river=new Path2D(lowerStream);
-  const trail=trailPath(summitPaths);
+  const trail=trailPath(summitTrails);
   // Keep the connection to the saddle free of trees on both tiles.
   trail.moveTo(1960,-640);trail.lineTo(2112,-720);
   function bands(path:Path2D,colors:[number,string][]){
@@ -98,7 +116,7 @@ export function* buildSummit(layers: StreetLayer[]){
   streamBed(c);
   c.save();c.clip(land);
   c.lineCap='round';
-  ridgeTrail(c,trail,summitPaths);
+  ridgeTrail(c,trail,summitTrails);
   c.restore();
   // Only terrain paint is shoreline-clipped. Roots are checked against the
   // bank below, but the tops of upright pines can project over the beach.
@@ -434,6 +452,11 @@ function timberTerrace(c:C,deck:Overlook){
 export function terraceLanterns(c:C,t:number,night:number){
   if(!night)return;
   c.save();
+  for(const [x,y] of cottageLights){
+    const glow=c.createRadialGradient(x,y-8,1,x,y-8,13);
+    glow.addColorStop(0,'#ffec92');glow.addColorStop(1,'#ffac4900');
+    c.globalAlpha=night*.8;c.fillStyle=glow;c.fillRect(x-13,y-21,26,26);
+  }
   for(const deck of overlooks)for(const x of deck.lights){
     const y=deck.back-6;
     const glow=c.createRadialGradient(x,y,1,x,y,17+Math.sin(t*2+x));

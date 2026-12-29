@@ -27,6 +27,18 @@ export const lodgeSteps=[lodge.x,lodge.y+8] as const;
 export const summitHomes=Array.from({length:6},(_,i)=>({
   x:288+i*64,y:-712,lane:-688,district:'suburb' as const,
 }));
+// Render one gate and preserve both four-unit lanes for passing walkers.
+export const cottageGates=summitHomes.map(({x,y,lane})=>[x,lane,x,y,x+4,y,x+4,lane]);
+export const cottageLights=summitHomes.map(({x,y},i)=>[x+(i%2?24:-24),y+11] as const);
+export const orchards=[260,492].map(left=>{
+  const lane=summitHomes[0].lane;
+  const front=lane+52;
+  const roots=Array.from({length:5},(_,i)=>({
+    x:left+18+i*27,y:front-8-(i%2)*3,
+    scale:[.59,.53,.62,.56,.58][i],
+  }));
+  return {left,right:left+144,front,roots};
+});
 export const summitBridges=[
   [1240,-804,1360,-804],[1204,-640,1324,-640],
 ];
@@ -57,7 +69,7 @@ export const summitPaths=[
   ...meadowSeats.map(([x,y])=>[x,meadowDeck.lane,x,y]),
   [1536,-876,1504,-612],
   [1024,-604,1024,-448],
-  ...summitHomes.map(({x,y,lane})=>[x,lane,x,y,x+4,y,x+4,lane]),
+  ...cottageGates,
 ];
 
 // Both ends of the lake terrace return to the circuit before the river.
@@ -73,3 +85,6 @@ summitPaths.push(
 export function liftBase(u:number){
   return [700+156*u,-644-148*u] as const;
 }
+
+// The planked porches are drawn by the village after the main path.
+export const summitTrails=summitPaths.filter(path=>!cottageGates.includes(path));

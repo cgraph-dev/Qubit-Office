@@ -179,3 +179,21 @@ it('reaches the meadow lookout from each upper fork and the lodge without crossi
     }
   }
 });
+
+it('preserves both lanes under each timber gate and keeps the orchard crowns off the trail',async()=>{
+  const {cottageGates,cottageLights,orchards,summitTrails}=await import('./summitPlan');
+  for(const [i,{x,y,lane}] of summitHomes.entries()){
+    expect(summitTrails).not.toContain(cottageGates[i]);
+    expect(summitPaths).toContain(cottageGates[i]);
+    for(let v=y;v<=lane;v+=4)for(const u of [x,x+4])
+      expect(walking.walkable(u/4,v/4)).toBe(true);
+    const [post,base]=cottageLights[i];
+    expect(Math.abs(post-x)).toBeGreaterThan(13);
+    expect(base).toBeLessThan(lane-11.5);
+  }
+  for(const {roots,front,left,right} of orchards)for(const {x,y,scale} of roots){
+    expect(y-45*scale).toBeGreaterThan(summitHomes[0].lane+11.5);
+    expect(y+3*scale).toBeLessThan(front-5);
+    expect(Math.min(x-left,right-x)).toBeGreaterThan(18*scale+4);
+  }
+});
