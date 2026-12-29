@@ -1,6 +1,7 @@
 import { pickStadiumSeat } from './stadiumPicker';
 import { tideTraffic } from "./tideGates";
 import { northRidge } from './summitPlan';
+import { marinaDeparture } from './marinaDeparture';
 import { benchGeometry, sailHarbor } from './soundPlan';
 import { silverRange,tidalGardens } from './reservePlan';
 import { hillside } from './hillPlan';
@@ -1570,6 +1571,7 @@ export function cityMap(
   let nextSave = 0;
   // Pair tickets live only on the two reservations. Work takes priority and
   // a replacement sitter cannot inherit another person's invitation.
+  const marinaExit=marinaDeparture();
   const movie = new WeakMap<Reservation,Reservation>();
   const playing = new Map<string, Activity>();
   const nextBench = benchRotation();
@@ -2676,8 +2678,11 @@ export function cityMap(
     const hold=classic?undefined:(p:Parameters<typeof serviceHold>[0])=>gatesClosed(p)||serviceHold(p);
     const walkers = [...crowd.values()];
     const visitorWalking = !classic && !onboard;
-    const queued = queueWalkers([...walkers, ...outdoorLocals, ...(visitorWalking ? [me] : [])],
+    const leaving=marinaExit.prepare(walkers,clock);
+    const moving=leaving.size?walkers.filter(p=>!leaving.has(p)):walkers;
+    const queued = queueWalkers([...moving, ...outdoorLocals, ...(visitorWalking ? [me] : [])],
       visitorWalking ? me : undefined);
+    for(const p of walkers)if(leaving.has(p))queued.add(p);
     if (boarding.size) {
       for (const [person, offset] of queuePlatforms(boarding, queued)) person.curbOffset = offset;
     }
@@ -2990,7 +2995,7 @@ export function cityMap(
               }
             }
           }
-        } else if (clock >= p.pause) {
+        } else if (clock >= p.pause && !leaving.has(p)) {
           const ticket = movie.get(p.reservation);
           const pair = ticket && Array.from(crowd).find(([,w]) => w.seated && w.reservation === ticket);
           if (pair && !quiet.checked && !booked.has('cinema') && lots.cinema &&
@@ -3026,7 +3031,7 @@ export function cityMap(
         !toStadium.has(id) &&
         !p.destination &&
         !p.route.length &&
-        clock >= p.pause &&
+        !leaving.has(p) && clock >= p.pause &&
         !parcels?.depart(id, p, clock) &&
         !(p.visits % 3 === 1 && idle.has(id) && ((!classic && currentWeather() === 'rain' && reserve(p, stopBenches)) || inviteOnBreak(id, p) || reserve(p)))
       ) {
@@ -3184,9 +3189,10 @@ export function cityMap(
         frame: stairs?.frame ?? (p.walk ? strideFrame(p) : Math.floor(clock * (outing?.pose === 'walk' ? 9 : 2))),
       });
       const verticalRide=lane!==undefined && p.x===p.route[0];
+      const exitOffset = resting ? 0 : marinaExit.offset(p);
       const x = verticalRide ? lane : resting
           ? resting[0] + (spot?.side ?? 0) * benchGeometry(resting).offset
-          : Math.round(p.x + (classic ? 0 : crossingOffset(p)) + (outing?.x ?? doorstep?.x ?? 0) + (phase === 'waiting' && !yacht ? p.curbOffset : 0)),
+          : Math.round(p.x + exitOffset + (classic ? 0 : crossingOffset(p)) + (outing?.x ?? doorstep?.x ?? 0) + (phase === 'waiting' && !yacht ? p.curbOffset : 0)),
         y = (verticalRide ? undefined : lane) ?? resting?.[1] ?? Math.round(depthOf(p) + (phase === 'waiting' && yacht ? pierOffset(trip, p.curbOffset) : 0) + (outing?.y ?? doorstep?.y ?? 0) - (stairs ? stairs.rise / pitch : entry * 10));
       c.save();
       if(crossingDoor && trip?.line===throughTramLine && (phase==='boarding'?trip.from:trip.to)===3)
@@ -3334,7 +3340,7 @@ export function cityMap(
         if (!p.inside) describe(id, action, x, head);
         caption(mode ? a.name + ' · ' + mode : a.name, x, y, !!speaking, opacity, chatting ? spot.side : 0);
       }
-      if (a && (phase === 'waiting' || crossingDoor)) activeFeet.set(id, { x, y });
+      if (a && (exitOffset || phase === 'waiting' || crossingDoor)) activeFeet.set(id, { x, y });
       if ((a || local) && !p.inside && !trip) visible.set(id,{x,y});
       if (p === me) origin = {x,y};
       if (p === me) exclusions.push(visitor.place(ox + x * scale, oy + y * groundY, scale * streetScale, quiet.checked,

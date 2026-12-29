@@ -22,6 +22,24 @@ if(!window.bayTrial && idle.size>=${count}){
       return {id,p,target};
     });
     window.bayTrial={
+      gaps:harborBays.map(()=>({min:Infinity,frames:0})),
+      measure(){
+        if(!this.tracking)return;
+        for(let i=0;i<6;i++){
+          const a=group[i],b=group[i+6];
+          const p=visible.get(a.id),q=visible.get(b.id);
+          if(!p||!q||a.p.seated&&b.p.seated)continue;
+          if([a,b].every(g=>Math.hypot(g.p.x-g.target[0],g.p.y-g.target[1])>=48))continue;
+          const gap=this.gaps[i];
+          gap.min=Math.min(gap.min,Math.hypot(p.x-q.x,p.y-q.y));
+          gap.frames++;
+        }
+      },
+      point(i){
+        const feet=visible.get(group[i].id),bounds=world.getBoundingClientRect();
+        this.picked=null;
+        return [bounds.left+feet.x*scale,bounds.top+feet.y*groundY-12*scale];
+      },
       aim(i){
         const [x,y]=group[i].target;
         frameDestination({x,y:y-14,w:180,h:130},48);
@@ -47,7 +65,10 @@ if(!window.bayTrial && idle.size>=${count}){
       if(!id.endsWith('/ui/town/map.ts'))return;
       const marker='const rosterChanged =';
       assert(src.includes(marker));
-      return "import {harborBays} from './soundPlan';\n"+src.replace(marker,probe+marker);
+      return "import {harborBays} from './soundPlan';\n"+src.replace(marker,probe+marker)
+        .replace("publishVisitors(idle);","if(draw)window.bayTrial?.measure();publishVisitors(idle);")
+        // Observe the selected ID before the detail drawer moves the camera.
+        .replace("ctx.select({ type: 'agent', id: selected }, { focus: true });","window.bayTrial.picked=selected;");
     }
   }]});
   let browser;
@@ -69,6 +90,7 @@ if(!window.bayTrial && idle.size>=${count}){
       await page.waitForFunction(()=>window.bayTrial?.state().every(p=>p.active&&p.arrived&&p.feet));
       const seated=await snapshot('seated');
       assert.equal(new Set(seated.map(p=>p.id)).size,count);
+      if(count===12)await page.evaluate(()=>window.bayTrial.tracking=true);
       for(let i=0;i<6;i++){
         if(count===12){
           const a=seated[i],b=seated[i+6];
@@ -79,6 +101,13 @@ if(!window.bayTrial && idle.size>=${count}){
         await page.evaluate(n=>window.bayTrial.aim(n),i);
         await page.waitForTimeout(300);
         await page.locator('.town-map').screenshot({path:out+'/occupied-'+i+'.png'});
+        for(const j of count===12?[i,i+6]:[i]){
+          const [x,y]=await page.evaluate(n=>window.bayTrial.point(n),j);
+          await page.mouse.click(x,y);
+          const picked=await page.evaluate(()=>window.bayTrial.picked);
+          assert.equal(picked,seated[j].id);
+          console.log('picked',j,picked);
+        }
         assert(await page.evaluate(n=>window.bayTrial.state().every((p,j)=>j%6!==n||p.arrived),i));
       }
       const left=new Set();
@@ -93,6 +122,11 @@ if(!window.bayTrial && idle.size>=${count}){
       }
       assert.equal(left.size,count);
       await snapshot('departed');
+      if(count===12){
+        const gaps=await page.evaluate(()=>window.bayTrial.gaps);
+        console.log('departure gaps',JSON.stringify(gaps));
+        for(const g of gaps)assert(g.frames>0&&g.min>=16);
+      }
       assert.deepEqual(errors,[]);
     }catch(error){await snapshot('failure');throw error}
   }finally{await browser?.close();await server.close()}
