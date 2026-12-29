@@ -4,7 +4,7 @@ import { ridgeParking,nearParking,venueCurb } from './parkingPlan';
 import { creekMargins, creekChannel, creekTimber, creekLife, creekDecks } from './creek';
 import { bridgeKerb } from './fireflyRiver';
 import { canopyClearance } from './canopyClearance';
-import { hillRoad } from './hillPlan';
+import { hillRoad, hillWalks } from './hillPlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { forestBounds, forestCacheBounds } from './forestBounds';
 import { gardenFence, hedge, grove as plantGrove } from './gardenStreets';
@@ -339,7 +339,9 @@ export function* headlands() {
     if(vertical)edges.rect(x-12,y-4,24,length+8);
     else edges.rect(x-4,y-12,length+8,24);
   }
+  // Check the paved approach beyond each trail endpoint as well as the road.
   const room=canopyClearance(c,[
+    {path:trailPath(hillWalks),radius:9},
     {path:edges,radius:1,solid:true},
     {path:trail,radius:8},{path:new Path2D(hillRoad),radius:19},
     {path:river,radius:14},{path:cascade,radius:28},{path:alpine,radius:12}
