@@ -326,7 +326,7 @@ export function* buildDelta(){
   // Weld the three travel widths one material at a time. Both terrain
   // caches now use the same grain seed and spacing on the shared link.
   joinedTrails(c,[
-    {paths,scale:.74},{paths:bayStems,scale:.54},{paths:[gardenLink],scale:marinaScale},
+    {paths,scale:.74},{paths:bayStems,scale:.74},{paths:[gardenLink],scale:marinaScale},
   ]);
   c.restore();
   for(const {x,y,offset} of deltaBays){
@@ -337,7 +337,7 @@ export function* buildDelta(){
       c.roundRect(x-14+inset,y-7+inset,28-2*inset,14-2*inset,4-inset);c.fill();
     }
     // An open threshold to the paired walking cells.
-    c.fillStyle='#d7ad79';c.fillRect(x+offset/2-5,y+4,10,3);
+    c.fillStyle='#d7ad79';c.fillRect(x-offset-2,y+4,2*offset+4,3);
     hedge(c,x-13,y-11,x+13,y-11);
     gardenFence(c,x-14,x+14,y-7);
   }

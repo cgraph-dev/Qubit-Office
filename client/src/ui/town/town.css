@@ -1121,6 +1121,22 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
   box-shadow: 0 2px #ffdc72, 0 3px #201832;
   border-radius: 2px;
 }
+.town .town-terrain button[data-bench][data-available]:is(:hover,:focus-visible)::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 3%;
+  width: 44%;
+  height: 2px;
+  background: #81ffda;
+  box-shadow: 0 1px #201832;
+}
+.town .town-terrain button[data-bench][data-available="right"]::after { left: 53%; }
+.town .town-terrain button[data-bench][data-available="none"] { cursor: not-allowed; }
+.town .town-terrain button[data-bench][data-available="none"]:is(:hover,:focus-visible)::after {
+  width: 94%;
+  background: #ff886e;
+}
 .town .town-terrain button[data-place]:is(:hover,:focus-visible,:active)::after {
   content: '';
   position: absolute;

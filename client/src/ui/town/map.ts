@@ -2,7 +2,7 @@ import { pickStadiumSeat } from './stadiumPicker';
 import { tideTraffic } from "./tideGates";
 import { northRidge } from './summitPlan';
 import { marinaDeparture } from './marinaDeparture';
-import { benchGeometry, sailHarbor } from './soundPlan';
+import { marinaBenches, benchGeometry, sailHarbor } from './soundPlan';
 import { silverRange,tidalGardens } from './reservePlan';
 import { hillside } from './hillPlan';
 import { singleFacing, southBeach } from './southBeachPlan';
@@ -217,6 +217,14 @@ export function chooseBench(
     if (!here.length) vacant ??= { bench, side: -1 };
   }
   return vacant;
+}
+
+// Only use a side cell when it connects directly to the bench centre.
+// A nearest-cell search from the seat itself can cross a hedge or a curb.
+export function seatApproach({bench,side}:Reservation, grid:{walkable(x:number,y:number):boolean}): Bench {
+  const [x,y]=bench;
+  if(!side || x%8 || y%8 || !grid.walkable(x/8,y/8) || !grid.walkable(x/8+side,y/8))return bench;
+  return [x+8*side,y];
 }
 
 function marker(button: HTMLElement, key: string, value: string | undefined) {
@@ -1358,8 +1366,14 @@ export function cityMap(
     const trip=rides.passengers.get('');
     return trip && trip.departure!==undefined ? platform(trip) : [me.route[0]??me.x,me.route[1]??me.y];
   }
+  function walkToSeat(p:ReturnType<typeof walker>,spot:Reservation){
+    // End-entry marina seats already fan out in marinaDeparture.
+    const target=classic||stopBenches.includes(spot.bench)||marinaBenches.includes(spot.bench)
+      ?spot.bench:seatApproach(spot,network);
+    return walkTo(p,target[0],target[1],2);
+  }
   function go(x: number, y: number, reservation?: Reservation) {
-    const path = walkTo(me, x, y, reservation ? 2 : 18);
+    const path = reservation ? walkToSeat(me,reservation) : walkTo(me,x,y,18);
     if (!path || !cancelApproach()) return;
     follow.value = '';
     browsing = false;
@@ -1448,6 +1462,35 @@ export function cityMap(
     world.append(seat);
     return seat;
   });
+  // Mark only changed buttons. Platform controls must still open timetables
+  // even when both seats at the stop are taken.
+  const benchControls=new Map<Bench,HTMLButtonElement>();
+  benches.forEach((b,i)=>{if(!platforms?.has(b))benchControls.set(b,seats[i])});
+  const occupiedSeats=new Map<Bench,number>();
+  const markedSeats=new Set<Bench>();
+  function syncSeats(){
+    occupiedSeats.clear();
+    for(const walker of crowd.values()){
+      const spot=walker.reservation;
+      if(!spot || !benchControls.has(spot.bench))continue;
+      const mask=spot.side===0?3:spot.side<0?1:2;
+      occupiedSeats.set(spot.bench,(occupiedSeats.get(spot.bench)??0)|mask);
+    }
+    for(const bench of markedSeats)if(!occupiedSeats.has(bench)){
+      const button=benchControls.get(bench)!;
+      marker(button,'available',undefined);
+      button.removeAttribute('aria-disabled');
+      markedSeats.delete(bench);
+    }
+    for(const [bench,mask] of occupiedSeats){
+      const button=benchControls.get(bench)!;
+      const free=mask===3?'none':mask===1?'right':'left';
+      if(button.dataset.available===free)continue;
+      marker(button,'available',free);
+      button.setAttribute('aria-disabled',String(mask===3));
+      markedSeats.add(bench);
+    }
+  }
   world.addEventListener(
     'click',
     (e) => {
@@ -1800,7 +1843,7 @@ export function cityMap(
     for (let attempt = 0; attempt < 4 && options.length; attempt++) {
       spot = chooseBench(options, reserved, seat, start);
       if (!spot) break;
-      path = walkTo(p, spot.bench[0], spot.bench[1], 2);
+      path = walkToSeat(p,spot);
       if (path) break;
       const blocked = spot.bench;
       options = options.filter(b => b !== blocked);
@@ -1833,13 +1876,15 @@ export function cityMap(
     const candidates = benches.filter(b => b !== seat?.bench && !singleFacing.has(b) && !taken.has(b) && !stopBenches.includes(b))
       .sort((a,b) => distance(a)-distance(b));
     for (const bench of candidates.slice(0,4)) {
-      const a = walkTo(host, bench[0], bench[1], 2);
-      const b = walkTo(guest, bench[0], bench[1], 2);
+      const side=host.x<=guest.x ? -1 : 1;
+      const first={bench,side},second={bench,side:-side};
+      const a = walkToSeat(host,first);
+      const b = walkToSeat(guest,second);
       if (!a || !b) continue;
       host.route = a;
       guest.route = b;
-      host.reservation = {bench,side:-1};
-      guest.reservation = {bench,side:1};
+      host.reservation = first;
+      guest.reservation = second;
       host.visits++;
       guest.visits++;
       return true;
@@ -3493,6 +3538,7 @@ export function cityMap(
         }
       }
     }
+    if(draw)syncSeats();
     if (rosterChanged) camera();
     if (finder && tools.matches(':popover-open')) finder.update(
       { x: cx, y: cy, w: map.clientWidth / scale, h: map.clientHeight / groundY },

@@ -95,10 +95,11 @@ export const deltaBays=[
   [1920,1452,1480,4],[...channelSeat,1184,4],[2680,1292,1312,4],
 ].map(([x,y,lane,offset])=>({
   x,y,lane,offset,
-  route:[x,lane,x,y,x+offset,y,x+offset,lane],
-  stem:[x+offset/2,lane-4,x+offset/2,y+4],
+  route:[x-offset,lane,x-offset,y,x+offset,y,x+offset,lane,x,lane,x,y],
+  stem:[x,lane-4,x,y+4],
 }));
 export const deltaSeats=deltaBays.map(({x,y})=>[x,y]);
+export const deltaBenches=deltaSeats.map(([x,y])=>[x*2,y*2] as const);
 export const bayStems=deltaBays.map(b=>b.stem);
 export const bayRoutes=deltaBays.map(b=>b.route);
 export const bayLights=deltaBays.slice(2,6).flatMap(({x,y})=>[x-17,x+17].map(u=>[u,y+1]));

@@ -19,7 +19,7 @@ import { cafePocket, cafeLeft, cafeWalk, cityBorders } from './gardenStreets';
 import { harborReturns, marinaBenches, benchGeometry, harborTrails } from './soundPlan';
 import { buildSailHarbor, sailHarborLife } from './sailHarbor';
 import { buildDelta, reserveLife, valleyReflections } from './reserve';
-import { deltaSeats,deltaTrails } from './reservePlan';
+import { deltaBenches,deltaTrails } from './reservePlan';
 import { hillWalks, hillCircuit, hillApproach } from './hillPlan';
 import { connectPond } from './koiCrossing';
 import { waitingBays } from "./railSchedule";
@@ -143,7 +143,7 @@ const refugeSeat = {x:1204, y:568};
 export const benches = [
   ...ridgeBenches,
   ...marinaBenches,
-  ...deltaSeats.map(([x,y])=>[x*2,y*2] as const),
+  ...deltaBenches,
   ...birdSeats,
   [344, 552],
   [536, 816],

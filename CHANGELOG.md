@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os oito recuos dos jardins ganharam acessos alinhados aos assentos. As duplas saem em sequência e os bancos indicam o lado livre ao passar o mouse ou navegar pelo teclado.
 - Na lagoa, pedestres em sentidos opostos seguem por lados diferentes do deque. O mapa volta ao enquadramento do farol e da passagem da fazenda pelos destinos recentes.
 - O mirante do farol ganhou um deque mais largo. As passarelas aparecem no mapa, a travessia da lagoa mantém três faixas até a bifurcação e as boias de salvamento ficam junto à água.
 - Oito bancos dos jardins e das lagoas ganharam recuos com cercas e acessos livres. O cascalho continua até a marina e as esteiras dos patos acompanham as curvas.

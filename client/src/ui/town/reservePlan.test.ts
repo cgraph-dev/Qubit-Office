@@ -243,12 +243,12 @@ it('keeps the channel lookout off the through walk and opens both approach colum
   expect(walking.walkable(2320/4,1232/4)).toBe(false);
 });
 
-it('keeps eight reserved benches and both access columns off the through lanes',()=>{
+it('keeps eight reserved benches and paired access columns off the through lanes',()=>{
   expect(deltaBays).toHaveLength(8);
   const routes=deltaTrails.filter(p=>!bayRoutes.includes(p));
   for(const {x,y,lane,offset,stem} of deltaBays){
-    expect(stem[0]).toBe(x+offset/2);
-    for(const dx of [0,offset])for(let v=y;v<=lane;v+=4)
+    expect(stem[0]).toBe(x);
+    for(const dx of [-offset,0,offset])for(let v=y;v<=lane;v+=4)
       expect(walking.walkable((x+dx)/4,v/4),[x+dx,v].join()).toBe(true);
     for(const path of routes)for(let i=2;i<path.length;i+=2){
       const a=path[i-2],b=path[i-1],dx=path[i]-a,dy=path[i+1]-b;
@@ -281,4 +281,24 @@ it('fits the whole orchard bay between the farm hedge and the western path',asyn
   // Include both lantern shadows and the rounded corners of the gravel.
   expect(x+21).toBeLessThan(farmX-width/2-3);
   expect(x-21).toBeGreaterThan(farmLane[0]+10);
+});
+
+it('takes each side of the eight bays without walking through a seated neighbour',async()=>{
+  const {seatApproach,chooseBench}=await import('./map');
+  for(const {x,y,lane} of deltaBays){
+    const bench=[2*x,2*y] as const;
+    const a=chooseBench([bench],[],undefined,0)!;
+    const b=chooseBench([bench],[a],undefined,0)!;
+    for(const spot of [a,b]){
+      const target=seatApproach(spot,walking);
+      const u=2*x+8*spot.side;
+      expect(target).toEqual([u,2*y]);
+      const route=directions(u,lane*2,...target);
+      expect(route.slice(-2)).toEqual(target);
+      expect(route.filter((_,i)=>!(i%2)).every(v=>v===u)).toBe(true);
+      expect(chooseBench([bench],[spot],undefined,0)?.side).toBe(-spot.side);
+    }
+    expect(chooseBench([bench],[a,b],undefined,0)).toBeUndefined();
+    expect(seatApproach(a,{walkable:u=>u===x/4})).toBe(bench);
+  }
 });
