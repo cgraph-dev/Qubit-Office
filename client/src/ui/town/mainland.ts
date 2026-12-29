@@ -107,14 +107,27 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       const slope=c.createLinearGradient(0,-1650,0,-800);
       slope.addColorStop(0,'#426969');slope.addColorStop(.55,'#325840bb');slope.addColorStop(1,'#69953400');
       c.save();c.clip(land);c.fillStyle=slope;c.fillRect(x,y,w,h);
-      const forestLight=c.createLinearGradient(2390,0,2570,0);
-      forestLight.addColorStop(0,'#82ac5900');forestLight.addColorStop(1,'#82ac59');
+      const forestLight=c.createLinearGradient(2390,0,2540,0);
+      forestLight.addColorStop(0,'#82ac5900');forestLight.addColorStop(1,'#81b556');
       // Match the slope fade at -800 instead of cutting the light off
       // along a horizontal line behind the windbreak.
       c.fillStyle=forestLight;
       for(let v=y;v< -800;v+=2){
         c.globalAlpha=Math.min(1,(-800-v)/150);
         c.fillRect(2390,v,172,2);
+      }
+      // The airport meadow continues under this tile. Fade only the
+      // overlapping grass, before trees and paths are drawn. Start with
+      // zero overlap at the headland tip and widen along its inland edge.
+      c.globalCompositeOperation='destination-out';
+      for(let v=-1340;v< -1000;v+=2){
+        const edge=2540+(v+2+1340)/17;
+        const overlap=Math.min(42,Math.max(0,v+1304)*.31);
+        if(!overlap)continue;
+        const fade=c.createLinearGradient(edge-overlap,0,edge,0);
+        fade.addColorStop(0,'#0000');fade.addColorStop(1,'#000');
+        c.globalAlpha=Math.min(1,(-1000-v)/120);
+        c.fillStyle=fade;c.fillRect(edge-overlap,v,overlap,2);
       }
       c.restore();
     }

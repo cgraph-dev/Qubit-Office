@@ -115,6 +115,20 @@ export const lakeOutline = 'M5044 520 C5064 416 5116 376 5176 440 Q5200 468 5232
 
 // Follow the road bends around the cove. The seaward walk returns
 // across the east zebra to meet the inner loop.
+export const channelDeck={west:4216,east:4424,y:-172};
+export const channelSpan=[channelDeck.west,channelDeck.y,channelDeck.east,channelDeck.y];
+
+// Match the saddle's outgoing tangent and the first bend of the lake bank.
+// Leave a planted shoulder outside the airport road and both bridge ramps.
+export const airportStart='M2540 -1340 ';
+export const airportBank=
+  'C2685 -1515 2860 -1392 3060 -1440 C3185 -1470 3260 -1464 3392 -1464 '+
+  'C3676 -1464 3904 -1460 3944 -1200 C3976 -992 3900 -846 4050 -774 '+
+  'C4200 -702 4196 -640 4160 -548 C4124 -456 4152 -410 4164 -344 '+
+  'C4176 -278 4224 -314 4252 -244 C4292 -144 4208 -152 4228 -84 '+
+  'Q4240 -44 4280 -48 C4336 -53.6 4368 -6 4400 -80 '+
+  'C4432 -154 4344 -196 4416 -268 C4464 -316 4524 -276 4564 -184 ';
+
 // The sea walk and eastern cape share the same high-water contour.
 // Opposing handles at each knot keep the shallow shelf tangent to land.
 export const lakeShoreStart='M4564 -184 ';

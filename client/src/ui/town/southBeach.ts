@@ -1,3 +1,5 @@
+import {channelSpan} from './stadiumPlan';
+import {deckBounds} from './deckProfile';
 import { streetProp } from './streetProps';
 import { appearanceFromSeed, characterSprite } from '../../art';
 import { groundPitch } from '../../art/town/projection';
@@ -575,8 +577,9 @@ export function northShallows(c:C){
 }
 
 export function southBeachLife(c:C,t:number,night:number){
-  if(!visible(c,-224))return;
   const view=c.getTransform();
+  if(view.a*2490+view.e>c.canvas.width||view.f-1550*view.d>c.canvas.height)return;
+  const [bx,by,bw,bh]=deckBounds(channelSpan,5);
   for(const [i,x] of marketSites.entries()){
     if((x+90)*view.a+view.e<0||(x-90)*view.a+view.e>c.canvas.width)continue;
     for(const stall of beachCounters[i]){
@@ -636,7 +639,8 @@ export function southBeachLife(c:C,t:number,night:number){
       const lip=Math.min(1,Math.max(0,-i/40));
       const offset=(i<0?1:fade)*(4+j*10+swell+lip*(6-j*2-.45*swell));
       const u=x+nx*offset,v=y+ny*offset;
-      if((i>=0 && Math.abs(u-pierAxis)<20)||Math.cos(phase)+1.2<j*.44+2.2*(1-fade)){
+      if((u>=bx && u<=bx+bw && v>=by && v<=by+bh)||
+         (i>=0 && Math.abs(u-pierAxis)<20)||Math.cos(phase)+1.2<j*.44+2.2*(1-fade)){
         connected=false;continue;
       }
       if(connected)c.lineTo(u,v);else c.moveTo(u,v);

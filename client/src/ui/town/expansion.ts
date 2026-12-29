@@ -1,5 +1,5 @@
 import { terminalSpan, terminalDepth, terminalGate, terminalY, terminalWalks, terminalCrossings, expressY, arrivalsCurve } from './terminalPlan';
-import { tennisGates, tennisGround, lakeRim, lakeShore, lakeCrossings, seaTerrace, rimGardens, lakeCourts, lakeGardens, lakeHomes, seaWalk, lakeWalks, stadiumRing, stadiumAccess, lakeDecks } from './stadiumPlan';
+import { channelDeck, airportBank, tennisGates, tennisGround, lakeRim, lakeShore, lakeCrossings, seaTerrace, rimGardens, lakeCourts, lakeGardens, lakeHomes, seaWalk, lakeWalks, stadiumRing, stadiumAccess, lakeDecks } from './stadiumPlan';
 import { homeWalks } from './gardenStreets';
 import { duneWalk, eastCape, eastTide, parkTurn, southRoad, southSeats, southShore, southWalks } from './southBeachPlan';
 import { inlet, islandSeat, quaySeats } from './marinaPlan';
@@ -162,7 +162,7 @@ export function strokeStadiumRoads(c:CanvasRenderingContext2D){
 // The two entry paths run between tennis and the shore. Keep the deck
 // anchors on land on both sides of the tidal channel.
 export const lookoutGates=[4184,4440] as const;
-export const channelDeck={west:4216,east:4424,y:-172};
+export { channelDeck };
 export const lookoutWalk=[
   lookoutGates[0],40,lookoutGates[0],-32,4144,-72,4144,-120,4180,-172,
   channelDeck.west,channelDeck.y,channelDeck.east,channelDeck.y,
@@ -312,7 +312,7 @@ export function shoreActivity([x,y,w,h]:readonly number[]) {
 }
 
 export const districtShore =
-  'M2460 112 Q2421 26 2417 -46 Q2409 -190 2444 -312 C2512 -476 2392 -592 2520 -884 Q2472 -1216 2540 -1340 C2692 -1520 2856 -1392 3060 -1440 Q3260 -1520 3392 -1464 C3676 -1464 3912 -1472 3944 -1200 C3984 -992 3812 -872 4032 -764 Q4212 -684 4160 -548 Q4124 -456 4164 -344 C4124 -272 4220 -324 4252 -244 C4292 -144 4208 -152 4228 -84 Q4240 -44 4280 -48 C4336 -56 4368 -6 4400 -80 C4428 -144 4344 -198 4416 -268 Q4504 -322 4564 -184 ' + lakeShore + eastCape + eastTide + southShore + 'L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 ' + inlet + 'Z';
+  'M2460 112 Q2421 26 2417 -46 Q2409 -190 2444 -312 C2512 -476 2392 -592 2520 -884 Q2472 -1216 2540 -1340 ' + airportBank + lakeShore + eastCape + eastTide + southShore + 'L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 ' + inlet + 'Z';
 
 export const airportLink = 'M2520 144H4036 M2800 144V358 M3712 144V358 M2800 144'+arrivalsCurve;
 

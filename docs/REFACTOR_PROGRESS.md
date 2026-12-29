@@ -1380,6 +1380,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Continued shallow water and animated surf around the exposed bank using shared control points. First captures showed foam on rock tops. Smoothed the crest and moved the rock pass above the water.
 - [x] Captured 40 Chrome frames each at a3629240 and 4c26a127. Reviewed the rocky point, crest, tree line and adjacent beaches under changing light and weather. See ~/Projects/Qubit-City-Review/map-audit/verges/bluffRun.zip and bluffRun-comparison.jpg, earlier at left.
 - [x] Passed 434 tests across 47 suites, build, typecheck, mainland and geography. Fleet passed before the crest adjustment.
+- [x] Both TypeScript projects passed. The corrected captures show clear crowns and a softer grass join. A faint texture boundary remains at the saddle. See ~/Projects/Qubit-City-Review/map-audit/verges/northPass.zip.
 - [ ] Physical devices, unsampled shoreline joins and exhaustive animation and overlay combinations remain unverified.
 
 ### 2026-12-29 · Garden fork and marina trail
@@ -1789,3 +1790,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Initial checks caught a fractional sampling gap at the cape (358/360). Redistributed the remainder and corrected the visible sand stroke ending on grass. Final run passed 361 tests in 18 suites and both TypeScript projects.
 - [x] Inspected 12 day/night pairs and three additional wave phases in Chrome. The initial cape and corrected captures are in ~/Projects/Qubit-City-Review/map-audit/verges/eastTide.zip.
 - [ ] Physical devices and unreviewed northern airport and stadium shoreline segments remain outside this pass.
+
+### 2026-12-29 · Airport shore and stadium inlet
+- [x] Continue the shared bank, shallow shelves and moving foam from the airport saddle to the eastern cape. Preserve the existing cape wave phase and keep foliage clear of surf. Blend the hillside into the runway meadow before placing trees.
+- [x] Connect the lookout to the passing lanes and fit the deck, lamps, reflections and approaches to its pedestrian span. Eight local mock residents crossed in both directions and reached the opposite paths (minimum separation 16 world units).
+- [x] Focused checks passed 364 tests across 18 suites. Reviewed 12 day/night pairs, two alternate wave phases and three live crossing frames in Chrome. Initial captures exposed foam on treetops and a grass seam by the runway.
+- [x] Both TypeScript projects passed. The corrected captures show clear crowns and a softer grass join. A faint texture boundary remains at the saddle. See ~/Projects/Qubit-City-Review/map-audit/verges/northPass.zip.
+- [ ] Physical devices, unsampled shoreline joins and a whole-island visual review remain open.

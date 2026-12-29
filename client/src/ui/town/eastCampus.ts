@@ -1,3 +1,5 @@
+import { channelSpan } from './stadiumPlan';
+import { deckRadius, deckLandings, deckBounds } from './deckProfile';
 import { tennis, courtLights } from './tennis';
 import { bankPlantings, lakeVerges } from './lakeVerge';
 import { coveSeats } from './resortLayout';
@@ -59,7 +61,10 @@ function planting(c:C,x:number,y:number,i:number){
 function channelPath(){
   const path=new Path2D();
   path.moveTo(lookoutWalk[0],lookoutWalk[1]);
-  for(let i=2;i<lookoutWalk.length;i+=2)path.lineTo(lookoutWalk[i],lookoutWalk[i+1]);
+  for(let i=2;i<lookoutWalk.length-2;i+=2){
+    path.arcTo(lookoutWalk[i],lookoutWalk[i+1],lookoutWalk[i+2],lookoutWalk[i+3],12);
+  }
+  path.lineTo(lookoutWalk.at(-2)!,lookoutWalk.at(-1)!);
   return path;
 }
 
@@ -71,20 +76,56 @@ function shoreCircuit(c:C){
   for(const [width,color] of [[17,'#7c6848'],[15,'#ffe7a7'],[12,'#dcac68']] as const){
     c.lineWidth=width;c.strokeStyle=color;c.stroke(path);
   }
-  // The deck floor runs across the inlet. Keep piles vertical in screen space.
-  c.fillStyle='#15364b66';c.fillRect(west+4,y-5,east-west,22);
-  c.fillStyle='#543e37';c.fillRect(west,y-10,east-west,21);
-  for(let x=west;x<east;x+=4){
-    c.fillStyle=x%8?'#d18a51':'#c27b45';c.fillRect(x,y-9,3.6,18);
-    c.fillStyle='#ffd994';c.fillRect(x,y-9,.7,18);
+  const w=deckRadius(false);
+  c.translate(west,y);
+  const length=east-west;
+  c.fillStyle='#15364b66';c.fillRect(3,-w+6,length,2*w+5);
+  for(let i=0;i<=length;i+=32){
+    c.fillStyle='#173944';c.fillRect(i-2,w,5,7);
+    c.fillStyle='#98573a';c.fillRect(i-2,w,2,6);
   }
-  for(const v of [y-9,y+10]){
-    c.fillStyle='#633738';c.fillRect(west,v-4,east-west,2);
-    c.fillStyle='#ffc574';c.fillRect(west,v-4,east-west,.7);
-    for(let x=west;x<=east;x+=16){
+  deckLandings(c,length,false);
+  c.fillStyle='#543e37';c.fillRect(0,-w,length,2*w+3);
+  c.fillStyle='#945639';c.fillRect(0,w,length,1.5);
+  for(let x=0;x<length;x+=4){
+    c.fillStyle=x%8?'#d18a51':'#c27b45';c.fillRect(x,1-w,3.6,2*w-2);
+    c.fillStyle='#ffd994';c.fillRect(x,1-w,.7,2*w-2);
+    for(const v of [3-w,w-4]){
+      c.fillStyle='#633738';c.fillRect(x+1.6,v,.85,.85);
+    }
+  }
+  c.fillStyle='#502e3144';c.fillRect(0,1-w,length,3);
+  for(const v of [1-w,w]){
+    c.fillStyle='#633738';c.fillRect(0,v-4,length,2);
+    c.fillStyle='#ffc574';c.fillRect(0,v-4,length,.7);
+    for(let x=0;x<=length;x+=16){
       c.fillStyle='#412e38';c.fillRect(x-1.6,v-6,3.2,8);
       c.fillStyle='#ac613e';c.fillRect(x-1,v-5,1.3,6);
       c.fillStyle='#ffdf98';c.fillRect(x-1.5,v-6,3,1.4);
+    }
+  }
+  c.restore();
+}
+
+function channelLights(c:C,t:number,night:number){
+  const {west,east,y}=channelDeck,w=deckRadius(false);
+  const m=c.getTransform();
+  if(!night || m.e+(west-16)*m.a>c.canvas.width || m.e+(east+16)*m.a<0 ||
+    m.f+(y-w-18)*m.d>c.canvas.height || m.f+(y+w+28)*m.d<0)return;
+  c.save();
+  c.globalAlpha*=night;
+  for(let x=west;x<=east;x+=16){
+    for(const v of [y-w-4,y+w-5]){
+      const light=c.createRadialGradient(x,v,0,x,v,9);
+      light.addColorStop(0,'#fff2b0');light.addColorStop(.24,'#ffb45180');light.addColorStop(1,'#ffb45100');
+      c.fillStyle=light;c.fillRect(x-9,v-9,18,18);
+    }
+    // Only the middle bays face open water beyond the piles.
+    if(x<west+64||x>east-64)continue;
+    for(let i=0;i<7;i++){
+      const drift=Math.sin(x+t*2+i*1.7);
+      c.fillStyle=i<3?'#ffe9a97a':'#ffce7540';
+      c.fillRect(x+drift*2-2,y+w+8+i*2+drift,4+drift*2,1);
     }
   }
   c.restore();
@@ -99,7 +140,8 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
   const saddle=new Path2D(landJoins[0]);
   const trail=channelPath();
   trail.addPath(trailPath([...stadiumTrails,...stadiumWalks,...ridgeLinks]));
-  const room=canopyClearance(c,[{path:paving,radius:17},{path:road,radius:26},{path:trail,radius:18},
+  const deck=new Path2D();deck.rect(...deckBounds(channelSpan,4));
+  const room=canopyClearance(c,[{path:deck,radius:1,solid:true},{path:paving,radius:17},{path:road,radius:26},{path:trail,radius:18},
     {path:saddle,radius:1,solid:true}]);
   c.save();
   // Use the exposed contour for grouped rock gardens in the narrow strip
@@ -107,7 +149,7 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
   // the taper into the sand. Keep a separate seed from the taller trees.
   const ledges=new Path2D();
   for(const {x,y,nx,ny,step} of northTide){
-    if(step%4 || step>-45 || x<4600 || Math.sin(step*.092)+Math.cos(step*.053)<.43)continue;
+    if(step%4 || step>-45 || x<2610 || Math.sin(step*.092)+Math.cos(step*.053)<.43)continue;
     const random=mulberry32(51921+step);
     const depth=10+random()*5;
     const a=x-nx*depth,b=y-ny*depth;
@@ -126,7 +168,9 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
       if(i===2 && random()>.4)oval(u+side,b-h,1.3,1,'#ffe8ac');
     }
   }
-  const ledgeRoom=canopyClearance(c,[{path:ledges,radius:1,solid:true}]);
+  // Animated foam draws after the cached ground. A root on dry land
+  // alone cannot protect the top of a tall tree on a north-facing bank.
+  const ledgeRoom=canopyClearance(c,[{path:ledges,radius:1,solid:true},{path:shore,radius:3}]);
   // Test the root against land, leaving the full crown above the coast.
   for(let y=-headlandNorth;y<760;y+=11){
     if(m.f+(y+12)*m.d<0||m.f+(y-60)*m.d>c.canvas.height)continue;
@@ -167,7 +211,7 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
         c.lineWidth=2*(11*size+4);
         if(fringe && c.isPointInStroke(shore,p.x,p.y))continue;
         if(!room(a,b+3*size,22*size,14*size))continue;
-        if(a>4560&&!ledgeRoom(a,b+3*size,22*size,14*size))continue;
+        if(!ledgeRoom(a,b+3*size,22*size,14*size))continue;
         const rock=streetProp('rock',a,b,Math.floor(rand()*4));
         c.drawImage(rock.canvas,a-rock.ax*size,b-rock.ay*size,rock.width*size,rock.height*size);
         const dir=rand()<.5?1:-1;
@@ -201,7 +245,7 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
       const k=low ? .48+size*.38 : size*(.58+.42*maturity);
       if(distance<Math.max(s.ax,s.width-s.ax)*k+4)continue;
       if(!fitsPlant(room,s,a,b,k))continue;
-      if(a>4560&&!fitsPlant(ledgeRoom,s,a,b,k))continue;
+      if(!fitsPlant(ledgeRoom,s,a,b,k))continue;
       c.drawImage(s.canvas,a-s.ax*k,b-s.ay*k,s.width*k,s.height*k);
     }
   }
@@ -602,6 +646,7 @@ function lakePark(c:C){
 }
 
 export function raceDay(c:C,t:number,night:number){
+  channelLights(c,t,night);
   stadiumLife(c,t,night);
   courtLights(c,night);
   const m=c.getTransform();

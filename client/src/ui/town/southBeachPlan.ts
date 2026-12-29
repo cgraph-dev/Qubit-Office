@@ -1,5 +1,5 @@
 import {track} from './streetTrack';
-import {lakeAxis,lakeCrossings,lakeShore,lakeShoreStart} from './stadiumPlan';
+import {airportStart,airportBank,lakeAxis,lakeCrossings,lakeShore,lakeShoreStart} from './stadiumPlan';
 
 export const pierAxis=lakeAxis;
 export const volleyCourts=[4904,5104,5296,5496];
@@ -242,18 +242,24 @@ const returnBank=' Q'+xy(bend)+' '+xy(crest)+' C'+[fall,rise,join].map(xy).join(
 // metres so small changes of tangent don't fold the outer foam line.
 // Work back from the cape joint so the dune, pier and driftwood retain
 // their original phase. Include the joint only once, on the beach side.
-const northBank=track(lakeShoreStart+lakeShore+eastCape);
 const strand=track(beachLine+returnBank).filter((_,i)=>i%3===0);
-// track() drops the final fractional interval. Distribute that remainder
-// across the bank rather than leaving a longer step at the cape.
-const lastNorth=northBank.at(-1)!;
-const bankLength=northBank.length-1+Math.hypot(lastNorth.x-strand[0].x,lastNorth.y-strand[0].y);
-const northSteps=Math.round(bankLength/3);
-const northPoints=Array.from({length:northSteps},(_,i)=>{
-  const d=i*bankLength/northSteps,j=Math.floor(d);
-  const a=northBank[j],b=northBank[j+1];
-  return {x:a.x+(b.x-a.x)*(d-j),y:a.y+(b.y-a.y)*(d-j)};
-});
+// Anchor each bank independently at its downstream knot. This keeps all
+// existing wave phases and seeded rock positions stable further east.
+function bankPoints(path:string,end:{x:number;y:number}){
+  const bank=track(path);
+  const last=bank.at(-1)!;
+  const length=bank.length-1+Math.hypot(last.x-end.x,last.y-end.y);
+  const count=Math.round(length/3);
+  bank.push({...end,angle:0});
+  return Array.from({length:count},(_,i)=>{
+    const d=i*length/count,j=Math.floor(d);
+    const a=bank[j],b=bank[j+1];
+    return {x:a.x+(b.x-a.x)*(d-j),y:a.y+(b.y-a.y)*(d-j)};
+  });
+}
+const capePoints=bankPoints(lakeShoreStart+lakeShore+eastCape,strand[0]);
+const northPoints=[...bankPoints(airportStart+airportBank,capePoints[0]),...capePoints];
+const northSteps=northPoints.length;
 export const tideLine=[...northPoints,...strand].map(({x,y},i,line)=>{
   const a=line[Math.max(0,i-5)],b=line[Math.min(line.length-1,i+5)];
   const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);

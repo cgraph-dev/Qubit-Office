@@ -9,6 +9,7 @@ const out=process.env.CITY_FRAMES||'/tmp/bridge-passing';
 // follow the actual approaches, including the turns on both short spans.
 const dense=process.argv.includes('--dense');
 const approaches=new Map([
+  [4216,[4144,-120,4484,-124]],
   [432,[384,780,368,1060]],
   [1240,[1072,-772,1536,-876]], [1204,[1024,-604,1504,-612]],
   [1832,dense?[1748,-252,2052,-384]:[1784,-352,2052,-384]], [1936,[1804,-192,2112,-192]],

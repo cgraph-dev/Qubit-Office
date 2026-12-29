@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A maré acompanha o litoral do aeroporto até a enseada do estádio. A passarela ganhou duas faixas de circulação, iluminação e reflexos na água.
 - As ondas agora contornam o mirante e seguem até a praia. O calçadão ganhou curvas suaves e pequenos jardins de pedras junto à água.
 - As enseadas ao sul dos jardins ganharam curvas contínuas, pedras e espuma animada. Ao navegar pelos bancos com as setas, a câmera mantém o assento acima do painel de atividades.
 - Os oito recuos dos jardins ganharam acessos alinhados aos assentos. As duplas saem em sequência e os bancos indicam o lado livre ao passar o mouse ou navegar pelo teclado.

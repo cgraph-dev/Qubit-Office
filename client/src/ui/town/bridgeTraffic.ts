@@ -1,3 +1,4 @@
+import { channelSpan } from './stadiumPlan';
 import { lagoonPier, lagoonFork } from './geography';
 import { apronLength, landingSpread, laneRise } from './deckProfile';
 import { alpineDecks } from './alpineCrossings';
@@ -13,6 +14,7 @@ export const pedestrianBridges=[
 // The fairground also has longer paved approaches than its timber span.
 export const throughCrossings=[
   ...pedestrianBridges,
+  channelSpan,
   [lagoonPier[0],lagoonPier[1],lagoonPier[2],lagoonFork],
 ];
 const passingLanes=throughCrossings.map(span=>
@@ -61,7 +63,7 @@ export function onBridgeApproach(x:number,y:number){
 
 // Keep the full separation through both posts. Taper only on the
 // thresholds, including the diagonal approaches at the summit.
-const spans=pedestrianBridges.filter(([a,,u])=>a!==u);
+const spans=throughCrossings.filter(([a,,u])=>a!==u);
 export function deckDepth(x:number,y:number){
   for(const [a,b,u] of spans){
     const outside=Math.max(2*a-x,x-2*u,0)/2;
