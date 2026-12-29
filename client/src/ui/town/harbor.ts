@@ -768,6 +768,13 @@ function* buildHarbor() {
   const parking=parkingTraffic(()=>vehicles.fleets[vehicles.fleets.length-1].some(car=>{
     const p=car.lane.points[Math.floor(car.position)];
     return Math.abs(p.y-ridgeParking.road)<17 && p.x>=ridgeExit-76 && p.x<=ridgeExit+22;
+  }),x=>vehicles.fleets[3].some(({lane,position})=>{
+    const i=Math.floor(position);
+    const p=lane.points[lane.reverse?lane.length-1-i:i];
+    // Westbound followers already yield to the car leaving the avenue.
+    if(x===2000 && lane.reverse)return false;
+    const approach=(p.x-x)*(lane.reverse?1:-1);
+    return Math.abs(p.y-165)<24 && approach>=-26 && approach<96;
   }));
   const { tile, layers, arrows } = yield* coast(mainland, lanes, network, vehicles);
   const drawDistrict = districtGround(layers);

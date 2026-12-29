@@ -1,6 +1,6 @@
 import { lightSites } from './nightNetwork';
 import { expect,it } from 'vitest';
-import { carParks,nearParking,terminalBay,avenueBay,pickupStops,pickupWalks } from './parkingPlan';
+import { venueStops,carParks,nearParking,terminalBay,avenueBay,pickupStops,pickupWalks } from './parkingPlan';
 import { directions,walking } from './harbor';
 
 it('connects each parking walk to the fairground and keeps cars off the walk grid',()=>{
@@ -40,7 +40,7 @@ it('connects both new courts to the main walking grid and keeps parked rows clea
   }
 });
 
-it('drives continuous parking circuits and docks at all twelve assigned bays',()=>{
+it('drives continuous parking circuits and docks at all fourteen assigned bays',()=>{
   const sim=parkingTraffic(),stops=new Set<string>();
   let previous=sim.fleet(),jump=0;
   for(let i=0;i<9000;i++){
@@ -55,7 +55,7 @@ it('drives continuous parking circuits and docks at all twelve assigned bays',()
   expect(jump).toBeLessThan(8);
   expect(stops).toEqual(new Set([
     ...carParks.map(l=>[exitBay(l),l.back-l.side*25].join(',')),
-    ...[terminalBay,avenueBay].map(p=>[p.x,p.y].join(',')),
+    ...[terminalBay,avenueBay,...venueStops].map(p=>[p.x,p.y].join(',')),
   ]));
 });
 
@@ -132,4 +132,33 @@ it('links the venue lay-bys to both crossings without routing through parked veh
     for(let u=edge;u<=outer;u+=4)for(let v=y-16;v<=y+16;v+=4)
       expect(walking.walkable(u/4,v/4),[u,v].join(',')).toBe(false);
   }
+});
+
+it('waits for the studio zebra and avenue, then returns to the club',()=>{
+  let busy=true;
+  const sim=parkingTraffic(undefined,()=>busy);
+  const car=()=>sim.fleet()[7];
+  const [studio,club]=venueStops;
+  expect(sim.shoreCar()).toBeUndefined();
+  sim.advance(30,[{x:2292*2,y:336*2}]);
+  expect(car().braking).toBe(true);
+  expect(car().y/2).toBeGreaterThan(350);
+  expect(car().y/2).toBeLessThan(370);
+  sim.advance(13);
+  expect([car().x,car().y,car().parked]).toEqual([studio.x*2,studio.y*2,true]);
+  sim.advance(35);
+  expect(car().braking).toBe(true);
+  expect(car().y/2).toBe(205);
+  busy=false;
+  let docked=false;
+  for(let i=0;i<75*30;i++){
+    sim.advance(1/30);
+    const p=car();
+    if(p.parked && p.y===club.y*2){
+      expect(p.x).toBe(club.x*2);
+      docked=true;
+      break;
+    }
+  }
+  expect(docked).toBe(true);
 });

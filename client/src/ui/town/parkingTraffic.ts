@@ -1,6 +1,6 @@
 import { lakeRoad } from './expansion';
 import { stadiumRing } from './stadiumPlan';
-import { avenueBay,terminalBay,pickupStops,ridgeParking,campusParking,exitBay,type CarPark } from './parkingPlan';
+import { venueCurb,venueStops,avenueBay,terminalBay,pickupStops,ridgeParking,campusParking,exitBay,type CarPark } from './parkingPlan';
 import { track } from './streetTrack';
 import { turnSignal,type StreetVehicle } from './vehicles';
 
@@ -56,7 +56,29 @@ function pickupTrip(bay:Point,stop:Point,out:string,back:string,turn:number):Leg
   ];
 }
 
-export function parkingTraffic(ridgeBusy:()=>boolean=()=>false){
+// The shore lane runs north. Pull alongside the free lead space, then
+// reverse the departure curve to dock against the curb without teleporting.
+function venueCircuit():Leg[]{
+  const [studio,club]=venueStops;
+  const lane=venueCurb.road+8;
+  const pull=(p:Point)=>track(`M${p.x} ${p.y}C${p.x} ${p.y-18} ${lane} ${p.y-26} ${lane} ${p.y-44}`);
+  const dock=(p:Point)=>[...pull(p),{x:lane,y:p.y-44,angle:-Math.PI/2}]
+    .reverse().slice(0,-1).map(q=>({...q,angle:q.angle+Math.PI}));
+  // Use the outer sides of the distributor, avoiding the clockwise venue
+  // circuit. Two short legs end at the give-way points on North Avenue.
+  return [
+    {points:pull(club),reverse:false,pause:0,speed:13},
+    {points:track(`M${lane} ${club.y-44}V${studio.y-44}`),reverse:false,pause:1,speed:23},
+    {points:dock(studio),reverse:true,pause:16,speed:9},
+    {points:pull(studio),reverse:false,pause:0,speed:13},
+    {points:track(`M${lane} ${studio.y-44}V205`),reverse:false,pause:0,speed:21},
+    {points:track(`M${lane} 205V182Q${lane} 154 2264 154H2040`),reverse:false,pause:0,speed:24},
+    {points:track(`M2040 154H2020Q1992 154 1992 182V572Q1992 608 2028 608H2218Q${lane} 608 ${lane} 534V${club.y-44}`),reverse:false,pause:1,speed:24},
+    {points:dock(club),reverse:true,pause:18,speed:9},
+  ];
+}
+
+export function parkingTraffic(ridgeBusy:()=>boolean=()=>false,avenueBusy:(x:number)=>boolean=()=>false){
   const ring=campusParking.filter(l=>l.road===-648);
   const lake=campusParking.filter(l=>l.road===272);
   const routes=[2712,3772].map(x=>trip(campusParking.filter(l=>l.left===x)));
@@ -72,7 +94,8 @@ export function parkingTraffic(ridgeBusy:()=>boolean=()=>false){
   );
   // The ridge return uses the outer (westbound) lane of the hill road.
   const ridgeRun=trip([ridgeParking],track('M500 -486H302'));
-  routes.push(ridgeRun);
+  const shore=venueCircuit();
+  routes.push(ridgeRun,shore);
   const cars=routes.map((legs,id)=>({legs,id,index:0,d:0,waiting:id*2,speed:0,total:0}));
   let time=0;
   function advance(dt:number,walkers:readonly Point[]=[]){
@@ -85,7 +108,8 @@ export function parkingTraffic(ridgeBusy:()=>boolean=()=>false){
         const at=Math.floor(car.d),ahead=points[Math.min(at+17,points.length-1)];
         const here=points[at];
         const merging=car.legs===ridgeRun && car.index===0 && here.y>=-530 && here.y< -525;
-        const blocked=(merging && ridgeBusy()) || walkers.some(p=>
+        const entering=car.legs===shore && at===0 && (car.index===5 || car.index===6);
+        const blocked=(entering && avenueBusy(car.index===5?venueCurb.road:2000)) || (merging && ridgeBusy()) || walkers.some(p=>
           Math.abs(p.x/2-ahead.x)<11 && Math.abs(p.y/2-ahead.y)<11);
         const limit=pause?0:18;
         car.speed=blocked?0:Math.min(speed,car.speed+step*20,Math.sqrt(limit**2+48*(points.length-car.d)));
@@ -98,16 +122,20 @@ export function parkingTraffic(ridgeBusy:()=>boolean=()=>false){
       }
     }
   }
-  function fleet():StreetVehicle[]{
-    return cars.map(({legs,index,id,d,waiting,total,speed})=>{
+  function pose({legs,index,id,d,waiting,total,speed}:typeof cars[number]):StreetVehicle{
       const {points,reverse,pause}=legs[index],i=Math.floor(d);
       const p=points[i],q=points[i+1]??p;
       const angle=p.angle+(reverse?Math.PI:0);
       return {x:2*(p.x+(q.x-p.x)*(d-i)),y:2*(p.y+(q.y-p.y)*(d-i)),
-        angle,index:90000+id,distance:total,model:[2,1,4,0,1,4,4][id],
+        angle,index:90000+id,distance:total,model:[2,1,4,0,1,4,4,4][id],
         braking:waiting<=0&&(speed===0||pause>0&&points.length-d<10),
-        parked:waiting>0&&!reverse&&legs[(index+legs.length-1)%legs.length].reverse,signal:reverse?0:turnSignal(angle,points[Math.min(i+22,points.length-1)].angle,time)};
-    });
+        parked:waiting>0&&!reverse&&legs[(index+legs.length-1)%legs.length].reverse,signal:legs===shore && reverse?1:reverse?0:turnSignal(angle,points[Math.min(i+22,points.length-1)].angle,time)};
   }
-  return {advance,fleet};
+  function fleet(){return cars.map(pose);}
+  // Publish the car to the existing following-distance and crossing checks.
+  function shoreCar(){
+    const car=pose(cars[cars.length-1]);
+    return car.parked?undefined:car;
+  }
+  return {advance,fleet,shoreCar};
 }

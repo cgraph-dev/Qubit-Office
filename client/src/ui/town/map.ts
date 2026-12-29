@@ -2098,7 +2098,8 @@ export function cityMap(
     const bypass=cargo.advance(clock);
     parking?.advance(quiet.checked?0:dt,pedestrians);
     const incident = classic ? null : fire.advance(clock, pedestrians, scheduled);
-    const waiting = vehicles?.advance(quiet.checked ? 0 : dt, pedestrians, scheduled,
+    const shoreCar=parking?.shoreCar();
+    const waiting = vehicles?.advance(quiet.checked ? 0 : dt, pedestrians, shoreCar?[...scheduled,shoreCar]:scheduled,
       seconds => rides.forecast(clock + seconds), incident !== null, stationWarning(clock));
     const lowFx = sparse.getAttribute('aria-pressed') === 'true';
     const manifests = new Map<number, { mask: number; count: number }>();

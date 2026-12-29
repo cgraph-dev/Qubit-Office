@@ -195,13 +195,15 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['civicPark',564,222,.76],['stationPlaza',168,298,1.36],['pierPark',1074,584,.8],
           ['eastBlocks',1944,380,.45],['hillside',404,-352,.5],['waterwalk',568,502,.8]];
         const pickups=views.filter(([name])=>selectedViews.includes(name)&&
-          ['peakParking','cityCourt','airportWest'].includes(name));
+          ['peakParking','cityCourt','airportWest','studioParking','clubParking'].includes(name));
         if(pickups.length){
           let frame=0;
-          for(const second of [1,14,20,30,44,62]){
+          const curb=pickups.some(([name])=>name==='studioParking'||name==='clubParking');
+          for(const second of (curb?[1,16,22,28,32,49,56,70,95,108,119]:[1,14,20,30,44,62])){
             while(frame<second*30){
-              city.vehicles.advance(1/30,[]);
               city.parking.advance(1/30,[]);
+              const car=city.parking.shoreCar();
+              city.vehicles.advance(1/30,[],car?[car]:[]);
               frame++;
             }
             for(const [name,x,y,z] of pickups){

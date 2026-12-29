@@ -72,8 +72,8 @@ export const pickupLights=pickupStops.flatMap(({x,y,vertical})=>
 // Both groups feed the same shore walk, clear of the tram and bridge ramps.
 export const venueCurb={road:2284,edge:2300,outer:2316,walk:2324,returnWalk:2344,turn:248,north:336,south:556};
 export const venueParking=[
-  {top:244,models:[4,-1]},
-  {top:404,models:[-1,2,7]},
+  {top:244,models:[-1,-1]},
+  {top:404,models:[-1,-1,7]},
 ].map(({top,models})=>({
   top,bottom:top+models.length*40,
   stalls:models.map((model,i)=>({model,x:(venueCurb.edge+venueCurb.outer)/2,y:top+20+i*40})),
@@ -84,3 +84,6 @@ export const venueParkingWalk=[2260,venueCurb.north,venueCurb.walk,venueCurb.nor
 // studio forecourt keeps walkers clear of its eastern side wall.
 export const venueGardenWalk=[venueCurb.walk,venueCurb.north,venueCurb.walk,venueCurb.turn,
   venueCurb.returnWalk,venueCurb.turn,venueCurb.returnWalk,venueCurb.north,venueCurb.walk,venueCurb.north];
+
+// Keep the lead stall clear for the swept front corner during reverse parking.
+export const venueStops=venueParking.map(group=>group.stalls[1]);
