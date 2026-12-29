@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As árvores e os arbustos do lago do estádio respeitam as margens e os acessos à ponte. Os reflexos das luminárias acompanham a água.
 - Na cidade, abrir os detalhes de alguém sentado preserva o enquadramento. Ao seguir no celular, a câmera mantém a pessoa acima do painel.
 - Na marina, quem está mais perto da saída do banco sai primeiro. O realce do ponteiro aparece abaixo dos visitantes.
 - Os bancos da marina têm espaço para dois visitantes, com assentos e áreas de seleção alinhados.

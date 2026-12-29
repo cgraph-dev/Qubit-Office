@@ -1670,3 +1670,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Desktop follow centered the right seat. Phone capture exposed a covered visitor, then the touch rerun after 5b98322e put the sprite target at y=210 above the panel at y=346. Compared screenshots from separate demo sessions at the same bench. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/bayDrawer.zip and bayDrawer-comparison.jpg.
 - [x] 59 focused tests across six suites passed before the phone adjustment. Both TypeScript projects passed again after it.
 - [ ] Physical devices, other terrain joins, rear sprite occlusion and full city integration remain open.
+
+### 2026-12-29 · Stadium lake banks
+- [x] Replace overlapping planting rows with one grid on both banks. Clear the complete crown, rim, shadow and bridge entries. Use shrubs where tree crowns cannot fit.
+- [x] Separate landing contact shadows from bridge shadows on water. Clip the rail lamps’ animated reflections to the lake.
+- [x] 41 tests across four suites and both TypeScript projects passed. Inspected 14 Chrome atlas frames covering both banks in daylight, night, rain, fog, snow and a second daytime instant plus two district views. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/bankCrown.zip.
+- [ ] Other terrain joins, rear sprite occlusion, physical devices and full city integration remain open.
