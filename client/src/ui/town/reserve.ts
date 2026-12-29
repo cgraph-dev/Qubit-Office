@@ -16,7 +16,7 @@ import { datePalm } from './regional';
 import { gull } from './seaLife';
 import { windowFrame } from './windowFrame';
 import { tools } from '../../world/render/drawingTools';
-import { millWalks,millFields,millRotor,farmStalls,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,lagoonRails,farmLights,gardenSeatWalk,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
+import { produceWalk,millWalks,millFields,millRotor,farmStalls,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,lagoonRails,farmLights,gardenSeatWalk,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -229,6 +229,9 @@ export function* buildDelta(){
   // The return column is a navigation lane, not another gravel cap.
   // Stop both ends inside the through path at the bend.
   const paths=deltaTrails.map(p=>{
+    // Let the shoulder narrow inside the main trail before the turn.
+    // The second walking column stays inside the gravel throughout.
+    if(p===produceWalk)return [...p.slice(0,-4),p.at(-4)!,p[1]+4,p[0],p.at(-1)!];
     if(p===gardenSeatWalk)return [2680,1308,2680,1292,2684,1292,2684,1308];
     // Both walk cells share one surfaced approach, centred on the door.
     if(p===millWalks[2]||p===millWalks[3])return p.slice(0,4);

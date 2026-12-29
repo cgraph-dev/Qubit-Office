@@ -70,6 +70,7 @@ export const farmSections=[
   {x:bikeAxis,top:landing+32,bottom:1072},
   {x:bikeAxis,top:1104,bottom:turn-12},
 ];
+export const produceWalk=[farmAxis,landing,farmAxis,768,756,768,756,764,988,764,988,768,farmLanding[1],768,farmLanding[1],farmRide[1],farmAxis,farmRide[1]];
 export const deltaTrails=[
   farmRide,
   ...millWalks,
@@ -88,7 +89,7 @@ export const deltaTrails=[
   [1464,1144,1632,1216,1840,1184],
   [2256,1044,2304,928,2288,824,2344,736,2456,736],
   [2016,1044,2256,1044,2344,1148,2344,1280],
-  [farmAxis,landing,farmAxis,768,756,768,756,764,988,764,988,768,farmLanding[1],768,farmLanding[1],farmRide[1],farmAxis,farmRide[1]],[farmAxis,landing,farmAxis,1300],[920,1472,920,1440,916,1440,916,1472],
+  produceWalk,[farmAxis,landing,farmAxis,1300],[920,1472,920,1440,916,1440,916,1472],
 ];
 export const deltaSeats=[...lagoonSeats,[920,1440],[1344,1216],[1392,1520],[1920,1480],[2296,1184],[2680,1292]];
 // Bank tangents follow the 48-unit inlet at the trail bridge and the
