@@ -43,7 +43,8 @@ export const avenueRows=[{x:1248,y:22,n:5,side:1}];
 export function extraParking(x:number,y:number,width:number,height:number){
   const overlaps=(l:number,t:number,r:number,b:number)=>
     x+width/2>=l && x-width/2<=r && y>=t && y-height<=b;
-  return overlaps(venueCurb.edge,venueCurb.north-8,venueCurb.walk+9,venueCurb.south+8)||
+  return overlaps(venueCurb.edge,venueCurb.turn-8,venueCurb.walk+9,venueCurb.south+8)||
+    overlaps(venueCurb.walk,venueCurb.turn-8,venueCurb.returnWalk+8,venueCurb.north+8)||
     overlaps(2680,-748,2968,-648)||overlaps(2612,-710,2812,-526)||
     overlaps(1228,4,1370,136);
 }
@@ -69,7 +70,7 @@ export const pickupLights=pickupStops.flatMap(({x,y,vertical})=>
 
 // Parallel parking on the east curb. Negative model ids leave a space open.
 // Both groups feed the same shore walk, clear of the tram and bridge ramps.
-export const venueCurb={road:2284,edge:2300,outer:2316,walk:2324,north:260,south:556};
+export const venueCurb={road:2284,edge:2300,outer:2316,walk:2324,returnWalk:2344,turn:248,north:336,south:556};
 export const venueParking=[
   {top:276,models:[4,-1]},
   {top:404,models:[-1,2,7]},
@@ -78,3 +79,8 @@ export const venueParking=[
   stalls:models.map((model,i)=>({model,x:(venueCurb.edge+venueCurb.outer)/2,y:top+20+i*40})),
 }));
 export const venueParkingWalk=[2260,venueCurb.north,venueCurb.walk,venueCurb.north,venueCurb.walk,venueCurb.south];
+
+// Return through the garden behind the first two bays. Crossing at the
+// studio forecourt keeps walkers clear of its eastern side wall.
+export const venueGardenWalk=[venueCurb.walk,venueCurb.north,venueCurb.walk,venueCurb.turn,
+  venueCurb.returnWalk,venueCurb.turn,venueCurb.returnWalk,venueCurb.north,venueCurb.walk,venueCurb.north];

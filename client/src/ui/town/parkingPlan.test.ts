@@ -113,9 +113,12 @@ it('does not pull across the ridge walk until approaching traffic clears',()=>{
 it('links the venue lay-bys to both crossings without routing through parked vehicles',async()=>{
   const {venueCurb,venueParking}=await import('./parkingPlan');
   const {fleetDimensions}=await import('../../art/town/cityScale');
-  const {walk,edge,outer,north,south}=venueCurb;
+  const {walk,edge,outer,north,south,turn,returnWalk}=venueCurb;
   expect(venueParking.flatMap(l=>l.stalls)).toHaveLength(5);
-  for(let y=north;y<=south;y+=4)expect(walking.walkable(walk/4,y/4),String(y)).toBe(true);
+  for(let y=turn;y<=south;y+=4){
+    expect(walking.walkable(walk/4,y/4),String(y)).toBe(true);
+    if(y<=north)expect(walking.walkable(returnWalk/4,y/4),String(y)).toBe(true);
+  }
   for(const y of [north,south]){
     for(let x=2260;x<=walk;x+=4)expect(walking.walkable(x/4,y/4),[x,y].join(',')).toBe(true);
     const target=[walk*2,y*2] as const;

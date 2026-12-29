@@ -45,7 +45,7 @@ export const ridgeLand =
   'C912 -548 1050 -472 1210 -531 Q1410 -586 1556 -430 C1652 -386 1620 -570 1832 -534 Q1940 -500 2064 -538 ' +
   'C2256 -582 2402 -416 2352 -308 Q2300 -228 2376 -156 L2350 -84 ' +
   'C2330 -34 2384 20 2370 106 Q2356 154 2372 244 C2392 332 2348 349 2364 427 ' +
-  'Q2400 584 2316 618 L2294 614 Q2322 580 2321 543 V3 H3Z';
+  'C2384 514 2368 579 2299 625 L2286 619 Q2322 580 2321 543 V3 H3Z';
 export const ridgeRiver = creekChannel;
 // Channel irrigation and raised rows on the two terraces beside the farm lane.
 // Raised borders sit in the gaps
@@ -263,11 +263,18 @@ export function* headlands() {
   hillPlanting(c);
   paintParking(c,ridgeParking);
   c.clip(land);
-  // The northern half of the expressway crosses the terrain cache seam.
-  // Continue the same pavement to its curb on the ridge side.
   // Continue the eastern half of the pavement past the city tile.
   c.fillStyle=sidewalkStone(c);
-  c.fillRect(cityWidth-2,venueCurb.north-6,venueCurb.walk+9-cityWidth,venueCurb.south-venueCurb.north+12);
+  const {turn,walk,returnWalk,north:cross,south}=venueCurb;
+  c.fillRect(cityWidth-2,turn-6,walk+9-cityWidth,south-turn+12);
+  c.beginPath();
+  c.roundRect(walk-1,turn-6,returnWalk-walk+7,cross-turn+12,6);
+  c.fill();
+  const centre=(walk+returnWalk)/2;
+  hedge(c,centre,turn+13,centre,cross-10);
+  plantGrove(c,centre-4,turn+10,centre+4,cross-10);
+  gardenFence(c,centre-4,centre+4,cross-7);
+  // Continue the northern expressway across the terrain cache seam.
   const north = new Path2D(roads[4]);
   const viaduct = new Path2D([shuttleRoad,...terminalAccess].join(' '));
   c.save();
