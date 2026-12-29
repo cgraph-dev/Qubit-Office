@@ -1513,3 +1513,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome samples for ec1605d9 and 7c697609. Seven views and 26 frames per version, plus two basket screenshots in ~/Projects/Qubit-City-Review/map-audit/verges/beachRun.zip and beachRun-comparison.jpg.
 - [x] Atlas browser harness clicked 36 trays, checked keyboard reset and isolation from the harbor, and exercised the original harbor control. 463 tests across 48 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · South Beach volleyball
+- [x] Correct the ball and scoreboard projection on all four beach courts. Anchor nets and scoreboards, project ball shadows from rally contacts and separate spectators, chairs and paving.
+- [x] Compared Chrome samples for 165ca51d and ebcd4537. Six views, 30 frames per version including six rally instants in ~/Projects/Qubit-City-Review/map-audit/verges/volleyRun.zip and volleyRun-comparison.jpg.
+- [x] 468 tests across 49 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
