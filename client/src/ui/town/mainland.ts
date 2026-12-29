@@ -2,7 +2,7 @@ import { coversTramDeck } from './throughTram';
 import { resortDeck } from './expansion';
 import { canopyClearance } from './canopyClearance';
 import { headlands } from './soundPlan';
-import { alpineRiver, alpineTrails } from './reservePlan';
+import { alpineRiver, alpineTrails, deltaTrails } from './reservePlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { bluffReturn, surfWest, surfY } from './southBeachPlan';
 import { mulberry32 } from '../../../../shared/hash';
@@ -134,7 +134,15 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       const trunk=trailPath([approach,highApproach]);
       ridgeTrail(c,trail,[...paths,approach,crossing,...alpineTrails],.68,trunk);
       c.restore();
-    }else ridgeTrail(c,trail,paths,.8);
+    }else{
+      // Stop mid-segment. At the fork draw the incoming delta branches
+      // and the harbor path in one stroke per material, including the kerb.
+      c.save();c.beginPath();c.rect(2720,y,w,h);c.clip();
+      const junction=deltaTrails.filter(path=>path.includes(2768));
+      const combined=[...paths,...junction];
+      ridgeTrail(c,trailPath(combined),combined,.8);
+      c.restore();
+    }
     if(index===0){
       // Transition to the continuous stadium paving inside its first
       // straight run. Keep both round caps out of the visible walking line.

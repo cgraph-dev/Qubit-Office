@@ -823,9 +823,13 @@ export function* coast(
     [2185, 926, 0.55],
   ])
     prop('tree', x, y, k);
+  // Carry the tile apron through the gate, up to the gravel trail.
+  c.fillStyle=sidewalkStone(c);
+  c.fillRect(2005,949,22,32);
   for (let i = 0; i < 60; i++) {
     const x = 1875 + i * 4.85,
       y = 964 + 5 * Math.sin(i * 0.32);
+    if(Math.abs(x-2016)<15)continue;
     disc(x, y, 3.8, '#41693b');
     disc(x, y - 1, 3.4, i % 3 ? '#689e46' : '#8baa42');
     for (let j = 0; j < 3; j++)
