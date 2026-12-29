@@ -100,6 +100,10 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     // The courts carry dedicated perimeter lighting. Keep the adjoining
     // through walks and gate aprons free of generic path fixtures.
     if(x>=4145 && x<=4516 && y>=32 && y<=346)return;
+    // The rim gardens have dedicated lanterns. Generic lamps along
+    // the crossing and return would land in the middle of the footway.
+    if(rimGardens.some(g=>x>=g.walk[0]-18 && x<=g.walk[4]+18 &&
+      y>=g.walk[3]-12 && y<=290 && !g.lamps.some(([a,b])=>x===a&&y===b)))return;
     if(crossesStage(x,y,path))return;
     const cap=y-(path?11:17);
     if(coveSeats.some(([u,v])=>Math.abs(u-x)<21 && cap<=v+16 && y>=v-29))return;

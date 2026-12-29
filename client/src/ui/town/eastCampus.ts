@@ -294,12 +294,18 @@ export function eastCampus(c:C){
   if(view.e+4100*view.a<c.canvas.width){
     shoreCircuit(c);
     tennis(c);
-    for(const {seats:[[left,y],[right]]} of rimGardens){
+    for(const {walk,seats:[[left,y],[right]]} of rimGardens){
       if(view.e+(left-40)*view.a>c.canvas.width || view.e+(right+40)*view.a<0 ||
-         view.f+(y-40)*view.d>c.canvas.height || view.f+(y+4)*view.d<0)continue;
+         view.f+(y-40)*view.d>c.canvas.height || view.f+Math.max(walk[1],walk[7])*view.d<0)continue;
       grove(c,left-30,y-37,right+24,y-12);
       gardenFence(c,left-25,right+24,y-10);
       bed(c,left+9,y,18,1);
+      // Leave the full sidewalk and border free on all four sides.
+      const west=walk[0]+20,east=walk[4]-20;
+      const north=walk[3]+18,south=Math.max(walk[1],walk[7])-18;
+      hedge(c,west,north+8,east,north+8);
+      bed(c,west,south,east-west,2);
+      if(south-north>50)grove(c,west,north+12,east,south-18);
     }
     if(view.e+4560*view.a<c.canvas.width && view.e+4700*view.a>0 &&
        view.f+150*view.d<c.canvas.height && view.f+240*view.d>0){
@@ -307,14 +313,13 @@ export function eastCampus(c:C){
       grove(c,4676,158,4696,188);
       grove(c,4676,188,4706,222);
       hedge(c,4676,228,4706,228);
-      hedge(c,4602,174,4633,174);
-      bed(c,4620,194,16,2);
+      gardenFence(c,4674,4708,238);
     }
     if(view.e+5688*view.a<c.canvas.width && view.e+5812*view.a>0 &&
        view.f+152*view.d<c.canvas.height && view.f+246*view.d>0){
       grove(c,5698,164,5726,212);
       hedge(c,5696,220,5722,220);
-      hedge(c,5765,194,5774,194);
+      gardenFence(c,5694,5724,248);
       bed(c,5700,237,18,1);
     }
     if(view.f+700*view.d<c.canvas.height)cove(c);

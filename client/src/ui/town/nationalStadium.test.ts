@@ -273,3 +273,22 @@ it.each([
       expect(walking.walkable(x/4,y/4)).toBe(true);
   }
 });
+
+it('keeps the lake garden returns continuous and the lanterns off the walking lanes',async()=>{
+  const {rimApproach,rimGardens}=await import('./stadiumPlan');
+  const {walking}=await import('./harbor');
+  const {lightSites}=await import('./nightNetwork');
+  for(const [i,{walk,lamps}] of rimGardens.entries()){
+    const [west,, ,north,east]=walk;
+    const south=Math.max(walk[1],walk[7]);
+    expect(i?rimApproach.slice(-4):rimApproach.slice(0,4)).toEqual([west,south,east,south]);
+    for(let x=west;x<=east;x+=4)
+      expect(walking.walkable(x/4,south/4)).toBe(true);
+    for(const {x,y} of lightSites()){
+      if(x<west-18||x>east+18||y<north-12||y>290)continue;
+      expect(lamps).toContainEqual([x,y]);
+      expect(y-11).toBeGreaterThan(south+15);
+      expect(Math.min(Math.abs(x-west),Math.abs(x-east))).toBeGreaterThan(18);
+    }
+  }
+});

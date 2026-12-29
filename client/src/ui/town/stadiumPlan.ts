@@ -58,21 +58,27 @@ export const lakeCourts=lakeReturns.map(([lane],i)=>{
   const seat=[mid,aisle-16] as const;
   return {lane,side,mid,aisle,mouth,seat,walk:[lane,aisle,mouth,aisle]};
 });
-// Both mouths land on existing rim nodes. The diagonal rises 104 per
-// 128 units, so its midpoint is exactly on the navigation lattice.
+// Turn the lake diagonals at the garden corners. Keep the four inner
+// edges on the navigation grid so paving and routing describe one loop.
+const returnY=244;
 export const gateGarden={
-  walk:[4580,192,4580,148,4656,148,4656,244],
+  walk:[4592,192,4592,148,4656,148,4656,returnY],
   seats:[[4600,132],[4636,132]],
-  lamps:[[4576,130],[4660,130]],
+  lamps:[[4576,130],[4660,130],[4616,276]],
 };
 // The east road turns later than the tennis bend. Keep its terrace
 // lower and use the stepped lake rim as the second entrance.
 export const eastGarden={
-  walk:[5744,244,5744,168,5812,168,5812,192],
+  walk:[5744,returnY,5744,168,5812,168,5812,192],
   seats:[[5760,152],[5796,152]],
-  lamps:[[5738,150],[5818,150]],
+  lamps:[[5738,150],[5818,150],[5788,276]],
 };
 export const rimGardens=[gateGarden,eastGarden];
+export const rimApproach=[
+  gateGarden.walk[0],returnY,gateGarden.walk[4],returnY,
+  4720,296,4752,308,4856,lakeGate,5544,lakeGate,5648,308,5680,296,
+  eastGarden.walk[0],returnY,eastGarden.walk[4],returnY,
+];
 export const lakeWalks = [
   ...rimGardens.flatMap(({walk,seats})=>[
     walk,...seats.map(([x,y])=>[x,y,x,walk[3]]),
@@ -83,7 +89,7 @@ export const lakeWalks = [
   ]),
   ...lakeReturns,
   ...lakeCourts.flatMap(({walk,seat,aisle})=>[walk,[...seat,seat[0],aisle]]),
-  [4592,192,4720,296,4752,308,4856,lakeGate,5544,lakeGate,5648,308,5680,296,5812,192],
+  rimApproach,
   ...[...lakeCrossings,lakeAxis].map(x=>[x,lakeGate,x,740]),
   [4736,652,4752,552,4992,552],
   [5408,552,5648,552,5664,652],
