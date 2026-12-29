@@ -1703,3 +1703,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Live local Chrome traversal on the two pedestrian decks upstream of the road bridge. Six opposing residents per span, 12 arrivals, maximum lateral offset 8 simulation units, minimum separation over 16. The road deck over the cascade carries vehicles.
 - [x] 59 focused tests and both TypeScript projects passed. Inspected 20 atlas frames and two live group captures. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/wake.zip and wake.jpg.
 - [ ] Opposite rows briefly obscure each other on the horizontal deck. Remaining terrain joins, citywide occlusion and physical device checks are open.
+
+### 2026-12-29 · Horizontal timber crossings
+- [x] Separate opposing rows on the five horizontal crossings using sprite height and ground pitch. Ease back to the existing lane at both ends. Retain the grid, vertical spans and actor scale. Align planks, rails, light positions, wake origins and caption sides with deck orientation.
+- [x] 125 tests across eight focused suites and both TypeScript projects passed. In a local Chrome mock session all 42 trips crossed and arrived across seven spans. Inspected seven group frames and 24 terrain frames, including weather on both creek orientations. Before on left, after on right in ~/Projects/Qubit-City-Review/map-audit/verges/decks.jpg. Captures and logs in decks.zip alongside it.
+- [ ] The landing taper returns to closer spacing. Full animation coverage there, other terrain joins, citywide occlusion and physical device checks remain open.
