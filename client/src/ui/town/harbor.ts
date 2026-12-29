@@ -157,10 +157,10 @@ export const benches = [
   [2640, 256],
   [2432, 832],
   [2*refugeSeat.x, 2*refugeSeat.y],
-  [3632, 1264],
-  [3840, 1256],
-  [4096, 1264],
-  [4368, 1264],
+  [3632, 1280],
+  [3840, 1280],
+  [4096, 1280],
+  [4368, 1280],
   ...gardenSeats,
   ...publicSeats.map(([x,y])=>[x*2,y*2] as const),
   [2 * lighthouseSeat[0], 2 * lighthouseSeat[1]],
@@ -431,6 +431,7 @@ street(1752, 576, 1752, 728);
 for (const points of boardwalks) street(...points);
 // Shore promenade connects the island footbridge to the eastern nightlife district.
 street(1752, 628, 1784, 628, 1800, 632, 1864, 632, 1900, 628, 1984, 628, 2024, 632, 2184, 632, 2224, 624);
+for(const [x,y] of [[1816,632],[1920,628],[2048,632],[2184,632]])street(x,y,x,640,x-4,640,x-4,y);
 street(2096, 576, 2096, 632);
 // A promenade connects the private landing to the front gate around the east wing.
 street(2112, 788, 2168, 788, 2168, 944, 2016, 944, 1844, 944);
