@@ -16,7 +16,7 @@ import type { AgentInfo } from '../../../../shared/types';
 import { tr } from '../../../../shared/i18n';
 import { stadiumWalks, districtShore, farmRoad, beachRescue, terminalAccess, shuttleRoad, stadiumCircuit,airportLink, terminalParking, footbridges } from './expansion';
 import { ridgeLand, ridgeRiver } from './headlands';
-import { shoreline, river, roadHierarchy } from './geography';
+import { shoreline, river, roadHierarchy, boardwalks, isLagoonPier, lightDeck, lagoonHalfWidth, lagoonPier, lagoonFork, farmLanding, beachPier } from './geography';
 
 type Point = { x: number; y: number };
 type View = Point & { w: number; h: number };
@@ -25,7 +25,7 @@ type View = Point & { w: number; h: number };
 export function wayfinder(
   tools: HTMLElement, bounds: View,
   lots: Record<string, number[]>, names: Map<string, string>,
-  follow: HTMLSelectElement, agent: (id: string) => AgentInfo | undefined, jump: (site: string) => void,
+  follow: HTMLSelectElement, agent: (id: string) => AgentInfo | undefined, jump: (site: string, focus?: View) => void,
   visit: (site: string, name: string) => void,
 ) {
   const box = document.createElement('div');
@@ -167,8 +167,16 @@ export function wayfinder(
   }
   chart.onclick = e => {
     const r = chart.getBoundingClientRect();
-    jump(closest(bounds.x + (e.clientX-r.left)*bounds.w/r.width,
-      bounds.y + (e.clientY-r.top)*bounds.h/r.height));
+    const x=(bounds.x+(e.clientX-r.left)*bounds.w/r.width)/2;
+    const y=(bounds.y+(e.clientY-r.top)*bounds.h/r.height)/2;
+    // Frame the crossing itself rather than the nearest building across the water.
+    const [axis,start]=lagoonPier;
+    if((Math.abs(x-axis)<=lagoonHalfWidth+6 && y>=start && y<=lagoonFork) ||
+       (x>=lightDeck.left-4 && x<=axis+30 && y>=lightDeck.top-4 && y<=lightDeck.bottom+4)){
+      jump('tidalGardens',{x:2*axis,y:start+lagoonFork,w:440,h:2*(lagoonFork-start+144)});
+    }else if(x>=farmLanding[0]-12 && x<=farmLanding[1]+12 && Math.abs(y-beachPier)<=12){
+      jump('farm',{x:farmLanding[0]+farmLanding[1],y:2*beachPier,w:656,h:440});
+    }else jump(closest(x*2,y*2));
   };
   const base = chart.cloneNode() as HTMLCanvasElement;
   let ready = false;
@@ -200,6 +208,16 @@ export function wayfinder(
       for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
       c.stroke();
     }
+    // Show physical spans once, independent of the passing lanes.
+    c.save();
+    c.strokeStyle=c.fillStyle='#edbf84';c.lineCap='square';
+    for(const [x,y,u,v] of boardwalks){
+      c.lineWidth=isLagoonPier(x,y,u,v)?2*lagoonHalfWidth:12;
+      c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
+    }
+    const {left,top,right,bottom}=lightDeck;
+    c.fillRect(left,top,right-left,bottom-top);
+    c.restore();
     c.strokeStyle = '#91b2b5';
     c.lineWidth = 7;
     for (const lane of roadHierarchy.local) c.stroke(new Path2D(lane));

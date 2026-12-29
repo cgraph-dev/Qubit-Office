@@ -64,7 +64,7 @@ import { traffic } from './yielding';
 import { orchard, alpineLife, gondolas } from "./ridgeWildlife";
 import { cascade, springSite } from './highlands';
 import { drivingLine } from './driving';
-import { coveSeats, marinaExit, lagoonPier, northAlignment, hotelCrossingX, crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, railLanes, vehicleLanes } from './geography';
+import { coveSeats, marinaExit, lagoonLanes, northAlignment, hotelCrossingX, crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, railLanes, vehicleLanes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -658,8 +658,7 @@ connectPond(network);
 export const northRows = Math.ceil(margin.north / 4);
 for(const path of deltaTrails) street(...path);
 // Two passing lines meet the original centreline at both landings.
-const [lx,ly,,southEnd]=lagoonPier;
-for(const side of [-4,4])street(lx,ly,lx+side,ly,lx+side,southEnd,lx,southEnd);
+for(const lane of lagoonLanes)street(...lane);
 const routes = new WalkGrid(network.w, network.h + northRows);
 routes.cells.set(network.cells, northRows * network.w);
 // One-way-in shop aisles terminate at doors, off the through street grid.

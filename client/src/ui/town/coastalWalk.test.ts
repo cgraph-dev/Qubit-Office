@@ -216,3 +216,22 @@ it('keeps the waterfront loop open while each inset seat has an approach and ret
     expect(directions(x*2,y*2,3152,1216).slice(-2)).toEqual([3152,1216]);
   }
 });
+
+it('supports the entire lighthouse bench and leaves the eastern entrance open',async()=>{
+  const {lightDeck:d,lagoonPier}=await import('./geography');
+  const [x,y]=lighthouseSeat;
+  expect(x-d.left).toBeGreaterThanOrEqual(10);
+  expect(d.right-x).toBeGreaterThanOrEqual(10);
+  expect(Math.min(y-d.top,d.bottom-y)).toBeGreaterThanOrEqual(10);
+  for(let u=x;u<=lagoonPier[0];u+=4)expect(walking.walkable(u/4,y/4)).toBe(true);
+});
+
+it('carries all three passing lanes past the last planks to the gravel fork',async()=>{
+  const {lagoonPier:[x,y],lagoonFork,wetPosts,lagoonPosts}=await import('./geography');
+  for(let v=y;v<=lagoonFork;v+=4)for(const d of [-4,0,4])
+    expect(walking.walkable((x+d)/4,v/4),[x+d,v].join()).toBe(true);
+  for(const v of wetPosts){
+    expect(lagoonPosts).toContain(v);
+    expect((v-y)%16).toBe(0);
+  }
+});

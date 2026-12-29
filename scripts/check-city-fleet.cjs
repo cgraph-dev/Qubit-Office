@@ -15,7 +15,7 @@ const path = require('node:path');
  import {coastalPose,coastalLeg,project,hull,shuttle} from './yacht';
  import {districtShore} from './expansion';
  import {deltaShore} from './reservePlan';
- import {vehicleRoutes,shoreline,boardwalks,isLagoonPier,lagoonHalfWidth} from './geography';
+ import {vehicleRoutes,shoreline,boardwalks,isLagoonPier,lagoonHalfWidth,lightDeck,lagoonPier,wetPosts} from './geography';
  import {sailings,outline,sailingAt,model,vessel} from './harborFleet';
  import {eastArt} from './eastArt';
  import {buoys} from './seaLife';
@@ -38,7 +38,19 @@ const path = require('node:path');
  document.body.append(canvas);
  const c=canvas.getContext('2d',{willReadFrequently:true});
  const land=new Path2D(shoreline), lowland=new Path2D(deltaShore.join(" "));
+ // Check against the native shoreline, including smooth cubic segments.
+ c.save();
+ c.lineWidth=20;
+ for(const y of wetPosts)for(const side of [-1,1]){
+   const x=lagoonPier[0]+side*(lagoonHalfWidth+3);
+   for(const dx of [0,side*8])for(const dy of [-3,5]){
+     if(c.isPointInPath(lowland,x+dx,y+dy)||c.isPointInStroke(lowland,x+dx,y+dy))
+       throw Error('Pier wake touches bank at '+x+','+y);
+   }
+ }
+ c.restore();
  const dock=new Path2D();
+ dock.rect(lightDeck.left-2,lightDeck.top-4,lightDeck.right-lightDeck.left+4,lightDeck.bottom-lightDeck.top+6);
  for(const x of freightLanes)dock.rect(x-freightHalfWidth-2,quayHeader-6,2*freightHalfWidth+4,quayEnd-quayHeader+12);
  for(const [x,y,a,b] of boardwalks) {
    const w=isLagoonPier(x,y,a,b)?lagoonHalfWidth+2:6;

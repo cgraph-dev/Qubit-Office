@@ -1759,3 +1759,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Join gravel widths in one material pass with consistent grain across the yacht club boundary. Follow both swimming circuits with curved wakes.
 - [x] 313 tests in 19 suites and both TypeScript projects passed. The first captures exposed the orchard hedge covering a lamp. After moving that bay, 39 checks in four focused suites and client types passed. Recaptured the orchard and inspected both lights and the approach. 98 frames and logs in ~/Projects/Qubit-City-Review/map-audit/verges/lagoonBays.zip. Earlier lagoon and garden seating on the left in lagoonBays.jpg.
 - [ ] Unsampled island borders, live crowded seat turnover and physical devices remain unverified.
+
+### 2026-12-29 · Western lighthouse and farm crossings
+- [x] Support the existing bench with a railed platform, continue three walking columns to the lagoon fork and seat the pier on a tapered stone landing. Align ripples with submerged posts. Move produce rescue rings to the pool edge and separate the float line.
+- [x] Show boardwalks and the platform on the chart. Exercise destination and framing requests for the lookout, lagoon crossing and farm gate in Chrome.
+- [x] Both TypeScript projects passed. The first run passed 316/317 tests. The road sampler rejected the shoreline smooth cubic command, so the water clearance assertion now runs against the native canvas path. 97 focused tests and client types passed after correction. The fleet audit passed 11,520 fleet and 2,760 coastal frames. Inspected chart and crossing captures, including the corrected farm rail. 93 atlas frames and logs in ~/Projects/Qubit-City-Review/map-audit/verges/westPass.zip. Earlier frames on the left in westPass.jpg.
+- [ ] Physical devices, full camera transitions in the running client and live opposing crowds on the crossing remain unverified.

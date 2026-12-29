@@ -247,7 +247,7 @@ export function* buildDelta(){
   const paths=deltaTrails.filter(p=>!bayRoutes.includes(p)).map(p=>{
     // Let the shoulder narrow inside the main trail before the turn.
     // The second walking column stays inside the gravel throughout.
-    if(p===produceWalk)return [...p.slice(0,-4),p.at(-4)!,p[1]+4,p[0],p.at(-1)!];
+    if(p===produceWalk)return [...p.slice(0,-4),p.at(-4)!,p[1]];
     // Both walk cells share one surfaced approach, centred on the door.
     if(p===millWalks[2]||p===millWalks[3])return p.slice(0,4);
     return p;
@@ -405,6 +405,24 @@ export function* buildDelta(){
     }
   }
   // Continue the boardwalk over the opaque sand and grass of this tile.
+  // Fit a stone abutment to the deck and narrow it inside the gravel.
+  const [,,landingX,landingY]=lagoonPier;
+  c.save();c.translate(landingX,landingY);
+  for(const side of [-1,1]){
+    c.save();c.scale(side,1);
+    c.beginPath();c.moveTo(lagoonHalfWidth+1,0);c.lineTo(lagoonHalfWidth+1,5);
+    c.quadraticCurveTo(8,9,8,15);c.lineTo(6,15);c.lineTo(6,0);c.closePath();
+    c.fillStyle='#765646';c.fill();
+    c.beginPath();c.moveTo(10,4);c.quadraticCurveTo(7,9,7,14);
+    c.strokeStyle='#ffda91';c.lineWidth=1.3;c.stroke();
+    c.restore();
+  }
+  for(let j=0;j<3;j++){
+    const half=lagoonHalfWidth-j;
+    c.fillStyle='#765646';c.fillRect(-half,4+2*j,2*half,2);
+    c.fillStyle='#ebc38d';c.fillRect(1-half,4+2*j,2*half-2,1.6);
+  }
+  c.restore();
   pier(c,...lagoonPier);
   const draw=yield* groundTiles(tile);
   return (ctx:C)=>{

@@ -1771,12 +1771,12 @@ export function cityMap(
   }
   const finder = classic ? undefined : wayfinder(
     tools, { x: -left, y: -top, w: extentW, h: extentH }, lots, namesBySite, follow, id => ctx.agent(id),
-    id => {
+    (id,focus) => {
       touring = false;
       tour?.setAttribute('aria-pressed', 'false');
       follow.value = '';
       browsing = true;
-      showDistrict(id);
+      if(focus)frameDestination(focus,48,3.8);else showDistrict(id);
       finder?.remember(id);
       tools.hidePopover();
     },

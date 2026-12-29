@@ -1,5 +1,5 @@
 import { valleyPaths } from './valley';
-import { beachPier, farmLanding, lagoonPier } from './geography';
+import { beachPier, farmLanding, lagoonPier, lagoonFork } from './geography';
 // Plan units, shared between the coast, navigation mesh and chart.
 export const silverRange={x:1960,y:-242,w:884,h:572};
 export const tidalGardens={x:1352,y:1336,w:2520,h:640};
@@ -125,7 +125,7 @@ export const deltaTrails=[
   ...bayRoutes,
   [920,1472,orchardLane.from,orchardLane.y,orchardLane.to,orchardLane.y,1080,1472],
   // Two ways round the orchard from the lighthouse down to the lagoon.
-  [lagoonPier[2],lagoonPier[3],432,1024,368,1060,352,1140,360,1224],
+  [lagoonPier[2],lagoonPier[3],lagoonPier[2],lagoonFork,368,1060,352,1140,360,1224],
   [508,1044,488,1116,520,1160,576,1184],
   [villaGate.axis,944,villaGate.axis,1184,1840,1184,1792,1240,1792,1352,1816,1440,1920,1480,2096,1480,2240,1492,2344,1424,2344,1280],
   [gardenLandings[0],1040,gardenLandings[0],1280,2344,1280],[gardenLandings[1],1040,gardenLandings[1],1256,2680,1312,2480,1280],
@@ -133,7 +133,7 @@ export const deltaTrails=[
   [1792,1352,1464,1352,1464,1216,1344,1216,1248,1240,928,1240,868,1300,868,1472,920,1472,1040,1472,1248,1472,1392,1520,1464,1480,1464,1352],
   [868,1352,656,1352,656,1216,576,1184,360,1224,232,1224,184,1304,216,1416,304,1472,592,1472,656,1424,656,1352],
   [1248,1472,1248,1240],[1080,1472,1080,1452,1084,1452,1084,1472],
-  [432,1024,508,1044,664,1088,868,1088,1032,1088,1256,1068,1464,1144,1464,1216],
+  [lagoonPier[2],lagoonFork,508,1044,664,1088,868,1088,1032,1088,1256,1068,1464,1144,1464,1216],
   [1464,1144,1632,1216,1840,1184],
   [2256,1044,2304,928,2288,824,2344,736,2456,736],
   [2016,1044,2256,1044,2344,1148,2344,1184,2344,1280],

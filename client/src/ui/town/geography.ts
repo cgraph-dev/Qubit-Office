@@ -49,6 +49,21 @@ export const lighthouseSeat = [384, 780] as const;
 export const lighthouseBase = [400, 736] as const;
 export const lagoonPier = [432,780,432,988] as const;
 export const lagoonHalfWidth=10;
+export const lagoonFork=1024;
+export const lightDeck={
+  left:lighthouseSeat[0]-16,right:lighthouseBase[0]-6,
+  top:lighthouseSeat[1]-12,bottom:lighthouseSeat[1]+12,
+};
+// The south bank flares into gravel. Keep the two passing lanes open
+// beyond the timber so opposing walkers can clear the end posts.
+export const lagoonLanes=[-4,4].map(dx=>{
+  const [x,y]=lagoonPier;
+  return [x,y,x+dx,y,x+dx,lagoonFork,x,lagoonFork];
+});
+export const lagoonPosts=Array.from({length:Math.floor((lagoonPier[3]-lagoonPier[1])/16)},
+  (_,i)=>lagoonPier[1]+16*(i+1));
+// The last two pairs are on the sand and grass of the southern bank.
+export const wetPosts=lagoonPosts.filter(y=>y<lagoonPier[3]-32);
 export function isLagoonPier(x:number,y:number,u:number,v:number){
   return x===lagoonPier[0] && y===lagoonPier[1] && u===lagoonPier[2] && v===lagoonPier[3];
 }

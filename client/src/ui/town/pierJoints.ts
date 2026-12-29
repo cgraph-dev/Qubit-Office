@@ -1,4 +1,4 @@
-import { marinaOpenings, marinaLights, beachPier, boardwalks, farmLanding, lagoonHalfWidth, lagoonPier } from './geography';
+import { marinaOpenings, marinaLights, beachPier, boardwalks, farmLanding, lightDeck, lagoonHalfWidth, lagoonPier } from './geography';
 
 // A landing can be partway along the other span (fishing jetty, cargo
 // wharf, lighthouse). Count physical spans, not just repeated endpoints.
@@ -60,10 +60,40 @@ function finishMarinaExit(c:CanvasRenderingContext2D,{x,y,end,half}:typeof marin
   c.restore();
 }
 
+// The bench used to hang over the end grain of a six-unit half deck.
+// Build back to the lighthouse junction, leaving the full eastern throat.
+function lighthouseLookout(c:CanvasRenderingContext2D){
+  const {left,right,top,bottom}=lightDeck;
+  const w=right-left;
+  c.fillStyle='#12294572';c.fillRect(left+1,top+2,w,bottom-top+2);
+  c.fillStyle='#482f32';c.fillRect(left,top,w,bottom-top+2);
+  for(let y=top;y<bottom;y+=3){
+    c.fillStyle=y%2?'#b97446':'#ce9157';c.fillRect(left,y,w,2.7);
+    c.fillStyle='#ffd390';c.fillRect(left,y,w,.55);
+    c.fillStyle='#704437';
+    for(const x of [left+2,right-3])c.fillRect(x,y+1,1,1);
+  }
+  c.save();
+  c.translate(left,top);
+  const h=bottom-top;
+  for(const [u,v,a,b] of [[w,6,w,0],[w,0,0,0],[0,0,0,h],[0,h,w,h],[w,h,w,h-6]]){
+    c.beginPath();c.moveTo(u,v);c.lineTo(a,b);
+    c.strokeStyle='#35283a';c.lineWidth=2.4;c.stroke();
+    c.strokeStyle='#edac68';c.lineWidth=1;c.stroke();
+  }
+  for(const x of [0,w/2,w])for(const y of [0,h]){
+    c.fillStyle='#252a40';c.fillRect(x-1.6,y-4,3.2,6);
+    c.fillStyle='#b87342';c.fillRect(x-1,y-3,2,4);
+    c.fillStyle='#ffe0a2';c.fillRect(x-1.4,y-4,2.8,1.3);
+  }
+  c.restore();
+}
+
 // Finish after all spans, so the end grain and dark outline of a later
 // span never cross a walking lane. Only exposed sides receive a rub rail.
 export function finishPiers(c:CanvasRenderingContext2D) {
   c.save();
+  lighthouseLookout(c);
   for(const g of marinaOpenings)finishMarinaExit(c,g);
   for(const j of pierJoints){
     const opening=deckOpening(j.x,j.y);

@@ -15,7 +15,7 @@ export function gull(c: C, x: number, y: number, phase: number, scale = 1) {
 }
 
 export const buoys = [
-  [431, 753],
+  [438, 750],
   [983, beachPier - 15],
   [1268, 773],
   [1565, 763],

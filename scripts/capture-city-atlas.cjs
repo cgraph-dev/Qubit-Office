@@ -235,7 +235,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['marinaWall',738,744,2.52],['marinaExit',740,658,3.8],['marinaLights',522,666,3],['marinaLanding',716,687,2.45],['marinaBay',620,686,1.35],
           ['freightTurn',155,814,2.7],['freightPad',72,788,3],['freightEdge',233,788,3],
           ['cargoWide',158,743,1.24],['cargoWest',76,785,2.35],['cargoEast',221,784,2.35],['cargoGate',148,761,2.05],['fireBridge',65,24,2.25],['fireTrail',116,168,2.05],['fireBasin',66,207,1.64],['fireWide',78,114,1.15],
-          ['lightJetty',424,760,1.9],['lightSpan',432,886,1.24],['lightFork',444,1030,1.4],['lightNorth',278,1216,1.6],['lightSouth',520,1460,1.6],['lightPool',422,1330,.62],
+          ['beaconJunction',424,760,1.9],['westLookout',398,775,4.2],['waterPosts',432,855,4.5],['lagoonFoot',432,992,4.6],['farmJunction',870,816,4.5],['lightSpan',432,886,1.24],['lightFork',444,1030,1.4],['lightNorth',278,1216,1.6],['lightSouth',520,1460,1.6],['lightPool',422,1330,.62],
           ['millWest',1020,1186,1.22],['millEast',1352,1364,1.72],['orchardBike',1036,1466,1.49],['orchardCove',820,1450,1.47],['lagoonCove',1640,1450,1.26],['deltaFarm',1156,1330,.55],
           ['lightJetty',424,764,2.65],['lagoonSpan',432,866,2.15],['lagoonJoin',432,988,2.25],['produceGate',868,816,3],['lightLoop',469,749,1.22],
           ['farmRide',844,956,1.63],['farmCross',844,1088,2],['farmExit',844,1168,2.1],
@@ -305,6 +305,28 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
               frames['boarding-'+name+'-'+label]=canvas.toDataURL();
             }
           }
+        }
+        if(selectedViews.includes('westLookout')){
+          const panel=document.createElement('div');
+          panel.popover='manual';document.body.append(panel);
+          const bounds={x:600,y:1200,w:1520,h:1000};
+          let picked,focus;
+          const finder=town.wayfinder(panel,bounds,lots,new Map([['farm','Farm']]),
+            document.createElement('select'),()=>{},(id,view)=>{picked=id;focus=view},()=>{});
+          finder.openSearch();
+          finder.update({x:0,y:0,w:20,h:20},12,new Map(),{x:0,y:0},false);
+          const chart=panel.querySelector('canvas'),rect=chart.getBoundingClientRect();
+          frames.westChart=chart.toDataURL();
+          for(const [x,y,id] of [[384,780,'tidalGardens'],[432,880,'tidalGardens'],[870,816,'farm']]){
+            picked=focus=undefined;
+            chart.dispatchEvent(new MouseEvent('click',{
+              clientX:Math.round(rect.left+(2*x-bounds.x)*rect.width/bounds.w),
+              clientY:Math.round(rect.top+(2*y-bounds.y)*rect.height/bounds.h)
+            }));
+            if(picked!==id||!focus||Math.abs(2*x-focus.x)>focus.w/2||Math.abs(2*y-focus.y)>focus.h/2)
+              throw Error('Crossing outside requested view at '+x+','+y);
+          }
+          panel.remove();
         }
         if(selectedViews.includes('pierPiles')){
           const panel=document.createElement('div');
@@ -383,7 +405,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
                 frames[name+'-'+stage]=canvas.toDataURL();
               }
             }
-            if(label==='day' && ['grainBench','millBench','coveBench','orchardBench','linkGravel','quayFork','marshBend','marshBench','gardenSeat','duckEast','duckWest','beaconWalk','clubWalk','berthLines','berthLights','berthWest','berthEast','quayWestGate','quayEastGate','duneJoin','strandJoin','pierWash','pierPiles','duneFork','capeMarket','westLakeBend','eastLakeBend','channelSeat','channelCross','beachLamp','beachFoam','upperDeck','bendDeck','inletDeck','outflowDeck','eastRiverDeck','westDeck','fairDeck','forestVerge','estateEast','terraceWell','tramVerge','fallsLip','creekUpperRail','fireBasin','orchardJoin','fairJoin','upperForestJoin','lowerForestJoin','airportVerge','lakeBankNorth','lakeBankSouth','lakeOutlet','lakeFoot','orchardBays','valleyGarden','creekBend','creekLanding','deerWatch','lakeDeckWest','lakeDeckEast','lakeBridge','spurNorth','spurTip','spurPalm','spurShore','spurReeds','bendNorth','bendPair','bendSouth','bendMouth','rescueWest','rescueEast','sunLane','sunEast','sunMouth','sunRows','strandWest','strandPier','strandInner','strandEast','fringeEast','fringeWest','surfJoin','surfWestRack','surfEastRack','volleyNet','volleyFan','volleyScore','beachBasket','cafeRail','stallSide','pierSeat','pierWake','pierJoin','eastSeats','eastRamp','eastDune','gateSeats','gateBend','gateGreen','tennisNet','tennisGates','tennisNorth','seaTerrace','lakeIn','lakeOut','courtEast','courtWest','courtSouth','lakeEastBend','lakeWestBend','lakeZebra','duneShade','duneBank','pierFoot','coveEntry','coveTip','beachUpperTurn','beachLowerTurn','beachTrestle','groveMouth','botanicGate','botanicFront','villaThreshold','villaGrove','tideHedge','marketWest','produceEast','marketPier','marinaExit','marinaLights','marinaLanding','freightPad','freightEdge','freightTurn','lightJetty','lagoonSpan','produceGate','farmRide','farmCross','millDoor','millSweep','stallRows','duckWest','duckEast','gardenSeam','gardenSeat','bluffRocks','bluffTrees','bluffCrest','quayEast','slipTips','sailingDeck','tramBorder','pierRails','tideEast','tidePier','resortSurf','fishingDeck','squareWalk','streamBend'].includes(name)){
+            if(label==='day' && ['westLookout','waterPosts','lagoonFoot','farmJunction','lightJetty','lightFork','grainBench','millBench','coveBench','orchardBench','linkGravel','quayFork','marshBend','marshBench','gardenSeat','duckEast','duckWest','beaconWalk','clubWalk','berthLines','berthLights','berthWest','berthEast','quayWestGate','quayEastGate','duneJoin','strandJoin','pierWash','pierPiles','duneFork','capeMarket','westLakeBend','eastLakeBend','channelSeat','channelCross','beachLamp','beachFoam','upperDeck','bendDeck','inletDeck','outflowDeck','eastRiverDeck','westDeck','fairDeck','forestVerge','estateEast','terraceWell','tramVerge','fallsLip','creekUpperRail','fireBasin','orchardJoin','fairJoin','upperForestJoin','lowerForestJoin','airportVerge','lakeBankNorth','lakeBankSouth','lakeOutlet','lakeFoot','orchardBays','valleyGarden','creekBend','creekLanding','deerWatch','lakeDeckWest','lakeDeckEast','lakeBridge','spurNorth','spurTip','spurPalm','spurShore','spurReeds','bendNorth','bendPair','bendSouth','bendMouth','rescueWest','rescueEast','sunLane','sunEast','sunMouth','sunRows','strandWest','strandPier','strandInner','strandEast','fringeEast','fringeWest','surfJoin','surfWestRack','surfEastRack','volleyNet','volleyFan','volleyScore','beachBasket','cafeRail','stallSide','pierSeat','pierWake','pierJoin','eastSeats','eastRamp','eastDune','gateSeats','gateBend','gateGreen','tennisNet','tennisGates','tennisNorth','seaTerrace','lakeIn','lakeOut','courtEast','courtWest','courtSouth','lakeEastBend','lakeWestBend','lakeZebra','duneShade','duneBank','pierFoot','coveEntry','coveTip','beachUpperTurn','beachLowerTurn','beachTrestle','groveMouth','botanicGate','botanicFront','villaThreshold','villaGrove','tideHedge','marketWest','produceEast','marketPier','marinaExit','marinaLights','marinaLanding','freightPad','freightEdge','freightTurn','lightJetty','lagoonSpan','produceGate','farmRide','farmCross','millDoor','millSweep','stallRows','duckWest','duckEast','gardenSeam','gardenSeat','bluffRocks','bluffTrees','bluffCrest','quayEast','slipTips','sailingDeck','tramBorder','pierRails','tideEast','tidePier','resortSurf','fishingDeck','squareWalk','streamBend'].includes(name)){
               for(const sky of ['','rain','fog','snow']){
                 c.reset();paint(x,y,t+.85,'none',hour,z,false,sky);
                 frames[name+'-'+(sky||'motion')]=canvas.toDataURL();

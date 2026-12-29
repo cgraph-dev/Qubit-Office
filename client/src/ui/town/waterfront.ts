@@ -1,5 +1,5 @@
 import { bayPalms } from './reservePlan';
-import { isLagoonPier, lagoonHalfWidth } from './geography';
+import { isLagoonPier, lagoonHalfWidth, lagoonPier, wetPosts, lightDeck } from './geography';
 import { windowFrame } from './windowFrame';
 import { roofGallery } from './blockDepth';
 import { clearOfJoint, freeMarinaEdge } from './pierJoints';
@@ -524,6 +524,31 @@ function bayLife(c: C, t: number) {
     view.e + (x + w) * view.a >= 0 && view.e + (x - w) * view.a < c.canvas.width &&
     view.f + (y + h) * view.d >= 0 && view.f + (y - h) * view.d < c.canvas.height;
 
+  if(visible(412,866,56,110)){
+    c.save();
+    // Only the water-facing halves of the ripples are visible. Anchor
+    // them outside the posts, clear of the rescue rings and walking deck.
+    for(const side of [-1,1]){
+      const x=lagoonPier[0]+side*(lagoonHalfWidth+3);
+      const end=wetPosts[wetPosts.length-1]+10;
+      const shade=c.createLinearGradient(x,0,x+side*6,0);
+      shade.addColorStop(0,'#11294757');shade.addColorStop(1,'#11294700');
+      c.fillStyle=shade;c.fillRect(x,lagoonPier[1]+9,side*6,end-lagoonPier[1]-9);
+      for(const y of wetPosts){
+        const f=(t*.64+y*.037+side*.17)%1;
+        c.beginPath();
+        c.ellipse(x,y+f*2,2+6*f,1+2*f,0,side>0?-1.35:1.79,side>0?1.35:4.49);
+        c.strokeStyle='rgba(198,255,255,'+(.68*(1-f))+')';c.lineWidth=.85;c.stroke();
+      }
+    }
+    for(let i=0;i<6;i++){
+      const drift=Math.sin(t*2.7+i*2.36);
+      r(lightDeck.left+2+drift,lightDeck.bottom+4+i*1.6,lightDeck.right-lightDeck.left-4+drift,1,
+        i%2?'#1a39546b':'#dfa36655');
+    }
+    c.restore();
+  }
+
   // The old cays are part of the continuous coast. Keep the animated
   // palms on the dry banks and leave the ferry and launch lanes clear.
   for (const [x, y] of bayPalms) {
@@ -642,7 +667,7 @@ function bayLife(c: C, t: number) {
   if (!visible(872, beachPier - 22, 144, 32)) return;
   for (const left of [762,918]) for(let j=0;j<5;j++){
     const u = left + j * 14;
-    const v = beachPier - 11 + Math.sin(t * 3 + j);
+    const v = beachPier - 15 + Math.sin(t * 3 + j);
     r(u - 3, v, 6, 2, '#236888');
     r(u - 2, v - 3, 4, 4, j % 2 ? pale : '#fa6432');
   }
@@ -927,7 +952,9 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
   const finger=x===endX && y===quayHeader && endY===quayEnd;
   const water=finger?berthSide(x):0;
   // The produce pier is backed by dry land on its west side.
+  const produce=y===beachPier && endY===beachPier;
   const rescueSide=x===endX && x===1008 && endY===beachPier ? 1 : water;
+  const ringEdge=produce?-edge:rescueSide?-rescueSide*edge:edge;
   // Rotate into pier coordinates. Across a southbound deck, +k is west.
   if(finger && !cargo)for(const d of [-1,1]){
     if(water && d!==water)continue;
@@ -935,6 +962,12 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
     r(12,k-.9,len-24,1.8,ink);
     r(12,k-.55,len-24,1,'#ae653e');
     r(12,k-.55,len-24,.45,'#ffd899');
+  }
+  if(produce){
+    // Leave the full landing clear and tie the rings to the pool side.
+    const from=x===736?12:16,to=len-16;
+    r(from,-edge-1,to-from,2,ink);
+    r(from,-edge-.5,to-from,1,'#ffcb86');
   }
   if(lagoon)for(const k of [-edge,edge]){
     // Stop short of the cross-deck and the flared gravel landing.
@@ -954,7 +987,7 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
       r(i - 2, k - 2, 4.2, 4.2, ink);
       r(i - 1.6, k - 1.6, 3.1, 3.1, '#945535');
       r(i - 1.6, k - 1.6, 3.1, 1.3, '#ffd891');
-      if (i % 64 === 32 && k === (rescueSide ? -rescueSide*edge : edge) && !(y===quayHeader && y===endY)) {
+      if (i % 64 === 32 && k === ringEdge && !(y===quayHeader && y===endY)) {
         const hook=k+(finger || rescueSide ?Math.sign(k)*2:0);
         c.beginPath();
         c.arc(i, hook, 2.8, 0, Math.PI * 2);
