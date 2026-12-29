@@ -1,10 +1,9 @@
-import { shoreline } from './geography';
+import { boardwalks, lagoonHalfWidth, lagoonPier, shoreline } from './geography';
 import { hedge, gardenFence } from './gardenStreets';
 import { lamp } from '../../art/town/lamp';
 import { canopyClearance } from './canopyClearance';
 import {landJoins,southLinks} from './mainland';
 import { ridgeTrail, trailPath } from './ridgeTrail';
-import { lagoonPier } from "./geography";
 import { pier } from "./waterfront";
 import { paintCycleways } from './cycleways';
 import { drawStall,quayStalls,stallMotion } from './quayMarket';
@@ -163,7 +162,16 @@ export function* buildDelta(){
   c.lineJoin=c.lineCap='round';
   const land=new Path2D(deltaShore.join(' ')),water=new Path2D(lagoons.join(' '));
   const walk=trailPath(deltaTrails);
+  // These decks are painted after the delta canopy. Reserve the actual
+  // span plus the piles and the outer shadow, including the farm crossing.
   const borders=new Path2D();
+  for(const [x,y,u,v] of boardwalks){
+    if(Math.max(y,v)<600)continue;
+    const edge=lagoonHalfWidth+2;
+    borders.rect(Math.min(x,u)-edge,Math.min(y,v)-edge,
+      Math.abs(u-x)+2*edge,Math.abs(v-y)+2*edge);
+  }
+  for(const [x,y] of farmLights)borders.rect(x-2,y-9,4,10);
   for(const [a,b,y] of lagoonRails)borders.rect(a-6,y-11,b-a+12,14);
   for(const [x,y] of lagoonLights)borders.rect(x-2,y-9,4,10);
   const {half,height}=bayPalmBounds;
