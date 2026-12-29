@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A espuma acompanha a curva da praia leste até o sul. Acrescentamos conchas, vegetação de duna e reflexos de luz junto ao píer.
 - No celular, toque na arquibancada para escolher um lugar numerado. O painel da equipe não cobre mais a lateral do estádio. A vegetação respeita o deque da feira.
 - O estádio ganhou mil lugares selecionáveis e placar durante a partida. Unificamos a areia e a espuma da praia, corrigimos junções de trilhas e afastamos árvores e bancos das passagens.
 - Agora é possível selecionar passageiros pelas janelas do bonde nos trechos visíveis e acompanhá-los durante a transferência na praia.

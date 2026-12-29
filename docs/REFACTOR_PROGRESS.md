@@ -1344,3 +1344,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Inspected eight additional day/night terrain pairs and the yacht gate motion frame. Cleared the farm windbreak from the boardwalk span. Only the two farm captures changed across these 17 frames. Geography passed for 39 paths, 54,021 walking cells, 49 sites and 117 footprints. Typecheck, build, translations and 404 tests in 44 suites passed.
 - [x] Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/arrival-checks.zip including arrival-comparison.jpg, arrival/, teamSeat/, phone/, nextSeams/, afterSeams/ and logs. Desktop route and phone gate tests are separate runs.
 - [ ] Physical device coverage and exhaustive checks of remaining terrain joins and weather combinations remain open.
+
+### 2026-12-29 · Eastern beach and pier
+- [x] Shared shore sampling and pier reflections in 2a7b5efb. First review caught shallow water tint inland. Reordered sand and varied grass setbacks in 93bb2ed6.
+- [x] Reviewed nine day/night pairs plus motion, rain, fog and snow at the pier and eastern bend. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/eastWash.zip. The left column in eastWash-compare.jpg uses earlier dune captures.
+- [x] Mainland, sidewalk, geography and motion checks passed before the paint correction. Rebuilt, typechecked, recaptured and passed 405 tests in 44 suites after the correction.
+- [ ] Remaining terrain joins outside these views and physical device checks still need review.
