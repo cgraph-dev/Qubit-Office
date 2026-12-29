@@ -1387,3 +1387,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Captured 26 Chrome frames each at b2c7975a and 5abb0030. Reviewed bench and junction in motion, rain, fog, snow, day and night. River mouth day and night files matched byte for byte. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/gardenRun.zip and gardenRun-comparison.jpg.
 - [x] Build, typecheck and 435 tests in 47 suites passed after correction. Geography, sidewalk and mainland checks passed before the final bench adjustment.
 - [ ] Unsampled terrain joins, physical devices and exhaustive overlay combinations remain open.
+
+### 2026-12-29 · Tidal garden lagoons
+- [x] Replaced the overlapping glint passes with masked water highlights, reflected the five palm crowns and separated the two duck circuits. Checked the bench approaches and compared the flocks in motion, rain, fog, snow, day and night.
+- [x] Captured 22 Chrome frames each at 8ffc3269 and 99b4dbf3. Earlier frames at left in ~/Projects/Qubit-City-Review/map-audit/verges/lagoonRun-comparison.jpg. Captures and logs in lagoonRun.zip alongside it.
+- [x] Build, typecheck, geography, sidewalks, mainland and 436 tests across 47 suites passed. Sampled 360 phases per circuit for bank, planting and flock clearance.
+- [ ] Physical devices, unsampled island joins and exhaustive animation and overlay combinations remain unverified.
