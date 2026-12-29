@@ -1676,3 +1676,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Separate landing contact shadows from bridge shadows on water. Clip the rail lamps’ animated reflections to the lake.
 - [x] 41 tests across four suites and both TypeScript projects passed. Inspected 14 Chrome atlas frames covering both banks in daylight, night, rain, fog, snow and a second daytime instant plus two district views. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/bankCrown.zip.
 - [ ] Other terrain joins, rear sprite occlusion, physical devices and full city integration remain open.
+
+### 2026-12-29 · Mountain foreground and lookout clearance
+- [x] Sort the entrance pines with the foreground forest. Protect the portal walls, lookout rails, lanterns and pier shadows using scaled bounds. Check both the crown and foot against the lower slope.
+- [x] 58 tests across five suites and both TypeScript projects passed. Inspected 22 Chrome atlas frames at eight locations including the two gates, both lookouts, both meltwater crossings, cottage gates and mountain overview. Extra weather samples cover the deer lookout only. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/gateCrown.zip.
+- [ ] Rear forest and summit saddle seam, other terrain joins, physical devices and full city integration remain open.

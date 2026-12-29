@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Na montanha, os pinheiros respeitam as entradas da caverna e da masmorra, as passarelas e as lanternas dos mirantes.
 - As árvores e os arbustos do lago do estádio respeitam as margens e os acessos à ponte. Os reflexos das luminárias acompanham a água.
 - Na cidade, abrir os detalhes de alguém sentado preserva o enquadramento. Ao seguir no celular, a câmera mantém a pessoa acima do painel.
 - Na marina, quem está mais perto da saída do banco sai primeiro. O realce do ponteiro aparece abaixo dos visitantes.
