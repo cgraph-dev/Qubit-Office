@@ -1771,3 +1771,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Fix the clipped beacon, missed farm click and lost keyboard focus after replacing a recent button. Verified chart clicks and exact camera restoration after wheel zoom for both destinations in Chrome at 1280×800. Inspected initial and restored frames.
 - [x] 334 tests in 17 suites passed. Both TypeScript projects passed including the final camera changes. Screenshots, initial failures and corrected run in ~/Projects/Qubit-City-Review/map-audit/verges/lagoonFlow.zip.
 - [ ] Crowded seat turnover, physical devices and remaining island borders still need verification.
+
+### 2026-12-29 · Garden bench access and turnover
+- [x] Align the eight garden thresholds with paired navigation cells and stagger departures onto the main paths. Show available sides on hover and keyboard focus while preserving station controls.
+- [x] 335 tests across 17 suites and both TypeScript projects passed. In Chrome, staged 16 local demo agents, held the timers for screenshots and released all eight pairs together. All left with at least 16 world units between each pair during measured exits. The rebooking trial initially conflicted with automatic transit. The probe now cancels the two staged station walks before reversing seats at the first bay.
+- [x] Inspected eight bay frames. Fixed the hover indicator appearing on the wrong side, checked its rendered position and inspected corrected open and full states. Logs and captures in ~/Projects/Qubit-City-Review/map-audit/verges/bayTurn.zip.
+- [ ] Physical devices, keyboard indicator screenshots and unsampled island borders remain unverified.

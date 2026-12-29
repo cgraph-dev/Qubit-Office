@@ -6,7 +6,8 @@ const fs=require('node:fs');
 const out=process.env.CITY_FRAMES||'/tmp/harbor-bays';
 const touch=process.argv.includes('--touch');
 const drawer=touch||process.argv.includes('--drawer');
-const count=drawer||process.argv.includes('--pairs')?12:6;
+const delta=process.argv.includes('--delta');
+const count=delta?16:drawer||process.argv.includes('--pairs')?12:6;
 const probe=`
 if(!window.bayTrial && idle.size>=${count}){
   const ids=[...idle.keys()].filter(id=>!rides.passengers.has(id)&&!returning(id)).slice(0,${count});
@@ -15,22 +16,39 @@ if(!window.bayTrial && idle.size>=${count}){
     browsing=true;
     follow.value='';
     const group=ids.map((id,i)=>{
-      const [x,y,u,v]=harborBays[i%harborBays.length];
+      let [x,y,u,v]=harborBays[i%harborBays.length];
       const p=crowd.get(id);
       const target=benches.find(b=>b[0]===2*x&&b[1]===2*y);
-      const lead=i<harborBays.length?16:0;
+      const lead=${delta?0:16}*(i<harborBays.length?1:0);
+      if(${delta})u+=i<harborBays.length?-4:4;
       Object.assign(p,walker(2*u+lead*Math.sign(x-u),2*v+lead*Math.sign(y-v),p.seed));
       p.visits=1; // Normal break eligibility before reserve increments the visit count.
       if(!target||!reserve(p,[target])||!p.route.length)throw Error('Missing bench route '+i);
-      return {id,p,target};
+      return {id,p,target,landing:p.route.slice(-2)};
     });
     window.bayTrial={
+      holdDelta:${delta},
+      rebook(i){
+        this.tracking=false;
+        this.holdDelta=true;
+        const g=group[i];
+        // After the second visit the next automatic trip is transit. Cancel
+        // the staged walk to the stop before requesting another break.
+        const trip=rides.passengers.get(g.id);
+        if(trip&&journeyPhase(trip,clock)!=='walking')throw Error('Already boarded');
+        rides.passengers.delete(g.id);
+        if(!reserve(g.p,[g.target]))throw Error('Rejected empty seat '+i);
+        g.landing=g.p.route.slice(-2);
+        return benches.indexOf(g.target);
+      },
+      release(){this.holdDelta=false;this.tracking=true;for(const {p} of group)p.pause=0},
+      extend(){if(this.holdDelta)for(const {p} of group)if(p.seated)p.pause=clock+30},
       painted:new Map(),
       gaps:harborBays.map(()=>({min:Infinity,frames:0})),
       measure(){
         if(!this.tracking)return;
-        for(let i=0;i<6;i++){
-          const a=group[i],b=group[i+6];
+        for(let i=0;i<harborBays.length;i++){
+          const a=group[i],b=group[i+harborBays.length];
           const p=this.painted.get(a.id),q=this.painted.get(b.id);
           if(!p||!q||a.p.seated&&b.p.seated)continue;
           if([a,b].every(g=>Math.hypot(g.p.x-g.target[0],g.p.y-g.target[1])>=48))continue;
@@ -53,9 +71,10 @@ if(!window.bayTrial && idle.size>=${count}){
         frameDestination({x,y:y-14,w:180,h:130},48);
       },
       state(){
-        return group.map(({id,p,target})=>({
+        return group.map(({id,p,target,landing})=>({
+          available:seats[benches.indexOf(target)].dataset.available,
           id,side:p.reservation?.side,feet:visible.get(id),active:crowd.get(id)===p,
-          arrived:p.seated&&p.reservation?.bench===target&&!p.route.length&&p.x===target[0]&&p.y===target[1],
+          arrived:p.seated&&p.reservation?.bench===target&&!p.route.length&&p.x===landing[0]&&p.y===landing[1],
           left:p.reservation?.bench!==target&&Math.hypot(p.x-target[0],p.y-target[1])>=48,
           x:p.x,y:p.y
         }));
@@ -64,6 +83,7 @@ if(!window.bayTrial && idle.size>=${count}){
     window.bayTrial.aim(0);
   }
 }
+window.bayTrial?.extend();
 `;
 (async()=>{
   fs.mkdirSync(out,{recursive:true});
@@ -73,7 +93,8 @@ if(!window.bayTrial && idle.size>=${count}){
       if(!id.endsWith('/ui/town/map.ts'))return;
       const marker='const rosterChanged =';
       assert(src.includes(marker));
-      return "import {harborBays} from './soundPlan';\n"+src.replace(marker,probe+marker)
+      const source=delta?"import {deltaBays} from './reservePlan';const harborBays=deltaBays.map(({x,y,lane})=>[x,y,x,lane]);\n":"import {harborBays} from './soundPlan';\n";
+      return source+src.replace(marker,probe+marker)
         .replace("c.drawImage(sprite.canvas, x - sprite.ax","window.bayTrial?.painted.set(id,{x,y});c.drawImage(sprite.canvas, x - sprite.ax")
         .replace("visible.clear();","visible.clear();window.bayTrial?.painted.clear();")
         .replace("publishVisitors(idle);","if(draw)window.bayTrial?.measure();publishVisitors(idle);")
@@ -100,6 +121,44 @@ if(!window.bayTrial && idle.size>=${count}){
       await page.waitForFunction(()=>window.bayTrial?.state().every(p=>p.active&&p.arrived&&p.feet));
       const seated=await snapshot('seated');
       assert.equal(new Set(seated.map(p=>p.id)).size,count);
+      if(delta){
+        for(let i=0;i<8;i++){
+          const a=seated[i],b=seated[i+8];
+          assert.equal(a.available,'none');
+          assert.equal(b.x-a.x,16);
+          assert.equal(a.y,b.y);
+          assert.equal(b.feet.x-a.feet.x,16);
+          await page.evaluate(n=>window.bayTrial.aim(n),i);
+          await page.waitForTimeout(180);
+          await page.locator('.town-map').screenshot({path:out+'/bay-'+i+'.png'});
+        }
+        await page.evaluate(()=>window.bayTrial.release());
+        await page.waitForFunction(()=>window.bayTrial.state().every(p=>p.left&&p.active&&!p.available));
+        await snapshot('free');
+        const gaps=await page.evaluate(()=>window.bayTrial.gaps);
+        console.log('departure gaps',JSON.stringify(gaps));
+        for(const gap of gaps)assert(gap.frames>0&&gap.min>=16);
+        // Reverse the first pair to catch stale side ownership after release.
+        const index=await page.evaluate(()=>{
+          window.bayTrial.aim(0);
+          return window.bayTrial.rebook(8);
+        });
+        const button=page.locator('[data-bench="'+index+'"]');
+        await page.waitForFunction(()=>window.bayTrial.state()[8].arrived);
+        assert.equal(await button.getAttribute('data-available'),'right');
+        await button.hover();
+        assert(await button.evaluate(b=>parseFloat(getComputedStyle(b,"::after").left)>b.clientWidth/2));
+        await page.locator('.town-map').screenshot({path:out+'/right-open.png'});
+        await page.evaluate(()=>window.bayTrial.rebook(0));
+        await page.waitForFunction(()=>window.bayTrial.state()[0].arrived);
+        const again=await snapshot('rebooked');
+        assert.equal(again[0].side,1);
+        assert.equal(again[8].side,-1);
+        assert.equal(await button.getAttribute('aria-disabled'),'true');
+        await page.locator('.town-map').screenshot({path:out+'/full.png'});
+        assert.deepEqual(errors,[]);
+        return;
+      }
       if(drawer){
         await page.evaluate(()=>window.bayTrial.hold());
         const panel=page.locator('.ui-drawer.is-open');
