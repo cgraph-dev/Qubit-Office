@@ -416,7 +416,7 @@ function cottageWalks(c:C){
     planting(-30,-15,aisle+115,aisle+143);
     for(const d of [-20,9])bed(c,at(d)-12,aisle+29,24,d<0?2:0);
     gardenFence(c,mid-32,mid+32,aisle+34);
-    bed(c,at(-28)-14,aisle+171,28,side<0?2:1);
+    bed(c,at(-34)-10,aisle+168,20,side<0?2:1);
   }
 }
 
