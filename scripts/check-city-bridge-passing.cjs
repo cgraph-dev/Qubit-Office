@@ -5,6 +5,14 @@ const fs=require('node:fs');
 const {buildSync}=require('esbuild');
 const launch=require('./city-browser.cjs');
 const out=process.env.CITY_FRAMES||'/tmp/bridge-passing';
+// Full through trips begin and end on the adjoining paths. Use A* to
+// follow the actual approaches, including the turns on both short spans.
+const approaches=new Map([
+  [1240,[1072,-772,1536,-876]], [1204,[1024,-604,1504,-612]],
+  [1832,[1784,-352,2052,-384]], [1936,[1804,-192,2112,-192]],
+  [2112,[2112,-124,2092,136]], [40,[8,-44,164,-48]], [260,[260,-200,284,-72]],
+]);
+const grouped=process.argv.includes('--groups');
 const source=buildSync({bundle:true,platform:'node',write:false,format:'cjs',
   stdin:{resolveDir:process.cwd()+'/client/src/ui/town',contents:"export {pedestrianBridges} from './bridgeTraffic'"}}).outputFiles[0].text;
 const data={};
@@ -27,27 +35,49 @@ new Function('module','require',source)(data,require);
       assert.ok(code.includes(marker));
       await route.fulfill({response,body:code.replace(marker,marker+`
         if(outdoorLocals.length>=2){
-          window.launchPair=([x,y,u,v])=>{
+          window.launchPair=({span:[x,y,u,v],via})=>{
             touring=false;
             focusAt(x+u,y+v);
-            const people=outdoorLocals.filter(p=>p.route.length).slice(0,2);
-            if(people.length!==2)return false;
-            const ends=[[x,y,u,v],[u,v,x,y]];
+            const count=via?6:2;
+            const people=outdoorLocals.filter(p=>p.route.length).slice(0,count);
+            if(people.length!==count)return false;
+            const ends=[];
+            for(const [a,b,g,h,i] of [[x,y,u,v,0],[u,v,x,y,2]]){
+              if(!via){ends.push([2*a,2*b,2*g,2*h]);continue;}
+              const start=[2*a,2*b,...directions(2*a,2*b,via[i]*2,via[i+1]*2)];
+              const end=[2*g,2*h,...directions(2*g,2*h,via[2-i]*2,via[3-i]*2)];
+              if(start.length<18||end.length<18)throw Error('Missing approach at '+a+','+b);
+              for(const j of [0,8,16])ends.push([start[j],start[j+1],end[16-j],end[17-j]]);
+            }
             people.forEach((p,i)=>{
               const [a,b,g,h]=ends[i];
-              Object.assign(p,{x:2*a,y:2*b,inside:'',outside:'',route:directions(2*a,2*b,2*g,2*h)});
+              Object.assign(p,{x:a,y:b,inside:'',outside:'',route:directions(a,b,g,h)});
             });
-            const run=window.pairRun={closest:Infinity,frames:0,done:false,seeds:people.map(p=>p.seed)};
+            const run=window.pairRun={closest:Infinity,frames:0,done:false,seeds:people.map(p=>p.seed),
+              arrived:people.map(()=>false),crossed:people.map(()=>false),peak:0};
             const sample=()=>{
-              const [a,b]=people;
-              const gap=Math.hypot(a.x-b.x,a.y-b.y);
-              if(gap<run.closest){
-                run.closest=gap;
-                if(gap<25)run.image=canvas.toDataURL();
+              const active=[];
+              people.forEach((p,i)=>{
+                if(run.arrived[i])return;
+                if(!p.route.length&&p.x===ends[i][2]&&p.y===ends[i][3])run.arrived[i]=true;
+                const along=x===u?p.y-2*y:p.x-2*x;
+                const across=x===u?p.x-2*x:p.y-2*y;
+                if(along>=12&&along<=2*Math.hypot(u-x,v-y)-12&&Math.abs(across)<=8){
+                  active.push(p);
+                  if(Math.abs(along-Math.hypot(u-x,v-y))<12)run.crossed[i]=true;
+                }
+              });
+              let gap=Infinity;
+              for(const [i,p] of active.entries())for(const q of active.slice(i+1))
+                gap=Math.min(gap,Math.hypot(p.x-q.x,p.y-q.y));
+              if(active.length>run.peak||gap<run.closest&&active.length===run.peak){
+                run.peak=active.length;
+                if(active.length>=2)run.image=canvas.toDataURL();
               }
+              run.closest=Math.min(gap,run.closest);
               run.frames++;
               run.positions=people.map(p=>[p.x,p.y,p.route.length]);
-              run.done=people.every((p,i)=>!p.route.length&&p.x===ends[i][2]*2&&p.y===ends[i][3]*2);
+              run.done=run.arrived.every(Boolean);
               if(!run.done&&window.pairRun===run)requestAnimationFrame(sample);
             };
             requestAnimationFrame(sample);
@@ -59,12 +89,13 @@ new Function('module','require',source)(data,require);
     await page.goto(server.resolvedUrls.local[0]+'?mock=1&city=1&sessions=8&seed=2&hora=13');
     await page.waitForFunction(()=>window.launchPair&&document.querySelector('.town-map')?.offsetWidth);
     for(const span of data.exports.pedestrianBridges){
-      await page.waitForFunction(s=>window.launchPair(s),span);
+      await page.waitForFunction(s=>window.launchPair(s),{span,via:grouped?approaches.get(span[0]):null});
       await page.waitForFunction(()=>window.pairRun.done,null,{timeout:24000}).catch(()=>{});
       const {image,...result}=await page.evaluate(()=>window.pairRun);
       console.log(JSON.stringify({span,...result}));
-      if(image)fs.writeFileSync(out+'/pass-'+span[0]+'.png',Buffer.from(image.split(',')[1],'base64'));
-      assert.ok(result.done&&result.closest>=16&&result.closest<23&&image);
+      if(image)fs.writeFileSync(out+(grouped?'/group-':'/pass-')+span[0]+'.png',Buffer.from(image.split(',')[1],'base64'));
+      assert.ok(result.done&&result.crossed.every(Boolean)&&result.peak>=(grouped?4:2)
+        &&result.closest>=15.99&&result.closest<23&&image);
     }
     assert.deepEqual(errors,[]);
   }finally{
