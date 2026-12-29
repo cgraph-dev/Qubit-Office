@@ -269,3 +269,15 @@ it('links the surf racks to the pier between piles, above the wet sand',async()=
     }
   }
 });
+
+it('keeps dune planting clear of the landing, pool and breaking waves',async()=>{
+  const {duneMargins}=await import('./southBeachPlan');
+  const {tidePool}=await import('./resortCove');
+  const {track}=await import('./streetTrack');
+  const edges=[...track(tidePool),...waveLine];
+  expect(duneMargins.some(p=>p.x<4240)).toBe(true);
+  expect(duneMargins.some(p=>p.x>4500)).toBe(true);
+  for(const {x,y} of duneMargins){
+    expect(edges.every(p=>Math.hypot(p.x-x,p.y-y)>22)).toBe(true);
+  }
+});

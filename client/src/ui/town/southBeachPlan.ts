@@ -124,12 +124,19 @@ export const southShore=southernTurn+bluffReturn;
 export const beachLine='M5952 156 '+eastTide+southernTurn;
 // The mainland paints west to east. The tide approaches the same bank
 // from the east, so reverse the control points as well as the endpoints.
-const tip=[surfWest,surfY(surfWest)],crest=[4480,1080],cape=[4224,1292];
-const bend=[4536,1081],rise=[4380,1332],fall=[4424,1079];
+const tip=[surfWest,surfY(surfWest)],crest=[4480,1080];
+// Meet the lighthouse cape halfway along its quadratic. Its reversed
+// tangent is (6,-34). Keep the closing run inside the wooded parcel.
+const join=[4330,1282],bend=[4536,1081],rise=[4342,1214],fall=[4430,1079];
+export const duneMargins=track('M'+tip.join(' ')+bluffReturn)
+  .map(({x,y,angle})=>{
+    const setback=x<4300?Math.min(x-4164,4240-x):Math.min(x-4500,1086-y);
+    return {x,y,angle,width:Math.min(1,setback/12)};
+  }).filter(p=>p.width>0);
 const xy=(p:number[])=>p.join(' ');
-export const beachBank='M'+xy(cape)+' C'+[rise,fall,crest].map(xy).join(' ')+
+export const beachBank='M'+xy(join)+' C'+[rise,fall,crest].map(xy).join(' ')+
   ' Q'+xy(bend)+' '+xy(tip);
-const returnBank=' Q'+xy(bend)+' '+xy(crest)+' C'+[fall,rise,cape].map(xy).join(' ');
+const returnBank=' Q'+xy(bend)+' '+xy(crest)+' C'+[fall,rise,join].map(xy).join(' ');
 // Follow increasing distance round the headland. Average over a few
 // metres so small changes of tangent don't fold the outer foam line.
 export const waveLine=track(beachLine+returnBank).filter((_,i)=>i%3===0).map(({x,y},i,line)=>{

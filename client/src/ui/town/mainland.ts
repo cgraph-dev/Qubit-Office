@@ -4,7 +4,7 @@ import { canopyClearance } from './canopyClearance';
 import { headlands } from './soundPlan';
 import { alpineRiver, alpineTrails } from './reservePlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
-import { beachBank, bluffReturn } from './southBeachPlan';
+import { beachBank, bluffReturn, duneMargins } from './southBeachPlan';
 import { mulberry32 } from '../../../../shared/hash';
 import { meadowMaterial } from './mapTerrainDetails';
 import { streetProp } from './streetProps';
@@ -37,7 +37,7 @@ export const southLinks=[
 export const landJoins=[
   northBank+' L2560 -1000 L2560 -344 L2512 -148 '+inletBank+
     ' Q2230 -136 2200 -252 L2224 -330 L2160 -420 L2032 -476 Q1860 -532 1820 -664 L1932 -808 Q2000 -860 2020 -1060Z',
-  westBank+' L3164 1340 L'+marinaStart+' '+marinaCurve+' L4100 1272 L4224 1292 '+beachBank.substring(beachBank.indexOf('C'))+
+  westBank+' L3164 1340 L'+marinaStart+' '+marinaCurve+' L4100 1272 L4224 1292 L'+beachBank.slice(1)+
     bluffReturn+'L4144 1044 V1078 H3016 V1056 H2828 L2828 1300 L2692 1340Z',
 ];
 const highApproach=[1960,-640,2112,-720,2272,-804,2412,-844,2456,-808];
@@ -107,6 +107,7 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
     const room=canopyClearance(c,[{path:trail,radius:10},
       ...(index===1?[{path:new Path2D(headlands.join(' ')),radius:1,solid:true}]:[])]);
     meadowMaterial(c,land);
+    if(index===1)plantBluff(c);
     if(index===0){
       const slope=c.createLinearGradient(0,-1650,0,-800);
       slope.addColorStop(0,'#426969');slope.addColorStop(.55,'#325840bb');slope.addColorStop(1,'#69953400');
@@ -194,4 +195,41 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
     paints.push(ctx=>{ctx.save();ctx.translate(x*2,y*2);paint(ctx);ctx.restore()});
   }
   return (ctx:C)=>{for(const paint of paints)paint(ctx)};
+}
+
+
+// Sample the actual sand/meadow seam. Both runs taper out before the
+// palms, leaving the narrow neck between the pool and surf untouched.
+function plantBluff(c:C){
+  const random=mulberry32(2307);
+  const roots=[];
+  c.save();
+  for(const [i,{x,y,angle,width}] of duneMargins.entries()){
+    const reach=width*(6+2*Math.sin(i*.18)+2*Math.cos(i*.32));
+    const at=(d:number)=>[x-d*Math.sin(angle),y+d*Math.cos(angle)] as const;
+    for(const [d,color] of [[.42,'#e3bf77'],[.12,'#c7bd69'],[-.24,'#9fb851']] as const){
+      const [u,v]=at(reach*(d+random()*.24));
+      c.fillStyle=color;c.beginPath();c.ellipse(u,v,1.1+reach*.46,1+reach*.34,angle,0,Math.PI*2);c.fill();
+    }
+    for(let j=0;j<3;j++){
+      const [u,v]=at(reach*(random()*3-1.3));
+      c.fillStyle=['#fff2bb','#699342','#dca669'][j];
+      c.fillRect(Math.round(u),Math.round(v),random()+.5,.5);
+    }
+    if(i%5===0 && width>.7 && random()<.72)roots.push(at(reach*(random()-.7)));
+  }
+  for(const [x,y] of roots.sort((a,b)=>a[1]-b[1])){
+    c.fillStyle='#63453450';c.beginPath();c.ellipse(x+1,y,4,1,0,0,Math.PI*2);c.fill();
+    const h=4+random()*5;
+    for(let j=-2;j<=2;j++){
+      const dx=j*(1.6+random()),dy=h-Math.abs(j)*1.3;
+      c.beginPath();c.moveTo(x-1,y);c.lineTo(x+dx,y-dy);c.lineTo(x+1,y);
+      c.fillStyle=['#437354','#69934c','#bdd565','#749b46','#385f45'][j+2];c.fill();
+    }
+    if(random()<.45){
+      c.fillStyle='#fff5cd';c.fillRect(x-1,y-h,2,2);
+      c.fillStyle='#ed9846';c.fillRect(x,y-h+1,1,1);
+    }
+  }
+  c.restore();
 }
