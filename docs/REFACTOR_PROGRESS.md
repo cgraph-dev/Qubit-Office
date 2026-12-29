@@ -1681,3 +1681,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Sort the entrance pines with the foreground forest. Protect the portal walls, lookout rails, lanterns and pier shadows using scaled bounds. Check both the crown and foot against the lower slope.
 - [x] 58 tests across five suites and both TypeScript projects passed. Inspected 22 Chrome atlas frames at eight locations including the two gates, both lookouts, both meltwater crossings, cottage gates and mountain overview. Extra weather samples cover the deer lookout only. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/gateCrown.zip.
 - [ ] Rear forest and summit saddle seam, other terrain joins, physical devices and full city integration remain open.
+
+### 2026-12-29 · Mountain and airport forest seam
+- [x] Use the painted terrain boundary and scaled sprite bounds to assign forest trees and secondary pines to one cache. Keep new stems clear of transferred trunks. Fade slope lighting and thin the windbreak beside the airport approach.
+- [x] 68 tests across six suites and both TypeScript projects passed. Reviewed 28 Chrome atlas frames across eight locations including additional motion, rain, fog and snow samples at the upper and lower seam and airport verge. The initial straight shrub row was regrouped after screenshot review. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/saddleCrown.zip.
+- [ ] Other terrain joins, rear sprite occlusion outside the sampled forest, physical devices and full city integration remain open.

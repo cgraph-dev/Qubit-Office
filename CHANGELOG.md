@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Na passagem da montanha para o aeroporto, as árvores cruzam a borda do terreno sem cortes na copa. Grupos de arbustos acompanham a curva da trilha.
 - Na montanha, os pinheiros respeitam as entradas da caverna e da masmorra, as passarelas e as lanternas dos mirantes.
 - As árvores e os arbustos do lago do estádio respeitam as margens e os acessos à ponte. Os reflexos das luminárias acompanham a água.
 - Na cidade, abrir os detalhes de alguém sentado preserva o enquadramento. Ao seguir no celular, a câmera mantém a pessoa acima do painel.
