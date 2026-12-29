@@ -1,3 +1,4 @@
+import { districtShore } from './expansion';
 import { boardwalks, lagoonHalfWidth, lagoonPier, shoreline } from './geography';
 import { hedge, gardenFence } from './gardenStreets';
 import { lamp } from '../../art/town/lamp';
@@ -247,12 +248,11 @@ export function* buildDelta(){
     borders.rect(Math.min(x,u)-edge,Math.min(y,v)-edge,
       Math.abs(u-x)+2*edge,Math.abs(v-y)+2*edge);
   }
-  for(const [x,y] of farmLights)borders.rect(x-2,y-9,4,10);
+  for(const [x,y] of deltaLights)borders.rect(x-3,y-10,6,12);
   for(const [a,b,y] of deltaFences)borders.rect(a-6,y-12,b-a+12,16);
   borders.rect(946,1499,108,12);
   for(const [left,right] of villaBeds)borders.rect(left-2,953,right-left+4,30);
   borders.rect(villaGate.axis-villaGate.half,villaGate.start,2*villaGate.half,villaGate.end-villaGate.start);
-  for(const [x,y] of lagoonLights)borders.rect(x-2,y-9,4,10);
   const {half,height}=bayPalmBounds;
   for(const [x,y] of bayPalms)borders.rect(x-half,y-height,2*half,height+8);
   const room=canopyClearance(c,[{path:trailPath(southLinks),radius:10},{path:new Path2D(shoreline),radius:5,solid:true},{path:borders,radius:1,solid:true},{path:walk,radius:10},{path:water,radius:9.5,solid:true},
@@ -261,6 +261,9 @@ export function* buildDelta(){
   const trees:{x:number;y:number;k:number;palm:boolean}[]=[];
   const roots=new Set<number>();
   const rootCell=(x:number,y:number)=>Math.floor(y/5)*1024+Math.floor(x/5);
+  // The garden is painted after this tile. Screen the complete sprite
+  // against its curved corners, including the shadow below the trunk.
+  const gardenRoom=canopyClearance(c,[{path:new Path2D(districtShore),radius:1,solid:true}]);
   function plant(x:number,y:number,k:number,palm:boolean){
     const s=streetProp('tree',x,y);
     const cell=rootCell(x,y);
@@ -272,6 +275,7 @@ export function* buildDelta(){
       !c.isPointInPath(land,3*x-bank,root) || !c.isPointInPath(land,3*x+bank,root) ||
       !c.isPointInPath(land,3*x,root-bank) || !c.isPointInPath(land,3*x,root+bank))return;
     const foot=y+k*(s.height-s.ay);
+    if(x>2400 && y<1140 && !gardenRoom(x,foot,k*s.width,k*s.height))return;
     if(!room(x,foot,k*s.width,k*s.height))return;
     roots.add(cell);
     trees.push({x,y,k,palm});
@@ -374,6 +378,22 @@ export function* buildDelta(){
 }
 
 const deltaLights=[...farmLights,...lagoonLights];
+function trailLantern(c:C,x:number,y:number,night:number){
+  const {box,oval}=tools(c);
+  const iron='#202d41';
+  oval(x+1,y,3.8,1.1,'#21312e55');
+  box(x-1,y-6,2,6,iron);
+  box(x-.6,y-5,.65,4,'#98a7af');
+  box(x-2,y-1.5,4,1.6,iron);
+  box(x-1.6,y-1.4,3.2,.6,'#b78252');
+  box(x-2.2,y-8.8,4.4,4.6,iron);
+  box(x-1.5,y-8,3,2.9,night>.35?'#ffd17e':'#aed7de');
+  box(x-1.2,y-7.9,.85,2.5,'#fff8d5');
+  box(x-2.6,y-9.2,5.2,.9,iron);
+  box(x-1.8,y-9.8,3.6,.6,'#dda35c');
+  lamp(c,x,y-6.5,15,night*.9);
+}
+
 export function reserveLife(c:C,t:number,north:boolean,night:number){
   c.save();
   if(north){
@@ -390,11 +410,7 @@ export function reserveLife(c:C,t:number,north:boolean,night:number){
     }
     for(const [x,y] of mills)turnMill(c,x,y,t,night);
     for(let i=0;i<5;i++)gull(c,1750+Math.cos(.13*t)*222+19*i,1312+64*Math.sin(t*.26)+i*8,t*7+i,.78);
-    for(const [a,b] of deltaLights){
-      c.fillStyle='#44333a';c.fillRect(a-1,b-6,2,6);
-      c.fillStyle='#ffe68d';c.fillRect(a-1.5,b-8,3,3);
-      lamp(c,a,b-6,14,night*.78);
-    }
+    for(const [a,b] of deltaLights)trailLantern(c,a,b,night);
   }
   if(!north)for(let pool=0;pool<lagoonCircuits.length;pool++){
     for(let i=0;i<4;i++){

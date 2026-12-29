@@ -152,3 +152,17 @@ it('leaves the villa approach and the lamp wells open between the planted railin
   }
   for(let y=Math.ceil(start/4)*4;y<=end;y+=4)expect(walking.walkable(axis/4,y/4)).toBe(true);
 });
+
+it('keeps both garden trail mouths walkable and clear of lamps and planting',async()=>{
+  const {gardenLandings,gardenLamps,gardenBorders,gardenEdge}=await import('./reservePlan');
+  const {lightSites}=await import('./nightNetwork');
+  const poles=lightSites();
+  for(const x of gardenLandings){
+    for(let y=1040;y<=gardenEdge+24;y+=4)expect(walking.walkable(x/4,y/4)).toBe(true);
+    for(const [a,b] of gardenBorders)expect(b<x-12 || a>x+12).toBe(true);
+    for(const [u,v] of gardenLamps){
+      expect(Math.abs(u-x)).toBeGreaterThan(10);
+      expect(poles.every(p=>Math.hypot(p.x-u,p.y-v)>=36)).toBe(true);
+    }
+  }
+});

@@ -1,3 +1,4 @@
+import { gardenLandings, gardenEdge } from './reservePlan';
 import { timberWalk } from './resortWalk';
 import { coveLanding } from './resortCove';
 import { fishingPier } from "./resortLayout";
@@ -109,6 +110,17 @@ export function districtGround(layers: StreetLayer[]) {
     // the crossing at 148 previously covered the expressway's north lane.
     walks.moveTo(x === 2260 && y === venueCurb.south ? venueCurb.walk : x, x === 2260 && y === 148 ? 132 : y);
     for (let i = 0; i < rest.length; i += 2) walks.lineTo(rest[i], rest[i + 1]);
+  }
+  // Join the stone mouths in the same pass as the main path, so the
+  // sidewalk outline cannot cut across either approach.
+  const trailMouths=new Path2D();
+  const pavedShore=new Path2D(shore);
+  for(const x of gardenLandings){
+    trailMouths.moveTo(x,1040);
+    trailMouths.lineTo(x,gardenEdge);
+    // The west corner curves inward over the underlying delta. Include
+    // both shoulders in the paving clip until the straight gravel seam.
+    pavedShore.rect(x-10,1040,20,gardenEdge-1040);
   }
   const cloisters = new Path2D();
   for (const [x,y,...rest] of estateWalks) {
@@ -297,7 +309,7 @@ export function districtGround(layers: StreetLayer[]) {
     }
     // A single, staggered paving bond continues through every district.
     c.save();
-    c.clip(shore);
+    c.clip(pavedShore);
     c.lineJoin='round';
     c.lineCap='butt';
     const links=new Path2D();
@@ -306,7 +318,7 @@ export function districtGround(layers: StreetLayer[]) {
       for(let i=0;i<rest.length;i+=2)links.lineTo(rest[i],rest[i+1]);
     }
     const paving=sidewalkStone(c);
-    edgedWalk(c,paving,[[walks,roadspec.pedestrian.sidewalk*2],[links,12],[porches,14],[dunePath,16]]);
+    edgedWalk(c,paving,[[walks,roadspec.pedestrian.sidewalk*2],[trailMouths,16],[links,12],[porches,14],[dunePath,16]]);
     c.strokeStyle=paving;
     const gateSill=stadiumCentre.y+562*stadiumScale;
     c.fillStyle=c.strokeStyle;
