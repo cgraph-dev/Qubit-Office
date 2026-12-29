@@ -88,6 +88,10 @@ export function* headlands() {
   stroke(river, 22, '#3199b7');
   stroke(river, 15, '#287fa7');
   c.lineCap = 'round';
+  // This stream is shared with the summit above. Clipping every opaque
+  // band to the hill contour leaves a hairline of meadow across the water.
+  // The cache top cuts only through the shared reach, below the last bridge.
+  c.restore();
   const cascade=new Path2D(valleyInlet);
   c.lineCap='butt';
   stroke(cascade,66,'#466942');
@@ -95,6 +99,7 @@ export function* headlands() {
   stroke(cascade,54,'#8de6ca');
   stroke(cascade,48,'#298fa1');
   streamBed(c);
+  c.save();c.clip(land);
   mountainWater(c);
   c.lineCap='round';
   const alpine=new Path2D(alpineRiver+' '+alpineLake), pool=new Path2D(alpineLake);
