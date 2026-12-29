@@ -1,3 +1,4 @@
+import { streamBed } from './glacialFlow';
 import { nearParking } from './parkingPlan';
 import { canopyClearance } from './canopyClearance';
 import { ridgeLand } from "./headlands";
@@ -15,7 +16,7 @@ import { streetProp } from './streetProps';
 import { frontage, type StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { groundPitch } from '../../art/town/projection';
-import { lodge, terrace, liftBase, mountainLots, lowerStream, outletBanks, meltwater,summitBridges,summitHomes,summitLake,summitPaths,summitShore } from './summitPlan';
+import { lodge, terrace, liftBase, mountainLots, lowerStream, outletBanks, summitBridges,summitHomes,summitLake,summitPaths,summitShore } from './summitPlan';
 
 type C=CanvasRenderingContext2D;
 const top=-1924;
@@ -94,12 +95,7 @@ export function* buildSummit(layers: StreetLayer[]){
     c.strokeStyle=surf;c.lineWidth=width;c.stroke(lake);
   }
   c.restore();
-  const channel=c.createLinearGradient(0,-968,0,-580);
-  channel.addColorStop(0,'#153f7500');channel.addColorStop(.36,'#13376473');channel.addColorStop(1,'#153f7500');
-  c.save();c.clip(lake);
-  const flow=new Path2D(meltwater);
-  c.strokeStyle=channel;c.lineWidth=32;c.stroke(flow);c.restore();
-  c.strokeStyle=channel;c.lineWidth=32;c.stroke(river);
+  streamBed(c);
   c.save();c.clip(land);
   c.lineCap='round';
   ridgeTrail(c,trail,summitPaths);
@@ -202,7 +198,7 @@ export function* buildSummit(layers: StreetLayer[]){
   const rockMask=new Path2D();
   rockMask.rect(0,top,2280,1720);rockMask.addPath(lake);
   c.clip(rockMask,'evenodd');
-  highlands(c,ridges);;
+  highlands(c,ridges);
   c.restore();
   // Reflect the actual north skyline in thin horizontal bands. Sample only
   // above the waterline and fade the reflection toward the lake outlet.
@@ -373,7 +369,6 @@ export function lakeLife(c:C,t:number,night:number){
     c.fillStyle=glow;c.fillRect(1042,-1230,140,140);c.restore();
   }
   waterfall(c,t);
-  riverLight(c,t);
   lakeLanterns(c,t,night);
   // Light pools are on the ground behind the portal sprites and walkers.
   for(const [id,[x,y,w]] of Object.entries(mountainLots)){
@@ -443,47 +438,6 @@ function lakeLanterns(c:C,t:number,night:number){
     const glow=c.createRadialGradient(x,y,1,x,y,17+Math.sin(t*2+x));
     glow.addColorStop(0,'#ffec99');glow.addColorStop(1,'#ff952600');
     c.globalAlpha=night;c.fillStyle=glow;c.fillRect(x-20,y-20,40,40);
-  }
-  c.restore();
-}
-
-// Follow the same Bézier channel as the ground and leave both bridge decks dry.
-let stream:Path2D|undefined;
-function riverLight(c:C,t:number){
-  stream??=new Path2D(meltwater);
-  c.save();
-  c.beginPath();
-  // Begin in the open lake and preserve the planks and their cast
-  // shadows even if either crossing moves.
-  c.rect(1180,-980,226,396);
-  for(const [x,y,u] of summitBridges)c.rect(x-2,y-11,u-x+8,24);
-  c.clip('evenodd');
-  c.lineCap='round';
-  for(let i=0;i<5;i++){
-    c.save();
-    c.translate((i-2)*7+Math.sin(t*1.6+i)*1.3,0);
-    c.setLineDash([2+i,19+i*2,1,13+i]);
-    c.lineDashOffset=-t*(10+i*2)-i*9;
-    c.lineWidth=i%2?.85:1.35;
-    const shimmer=c.createLinearGradient(0,-980,0,-584);
-    const hue=i===0||i===4?'#b9ffdf':'#bdeeff';
-    shimmer.addColorStop(0,hue+'00');shimmer.addColorStop(.12,hue+'81');
-    shimmer.addColorStop(.92,hue+'61');shimmer.addColorStop(1,hue+'00');
-    c.strokeStyle=shimmer;
-    c.stroke(stream);
-    c.restore();
-  }
-  // The lower channel turns east immediately downstream of the bridge.
-  for(const [left,y,right] of summitBridges){
-    const lower=y===summitBridges[1][1];
-    for(let i=0;i<32;i++){
-      const f=(i*.618+t*(.4+i%4*.07))%1;
-      const d=16+f*17;
-      const x=(left+right)/2+(lower?d:-d*d*.0048)+Math.sin(i*2.7+f*.42)*18;
-      c.globalAlpha=.72*Math.sin(Math.PI*f);
-      c.fillStyle=i%3?'#a1f2eb':'#ffffff';
-      c.fillRect(x,y+d,1+i%5,.7+i%2*.5);
-    }
   }
   c.restore();
 }

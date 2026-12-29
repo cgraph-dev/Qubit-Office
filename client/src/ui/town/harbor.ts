@@ -1,3 +1,4 @@
+import { riverLight } from './glacialFlow';
 import { resortSurf } from './resort';
 import { parkingTraffic } from './parkingTraffic';
 import { venueGardenWalk,venueParkingWalk,carParks,terminalParkingWalk,avenueParkingWalk,pickupWalks,ridgeParking,exitBay } from './parkingPlan';
@@ -881,6 +882,7 @@ function* buildHarbor() {
     const visible = (x: number, y: number, right: number, bottom: number) =>
       view.e + right * 2 * view.a >= 0 && view.e + x * 2 * view.a < w &&
       view.f + bottom * 2 * view.d >= 0 && view.f + y * 2 * view.d < h;
+    if(visible(1170,-980,1990,-310))riverLight(c,t,night);
     if(visible(1800,-350,2450,0))valleyReflections(c,t,night,true);
     if(visible(240,1180,2260,1460))valleyReflections(c,t,night,false);
     if(visible(3016,970,4136,1076))resortSurf(c,t,night);

@@ -1,3 +1,4 @@
+import { streamBed } from './glacialFlow';
 import { paintParking } from './parking';
 import { ridgeParking,nearParking,venueCurb } from './parkingPlan';
 import { creekChannel, creekTimber, creekLife, creekDecks } from './creek';
@@ -93,6 +94,7 @@ export function* headlands() {
   stroke(cascade,60,'#d7c281');
   stroke(cascade,54,'#8de6ca');
   stroke(cascade,48,'#298fa1');
+  streamBed(c);
   mountainWater(c);
   c.lineCap='round';
   const alpine=new Path2D(alpineRiver+' '+alpineLake), pool=new Path2D(alpineLake);
