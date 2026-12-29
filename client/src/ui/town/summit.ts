@@ -195,7 +195,10 @@ export function* buildSummit(layers: StreetLayer[]){
       const low=!high && rand()<(grove ? .13:.31);
       const size=low ? .56+.32*rand():.65+.61*rand();
       const kind=low?(rand()<.28?'wildflowers':'bush'):high||stand>1.3||rand()<.34?'pine':'tree';
-      const tree=streetProp(kind,x,y,x+y,true);
+      // Only free-growing shrubs belong on the slope. The other bush
+      // variants are clipped urban hedges and coastal agaves.
+      const seed=kind==='bush'?Math.abs(Math.floor(x+y))%2:x+y;
+      const tree=streetProp(kind,x,y,seed,true);
       const k=orchardScale(x,y,tree.ax,tree.ay,size);
       if(!k || onRock(x,y,tree.ax*k)||!room(x,y,tree.width*k,tree.ay*k))continue;
       // The connecting saddle is painted last. Give it ownership of whole
