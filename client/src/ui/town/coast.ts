@@ -1,3 +1,4 @@
+import { estateWalk } from './quayPlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { villaGate, villaBeds, valleyApproach } from './reservePlan';
 import { cityParking } from './parking';
@@ -835,6 +836,21 @@ export function* coast(
     r(x, 715, 1, 8, cream);
     r(x, 723, 8, 1, cream);
   }
+  // Tie the landing to the estate walk. Keep the corner and both passing
+  // lanes free of planting, including the outstretched crown of each palm.
+  const estatePath=new Path2D();
+  estatePath.moveTo(estateWalk[0],estateWalk[1]);
+  estatePath.lineTo(estateWalk[2],estateWalk[3]);
+  estatePath.lineTo(estateWalk[4],estateWalk[5]);
+  c.save();
+  c.lineCap='round';
+  c.lineJoin='round';
+  c.strokeStyle=sidewalkStone(c);
+  c.lineWidth=15;
+  c.stroke(estatePath);
+  c.restore();
+  bed(c,2128,801,14,2);
+  for(const y of [833,865,897]) hedge(c,2179,y,2179,y+15);
   // The paths stay open between clusters. South-facing plants use the same
   // animated canopy and shadows as gardens on the mainland.
   for (const [x, y, k] of [
@@ -888,7 +904,7 @@ export function* coast(
     }else railing(c,left,right,970);
   }
   for (const [x, y] of [
-    [2123, 783],
+    [2152, 801],
     [2177, 815],
     [2177, 937],
     [2080, 953],

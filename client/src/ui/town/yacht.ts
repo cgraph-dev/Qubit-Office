@@ -1,12 +1,13 @@
+import { landings } from './quayPlan';
 import { shoreline } from './geography';
 import { deltaShore } from './reservePlan';
 import { track } from './streetTrack';
 // Orthographic projection shared by the hull, deck fittings, wake and route audit.
 export const berths = [
-  [1816, 710],
+  [1816, 722],
   [2112, 721],
 ] as const;
-export const landings = [[1816, 672], [2112, 760]] as const;
+export { landings };
 export const sailing = 12;
 export const turnaround = 4;
 export const voyage = sailing + turnaround;
@@ -67,7 +68,7 @@ function paintRamp(c:CanvasRenderingContext2D,ramp:NonNullable<ReturnType<typeof
     c.fillRect(ramp.x - 6, top, 12, length);
     c.fillStyle = '#d7b183';
     for (let step = 0; step < length; step += 3)
-      c.fillRect(ramp.x - 5, top + step, 10, 2);
+      c.fillRect(ramp.x - 5, top + step, 10, Math.min(2,length-step));
     c.fillStyle = '#fff3ba';
     for (const side of [-6, 5]) c.fillRect(ramp.x + side, top, 1, length);
     for(const side of [-1,1]){

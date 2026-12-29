@@ -72,3 +72,21 @@ export function coversCrane(x:number,y:number,width:number,height:number){
     return local+width/2>=-12 && local-width/2<=24;
   });
 }
+
+// Walking lanes, ramp sockets and navigation lights share one shore normal.
+// Coordinates run from the promenade out to the water on either bank.
+export const landings = [[1816, 672], [2112, 760]] as const;
+export const ferryDecks = landings.map(([x, y], i) => {
+  const shore = i ? 788 : 632;
+  const dir = Math.sign(y - shore);
+  const length = Math.abs(y - shore);
+  const turn = y - dir * 16;
+  return {
+    x, y, shore, dir, length, half: 12, lightY: y - dir * 6,
+    span: [x, Math.min(y, shore), x, Math.max(y, shore)] as const,
+    approaches: [-4, 4].map(dx => [x, y, x + dx, y, x + dx, shore, x, shore]),
+    cross: [x - 4, turn, x + 4, turn] as const,
+  };
+});
+const estateDock = ferryDecks[1];
+export const estateWalk = [estateDock.x, estateDock.shore, 2168, estateDock.shore, 2168, 944] as const;

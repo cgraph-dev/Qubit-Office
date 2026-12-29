@@ -179,6 +179,11 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         const views=[
           ['hillMeadow',496,-935,2.4],['hillDeck',172,-532,2.6],['hillReturn',620,-534,2.6],
           ['railVerge',4,308,2.1],['curveVerge',0,436,2.1],['dockVerge',0,628,2.1],
+          ['shipGate',196,716,2.4],['shipHeader',150,766,2.45],['shipRail',156,822,2.55],
+          ['shipWide',148,761,1.3],['shipWest',84,800,3.8],['shipEast',228,800,3.8],
+          ['ferryMain',1816,670,3],['ferryVilla',2112,761,3],['ferryLane',1960,718,1.28],
+          ['ferryDoor',1816,634,3.6],['ferryWalk',2112,788,3.2],['ferryJunction',1752,732,2.2],
+          ['estateCorner',2168,793,3],['estateWalk',2168,867,1.8],['estateSouth',2168,942,3],
           ['quayTurn',-14,720,1.6],['quayBank',-96,558,1.35],['lowWest',-81,354,1.45],
           ['lowBay',-80,160,1.4],['lowBend',-65,4,1.6],['lowCreek',-4,-120,1.95],
           ['lowCut',-65,-256,1.65],['lowTunnel',-30,-350,2.1],['lowBluff',-26,-486,1.6],
@@ -403,6 +408,13 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
             if(name.endsWith('Parking')||name==='airportWest'||name==='cityCourt')city.parking.advance(3,[]);
             c.reset();paint(x,y,t,'none',hour,z);
             frames[name+'-'+label]=canvas.toDataURL();
+            if((name==='ferryMain'||name==='ferryVilla')&&label==='day'){
+              const start=name==='ferryMain'?28:12;
+              for(const dt of [.5,2,3.5]){
+                c.reset();paint(x,y,start+dt,'none',dt===3.5?22:12,z);
+                frames[name+'-dock'+dt]=canvas.toDataURL();
+              }
+            }
             if(['quayBank','lowCreek','hillToe','ridgeSeam','ridgeJoin','airNorth','arenaCove','shelfReef','tideTerrace','tideJoin','tideBend'].includes(name) && label==='day'){
               c.reset();paint(x,y,t+1.9,'none',hour,z);
               frames[name+'-surge']=canvas.toDataURL();

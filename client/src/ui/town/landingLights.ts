@@ -1,8 +1,8 @@
 import { marinaLights, marinaExit } from './geography';
-import { berthSide, quayHeader, quayWalks } from './quayPlan';
+import { ferryDecks, berthSide, quayHeader, quayWalks } from './quayPlan';
 import { tools } from '../../world/render/drawingTools';
 import { lamp } from './lamplight';
-import { gangway, landings } from './yacht';
+import { gangway } from './yacht';
 import { pierCenters } from './marinaPlan';
 import { resortSides } from './expansion';
 import type { StreetLayer } from './frontage';
@@ -19,13 +19,13 @@ export const pierEntrances: Landing[] = [
   ...[...quayWalks,148].map(x => [x,quayHeader+28,7] as const),
   ...resortSides.map(([x,start]) => [x,start+8,10] as const),
   ...pierCenters.map(x => [x,181,10] as const),
-  ...landings.map(([x,y],i) => [x,y+(i?6:-6),7] as const),
+  ...ferryDecks.map(({x,lightY,half}) => [x,lightY,half] as const),
 ];
 
 export function landingLights(): StreetLayer[] {
   return pierEntrances.map(([x,y,span]) => {
     const dryEntrance=resortSides.some(([cx,start])=>cx===x && y===start+8);
-    const ferry = landings.some(([u]) => u===x);
+    const ferry = ferryDecks.find(deck => deck.x===x && deck.lightY===y);
     const open = (t:number) => ferry && gangway(t)?.x===x;
     const accent = ferry ? '#d9513e' : x<300 ? '#dc8539' : '#1d857e';
     return {
@@ -74,8 +74,8 @@ export function landingLights(): StreetLayer[] {
           if(night>0 && !(x===marinaExit.x && side===1) && (!water || side===water) && !dryEntrance) for(let j=0;j<4;j++){
             const ripple=Math.sin(t*2.7+x+j*1.6);
             c.globalAlpha=night*(.32+.16*ripple);
-            const centre=u+side*(water || x===1008 ? 7 : 3);
-            box(centre-1.5+ripple*(slot ? .4 : 1),4+j*2,3+ripple,.8,lens);
+            const centre=u+side*(water || ferry || x===1008 ? 7 : 3);
+            box(centre-1.5+ripple*(slot ? .4 : 1),(ferry?.dir ?? 1)*(4+j*2),3+ripple,.8,lens);
           }
           c.globalAlpha=1;
         }

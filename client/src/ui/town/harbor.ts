@@ -29,7 +29,7 @@ import { drawPlatform, platforms, stationDeck } from './publicSigns';
 import { cityRise, inspectionHeight } from './metropolitan';
 import { setback } from '../../art/town/forecourt';
 import { hallBeds, civicWalks, civicGardens, theatreBanks, civicLots, commercialLots, commercialWalks, financeGardens, passages, tradingRow } from './commercialPlan';
-import { quayHeader, quayEntrance, shippingOffice } from './quayPlan';
+import { estateWalk, ferryDecks, quayHeader, quayEntrance, shippingOffice } from './quayPlan';
 import { dockWalks, quayWalks } from './marinaPlan';
 import { bikePaths } from './bikePaths';
 import { cycleRoute, cyclistAt } from './cycling';
@@ -160,7 +160,7 @@ export const benches = [
   [2640, 256],
   [2432, 832],
   [2*refugeSeat.x, 2*refugeSeat.y],
-  [3632, 1280],
+  [3680, 1280],
   [3840, 1280],
   [4096, 1280],
   [4368, 1280],
@@ -439,10 +439,10 @@ street(1752, 576, 1752, 728);
 for (const points of boardwalks) street(...points);
 // Shore promenade connects the island footbridge to the eastern nightlife district.
 street(1752, 628, 1784, 628, 1800, 632, 1864, 632, 1900, 628, 1984, 628, 2024, 632, 2184, 632, 2224, 624);
-for(const [x,y] of [[1816,632],[1920,628],[2048,632],[2184,632]])street(x,y,x,640,x-4,640,x-4,y);
+for(const [x,y] of [[1840,632],[1920,628],[2048,632],[2184,632]])street(x,y,x,640,x-4,640,x-4,y);
 street(2096, 576, 2096, 632);
 // A promenade connects the private landing to the front gate around the east wing.
-street(2112, 788, 2168, 788, 2168, 944, 2016, 944, 1844, 944);
+street(...estateWalk, 2016, 944, 1844, 944);
 street(1752, 740, 1664, 740, 1664, 732);
 // Both sides of the boulevard have a continuous walk, with marked crossings at the ends.
 street(1928, 352, 1932, 352, 1932, 344, 2260, 344, 2260, 556, 2240, 576, 1904, 576);
@@ -642,8 +642,10 @@ for (let x=1712;x<=2260;x+=4) {
 street(shippingOffice.x,quayHeader,shippingOffice.x,shippingOffice.gate,
   shippingOffice.x+4,shippingOffice.gate,shippingOffice.x+4,quayHeader);
 // Twin approaches on the deck itself. Keep both ferry gangways centred.
-street(1816, 672, 1820, 672, 1820, 656, 1816, 656);
-street(2112, 760, 2116, 760, 2116, 776, 2112, 776);
+for (const deck of ferryDecks) {
+  for (const lane of deck.approaches) street(...lane);
+  street(...deck.cross);
+}
 street(632, 712, 632, 716, 652, 716, 652, 712);
 street(400, 756, 404, 756, 404, 764, 400, 764);
 street(384, 780, 384, 784, 400, 784, 400, 780);

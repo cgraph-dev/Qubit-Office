@@ -15,7 +15,7 @@ import { ledge } from '../../art/town/roofForms';
 import { buoys, marker } from './seaLife';
 import { harborFleet } from './harborFleet';
 import { swimmer } from './summer';
-import { berthSide, freightBays, berthMarkers, quayPassage, quayHeader, quayEnd, cranes, cab, cargoStacks, freightAt, freightEnd, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
+import { ferryDecks, quayWalks, berthSide, freightBays, berthMarkers, quayPassage, quayHeader, quayEnd, cranes, cab, cargoStacks, freightAt, freightEnd, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
 import { streetDoor } from './automaticDoor';
 import { entranceSteps } from '../../art/town/forecourt';
 import { masonry } from './materials';
@@ -474,6 +474,13 @@ export function dock(c: C) {
   }
 }
 function quayLife(c: C, t: number) {
+  for (const x of quayWalks) {
+    for(let j=0;j<3;j++){
+      const drift=Math.sin(t*2+j+x);
+      c.fillStyle=j===0?'#142b4666':'#bdfaff80';
+      c.fillRect(x-5+drift*2,quayEnd+11+j*2,9+drift*3,.85);
+    }
+  }
   // Automated transfer carts leave the pedestrian routes to visiting sessions.
   const r = pen(c);
   cart(c,t,transferAt(t));
@@ -505,8 +512,8 @@ function quayLife(c: C, t: number) {
   for (const [x, y] of [
     ...berthMarkers,
     [522, 674],
-    [1797, 662],
-    [2130, 758],
+    [1778, 663],
+    [2154, 755],
   ]) {
     const v = y + Math.sin(x + t * 2);
     r(x - 7, v + 1, 15, 3, '#07265255');
@@ -933,7 +940,47 @@ export function ocean() {
   };
 }
 
+// The lamp posts are upright sprites. Only the horizontal deck is mirrored.
+function ferryPier(c: C, deck: typeof ferryDecks[number]) {
+  const { x, shore, dir, length, half } = deck;
+  c.save();
+  c.translate(x, shore);
+  c.scale(1, dir);
+  const r = pen(c);
+  r(-half + 1, 5, half * 2 + 1, length - 3, '#132f4c66');
+  r(-half, 3, half * 2, length - 3, ink);
+  for (let v = 4; v < length - 1; v += 4) {
+    r(1-half, v, half*2-2, 3.8, v%8 ? '#b9794c' : '#cb8d55');
+    r(1-half, v, half*2-2, .65, '#f2be81');
+    r((v%12)-8, v+2, 6, .5, '#a46042');
+    for (const d of [-1,1]) r(d*8-.5, v+1, 1, 1, '#63403b');
+  }
+  // Flush stone apron and a high-contrast tactile strip at the ramp hinge.
+  r(-half, 0, half*2, 4, '#a1846c');
+  for (let u = -half; u < half; u += 6) {
+    r(u, 0, 5.6, 3.4, '#ead3ad');
+    r(u, 0, 5.6, .7, '#fff1cc');
+  }
+  r(-7, length-3, 14, 3, '#684638');
+  for (let u = -6; u <= 6; u += 2) r(u-.65, length-2.5, 1.3, 1.6, sun);
+  for (const d of [-1,1]) {
+    const edge = d*(half-1);
+    r(edge-1, 6, 2, length-12, ink);
+    r(edge-.6, 6, 1.2, length-12, '#ffc57c');
+    for (const v of [6, length-1]) {
+      r(edge-2, v-1, 4, 3, ink);
+      r(edge-1, v-.5, 2, 1, pale);
+    }
+    r(edge-2, length-1, 4, 3, '#192338');
+    r(edge-1, length-1, 2, 1, '#8eacc3');
+    r(d*8-1, length-1, 2, 1, sun);
+  }
+  c.restore();
+}
+
 export function pier(c: C, x: number, y: number, endX: number, endY: number) {
+  const deck = x===endX && ferryDecks.find(d=>d.x===x && d.span[1]===y && d.span[3]===endY);
+  if (deck) return ferryPier(c, deck);
   c.save();
   c.translate(x, y);
   c.rotate(Math.atan2(endY - y, endX - x));
@@ -962,6 +1009,15 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
     r(12,k-.9,len-24,1.8,ink);
     r(12,k-.55,len-24,1,'#ae653e');
     r(12,k-.55,len-24,.45,'#ffd899');
+  }
+  if(y===quayEnd && endY===quayEnd){
+    // Break the outer guard at each junction, clear of the turning squares.
+    const middle=shippingOffice.x-x;
+    for(const [a,b] of [[7,middle-7],[middle+7,len-7]]){
+      r(a,edge-1,b-a,2.4,ink);
+      r(a,edge-.6,b-a,1.3,'#b77142');
+      r(a,edge-.6,b-a,.5,'#ffda99');
+    }
   }
   if(produce){
     // Leave the full landing clear and tie the rings to the pool side.

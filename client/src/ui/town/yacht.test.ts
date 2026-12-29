@@ -1,7 +1,8 @@
+import { ferryDecks, estateWalk } from './quayPlan';
 import { expect, it } from 'vitest';
 import { doorStep, islandTrip, journeyPhase, onward, platform, reserveDeparture, ridingPose } from './journeys';
-import { berths, shuttle, project, gangway } from './yacht';
-import { directions, lots } from './harbor';
+import { hull, berths, shuttle, project, gangway } from './yacht';
+import { benches, directions, lots, walking } from './harbor';
 import { boardwalks } from './geography';
 
 it('rests alongside each berth, reverses and returns without flipping the cabin', () => {
@@ -158,4 +159,27 @@ it('keeps the channel and lift signals in phase across clock wrap',async()=>{
     expect(liftState(span,prev)).toEqual(liftState(span,t));
     expect(coastalPose(prev).y).toBeCloseTo(coastalPose(t).y,6);
   }
+});
+
+it('keeps both passing lanes on the walk grid and clears the hull through each turn', () => {
+  for (const deck of ferryDecks) {
+    expect(boardwalks).toContainEqual(deck.span);
+    for(const [x,y] of benches){
+      if(Math.abs(y/2-deck.shore)<16) expect(Math.abs(x/2-deck.x)).toBeGreaterThan(deck.half+6);
+    }
+    for (let v=0; v<=deck.length; v+=4) {
+      for (const dx of [-4,0,4]) {
+        expect(walking.walkable((deck.x+dx)/4,(deck.shore+deck.dir*v)/4)).toBe(true);
+      }
+    }
+    for (let i=0;i<320;i++) {
+      const vessel=shuttle(i/10);
+      if(Math.abs(vessel.x-deck.x)>64) continue;
+      for(const [u,v] of hull){
+        const [,y]=project(vessel,u,v);
+        expect((y-deck.y)*deck.dir).toBeGreaterThan(3);
+      }
+    }
+  }
+  expect(estateWalk.slice(0,2)).toEqual([ferryDecks[1].x,ferryDecks[1].shore]);
 });

@@ -13,7 +13,7 @@ import { groundPitch } from '../../art/town/projection';
 import { clubDecks, quaySeats, quayFurniture } from './marinaPlan';
 import { coveSeats, fishingPier, seafront, suiteRise, shopEntry } from './resortLayout';
 import { pierEntrances } from './landingLights';
-import { quayHeader, quayEnd } from './quayPlan';
+import { ferryDecks, quayHeader, quayEnd } from './quayPlan';
 import { marinaLights, marinaExit, riverBridge, isLagoonPier, lagoonPier, lagoonHalfWidth, boardwalks, roads, railLanes, vehicleLanes } from './geography';
 import { roadClearance, track } from './streetTrack';
 import { zebras } from './yielding';
@@ -253,6 +253,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     const dx=a-x,dy=b-y,length=Math.hypot(dx,dy);
     // The quay has dedicated paired pier lanterns. Generic lamps at
     // this spacing would stand on the crossing and in the loading lane.
+    if(x===a && ferryDecks.some(deck=>deck.x===x && deck.span[1]===y))continue;
     if(x<300 && y>=quayHeader && y<=quayEnd)continue;
     if(x===a && marinaLights.some(([u])=>x===u)){
       // Short fingers already have a pair of lanterns. On the long

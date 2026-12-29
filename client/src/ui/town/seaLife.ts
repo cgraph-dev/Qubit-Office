@@ -19,7 +19,7 @@ export const buoys = [
   [983, beachPier - 15],
   [1268, 773],
   [1565, 763],
-  [2124, 702],
+  [2200, 702],
 ] as const;
 
 export function marker(c: C, x: number, y: number, t: number) {

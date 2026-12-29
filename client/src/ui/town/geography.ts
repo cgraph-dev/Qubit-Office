@@ -1,5 +1,5 @@
 import { venueCurb } from "./parkingPlan";
-import { quayEnd, quayHeader, quayWalks, quayPassage, shippingOffice } from './quayPlan';
+import { ferryDecks, quayEnd, quayHeader, quayWalks, quayPassage, shippingOffice } from './quayPlan';
 import { financeLink, marketBend } from './commercialPlan';
 import { roadspec } from './roadProfiles';
 import { tools } from '../../world/render/drawingTools';
@@ -7,7 +7,7 @@ import { tools } from '../../world/render/drawingTools';
 export const cityWidth = 2324;
 export const cityHeight = 1000;
 export const estateShore =
-  'M1816 877 Q1804 804 1860 780 Q1920 760 2018 773 C2148 748 2160 812 2216 780 Q2240 870 2190 952 Q2154 991 2016 980 Q1850 996 1828 942Z';
+  'M1816 877 Q1804 804 1860 780 C1920 756 1958 770 2018 768 C2078 766 2160 778 2216 780 Q2240 870 2190 952 Q2154 991 2016 980 Q1850 996 1828 942Z';
 // Bench centre and through-lane ordinate in ground units.
 export const coveSeats=[[1352,652,668],[1472,628,640],[1536,620,632]] as const;
 export const beachPier = 816;
@@ -69,8 +69,7 @@ export const boardwalks = [
   [456, 700, 456, lighthouseSeat[1]],
   [456, lighthouseSeat[1], ...lighthouseSeat],
   [lighthouseBase[0], lighthouseSeat[1], lighthouseBase[0], lighthouseBase[1] + 20],
-  [1816, 632, 1816, 672],
-  [2112, 760, 2112, 788],
+  ...ferryDecks.map(deck => deck.span),
   [1752, 728, 1752, 944],
   [1752, 944, 1844, 944],
   [quayWalks[0],quayHeader,quayWalks[1],quayHeader],
