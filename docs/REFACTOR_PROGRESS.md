@@ -1301,3 +1301,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Moved the southern deck posts past the sidewalk junction, paved the west landing and kept standalone lights off both bridges and the airport water crossing.
 - [x] 318 tests passed across 33 suites, typecheck and production build passed. Fleet, mainland, sidewalk and geography checks passed during the pass before final landing and lamp adjustments. Inspected ten timed parking frames and twelve final day/night views including the cemetery and zoo. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/motion-review.png and motion-east.png. Original frames in motion/.
 - [ ] Continue east waterfront, zoo entrance and garden path clearance. The parking loop has not been tested under every concurrent traffic and closure scenario.
+
+### Memorial and zoo | 48c5cec9
+- [x] Opened direct aisles through the east and west courts and down the chapel walk. Moved fence and flower rows clear of the crossing.
+- [x] Connected the picnic terrace to the zoo gate, boardwalk and south sidewalk. Opened both deck landings and connected the fountain seat to the visitor network.
+- [x] Passed 337 tests across 35 suites, typecheck, production build, mainland, sidewalk (2,352 pairs) and geography checks (53,993 walking cells). Inspected 18 day/night views and the comparison. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/cloister-review.png and cloister-comparison.png (before above, after below). Logs alongside.
+- [ ] Continue the eastern waterfront clearance review beyond the zoo toward the pool and beach. Concurrent closures and traffic during parking remain unverified.

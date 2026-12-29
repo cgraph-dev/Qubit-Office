@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Ligamos a ponte aos jardins do castelo e abrimos novos caminhos entre o zoológico, o banco da fonte e a área de piquenique.
 - Um carro agora estaciona de ré junto ao clube e ao estúdio. Corrigimos o acesso à ponte, a iluminação dos pilares e os postes sobre a água.
 - Criamos cinco vagas paralelas junto ao estúdio e à casa noturna, com travessia, passeio arborizado e ligação à ponte da orla.
 - Ligamos a calçada do café à esquina do restaurante, criamos um jardim junto à curva e recuamos os canteiros das paradas no distrito de entretenimento.
