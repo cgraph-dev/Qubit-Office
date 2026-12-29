@@ -23,16 +23,22 @@ export function pierLantern(c:C,u:number,v:number){
   box(u-1.6,v-11,3.2,1,'#ffcb73');
 }
 
-export function jetty(c:C,x:number,top:number,bottom:number,width:number){
-  const {box,oval}=tools(c);
+export function jettyBoards(c:C,x:number,top:number,bottom:number,width:number){
+  const {box}=tools(c);
   const a=width/2;
-  box(x-a+2,top+3,width+1,bottom-top,'#1c374675');
-  box(x-a,top,width,bottom-top,'#5b3733');
   for(let y=top;y<bottom-3;y+=4){
     box(x-a+1,y,width-2,3.55,y%8<4?'#bd7346':'#ce8852');
     box(x-a+1,y,width-2,.65,'#ffcb87');
     for(const d of [-1,1])box(x+d*(a-2),y+1,.6,1,'#763c39');
   }
+}
+
+export function jetty(c:C,x:number,top:number,bottom:number,width:number){
+  const {box,oval}=tools(c);
+  const a=width/2;
+  box(x-a+2,top+3,width+1,bottom-top,'#1c374675');
+  box(x-a,top,width,bottom-top,'#5b3733');
+  jettyBoards(c,x,top,bottom,width);
   const posts=jettyPosts(top,bottom);
   for(const d of [-1,1]){
     const u=x+d*a;

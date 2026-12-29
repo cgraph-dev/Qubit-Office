@@ -7,12 +7,12 @@ import { mulberry32 } from '../../../../shared/hash';
 import { bed } from '../../art/town/horticulture';
 import { planMetres } from '../../art/town/cityScale';
 import { tools } from '../../world/render/drawingTools';
-import { jetty, jettyPosts, pierLantern } from './gardenWater';
+import { jetty, jettyBoards, jettyPosts, pierLantern } from './gardenWater';
 import { coconut } from './palm';
 import { drawStall, quayStalls, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
-import { duneBeds, dunePalms, duneShades, marketPalms, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, pierEnd, sandGates, waveLine, surfY } from './southBeachPlan';
+import { lookout, lookoutSeats, lookoutLamps, duneBeds, dunePalms, duneShades, marketPalms, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
@@ -219,16 +219,61 @@ export function southBeachGround(c:C){
 }
 
 const pierTop=1198;
-export const beachLanternPosts=jettyPosts(pierTop,pierEnd-30).filter((_,i)=>i%3===1);
+export const beachLanternPosts=jettyPosts(pierTop,lookout.top).filter((_,i)=>i%3===1);
 
 export function southBeachDeck(c:C){
   if(!visible(c,1184))return;
-  const {box}=tools(c);
-  jetty(c,pierAxis,pierTop,pierEnd-17,32);
-  for(const y of beachLanternPosts)for(const d of [-1,1])pierLantern(c,pierAxis+d*16,y);
-  box(pierAxis-50,pierEnd-30,100,46,ink);
-  for(let j=0;j<11;j++)box(pierAxis-48,pierEnd-29+j*4,96,3.7,j%2?'#d4a36a':'#c48f60');
-  for(const d of [-1,1])for(let i=0;i<3;i++)box(pierAxis+d*48-2,pierEnd-30+i*20,4,6,ink);
+  const {box,oval}=tools(c);
+  const {top,bottom,half,opening}=lookout;
+  const left=pierAxis-half;
+  jetty(c,pierAxis,pierTop,top,opening*2);
+  for(const y of beachLanternPosts)for(const d of [-1,1])pierLantern(c,pierAxis+d*opening,y);
+  // Piles, fascia and their contact shadows sit below the walking surface.
+  box(left-1,top+3,half*2+6,bottom-top+6,'#10294169');
+  for(let x=left;x<=left+half*2;x+=16){
+    oval(x+1,bottom+8,4,1.5,'#18385391');
+    box(x-1.6,bottom,3.2,8,ink);
+    box(x-1,bottom+3,1,4,'#97614a');
+  }
+  box(left-1,top,half*2+2,bottom-top+4,ink);
+  box(left,bottom,half*2,2,'#814137');
+  jettyBoards(c,pierAxis,top,bottom,half*2+2);
+  for(let y=top;y<bottom;y+=4){
+    for(let x=left+16+(y%8===2?0:16);x<left+half*2;x+=32){
+      box(x,y,.7,3.6,'#733530');
+      box(x-1.5,y+1,1,1,'#674334');
+      box(x+1.3,y+1,1,1,'#674334');
+    }
+  }
+  for(const [x,y] of lookoutSeats)oval(x+1,y+1,9,1.5,'#48273e59');
+  // Return the rails into the two jetty uprights, leaving the full mouth open.
+  for(const d of [-1,1]){
+    const x=pierAxis+d*half;
+    box(x-1,top-4,2,bottom-top+4,'#4e3035');
+    box(x-.5,top-4,1,bottom-top,'#ffb967');
+    for(const y of [top,(top+bottom)/2,bottom]){
+      box(x-2,y-6,4,8,ink);
+      box(x-1,y-5,1.6,6,'#be6a42');
+      oval(x,y-6,2,1.2,'#ffdd8a');
+    }
+  }
+  for(const y of [top,bottom]){
+    for(let x=left;x<left+half*2;x+=16){
+      if(y===top && Math.abs(x+8-pierAxis)<opening)continue;
+      box(x,y,16,1.5,'#42244255');
+      for(const h of [2,5]){
+        box(x,y-h,16,1.6,'#63313a');
+        box(x,y-h,16,.6,'#ffc177');
+      }
+    }
+    for(let x=left+16;x<left+half*2;x+=16){
+      if(y===top && Math.abs(x-pierAxis)<opening)continue;
+      box(x-1.5,y-6,3,7,ink);
+      box(x-1,y-5,1.3,5,'#ce744b');
+      oval(x,y-6,1.7,1,'#ffe797');
+    }
+  }
+  for(const [x,y] of lookoutLamps)pierLantern(c,x,y);
 }
 
 export function beachLights(c:C,night:number){
@@ -236,6 +281,7 @@ export function beachLights(c:C,night:number){
   c.scale(2,2);
   if(visible(c,1030)){
     for(const x of marketSites)for(const d of [-1,0,1])lamp(c,x+d*46,marketAisle-33,23,night*.67);
+    for(const [x,y] of lookoutLamps)lamp(c,x,y-6,16,night*.78);
     for(const y of beachLanternPosts)for(const d of [-1,1])lamp(c,pierAxis+d*16,y-6,13,night*.78);
   }
   c.restore();
@@ -336,15 +382,29 @@ export function southBeachLife(c:C,t:number,night:number){
       c.drawImage(rock.canvas,u-rock.ax*k,v-rock.ay*k,rock.width*k,rock.height*k);
     }
   }
+  if(left<pierAxis+68 && right>pierAxis-68 && bottom>lookout.top && top<lookout.bottom+36){
+    for(const [x,y] of lookoutLamps){
+      const side=Math.sign(x-pierAxis);
+      for(let i=0;i<12;i++){
+        const phase=t*2.7+i*2.4+x+y;
+        const w=5+3*Math.sin(phase);
+        const edge=x+side*(4+Math.cos(phase));
+        c.fillStyle=night>.4?'#ffcd72':'#a2f5ff';
+        c.globalAlpha=(.36+.2*Math.sin(phase))*(1-i/12);
+        c.fillRect(edge-(side<0?w:0),y+3+i*2,w,1.2);
+      }
+    }
+    c.globalAlpha=1;
+  }
   // Reflections use the same post spacing as beachLights.
   if(left<pierAxis+40&&right>pierAxis-40&&bottom>surfY(pierAxis)){
     for(const d of [-1,1]){
       const x=pierAxis+d*18;
       c.fillStyle='#1536554a';
-      c.fillRect(x-2,surfY(x),6,pierEnd-30-surfY(x));
+      c.fillRect(x+(d<0?-5:1),surfY(x),5,lookout.top-7-surfY(x));
       for(const y of beachLanternPosts){
         if(y<surfY(x)+4)continue;
-        for(let i=0;i<12 && y+i*2+2<pierEnd-30;i++){
+        for(let i=0;i<12 && y+i*2+2<lookout.top-7;i++){
           const phase=i*3.1+y+t*3;
           c.globalAlpha=(.28+.18*Math.cos(phase))*(1-i/12);
           c.fillStyle=night>.4?'#ffe286':'#c6fff7';

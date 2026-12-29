@@ -193,3 +193,21 @@ it('keeps both lake shelterbelts outside the finished paving and lamp bases',asy
     }
   }
 });
+
+it('keeps the deck entrance open and seats inside the four light posts',async()=>{
+  const {lookout,lookoutSeats,lookoutLamps}=await import('./southBeachPlan');
+  const {benches}=await import('./harbor');
+  expect(lookoutLamps).toHaveLength(4);
+  expect(lookout.opening).toBe(16);
+  for(const [x,y] of lookoutLamps){
+    expect(Math.abs(x-pierAxis)).toBe(lookout.half);
+    expect([lookout.top,lookout.bottom]).toContain(y);
+  }
+  for(const [x,y] of lookoutSeats){
+    expect(benches).toContainEqual([x*2,y*2]);
+    expect(Math.abs(x-pierAxis)+9).toBeLessThan(lookout.half);
+    expect(y-10).toBeGreaterThan(lookout.top);
+    expect(directions(pierAxis*2,1184*2,x*2,y*2).slice(-2)).toEqual([x*2,y*2]);
+  }
+  for(let y=1184;y<=pierEnd;y+=4)expect(network.walkable(pierAxis/4,y/4)).toBe(true);
+});

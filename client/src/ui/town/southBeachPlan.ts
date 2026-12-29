@@ -3,6 +3,11 @@ import {lakeAxis,lakeCrossings} from './stadiumPlan';
 
 export const pierAxis=lakeAxis;
 export const pierEnd=1640;
+// The final jetty plank meets the landing without a transverse rail.
+export const lookout={top:pierEnd-30,bottom:pierEnd+14,half:48,opening:16};
+export const lookoutSeats=[-1,1].map(side=>[pierAxis+side*32,pierEnd-16] as const);
+export const lookoutLamps=[-1,1].flatMap(side=>[lookout.top,lookout.bottom].map(y=>
+  [pierAxis+side*lookout.half,y] as const));
 export const surfWest=4560, surfEast=5840;
 export const southBeach = { x:pierAxis, y:1176, w:surfEast-surfWest+40, h:848 };
 export const beachTurns=[4848,5552];
@@ -66,7 +71,7 @@ export const marketAisle=1112;
 export const marketWalk=[sandGates[0],marketAisle,sandGates[sandGates.length-1],marketAisle];
 export const southSeats=[
   [4876,1032],[5096,1032],[5304,1032],[5524,1032],
-  [5168,1624],[5232,1624],
+  ...lookoutSeats,
 ] as const;
 export const southWalks=[
   [4464,804,4520,804,4704,1016,4760,1016,5640,1016],
@@ -74,7 +79,8 @@ export const southWalks=[
   ...crossings.map(x=>[x,740,x,1184]),
   ...parkWalks.map(y=>[crossings[0],y,crossings[2],y]),
   marketWalk,
-  [pierAxis,1184,pierAxis,pierEnd,5168,pierEnd,5168,1624,5232,1624,5232,pierEnd,pierAxis,pierEnd],
+  [pierAxis,1184,pierAxis,pierEnd],
+  ...lookoutSeats.map(([x,y])=>[pierAxis,pierEnd,x,pierEnd,x,y,pierAxis,y]),
   ...southSeats.slice(0,4).map(([x,y])=>[x,y,x,1016]),
 ];
 export function surfY(x:number){
