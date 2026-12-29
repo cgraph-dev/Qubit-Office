@@ -1,3 +1,4 @@
+import { venueCurb } from "./parkingPlan";
 import { airportParking,paintParking } from './parking';
 import { campusParking } from './parkingPlan';
 import { dunePaving, duneWalk, marketWalk } from './southBeachPlan';
@@ -98,7 +99,7 @@ export function districtGround(layers: StreetLayer[]) {
     }
     // The bridge apron stops at the sidewalk. A round cap centred on
     // the crossing at 148 previously covered the expressway's north lane.
-    walks.moveTo(x === 2260 && y === 556 ? 2324 : x, x === 2260 && y === 148 ? 132 : y);
+    walks.moveTo(x === 2260 && y === venueCurb.south ? venueCurb.walk : x, x === 2260 && y === 148 ? 132 : y);
     for (let i = 0; i < rest.length; i += 2) walks.lineTo(rest[i], rest[i + 1]);
   }
   const cloisters = new Path2D();
@@ -320,6 +321,12 @@ export function districtGround(layers: StreetLayer[]) {
     c.fillRect(2478,150,55,238);
     c.restore();
     for (const [start,end,level] of footbridges) {
+      // The eastern island clip stops at the water. Join the other bank
+      // to the first plank independently of that clip.
+      if(level===venueCurb.south){
+        c.fillStyle=paving;
+        c.fillRect(venueCurb.walk,level-9,start-venueCurb.walk,18);
+      }
       c.save();
       c.translate(0, level - 148);
       for (let x = start; x < end; x += 4) {

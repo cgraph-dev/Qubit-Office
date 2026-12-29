@@ -90,6 +90,8 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     // The sound decks have their own lanterns on the piles. Keep poles
     // and their projected heads off both the boards and the ramp mouths.
     if(footbridges.some(([a,b,v])=>x>=a-10 && x<=b+10 && y>=v-10 && cap<=v+10))return;
+    // No ground for verge lamps on the airport viaduct over the sound.
+    if(x>=2350 && x<=2460 && y>=50 && cap<=120)return;
     if(path && x>=marketWalk[0]-15 && x<=marketWalk[2]+15){
       if(Math.abs(y-marketAisle)<18)return;
       if(sandGates.some(g=>Math.abs(x-g)<16) &&

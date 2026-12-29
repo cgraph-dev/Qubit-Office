@@ -170,6 +170,7 @@ it('keeps street lamps on dry ground at both Firefly bridge abutments',async()=>
 
 it('reserves both sound bridges for their integrated lanterns',()=>{
   const sites=lightSites();
+  expect(sites.filter(p=>p.x>=2350 && p.x<=2460 && p.y>=50 && p.y<=120)).toEqual([]);
   for(const [a,b,y] of footbridges){
     expect(sites.filter(p=>p.x>=a-10 && p.x<=b+10 &&
       p.y>=y-10 && p.y-(p.path?11:17)<=y+10)).toEqual([]);
