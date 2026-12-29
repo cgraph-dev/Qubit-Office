@@ -1609,3 +1609,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] 49 tests across five suites and TypeScript passed. Sidewalk scan at 4d4e6b10. Refined seating at f1c5a084 after finding protruding gravel in Chrome.
 - [x] Selected day, night, rain and motion frames inspected across the batch. Compare earlier creek captures with final renders in ~/Projects/Qubit-City-Review/map-audit/verges/creekJoin-comparison.jpg and creekJoin.zip.
 - [ ] Remaining citywide terrain joins, physical devices and full integration matrix.
+
+### 2026-12-29 · Orchard and valley lanes
+- [x] Separate gravel paths from the stone grid and porch walks serving 26 homes. Keep five orchard benches off through routes and light their bays and two valley seats. Reserve Hillside approaches in forest placement.
+- [x] 61 tests across five suites and TypeScript passed at b660cce6. Sidewalk scan at 74f6c930 before the canopy-only correction. Inspected selected Chrome renders including east descent after removing overlapping trees. Nine views, 26 frames in ~/Projects/Qubit-City-Review/map-audit/verges/valleyStone.zip. Earlier garden samples compared in valleyStone-comparison.jpg.
+- [ ] Remaining terrain joins, physical devices and full city integration matrix.

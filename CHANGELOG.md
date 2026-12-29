@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As calçadas do vale e do pomar seguem o piso da praça. Os bancos ganharam iluminação e acessos fora das trilhas, com espaço para a passagem sob a encosta.
 - O riacho da feira ganhou correnteza contínua, vegetação nas margens, acessos às pontes e pisos de pedra nos três bancos.
 - Em Hillside, os agentes agora contornam a fonte pelos quatro acessos. Os bancos ficam fora da passagem e os jardins deixam os portões livres.
 - Encosta — ligações diretas do estacionamento às trilhas e aos bancos dos mirantes. Novas lanternas, linhas de retenção e pisos táteis nas travessias.
