@@ -163,3 +163,14 @@ it('reserves the full lagoon and produce approaches for walkers',async()=>{
     }
   }
 });
+
+it('reserves the stripe between each loaded cart and porter and faces flags into the berth',async()=>{
+  const {freightBays,quayWalks,berthSide}=await import('./quayPlan');
+  for(const [i,{inward,cartX,workerX,stripe,divider}] of freightBays.entries()){
+    expect(berthSide(quayWalks[i])).toBe(inward);
+    expect((stripe-cartX)*inward-.75).toBeGreaterThanOrEqual(7);
+    expect((workerX-stripe)*inward-.75).toBeGreaterThanOrEqual(5);
+    expect((divider-workerX)*inward-1).toBeGreaterThan(5);
+    expect((quayWalks[i]-divider)*inward-1).toBe(6);
+  }
+});

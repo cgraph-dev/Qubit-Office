@@ -23,17 +23,31 @@ export const quayEntrance=[shippingOffice.x,quayPassage.street,
 // Keep the animated float and its shadow within the open berth.
 export const berthMarkers=[[quayWalks[0]+22,800],[quayWalks[1]-30,804]] as const;
 
+// Signs refer to world x. Each outer walkway faces the water on
+// just one side. Its freight neighbour faces the opposite direction.
+export function berthSide(x:number){
+  if(x===quayWalks[0] || x===freightLanes[1])return 1;
+  if(x===quayWalks[1] || x===freightLanes[0])return -1;
+  return 0;
+}
+
+export const freightBays=freightLanes.map(lane=>{
+  const inward=-berthSide(lane);
+  return {lane,inward,cartX:lane-inward*4,workerX:lane+inward*9.5,
+    stripe:lane+inward*3.75,divider:lane+inward*(freightHalfWidth+1)};
+});
+
 const freightStart=734, freightDistance=72;
 export const freightEnd=freightStart+freightDistance;
 
 export function freightAt(lane: number, clock: number) {
   const phase = (clock + (lane === 72 ? 7 : 0)) % 14;
   const fraction = Math.max(0, Math.min(1, (phase - 1) / 5, (13 - phase) / 5));
-  const inward = lane < shippingOffice.x ? 1 : -1;
+  const {cartX,workerX}=freightBays.find(b=>b.lane===lane)!;
   // Ease shut only after the load has cleared the sill on either leg.
   const u = Math.min(1, Math.max(0, (fraction * freightDistance - 10) / 14));
   return {
-    x: lane - inward * 4, workerX: lane + inward * 8,
+    x:cartX, workerX,
     y: freightStart + fraction * freightDistance, loaded: phase < 7,
     moving: fraction > 0 && fraction < 1,
     lift: 1 - u * u * (3 - 2 * u),

@@ -15,7 +15,7 @@ import { ledge } from '../../art/town/roofForms';
 import { buoys, marker } from './seaLife';
 import { harborFleet } from './harborFleet';
 import { swimmer } from './summer';
-import { berthMarkers, quayPassage, quayHeader, quayEnd, cranes, cab, cargoStacks, freightAt, freightEnd, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
+import { berthSide, freightBays, berthMarkers, quayPassage, quayHeader, quayEnd, cranes, cab, cargoStacks, freightAt, freightEnd, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
 import { streetDoor } from './automaticDoor';
 import { entranceSteps } from '../../art/town/forecourt';
 import { masonry } from './materials';
@@ -385,10 +385,22 @@ export function dock(c: C) {
   }
   // Working fingers under the public header. The raised kerb closes
   // the gap to the inner footway without projecting into its openings.
-  for(const x of freightLanes){
+  for(const {lane:x,cartX,stripe,divider} of freightBays){
     pier(c,x,quayHeader,x,quayEnd);
-    const side=x<office?1:-1;
-    const divider=x+side*(freightHalfWidth+1);
+    // Stained timber and inset brass studs separate the porter strip.
+    const top=quayHeader-4;
+    r(Math.min(stripe,divider)+1,top,Math.abs(stripe-divider)-2,quayEnd-top,'#18374844');
+    r(stripe-.75,top,1.5,quayEnd-top,'#462c31');
+    for(let y=top;y<quayEnd-2;y+=6)r(stripe-.5,y,1,4,'#ffe095');
+    // Keep the entire loaded trolley inside the four pickup marks.
+    const centre=cartX+.5;
+    for(const d of [-1,1]){
+      const u=centre+d*7.5;
+      for(const v of [freightEnd-13,freightEnd+4]){
+        r(d<0?u-.5:u-4.5,v,5,1.2,pale);
+        r(u-.5,v<freightEnd?v:v-4,1,5,pale);
+      }
+    }
     r(divider-1,quayHeader+6,2,quayEnd-quayHeader,ink);
     // Stop blocks at the end of the loading deck are beyond the
     // maximum cart runout. Leave the public return walk unobstructed.
@@ -401,7 +413,7 @@ export function dock(c: C) {
   // Mooring barrels, tied rope and a pallet of fish boxes along the wharf.
   for (const [x, y] of [
     [52, 784],
-    [131, 819],
+    [131, 816],
     [260, 784],
   ]) {
     const end = x === 52 ? 72 - freightHalfWidth : x === 131 ? 148 : 240 + freightHalfWidth;
@@ -909,6 +921,16 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
     r(i, 1-edge, 1, edge*2-2, '#edbb77');
     r(i + 2, 2-edge, 0.7, edge*2-4, '#955834');
   }
+  const finger=x===endX && y===quayHeader && endY===quayEnd;
+  const water=finger?berthSide(x):0;
+  // Rotate into pier coordinates. Across a southbound deck, +k is west.
+  if(finger && !cargo)for(const d of [-1,1]){
+    if(water && d!==water)continue;
+    const k=-d*edge;
+    r(12,k-.9,len-24,1.8,ink);
+    r(12,k-.55,len-24,1,'#ae653e');
+    r(12,k-.55,len-24,.45,'#ffd899');
+  }
   if(lagoon)for(const k of [-edge,edge]){
     // Stop short of the cross-deck and the flared gravel landing.
     r(9,k-1,len-13,2,ink);
@@ -919,20 +941,21 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
     for (const k of [-edge, edge]) {
       // Leave both ends and the transfer points clear of mooring posts.
       if (!clearOfJoint(x+(endX-x)*i/len,y+(endY-y)*i/len)) continue;
-      if(cargo){
-        // Keep all rings and posts on the water side of the divider.
-        if(i===0 || i===len || Math.sign(k)===Math.sign(x-shippingOffice.x))continue;
-      }
+      if(finger && (i===0 || i===len || (water && Math.sign(k)===water)))continue;
+      if(y===quayHeader && y===endY && k<0)continue;
+      // The outboard pallet occupies the first cargo post.
+      if(cargo && i===16)continue;
       r(i - 2, k - 2, 4.2, 4.2, ink);
       r(i - 1.6, k - 1.6, 3.1, 3.1, '#945535');
       r(i - 1.6, k - 1.6, 3.1, 1.3, '#ffd891');
-      if (i % 64 === 32 && k === edge) {
+      if (i % 64 === 32 && k === (water ? -water*edge : edge) && !(y===quayHeader && y===endY)) {
+        const hook=k+(finger?Math.sign(k)*2:0);
         c.beginPath();
-        c.arc(i, k, 2.8, 0, Math.PI * 2);
+        c.arc(i, hook, 2.8, 0, Math.PI * 2);
         c.strokeStyle = '#e65d42';
         c.lineWidth = 1.6;
         c.stroke();
-        for (const d of [-1, 1]) r(i + d * 2.7 - 0.85, k - 0.9, 1.7, 1.8, pale);
+        for (const d of [-1, 1]) r(i + d * 2.7 - 0.85, hook - 0.9, 1.7, 1.8, pale);
       }
     }
   c.restore();

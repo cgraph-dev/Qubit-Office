@@ -1,4 +1,4 @@
-import { quayHeader, quayWalks } from './quayPlan';
+import { berthSide, quayHeader, quayWalks } from './quayPlan';
 import { tools } from '../../world/render/drawingTools';
 import { lamp } from './lamplight';
 import { gangway, landings } from './yacht';
@@ -47,7 +47,9 @@ export function landingLights(): StreetLayer[] {
           box(u-1,-10,1,3,'#fffada');
           box(u-3,-12,6,1.3,ink);
           box(u-2,-13,4,1,accent);
-          if(side===1){
+          const water=y===quayHeader+28 ? berthSide(x) : 0;
+          if(side===(water||1)){
+            c.save();c.translate(u,0);c.scale(side,1);c.translate(-u,0);
             box(u-.6,-21,1.2,9,ink);
             box(u-1,-22,2,2,'#ffda79');
             const wave=1.3*Math.sin(3*t+x);
@@ -61,12 +63,13 @@ export function landingLights(): StreetLayer[] {
             c.fillStyle=boarding?'#40dbae':accent;
             c.fill();c.strokeStyle=ink;c.lineWidth=.65;c.stroke();
             box(u+1,-19,1,3,'#ffefbe');
+            c.restore();
           }
           // The lantern reflects in the channel beside each piling.
-          if(night>0 && x!==1008 && x!==4144) for(let j=0;j<4;j++){
+          if(night>0 && (!water || side===water) && x!==1008 && x!==4144) for(let j=0;j<4;j++){
             const ripple=Math.sin(t*2.7+x+j*1.6);
             c.globalAlpha=night*(.32+.16*ripple);
-            box(u+side*3-1.5+ripple,4+j*2,3+ripple,.8,lens);
+            box(u+side*(water?7:3)-1.5+ripple,4+j*2,3+ripple,.8,lens);
           }
           c.globalAlpha=1;
         }
