@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Na marina, quem está mais perto da saída do banco sai primeiro. O realce do ponteiro aparece abaixo dos visitantes.
 - Os bancos da marina têm espaço para dois visitantes, com assentos e áreas de seleção alinhados.
 - Luzes âmbar embutidas marcam os cantos das seis áreas de descanso da marina à noite.
 - Os seis bancos da marina ficam em recuos pavimentados com jardins e acessos próprios, deixando livres os caminhos do clube e do farol.

@@ -1657,3 +1657,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Share width, picking and seating dimensions on six marina benches. Keep standard bench dimensions elsewhere.
 - [x] 52 tests across five suites, including third reservation rejection. Both TypeScript projects and citations passed. First Chrome process exited 143 before departure records. Rerun logged all twelve demo agents seated simultaneously, 20 units between visible foot positions per pair. All twelve released their seats and moved at least 24 units away individually. Inspected six night captures in ~/Projects/Qubit-City-Review/map-audit/verges/bayPairs.zip.
 - [ ] Continuous separation during walk-out and pointer selection still need direct measurement. Other terrain joins, rear sprite occlusion, physical devices and full city integration remain open.
+
+### 2026-12-29 · Marina exit spacing and picking
+- [x] Stagger paired departures by spur length with a four-second escape for blocked leaders. Ease the seat offset into the walk. Keep pointer feedback below faces and retain the keyboard focus outline.
+- [x] Chrome demo selected 12/12 expected agent IDs by mouse before drawer dispatch. All 12 walked at least 48 units away. Initial switchback minimum 13.15, final minimum 18.97 world units across 904 rendered pair samples. Inspected six night screenshots. Logs and captures in ~/Projects/Qubit-City-Review/map-audit/verges/bayExit.zip.
+- [x] 59 tests across six suites, both TypeScript projects and citation checks passed.
+- [ ] Detail drawer interaction, physical devices, other terrain joins, rear sprite occlusion and full city integration remain open.
