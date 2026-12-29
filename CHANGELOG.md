@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As duas paradas da balsa ganharam passarelas mais largas e luzes de embarque. A curva da orla acompanha o caminho da mansão e o cais de carga ganhou guarda-corpos.
 - As ondas agora chegam ao cais oeste. As faixas de Hillside acompanham as curvas e travessias, os bancos dos mirantes ganharam caminhos de volta e a sombra do bosque acompanha a margem.
 - A neve cobre o alto da serra sem cortes retos. A espuma acompanha as curvas da costa e a grama da encosta se mistura à do aeroporto.
 - A maré acompanha o litoral do aeroporto até a enseada do estádio. A passarela ganhou duas faixas de circulação, iluminação e reflexos na água.

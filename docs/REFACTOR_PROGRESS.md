@@ -1809,4 +1809,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Fit full centre dashes around 19 crossings, five curves and the Hillside junctions. Keep both tunnel mouths aligned with the traffic path.
 - [x] The first sidewalk scan found four one-exit grid cells. Added return aisles within the existing meadow and bluff decks. The repeat scan found zero one-exit or isolated cells in the northern rows.
 - [x] Passed 413 tests across 22 suites after the deck fixes. Follow-up runs passed 174 tests for shading and 91 for shoreline curvature, including a new shelf-direction regression. Both TypeScript projects passed. Reviewed 27 day/night pairs and five additional wave phases in Chrome. Evidence and comparisons in ~/Projects/Qubit-City-Review/map-audit/verges/westTide.zip.
-- [ ] Continue along the southern quay and ferry approaches. Physical devices and exhaustive island-wide visual coverage remain open.
+- [x] Continue along the southern quay and ferry approaches. See below.
+
+### 2026-12-29 · Southern quay and ferry approaches
+- [x] Shared both boarding lanes, light mounts and deck geometry with the walk grid. Added outer quay guards and water glints, paved the estate approach and moved planting clear of the route.
+- [x] The first visual pass found a bench in the approach and buoys too close to the flags. Moved them, shifted the mainland berth to expose the gangway and matched the shore tangents at the eastern bend.
+- [x] 471 tests passed in 26 focused suites and both TypeScript projects passed. Reviewed 15 day/night pairs and six docking frames. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/southPass.zip.
+- [ ] Follow the shore east from the estate bend through the garden inlet. Physical devices and exhaustive island-wide coverage remain open.
