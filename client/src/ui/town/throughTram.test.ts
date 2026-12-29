@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { directions, lots } from './harbor';
 import { railDoors } from './rollingStock';
 import { busSeats, doorStep, journeyPhase, connectedWalk, connectRide, onward, platform, reserveDeparture, throughTramLine, type Journey, lines } from './journeys';
-import { coversTramDeck, tramSpans, throughTramAt, throughTramCalls, throughTramPeriod, throughTramStops } from './throughTram';
+import { tramWindow, coversTramDeck, tramSpans, throughTramAt, throughTramCalls, throughTramPeriod, throughTramStops } from './throughTram';
 
 it('keeps the citywide tram in the required order and reaches each destination door', () => {
   expect(throughTramStops.map(stop => stop[2])).toEqual(['station', 'hall', 'airport', 'beach']);
@@ -112,4 +112,21 @@ it('steps through the separate beach doors on the platform side during the dwell
     expect(step.x/2).toBeCloseTo(tram.x-(exiting?railDoors.exit:railDoors.entry));
     expect(step.y/2).toBeCloseTo(tram.y-5);
   }
+});
+
+it('tracks separate rider windows on both exposed tracks and hides them behind the portals',()=>{
+  const seen=new Set<number>();
+  for(let t=0;t<throughTramPeriod;t+=.05){
+    const tram=throughTramAt(t);
+    const windows=Array.from({length:busSeats},(_,i)=>tramWindow(t,i));
+    for(const seat of windows){
+      const span=tramSpans.find(s=>s.y===tram.y && seat.x/2>=s.left+6 && seat.x/2<=s.right-6);
+      if(seat.visible!==!!span)throw Error('window visibility at '+t);
+      if(span)seen.add(span.y);
+    }
+    if(windows.every(s=>s.visible)){
+      for(let i=1;i<windows.length;i++)expect(Math.abs(windows[i].x-windows[i-1].x)).toBeGreaterThanOrEqual(8);
+    }
+  }
+  expect(seen).toEqual(new Set(tramSpans.map(s=>s.y)));
 });

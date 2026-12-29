@@ -1,7 +1,7 @@
 import { terminalGate, terminalY } from './terminalPlan';
 import { tools } from '../../world/render/drawingTools';
 import { track } from './streetTrack';
-import { railCar, railDoors } from './rollingStock';
+import { railCar, railDoors, railWindows } from './rollingStock';
 
 // The citywide tram is a continuous loop linking the central station,
 // civic downtown, airport forecourt and beach promenade. Stop coordinates are
@@ -61,6 +61,17 @@ export const tramSpans = [
 
 export function onTramSpan(x:number,y:number) {
   return tramSpans.some(span => y===span.y && x>=span.left && x<=span.right);
+}
+
+// Use the same longitudinal offsets as railCar. Map agents are in
+// doubled coordinates. Keep the track ordinate for tunnel visibility.
+export function tramWindow(clock:number,seat:number){
+  const tram=throughTramAt(clock);
+  const x=tram.x+Math.cos(tram.angle)*railWindows[seat];
+  // Six-unit portal jambs are painted in front of the passenger windows.
+  const visible=tramSpans.some(span=>tram.y===span.y &&
+    x>=span.left+6 && x<=span.right-6);
+  return {x:x*2,y:tram.y*2,visible};
 }
 
 // Actors use doubled map coordinates. The far platform lies behind

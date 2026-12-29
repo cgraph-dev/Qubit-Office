@@ -101,7 +101,7 @@ import {
   staysOutside,
   hasExcursion,
 } from './excursions';
-import { clipBeachBoarding, onTramSpan } from './throughTram';
+import { clipBeachBoarding, tramWindow } from './throughTram';
 import { throughTramLine, busSeats, lines, connectedWalk, doorStep, journeyPhase, rideToDoor, reachableRide, platform, reserveDeparture, services, connectRide, islandTrip, onward, railFor, returnTrip, type Journey } from './journeys';
 import { paintActivity } from './activityScene';
 import { seat as plazaSeat } from '../../art/town/horticulture';
@@ -1448,7 +1448,20 @@ export function cityMap(
       let nearest = Infinity;
       for (const [id, a] of crowd) {
         const ride = rides.passengers.get(id);
-        if (ride && journeyPhase(ride, clock) === 'riding') continue;
+        if (ride && journeyPhase(ride, clock) === 'riding') {
+          if(ride.line===throughTramLine && ctx.agent(id)?.status==='idle'){
+            const seat=tramWindow(clock,ride.seat ?? 0);
+            // The side wall faces the viewer at +5, with glass at heights
+            // 5.4–8.5. Restrict picking to one window and its jambs.
+            const dx=x-seat.x,dy=y-seat.y+4;
+            const distance=Math.hypot(dx,dy*pitch);
+            if(seat.visible && Math.abs(dx)<4 && Math.abs(dy)<5 && distance<nearest){
+              selected=id;
+              nearest=distance;
+            }
+          }
+          continue;
+        }
         const spot = a.seated ? a.reservation : undefined;
         const local = localPosition(a);
         const feet = activeFeet.get(id);
@@ -2357,7 +2370,8 @@ export function cityMap(
         p.dir = step.dir;
         p.doorAlpha = step.alpha;
       } else if (phase === 'riding') {
-        const vehicle = rides.rider(j, clock);
+        const vehicle = j.line===throughTramLine
+          ? tramWindow(clock,j.seat ?? 0) : rides.rider(j, clock);
         if (j.service === 'yacht') p.dir = j.from ? 'left' : 'right';
         p.x = vehicle.x;
         p.y = vehicle.y;
@@ -2816,7 +2830,7 @@ export function cityMap(
       const yacht = trip?.service === 'yacht';
       const mode = yacht ? tr('Iate') : trip?.service === 'tram' && !rail ? tr('Bonde') : rail ? rail.code + ' · ' + (trip?.service === 'tram' ? tr('Bonde') : tr('Trem')) : trip && rides.modes.find((m) => m[0] === trip.service)?.[1];
       if (phase === 'riding' && !yacht) {
-        if (!draw || (trip?.line === throughTramLine && !onTramSpan(p.x/2,p.y/2))) continue;
+        if (!draw || (trip?.line === throughTramLine && !tramWindow(clock,trip.seat ?? 0).visible)) continue;
         foreground(depthOf(p));
         describe(id, tr('Em viagem · {0}', [mode ?? tr('Transporte')]), p.x, p.y - (29 + 13 * labelScale) / pitch);
         if ((!rail && trip?.service !== 'bus') || follow.value === id) {
