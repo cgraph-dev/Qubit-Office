@@ -9,7 +9,7 @@ import { bed } from '../../art/town/horticulture';
 // canvases can carry denser artwork without growing into adjacent lanes.
 const anchors = {
   tree:[36,48,18,45], pine:[28,48,14,45], lamp:[10,36,5,34],
-  bush:[22,16,11,14], flowers:[30,20,15,18], rock:[16,14,8,11], parasol:[32,34,16,29],
+  bush:[22,16,11,14], flowers:[30,20,15,18], wildflowers:[26,16,13,14], rock:[16,14,8,11], parasol:[32,34,16,29],
 } as const;
 export type StreetProp = keyof typeof anchors;
 const ink='#242437', gold='#ffc56a', light='#fff5cf';
@@ -105,6 +105,27 @@ export function streetProp(kind:StreetProp,x:number,y:number,seed=0,irrigated=fa
       silhouette(c,'M-6 -1L-4 -4L-1 -3L1 -1L-1 0Z','#48734d');
       r(-4,-3,1.5,1,'#bbd87c');
       r(-1,-2,1,1,'#87b56a');
+    }else if(kind==='wildflowers'){
+      // Irregular tussocks share the meadow colours. Keep the stalks and
+      // petals inside the same clearance envelope used by the forest.
+      const petal=['#fff5cf','#f8baca','#dabaff','#ffd56e'][variation];
+      for(const [i,x] of [-7,3,8,-2,-10,5,0].entries()){
+        const base=-((i*3+variation)%4);
+        const h=3+((i*5+variation*3)%6);
+        const lean=(i+variation)%2?1:-1;
+        r(x-.5,base-h,1,h+1,'#224c40');
+        r(x+Math.min(0,lean),base-h,1.5,1.5,'#488348');
+        for(const side of [-1,1]){
+          r(x+side*1.25-1,base-1.6,2,1.8,'#34653a');
+          r(x+side*1.65-1,base-2.4,1.8,1.3,side===lean?'#8fbd50':'#669947');
+        }
+        const u=x+lean,v=base-h;
+        r(u-1.6,v-.4,3.2,1.8,'#734353');
+        r(u-1.8,v-.8,3.6,1.6,petal);
+        r(u-.8,v-1.7,1.6,3,petal);
+        r(u-.55,v-.5,1.1,1.2,'#ee913e');
+        r(u-.6,v-1.6,1,.65,'#fffada');
+      }
     }else if(kind==='flowers'){
       bed(c,-15,0,30,variation);
       const [edge,panel,trim,inlay]=finishes.grove;

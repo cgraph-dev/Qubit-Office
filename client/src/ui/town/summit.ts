@@ -194,7 +194,7 @@ export function* buildSummit(layers: StreetLayer[]){
       const high=y< -1040+42*Math.sin(x/58);
       const low=!high && rand()<(grove ? .13:.31);
       const size=low ? .56+.32*rand():.65+.61*rand();
-      const kind=low?(rand()<.28?'flowers':'bush'):high||stand>1.3||rand()<.34?'pine':'tree';
+      const kind=low?(rand()<.28?'wildflowers':'bush'):high||stand>1.3||rand()<.34?'pine':'tree';
       const tree=streetProp(kind,x,y,x+y,true);
       const k=orchardScale(x,y,tree.ax,tree.ay,size);
       if(!k || onRock(x,y,tree.ax*k)||!room(x,y,tree.width*k,tree.ay*k))continue;
