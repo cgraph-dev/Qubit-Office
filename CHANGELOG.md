@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O calçadão da praia ganhou guarda-corpos, luminárias com reflexos na água e canteiros junto ao bonde. As trilhas agora terminam sob as tábuas nas duas entradas.
 - As calçadas seguem a pedra clara da praça, com juntas e reflexos de luz. A praia ganhou ondas contínuas, palmeiras e um deque de pesca iluminado. A casa do lago agora tem telhado de cobre sem neve.
 - O rio da montanha agora contorna o vale sem cortes na água. A correnteza acompanha a curva e forma pequenas ondas depois das três pontes.
 - A espuma acompanha a curva da praia leste até o sul. Acrescentamos conchas, vegetação de duna e reflexos de luz junto ao píer.

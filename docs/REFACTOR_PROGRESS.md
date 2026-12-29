@@ -1363,3 +1363,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] 58 paired Chrome captures from 1a4ddfbf and 4ad50cf8, including day and night for 20 views, motion, rain, fog and snow at four views and two additional movement frames. See ~/Projects/Qubit-City-Review/map-audit/verges/strand.zip and strand-compare.jpg (previous on left).
 - [x] Passed 431 tests across 47 suites, build, typecheck and 10,080 motion/weather compositions. Geography, mainland, sidewalks and translations passed before the final lamp and lounger clearance adjustment. Agent routes from resort and market to the fishing deck passed.
 - [ ] Physical devices, unsampled island joins, and exhaustive weather and overlay combinations remain unverified.
+
+### 2026-12-29 · Beach tram and boardwalk
+- [x] Added segmented rails, lights and planting in b7d43ea7. The first captures exposed gravel caps at both approaches and a shadow across the pier. Corrected the paint order, shadow and lamp pass in c8d6146c.
+- [x] Inspected the two landings, pier and rail corridor, including five stages of boarding by day and night. 36 frames per revision at 33003f60 and c8d6146c in ~/Projects/Qubit-City-Review/map-audit/verges/deckRun.zip. See deckRun-comparison.jpg with earlier captures at left.
+- [x] Typecheck, build and 432 tests in 47 suites passed after correction. Sidewalk and fleet checks passed before the paint correction.
+- [ ] Physical devices, unreviewed terrain joins and exhaustive overlay coverage remain open.
