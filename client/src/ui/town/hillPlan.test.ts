@@ -241,3 +241,21 @@ it('crosses the fountain garden without cutting through the basin or seat bays',
     }
   }
 });
+
+it('carries ripples downstream through the bend and masks only the bridge footprints',async()=>{
+  const {creekSample,underDeck,creekDecks}=await import('./creek');
+  let previous=creekSample(0,0);
+  for(let i=1;i<500;i++){
+    const p=creekSample(i/500,0);
+    const step=Math.hypot(p.x-previous.x,p.y-previous.y);
+    expect(step).toBeGreaterThan(.7);
+    expect(step).toBeLessThan(1);
+    previous=p;
+  }
+  for(const d of creekDecks){
+    const dx=d.vertical?0:1,dy=d.vertical?1:0;
+    expect(underDeck(d.x+dx*28,d.y+dy*28,4)).toBe(true);
+    expect(underDeck(d.x-dx*12,d.y-dy*12,4)).toBe(false);
+  }
+  expect(creekSample(1,0)).toEqual(creekSample(0,0));
+});

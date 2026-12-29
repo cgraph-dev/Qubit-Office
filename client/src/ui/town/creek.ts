@@ -26,6 +26,64 @@ export const passingRows=creekDecks.flatMap(({x,y,length,vertical})=>
   [-4,4].map(d=>vertical?[x,y,x+d,y,x+d,y+length,x,y+length]:
     [x,y,x,y+d,x+length,y+d,x+length,y]));
 
+// A single distance axis through both bends keeps speed and direction continuous.
+// Sample the curve once for the cached banks and moving surface highlights.
+const current=(()=>{
+  const samples=[{...creekPoint(0,0),distance:0}];
+  for(const reach of [0,1] as const)for(let i=1;i<=128;i++){
+    const p=creekPoint(reach,i/128),last=samples[samples.length-1];
+    samples.push({...p,distance:last.distance+Math.hypot(p.x-last.x,p.y-last.y)});
+  }
+  return samples;
+})();
+const channelLength=current[current.length-1].distance;
+
+export function creekSample(phase:number,offset:number){
+  const distance=(phase-Math.floor(phase))*channelLength;
+  let lo=0,hi=current.length-1;
+  while(hi-lo>1){
+    const mid=(hi+lo)>>1;
+    if(current[mid].distance<distance)lo=mid;
+    else hi=mid;
+  }
+  const a=current[lo],b=current[hi],span=b.distance-a.distance;
+  const dx=(b.x-a.x)/span,dy=(b.y-a.y)/span;
+  return {x:a.x+dx*(distance-a.distance)-dy*offset,
+    y:a.y+dy*(distance-a.distance)+dx*offset,dx,dy};
+}
+
+export function underDeck(x:number,y:number,margin:number){
+  return creekDecks.some(d=>{
+    const along=d.vertical?y-d.y:x-d.x,across=d.vertical?x-d.x:y-d.y;
+    return along>=-margin&&along<=d.length+margin&&Math.abs(across)<=creekHalfWidth+margin;
+  });
+}
+
+export function creekMargins(c:C,trail:Path2D){
+  c.save();
+  c.lineWidth=28;
+  // Short runs of sedges grow along the outside bank, never on a landing.
+  for(const side of [-1,1])for(let i=0;i<94;i++){
+    if(i%11>5)continue;
+    const {x,y}=creekSample(i/94,side*(18+Math.sin(i*7)));
+    const pt=new DOMPoint(x,y).matrixTransform(c.getTransform());
+    if(y<-174||y>-19||underDeck(x,y,10)||c.isPointInStroke(trail,pt.x,pt.y))continue;
+    c.fillStyle='#15395062';
+    c.beginPath();c.ellipse(x,y,3,1.3,0,0,2*Math.PI);c.fill();
+    if(i%4===0){
+      c.fillStyle='#69736a';c.fillRect(x-2,y-2,4,2);
+      c.fillStyle='#d5cc9c';c.fillRect(x-1.6,y-2.6,2.7,1);
+      continue;
+    }
+    for(let j=-1;j<=1;j++){
+      const h=3+Math.sin(i*3+j)*1.5;
+      c.fillStyle='#325f43';c.fillRect(x+j*1.3,y-h,1.2,h);
+      c.fillStyle=i%3?'#a7c753':'#eec060';c.fillRect(x+j*1.3,y-h,.8,1.4);
+    }
+  }
+  c.restore();
+}
+
 export function creekTimber(c:C){
   for(const {x,y,length,vertical} of creekDecks){
     c.save();
@@ -34,6 +92,19 @@ export function creekTimber(c:C){
     const w=creekHalfWidth;
     c.fillStyle='#13284366';
     c.fillRect(vertical?3:-2,vertical?-w+2:-w+3,length+3,2*w+1);
+    // Taper the thresholds to the gravel width. The upper landing joins stone.
+    for(const end of [0,length]){
+      c.save();c.translate(end,0);
+      if(!end)c.scale(-1,1);
+      for(let j=0;j<3;j++){
+        const span=w-j;
+        c.fillStyle='#594237';c.fillRect(j*2,-span,2,2*span);
+        c.fillStyle=vertical&&!end?'#dec49a':'#c48c5c';
+        c.fillRect(j*2,-span+.6,1.7,2*span-1.2);
+        c.fillStyle='#ffe0a2';c.fillRect(j*2,-span+.6,.5,2*span-1.2);
+      }
+      c.restore();
+    }
     c.fillStyle='#473039';c.fillRect(0,-w,length,2*w);
     for(let i=0;i<length;i+=4){
       c.fillStyle=i%8?'#b97443':'#c38755';c.fillRect(i+.25,1-w,3.55,2*w-2);
@@ -60,19 +131,17 @@ export function creekTimber(c:C){
 
 export function creekLife(c:C,t:number,night:number){
   c.save();
-  for(const reach of [0,1] as const){
-    const count=reach===0?36:14;
-    for(let i=0;i<count;i++){
-      const phase=(i/count+t*(reach===0 ? .045 : .14))%1;
-      const p=creekPoint(reach,phase);
-      const drift=Math.sin(i*17+t*.62)*6;
-      const x=p.x+(reach?drift:0),y=p.y+(reach?0:drift);
-      // The road hides the headwater and the lower stream at both tile joins.
-      if(y<-183||y>-10||creekDecks.some(d=>d.vertical?
-        Math.abs(x-d.x)<15:Math.abs(y-d.y)<15))continue;
-      c.fillStyle=i%3?'#88dfed99':'#e0ffface';
-      c.fillRect(x-1,y,reach?1.7:3.5,.75);
-    }
+  for(let i=0;i<76;i++){
+    const phase=i/76+t*17/channelLength;
+    const {x,y,dx,dy}=creekSample(phase,Math.sin(i*17+t*.62)*7);
+    if(y<-183||y>-10||underDeck(x,y,4))continue;
+    const shimmer=.5+.5*Math.sin(i*13+t*2.7);
+    c.save();c.translate(x,y);c.rotate(Math.atan2(dy,dx));
+    c.globalAlpha*=.28+.5*shimmer;
+    c.fillStyle=i%3?'#8bdeed':'#e0fffa';
+    c.fillRect(-1,0,1.6+2*shimmer,.65);
+    if(i%4===0)c.fillRect(-2,1.4,1.6,.5);
+    c.restore();
   }
   if(night>.01)for(const {x,y,length,vertical} of creekDecks){
     for(const a of [0,length])for(const d of [-creekHalfWidth,creekHalfWidth])

@@ -1,7 +1,7 @@
 import { streamBed } from './glacialFlow';
 import { paintParking } from './parking';
 import { ridgeParking,nearParking,venueCurb } from './parkingPlan';
-import { creekChannel, creekTimber, creekLife, creekDecks } from './creek';
+import { creekMargins, creekChannel, creekTimber, creekLife, creekDecks } from './creek';
 import { bridgeKerb } from './fireflyRiver';
 import { canopyClearance } from './canopyClearance';
 import { hillRoad } from './hillPlan';
@@ -110,7 +110,9 @@ export function* headlands() {
   trail.addPath(trunk);
   ridgeTrail(c,trail,[...ridgePaths,...approaches,...parkingTrails],.68,trunk);
   ridgeDecks(c);
+  const creekLandings=[...creekBays,[20,-28]];
   for (const [x, y] of ridgeBenches) {
+    if(creekLandings.some(([u,v])=>2*u===x&&2*v===y))continue;
     c.fillStyle = '#dbc587';
     c.beginPath();
     c.ellipse(x / 2, y / 2, 14, 9, 0, 0, Math.PI * 2);
@@ -129,9 +131,10 @@ export function* headlands() {
       py = y + rimNorth;
     c.lineWidth = 35;
     if (probe(river, px, py) || snowDepth(x, y) > 0) continue;
-    c.lineWidth = 12;
+    c.lineWidth = 20;
     if (probe(trail, px, py)) {
-      if (i % 4 === 0) {
+      c.lineWidth=10;
+      if (i % 4 === 0 && probe(trail,px,py)) {
         c.fillStyle = '#ab834766';
         c.fillRect(x, y, 1.3, 0.65);
       }
@@ -162,8 +165,8 @@ export function* headlands() {
   pavers.save();
   pavers.globalCompositeOperation = 'destination-in';
   for (const gradient of [
-    pavers.createLinearGradient(174, 0, 439, 0),
-    pavers.createLinearGradient(0, -84, 0, -16),
+    pavers.createLinearGradient(164, 0, 452, 0),
+    pavers.createLinearGradient(0, -96, 0, -10),
   ]) {
     gradient.addColorStop(0, '#0000');
     gradient.addColorStop(.09, '#000');
@@ -253,6 +256,7 @@ export function* headlands() {
   }
   c.restore();
   hillGround(c);
+  creekMargins(c,trail);
   creekTimber(c);
   // Low planting stays inside the return loop, clear of the two seat bays.
   c.save();
@@ -260,6 +264,13 @@ export function* headlands() {
   c.scale(.4,.4);
   bed(c,0,0,25,2);
   c.restore();
+  // Give the creek benches a level stone landing, open toward the trail.
+  for(const [x,y] of creekLandings){
+    c.fillStyle='#79563c';
+    c.beginPath();c.roundRect(x-13,y-7,26,13,3);c.fill();
+    c.fillStyle=sidewalkStone(c);
+    c.beginPath();c.roundRect(x-12,y-6,24,11,2);c.fill();
+  }
   for(const [x,y] of creekBays){
     hedge(c,x-11,y-10,x+11,y-10);
     gardenFence(c,x-12,x+12,y-7);
