@@ -2,7 +2,7 @@ import { tideBridges, gardenLamps } from './reservePlan';
 import { clearOfJoint } from './pierJoints';
 import { walkLights } from './resortWalk';
 import { nearParking,pickupLights } from './parkingPlan';
-import { pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
+import { courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
 import { expressY } from './terminalPlan';
 import { stadiumCentre, ringSouth, gateWalk, lakeCrossings, seaTerrace, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
@@ -208,6 +208,15 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
       // The footbridge carries its own recessed lights on the rails.
       if(x===lakeAxis && dx===0 && v>=420 && v<=668)continue;
       if(v<0 && [ringSouth,stadiumCentre.y-300,stadiumCentre.y,expressY].some(y=>Math.abs(v-y)<34))continue;
+      // Preserve the full ramp from the promenade centre to the timber.
+      // Move displaced lamps along the same curb, beyond the deck rail.
+      if(v===1184 && dy===0){
+        const deck=courtLandings.find(b=>Math.abs(u-b.x)<12);
+        if(deck){
+          place(deck.x+deck.half+6,v+12,true);
+          continue;
+        }
+      }
       const waterfront=u>=marketWalk[0] && u<=marketWalk[2] && v>=740 && v<=1184;
       const deckEdge=resortSides.some(([cx,start])=>u===cx && v>=start && v<=1072);
       const verge=deckEdge ? 14 : waterfront ? 12 : v<0 || (u>4500 && v>=lakeGate-1 && v<740) ? 18 : 8;

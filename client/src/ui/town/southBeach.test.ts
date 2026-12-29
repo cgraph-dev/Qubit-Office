@@ -321,6 +321,7 @@ it('routes spectators to both benches at every court without entering play or th
     expect(deck.x-deck.half-3).toBeGreaterThan(deck.court+(boardX-originX)*scaleX+13);
     expect(deck.top+29).toBeLessThan(y-72);
     expect(lamps.some(p=>Math.abs(p.x-deck.x)<deck.half+4 && p.y>=deck.top)).toBe(false);
+    expect(lamps.some(p=>Math.abs(p.x-deck.x)<12 && p.y>=1184 && p.y<deck.top)).toBe(false);
     for(const [x,v] of deck.seats){
       expect(deck.lights.every(([u])=>Math.abs(x-u)>10)).toBe(true);
       const path=directions(deck.x*2,1184*2,x*2,v*2);
