@@ -1483,3 +1483,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome samples for 29dd9ac6 and dcf863b8. Six views and 24 frames per version. See ~/Projects/Qubit-City-Review/map-audit/verges/terraceRun.zip and terraceRun-comparison.jpg.
 - [x] 458 tests across 48 suites, typecheck and production build passed. Geography, sidewalk, mainland and fleet passed before the final lamp relocation.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · Tennis park
+- [x] Fit three fenced courts inside the public walks. Replace clipped trees with low planting, align nets and floodlights, connect the three gates and add two benches.
+- [x] Compared Chrome samples for 02506ab8 and 1febf085. Six views and 24 frames per version. The overview shows all sidelines clear of paving and no cut-off crowns. See ~/Projects/Qubit-City-Review/map-audit/verges/tennisRun.zip and tennisRun-comparison.jpg.
+- [x] 459 tests across 48 suites, typecheck and production build passed. Geography, sidewalk, mainland and fleet checks passed.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.

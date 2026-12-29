@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As três quadras de tênis ganharam redes, alambrados, iluminação e acessos ligados à calçada, com dois novos bancos.
 - A orla norte ganhou um mirante com bancos e dois acessos. Os três estacionamentos do lago agora têm calçadas entre as entradas, setas e corredores alinhados aos carros. Os postes ficam fora das travessias.
 - As casas dos dois lados do lago ganharam atalhos para o passeio externo, com bancos acessíveis, luminárias, sebes e canteiros.
 - As duas curvas da avenida do lago ganharam sebes e árvores floridas. A calçada agora se une sem falha na travessia leste.
