@@ -60,6 +60,12 @@ export const bayPalms=[[588,1144],[1512,1116],[2216,976]] as const;
 export const bayPalmBounds={half:44,height:50};
 export const lagoonLights=[[2664,1286],[2696,1286],[418,1008],[446,1008],[320,1211],[484,1458],[398,1458]];
 export const gardenSeatWalk=[2680,1312,2680,1292,2684,1292,2684,1312];
+export const villaGate={axis:2016,half:11,start:949,end:981};
+export const villaBeds=[
+  [1884,1960],[1986,2002],[2030,2068],[2092,2166],
+] as const;
+export const deltaFences=[...lagoonRails,[890,940,1180],[1280,1324,1380],[1380,1424,1380]] as const;
+
 // Connect the protected riding strip to the farm walk at both ends.
 // The east-west orchard crossing remains a walking transfer.
 export const farmLane=[farmLanding[0],beachPier,farmLanding[0],1168] as const;
@@ -79,7 +85,7 @@ export const deltaTrails=[
   // Two ways round the orchard from the lighthouse down to the lagoon.
   [lagoonPier[2],lagoonPier[3],432,1024,368,1060,352,1140,360,1224],
   [508,1044,488,1116,520,1160,576,1184],
-  [2016,944,2016,1184,1840,1184,1792,1240,1792,1352,1816,1440,1920,1480,2096,1480,2240,1492,2344,1424,2344,1280,2296,1184,2016,1184],
+  [villaGate.axis,944,villaGate.axis,1184,1840,1184,1792,1240,1792,1352,1816,1440,1920,1480,2096,1480,2240,1492,2344,1424,2344,1280,2296,1184,2016,1184],
   [2480,1040,2480,1280,2344,1280],[2768,1040,2768,1256,2680,1312,2480,1280],
   gardenSeatWalk,
   [1792,1352,1464,1352,1464,1216,1344,1216,1248,1240,928,1240,868,1300,868,1472,920,1472,1040,1472,1248,1472,1392,1520,1464,1480,1464,1352],

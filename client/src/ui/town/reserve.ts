@@ -16,7 +16,7 @@ import { datePalm } from './regional';
 import { gull } from './seaLife';
 import { windowFrame } from './windowFrame';
 import { tools } from '../../world/render/drawingTools';
-import { produceWalk,millWalks,millFields,millRotor,farmStalls,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,lagoonRails,farmLights,gardenSeatWalk,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
+import { produceWalk,millWalks,millFields,millRotor,farmStalls,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,deltaFences,villaBeds,villaGate,farmLights,gardenSeatWalk,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -248,15 +248,33 @@ export function* buildDelta(){
       Math.abs(u-x)+2*edge,Math.abs(v-y)+2*edge);
   }
   for(const [x,y] of farmLights)borders.rect(x-2,y-9,4,10);
-  for(const [a,b,y] of lagoonRails)borders.rect(a-6,y-11,b-a+12,14);
+  for(const [a,b,y] of deltaFences)borders.rect(a-6,y-12,b-a+12,16);
+  borders.rect(946,1499,108,12);
+  for(const [left,right] of villaBeds)borders.rect(left-2,953,right-left+4,30);
+  borders.rect(villaGate.axis-villaGate.half,villaGate.start,2*villaGate.half,villaGate.end-villaGate.start);
   for(const [x,y] of lagoonLights)borders.rect(x-2,y-9,4,10);
   const {half,height}=bayPalmBounds;
   for(const [x,y] of bayPalms)borders.rect(x-half,y-height,2*half,height+8);
-  const room=canopyClearance(c,[{path:trailPath(southLinks),radius:10},{path:new Path2D(shoreline),radius:5,solid:true},{path:borders,radius:1,solid:true},{path:walk,radius:9},{path:water,radius:3},
+  const room=canopyClearance(c,[{path:trailPath(southLinks),radius:10},{path:new Path2D(shoreline),radius:5,solid:true},{path:borders,radius:1,solid:true},{path:walk,radius:10},{path:water,radius:9.5,solid:true},
     {path:new Path2D(landJoins[1]),radius:1,solid:true}]);
+  // All groves share the same ground plane, regardless of planting pass.
+  const trees:{x:number;y:number;k:number;palm:boolean}[]=[];
+  const roots=new Set<number>();
+  const rootCell=(x:number,y:number)=>Math.floor(y/5)*1024+Math.floor(x/5);
   function plant(x:number,y:number,k:number,palm:boolean){
     const s=streetProp('tree',x,y);
-    if(room(x,y,k*s.width,k*s.ay))canopy(c,x,y,k,palm);
+    const cell=rootCell(x,y);
+    if(roots.has(cell))return;
+    // Include the below-anchor shadow and keep the trunk inside the dry bank.
+    const root=3*(y-600);
+    const bank=3*(5+6*k);
+    if(!c.isPointInPath(land,3*x,root) ||
+      !c.isPointInPath(land,3*x-bank,root) || !c.isPointInPath(land,3*x+bank,root) ||
+      !c.isPointInPath(land,3*x,root-bank) || !c.isPointInPath(land,3*x,root+bank))return;
+    const foot=y+k*(s.height-s.ay);
+    if(!room(x,foot,k*s.width,k*s.height))return;
+    roots.add(cell);
+    trees.push({x,y,k,palm});
   }
   meadowMaterial(c,land);
   // A windbreak follows the cove all the way up to the eastern footbridge.
@@ -291,7 +309,7 @@ export function* buildDelta(){
   }
   horticulture(c);
   hedge(c,950,1506,1050,1506);
-  for(const [left,right,y] of [...lagoonRails,[890,940,1180],[1280,1324,1380],[1380,1424,1380]]){
+  for(const [left,right,y] of deltaFences){
     hedge(c,left,y-4,right,y-4);
     gardenFence(c,left,right,y);
   }
@@ -329,6 +347,11 @@ export function* buildDelta(){
   // approaches to the bridges free of branches.
   for(const [x,y,count] of [[898,1174,3],[1016,1140,4],[1312,1196,7],[1104,1524,7]]){
     for(let i=0;i<count;i++)plant(x+i*18,y+Math.sin(i)*3,(x===1016?.49:.65)+random()*.17,false);
+  }
+  trees.sort((a,b)=>a.y-b.y || a.x-b.x);
+  for(const [i,tree] of trees.entries()){
+    if(i%512===0)yield;
+    canopy(c,tree.x,tree.y,tree.k,tree.palm);
   }
   for(const [x,y] of reedIslets){
     for(const [r,hue] of [[27,'#70c7ac'],[23,'#f1ce86'],[18,'#8eae54']] as const){

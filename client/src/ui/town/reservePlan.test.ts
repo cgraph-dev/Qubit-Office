@@ -143,3 +143,12 @@ it('reserves the complete turning circle and leaves the stall roofs clear of fen
     }
   }
 });
+
+it('leaves the villa approach and the lamp wells open between the planted railings',async()=>{
+  const {villaGate:{axis,half,start,end},villaBeds}=await import('./reservePlan');
+  for(const [left,right] of villaBeds){
+    expect(right<axis-half-2 || left>axis+half+2).toBe(true);
+    for(const lamp of [1874,1974,2080,2177])expect(lamp<left-6 || lamp>right+6).toBe(true);
+  }
+  for(let y=Math.ceil(start/4)*4;y<=end;y+=4)expect(walking.walkable(axis/4,y/4)).toBe(true);
+});

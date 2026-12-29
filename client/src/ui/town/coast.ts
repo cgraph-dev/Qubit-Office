@@ -1,5 +1,5 @@
 import { ridgeTrail, trailPath } from './ridgeTrail';
-import { valleyApproach } from './reservePlan';
+import { villaGate, villaBeds, valleyApproach } from './reservePlan';
 import { cityParking } from './parking';
 import { extraParking, venueCurb, venueParking } from './parkingPlan';
 import { venueGardens } from './entertainmentBlock';
@@ -818,24 +818,43 @@ export function* coast(
     [1974, 796, 0.62],
     [2047, 796, 0.51],
     [2072, 804, 0.62],
-    [2187, 833, 0.74],
-    [2194, 854, 0.59],
-    [2184, 873, 0.48],
-    [2190, 906, 0.81],
-    [2185, 926, 0.55],
+    [2196, 841, 0.65],
+    [2203, 864, 0.59],
+    [2194, 881, 0.48],
+    [2200, 906, 0.71],
+    [2196, 926, 0.55],
   ])
     prop('tree', x, y, k);
   // Carry the tile apron through the gate, up to the gravel trail.
   c.fillStyle=sidewalkStone(c);
-  c.fillRect(2005,949,22,32);
-  for (let i = 0; i < 60; i++) {
-    const x = 1875 + i * 4.85,
-      y = 964 + 5 * Math.sin(i * 0.32);
-    if(Math.abs(x-2016)<15)continue;
-    disc(x, y, 3.8, '#41693b');
-    disc(x, y - 1, 3.4, i % 3 ? '#689e46' : '#8baa42');
-    for (let j = 0; j < 3; j++)
-      disc(x + j * 1.6 - 2, y - 2 + Math.cos(i + j), 0.88, (i + j) % 3 ? '#f58e8c' : '#fff79d');
+  const {axis,half,start,end}=villaGate;
+  const shoulder=9;
+  c.beginPath();
+  c.moveTo(axis-half,start);
+  c.lineTo(axis+half,start);
+  c.lineTo(axis+half,end-8);
+  c.lineTo(axis+shoulder,end);
+  c.lineTo(axis-shoulder,end);
+  c.lineTo(axis-half,end-8);
+  c.closePath();
+  c.fill();
+  // Narrow the stone edging to the gravel shoulder without a bar across the path.
+  for(const d of [-1,1]){
+    for(let i=8;i<end-start;i++){
+      const inset=Math.max(0,i-(end-start-8))*(half-shoulder)/8;
+      const x=axis+d*(half-inset);
+      r(x-1,start+i,2,1,'#755c47');
+      r(x-.65,start+i,1.3,1,'#ffdea2');
+    }
+  }
+  for(const [left,right] of villaBeds){
+    hedge(c,left+3,964,right-3,964);
+    if(right-left>40){
+      const mid=(left+right)/2;
+      railing(c,left,mid-13,970);
+      railing(c,mid+13,right,970);
+      bed(c,mid-12,973,24,2);
+    }else railing(c,left,right,970);
   }
   for (const [x, y] of [
     [2123, 783],
