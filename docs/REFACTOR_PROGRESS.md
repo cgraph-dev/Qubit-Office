@@ -1375,3 +1375,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared aa59a340 and 0dd935fd in Chrome. 32 captures per revision including ten day/night pairs and motion, rain, snow and fog in three locations. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/marinaRun.zip and marinaRun-comparison.jpg (before on left).
 - [x] Typecheck, build, 433 tests across 47 suites including both direct routes passed. Mainland, fleet, sidewalk and geography checks passed before the final water-only adjustment.
 - [ ] Physical devices, unsampled island joins and exhaustive combinations of weather and overlays remain unverified.
+
+### 2026-12-29 · Fishing cove and South Beach
+- [x] Continued shallow water and animated surf around the exposed bank using shared control points. First captures showed foam on rock tops. Smoothed the crest and moved the rock pass above the water.
+- [x] Captured 40 Chrome frames each at a3629240 and 4c26a127. Reviewed the rocky point, crest, tree line and adjacent beaches under changing light and weather. See ~/Projects/Qubit-City-Review/map-audit/verges/bluffRun.zip and bluffRun-comparison.jpg, earlier at left.
+- [x] Passed 434 tests across 47 suites, build, typecheck, mainland and geography. Fleet passed before the crest adjustment.
+- [ ] Physical devices, unsampled shoreline joins and exhaustive animation and overlay combinations remain unverified.
