@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Criamos cinco vagas paralelas junto ao estúdio e à casa noturna, com travessia, passeio arborizado e ligação à ponte da orla.
 - Ligamos a calçada do café à esquina do restaurante, criamos um jardim junto à curva e recuamos os canteiros das paradas no distrito de entretenimento.
 - Plantamos as passagens do distrito financeiro, afastamos a rota de pedestres da fachada da corretora e ajustamos as grades e os jardins da avenida.
 - Separamos a entrada pública do porto das faixas de carga e ligamos a alfândega ao cais por uma passagem de pedestres.

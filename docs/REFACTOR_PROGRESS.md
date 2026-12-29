@@ -1289,3 +1289,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Final typecheck, production build, mainland, sidewalks (2,352 pairs) and geography checks (53,719 walking cells) passed. 274 tests passed in 31 suites including diagonal access, garden exclusions and clearance against all four venue stop sprites.
 - [x] Inspected 14 final day/night frames. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/retail-review.png and retail-comparison.png (before above, after below). Logs and originals alongside.
 - [ ] Continue parking access and coast clearance east of the venues. No parking spaces added in this pass.
+
+### East venue shoreline | 4e016bce
+- [x] Merged two parking recesses into the road contour. Five parallel spaces, three static parked vehicles, two empty spaces. Added a zebra at the studio forecourt, planted return path and continuous sidewalk to the south bridge. Cleared encroaching trees and smoothed the coastal notch below the bridge.
+- [x] 281 tests across 32 suites passed, including bay dimensions, walking access and vehicle exclusion. Typecheck, production build, mainland, sidewalk (2,352 pairs) and geography checks (53,841 walking cells) passed.
+- [x] Inspected ten final day/night frames. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/venue-review.png and venue-comparison.png (before above, after below). Logs alongside.
+- [ ] Continue shoreline and sidewalk checks across the bridge toward the cemetery and zoo. These five spaces have no animated parking maneuvers.
