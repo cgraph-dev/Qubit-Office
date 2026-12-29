@@ -1350,3 +1350,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Reviewed nine day/night pairs plus motion, rain, fog and snow at the pier and eastern bend. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/eastWash.zip. The left column in eastWash-compare.jpg uses earlier dune captures.
 - [x] Mainland, sidewalk, geography and motion checks passed before the paint correction. Rebuilt, typechecked, recaptured and passed 405 tests in 44 suites after the correction.
 - [ ] Remaining terrain joins outside these views and physical device checks still need review.
+
+### 2026-12-29 · Mountain river crossings
+- [x] Extended the animated channel through the saddle in af0a01d6. The continuity test and bend close-up exposed an abrupt tangent and a seam across the water. Fixed both in 168757ed.
+- [x] Captured 23 frames each at e6e711d2 and 168757ed using the same atlas views. Inspected the bends, decks, lower lake, path fork and mountain toes. The glacier and two mountain toe daylight frames remained byte-identical. See ~/Projects/Qubit-City-Review/map-audit/verges/current.zip and current-compare.jpg (previous on left).
+- [x] Typecheck, build, mainland, sidewalks, geography and 407 tests across 45 suites passed after correction.
+- [ ] Physical devices, remaining terrain joins and full weather coverage of the updated river remain open.
