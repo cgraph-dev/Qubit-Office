@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As casas dos dois lados do lago ganharam atalhos para o passeio externo, com bancos acessíveis, luminárias, sebes e canteiros.
 - As duas curvas da avenida do lago ganharam sebes e árvores floridas. A calçada agora se une sem falha na travessia leste.
 - As espreguiçadeiras da praia leste ficaram na areia seca. A feira ganhou canteiros de dunas com cercas baixas e o píer ganhou lanternas alinhadas aos postes, com reflexos fora do deque.
 - O píer de pesca ganhou lanternas presas aos postes, rochas submersas e dois cardumes. Os reflexos ficam na água, fora do deque.

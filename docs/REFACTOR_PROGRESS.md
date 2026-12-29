@@ -1471,3 +1471,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome samples for 0371551b and cf23db1f. Seven locations, 26 frames per version. See ~/Projects/Qubit-City-Review/map-audit/verges/lakeRun.zip and lakeRun-comparison.jpg.
 - [x] After the initial density failure and walking timeout, 16 focused tests and all 454 tests in 48 suites passed. Typecheck and production build passed. Geography, sidewalk, mainland and fleet passed before the final tree spacing adjustment.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · Lake cottage shortcuts
+- [x] Connect both residential sidewalks to the outer path. Register two bench spurs, add paired lights, planting and fences, and square off narrow lawn tips.
+- [x] Compared Chrome samples for f1871d24 and 8145f783da20. Seven views and 26 frames per version. Moved lower planters clear of diagonal paving after inspection. See ~/Projects/Qubit-City-Review/map-audit/verges/courtsRun.zip and courtsRun-comparison.jpg.
+- [x] 455 tests across 48 suites, typecheck and production build passed. Geography, sidewalk, mainland and fleet passed before the final decorative planter inset.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
