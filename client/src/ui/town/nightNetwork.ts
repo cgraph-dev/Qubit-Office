@@ -157,6 +157,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   // swept path, loading apron or the accessible parking exits.
   for(const {mid,aisle} of lakeCourts){
     for(const d of [-1,1])place(mid+d*42,aisle-18,true);
+    place(mid-36*Math.sign(mid-lakeAxis),aisle+192,true);
   }
   for(const [x,start] of resortSides)place(x-14,start+40,true);
   for(const x of [2112,2176,2240])place(x,124,true);

@@ -218,6 +218,7 @@ it('links the lake rim to both residential walks with a lit bench off each short
   const lights=lightSites();
   expect(lakeCourts).toHaveLength(2);
   for(const {lane,side,mid,aisle,mouth,seat} of lakeCourts){
+    expect(lights.some(p=>p.x===mid-36*side && p.y===aisle+192)).toBe(true);
     expect(aisle-seat[1]).toBeGreaterThanOrEqual(16);
     expect(benches).toContainEqual([mid*2,seat[1]*2]);
     for(let x=lane;(mouth-x)*side>=0;x+=side*4)

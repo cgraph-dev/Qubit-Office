@@ -396,7 +396,7 @@ function lakeShelter(c:C){
 // the full crown inside each terrace and the bench spur open to the south.
 function cottageWalks(c:C){
   const m=c.getTransform();
-  if(m.f+286*m.d>c.canvas.height||m.f+548*m.d<0)return;
+  if(m.f+286*m.d>c.canvas.height||m.f+570*m.d<0)return;
   for(const {mid,aisle,side} of lakeCourts){
     if(m.e+(mid+52)*m.a<0||m.e+(mid-52)*m.a>c.canvas.width)continue;
     const at=(d:number)=>mid+d*side;
@@ -416,6 +416,7 @@ function cottageWalks(c:C){
     planting(-30,-15,aisle+115,aisle+143);
     for(const d of [-20,9])bed(c,at(d)-12,aisle+29,24,d<0?2:0);
     gardenFence(c,mid-32,mid+32,aisle+34);
+    bed(c,at(-28)-14,aisle+171,28,side<0?2:1);
   }
 }
 
