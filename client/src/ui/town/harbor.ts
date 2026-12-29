@@ -832,8 +832,10 @@ function* buildHarbor() {
     paintCoast(ctx);
     ctx.save();ctx.scale(2,2);drawDistrict(ctx);roadPortals(ctx);ctx.restore();
     paintMainland(ctx);
-    ctx.save();ctx.scale(2,2);resortBoardwalk(ctx);ctx.restore();
     paintSound(ctx);
+    // Both trail caches end on the deck axis. Lay the timber last so the
+    // rounded gravel ends tuck under the planks at both approaches.
+    ctx.save();ctx.scale(2,2);resortBoardwalk(ctx);ctx.restore();
   }
   // Resample the large coast once per settled camera. Keep the water behind
   // its transparent shoreline and all animated layers on their original clocks.

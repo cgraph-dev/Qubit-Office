@@ -42,7 +42,9 @@ export function timberWalk(c:C){
   // Shade the inner retaining wall without tinting the swimmer or beach.
   const shade=c.createLinearGradient(0,y-23,0,y-8);
   shade.addColorStop(0,'#10406000');shade.addColorStop(1,'#112947b8');
-  c.fillStyle=shade;c.fillRect(left+9,y-23,right-left-18,15);
+  c.fillStyle=shade;
+  c.fillRect(left+9,y-23,pier-left-20,15);
+  c.fillRect(pier+11,y-23,right-pier-20,15);
   box(left-9,y-8,right-left+18,18,'#533a36');
   for(let x=left-8;x<right+8;x+=4){
     box(x,y-7,3.6,15,x%12?'#cf854c':'#b96e43');
@@ -71,11 +73,6 @@ export function pierReflections(c:C,t:number,night:number){
   for(const x of walkLights){
     if((x+15)*m.a+m.e<0||(x-15)*m.a+m.e>c.canvas.width)continue;
     const v=y-14;
-    if(night>.01){
-      const pool=c.createRadialGradient(x,v,0,x,v,14);
-      pool.addColorStop(0,'#fffbd9');pool.addColorStop(.24,'#ffbf6380');pool.addColorStop(1,'#ff953900');
-      c.globalAlpha=night;c.fillStyle=pool;c.fillRect(x-14,v-14,28,28);
-    }
     for(let i=0;i<12;i++){
       const phase=t*2+x+i*2.7;
       c.globalAlpha=(1-i/12)*(.24+.54*night);
