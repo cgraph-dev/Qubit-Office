@@ -171,3 +171,24 @@ it('seats pier lanterns on paired timber posts before the observation deck',asyn
     expect(y).toBeLessThan(pierEnd-30);
   }
 });
+
+it('keeps both lake shelterbelts outside the finished paving and lamp bases',async()=>{
+  const {lakeVerges}=await import('./lakeVerge');
+  const {lakeRoad}=await import('./expansion');
+  const {lakeRim}=await import('./stadiumPlan');
+  const {lightSites}=await import('./nightNetwork');
+  const road=track(lakeRoad);
+  const trail=track('M'+lakeRim.slice(0,2).join(' ')+lakeRim.slice(2).map((u,i)=>(i%2?' ':' L')+u).join(''));
+  const lamps=lightSites();
+  for(const {edge,trees} of lakeVerges){
+    expect(trees.length).toBeGreaterThan(8);
+    expect(edge.length).toBeGreaterThan(20);
+    const crowns=trees.map(({x,y,k})=>({x,y:y-21*k,r:30*k}));
+    for(const {x,y,r} of [...crowns,...edge.map(p=>({...p,r:8}))]){
+      const label=[x,y].join(',');
+      expect(road.every(p=>Math.hypot(p.x-x,p.y-y)>26+r),label).toBe(true);
+      expect(trail.every(p=>Math.hypot(p.x-x,p.y-y)>16+r),label).toBe(true);
+      expect(lamps.every(p=>Math.hypot(p.x-x,p.y-y)>4+r),label).toBe(true);
+    }
+  }
+});

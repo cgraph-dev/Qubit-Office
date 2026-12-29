@@ -1,3 +1,4 @@
+import { lakeVerges } from './lakeVerge';
 import { coveSeats } from './resortLayout';
 import { nearParking } from './parkingPlan';
 import { campusDashes, campusPairs, campusZebras } from './campusMarkings';
@@ -299,6 +300,7 @@ export function eastCampus(c:C){
     tennis(c);
     if(view.f+700*view.d<c.canvas.height)cove(c);
     if(view.e+4600*view.a<c.canvas.width){
+      lakeShelter(c);
       lakePark(c);
       for(let x=4880;x<5520;x+=26){
         if(crossings.some(gate=>Math.abs(x-gate)<=32))continue;
@@ -369,6 +371,24 @@ export function lakeBridge(c:C){
     }
   }
   c.restore();
+}
+
+function lakeShelter(c:C){
+  const m=c.getTransform();
+  for(const {edge,trees} of lakeVerges){
+    for(let i=1;i<edge.length;i++){
+      const {x,y}=edge[i],a=edge[i-1];
+      if(Math.hypot(x-a.x,y-a.y)>12)continue;
+      hedge(c,a.x,a.y,x,y);
+    }
+    for(const {x,y,k,variant} of trees){
+      if((x+20)*m.a+m.e<0||(x-20)*m.a+m.e>c.canvas.width||
+         (y+5)*m.d+m.f<0||(y-50)*m.d+m.f>c.canvas.height)continue;
+      c.save();c.translate(x,y);c.scale(k,k);c.translate(-x,-y);
+      planting(c,x,y,variant<3?variant:2);
+      c.restore();
+    }
+  }
 }
 
 function lakePark(c:C){

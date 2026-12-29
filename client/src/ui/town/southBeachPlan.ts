@@ -11,7 +11,7 @@ export const beachTurns=[4848,5552];
 export const parkBend={east:5868,top:340,west:5544,bottom:784};
 const {east,top,west,bottom}=parkBend;
 export const parkTurn=`V${top}Q${east} ${bottom} ${west} ${bottom}`;
-function dunePoint(t:number,r:number){
+export function dunePoint(t:number,r:number){
   const dx=(east-west)*t,dy=(bottom-top)*(1-t);
   const k=r/Math.hypot(dx,dy);
   return {x:east-t*dx+k*dy,y:bottom-(1-t)*dy+k*dx};

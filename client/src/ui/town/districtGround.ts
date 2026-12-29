@@ -8,7 +8,7 @@ import { campusParking } from './parkingPlan';
 import { dunePaving, duneWalk, marketWalk } from './southBeachPlan';
 import { expressArrows } from './roadMarkings';
 import { terminalY,terminalCrossings,airportStop } from './terminalPlan';
-import { stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate } from './stadiumPlan';
+import { lakeRim, stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate } from './stadiumPlan';
 import { edgedWalk } from './walkEdges';
 import { railing, campusYards, hedge, gardenFence, grove } from './gardenStreets';
 import { southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
@@ -111,6 +111,10 @@ export function districtGround(layers: StreetLayer[]) {
     walks.moveTo(x === 2260 && y === venueCurb.south ? venueCurb.walk : x, x === 2260 && y === 148 ? 132 : y);
     for (let i = 0; i < rest.length; i += 2) walks.lineTo(rest[i], rest[i + 1]);
   }
+  // The perimeter, diagonal and zebra end independently at the east
+  // junction. Weld their butt caps before painting the common stone edge.
+  const [rimX,rimY]=lakeRim.slice(-2);
+  walks.moveTo(rimX,rimY+8);walks.lineTo(rimX,rimY);walks.lineTo(rimX+8,rimY);
   // Join the stone mouths in the same pass as the main path, so the
   // sidewalk outline cannot cut across either approach.
   const trailMouths=new Path2D();

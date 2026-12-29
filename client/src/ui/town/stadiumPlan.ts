@@ -38,6 +38,7 @@ export const lakeGardens=lakeCrossings.map(gate=>{
   return {gate,side,turn,aisle,
     seats:[64,132].map(d=>[gate+side*d,aisle-12] as const)};
 });
+export const lakeRim=[4508,192,4592,192,4592,300,4640,476,4736,652,4856,740,5544,740,5664,652,5760,476,5812,300,5812,192];
 export const lakeWalks = [
   ...lakeGardens.flatMap(({gate,turn,aisle,seats})=>[
     [turn,552,turn,aisle,gate,aisle],
