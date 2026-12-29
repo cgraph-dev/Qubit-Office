@@ -166,3 +166,35 @@ it('keeps both garden trail mouths walkable and clear of lamps and planting',asy
     }
   }
 });
+
+it('keeps three continuous walking lines inside all five alpine spans',async()=>{
+  const {alpineDecks}=await import('./alpineCrossings');
+  expect(alpineDecks).toHaveLength(5);
+  for(const [x,y,u,v] of alpineDecks){
+    const dx=Math.sign(u-x),dy=Math.sign(v-y);
+    for(let i=0;i<=Math.hypot(u-x,v-y);i+=4)for(const d of [-4,0,4]){
+      const col=(x+dx*i-dy*d)/4,row=(y+dy*i+dx*d)/4;
+      expect(walking.walkable(col,row),[col,row].join()).toBe(true);
+    }
+  }
+});
+
+it('links the three lake seats to the circuit without seating anyone in the lane',async()=>{
+  const {lakeBays}=await import('./alpineCrossings');
+  const {ridgeBenches}=await import('./ridge');
+  for(const [x,y,u,v] of lakeBays){
+    expect(Math.hypot(x-u,y-v)).toBeGreaterThan(20);
+    expect(ridgeBenches).toContainEqual([2*x,2*y]);
+    expect(directions(2*u,2*v,2*x,2*y).slice(-2)).toEqual([2*x,2*y]);
+    expect(directions(2*x,2*y,2*u,2*v).slice(-2)).toEqual([2*u,2*v]);
+  }
+});
+
+it('holds the reflection lines six units either side of the bending outflow',async()=>{
+  const {outletLines}=await import('./alpineCrossings');
+  const [left,centre,right]=outletLines();
+  expect(centre.length).toBeGreaterThan(400);
+  for(const [i,p] of centre.entries()){
+    for(const edge of [left,right])expect(Math.hypot(edge[i].x-p.x,edge[i].y-p.y)).toBeCloseTo(6);
+  }
+});

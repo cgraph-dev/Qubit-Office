@@ -1,3 +1,4 @@
+import { lakeBays, lakeMargins } from './alpineCrossings';
 import { streamBed } from './glacialFlow';
 import { paintParking } from './parking';
 import { ridgeParking,nearParking,venueCurb } from './parkingPlan';
@@ -112,7 +113,7 @@ export function* headlands() {
   trail.addPath(trunk);
   ridgeTrail(c,trail,[...ridgeFootpaths,...approaches,...parkingTrails],.68,trunk);
   ridgeDecks(c);
-  const landings=[...creekLandings,...orchardBays,...valleySeats];
+  const landings=[...lakeBays,...creekLandings,...orchardBays,...valleySeats];
   for (const [x, y] of ridgeBenches) {
     if(landings.some(([u,v])=>2*u===x&&2*v===y))continue;
     c.fillStyle = '#dbc587';
@@ -259,6 +260,7 @@ export function* headlands() {
   }
   c.restore();
   hillGround(c);
+  lakeMargins(c,trail);
   creekMargins(c,trail);
   creekTimber(c);
   // Low planting stays inside the return loop, clear of the two seat bays.
@@ -281,7 +283,7 @@ export function* headlands() {
   // Leave the diagonal sight line open from the hill to the orchard.
   plantGrove(c,739,-118,778,-94);
   plantGrove(c,627,-181,654,-161);
-  for(const [x,y] of orchardBays){
+  for(const [x,y] of [...lakeBays,...orchardBays]){
     hedge(c,x-12,y-8,x+12,y-8);
     gardenFence(c,x-12,x+12,y-6);
   }

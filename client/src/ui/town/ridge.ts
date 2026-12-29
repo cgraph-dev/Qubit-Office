@@ -1,3 +1,4 @@
+import { lakeBays, lakeSpurs } from './alpineCrossings';
 import { bluffSeats, fountainSeats } from './hillPlan';
 import { orchardBays, orchardSpurs, valleyGravel, valleyPaths, valleySeats } from './valley';
 import { terraceSeats, meadowSeats } from './summitPlan';
@@ -18,7 +19,7 @@ export const creekWalks=[
 export const ridgePaths = [
   ...cottagePaths,
   ...alpineTrails,
-  [1784,-352,1764,-368,1764,-372,1784,-356,1784,-352], [2152,-196,2176,-192,2176,-188,2152,-192,2152,-196],
+  ...lakeSpurs,
   [536,-152,560,-180,596,-192,656,-180,708,-156,740,-128],
   [812,-84,844,-68,844,-12,808,-12],
   ...creekWalks,
@@ -56,7 +57,7 @@ export const ridgePaths = [
 
 const orchardReservations=orchardBays.map(([x,y])=>[x*2,y*2] as const);
 export const ridgeBenches = [
-  [3528,-736],[4352,-384],[3552,-240],
+  ...lakeBays.map(([x,y])=>[2*x,2*y] as const),
   ...fountainSeats.map(([x,y])=>[2*x,2*y] as const),
   [40, -56],
   ...orchardReservations.slice(0,3),
@@ -80,6 +81,10 @@ export const ridgeFootpaths=ridgePaths.filter(path=>
   (!valleyPaths.includes(path)||valleyGravel.includes(path)) &&
   !cottagePaths.includes(path)
 ).map(path=>{
+  if(lakeSpurs.includes(path)){
+    const [u,v,x,y]=path;
+    return [u,v,x+Math.sign(u-x)*7,y+Math.sign(v-y)*3];
+  }
   if(orchardSpurs.includes(path)){
     const [u,v,x,y]=path;
     return [u,v,x+Math.sign(u-x)*4,y+4];

@@ -1,3 +1,4 @@
+import { bridgeBeacons, outletLight } from './alpineCrossings';
 import { districtShore } from './expansion';
 import { boardwalks, lagoonHalfWidth, lagoonPier, shoreline } from './geography';
 import { hedge, gardenFence } from './gardenStreets';
@@ -17,7 +18,7 @@ import { datePalm } from './regional';
 import { gull } from './seaLife';
 import { windowFrame } from './windowFrame';
 import { tools } from '../../world/render/drawingTools';
-import { produceWalk,millWalks,millFields,millRotor,farmStalls,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,deltaFences,villaBeds,villaGate,farmLights,gardenSeatWalk,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
+import { produceWalk,millWalks,millFields,millRotor,farmStalls,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,tideBridges,bayPalms,bayPalmBounds,lagoonLights,deltaFences,villaBeds,villaGate,farmLights,gardenSeatWalk,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -32,12 +33,26 @@ export function bridge(c:C,[x,y,u,v]:readonly number[]){
   const span=Math.hypot(u-x,v-y);
   c.fillStyle='#15364e88';c.fillRect(4,-8,span,21);
   c.fillStyle='#51373b';c.fillRect(0,-10,span,20);
+  // Recessed stone abutments taper into the narrower gravel approach.
+  for(const end of [0,span]){
+    c.save();c.translate(end,0);
+    if(!end)c.scale(-1,1);
+    for(let i=0;i<3;i++){
+      const half=10-i;
+      c.fillStyle='#62483c';c.fillRect(2*i,-half,2,half*2);
+      c.fillStyle='#bb9166';c.fillRect(2*i,-half+.5,1.7,half*2-1);
+      c.fillStyle='#f9d99b';c.fillRect(2*i,-half+.5,.55,half*2-1);
+    }
+    c.restore();
+  }
   // Fit whole boards and equal railing bays even on diagonal spans.
   const boards=Math.max(1,Math.round(span/4)),pitch=span/boards;
   for(let n=0;n<boards;n++){
     const i=n*pitch;
     c.fillStyle=n%3?'#b97d4a':'#c88951';c.fillRect(i,-9,pitch-.2,18);
     c.fillStyle='#edb775';c.fillRect(i,-8,.6,16);
+    c.fillStyle='#644236';
+    for(const side of [-7,6])c.fillRect(i+pitch*.45,side,.8,.85);
   }
   const bays=Math.max(1,Math.round(span/16));
   for(const side of [-9,9]){
@@ -47,6 +62,10 @@ export function bridge(c:C,[x,y,u,v]:readonly number[]){
       const i=n*span/bays;
       c.fillStyle='#412d36';c.fillRect(i-1.6,side-2,3.3,4);
       c.fillStyle='#ffce81';c.fillRect(i-1,side-2,2,1.5);
+      if(n===0||n===bays){
+        c.fillStyle='#26344b';c.fillRect(i-2,side-2,4,4);
+        c.fillStyle='#ffe397';c.fillRect(i-1,side-1,2,2);
+      }
     }
   }
   c.restore();
@@ -398,6 +417,7 @@ export function reserveLife(c:C,t:number,north:boolean,night:number){
   c.save();
   if(north){
     c.save();
+    bridgeBeacons(c,night);
     c.scale(.5,.5);
     refuge(c,1816,-205,t,night,'lake');
     c.restore();
@@ -479,25 +499,10 @@ function lagoonReflections(c:C,t:number,night:number){
   }
 }
 
-let lakeMask:Path2D, marshMask:Path2D, channel:Path2D;
+let lakeMask:Path2D, marshMask:Path2D;
 export function valleyReflections(c:C,t:number,night:number,north:boolean){
   c.save();
-  if(north){
-    channel??=new Path2D(alpineRiver);
-    c.save();
-    // Exclude the two bridge decks and the lake's interior.
-    c.beginPath();c.rect(1880,-242,560,230);c.clip();
-    for(const [x,y,u,v] of valleyDecks){
-      if(y < -242)continue;
-      c.rect(x-14,y-14,u-x+28,v-y+28);
-    }
-    c.clip('evenodd');
-    for(let i=-1;i<=1;i++){
-      c.save();c.translate(0,i*5);c.setLineDash([6,19,2,14+i]);
-      c.lineDashOffset=-t*(10+i*2);c.lineWidth=1;c.strokeStyle='#c2fbf38a';c.stroke(channel);c.restore();
-    }
-    c.restore();
-  }
+  if(north)outletLight(c,t,night);
   const mask=north?(lakeMask??=new Path2D(alpineLake)):(marshMask??=new Path2D(lagoons.join(' ')));
   c.clip(mask);
   if(!north)lagoonReflections(c,t,night);

@@ -1,3 +1,4 @@
+import { alpinePassing, lakeReturns } from './alpineCrossings';
 import { pierReflections } from './resortWalk';
 import { coveRipples } from './resortCove';
 import { riverLight } from './glacialFlow';
@@ -688,7 +689,7 @@ for (const [x,y] of [...orchardBays,[332,-80],
 for (const [x,y] of [[364,-40],[276,-12],[484,-4]]) {
   trace(routes,northRows,[x,y,x+4,y,x+4,y-4,x,y-4]);
 }
-for(const line of passingRows)trace(routes,northRows,line);
+for(const line of [...passingRows,...alpinePassing,...lakeReturns])trace(routes,northRows,line);
 reserveStreetFeet(routes, northRows, benches, promenade);
 export const walking = {
   walkable(x: number, y: number) {
