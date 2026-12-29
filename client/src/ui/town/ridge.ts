@@ -6,11 +6,13 @@ import { cottagePaths } from './residential';
 // Birdwatching bays sit outside the loop, clear of the carousel canopy.
 export const creekBays=[[24,-84,-68],[148,-88,-76]] as const;
 export const creekSeats=creekBays.map(([x,y])=>[x*2,y*2] as const);
+export const creekLandings=[...creekBays,[20,-28,-44]] as const;
+const seatLoops=creekLandings.map(([x,y,lane])=>[x,lane,x,y,x+4,y,x+4,lane]);
 export const creekWalks=[
   [32,-44,32,-68,8,-68,8,-44,32,-44],
-  [20,-44,20,-28,24,-28,24,-44],
+
   [112,-44,136,-76,148,-76,172,-92,216,-100,260,-104,284,-72],
-  ...creekBays.map(([x,y,lane])=>[x,lane,x,y,x+4,y,x+4,lane]),
+  ...seatLoops,
 ];
 // Same four-unit lattice as the streets. Art is half the simulation scale.
 export const ridgePaths = [
@@ -74,3 +76,10 @@ export const ridgeBenches = [
   ...terraceSeats.map(([x,y])=>[2*x,2*y] as const),
   ...bluffSeats.map(([x,y])=>[2*x,2*y] as const),
 ] as const;
+
+// Two routing lanes share one approach. Stop the gravel cap under the stone.
+export const ridgeFootpaths=ridgePaths.map(path=>{
+  if(!seatLoops.includes(path))return path;
+  const [x,lane,,seat]=path;
+  return [x,lane,x,seat+4*Math.sign(lane-seat)];
+});

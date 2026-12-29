@@ -27,7 +27,7 @@ import { residentialPlot, residentialGround } from './residential';
 import { groundFinish } from '../../art/town/surfaces';
 import { bed, wind } from '../../art/town/horticulture';
 import { dryCoast, snowDepth, aridity } from './biomes';
-import { creekBays, ridgePaths, ridgeBenches } from './ridge';
+import { creekBays, creekLandings, ridgeFootpaths, ridgeBenches } from './ridge';
 import { cityWidth, roads, riverBridge } from './geography';
 import { bluffGates, parkingTrails, valleyInlet } from './summitPlan';
 import { ridgeLinks } from './mainland';
@@ -80,7 +80,7 @@ export function* headlands() {
   yield;
   dryCoast(c);
   const river = new Path2D(ridgeRiver);
-  const trail=trailPath(ridgePaths);
+  const trail=trailPath(ridgeFootpaths);
   stroke(river, 35, '#496749');
   stroke(river, 32, '#88975d');
   stroke(river, 29, '#8bdac8');
@@ -108,9 +108,8 @@ export function* headlands() {
   const trunk=trailPath(approaches);
   trail.addPath(trailPath(parkingTrails));
   trail.addPath(trunk);
-  ridgeTrail(c,trail,[...ridgePaths,...approaches,...parkingTrails],.68,trunk);
+  ridgeTrail(c,trail,[...ridgeFootpaths,...approaches,...parkingTrails],.68,trunk);
   ridgeDecks(c);
-  const creekLandings=[...creekBays,[20,-28]];
   for (const [x, y] of ridgeBenches) {
     if(creekLandings.some(([u,v])=>2*u===x&&2*v===y))continue;
     c.fillStyle = '#dbc587';
