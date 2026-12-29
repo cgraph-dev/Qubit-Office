@@ -159,7 +159,7 @@ it('reserves the full lagoon and produce approaches for walkers',async()=>{
     for(const u of columns){
       expect(Math.min(u-opening.left,opening.right-u)).toBeGreaterThanOrEqual(6);
       expect(clearOfJoint(u,y)).toBe(false);
-      for(let v=y;v<=y+8;v+=4)expect(walking.walkable(u/4,v/4)).toBe(true);
+      for(let v=y;v<=y+20;v+=4)expect(walking.walkable(u/4,v/4),[u,v].join()).toBe(true);
     }
   }
 });
