@@ -1,3 +1,4 @@
+import { timberWalk } from './resortWalk';
 import { coveLanding } from './resortCove';
 import { fishingPier } from "./resortLayout";
 import { venueCurb } from "./parkingPlan";
@@ -34,7 +35,7 @@ import { groundFinish, groundTransition, lotFloor } from '../../art/town/surface
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat, turf } from '../../art/town/horticulture';
 import { gardenPavilions } from './gardenPavilions';
-import { strokeStadiumRoads, parkingRows, gardenEntries, campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortDeck, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
+import { strokeStadiumRoads, parkingRows, gardenEntries, campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { memorialGarden } from './sanctuary';
 
@@ -64,28 +65,7 @@ function zooCourts(c:C){
 // Lay the continuous deck after those ground layers, before actors and lamps.
 export function resortBoardwalk(c:C){
   coveLanding(c);
-  const m=c.getTransform();
-  if(2998*m.a+m.e>c.canvas.width || 4156*m.a+m.e<0 ||
-     708*m.d+m.f>c.canvas.height || 1092*m.d+m.f<0)return;
-  const {box}=tools(c);
-  // Planked deck around the swim zone, open at both shore approaches.
-  for (const [x,start] of resortSides) {
-    for (let y = start; y < 1072; y += 4) {
-      box(x - 9, y, 18, 4, '#744536');
-      box(x - 8, y, 16, 3.4, '#d39055');
-    }
-  }
-  const {left,right,y,pier}=resortDeck;
-  for (let x = left-8; x < right+8; x += 4) {
-    box(x, y-8, 4, 17, '#704734');
-    box(x, y-7, 3.5, 15, '#cf854c');
-    box(x, y-7, .7, 15, '#fed28b');
-    // End piles below the walking lane, away from trail and pier mouths.
-    if ((x-left+8)%32===0 && [left,right,pier].every(u=>Math.abs(u-x)>12)) {
-      box(x, y+5, 4, 4, '#492f39');
-      box(x, y+5, 4, 1, '#fce8b9');
-    }
-  }
+  timberWalk(c);
 }
 
 export function districtGround(layers: StreetLayer[]) {

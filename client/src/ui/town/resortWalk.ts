@@ -1,0 +1,87 @@
+import { bed } from '../../art/town/horticulture';
+import { tools } from '../../world/render/drawingTools';
+import { resortDeck, resortSides } from './expansion';
+import { hedge, railing } from './gardenStreets';
+import { throughTramStops, tramSpans } from './throughTram';
+
+type C=CanvasRenderingContext2D;
+const {left,right,y,pier}=resortDeck;
+const [stop]=throughTramStops[3];
+const track=tramSpans[1];
+const segments=[[left+14,stop-36],[stop+36,pier-17],[pier+17,right-14]];
+export const walkLights=segments.flatMap(([a,b])=>{
+  const count=Math.ceil((b-a)/88);
+  return Array.from({length:count},(_,i)=>a+(i+.5)*(b-a)/count);
+});
+// The low border fits between the projected trestle and the island trail.
+// Break it at both portals and leave the platform and pier axes open.
+export const walkBeds=[
+  [track.left+16,stop-38],[stop+38,pier-26],
+  [pier+26,track.right-18],[track.right+24,right-36],
+].flatMap(([a,b])=>{
+  const count=Math.ceil((b-a)/136),pitch=(b-a)/count;
+  return Array.from({length:count},(_,i)=>({
+    x:Math.round(a+i*pitch),width:Math.floor(pitch)-12,foot:track.y+31
+  }));
+});
+
+export function timberWalk(c:C){
+  const m=c.getTransform();
+  if((left-12)*m.a+m.e>c.canvas.width||(right+12)*m.a+m.e<0||
+    708*m.d+m.f>c.canvas.height||(track.y+36)*m.d+m.f<0)return;
+  const {box}=tools(c);
+  c.save();
+  for(const [x,start] of resortSides){
+    box(x-9,start,18,y-8-start,'#593e39');
+    for(let v=start;v<y-8;v+=4){
+      box(x-8,v,16,3.55,v%12?'#ce8952':'#bc7546');
+      box(x-8,v,16,.68,'#ffcb87');
+      for(const d of [-7,6])box(x+d,v+1,1,1,'#77402e');
+    }
+  }
+  // Shade the inner retaining wall without tinting the swimmer or beach.
+  const shade=c.createLinearGradient(0,y-23,0,y-8);
+  shade.addColorStop(0,'#10406000');shade.addColorStop(1,'#112947b8');
+  c.fillStyle=shade;c.fillRect(left+9,y-23,right-left-18,15);
+  box(left-9,y-8,right-left+18,18,'#533a36');
+  for(let x=left-8;x<right+8;x+=4){
+    box(x,y-7,3.6,15,x%12?'#cf854c':'#b96e43');
+    box(x,y-7,.7,15,'#fed28b');
+    box(x+1.6,y-4+x%3,.55,5,'#82432e6a');
+    for(const dy of [-6,6])box(x+1,y+dy,1,1,'#744133');
+  }
+  for(const [a,b] of segments)railing(c,a,b,y-7);
+  for(const x of walkLights){
+    box(x-2,y-17,4,10,'#223542');box(x-1,y-12,2,4,'#996247');
+    box(x-1.4,y-16,2.8,3.6,'#ffe9a8');box(x-2.8,y-18,5.6,1.5,'#2c3548');
+    box(x-1.5,y-19,3,1,'#f3c178');
+  }
+  for(const [i,{x,width,foot}] of walkBeds.entries()){
+    if((x+width+4)*m.a+m.e<0||x*m.a+m.e>c.canvas.width)continue;
+    const inset=i%2?width-31:0;
+    bed(c,x+inset,foot,31,i%4);
+    if(width>46)hedge(c,x+(inset?4:38),foot-4,x+width-(inset?38:4),foot-4);
+  }
+  c.restore();
+}
+
+export function pierReflections(c:C,t:number,night:number){
+  const m=c.getTransform();
+  c.save();
+  for(const x of walkLights){
+    if((x+15)*m.a+m.e<0||(x-15)*m.a+m.e>c.canvas.width)continue;
+    const v=y-14;
+    if(night>.01){
+      const pool=c.createRadialGradient(x,v,0,x,v,14);
+      pool.addColorStop(0,'#fffbd9');pool.addColorStop(.24,'#ffbf6380');pool.addColorStop(1,'#ff953900');
+      c.globalAlpha=night;c.fillStyle=pool;c.fillRect(x-14,v-14,28,28);
+    }
+    for(let i=0;i<12;i++){
+      const phase=t*2+x+i*2.7;
+      c.globalAlpha=(1-i/12)*(.24+.54*night);
+      c.fillStyle=night>.35?'#ffd286':'#9af0eb';
+      c.fillRect(x-3+Math.sin(phase)*2,v-5-i*1.35,6+3*Math.cos(phase),.85);
+    }
+  }
+  c.restore();
+}

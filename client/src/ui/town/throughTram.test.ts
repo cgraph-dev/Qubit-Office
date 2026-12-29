@@ -130,3 +130,19 @@ it('tracks separate rider windows on both exposed tracks and hides them behind t
   }
   expect(seen).toEqual(new Set(tramSpans.map(s=>s.y)));
 });
+
+it('reserves the pier, boarding doors and entire rail corridor along the resort',async()=>{
+  const {walkLights,walkBeds}=await import('./resortWalk');
+  const {resortDeck}=await import('./expansion');
+  const [stop]=throughTramStops[3];
+  expect(walkLights.length).toBeGreaterThan(10);
+  for(const u of walkLights){
+    expect(Math.abs(u-stop)).toBeGreaterThan(36);
+    expect(Math.abs(u-resortDeck.pier)).toBeGreaterThan(17);
+  }
+  for(const {x,width,foot} of walkBeds){
+    expect(width).toBeGreaterThanOrEqual(31);
+    expect(coversTramDeck(x+width/2,foot+2,width+4,20)).toBe(false);
+    expect(foot+2).toBeLessThan(1144-10);
+  }
+});
