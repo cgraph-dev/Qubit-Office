@@ -1423,3 +1423,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome samples from 25f7d368 and c1432032 across five views. Captured 22 frames per version including motion and weather at three views. See ~/Projects/Qubit-City-Review/map-audit/verges/bayRun.zip and bayRun-comparison.jpg.
 - [x] 442 tests in 47 suites, typecheck and production build passed. Geography, sidewalk, mainland and fleet passed before the final lamp adjustment.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · Waterfront market loop
+- [x] Linked the produce row to both piers, aligned three timber connections with pedestrian routes and moved the east lanterns and rescue ring clear of the landing.
+- [x] Compared Chrome views at 7233df8b and 03a796fc. Five locations, 26 frames per version including four motion and weather samples. See ~/Projects/Qubit-City-Review/map-audit/verges/produceLoop.zip and produceLoop-comparison.jpg.
+- [x] 446 tests across 48 suites, typecheck and production build passed. Geography, sidewalk, mainland and fleet passed after route changes and before final ring and lantern placement.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
