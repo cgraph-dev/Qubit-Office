@@ -225,6 +225,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['gardenSeat',2680,1292,2.4],['gardenSeam',2814,1240,3],['gardenBay',2836,1316,.85],['gardenBank',2816,1440,1.9],
           ['bluffRocks',4560,1140,2.1],['bluffCrest',4480,1088,2],['bluffTrees',4350,1240,1.65],
           ['quayWest',3200,1186,1.75],['quayEast',3984,1186,1.75],['slipTips',3666,1352,1.8],
+          ['clubPalm',2952,1420,2.7],['clubSeat',3160,1380,2.8],['clubPoint',3376,1488,3],
+          ['lightPoint',3784,1492,3],['lightSeat',4104,1364,2.7],['lightPalm',4236,1272,2.7],
           ['sailingLanding',3274,1226,2.1],
           ['sailingWest',3104,1292,1.52],['sailingEast',4032,1440,1.55],['sailingDeck',3522,1250,2.1],['sailingBasin',3592,1300,.55],['sailingJoin',3938,1230,2.12],
           ['transferAisle',2188,77,2.1],['transferApproach',2188,130,1.48],

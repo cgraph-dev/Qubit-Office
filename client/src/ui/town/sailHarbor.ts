@@ -13,7 +13,8 @@ import {streetProp} from './streetProps';
 import {coconut} from './palm';
 import {vessel,sailings} from './harborFleet';
 import {landJoins,marinaScale,marinaSeam,southLinks} from './mainland';
-import {headlands,harborDecks,harborTrails,harborApproaches,fingerWidth,fingerEnd,fingers} from './soundPlan';
+import {sidewalkStone} from "./streetMaterials";
+import {headlands,harborBays,harborSpurs,harborDecks,harborTrails,harborApproaches,fingerWidth,fingerEnd,fingers} from './soundPlan';
 import {groundTiles} from './groundTiles';
 import {beacon} from './beacon';
 import type {StreetLayer} from './frontage';
@@ -62,6 +63,27 @@ function club(c:C,t:number,night:number){
 }
 
 const deckHalf=11;
+function harborGardens(c:C){
+  const stone=sidewalkStone(c);
+  c.save();
+  for(const [x,y,,v] of harborBays){
+    c.beginPath();c.roundRect(x-12,y-6,24,12,2);
+    c.strokeStyle='#836343';c.lineWidth=1.5;c.stroke();
+    c.fillStyle=stone;c.fill();
+    // Entry from the north needs the entire rear of the bench open.
+    if(v<y){
+      for(const side of [-1,1]){
+        const u=x+side*14;
+        hedge(c,u,y-5,u,y+4);
+      }
+    }else{
+      hedge(c,x-9,y-9,x+9,y-9);
+      gardenFence(c,x-11,x+11,y-6);
+    }
+  }
+  c.restore();
+}
+
 function boardwalk(c:C){
   const [left,y,right]=harborDecks[0];
   const {box}=tools(c);
@@ -121,9 +143,11 @@ export function* buildSailHarbor(layers:StreetLayer[]){
   meadowMaterial(c,land);
   const paths=[...harborTrails,...southLinks];
   const trail=trailPath(paths);
-  const dirt=[...harborApproaches,...southLinks];
-  ridgeTrail(c,trailPath(dirt),dirt,marinaScale);
-  const room=canopyClearance(c,[{path:trail,radius:10}]);
+  const dirt=[...harborApproaches,...southLinks,...harborSpurs];
+  ridgeTrail(c,trailPath(dirt),dirt,.61,trailPath([...harborApproaches,...southLinks]),marinaScale,harborSpurs);
+  const bays=new Path2D();
+  for(const [x,y] of harborBays)bays.rect(x-18,y-18,36,26);
+  const room=canopyClearance(c,[{path:trail,radius:10},{path:bays,radius:1,solid:true}]);
   const rng=mulberry32(7181);
   for(let y=1132;y<1580;y+=12){
     if(y%48===28)yield;
@@ -155,6 +179,7 @@ export function* buildSailHarbor(layers:StreetLayer[]){
     bed(c,x-16,1170,32,x<3600?1:0);
     gardenFence(c,x-58,x+58,1175);
   }
+  harborGardens(c);
   boardwalk(c);
   // The garden rails stop outside both door approaches and the seat lane.
   for(const [left,right] of [[3026,3084],[3124,3182]]){

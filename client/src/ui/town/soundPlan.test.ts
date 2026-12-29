@@ -52,3 +52,21 @@ it('walks straight from the seafront trail to either quay entrance',()=>{
     for(let y=1144;y<=1224;y+=4)expect(walking.walkable(x/4,y/4)).toBe(true);
   }
 });
+
+it('reserves six harbor seats off the through trails and connects each in both directions',async()=>{
+  const {harborBays,harborReturns}=await import('./soundPlan');
+  const {benches}=await import('./harbor');
+  expect(harborBays).toHaveLength(6);
+  for(const [i,[x,y,u,v]] of harborBays.entries()){
+    expect(benches).toContainEqual([2*x,2*y]);
+    for(const line of harborApproaches)for(let j=2;j<line.length;j+=2){
+      const a=line[j-2],b=line[j-1],dx=line[j]-a,dy=line[j+1]-b;
+      const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)));
+      expect(Math.hypot(x-a-t*dx,y-b-t*dy)).toBeGreaterThan(19);
+    }
+    const back=harborReturns[i];
+    for(let j=0;j<back.length;j+=2)expect(walking.walkable(back[j]/4,back[j+1]/4)).toBe(true);
+    expect(directions(2*u,2*v,2*x,2*y).slice(-2)).toEqual([2*x,2*y]);
+    expect(directions(2*x,2*y,2*u,2*v).slice(-2)).toEqual([2*u,2*v]);
+  }
+});

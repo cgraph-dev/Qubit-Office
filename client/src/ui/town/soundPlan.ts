@@ -23,8 +23,20 @@ export const harborApproaches=[
   [3100,1352,3100,1340,3108,1340,3108,1352],
   [4028,1488,4028,1476,4036,1476,4036,1488],
 ];
+// Through routes retain their original junctions. Short side walks lead
+// to the seats, with a second lane so a visitor can leave a busy bay.
+export const harborBays=[
+  [2952,1420,2980,1420],[3160,1380,3160,1352],[3376,1488,3376,1512],
+  [3784,1492,3784,1516],[4104,1364,4104,1392],[4236,1272,4208,1272],
+] as const;
+export const harborSeats=harborBays.map(([x,y])=>[x,y]);
+export const harborSpurs=harborBays.map(([x,y,u,v])=>[u,v,x,y]);
+export const harborReturns=harborBays.map(([x,y,u,v])=>{
+  const dx=y===v?0:4,dy=x===u?0:4;
+  return [x,y,x+dx,y+dy,u+dx,v+dy,u,v];
+});
 export const harborTrails=[
+  ...harborSpurs,
   ...harborApproaches,...harborDecks,
   ...slipways.map(x=>[x,1224,x,fingerEnd-8,x+4,fingerEnd-8,x+4,1224]),
 ];
-export const harborSeats=[[2980,1420],[3160,1352],[3376,1512],[3776,1472],[4104,1392],[4208,1272]];

@@ -16,7 +16,7 @@ import { buildSummit, lakeLife, terraceLanterns } from './summit';
 import { lodge, mountainLots, summitPaths } from './summitPlan';
 import { stadiumTrails } from './stadiumPlan';
 import { cafePocket, cafeLeft, cafeWalk, cityBorders } from './gardenStreets';
-import { harborSeats, harborTrails } from './soundPlan';
+import { harborReturns, harborSeats, harborTrails } from './soundPlan';
 import { buildSailHarbor, sailHarborLife } from './sailHarbor';
 import { buildDelta, reserveLife, valleyReflections } from './reserve';
 import { deltaSeats,deltaTrails } from './reservePlan';
@@ -689,7 +689,7 @@ for (const [x,y] of [...orchardBays,[332,-80],
 for (const [x,y] of [[364,-40],[276,-12],[484,-4]]) {
   trace(routes,northRows,[x,y,x+4,y,x+4,y-4,x,y-4]);
 }
-for(const line of [...bridgeRows,...lakeReturns])trace(routes,northRows,line);
+for(const line of [...bridgeRows,...lakeReturns,...harborReturns])trace(routes,northRows,line);
 reserveStreetFeet(routes, northRows, benches, promenade);
 export const walking = {
   walkable(x: number, y: number) {
