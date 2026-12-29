@@ -10,7 +10,7 @@ import { lotFloor } from '../../art/town/surfaces';
 import { trailPath } from './ridgeTrail';
 import { landJoins, ridgeLinks } from './mainland';
 import { airfieldScale, airfieldTop, terminalGate, terminalSpan, runwayShift, terminalY, terminalDepth, taxiways } from './terminalPlan';
-import { eastLimit, seaTerrace, rimGardens, lakeCourts, lakeGardens, lakeHomes, stadiumScale, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
+import { eastLimit, seaTerrace, rimGardens, lakeCourts, lakeGardens, lakeHomes, stadiumScale, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails, lakeDecks } from './stadiumPlan';
 import { gardenFence, hedge, grove, groveTrees } from './gardenStreets';
 import { track } from './streetTrack';
 import { mulberry32 } from '../../../../shared/hash';
@@ -379,6 +379,33 @@ export function lakeBridge(c:C){
   const {box}=tools(c);
   const x=lakeAxis;
   c.save();
+  for(const {gate,y,dir,start,end,lights} of lakeDecks){
+    c.save();c.translate(gate,y);c.scale(dir,1);
+    // A broad landing for the seats and a narrower flush threshold.
+    box(start,-14,28,28,'#553c36');
+    box(40,-29,end-39,45,'#543936');
+    box(41,16,end-39,4,'#352f36');
+    box(44,20,end-41,4,'#143e5490');
+    for(let d=start;d<end;d+=4){
+      const top=d<40?-13:-28;
+      box(d,top,3.8,14-top,d%12?'#bd7546':'#d18b53');
+      box(d,top,.7,14-top,'#f5ba73');
+      box(d+1,top+3,1,1,'#75483b');
+      box(d+1,11,1,1,'#75483b');
+    }
+    for(const v of [-29,14]){
+      box(40,v-4,end-40,4,'#643e35');
+      box(40,v-4,end-40,1,'#ffca82');
+      for(const d of lights){
+        box(d-2,v-7,4,10,ink);
+        box(d-1,v-5,2,7,'#ad6842');
+        box(d-2,v-7,4,2,'#ffe493');
+      }
+    }
+    box(end-2,-30,3,40,'#603e37');
+    box(end-2,-30,1,40,'#ffd688');
+    c.restore();
+  }
   box(x-8,426,27,246,'#15395570');
   box(x-12,420,24,248,'#523c3e');
   for(let y=420;y<668;y+=4){
@@ -544,9 +571,28 @@ export function raceDay(c:C,t:number,night:number){
     }
   }
   c.clip(new Path2D(lakeOutline));
+  // Clip moving highlights to open water. The deck lamps cast broken
+  // reflections below the south rail, outside the playable surface.
+  for(const {gate,y,dir,lights} of lakeDecks){
+    for(const d of lights){
+      const x=gate+dir*d;
+      if(night>0){
+        c.globalAlpha=night;
+        c.fillStyle='#ffedac';
+        c.fillRect(x-2,y+7,4,2);
+      }
+      for(let j=0;j<9;j++){
+        const drift=Math.sin(t*2+j*.82+x);
+        c.globalAlpha=(.16+.43*night)*(1-j/10);
+        c.fillStyle=night>.45?'#ffcd70':'#baffee';
+        c.fillRect(x-3+drift*2,y+25+j*2,7+drift*3,1);
+      }
+    }
+  }
   for(let i=0;i<70;i++){
     const x=lakeAxis-154+i*137%308,y=421+i*37%247;
-    if(Math.abs(x-lakeAxis)<30)continue;
+    if(Math.abs(x-lakeAxis)<30 || lakeDecks.some(d=>
+      Math.abs(y-d.y)<39 && Math.abs(x-d.gate)<d.end+18))continue;
     c.fillStyle='#edfff8';c.globalAlpha=.24+.21*Math.sin(t*1.6+i);
     c.fillRect(x+4*Math.sin(t*.8+i),y,6+i%7,1);
   }

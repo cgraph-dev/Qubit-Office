@@ -79,7 +79,19 @@ export const rimApproach=[
   4720,296,4752,308,4856,lakeGate,5544,lakeGate,5648,308,5680,296,
   eastGarden.walk[0],returnY,eastGarden.walk[4],returnY,
 ];
+// Both residential walks continue onto timber. Keep the bench spurs
+// separate from the through aisle and the water behind the end rail.
+export const lakeDecks=lakeCrossings.map(gate=>{
+  const dir=Math.sign(lakeAxis-gate),y=552;
+  const at=(d:number)=>gate+dir*d;
+  const seats=[64,100].map(d=>[at(d),y-16] as const);
+  return {gate,dir,y,seats,start:14,end:120,lights:[48,84,120],
+    paths:[[gate,y,at(112),y],...seats.map(([x,v])=>[x,y,x,v])]};
+});
+export const lakeDeckPaths=lakeDecks.flatMap(d=>d.paths);
+export const lakeSpine=[lakeAxis,lakeGate,lakeAxis,740];
 export const lakeWalks = [
+  lakeSpine,...lakeDeckPaths,
   ...rimGardens.flatMap(({walk,seats})=>[
     walk,...seats.map(([x,y])=>[x,y,x,walk[3]]),
   ]),
@@ -90,7 +102,7 @@ export const lakeWalks = [
   ...lakeReturns,
   ...lakeCourts.flatMap(({walk,seat,aisle})=>[walk,[...seat,seat[0],aisle]]),
   rimApproach,
-  ...[...lakeCrossings,lakeAxis].map(x=>[x,lakeGate,x,740]),
+  ...lakeCrossings.map(x=>[x,lakeGate,x,740]),
   [4736,652,4752,552,4992,552],
   [5408,552,5648,552,5664,652],
 ];

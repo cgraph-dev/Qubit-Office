@@ -4,7 +4,7 @@ import { walkLights } from './resortWalk';
 import { nearParking,pickupLights } from './parkingPlan';
 import { loungerRows, courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
 import { expressY } from './terminalPlan';
-import { stadiumCentre, ringSouth, gateWalk, lakeCrossings, seaTerrace, rimApproach, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
+import { stadiumCentre, ringSouth, gateWalk, lakeCrossings, seaTerrace, rimApproach, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails, lakeDecks } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
 import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
@@ -104,6 +104,10 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     // the crossing and return would land in the middle of the footway.
     if(rimGardens.some(g=>x>=g.walk[0]-18 && x<=g.walk[4]+18 &&
       y>=g.walk[3]-12 && y<=290 && !g.lamps.some(([a,b])=>x===a&&y===b)))return;
+    // Rail lights serve the timber and the opposite doorstep. Do not
+    // place poles on the continuous walk between the house and the lake.
+    if(lakeDecks.some(d=>Math.abs(y-d.y)<31 && (x-d.gate)*d.dir>=-32 &&
+      (x-d.gate)*d.dir<=d.end+8))return;
     if(crossesStage(x,y,path))return;
     const cap=y-(path?11:17);
     if(coveSeats.some(([u,v])=>Math.abs(u-x)<21 && cap<=v+16 && y>=v-29))return;

@@ -3,7 +3,7 @@ import { creekDecks } from './creek';
 import { southLinks, landJoins,ridgeLinks } from './mainland';
 import { summitShore,summitLake,meltwater,summitPaths } from './summitPlan';
 import { airfieldScale, northRunwayY, terminalGate, terminalSpan, terminalRunwayY, taxiways } from './terminalPlan';
-import { stadiumScale, lakeAxis, lakeOutline, lakeGate, stadiumTrails } from './stadiumPlan';
+import { stadiumScale, lakeAxis, lakeOutline, lakeGate, stadiumTrails, lakeDecks } from './stadiumPlan';
 import { headlands as sailCapes, harborTrails } from './soundPlan';
 import { deltaShore,alpineLake,alpineRiver,lagoons,deltaTrails,alpineTrails } from './reservePlan';
 import { hillside, hillRoad, hillWalks } from './hillPlan';
@@ -219,6 +219,7 @@ export function wayfinder(
     }
     c.fillStyle='#239daa';c.fill(new Path2D(lakeOutline));
     c.fillStyle='#ffce87';c.fillRect(lakeAxis-10,lakeGate,20,740-lakeGate);
+    for(const {gate,y,dir,end} of lakeDecks)c.fillRect(gate,y-12,dir*end,24);
     c.fillStyle='#c37c69';
     c.save();c.translate(arena.x,arena.y);c.scale(stadiumScale,stadiumScale);c.translate(-arena.x,-arena.y);
     c.beginPath();c.roundRect(arena.x-880,arena.y-530,1760,1060,530);c.fill();

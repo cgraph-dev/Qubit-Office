@@ -297,3 +297,24 @@ it('keeps the lake garden returns continuous and the lanterns off the walking la
     }
   }
 });
+
+it('links all four lake deck benches to both banks and keeps the landings clear',async()=>{
+  const {lakeDecks,lakeCrossings}=await import('./stadiumPlan');
+  const {walking,benches}=await import('./harbor');
+  const {lightSites}=await import('./nightNetwork');
+  expect(lakeDecks.flatMap(d=>d.seats)).toHaveLength(4);
+  for(const {gate,y,dir,end,seats,paths} of lakeDecks){
+    for(const [a,b,u,v] of paths){
+      for(let x=a,z=b;x!==u||z!==v;x+=4*Math.sign(u-a),z+=4*Math.sign(v-b))
+        expect(walking.walkable(x/4,z/4)).toBe(true);
+    }
+    expect(lightSites().filter(p=>Math.abs(p.y-y)<31 &&
+      (p.x-gate)*dir>=-32 && (p.x-gate)*dir<=end+8)).toEqual([]);
+    for(const [x,v] of seats){
+      expect(benches).toContainEqual([x*2,v*2]);
+      expect(Math.abs(x-gate)).toBeLessThanOrEqual(end-16);
+      for(const from of lakeCrossings)
+        expect(directions(from*2,y*2,x*2,v*2).slice(-2)).toEqual([x*2,v*2]);
+    }
+  }
+});
