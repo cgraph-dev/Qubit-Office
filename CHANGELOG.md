@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O riacho agora passa sob a ponte sem uma faixa de calçada no topo da cascata. As duas passarelas de madeira projetam sombras sobre a água.
 - As calçadas da encosta terminam junto às trilhas de cascalho. No vale, árvores e floreiras agora ocupam espaços separados.
 - Na passagem da montanha para o aeroporto, as árvores cruzam a borda do terreno sem cortes na copa. Grupos de arbustos acompanham a curva da trilha.
 - Na montanha, os pinheiros respeitam as entradas da caverna e da masmorra, as passarelas e as lanternas dos mirantes.

@@ -1692,3 +1692,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Moved the campfire grove after its crown touched the shoulder in the first capture. Inspected 34 Chrome frames at nine locations with additional motion and weather at four. Compared the campfire, orchard and valley frontage in ~/Projects/Qubit-City-Review/map-audit/verges/orchardEdge.jpg. Logs and captures in orchardEdge.zip alongside it.
 - [x] 73 tests in seven suites and both TypeScript projects passed.
 - [ ] Other terrain joins, rear sprite occlusion outside the sampled views, physical devices and full city integration remain open.
+
+### 2026-12-29 · Firefly cascade and creek decks
+- [x] Cache both rock banks below the bridge rail and carry the channel through the paving. Fit the moving ribbons to the banks and stagger the spray. Reserve full tree silhouettes at the lower pool and constrain timber bridge shadows to water.
+- [x] 58 tests across seven suites and both TypeScript projects passed. Inspected 36 Chrome atlas frames across eight locations after the paving correction. Additional fog, rain, snow and motion samples at five locations. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/creekFalls.zip and creekFalls.jpg.
+- [ ] Live agent traversal at the falls, other terrain joins, unsampled rear sprite occlusion, physical devices and full city integration remain open.
