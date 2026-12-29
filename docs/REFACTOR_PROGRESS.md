@@ -1647,3 +1647,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Move all six benches off the harbor paths, add side walks and return lanes, protect planted seating areas from canopy overlap. Keep low pots on the two narrow lookouts.
 - [x] 27 tests across four suites and both TypeScript projects passed. Checked all six routes in both directions. Inspected 18 Chrome day/night views including corrected lookout planting. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/harborBays.zip. Last comparison row shows the first hedge placement and corrected pots.
 - [ ] Live simultaneous occupancy of these bays, other terrain joins, rear sprite occlusion, physical devices and full city integration remain open.
+
+### 2026-12-29 · Marina after dark
+- [x] Add twelve recessed night lights outside the seating positions.
+- [x] Six distinct demo agents started at the junctions, reserved and occupied all six benches simultaneously, released each reservation and walked at least 24 world units away. Inspected six night screenshots in ~/Projects/Qubit-City-Review/map-audit/verges/bayStay.zip. 27 tests across four suites, TypeScript and citations passed.
+- [ ] Double occupancy on each bench, additional terrain joins, rear sprite occlusion, physical devices and full city integration remain open.

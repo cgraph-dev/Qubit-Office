@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Luzes âmbar embutidas marcam os cantos das seis áreas de descanso da marina à noite.
 - Os seis bancos da marina ficam em recuos pavimentados com jardins e acessos próprios, deixando livres os caminhos do clube e do farol.
 - O rio mantém as faixas de margem até a foz, com juncos e reflexos. A trilha da serra se alarga na calçada do aeroporto.
 - Nas sete passarelas, os nomes dos visitantes acompanham o lado da travessia para manter os grupos legíveis de perto.
