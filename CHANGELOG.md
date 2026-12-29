@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As 60 espreguiçadeiras da Praia Sul agora podem ser reservadas individualmente. Quatro esteiras ligam as fileiras ao calçadão e os postos de salvamento ganharam iluminação e bandeiras animadas.
 - As quatro quadras de vôlei da Praia Sul receberam deques iluminados com 16 lugares para assistir aos jogos. Dois postes foram deslocados para liberar os acessos.
 - As 24 cadeiras das mesas na Praia Sul agora recebem um visitante por vez. As novas cercas vivas deixam as rampas do mercado livres.
 - A orla da Praia Sul acompanha a curva do cabo do farol e ganha vegetação de duna nas duas margens da piscina natural.

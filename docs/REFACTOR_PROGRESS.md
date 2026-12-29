@@ -1543,3 +1543,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared 562fc096 and b63cf004 in Chrome. Seven views, 40 frames per version and four live screenshots in ~/Projects/Qubit-City-Review/map-audit/verges/standsRun.zip and standsRun-comparison.jpg.
 - [x] Live desktop click and emulated touch reached the bench at (10192, 2440). Route and reservation checks cover all eight benches. 474 tests in 49 suites, typecheck and build passed. Geography, sidewalk, mainland and fleet passed before the lamp-only correction.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · South Beach lounger access
+- [x] Connect 60 individual loungers to four promenade mats. Keep lamp bases and parasols clear of the approaches. Rebuild four rescue towers with moving pennants and night lights.
+- [x] Compared 19268f8e and 98e4de3f in Chrome. Seven views, 38 frames per version and four live screenshots in ~/Projects/Qubit-City-Review/map-audit/verges/sunRun.zip and sunRun-comparison.jpg.
+- [x] Desktop click and emulated 390×844 touch reached the same lounger at (9984, 2568). All 60 tested for routes and reservations. 475 tests across 49 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
