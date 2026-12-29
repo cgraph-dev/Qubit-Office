@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As pontes levadiças abrem mais cedo para o iate. Os acessos ganharam guarda-corpos, marcas de espera e sinais com reflexos na água.
 - As árvores do delta respeitam a profundidade dos bosques e as margens. A entrada da mansão ganhou canteiros, grades e uma transição de pedra para a trilha.
 - A feira ganhou acesso direto aos dois píeres da marina. Os postes e a boia do lado leste deixam a passagem livre.
 - A passarela da marina agora chega à calçada da parada. Os postes deixam livres as boias e a passagem junto ao cais.

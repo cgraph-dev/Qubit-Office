@@ -1435,3 +1435,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome samples from f89e9650 and 056fd290 across six locations. Captured 24 frames per version including three locations with motion and weather. See ~/Projects/Qubit-City-Review/map-audit/verges/groveRun.zip and groveRun-comparison.jpg.
 - [x] 447 tests in 48 suites, typecheck and production build passed. Geography, sidewalk, mainland and fleet passed before final planting and stone edging adjustments.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · Tidal channel crossings
+- [x] Cleared the upper turn of path lamps, fitted both landings with rails and waiting lines, anchored the moving shadows to the pivots and extended the open interval in both directions.
+- [x] Compared Chrome samples at 53e8f832 and de9b7874. Six locations, 22 frames per version including both yacht passages and night rain. See ~/Projects/Qubit-City-Review/map-audit/verges/liftRun.zip and liftRun-comparison.jpg.
+- [x] 448 tests in 48 suites, fleet, typecheck and production build passed. Geography, sidewalk and mainland passed before the final timing and lighting revisions.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
