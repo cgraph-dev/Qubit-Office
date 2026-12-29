@@ -237,8 +237,8 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
       const waterfront=u>=marketWalk[0] && u<=marketWalk[2] && v>=740 && v<=1184;
       const deckEdge=resortSides.some(([cx,start])=>u===cx && v>=start && v<=1072);
       // Keep the entire upright above the south diagonal, including its head.
-      const southSlope=line===lakeRim && dy!==0 && Math.min(y,y+dy)>=652;
-      const verge=southSlope ? 32 : deckEdge ? 14 : waterfront ? 12 : v<0 || (u>4500 && v>=lakeGate-1 && v<740) ? 18 : 8;
+      const rimOffset=20+11*Math.abs(dx)/length;
+      const verge=line===lakeRim && dy!==0 ? rimOffset : deckEdge ? 14 : waterfront ? 12 : v<0 || (u>4500 && v>=lakeGate-1 && v<740) ? 18 : 8;
       const offsetX=-verge*dy/length, offsetY=verge*dx/length;
       // Try the opposite verge before giving up a walking light. Both
       // sides still have to pass crossing, rail and furniture clearances.
