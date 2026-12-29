@@ -1295,3 +1295,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] 281 tests across 32 suites passed, including bay dimensions, walking access and vehicle exclusion. Typecheck, production build, mainland, sidewalk (2,352 pairs) and geography checks (53,841 walking cells) passed.
 - [x] Inspected ten final day/night frames. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/venue-review.png and venue-comparison.png (before above, after below). Logs alongside.
 - [ ] Continue shoreline and sidewalk checks across the bridge toward the cemetery and zoo. These five spaces have no animated parking maneuvers.
+
+### Venue parking and sound bridges | 38450731
+- [x] One compact drives from the club to the studio and returns via North Avenue. It reverses into two reserved bays, leaving the adjacent maneuver spaces clear. Added checks for pedestrian stops, avenue traffic and both parked positions.
+- [x] Moved the southern deck posts past the sidewalk junction, paved the west landing and kept standalone lights off both bridges and the airport water crossing.
+- [x] 318 tests passed across 33 suites, typecheck and production build passed. Fleet, mainland, sidewalk and geography checks passed during the pass before final landing and lamp adjustments. Inspected ten timed parking frames and twelve final day/night views including the cemetery and zoo. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/motion-review.png and motion-east.png. Original frames in motion/.
+- [ ] Continue east waterfront, zoo entrance and garden path clearance. The parking loop has not been tested under every concurrent traffic and closure scenario.

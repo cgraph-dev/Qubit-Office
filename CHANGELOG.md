@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Um carro agora estaciona de ré junto ao clube e ao estúdio. Corrigimos o acesso à ponte, a iluminação dos pilares e os postes sobre a água.
 - Criamos cinco vagas paralelas junto ao estúdio e à casa noturna, com travessia, passeio arborizado e ligação à ponte da orla.
 - Ligamos a calçada do café à esquina do restaurante, criamos um jardim junto à curva e recuamos os canteiros das paradas no distrito de entretenimento.
 - Plantamos as passagens do distrito financeiro, afastamos a rota de pedestres da fachada da corretora e ajustamos as grades e os jardins da avenida.
