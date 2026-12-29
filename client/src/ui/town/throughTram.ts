@@ -63,6 +63,16 @@ export function onTramSpan(x:number,y:number) {
   return tramSpans.some(span => y===span.y && x>=span.left && x<=span.right);
 }
 
+// Actors use doubled map coordinates. The far platform lies behind
+// the carriage roof (five units of half-width plus ten units of rise).
+export function clipBeachBoarding(c:CanvasRenderingContext2D){
+  const [x,y]=throughTramStops[3];
+  const roof=tramSpans[1].y-15;
+  c.beginPath();
+  c.rect(2*(x-64),2*(y-64),256,2*(roof-y+64));
+  c.clip();
+}
+
 export function paintThroughTram(c: CanvasRenderingContext2D, clock:number, seats=0) {
   const tram = throughTramAt(clock);
   for (const {left,right,y} of tramSpans) {
@@ -87,10 +97,10 @@ export function paintThroughTram(c: CanvasRenderingContext2D, clock:number, seat
     const [stopX,stopY]=throughTramStops[3];
     if(stopX>=left && stopX<=right){
       const x=stopX-left;
-      const edge=stopY-y+4;
+      const edge=stopY-y-5;
       bar(x-24,edge,48,-6-edge,'#233348');
       bar(x-23,edge+1,46,-8-edge,'#a4b7bb');
-      for(let i=-21;i<=21;i+=3)bar(x+i,-9,2,1,'#ffde87');
+      for(let i=-21;i<=21;i+=3)bar(x+i,-16,2,1,'#ffde87');
       for(const door of [railDoors.entry,railDoors.exit]){
         bar(x-door-3,edge,6,6,'#245467');
         bar(x-door-2,edge+1,4,1,tram.stopped && tram.leg===3?'#7effbb':'#ffce79');
@@ -102,7 +112,8 @@ export function paintThroughTram(c: CanvasRenderingContext2D, clock:number, seat
       c.save();
       c.beginPath();c.rect(0,-20,width,28);c.clip();
       c.translate(-left,-y);
-      railCar(c,[tram],0,0,true,Number(tram.stopped),seats);
+      // Only the far doors serve this platform. The visible side stays shut.
+      railCar(c,[tram],0,0,true,0,seats);
       c.restore();
     }
     for(const x of [0,width-6]){

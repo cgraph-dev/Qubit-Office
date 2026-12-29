@@ -101,7 +101,7 @@ import {
   staysOutside,
   hasExcursion,
 } from './excursions';
-import { onTramSpan } from './throughTram';
+import { clipBeachBoarding, onTramSpan } from './throughTram';
 import { throughTramLine, busSeats, lines, connectedWalk, doorStep, journeyPhase, rideToDoor, reachableRide, platform, reserveDeparture, services, connectRide, islandTrip, onward, railFor, returnTrip, type Journey } from './journeys';
 import { paintActivity } from './activityScene';
 import { seat as plazaSeat } from '../../art/town/horticulture';
@@ -3139,6 +3139,8 @@ export function cityMap(
           : Math.round(p.x + (classic ? 0 : crossingOffset(p)) + (outing?.x ?? doorstep?.x ?? 0) + (phase === 'waiting' && !yacht ? p.curbOffset : 0)),
         y = lane ?? resting?.[1] ?? Math.round(depthOf(p) + (phase === 'waiting' && yacht ? pierOffset(trip, p.curbOffset) : 0) + (outing?.y ?? doorstep?.y ?? 0) - (stairs ? stairs.rise / pitch : entry * 10));
       c.save();
+      if(crossingDoor && trip?.line===throughTramLine && (phase==='boarding'?trip.from:trip.to)===3)
+        clipBeachBoarding(c);
       c.globalAlpha = opacity;
       {
         const size = streetScale;

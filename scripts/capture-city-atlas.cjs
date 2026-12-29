@@ -14,7 +14,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {residences} from './residential';
     export {portals} from './geography';
     export {sailings,sailingAt} from './harborFleet';
-    export {throughTramCalls,throughTramAt} from './throughTram';
+    export {clipBeachBoarding,throughTramCalls,throughTramAt} from './throughTram';
     export {throughTramLine,reserveDeparture,journeyPhase,doorStep} from './journeys';
     export {railLines,railCalls} from './railSchedule';
     export {labPlatform,hallPlatform} from './commercialPlan';
@@ -121,7 +121,9 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           const sprite=town.characterSprite({appearance:town.appearanceFromSeed(388+index,{}),pose:'walk',dir:step.dir,frame:Math.floor(time*8)%4});
           birds.push({depth:step.y,paint:()=>{
             c.save();c.globalAlpha*=step.alpha;
-            c.drawImage(sprite.canvas,step.x-sprite.ax,step.y-sprite.ay);c.restore();
+            town.clipBeachBoarding(c);
+            c.translate(step.x,step.y);c.scale(1,1/town.groundPitch);
+            c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);c.restore();
           }});
         }
         // Staged occlusion probes at the back and front of each counter.
