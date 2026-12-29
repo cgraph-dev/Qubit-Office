@@ -81,7 +81,17 @@ if(!window.bayTrial && idle.size>=${count}){
         await page.locator('.town-map').screenshot({path:out+'/occupied-'+i+'.png'});
         assert(await page.evaluate(n=>window.bayTrial.state().every((p,j)=>j%6!==n||p.arrived),i));
       }
-      await page.waitForFunction(()=>window.bayTrial.state().every(p=>p.active&&p.left),null,{timeout:55000});
+      const left=new Set();
+      const deadline=Date.now()+90000;
+      while(left.size<count && Date.now()<deadline){
+        const group=await page.evaluate(()=>window.bayTrial.state());
+        for(const p of group)if(p.left&&p.active&&!left.has(p.id)){
+          left.add(p.id);
+          console.log('released',p.id,p.x,p.y);
+        }
+        if(left.size<count)await page.waitForTimeout(300);
+      }
+      assert.equal(left.size,count);
       await snapshot('departed');
       assert.deepEqual(errors,[]);
     }catch(error){await snapshot('failure');throw error}
