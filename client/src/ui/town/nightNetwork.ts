@@ -2,7 +2,7 @@ import { tideBridges, gardenLamps } from './reservePlan';
 import { clearOfJoint } from './pierJoints';
 import { walkLights } from './resortWalk';
 import { nearParking,pickupLights } from './parkingPlan';
-import { pierAxis, pierEnd, duneWalk, duneLights, marketWalk, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
+import { pierAxis, pierEnd, duneWalk, duneLights, marketWalk, surfPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
 import { expressY } from './terminalPlan';
 import { stadiumCentre, ringSouth, gateWalk, lakeCrossings, seaTerrace, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
@@ -198,7 +198,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     const length=Math.hypot(dx,dy);
     for(let d=38;d<length-14;d+=78){
       if(rimGardens.some(g=>g.walk===line) || line===seaTerrace.walk || lakeCourts.some(g=>g.walk===line))continue;
-      if(line===gateWalk || line===fishingPier || line===duneWalk || line===marketWalk)continue;
+      if(line===gateWalk || line===fishingPier || line===duneWalk || line===marketWalk || surfPaths.includes(line))continue;
       const u=x+dx*d/length, v=y+dy*d/length;
       // The inner verge carries the garden hedge on both lake approaches.
       if(lakeReturns.includes(line)){

@@ -246,3 +246,26 @@ it('separates beach spectators, loungers, rescue chairs and promenade paving',as
       if(Math.abs(x-post)<30)expect(y-25).toBeGreaterThan(1244);
   }
 });
+
+it('links the surf racks to the pier between piles, above the wet sand',async()=>{
+  const {surfBays,surfLanding,volleyCourts,volleyLayout}=await import('./southBeachPlan');
+  const {beachLanternPosts}=await import('./southBeach');
+  const {jettyPosts}=await import('./gardenWater');
+  const {benches}=await import('./harbor');
+  const {aisle,front,half}=surfLanding;
+  const posts=jettyPosts(1198,front);
+  expect(posts.slice(-2)).toEqual([aisle-6,aisle+10]);
+  expect(beachLanternPosts.every(y=>Math.abs(y-aisle)>14)).toBe(true);
+  for(let x=pierAxis-half;x<=pierAxis+half;x++)
+    expect(waveLine.every(p=>Math.hypot(p.x-x,p.y-front)>23)).toBe(true);
+  for(const {seat:[x,y],racks,side} of surfBays){
+    expect(benches).toContainEqual([x*2,y*2]);
+    expect(directions(pierAxis*2,1184*2,x*2,y*2).slice(-2)).toEqual([x*2,y*2]);
+    for(let d=0;d<=128;d+=4)expect(network.walkable((pierAxis+side*d)/4,aisle/4)).toBe(true);
+    for(const u of racks){
+      expect(Math.abs(u-x)).toBeGreaterThanOrEqual(32);
+      for(const court of volleyCourts)
+        if(Math.abs(u-court)<64)expect(aisle-14-32).toBeGreaterThan(volleyLayout.y+74);
+    }
+  }
+});

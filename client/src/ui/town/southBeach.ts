@@ -12,7 +12,7 @@ import { coconut } from './palm';
 import { drawStall, beachCounters, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
-import { volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, dunePalms, duneShades, marketPalms, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
+import { surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, dunePalms, duneShades, marketPalms, beachLine, parkBend, bluffReturn, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
@@ -246,31 +246,63 @@ export function southBeachGround(c:C){
   for(const x of courts)beachCourt(c,x,volleyLayout.y);
   for(const x of rescuePosts)rescueChair(c,x,1244);
   for(const {x,y} of sunbeds)parasol(c,x,y,Math.floor(rand()*24));
-  for(const s of [-1,1]){
-    for(let i=0;i<8;i++){
-      const x=pierAxis+s*(52+i*18);
-      const y=surfY(x)-35;
-      oval(x+2,y+2,5,19,'#67393755');oval(x,y,5,19,ink);
-      oval(x,y,4,18,['#f15a49','#fed671','#22abbb'][i%3]);
-      box(x-.5,y-16,1,32,white);
-      for(const v of [-10,-7,8])box(x-3.5,y+v,7,1,white);
-      oval(x,y+3,2.6,4,ink);oval(x,y+2,1.9,3,white);
-      box(x+1,y+11,1.5,4,ink);
-    }
-  }
   c.restore();
 }
 
 const pierTop=1198;
 export const beachLanternPosts=jettyPosts(pierTop,lookout.top).filter((_,i)=>i%3===1);
 
+function surfStand(c:C){
+  const {box,oval}=tools(c);
+  const {rear,front,half,aisle}=surfLanding;
+  for(const {side,seat,racks,light} of surfBays){
+    const edge=pierAxis+side*half;
+    const left=Math.min(edge,pierAxis+side*16);
+    box(left+2,rear+3,half-16,front-rear+1,'#763f3859');
+    box(left,rear-1,half-16,front-rear+3,ink);
+    jettyBoards(c,left+(half-16)/2,rear,front,half-16);
+    // Flush timber threshold between the two piles, in the same plank phase.
+    const gate=pierAxis+side*16;
+    jettyBoards(c,gate,aisle-6,aisle+6,10);
+    oval(seat[0]+1,seat[1]+1,10,2,'#48304161');
+    box(light[0]-1.5,light[1]-6,3,7,ink);
+    box(light[0]-.8,light[1]-5,1.5,5,'#c27b45');
+    pierLantern(c,...light);
+    for(const [row,x] of racks.entries()){
+      const y=aisle-14;
+      oval(x+2,y,21,3,'#502f365e');
+      for(const d of [-1,1]){
+        box(x+d*20-1.5,y-21,3,22,ink);
+        box(x+d*20-1,y-20,1.5,20,'#b66b40');
+        box(x+d*20-1.5,y-21,3,2,'#ffe2a0');
+      }
+      box(x-20,y-19,40,4,'#653735');
+      for(let j=0;j<4;j++){
+        const u=x+(j-1.5)*9, h=28+(j+row)%3*2;
+        const color=['#f25e4b','#f4ac36','#26b7b9','#456eb3'][(j+row+(side<0?2:0))%4];
+        oval(u,y-h/2,4.4,h/2,ink);
+        oval(u,y-h/2,3.55,h/2-1,color);
+        box(u-.4,y-h+2,.8,h-4,white);
+        box(u-2.6,y-h+7,5.2,1.3,white);
+        box(u-3,y-h+10,6,.7,white);
+        box(u-2,y-6,4,3,ink);
+        box(u-2.7,y-h+12,.7,5,'#ffffffaa');
+      }
+      box(x-22,y-11,44,4,ink);box(x-21,y-10,42,2,'#aa6039');
+      box(x-21,y-11,42,1,'#ffca73');
+      for(const d of [-1,1])box(x+d*20-.5,y-10,1,1,white);
+    }
+  }
+}
+
 export function southBeachDeck(c:C){
   if(!visible(c,1184))return;
   const {box,oval}=tools(c);
   const {top,bottom,half,opening}=lookout;
   const left=pierAxis-half;
-  jetty(c,pierAxis,pierTop,top,opening*2);
+  jetty(c,pierAxis,pierTop,top,opening*2,surfLanding.aisle);
   for(const y of beachLanternPosts)for(const d of [-1,1])pierLantern(c,pierAxis+d*opening,y);
+  surfStand(c);
   // Piles, fascia and their contact shadows sit below the walking surface.
   box(left-1,top+3,half*2+6,bottom-top+6,'#10294169');
   for(let x=left;x<=left+half*2;x+=16){
@@ -324,6 +356,7 @@ export function beachLights(c:C,night:number){
   c.scale(2,2);
   if(visible(c,1030)){
     for(const row of beachCounters)for(const {x,y,scale} of row)lamp(c,x,y-15*scale,23,night*.67);
+    for(const {light:[x,y]} of surfBays)lamp(c,x,y-6,18,night*.78);
     for(const [x,y] of lookoutLamps)lamp(c,x,y-6,16,night*.78);
     for(const y of beachLanternPosts)for(const d of [-1,1])lamp(c,pierAxis+d*16,y-6,13,night*.78);
   }

@@ -80,9 +80,22 @@ export const marketPalms=[
 ] as const;
 export const marketAisle=1112;
 export const marketWalk=[sandGates[0],marketAisle,sandGates[sandGates.length-1],marketAisle];
+// Shared by the pier rail openings, deck renderer and pedestrian graph.
+// The aisle runs between consecutive piles at y=1426 and y=1442.
+export const surfLanding={aisle:1432,half:136,rear:1406,front:1442};
+export const surfBays=[-1,1].map(side=>{
+  const at=(d:number)=>pierAxis+side*d;
+  const {aisle}=surfLanding;
+  const seat=[at(80),aisle-16] as const;
+  const racks=[at(48),at(112)];
+  return {side,seat,racks,light:[at(24),aisle-14] as const,
+    paths:[[pierAxis,aisle,at(128),aisle],[...seat,seat[0],aisle]]};
+});
+export const surfPaths=surfBays.flatMap(b=>b.paths);
 export const southSeats=[
   [4876,1032],[5096,1032],[5304,1032],[5524,1032],
   ...lookoutSeats,
+  ...surfBays.map(b=>b.seat),
 ] as const;
 export const southWalks=[
   [4464,804,4520,804,4704,1016,4760,1016,5640,1016],
@@ -90,6 +103,7 @@ export const southWalks=[
   ...crossings.map(x=>[x,740,x,1184]),
   ...parkWalks.map(y=>[crossings[0],y,crossings[2],y]),
   marketWalk,
+  ...surfPaths,
   [pierAxis,1184,pierAxis,pierEnd],
   ...lookoutSeats.map(([x,y])=>[pierAxis,pierEnd,x,pierEnd,x,y,pierAxis,y]),
   ...southSeats.slice(0,4).map(([x,y])=>[x,y,x,1016]),
