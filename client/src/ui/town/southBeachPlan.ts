@@ -1,3 +1,4 @@
+import { mountainBank, saddleBank } from './northernCoast';
 import {track} from './streetTrack';
 import {airportStart,airportBank,lakeAxis,lakeCrossings,lakeShore,lakeShoreStart} from './stadiumPlan';
 
@@ -258,7 +259,9 @@ function bankPoints(path:string,end:{x:number;y:number}){
   });
 }
 const capePoints=bankPoints(lakeShoreStart+lakeShore+eastCape,strand[0]);
-const northPoints=[...bankPoints(airportStart+airportBank,capePoints[0]),...capePoints];
+const runwayPoints=bankPoints(airportStart+airportBank,capePoints[0]);
+const saddlePoints=bankPoints(saddleBank,runwayPoints[0]);
+const northPoints=[...bankPoints(mountainBank,saddlePoints[0]),...saddlePoints,...runwayPoints,...capePoints];
 const northSteps=northPoints.length;
 export const tideLine=[...northPoints,...strand].map(({x,y},i,line)=>{
   const a=line[Math.max(0,i-5)],b=line[Math.min(line.length-1,i+5)];

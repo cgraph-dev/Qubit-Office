@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { aridity, snowDepth, paving } from './biomes';
+import { aridity, snowDepth, snowfield, paving } from './biomes';
 
 it('keeps the snowfield continuous across the headlands and off the football field', () => {
   for (let x = 720; x <= 2080; x += 2)
@@ -20,4 +20,17 @@ it('tapers the dry coast through the eastern blocks and beyond the airport road'
   expect(road.at(-1)).toBe(1);
   expect(Math.abs(aridity(2323, 560) - aridity(2325, 560))).toBeLessThan(0.02);
   expect(paving(2076, 544)).not.toEqual(paving(1124, 86));
+});
+
+it('paints the ridge above the former snow cutoff without missing rows',()=>{
+  const rows=new Set<number>();
+  const surface={
+    fillStyle:'',
+    fillRect(x:number,y:number,w:number,h:number){
+      if(x<=1124 && x+w>1124 && h===4)rows.add(y);
+    },
+    beginPath(){},ellipse(){},fill(){},
+  };
+  snowfield(surface,-1924);
+  for(let y=-1820;y<=-1300;y+=4)expect(rows.has(y)).toBe(true);
 });

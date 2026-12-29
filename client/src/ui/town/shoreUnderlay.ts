@@ -1,3 +1,4 @@
+import { northShallows } from './southBeach';
 import { shoreline } from './geography';
 import { ridgeLand } from './headlands';
 import { districtShore } from './expansion';
@@ -21,6 +22,7 @@ export function shorelinePainter(){
       [5,'#c7bd70'],[3,'#628047'],[1.4,'#38543d']] as const){
       c.strokeStyle=color;c.lineWidth=width;c.stroke(outline);
     }
+    northShallows(c);
     c.restore();
   };
 }

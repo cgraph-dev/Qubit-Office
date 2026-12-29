@@ -1,16 +1,13 @@
+import { mountainBank } from './northernCoast';
 import { ridgeParking } from './parkingPlan';
 
 // Plan units. The southern saddle tucks underneath the existing snow line.
 export const northRidge={x:1112,y:-1140,w:2280,h:1440};
-export const summitShore=
-  'M112 -696 Q18 -794 118 -920 C162 -968 106 -1088 180 -1140 '+
-  'C308 -1196 156 -1356 436 -1460 Q464 -1644 706 -1660 '+
-  'C896 -1692 902 -1916 1192 -1836 Q1364 -1820 1460 -1664 '+
-  'C1568 -1584 1696 -1752 1816 -1540 Q1844 -1428 1996 -1312 '+
-  'C2048 -1276 2056 -1200 2072 -1124 L2032 -1044 L2156 -900 Q2268 -744 2100 -632 '+
+export const summitShore=mountainBank+
+  ' L2032 -1044 L2156 -900 Q2268 -744 2100 -632 '+
   'C2144 -560 2160 -320 1980 -292 Q1612 -208 1388 -268 '+
   'C1200 -268 1072 -254 896 -268 Q524 -324 332 -392 '+
-  'C148 -384 100 -462 96 -540 Q82 -652 112 -696Z';
+  'C148 -384 100 -462 96 -540 C94 -618 159 -647 112 -696Z';
 const basin='Q1028 -956 992 -1064 C938 -1184 1148 -1216 1212 -1156 C1272 -1100 1396 -1220 1440 -1092';
 export const summitLake='M1192 -960 '+basin+' C1488 -976 1292 -900 1192 -960Z';
 // Open at the bridge. Fill closes beneath the planks while the stroke

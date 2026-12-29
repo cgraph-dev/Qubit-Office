@@ -576,10 +576,64 @@ export function northShallows(c:C){
   for(const band of northShelves){c.fillStyle=band.tint;c.fill(band.path)}
 }
 
+// Cull by arc ranges, keeping the previous vertex across adjacent
+// visible ranges so the crests never break at cache or camera edges.
+const waveRanges:{points:typeof tideLine;x0:number;x1:number;y0:number;y1:number}[]=[];
+for(let i=0;i<tideLine.length;i+=96){
+  const points=tideLine.slice(i,i+96);
+  const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+  waveRanges.push({points,x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)});
+}
+export function coastalWaves(c:C,t:number){
+  const view=c.getTransform();
+  const left=-view.e/view.a-36,right=left+c.canvas.width/view.a+72;
+  const top=-view.f/view.d-36,bottom=top+c.canvas.height/view.d+72;
+  const visibleRanges=waveRanges.filter(r=>r.x1>=left && r.x0<=right && r.y1>=top && r.y0<=bottom);
+  if(!visibleRanges.length)return;
+  c.save();
+  c.lineCap=c.lineJoin='round';
+  // Submerged shelves wrap around the rocky spit. Draw only on the
+  // seaward side, leaving the planted bank and boulders untouched.
+  if(left<surfWest+100 && right>4340 && top<1320 && bottom>1060){
+    for(const {path,tint} of tidalShelves()){
+      c.fillStyle=tint;c.fill(path);
+    }
+  }
+  const [bx,by,bw,bh]=deckBounds(channelSpan,5);
+  for(let j=0;j<3;j++){
+    const color=['#ffffffe0','#dcffffaa','#9afff280'][j];
+    c.strokeStyle=color;
+    c.lineWidth=1.5+j*.3;c.beginPath();
+    let connected=false;
+    let previous=-Infinity;
+    for(const range of visibleRanges)for(const {x,y,nx,ny,fade,step:i} of range.points){
+      if(i!==previous+1)connected=false;
+      previous=i;
+      if(x<left||x>right||y<top||y>bottom||fade===0){
+        connected=false;continue;
+      }
+      const phase=i*.09-t*.97+j*2;
+      const swell=Math.sin(i*.18+t*1.6+j)*2+Math.sin(phase)*3;
+      // The north bank has a stone lip. Keep the inner wash outside it
+      // and gradually lower the crest onto the sand at the cape.
+      const lip=Math.min(1,Math.max(0,-i/40));
+      const offset=(i<0?1:fade)*(4+j*10+swell+lip*(6-j*2-.45*swell));
+      const u=x+nx*offset,v=y+ny*offset;
+      if((u>=bx && u<=bx+bw && v>=by && v<=by+bh)||
+         (i>=0 && Math.abs(u-pierAxis)<20)||Math.cos(phase)+1.2<j*.44+2.2*(1-fade)){
+        connected=false;continue;
+      }
+      if(connected)c.lineTo(u,v);else c.moveTo(u,v);
+      connected=true;
+    }
+    c.stroke();
+  }
+  c.restore();
+}
+
 export function southBeachLife(c:C,t:number,night:number){
   const view=c.getTransform();
-  if(view.a*2490+view.e>c.canvas.width||view.f-1550*view.d>c.canvas.height)return;
-  const [bx,by,bw,bh]=deckBounds(channelSpan,5);
+  if(!visible(c,0))return;
   for(const [i,x] of marketSites.entries()){
     if((x+90)*view.a+view.e<0||(x-90)*view.a+view.e>c.canvas.width)continue;
     for(const stall of beachCounters[i]){
@@ -616,38 +670,6 @@ export function southBeachLife(c:C,t:number,night:number){
   c.lineCap='round';c.lineJoin='round';
   const left=-view.e/view.a-36,right=left+c.canvas.width/view.a+72;
   const top=-view.f/view.d-36,bottom=top+c.canvas.height/view.d+72;
-  // Submerged shelves wrap around the rocky spit. Draw only on the
-  // seaward side, leaving the planted bank and boulders untouched.
-  if(left<surfWest+100 && right>4340 && top<1320 && bottom>1060){
-    for(const {path,tint} of tidalShelves()){
-      c.fillStyle=tint;c.fill(path);
-    }
-  }
-  for(let j=0;j<3;j++){
-    const color=['#ffffffe0','#dcffffaa','#9afff280'][j];
-    c.strokeStyle=color;
-    c.lineWidth=1.5+j*.3;c.beginPath();
-    let connected=false;
-    for(const {x,y,nx,ny,fade,step:i} of tideLine){
-      if(x<left||x>right||y<top||y>bottom||fade===0){
-        connected=false;continue;
-      }
-      const phase=i*.09-t*.97+j*2;
-      const swell=Math.sin(i*.18+t*1.6+j)*2+Math.sin(phase)*3;
-      // The north bank has a stone lip. Keep the inner wash outside it
-      // and gradually lower the crest onto the sand at the cape.
-      const lip=Math.min(1,Math.max(0,-i/40));
-      const offset=(i<0?1:fade)*(4+j*10+swell+lip*(6-j*2-.45*swell));
-      const u=x+nx*offset,v=y+ny*offset;
-      if((u>=bx && u<=bx+bw && v>=by && v<=by+bh)||
-         (i>=0 && Math.abs(u-pierAxis)<20)||Math.cos(phase)+1.2<j*.44+2.2*(1-fade)){
-        connected=false;continue;
-      }
-      if(connected)c.lineTo(u,v);else c.moveTo(u,v);
-      connected=true;
-    }
-    c.stroke();
-  }
   if(left<surfWest+44 && right>surfWest-44 && top<surfY(surfWest)+62 && bottom>surfY(surfWest)-62){
     spit??=makeSpit();
     for(const {rock,k,u,v} of spit){

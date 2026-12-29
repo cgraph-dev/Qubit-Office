@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A neve cobre o alto da serra sem cortes retos. A espuma acompanha as curvas da costa e a grama da encosta se mistura à do aeroporto.
 - A maré acompanha o litoral do aeroporto até a enseada do estádio. A passarela ganhou duas faixas de circulação, iluminação e reflexos na água.
 - As ondas agora contornam o mirante e seguem até a praia. O calçadão ganhou curvas suaves e pequenos jardins de pedras junto à água.
 - As enseadas ao sul dos jardins ganharam curvas contínuas, pedras e espuma animada. Ao navegar pelos bancos com as setas, a câmera mantém o assento acima do painel de atividades.

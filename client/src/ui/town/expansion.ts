@@ -311,8 +311,9 @@ export function shoreActivity([x,y,w,h]:readonly number[]) {
   return [x,y-h/4+height/4,384*scale,height] as const;
 }
 
+export const districtCoast = airportBank + lakeShore + eastCape + eastTide + southShore + 'L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 ' + inlet;
 export const districtShore =
-  'M2460 112 Q2421 26 2417 -46 Q2409 -190 2444 -312 C2512 -476 2392 -592 2520 -884 Q2472 -1216 2540 -1340 ' + airportBank + lakeShore + eastCape + eastTide + southShore + 'L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 ' + inlet + 'Z';
+  'M2460 112 Q2421 26 2417 -46 Q2409 -190 2444 -312 C2512 -476 2392 -592 2520 -884 Q2472 -1216 2540 -1340 ' + districtCoast + 'Z';
 
 export const airportLink = 'M2520 144H4036 M2800 144V358 M3712 144V358 M2800 144'+arrivalsCurve;
 

@@ -22,14 +22,14 @@ export function aridity(x: number, y: number) {
   return t * t * (3 - 2 * t);
 }
 
-// A small field of stepped colour and ice shelves, rendered once below
-// paving. Sample only the high shoulder of the northern range.
-export function snowfield(c: C) {
-  const first = -1440, end = -920;
+// Cover the full summit cache. The caller clips the snow to dry land.
+// Leave a full transition band outside each of the oscillating shoulders.
+export function snowfield(c: Pick<C,'fillStyle'|'fillRect'|'beginPath'|'ellipse'|'fill'>, first:number) {
+  const end = -920, left=244, right=2080;
   const palette = ['#6f9c6955','#7aaf993b', '#93b4a857', '#98bfb898', '#b6d2d3cd', '#bedbe5', materials.snow.base];
   for (let y = first; y < end; y += 4) {
-    let last = -1, start = 300;
-    for (let x = 300; x <= 2080; x += 4) {
+    let last = -1, start = left;
+    for (let x = left; x <= right; x += 4) {
       const d = snowDepth(x, y);
       const band = Math.max(-1, Math.min(palette.length - 1, Math.floor((d + 50) / 12)));
       if (band === last) continue;
@@ -42,10 +42,9 @@ export function snowfield(c: C) {
     }
   }
   const rand = mulberry32(materials.snow.seed);
-  for (let i = 0; i < 4600; i++) {
-    const x = Math.floor(310 + rand() * 1740), y = Math.floor(first + rand() * (end-first));
+  for (let i = 0; i < Math.round((end-first)*9); i++) {
+    const x = Math.floor(left + rand() * (right-left)), y = Math.floor(first + rand() * (end-first));
     const w = 2 + rand() * 11, h = 1 + rand() * 2.5;
-    if (y < first - 6 || y > end + 6) continue;
     const d = snowDepth(x, y);
     if (d < -27) continue;
     if (d < 21) {

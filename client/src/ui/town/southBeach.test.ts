@@ -74,7 +74,7 @@ it('fits the parkway trees between the crossing sidewalks and the two public pat
 });
 
 it('carries the tide continuously around the headland and out toward open water',()=>{
-  expect(tideLine[0]).toMatchObject({x:2540,y:-1340,fade:0});
+  expect(tideLine[0]).toMatchObject({x:112,y:-696,fade:0});
   expect(waveLine[0]).toMatchObject({x:5952,y:156,fade:1});
   expect(waveLine.at(-1)?.fade).toBe(0);
   expect(waveLine.filter(p=>p.y<640).every(p=>p.nx>.9)).toBe(true);
@@ -458,6 +458,9 @@ it('carries unbroken high water past the northern terrace into the dune coast',a
   const {northTide}=await import('./southBeachPlan');
   const {seaPaving,eastLimit}=await import('./stadiumPlan');
   const path=track(seaPaving);
+  for(const [x,y] of [[2072,-1124],[2540,-1340],[4564,-184]]){
+    expect(northTide.filter(p=>p.x===x && p.y===y && p.fade===1)).toHaveLength(1);
+  }
   const joint=northTide.length-1;
   expect(tideLine[joint]).toBe(waveLine[0]);
   expect(tideLine.filter(p=>p.step===0)).toHaveLength(1);

@@ -1,3 +1,5 @@
+import { saddleBank } from './northernCoast';
+import { airportMeadow, sandShoulder } from './airportMeadow';
 import { gardenLandings, gardenEdge } from './reservePlan';
 import { timberWalk } from './resortWalk';
 import { coveLanding } from './resortCove';
@@ -11,7 +13,7 @@ import { terminalY,terminalCrossings,airportStop } from './terminalPlan';
 import { tennisGates, seaWalk, seaPaving, seaTerrace, lakeCourts, lakeRim, stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate, lakeSpine, lakeDeckPaths } from './stadiumPlan';
 import { edgedWalk } from './walkEdges';
 import { railing, campusYards, hedge, gardenFence, grove } from './gardenStreets';
-import { northShallows, southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
+import { coastalWaves, southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
 import { eastLimit } from './stadiumPlan';
 import { lakeBridge, coastalBelt, eastCampus, stadiumCrossings, raceDay } from './eastCampus';
 import { campusBuildings } from './campusBuildings';
@@ -32,11 +34,11 @@ import {basin,fountainLayer} from './fountain';
 import { resort, resortLights } from './resort';
 import { districtStyle } from '../../world/layout/roomStyle';
 import { courtyardFurniture, furnish, readingLights, readingTerrace } from './courtyardFurniture';
-import { groundFinish, groundTransition, lotFloor } from '../../art/town/surfaces';
+import { groundFinish, lotFloor } from '../../art/town/surfaces';
 import { tools } from '../../world/render/drawingTools';
-import { bed, seat, turf } from '../../art/town/horticulture';
+import { bed, seat } from '../../art/town/horticulture';
 import { gardenPavilions } from './gardenPavilions';
-import { strokeStadiumRoads, parkingRows, gardenEntries, campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
+import { strokeStadiumRoads, parkingRows, gardenEntries, campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, districtCoast, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { memorialGarden } from './sanctuary';
 
@@ -83,16 +85,19 @@ export function districtGround(layers: StreetLayer[]) {
     y: 704,
     paint(c, t, _doors, night) {
       const m = c.getTransform();
-      if (2320 * m.a + m.e > c.canvas.width) return;
       c.save();
       c.scale(2, 2);
-      districtLife(c, t, night ?? 0);
-      raceDay(c,t,night??0);
-      southBeachLife(c,t,night??0);
+      coastalWaves(c,t);
+      if (2320 * m.a + m.e <= c.canvas.width) {
+        districtLife(c, t, night ?? 0);
+        raceDay(c,t,night??0);
+        southBeachLife(c,t,night??0);
+      }
       c.restore();
     },
   });
   const shore = new Path2D(districtShore);
+  const exposed=new Path2D(saddleBank+" "+districtCoast);
   const dunePath=new Path2D();
   const walks = new Path2D(),porches=new Path2D();
   for (const line of [...avenues,...stadiumTrails]) {
@@ -192,25 +197,13 @@ export function districtGround(layers: StreetLayer[]) {
     c.lineJoin = c.lineCap = 'round';
     c.save();
     c.clip(shore);
-    turf(c,2280,-headlandNorth,eastLimit-2280,1704+headlandNorth);
-    // Tint only the inland shoulder, after the opaque meadow. Painting
-    // this below turf used to erase the transition across the whole island.
-    c.save();
-    // The upstream side continues into the saddle. The beach tint
-    // should not leave a second outline on the grass beside the river.
-    const outer=new Path2D();outer.rect(2280,-headlandNorth,eastLimit-2280,1704+headlandNorth);
-    outer.rect(2300,-1400,270,1512);
-    c.clip(outer,'evenodd');
-    c.strokeStyle=groundTransition(c,'meadow','sand',23);
-    for(const width of [38,22,10]){
-      c.lineWidth=width; c.globalAlpha=.24; c.stroke(shore);
-    }
-    c.restore();
+    airportMeadow(c);
+    // Trace only the open coast. The western closing edge runs inland.
+    sandShoulder(c,exposed);
     const [fx,fy,fw,fh]=expanded.park;
     lotFloor(c,'grass',fx-fw/2-14,fy-fh-14,fw+28,fh+28,14);
     grove(c,4400,652,4510,690);
     c.restore();
-    northShallows(c);
     southBeachGround(c);
     coastalBelt(c,shore,walks);
     eastCampus(c);

@@ -1,3 +1,4 @@
+import { mountainBank } from './northernCoast';
 import { deckMask } from './deckProfile';
 import { gardenLights } from './valley';
 import { bluffLights } from './hillPlan';
@@ -96,7 +97,7 @@ export function* buildSummit(layers: StreetLayer[]){
   grade.addColorStop(0,'#426969');grade.addColorStop(.55,'#325840bb');grade.addColorStop(1,'#69953400');
   c.fillStyle=grade;c.fill(land);
   // Snow depth follows the terrain contours across the full slope.
-  snowfield(c);
+  snowfield(c,top);
   c.restore();
   // The headlands continue this channel to the lower lake.
   c.lineCap='butt';
@@ -125,9 +126,9 @@ export function* buildSummit(layers: StreetLayer[]){
   trail.addPath(feeders);
   c.restore();
   // Only terrain paint is shoreline-clipped. Roots are checked against the
-  // bank below, but the tops of upright pines can project over the beach.
+  // full exposed bank so the moving wash cannot cross an upright crown.
   village(c);
-  const room=canopyClearance(c,[{path:deckMask(summitBridges),radius:2,solid:true},{path:trail,radius:11},{path:river,radius:28},
+  const room=canopyClearance(c,[{path:new Path2D(mountainBank),radius:3},{path:deckMask(summitBridges),radius:2,solid:true},{path:trail,radius:11},{path:river,radius:28},
     {path:lake,radius:6,solid:true}]);
   const lowerSlope=new Path2D(ridgeLand);
   const clearLowerSlope=canopyClearance(c,[{path:lowerSlope,radius:2,solid:true}]);

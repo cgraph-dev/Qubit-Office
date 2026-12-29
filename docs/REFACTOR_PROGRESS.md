@@ -1797,3 +1797,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Focused checks passed 364 tests across 18 suites. Reviewed 12 day/night pairs, two alternate wave phases and three live crossing frames in Chrome. Initial captures exposed foam on treetops and a grass seam by the runway.
 - [x] Both TypeScript projects passed. The corrected captures show clear crowns and a softer grass join. A faint texture boundary remains at the saddle. See ~/Projects/Qubit-City-Review/map-audit/verges/northPass.zip.
 - [ ] Physical devices, unsampled shoreline joins and a whole-island visual review remain open.
+
+### 2026-12-29 · Mountain coast and runway meadow
+- [x] Replace the rectangular sand mask and hillside tint with a shared coastal stroke and world-aligned meadow. Trace the same bank for foam and crown clearance from the western slope through the airport.
+- [x] Correct the western tip and the horizontal snow cutoff seen in the initial captures. Cover every snow row in the high ridge regression and require a single fully exposed sample at each bank join.
+- [x] 369 tests passed in 20 focused suites. Client and server type checks passed after narrowing the snow painter's context type. Inspected 25 day/night view pairs and six additional wave phases. Initial and revised captures, comparison and logs are in ~/Projects/Qubit-City-Review/map-audit/verges/ridgeTide.zip.
+- [ ] Review remaining western lowland shore and road transitions beyond the mountain toe. Whole-island and physical-device verification remain open.

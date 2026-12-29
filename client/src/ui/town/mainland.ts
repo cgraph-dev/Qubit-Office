@@ -1,3 +1,6 @@
+import { saddleBank as northBank } from './northernCoast';
+import { airportBank } from './stadiumPlan';
+import { airportMeadow, sandShoulder } from './airportMeadow';
 import { stemClearance } from './saddleForest';
 import { coversTramDeck } from './throughTram';
 import { resortDeck } from './expansion';
@@ -16,7 +19,6 @@ import { groundTiles } from './groundTiles';
 type C=CanvasRenderingContext2D;
 // Open ends lie inland. Only exposed banks get surf, so an old shore
 // cannot leave a pair of sand stripes running through the new woodland.
-const northBank='M2072 -1124 C2116 -914 2364 -876 2448 -1136 Q2482 -1270 2540 -1340';
 const inletBank='L2448 -60 L2417 -46 Q2415 -84 2388 -88 Q2342 -130 2232 -88';
 // A single southern bluff backs the four slips. The yacht club and
 // lighthouse form its two outer points, with open sea between them.
@@ -106,29 +108,19 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
     if(index===0){
       const slope=c.createLinearGradient(0,-1650,0,-800);
       slope.addColorStop(0,'#426969');slope.addColorStop(.55,'#325840bb');slope.addColorStop(1,'#69953400');
-      c.save();c.clip(land);c.fillStyle=slope;c.fillRect(x,y,w,h);
-      const forestLight=c.createLinearGradient(2390,0,2540,0);
-      forestLight.addColorStop(0,'#82ac5900');forestLight.addColorStop(1,'#81b556');
-      // Match the slope fade at -800 instead of cutting the light off
-      // along a horizontal line behind the windbreak.
-      c.fillStyle=forestLight;
-      for(let v=y;v< -800;v+=2){
-        c.globalAlpha=Math.min(1,(-800-v)/150);
-        c.fillRect(2390,v,172,2);
-      }
-      // The airport meadow continues under this tile. Fade only the
-      // overlapping grass, before trees and paths are drawn. Start with
-      // zero overlap at the headland tip and widen along its inland edge.
+      c.save();c.fillStyle=slope;c.fill(land);
+      // Replace the opaque mountain grade with the airport's actual
+      // meadow in the overlap. Do this before painting upright scenery.
+      const blend=c.createLinearGradient(2350,0,2536,0);
+      blend.addColorStop(0,'#0000');blend.addColorStop(1,'#000');
       c.globalCompositeOperation='destination-out';
-      for(let v=-1340;v< -1000;v+=2){
-        const edge=2540+(v+2+1340)/17;
-        const overlap=Math.min(42,Math.max(0,v+1304)*.31);
-        if(!overlap)continue;
-        const fade=c.createLinearGradient(edge-overlap,0,edge,0);
-        fade.addColorStop(0,'#0000');fade.addColorStop(1,'#000');
-        c.globalAlpha=Math.min(1,(-1000-v)/120);
-        c.fillStyle=fade;c.fillRect(edge-overlap,v,overlap,2);
-      }
+      c.fillStyle=blend;
+      c.fillRect(2350,y,216,h);
+      c.clip(land);
+      c.globalCompositeOperation='destination-over';
+      // Lay the sand behind the fading grade but in front of the turf.
+      sandShoulder(c,new Path2D(northBank+' '+airportBank));
+      airportMeadow(c);
       c.restore();
     }
     c.lineJoin='round';
