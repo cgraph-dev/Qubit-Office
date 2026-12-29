@@ -72,7 +72,6 @@ export function southBeachGround(c:C){
   const edge=new Path2D(beachLine);
   const gradient=c.createLinearGradient(0,1000,0,1480);
   gradient.addColorStop(0,'#e1ba76');gradient.addColorStop(.24,'#f3d09a');gradient.addColorStop(.75,'#ffe0a2');gradient.addColorStop(1,'#eeb976');
-  c.fillStyle=gradient;c.fill(sand);
   c.lineJoin='round';
   function band(width:number,color:string){
     const wash=c.createLinearGradient(surfWest,surfY(surfWest),5952,156);
@@ -81,6 +80,7 @@ export function southBeachGround(c:C){
     c.lineWidth=width;c.strokeStyle=wash;c.stroke(edge);
   }
   band(68,'#45e2d844');band(38,'#9bfff196');
+  c.fillStyle=gradient;c.fill(sand);
   c.save();c.clip(sand);
   band(46,'#dfad70');band(30,'#ce955c');band(18,'#f1c784');
   c.restore();
@@ -97,7 +97,8 @@ export function southBeachGround(c:C){
       oval(u,v,1.5,.9,n%3?'#ffe9b8':'#e98e67');
     }
     if(y<495||y>1060||x<5800)continue;
-    const u=x-43*nx,v=y-43*ny;
+    const setback=36+debris()*29;
+    const u=x-setback*nx,v=y-setback*ny;
     if([...dunePalms,...duneShades].some(p=>Math.hypot(p.x-u,p.y-v)<50))continue;
     oval(u,v+1,12,3,'#b17f4255');
     for(let k=-8;k<=8;k++){
