@@ -1,3 +1,5 @@
+import { groundPitch } from '../../art/town/projection';
+import { lamp } from '../../art/town/lamp';
 import { tideBridges } from './reservePlan';
 import { coastalLeg, coastalPose } from './yacht';
 
@@ -13,7 +15,9 @@ function latitude(y:number){
 }
 export const spans=tideBridges.map(([left,y,right])=>{
   const mid=(left+right)/2;
-  const start=latitude(y-37),end=latitude(y+52);
+  // Allow the bow to clear the moving tip on the bend as well as
+  // the fixed deck. The return journey needs the same margin.
+  const start=latitude(y-46),end=latitude(y+52);
   const reverse=2*coastalLeg-4;
   return {left,right,mid,y,windows:[[start,end],[reverse-end,reverse-start]]};
 });
@@ -36,53 +40,108 @@ export function tideTraffic(t:number){
     if(Math.abs(p.y/2-y)>10)return false;
     const now=p.x/2-mid,next=p.route[0]/2-mid;
     // Keep both exits open to people already on the moving portion.
-    return (now<=-42&&next> -42)||(now>=42&&next<42);
+    return (now<=-signal&&next> -signal)||(now>=signal&&next<signal);
   });
 }
 
-export function paintLifts(c:CanvasRenderingContext2D,t:number){
+type Brush=CanvasRenderingContext2D;
+const hinge=38, signal=42;
+
+// Leave the last ten units level with the path. Both lower approaches
+// turn immediately, so no rail or raised lip should cross their mouths.
+function fixedDeck(c:Brush,end:number){
+  const count=Math.round((end-hinge)/4), pitch=(end-hinge)/count;
+  c.fillStyle='#513340';c.fillRect(hinge,-9,end-hinge,20);
+  for(let i=0;i<count;i++){
+    const u=hinge+i*pitch;
+    c.fillStyle=i%2?'#c68450':'#d99b60';c.fillRect(u,-8,pitch-.35,16);
+    c.fillStyle='#fed194';c.fillRect(u,-8,.75,16);
+    c.fillStyle='#704337';
+    for(const v of [-7,6])c.fillRect(u+pitch/2,v,.9,1);
+  }
+  const last=end-10;
+  for(const v of [-9,9]){
+    c.fillStyle='#2d263c';c.fillRect(signal,v-2,last-signal,3);
+    c.fillStyle='#e3a15e';c.fillRect(signal,v-1.6,last-signal,1.3);
+    c.fillStyle='#ffe0a2';c.fillRect(signal,v-1.6,last-signal,.5);
+    for(let u=last;u>signal+3;u-=9){
+      c.fillStyle='#32273c';c.fillRect(u-1.5,v-3,3,5);
+      c.fillStyle='#995035';c.fillRect(u-1,v-2,2,3);
+      c.fillStyle='#ffd28c';c.fillRect(u-1,v-2.8,2,1.2);
+    }
+  }
+  // Brass grip strips mark the waiting line on the stationary part.
+  for(const x of [signal+1,signal+2.6]){
+    c.fillStyle='#ffde8c';c.fillRect(x,-7,.7,14);
+  }
+}
+
+function bridgeLights(c:Brush,t:number,night:number,closed:boolean){
+  const color=closed?'#ff6043':'#74ffc1';
+  const power=closed ? .83+.17*Math.sin(t*7) : .8;
+  for(const v of [-10,10]){
+    c.fillStyle='#21293a';c.fillRect(signal-2,v-8,4,10);
+    c.fillStyle='#778196';c.fillRect(signal-1,v-3,.9,4);
+    c.fillStyle=color;c.fillRect(signal-1.6,v-7,3.2,3);
+    c.fillStyle='#fff5ca';c.fillRect(signal-1.2,v-6.7,1.8,.7);
+    lamp(c,signal,v-5.5,9,night*power,closed?'rose':'mint');
+  }
+  if(night<=0)return;
+  // A short broken reflection on the channel side of each masonry pier.
+  c.save();
+  c.fillStyle=color;
+  for(let i=0;i<6;i++){
+    const wave=Math.sin(3*t+i*1.7);
+    c.globalAlpha=night*power*(.54-.07*i);
+    c.fillRect(30+wave,16+i*1.8,4+wave,.9);
+  }
+  c.restore();
+}
+
+export function paintLifts(c:Brush,t:number,night:number){
   for(const span of spans){
     const {mid,y,left,right}=span;
     const {lift,closed}=liftState(span,t);
     const angle=lift*1.46;
-    const reach=38*Math.cos(angle),rise=48*Math.sin(angle);
+    const reach=hinge*Math.cos(angle),rise=hinge*Math.sin(angle)/groundPitch;
     c.save();c.translate(mid,y);
     for(const side of [-1,1]){
       c.save();c.scale(side,1);
       const end=side<0?mid-left:right-mid;
-      c.fillStyle='#063c554d';c.fillRect(38-reach,1,reach+7,15);
+      // Project the shadow from the fixed pivot. Vary the tip with
+      // height so the shadow no longer slides as a detached rectangle.
+      c.save();
+      c.translate(hinge,0);
+      c.transform(-reach/hinge,rise*.29/hinge,0,1,0,0);
+      for(let j=0;j<4;j++){
+        c.fillStyle='#063c5517';
+        c.fillRect(0,-5+j,hinge,18);
+      }
+      c.restore();
       // Fixed landings, masonry pivots and a hinged timber leaf.
       c.fillStyle='#303046';c.fillRect(34,-12,9,29);
       c.fillStyle='#867571';c.fillRect(35,-11,7,25);
       c.fillStyle='#eed1a1';c.fillRect(35,-11,7,2);
-      c.fillStyle='#513340';c.fillRect(38,-9,end-38,20);
-      c.fillStyle='#d19960';c.fillRect(38,-8,end-38,16);
-      for(let x=39;x<end;x+=4){
-        c.fillStyle='#855034';c.fillRect(x,-8,.9,16);
-        c.fillStyle='#fed194';c.fillRect(x+1,-8,.7,16);
-      }
+      fixedDeck(c,end);
       c.lineJoin='round';
-      c.beginPath();c.moveTo(38,7);c.lineTo(38-reach,7-rise);
-      c.lineTo(38-reach-3*lift,11-rise);c.lineTo(38,11);c.closePath();
+      c.beginPath();c.moveTo(hinge,7);c.lineTo(hinge-reach,7-rise);
+      c.lineTo(hinge-reach-3*lift,11-rise);c.lineTo(hinge,11);c.closePath();
       c.fillStyle='#955333';c.fill();c.strokeStyle='#35293a';c.lineWidth=1.3;c.stroke();
-      c.save();c.translate(38,0);c.transform(-reach/38,-rise/38,0,1,0,0);
-      c.fillStyle='#532f2a';c.fillRect(0,-10,38,19);
-      for(let x=0;x<38;x+=3.8){
+      c.save();c.translate(hinge,0);c.transform(-reach/hinge,-rise/hinge,0,1,0,0);
+      c.fillStyle='#532f2a';c.fillRect(0,-10,hinge,19);
+      for(let x=0;x<hinge;x+=3.8){
         c.fillStyle='#c77c48';c.fillRect(x,-8,3.4,16);
         c.fillStyle='#fec686';c.fillRect(x,-8,1,16);
       }
       for(const row of [-9,7]){
-        c.fillStyle='#e7ad62';c.fillRect(0,row,38,1.3);
-        for(let x=2;x<38;x+=11){
+        c.fillStyle='#e7ad62';c.fillRect(0,row,hinge,1.3);
+        for(let x=2;x<hinge;x+=11){
           c.fillStyle='#55333b';c.fillRect(x,row-3,2,5);
           c.fillStyle='#ffe296';c.fillRect(x,row-3,2,1.4);
         }
       }
       c.restore();
-      for(const v of [-10,10]){
-        c.fillStyle='#21293a';c.fillRect(40,v-8,4,10);
-        c.fillStyle=closed?'#ff6043':'#74ffc1';c.fillRect(40.4,v-7,3.2,3);
-      }
+      bridgeLights(c,t,night,closed);
       c.restore();
     }
     c.restore();

@@ -206,3 +206,11 @@ it('keeps the full lamp head and stem away from the seawall rescue rings',()=>{
     expect(p.y<ring-4 || p.y-11>ring+4).toBe(true);
   }
 });
+
+it('reserves the approach turns and signals at both lifting bridges',async()=>{
+  const {tideBridges}=await import('./reservePlan');
+  for(const [left,y,right] of tideBridges){
+    expect(lightSites().filter(p=>p.x>=left-12 && p.x<=right+36 &&
+      p.y>=y-10 && p.y-(p.path?11:17)<=y+10)).toEqual([]);
+  }
+});

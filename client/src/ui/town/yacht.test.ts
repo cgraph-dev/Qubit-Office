@@ -123,7 +123,7 @@ it('opens both leaves before either passage and lets pedestrians leave',async()=
     for(let frame=0;frame<60*coastalLeg;frame++){
       const t=frame/30,p=coastalPose(t);
       const state=liftState(span,t);
-      if(Math.abs(p.y-y)<36&&Math.abs(p.x-mid)<60)expect(state.lift).toBe(1);
+      if(p.y>y-46 && p.y<y+52 && Math.abs(p.x-mid)<60)expect(state.lift).toBe(1);
       if(state.lift>0)expect(state.closed).toBe(true);
     }
     for(const side of [-1,1]){

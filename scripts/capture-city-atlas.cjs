@@ -186,6 +186,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['zooShore',3010,520,1.34],['rescueCurb',4100,514,.99],
           ['creekLoop',48,-59,2.1],['creekBirds',144,-78,2.1],['creekNorth',262,-151,1.9],['creekFair',228,-107,.86],['bluffFirst',201,-525,1.85],['bluffSecond',644,-525,1.85],['bluffShore',12,-124,1.08],['ridgeQuarters',370,-344,.43],
           ['customsWalk',196,699,1.76],['customsPier',181,764,3],['portStreet',164,636,1.38],
+          ['northLift',2400,725,2.52],['southLift',2412,1269,2.45],['tideApproach',2472,736,3.2],['liftFork',2348,1280,2.9],
           ['villaThreshold',2016,961,2.6],['villaGrove',2016,1012,1.21],['orchardFront',960,1174,1.48],['tideHedge',1352,1380,1.5],['deltaPines',1690,1088,.93],['eastWindbreak',2296,790,1.44],
           ['marketWest',754,738,3],['produceEast',993,751,3],['marketPier',1008,791,3],['marketLoop',872,733,1.31],
           ['marinaWall',738,744,2.52],['marinaExit',740,658,3.8],['marinaLights',522,666,3],['marinaLanding',716,687,2.45],['marinaBay',620,686,1.35],
@@ -265,6 +266,16 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
             if(name.endsWith('Parking')||name==='airportWest'||name==='cityCourt')city.parking.advance(3,[]);
             c.reset();paint(x,y,t,'none',hour,z);
             frames[name+'-'+label]=canvas.toDataURL();
+            if(label==='day' && (name==='northLift'||name==='southLift')){
+              const [outbound,inbound]=town.spans[Number(name==='southLift')].windows;
+              for(const [stage,time,h,sky] of [
+                ['rise',outbound[0]-1,12,''],['pass',outbound[1]-1.2,12,''],
+                ['return',(inbound[0]+inbound[1])/2,22,'rain'],['close',inbound[1]+1,22,''],
+              ]){
+                c.reset();paint(x,y,time,'none',h,z,false,sky);
+                frames[name+'-'+stage]=canvas.toDataURL();
+              }
+            }
             if(label==='day' && ['villaThreshold','villaGrove','tideHedge','marketWest','produceEast','marketPier','marinaExit','marinaLights','marinaLanding','freightPad','freightEdge','freightTurn','lightJetty','lagoonSpan','produceGate','farmRide','farmCross','millDoor','millSweep','stallRows','duckWest','duckEast','gardenSeam','gardenSeat','bluffRocks','bluffTrees','bluffCrest','quayEast','slipTips','sailingDeck','tramBorder','pierRails','tideEast','tidePier','resortSurf','fishingDeck','squareWalk','streamBend'].includes(name)){
               for(const sky of ['','rain','fog','snow']){
                 c.reset();paint(x,y,t+.85,'none',hour,z,false,sky);
