@@ -1429,3 +1429,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome views at 7233df8b and 03a796fc. Five locations, 26 frames per version including four motion and weather samples. See ~/Projects/Qubit-City-Review/map-audit/verges/produceLoop.zip and produceLoop-comparison.jpg.
 - [x] 446 tests across 48 suites, typecheck and production build passed. Geography, sidewalk, mainland and fleet passed after route changes and before final ring and lantern placement.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · Southern groves and villa approach
+- [x] Sorted delta trees by their roots across planting passes. Reserved dry ground, paths, fences and lamp wells. Opened railings around the planters and moved east palms after visual review.
+- [x] Compared Chrome samples from f89e9650 and 056fd290 across six locations. Captured 24 frames per version including three locations with motion and weather. See ~/Projects/Qubit-City-Review/map-audit/verges/groveRun.zip and groveRun-comparison.jpg.
+- [x] 447 tests in 48 suites, typecheck and production build passed. Geography, sidewalk, mainland and fleet passed before final planting and stone edging adjustments.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.

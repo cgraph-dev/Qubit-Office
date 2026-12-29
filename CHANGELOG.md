@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As árvores do delta respeitam a profundidade dos bosques e as margens. A entrada da mansão ganhou canteiros, grades e uma transição de pedra para a trilha.
 - A feira ganhou acesso direto aos dois píeres da marina. Os postes e a boia do lado leste deixam a passagem livre.
 - A passarela da marina agora chega à calçada da parada. Os postes deixam livres as boias e a passagem junto ao cais.
 - O cais ganhou faixas para os carregadores e áreas demarcadas para os carrinhos. Boias e bandeiras ficam voltadas para a água.
