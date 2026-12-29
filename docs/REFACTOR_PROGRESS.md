@@ -1501,3 +1501,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Moved the planter off the diagonal after inspection. Compared Chrome samples for 22ed5ac9 and 373c920b. Six views and 28 frames per version in ~/Projects/Qubit-City-Review/map-audit/verges/rimRun.zip and rimRun-comparison.jpg.
 - [x] 461 tests across 48 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · South Beach pier lookout
+- [x] Continue the jetty decking onto the lookout, connect side rails around the open entry, add piles, corner lights and water reflections. Route agents from the promenade to both seats using the shared deck coordinates.
+- [x] Moved the shadow and reflection clear of the entrance rails after inspection. Compared Chrome samples for 262c0e2d and be6415c6. Six views and 32 frames per version in ~/Projects/Qubit-City-Review/map-audit/verges/pierRun.zip and pierRun-comparison.jpg.
+- [x] 462 tests across 48 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.

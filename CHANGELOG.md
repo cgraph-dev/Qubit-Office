@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O mirante do píer da Praia Sul ganhou guarda-corpos, pilares e quatro lanternas com reflexos na água. Os dois bancos continuam acessíveis.
 - O acesso leste à praia ganhou calçamento contínuo, jardim iluminado e dois bancos. A cor da água rasa agora fica no mar.
 - Um caminho junto às quadras liga a travessia ao lago por um jardim iluminado com dois bancos.
 - As três quadras de tênis ganharam redes, alambrados, iluminação e acessos ligados à calçada, com dois novos bancos.
