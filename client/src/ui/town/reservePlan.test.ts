@@ -128,3 +128,18 @@ it('keeps both flocks and their wakes clear of the banks, lilies and other ducks
     }
   }
 });
+
+it('reserves the complete turning circle and leaves the stall roofs clear of fences',async()=>{
+  const {millFields,millRotor,farmStalls}=await import('./reservePlan');
+  for(const [x,y,w,h] of millFields){
+    const left=x-2,right=x+w+2,top=y-6,bottom=y+h+5;
+    for(const [u,v] of farmMills){
+      const hub=v-millRotor.hub;
+      const gap=Math.hypot(Math.max(0,left-u,u-right),Math.max(0,top-hub,hub-bottom));
+      expect(gap).toBeGreaterThan(Math.hypot(millRotor.span,millRotor.sail)+3);
+    }
+    for(const [u,v] of farmStalls){
+      expect(u+18<left||u-18>right||v-36>bottom||v+4<top).toBe(true);
+    }
+  }
+});

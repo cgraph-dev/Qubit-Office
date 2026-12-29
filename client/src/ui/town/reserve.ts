@@ -14,7 +14,9 @@ import { groundTiles } from './groundTiles';
 import { streetProp } from './streetProps';
 import { datePalm } from './regional';
 import { gull } from './seaLife';
-import { farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,lagoonRails,farmLights,gardenSeatWalk,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
+import { windowFrame } from './windowFrame';
+import { tools } from '../../world/render/drawingTools';
+import { millFields,millRotor,farmStalls,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,lagoonRails,farmLights,gardenSeatWalk,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -116,16 +118,74 @@ function mill(c:C,x:number,y:number){
     ['M6 -48H10L16 -2H8Z','#bf9173'],['M-18 -44L-2 -63H3L18 -44Z','#432f41'],
     ['M-14 -46L0 -61L13 -46Z','#b6463b'],['M-14 -46L0 -61L-3 -46Z','#ed854a'],
   ]){c.fillStyle=hue;c.fill(new Path2D(path));}
-  c.fillStyle='#483444';c.fillRect(-5,-15,10,15);c.fillRect(-20,-23,40,3);
-  c.fillStyle='#905336';c.fillRect(-3,-13,6,13);
-  for(const a of [-9,4]){
-    c.fillStyle='#27304a';c.fillRect(a,-33,6,8);c.fillStyle='#ffce72';c.fillRect(a+1,-32,4,5);
+  const {box}=tools(c);
+  // Narrow the horizontal courses with the taper of the tower.
+  for(let h=4;h<44;h+=4){
+    const r=16-h*.125;
+    box(-r,-h,2*r,.75,'#985f414a');
+    box(-r,-h+.75,2*r,.6,'#fffbd880');
+  }
+  for(let i=0;i<4;i++){
+    const r=3+3*i;
+    box(-r,-58+i*4,2*r,1,'#943c36');
+    box(-r,-57+i*4,r,1,'#ffb566');
+  }
+  for(const h of [-45,-22]){
+    const r=h===-45?18:20;
+    box(-r,h,2*r,3,'#392c40');
+    box(1-r,h+.4,2*r-2,1,'#edb86a');
+    box(4-r,h+3,2*r-8,1.4,'#814c436b');
+  }
+  for(const x of [-10.5,3.5]){
+    windowFrame(c,'farm',x,-34,7,10,(a,b,w,h)=>{
+      box(a,b,w,h,'#416283');
+      box(a,b,w,h*.4,'#96d0da');
+      box(a+1,b,.7,h,'#d7f3ff78');
+    });
+    box(x-.5,-24,8,1,'#543740');
+  }
+  box(-7,-16,14,16,'#3a2a3d');
+  box(-5,-14,10,14,'#975032');
+  for(const a of [-4,-1,2])box(a,-13,1.7,12,'#c37440');
+  box(-5,-13,10,3,'#293c51');
+  box(-4,-12,8,1,'#f8cb74');
+  box(2,-7,1.5,2,'#ffdc83');
+  box(-8,-17,16,2,'#573341');
+  box(-7,-17,14,.8,'#ffc079');
+  for(const a of [-10,10]){
+    box(a-1.6,-13,3.2,5,'#392e40');
+    box(a-.9,-12,1.8,3,'#ffcf76');
   }
   c.restore();
 }
+
+function turnMill(c:C,x:number,y:number,t:number,night:number){
+  const {box,oval}=tools(c);
+  const {hub,span,sail}=millRotor;
+  for(const a of [-10,10])lamp(c,x+a,y-10,10,night*.84);
+  c.save();
+  c.translate(x,y-hub);
+  const speed=x<1100?.46:.39;
+  c.rotate(t*speed+x);
+  for(let j=0;j<4;j++){
+    c.rotate(Math.PI/2);
+    box(-1,-span,2,span,'#452e40');
+    box(0,-span,.55,span,'#c4824e');
+    box(1,-span,sail-1,24,'#553546');
+    box(1,-span+1,sail-2,22,'#fff0c2');
+    box(sail-2,-span+1,1,22,'#d6a169');
+    for(let i=1;i<6;i++)box(1,-span+4*i,sail-1,.85,'#a66645');
+    box(1,-span+1,sail-2,2,'#cd513c');
+  }
+  oval(0,0,3.2,3.2,'#462d39');
+  oval(0,0,2.2,2.2,'#db873e');
+  oval(-.45,-.5,1.1,1.1,'#ffedab');
+  c.restore();
+}
+
 function horticulture(c:C){
   const rnd=mulberry32(557);
-  for(const [x,y,w,h] of [[1016,1160,104,40],[1136,1156,80,40],[1280,1260,152,52],[1280,1412,152,44]]){
+  for(const [x,y,w,h] of millFields){
     c.fillStyle='#534437';c.fillRect(x-2,y-2,w+4,h+4);
     c.fillStyle='#935739';c.fillRect(x,y,w,h);
     for(let v=y+4;v<y+h;v+=8){
@@ -254,7 +314,7 @@ export function* buildDelta(){
   }
   // Orchard windbreaks flank the grain rows. Keep both mills and the
   // approaches to the bridges free of branches.
-  for(const [x,y,count] of [[898,1174,3],[1016,1144,4],[1312,1196,7],[1104,1524,7]]){
+  for(const [x,y,count] of [[898,1174,3],[1016,1136,4],[1312,1196,7],[1104,1524,7]]){
     for(let i=0;i<count;i++)plant(x+i*18,y+Math.sin(i)*4,.65+random()*.17,false);
   }
   for(const [x,y] of reedIslets){
@@ -287,22 +347,12 @@ export function reserveLife(c:C,t:number,north:boolean,night:number){
     c.restore();
   }else{
     for(const [i,stall] of quayStalls.slice(6,10).entries()){
-      c.save();c.translate(1036+i*45,1229);
+      c.save();c.translate(...farmStalls[i]);
       drawStall(c,stall);
       stallMotion(c,stall,t,night);
       c.restore();
     }
-    for(const [x,y] of mills){
-      c.save();c.translate(x,y-43);c.rotate(t*.46+x);
-      for(let j=0;j<4;j++){
-        c.rotate(Math.PI/2);
-        c.fillStyle='#533244';c.fillRect(-1,-30,2,31);
-        c.fillStyle='#f6d79d';c.fillRect(1,-29,6,21);
-        c.fillStyle='#986141';for(let i=-29;i<-7;i+=5)c.fillRect(1,i,6,1);
-      }
-      c.fillStyle='#eb9455';c.fillRect(-2,-2,4,4);
-      c.restore();
-    }
+    for(const [x,y] of mills)turnMill(c,x,y,t,night);
     for(let i=0;i<5;i++)gull(c,1750+Math.cos(.13*t)*222+19*i,1312+64*Math.sin(t*.26)+i*8,t*7+i,.78);
     for(const [a,b] of deltaLights){
       c.fillStyle='#44333a';c.fillRect(a-1,b-6,2,6);

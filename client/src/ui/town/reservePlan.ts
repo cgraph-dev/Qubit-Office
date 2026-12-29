@@ -30,6 +30,11 @@ export const lagoons=[
 // Both doorways have a short landing off a through path. Keep the
 // rotor, entrance and chart anchored to the same mill coordinates.
 export const farmMills=[[1352,1380],[972,1176]] as const;
+// Include the full diagonal sweep of the outer canvas corner, not just
+// the length of the spar. Fence posts extend five units below each plot.
+export const millRotor={hub:43,span:30,sail:7};
+export const millFields=[[1016,1154,104,32],[1136,1154,80,32],[1280,1260,152,36],[1280,1412,152,44]] as const;
+export const farmStalls=Array.from({length:4},(_,i)=>[1036+i*45,1229] as const);
 export const millWalks=[
   [868,1192,972,1192,972,1240],
   [1248,1392,1464,1392],
