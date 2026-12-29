@@ -189,6 +189,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['eastLoop',5800,192,1.56],['eastSeats',5778,142,3.8],['eastRamp',5744,245,3],['eastDune',5912,190,3.4],
           ['gateLoop',4616,170,1.8],['gateSeats',4616,126,3.8],['gateBend',4656,244,3],['gateGreen',4616,180,4],
           ['tennisPark',4336,180,.92],['tennisNet',4316,184,2.4],['tennisGates',4296,292,2],['tennisNorth',4380,68,1.9],
+          ['lakePorches',4872,520,1.58],['lakeHedge',5518,516,1.58],
+          ['lakeCornerWest',4790,618,2.1],['lakeCornerEast',5610,618,2.1],
           ["lakeDeckWest",5060,552,2.52],["lakeDeckEast",5340,552,2.52],["lakeBridge",5200,550,1.04],
           ['seaTerrace',5200,176,1.94],['lakeIn',4992,280,2],['lakeOut',5350,287,2.25],
           ['courtEast',5716,408,1.98],['courtWest',4684,408,1.98],['courtSouth',5670,528,1.85],

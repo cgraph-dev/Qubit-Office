@@ -128,9 +128,11 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     }
     if(parkGardens.some(g=>x>=g.left-5 && x<=g.right+5 &&
         ((y>=g.rear && cap<=g.front)||(y>=g.top && cap<=g.bottom))))return;
-    if(path && lakeGardens.some(({gate,turn,aisle})=>
-      x>=Math.min(gate,turn)+15 && x<=Math.max(gate,turn)-15 &&
-      y>=574 && cap<=aisle-23))return;
+    // Porch sconces and garden lamps serve this entire block. Automatic
+    // path spacing would put poles in the front fences and on the benches.
+    if(path && lakeGardens.some(({gate,turn,side,lights})=>
+      (x-gate)*side>=-28 && (x-turn)*side<=28 && y>=372 && y<=698 &&
+      !lights.some(([a,b])=>x===a&&y===b)))return;
     if(campusRoad(x,y,18,y-cap))return;
     if(bikes.some(b=>x>=b.left-4 && x<=b.right+4 && cap<=b.y+3 && y+2>=b.y-3))return;
     if(wings.some(b=>x>=b.left && x<=b.right && y+2>=b.top && cap<=b.bottom))return;
@@ -176,6 +178,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     place(gate+20,324,true);
   }
   for(const [x,y] of [...seaTerrace.lights,...rimGardens.flatMap(g=>g.lamps)])place(x,y,true);
+  for(const {lights} of lakeGardens)for(const [x,y] of lights)place(x,y,true);
   for(const {mid,aisle} of lakeCourts){
     for(const d of [-1,1])place(mid+d*42,aisle-18,true);
     place(mid-36*Math.sign(mid-lakeAxis),aisle+192,true);

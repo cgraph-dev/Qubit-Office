@@ -512,7 +512,12 @@ function lakePark(c:C){
   }
   // Frame the seating bays with a common back rail and two planted
   // wings. The main walk and both bench spurs are paved by districtGround.
-  for(const {gate,turn,side,seats,aisle} of lakeGardens){
+  for(const {gate,turn,side,seats,aisle,verge} of lakeGardens){
+    // Offset the lower plants as the diagonal rim widens away from the lane.
+    const border=verge+side*9;
+    hedge(c,verge,598,border,640);
+    bed(c,border-8,650,16,side<0?1:2);
+    gardenFence(c,border-10,border+10,655);
     const l=Math.min(gate,turn)+21,r=Math.max(gate,turn)-21;
     const back=580,front=aisle-29;
     hedge(c,l,back,l,front);

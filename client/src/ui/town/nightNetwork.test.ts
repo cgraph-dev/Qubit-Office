@@ -214,3 +214,14 @@ it('reserves the approach turns and signals at both lifting bridges',async()=>{
       p.y>=y-10 && p.y-(p.path?11:17)<=y+10)).toEqual([]);
   }
 });
+
+it('lights both lake banks without poles on cottage fences or bench approaches',async()=>{
+  const {lakeGardens}=await import('./stadiumPlan');
+  const sites=lightSites();
+  for(const {gate,side,turn,lights} of lakeGardens){
+    const block=sites.filter(({x,y})=>(x-gate)*side>=-28 && (x-turn)*side<=28 &&
+      y>=372 && y<=698);
+    expect(block.map(p=>[p.x,p.y])).toEqual(lights);
+    for(const {x} of block)expect(Math.min(Math.abs(x-gate),Math.abs(x-turn))).toBeGreaterThan(18);
+  }
+});

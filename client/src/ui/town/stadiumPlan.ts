@@ -43,7 +43,12 @@ export const lakeReturns=[4752,5648].map(x=>[x,308,x,552]);
 // Keep a full sidewalk between each row of homes and its public garden.
 export const lakeGardens=lakeCrossings.map(gate=>{
   const side=Math.sign(gate-lakeAxis),turn=gate+side*196,aisle=672;
-  return {gate,side,turn,aisle,
+  // Keep lamps across the path from the cottage hedges. Use the same
+  // anchors for the narrow outer planting bed and its entrance lantern.
+  const verge=turn+side*22;
+  const lights=[402,486,608,672].map(y=>[gate-side*21,y] as const);
+  lights.push([verge,586]);
+  return {gate,side,turn,aisle,verge,lights,
     seats:[64,132].map(d=>[gate+side*d,aisle-12] as const)};
 });
 export const lakeRim=[4508,192,4592,192,4592,300,4640,476,4736,652,4856,740,5544,740,5664,652,5760,476,5812,300,5812,192];
