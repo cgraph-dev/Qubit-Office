@@ -1459,3 +1459,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared Chrome samples for b0804693 and e66deb34. Six views and 28 frames per version. See ~/Projects/Qubit-City-Review/map-audit/verges/coveRun.zip and coveRun-comparison.jpg.
 - [x] 451 tests in 48 suites, geography, sidewalk, mainland, fleet, typecheck and production build passed.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · Eastern dunes and observation pier
+- [x] Move five lounger pairs inland, group dune grasses behind low fences and anchor nine pairs of lanterns and their reflections to the long pier. Moved the western bank after the shoreline check and screenshot exposed a clipped fence.
+- [x] Compared Chrome samples for 443097c6 and 9ac19d48 across eight locations, 40 frames per version. See ~/Projects/Qubit-City-Review/map-audit/verges/dunesRun.zip and dunesRun-comparison.jpg.
+- [x] 453 tests in 48 suites, geography, sidewalk, mainland, fleet, typecheck and production build passed after corrections.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
