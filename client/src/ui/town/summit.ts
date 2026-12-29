@@ -125,6 +125,11 @@ export function* buildSummit(layers: StreetLayer[]){
   // World-space silhouette of the ridge. Reserve the scree at the toe and
   // narrow the exclusion uphill so the forest can occupy the saddles.
   function onRock(x:number,y:number,r:number){
+    for(const [a,b,u,v,width] of falls){
+      if(y<b || y>v+r*3)continue;
+      const offset=a+(u-a)*Math.min(1,(y-b)/(v-b));
+      if(Math.abs(x-offset)<width+2*r+12)return true;
+    }
     return faces.some(([cx,base,size])=>{
       const rise=(base-y)/size;
       return rise>=-13 && rise<90 && Math.abs(x-cx)<size*(61-Math.max(0,rise)*.5)+r;

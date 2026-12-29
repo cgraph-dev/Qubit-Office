@@ -2,7 +2,7 @@ import { shoreline } from './geography';
 import { hedge, gardenFence } from './gardenStreets';
 import { lamp } from '../../art/town/lamp';
 import { canopyClearance } from './canopyClearance';
-import {landJoins} from './mainland';
+import {landJoins,southLinks} from './mainland';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { lagoonPier } from "./geography";
 import { pier } from "./waterfront";
@@ -168,7 +168,7 @@ export function* buildDelta(){
   for(const [x,y] of lagoonLights)borders.rect(x-2,y-9,4,10);
   const {half,height}=bayPalmBounds;
   for(const [x,y] of bayPalms)borders.rect(x-half,y-height,2*half,height+8);
-  const room=canopyClearance(c,[{path:new Path2D(shoreline),radius:5,solid:true},{path:borders,radius:1,solid:true},{path:walk,radius:9},{path:water,radius:3},
+  const room=canopyClearance(c,[{path:trailPath(southLinks),radius:10},{path:new Path2D(shoreline),radius:5,solid:true},{path:borders,radius:1,solid:true},{path:walk,radius:9},{path:water,radius:3},
     {path:new Path2D(landJoins[1]),radius:1,solid:true}]);
   function plant(x:number,y:number,k:number,palm:boolean){
     const s=streetProp('tree',x,y);

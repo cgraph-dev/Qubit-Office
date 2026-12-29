@@ -192,7 +192,7 @@ export function districtGround(layers: StreetLayer[]) {
     grove(c,4400,652,4510,690);
     c.restore();
     southBeachGround(c);
-    coastalBelt(c,shore);
+    coastalBelt(c,shore,walks);
     eastCampus(c);
     const stone = districtStyle('castle');
     lotFloor(c,stone,...estate);

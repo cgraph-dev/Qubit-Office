@@ -90,14 +90,14 @@ function shoreCircuit(c:C){
 
 // Keep runway thresholds clear. The exposed edges use low stone and scrub,
 // rising into irregular woods in the lee of the inlet and the arena.
-export function coastalBelt(c:C,shore:Path2D){
+export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
   const {oval,box}=tools(c);
   const m=c.getTransform();
   const road=new Path2D(stadiumCircuit+" "+airportLink);
   const saddle=new Path2D(landJoins[0]);
   const trail=channelPath();
   trail.addPath(trailPath([...stadiumTrails,...stadiumWalks,...ridgeLinks]));
-  const room=canopyClearance(c,[{path:road,radius:26},{path:trail,radius:18},
+  const room=canopyClearance(c,[{path:paving,radius:17},{path:road,radius:26},{path:trail,radius:18},
     {path:saddle,radius:1,solid:true}]);
   c.save();
   // Test the root against land, leaving the full crown above the coast.

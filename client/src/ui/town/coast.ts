@@ -445,6 +445,8 @@ export function* coast(
     g.fillRect(160,36,336,104);
     g.fillRect(1608,165,2284-1608,368-165);
     g.fillRect(1608,368,2148-1608,598-368);
+    // Carry the four waterfront seating bays to the curved quay.
+    g.fillRect(1752,598,482,58);
     for(let y=0;y<network.h;y++) for(let x=0;x<cityWidth/4;x++){
       if(network.walkable(x,y)) g.fillRect(x*4-11,y*4-11,22,22);
     }
