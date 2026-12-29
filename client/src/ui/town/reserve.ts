@@ -16,7 +16,7 @@ import { datePalm } from './regional';
 import { gull } from './seaLife';
 import { windowFrame } from './windowFrame';
 import { tools } from '../../world/render/drawingTools';
-import { millFields,millRotor,farmStalls,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,lagoonRails,farmLights,gardenSeatWalk,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
+import { millWalks,millFields,millRotor,farmStalls,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,alpineRiver,tideBridges,bayPalms,bayPalmBounds,lagoonLights,lagoonRails,farmLights,gardenSeatWalk,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -191,9 +191,14 @@ function horticulture(c:C){
     for(let v=y+4;v<y+h;v+=8){
       c.fillStyle='#663f33';c.fillRect(x+2,v,w-4,2);
       for(let u=x+4;u<x+w;u+=6){
-        c.fillStyle='#344a2c';c.fillRect(u-2,v-2,5,4);
-        c.fillStyle=rnd()>.5?'#80a838':'#639b40';c.fillRect(u-2,v-3,4,3);
-        c.fillStyle=y>1364?'#ff9b48':'#f9d96e';c.fillRect(u,v-2,1.8,1.8);
+        const row=v+(rnd()-.5)*1.25;
+        const fruit=x===1136?'#9455ac':y>1364?'#ff9544':x===1016?'#e95a41':'#f2c14c';
+        c.fillStyle='#4c322b';c.fillRect(u-2,row+1,5,1.4);
+        c.fillStyle='#264b38';c.fillRect(u-2,row-2,5,3.8);
+        c.fillStyle='#579447';c.fillRect(u-2.5,row-3,2,3);c.fillRect(u+1,row-3.5,2,3);
+        c.fillStyle='#accc5d';c.fillRect(u-2.5,row-3,1.4,1);c.fillRect(u+1,row-3.5,1,1);
+        c.fillStyle=fruit;c.fillRect(u-1,row-2,2.4,2.6);
+        c.fillStyle='#fff0ad';c.fillRect(u-.8,row-2,1,.8);
       }
     }
     for(const side of [y-2,y+h]){
@@ -223,7 +228,12 @@ export function* buildDelta(){
   const land=new Path2D(deltaShore.join(' ')),water=new Path2D(lagoons.join(' '));
   // The return column is a navigation lane, not another gravel cap.
   // Stop both ends inside the through path at the bend.
-  const paths=deltaTrails.map(p=>p===gardenSeatWalk ? [2680,1308,2680,1292,2684,1292,2684,1308] : p);
+  const paths=deltaTrails.map(p=>{
+    if(p===gardenSeatWalk)return [2680,1308,2680,1292,2684,1292,2684,1308];
+    // Both walk cells share one surfaced approach, centred on the door.
+    if(p===millWalks[2]||p===millWalks[3])return p.slice(0,4);
+    return p;
+  });
   const walk=trailPath(paths);
   // These decks are painted after the delta canopy. Reserve the actual
   // span plus the piles and the outer shadow, including the farm crossing.
@@ -314,8 +324,8 @@ export function* buildDelta(){
   }
   // Orchard windbreaks flank the grain rows. Keep both mills and the
   // approaches to the bridges free of branches.
-  for(const [x,y,count] of [[898,1174,3],[1016,1136,4],[1312,1196,7],[1104,1524,7]]){
-    for(let i=0;i<count;i++)plant(x+i*18,y+Math.sin(i)*4,.65+random()*.17,false);
+  for(const [x,y,count] of [[898,1174,3],[1016,1140,4],[1312,1196,7],[1104,1524,7]]){
+    for(let i=0;i<count;i++)plant(x+i*18,y+Math.sin(i)*3,(x===1016?.49:.65)+random()*.17,false);
   }
   for(const [x,y] of reedIslets){
     for(const [r,hue] of [[27,'#70c7ac'],[23,'#f1ce86'],[18,'#8eae54']] as const){
