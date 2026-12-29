@@ -3,7 +3,8 @@ import { coversTramDeck } from './throughTram';
 import { resortDeck } from './expansion';
 import { canopyClearance, fitsPlant } from './canopyClearance';
 import { headlands } from './soundPlan';
-import { plantWaterMargin } from './alpineCrossings';
+import { deckMask } from './deckProfile';
+import { alpineDecks, plantWaterMargin } from './alpineCrossings';
 import { alpineRiver, alpineTrails, riverBands, inletContour } from './reservePlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { beachBank, bluffReturn, duneMargins } from './southBeachPlan';
@@ -94,7 +95,7 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
     }
     const room=canopyClearance(c,[{path:trail,radius:index===0?13:10},
       {path:shore,radius:8},
-      ...(index===0?[{path:new Path2D(alpineRiver),radius:19}]:[]),
+      ...(index===0?[{path:new Path2D(alpineRiver),radius:19},{path:deckMask(alpineDecks),radius:2,solid:true}]:[]),
       ...(index===1?[{path:new Path2D(headlands.join(' ')),radius:1,solid:true}]:[])]);
     meadowMaterial(c,land);
     if(index===1)plantBluff(c);

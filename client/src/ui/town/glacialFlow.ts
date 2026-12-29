@@ -1,3 +1,5 @@
+import { deckBounds } from './deckProfile';
+import { paintWakes, wakeCourse } from './bridgeCurrent';
 import { track } from './streetTrack';
 import { meltwater, summitBridges } from './summitPlan';
 import { valleyDecks } from './reservePlan';
@@ -35,10 +37,7 @@ export function currentLines(){
 const spans=[...summitBridges,valleyDecks[0]];
 export function bridgeWakes(){
   const path=track(meltwater);
-  return spans.map(([x,y,u])=>{
-    const start=path.findIndex(p=>p.x>=x && p.x<=u && p.y>=y);
-    return path.slice(start+19,start+44);
-  });
+  return spans.map(span=>wakeCourse(path,span,24));
 }
 let wakes:ReturnType<typeof bridgeWakes>|undefined;
 let currents:Path2D[]|undefined;
@@ -52,7 +51,7 @@ export function riverLight(c:C,t:number,night:number){
   c.globalAlpha*=1-night*.54;
   c.beginPath();
   c.rect(1170,-980,820,670);
-  for(const [x,y,u] of spans)c.rect(x-2,y-11,u-x+8,25);
+  for(const span of spans)c.rect(...deckBounds(span));
   c.clip('evenodd');
   c.lineCap='round';
   for(const [i,line] of currents.entries()){
@@ -65,18 +64,7 @@ export function riverLight(c:C,t:number,night:number){
     shimmer.addColorStop(.92,hue+'61');shimmer.addColorStop(1,hue+'00');
     c.strokeStyle=shimmer;c.stroke(line);
   }
-  const opacity=c.globalAlpha;
-  // Follow the moving water below each crossing, even at the sharp turn.
   wakes??=bridgeWakes();
-  for(const wake of wakes){
-    for(let i=0;i<32;i++){
-      const f=(i*.618+t*(.4+i%4*.07))%1;
-      const {x,y,angle}=wake[Math.floor(f*wake.length)];
-      const offset=Math.sin(i*2.7+f*.42)*15;
-      c.globalAlpha=opacity*.72*Math.sin(Math.PI*f);
-      c.fillStyle=i%3?'#a1f2eb':'#ffffff';
-      c.fillRect(x+Math.sin(angle)*offset,y-Math.cos(angle)*offset,1+i%5,.7+i%2*.5);
-    }
-  }
+  paintWakes(c,wakes,t,15);
   c.restore();
 }

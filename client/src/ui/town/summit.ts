@@ -1,3 +1,4 @@
+import { deckMask } from './deckProfile';
 import { gardenLights } from './valley';
 import { bluffLights } from './hillPlan';
 import { streamBed } from './glacialFlow';
@@ -126,7 +127,7 @@ export function* buildSummit(layers: StreetLayer[]){
   // Only terrain paint is shoreline-clipped. Roots are checked against the
   // bank below, but the tops of upright pines can project over the beach.
   village(c);
-  const room=canopyClearance(c,[{path:trail,radius:11},{path:river,radius:28},
+  const room=canopyClearance(c,[{path:deckMask(summitBridges),radius:2,solid:true},{path:trail,radius:11},{path:river,radius:28},
     {path:lake,radius:6,solid:true}]);
   const lowerSlope=new Path2D(ridgeLand);
   const clearLowerSlope=canopyClearance(c,[{path:lowerSlope,radius:2,solid:true}]);

@@ -18,3 +18,20 @@ it('locates three downstream wakes on the actual river course',()=>{
     expect(wake.every(p=>p.y>spans[i][1])).toBe(true);
   }
 });
+
+it('starts each current beyond the actual rail and follows the bend at equal intervals',async()=>{
+  const {outletWakes,alpineDecks}=await import('./alpineCrossings');
+  const {deckBounds}=await import('./deckProfile');
+  for(const [i,wake] of [...bridgeWakes(),...outletWakes()].entries()){
+    const span=alpineDecks[i],vertical=span[0]===span[2];
+    const [x,y,w,h]=deckBounds(span);
+    expect(wake).toHaveLength(25);
+    for(const [k,p] of wake.entries()){
+      expect(vertical?p.x-x-w:p.y-y-h).toBeGreaterThan(1.9);
+      if(k){
+        const d=Math.hypot(p.x-wake[k-1].x,p.y-wake[k-1].y);
+        expect(d).toBeCloseTo(i<3?1:16/24,2);
+      }
+    }
+  }
+});

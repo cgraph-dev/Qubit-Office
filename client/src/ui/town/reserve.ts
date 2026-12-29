@@ -30,9 +30,14 @@ function edge(c:C,path:Path2D,bands:[number,string][]){
 export function bridge(c:C,[x,y,u,v]:readonly number[]){
   c.save();
   c.translate(x,y);
-  c.rotate(Math.atan2(v-y,u-x));
+  // Sunlight is fixed in world space even where the trail turns south.
   const span=Math.hypot(u-x,v-y),w=deckRadius(x===u);
-  c.fillStyle='#15364e88';c.fillRect(4,2-w,span,2*w+1);
+  const angle=Math.atan2(v-y,u-x);
+  c.save();
+  c.translate(3,4);c.rotate(angle);
+  c.fillStyle='#15364e68';c.fillRect(0,-w,span,2*w);
+  c.restore();
+  c.rotate(angle);
   c.fillStyle='#51373b';c.fillRect(0,-w,span,2*w);
   deckLandings(c,span,x===u);
   // Fit whole boards and equal railing bays even on diagonal spans.

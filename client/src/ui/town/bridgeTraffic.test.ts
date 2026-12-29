@@ -119,3 +119,14 @@ it('keeps both lanes through the fairground thresholds to the north and south ju
     }
   }
 });
+
+it('reserves the same posts and tapered approaches from both banks',async()=>{
+  const {deckBounds,landingRun}=await import('./deckProfile');
+  for(const [x,y,u,v] of pedestrianBridges){
+    const vertical=x===u;
+    const bounds=deckBounds([x,y,u,v]);
+    expect(bounds).toEqual(deckBounds([u,v,x,y]));
+    expect(bounds[vertical?2:3]).toBe(2*(deckRadius(vertical)+2));
+    expect(bounds[vertical?3:2]).toBe(Math.hypot(x-u,y-v)+2*landingRun(vertical));
+  }
+});

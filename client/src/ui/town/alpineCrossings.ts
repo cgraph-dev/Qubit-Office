@@ -1,4 +1,5 @@
-import { deckRadius } from './deckProfile';
+import { paintWakes, wakeCourse } from './bridgeCurrent';
+import { deckBounds, deckRadius } from './deckProfile';
 import { summitBridges } from './summitPlan';
 import { alpineBanks, alpineLake, valleyDecks, valleyOutflow } from './reservePlan';
 import { track } from './streetTrack';
@@ -41,6 +42,12 @@ export function outletLines(){
   }));
 }
 
+const outletSpans=valleyDecks.slice(1);
+export function outletWakes(){
+  const course=track(valleyOutflow);
+  return outletSpans.map(span=>wakeCourse(course,span,16));
+}
+let wakes:ReturnType<typeof outletWakes>|undefined;
 let current:Path2D[]|undefined;
 export function outletLight(c:C,t:number,night:number){
   current??=outletLines().map(points=>{
@@ -50,9 +57,7 @@ export function outletLight(c:C,t:number,night:number){
   });
   c.save();
   c.beginPath();c.rect(1880,-242,560,230);c.clip();
-  for(const [x,y,u,v] of valleyDecks){
-    if(y>=-242)c.rect(x-14,y-18,u-x+28,v-y+36);
-  }
+  for(const span of outletSpans)c.rect(...deckBounds(span));
   c.clip('evenodd');
   c.lineCap='round';
   c.globalAlpha*=1-night*.55;
@@ -63,6 +68,8 @@ export function outletLight(c:C,t:number,night:number){
     c.strokeStyle=i===1?'#c2fff5aa':'#9de9ed80';
     c.stroke(path);
   }
+  wakes??=outletWakes();
+  paintWakes(c,wakes,t,5);
   c.restore();
 }
 
@@ -76,6 +83,8 @@ export function plantWaterMargin(c:C,trail:Path2D,pool:Path2D,parts:string[],lak
   c.save();
   const m=c.getTransform();
   c.lineWidth=28;
+  c.lineJoin=c.lineCap='round';
+  const keepClear=alpineDecks.map(span=>deckBounds(span,3));
   for(const part of parts){
     const bank=track(part);
     for(let i=12;i<bank.length-13;i+=3){
@@ -87,6 +96,7 @@ export function plantWaterMargin(c:C,trail:Path2D,pool:Path2D,parts:string[],lak
       const side=c.isPointInPath(pool,test.x,test.y)?-1:1;
       const offset=side*(7+Math.sin(i)*1.5);
       const u=x+offset*nx,v=y+offset*ny;
+      if(keepClear.some(([a,b,w,h])=>u>=a&&u<=a+w&&v>=b&&v<=b+h+2))continue;
       const point=new DOMPoint(u,v).matrixTransform(m);
       if(c.isPointInStroke(trail,point.x,point.y))continue;
       c.fillStyle='#213c4559';
