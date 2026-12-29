@@ -2,7 +2,7 @@ import { bayPalms } from './reservePlan';
 import { isLagoonPier, lagoonHalfWidth } from './geography';
 import { windowFrame } from './windowFrame';
 import { roofGallery } from './blockDepth';
-import { clearOfJoint } from './pierJoints';
+import { clearOfJoint, freeMarinaEdge } from './pierJoints';
 import { riverCurrent, shelves } from './fireflyRiver';
 import { tools } from '../../world/render/drawingTools';
 import { streetRoom } from './streetRooms';
@@ -941,6 +941,7 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
     for (const k of [-edge, edge]) {
       // Leave both ends and the transfer points clear of mooring posts.
       if (!clearOfJoint(x+(endX-x)*i/len,y+(endY-y)*i/len)) continue;
+      if(x===endX && y===644 && !freeMarinaEdge(x,y+i,-Math.sign(k)))continue;
       if(finger && (i===0 || i===len || (water && Math.sign(k)===water)))continue;
       if(y===quayHeader && y===endY && k<0)continue;
       // The outboard pallet occupies the first cargo post.

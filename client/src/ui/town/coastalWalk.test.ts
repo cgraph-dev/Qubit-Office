@@ -174,3 +174,16 @@ it('reserves the stripe between each loaded cart and porter and faces flags into
     expect((quayWalks[i]-divider)*inward-1).toBe(6);
   }
 });
+
+it('keeps mooring posts out of the marina lanterns and the east transit connection',async()=>{
+  const {marinaExit,marinaLights,quayStops}=await import('./geography');
+  const {freeMarinaEdge}=await import('./pierJoints');
+  for(const [x,y] of marinaLights){
+    for(const side of [-1,1])expect(freeMarinaEdge(x,y,side)).toBe(false);
+  }
+  const {x,y,end,half}=marinaExit;
+  expect(end).toBe(quayStops[0][0]-18);
+  for(let u=x;u<=end;u+=4)expect(walking.walkable(u/4,y/4)).toBe(true);
+  for(let v=y-half;v<=y+half;v++)expect(freeMarinaEdge(x,v,1)).toBe(false);
+  expect(freeMarinaEdge(x,y+half+4,1)).toBe(true);
+});

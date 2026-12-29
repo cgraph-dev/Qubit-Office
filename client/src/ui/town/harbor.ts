@@ -61,7 +61,7 @@ import { traffic } from './yielding';
 import { orchard, alpineLife, gondolas } from "./ridgeWildlife";
 import { cascade, springSite } from './highlands';
 import { drivingLine } from './driving';
-import { lagoonPier, northAlignment, hotelCrossingX, crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, railLanes, vehicleLanes } from './geography';
+import { marinaExit, lagoonPier, northAlignment, hotelCrossingX, crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, railLanes, vehicleLanes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -594,7 +594,7 @@ street(404,632,404,636,716,636,716,632);
 const reserved = connect();
 // The former beach parcel was excluded during island migration. Its new
 // quay walk links both pier and zebra after the old parcel mask is cleared.
-street(736, 656, 956, 656, 956, 644, 940, 644, 940, 632);
+street(marinaExit.x, marinaExit.y, 956, marinaExit.y, 956, 644, 940, 644, 940, 632);
 // Only riders should approach the bench. Through traffic uses the paved
 // seaward edge, connected back to the existing sidewalk on both sides.
 for (const [x, y] of quayStops) {

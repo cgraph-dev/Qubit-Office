@@ -12,7 +12,7 @@ import { clubDecks, quaySeats, quayFurniture } from './marinaPlan';
 import { coveSeats, fishingPier, seafront, suiteRise, shopEntry } from './resortLayout';
 import { pierEntrances } from './landingLights';
 import { quayHeader, quayEnd } from './quayPlan';
-import { riverBridge, isLagoonPier, lagoonPier, lagoonHalfWidth, boardwalks, roads, railLanes, vehicleLanes } from './geography';
+import { marinaLights, marinaExit, riverBridge, isLagoonPier, lagoonPier, lagoonHalfWidth, boardwalks, roads, railLanes, vehicleLanes } from './geography';
 import { roadClearance, track } from './streetTrack';
 import { zebras } from './yielding';
 import { resortDeck, resortSides, footbridges, stadiumCircuit, expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, terminalParking, avenues, shuttleRoad, terminalAccess } from './expansion';
@@ -201,6 +201,12 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     // The quay has dedicated paired pier lanterns. Generic lamps at
     // this spacing would stand on the crossing and in the loading lane.
     if(x<300 && y>=quayHeader && y<=quayEnd)continue;
+    if(x===a && marinaLights.some(([u])=>x===u)){
+      // Short fingers already have a pair of lanterns. On the long
+      // return, seat each lamp between the projecting life rings.
+      if(x===marinaExit.x)for(const v of [712,764])place(x-6,v,true);
+      continue;
+    }
     if(isLagoonPier(x,y,a,b)){
       // Mid-bay, between the posts at multiples of sixteen.
       for(let d=24;d<length-8;d+=48)place(x-lagoonHalfWidth,y+d,true);

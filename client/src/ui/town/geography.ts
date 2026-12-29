@@ -22,6 +22,13 @@ export const quayBoardingY=618+roadspec.local.width/2+2;
 export const quayStops = [
   [768, 656, 'marina'], [824, 656, 'tower'], [880, 656, 'tech'], [936, 656, 'farm'],
 ] as const;
+// The east finger runs parallel to the seawall. A short timber apron
+// carries the existing walk across the wall to the first shelter.
+export const marinaExit={x:736,y:quayStops[0][1],end:quayStops[0][0]-18,half:6} as const;
+export const marinaLights=[
+  [508,660,7],[540,660,7],[716,660,7],[marinaExit.x,684,7],
+] as const;
+
 // Both sides of the old fishing jetty meet the lighthouse approach.
 // Turn south west of the tug's turning circle, then pass below the buoy.
 export const lighthouseSeat = [384, 780] as const;

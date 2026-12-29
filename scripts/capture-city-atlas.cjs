@@ -186,6 +186,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['zooShore',3010,520,1.34],['rescueCurb',4100,514,.99],
           ['creekLoop',48,-59,2.1],['creekBirds',144,-78,2.1],['creekNorth',262,-151,1.9],['creekFair',228,-107,.86],['bluffFirst',201,-525,1.85],['bluffSecond',644,-525,1.85],['bluffShore',12,-124,1.08],['ridgeQuarters',370,-344,.43],
           ['customsWalk',196,699,1.76],['customsPier',181,764,3],['portStreet',164,636,1.38],
+          ['marinaWall',738,744,2.52],['marinaExit',740,658,3.8],['marinaLights',522,666,3],['marinaLanding',716,687,2.45],['marinaBay',620,686,1.35],
           ['freightTurn',155,814,2.7],['freightPad',72,788,3],['freightEdge',233,788,3],
           ['cargoWide',158,743,1.24],['cargoWest',76,785,2.35],['cargoEast',221,784,2.35],['cargoGate',148,761,2.05],['fireBridge',65,24,2.25],['fireTrail',116,168,2.05],['fireBasin',66,207,1.64],['fireWide',78,114,1.15],
           ['lightJetty',424,760,1.9],['lightSpan',432,886,1.24],['lightFork',444,1030,1.4],['lightNorth',278,1216,1.6],['lightSouth',520,1460,1.6],['lightPool',422,1330,.62],
@@ -262,7 +263,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
             if(name.endsWith('Parking')||name==='airportWest'||name==='cityCourt')city.parking.advance(3,[]);
             c.reset();paint(x,y,t,'none',hour,z);
             frames[name+'-'+label]=canvas.toDataURL();
-            if(label==='day' && ['freightPad','freightEdge','freightTurn','lightJetty','lagoonSpan','produceGate','farmRide','farmCross','millDoor','millSweep','stallRows','duckWest','duckEast','gardenSeam','gardenSeat','bluffRocks','bluffTrees','bluffCrest','quayEast','slipTips','sailingDeck','tramBorder','pierRails','tideEast','tidePier','resortSurf','fishingDeck','squareWalk','streamBend'].includes(name)){
+            if(label==='day' && ['marinaExit','marinaLights','marinaLanding','freightPad','freightEdge','freightTurn','lightJetty','lagoonSpan','produceGate','farmRide','farmCross','millDoor','millSweep','stallRows','duckWest','duckEast','gardenSeam','gardenSeat','bluffRocks','bluffTrees','bluffCrest','quayEast','slipTips','sailingDeck','tramBorder','pierRails','tideEast','tidePier','resortSurf','fishingDeck','squareWalk','streamBend'].includes(name)){
               for(const sky of ['','rain','fog','snow']){
                 c.reset();paint(x,y,t+.85,'none',hour,z,false,sky);
                 frames[name+'-'+(sky||'motion')]=canvas.toDataURL();

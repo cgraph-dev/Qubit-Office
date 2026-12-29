@@ -1,3 +1,4 @@
+import { marinaLights, marinaExit } from './geography';
 import { berthSide, quayHeader, quayWalks } from './quayPlan';
 import { tools } from '../../world/render/drawingTools';
 import { lamp } from './lamplight';
@@ -13,7 +14,7 @@ const ink = '#182741';
 // Each pair stands just outside the clear deck width. Place the shore end
 // far enough down the pier to keep the 22-unit pennants clear of traffic.
 export const pierEntrances: Landing[] = [
-  [508,660,7],[540,660,7],[716,660,7],[736,668,7],[1008,752,7],
+  ...marinaLights,[1008,752,7],
   [400,764,7],[1752,744,7],[3500,184,10],
   ...[...quayWalks,148].map(x => [x,quayHeader+28,7] as const),
   ...resortSides.map(([x,start]) => [x,start+8,10] as const),
@@ -48,7 +49,9 @@ export function landingLights(): StreetLayer[] {
           box(u-3,-12,6,1.3,ink);
           box(u-2,-13,4,1,accent);
           const water=y===quayHeader+28 ? berthSide(x) : 0;
-          if(side===(water||1)){
+          // The two eastern fingers share a narrow slot. Fly a single
+          // pennant on the open side, clear of the shore and the other mast.
+          if(x!==marinaExit.x && side===(x===716?-1:water||1)){
             c.save();c.translate(u,0);c.scale(side,1);c.translate(-u,0);
             box(u-.6,-21,1.2,9,ink);
             box(u-1,-22,2,2,'#ffda79');
@@ -66,10 +69,12 @@ export function landingLights(): StreetLayer[] {
             c.restore();
           }
           // The lantern reflects in the channel beside each piling.
-          if(night>0 && (!water || side===water) && x!==1008 && x!==4144) for(let j=0;j<4;j++){
+          const slot=(x===716 && side===1) || (x===marinaExit.x && side===-1);
+          if(night>0 && !(x===marinaExit.x && side===1) && (!water || side===water) && x!==1008 && x!==4144) for(let j=0;j<4;j++){
             const ripple=Math.sin(t*2.7+x+j*1.6);
             c.globalAlpha=night*(.32+.16*ripple);
-            box(u+side*(water?7:3)-1.5+ripple,4+j*2,3+ripple,.8,lens);
+            const centre=u+side*(water?7:3);
+            box(centre-1.5+ripple*(slot ? .4 : 1),4+j*2,3+ripple,.8,lens);
           }
           c.globalAlpha=1;
         }

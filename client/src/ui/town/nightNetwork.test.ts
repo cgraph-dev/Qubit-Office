@@ -198,3 +198,11 @@ it('keeps projected lamp heads off the cove umbrellas and loungers',async()=>{
       p.y-(p.path?11:17)<=y+16)).toEqual([]);
   }
 });
+
+it('keeps the full lamp head and stem away from the seawall rescue rings',()=>{
+  const poles=lightSites().filter(p=>p.path && Math.abs(p.x-730)<4 && p.y>700 && p.y<810);
+  expect(poles.length).toBeGreaterThan(0);
+  for(const p of poles)for(const ring of [740,804]){
+    expect(p.y<ring-4 || p.y-11>ring+4).toBe(true);
+  }
+});
