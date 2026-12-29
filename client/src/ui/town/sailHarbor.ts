@@ -63,13 +63,22 @@ function club(c:C,t:number,night:number){
 }
 
 const deckHalf=11;
-function harborGardens(c:C){
+function harborGardens(c:C,layers:StreetLayer[]){
   const stone=sidewalkStone(c);
   c.save();
   for(const [x,y,,v] of harborBays){
     c.beginPath();c.roundRect(x-12,y-6,24,12,2);
     c.strokeStyle='#836343';c.lineWidth=1.5;c.stroke();
     c.fillStyle=stone;c.fill();
+    // Flush amber guide lights sit outside the two seat positions.
+    for(const side of [-1,1]){
+      const u=x+side*10,v=y+4;
+      c.fillStyle=ink;c.fillRect(u-1.45,v-1,2.9,1.8);
+      c.fillStyle=cream;c.fillRect(u-1,v-.75,2,1);
+      layers.push({x:2*u,y:2*v,paint(){},glow(ctx,_t,night){
+        lamp(ctx,2*u,2*v,16,.86*night);
+      }});
+    }
     // The two lookout loops narrow behind the bench. Keep flowers
     // inside the paving instead of extending a hedge onto the upper trail.
     if(v-y===24){
@@ -190,7 +199,7 @@ export function* buildSailHarbor(layers:StreetLayer[]){
     bed(c,x-16,1170,32,x<3600?1:0);
     gardenFence(c,x-58,x+58,1175);
   }
-  harborGardens(c);
+  harborGardens(c,layers);
   boardwalk(c);
   // The garden rails stop outside both door approaches and the seat lane.
   for(const [left,right] of [[3026,3084],[3124,3182]]){

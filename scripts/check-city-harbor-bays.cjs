@@ -1,0 +1,81 @@
+// Local demo only. Stage one idle colleague per trail junction, then let
+// normal reservation, routing, seating timers and departures run unmodified.
+const launch=require('./city-browser.cjs');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const out=process.env.CITY_FRAMES||'/tmp/harbor-bays';
+const probe=`
+if(!window.bayTrial && idle.size>=harborBays.length){
+  const ids=[...idle.keys()].filter(id=>!rides.passengers.has(id)&&!returning(id)).slice(0,harborBays.length);
+  if(ids.length===harborBays.length){
+    touring=false;
+    browsing=true;
+    follow.value='';
+    const group=ids.map((id,i)=>{
+      const [x,y,u,v]=harborBays[i];
+      const p=crowd.get(id);
+      const target=benches.find(b=>b[0]===2*x&&b[1]===2*y);
+      Object.assign(p,walker(2*u,2*v,p.seed));
+      if(!target||!reserve(p,[target])||!p.route.length)throw Error('Missing bench route '+i);
+      return {id,p,target};
+    });
+    window.bayTrial={
+      aim(i){
+        const [x,y]=group[i].target;
+        frameDestination({x,y:y-14,w:180,h:130},48);
+      },
+      state(){
+        return group.map(({id,p,target})=>({
+          id,active:crowd.get(id)===p,
+          arrived:p.seated&&p.reservation?.bench===target&&!p.route.length&&p.x===target[0]&&p.y===target[1],
+          left:p.reservation?.bench!==target&&Math.hypot(p.x-target[0],p.y-target[1])>=24,
+          x:p.x,y:p.y
+        }));
+      }
+    };
+    window.bayTrial.aim(0);
+  }
+}
+`;
+(async()=>{
+  fs.mkdirSync(out,{recursive:true});
+  const {createServer}=await import('vite');
+  const server=await createServer({server:{host:'127.0.0.1',port:0,open:false},plugins:[{
+    name:'harbor-seating',enforce:'pre',transform(src,id){
+      if(!id.endsWith('/ui/town/map.ts'))return;
+      const marker='const rosterChanged =';
+      assert(src.includes(marker));
+      return "import {harborBays} from './soundPlan';\n"+src.replace(marker,probe+marker);
+    }
+  }]});
+  let browser;
+  try{
+    await server.listen();
+    browser=await launch();
+    const page=await browser.newPage({viewport:{width:1360,height:840},serviceWorkers:'block'});
+    const errors=[];
+    page.on('pageerror',err=>{errors.push(err.message);console.error(err.message)});
+    await page.goto(server.resolvedUrls.local[0]+'?mock=1&city=demo&speed=0.001&sessions=24&lang=en&seed=2&hora=21');
+    await page.locator('.ui-splash').waitFor({state:'detached'});
+    if(!await page.locator('dialog.town[open]').count())await page.getByRole('button',{name:'Map',exact:true}).click();
+    const snapshot=async phase=>{
+      const state=await page.evaluate(()=>window.bayTrial?.state());
+      console.log(phase,JSON.stringify(state));
+      return state;
+    };
+    try{
+      await page.waitForFunction(()=>window.bayTrial?.state().every(p=>p.active&&p.arrived));
+      const seated=await snapshot('seated');
+      assert.equal(new Set(seated.map(p=>p.id)).size,6);
+      for(let i=0;i<6;i++){
+        await page.evaluate(n=>window.bayTrial.aim(n),i);
+        await page.waitForTimeout(300);
+        await page.locator('.town-map').screenshot({path:out+'/occupied-'+i+'.png'});
+        assert(await page.evaluate(n=>window.bayTrial.state()[n].arrived,i));
+      }
+      await page.waitForFunction(()=>window.bayTrial.state().every(p=>p.active&&p.left),null,{timeout:55000});
+      await snapshot('departed');
+      assert.deepEqual(errors,[]);
+    }catch(error){await snapshot('failure');throw error}
+  }finally{await browser?.close();await server.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});
