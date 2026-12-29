@@ -4,7 +4,7 @@ import { walkLights } from './resortWalk';
 import { nearParking,pickupLights } from './parkingPlan';
 import { pierAxis, pierEnd, duneWalk, duneLights, marketWalk, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
 import { expressY } from './terminalPlan';
-import { stadiumCentre, ringSouth, gateWalk, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
+import { stadiumCentre, ringSouth, gateWalk, seaTerrace, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
 import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
@@ -92,6 +92,8 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
       if(offset===undefined)return;
       x+=offset;
     }
+    if(x>=seaTerrace.west-12 && x<=seaTerrace.east+12 && y>=140 && y<=224 &&
+       !seaTerrace.lights.some(([a,b])=>a===x && b===y))return;
     if(crossesStage(x,y,path))return;
     const cap=y-(path?11:17);
     if(coveSeats.some(([u,v])=>Math.abs(u-x)<21 && cap<=v+16 && y>=v-29))return;
@@ -155,6 +157,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   }
   // Light the outside of the bends without putting poles in the vehicle
   // swept path, loading apron or the accessible parking exits.
+  for(const [x,y] of seaTerrace.lights)place(x,y,true);
   for(const {mid,aisle} of lakeCourts){
     for(const d of [-1,1])place(mid+d*42,aisle-18,true);
     place(mid-36*Math.sign(mid-lakeAxis),aisle+192,true);
@@ -184,7 +187,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     const x=line[i-2],y=line[i-1],dx=line[i]-x,dy=line[i+1]-y;
     const length=Math.hypot(dx,dy);
     for(let d=38;d<length-14;d+=78){
-      if(lakeCourts.some(g=>g.walk===line))continue;
+      if(line===seaTerrace.walk || lakeCourts.some(g=>g.walk===line))continue;
       if(line===gateWalk || line===fishingPier || line===duneWalk || line===marketWalk)continue;
       const u=x+dx*d/length, v=y+dy*d/length;
       // The inner verge carries the garden hedge on both lake approaches.

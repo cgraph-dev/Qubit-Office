@@ -9,7 +9,7 @@ import { lotFloor } from '../../art/town/surfaces';
 import { trailPath } from './ridgeTrail';
 import { landJoins, ridgeLinks } from './mainland';
 import { airfieldScale, airfieldTop, terminalGate, terminalSpan, runwayShift, terminalY, terminalDepth, taxiways } from './terminalPlan';
-import { eastLimit, lakeCourts, lakeGardens, lakeHomes, stadiumScale, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
+import { eastLimit, seaTerrace, lakeCourts, lakeGardens, lakeHomes, stadiumScale, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails } from './stadiumPlan';
 import { gardenFence, hedge, grove, groveTrees } from './gardenStreets';
 import { track } from './streetTrack';
 import { mulberry32 } from '../../../../shared/hash';
@@ -114,6 +114,7 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
       if(a>4030 && a<4592 && b> -166)continue;
       if(a>4100 && a<4532 && b> -10)continue;
       if(Math.abs(a-arena.x)<456 && Math.abs(b-arena.y)<308)continue;
+      if(a>seaTerrace.west-32 && a<seaTerrace.east+32 && b>seaTerrace.level-36)continue;
       if(a>4532 && b>270)continue;
       if(a>5832 && b>0)continue;
       const p=new DOMPoint(a,b).matrixTransform(m);

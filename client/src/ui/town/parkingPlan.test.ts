@@ -232,3 +232,37 @@ it('holds every parking circuit at concurrent closures and releases the fleet in
   for(const [i,p] of sim.fleet().entries())
     expect(Math.hypot(held[i].x-p.x,held[i].y-p.y)).toBeGreaterThan(1);
 });
+
+it('separates the lakeside driveway stripes from moving cars in the aisle',async()=>{
+  const {parkingSection}=await import('./parkingPlan');
+  const lots=carParks.filter(p=>p.road===272);
+  expect(lots).toHaveLength(3);
+  const seen=new Set<number>(),traffic=parkingTraffic();
+  for(let i=0;i<9000;i++){
+    traffic.advance(1/30);
+    for(const {x,y} of traffic.fleet()){
+      const lot=lots.find(p=>x/2>p.left+25 && x/2<p.right-25 && y/2>p.road+16 && y/2<p.road+40);
+      if(!lot)continue;
+      const {centre,lip,stalls}=parkingSection(lot);
+      expect(lip-16).toBeGreaterThanOrEqual(7);
+      expect(Math.min(centre-lip,stalls-centre)).toBeGreaterThanOrEqual(8);
+      expect(y/2-lot.road).toBeCloseTo(centre);
+      seen.add(lot.left);
+    }
+  }
+  expect(seen.size).toBe(lots.length);
+});
+
+it('connects each terrace bench to both lake crossings with lamps off the aisle',async()=>{
+  const {seaTerrace,lakeCrossings}=await import('./stadiumPlan');
+  const {benches}=await import('./harbor');
+  const sites=lightSites();
+  for(const [x,y] of seaTerrace.seats){
+    expect(benches).toContainEqual([x*2,y*2]);
+    for(const gate of lakeCrossings)
+      expect(directions(gate*2,704,x*2,y*2).slice(-2)).toEqual([x*2,y*2]);
+  }
+  for(const [x,y] of seaTerrace.lights)expect(sites.some(p=>p.x===x && p.y===y)).toBe(true);
+  for(let x=seaTerrace.west;x<=seaTerrace.east;x+=4)
+    expect(walking.walkable(x/4,seaTerrace.level/4)).toBe(true);
+});

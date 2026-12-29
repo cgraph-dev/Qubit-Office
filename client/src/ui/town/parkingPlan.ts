@@ -22,6 +22,15 @@ export const campusParking=[
 ];
 export const carParks=[ridgeParking,...campusParking];
 export type CarPark=typeof ridgeParking;
+// Distances from the road centre, increasing towards the parked row.
+// The shallower lake lots share their front kerb with the through road.
+// Preserve a raised strip between the two driveway crossings.
+export function parkingSection({road,back}:CarPark){
+  const end=Math.abs(back-road)-7;
+  const stalls=end-34;
+  const lip=road===272?23:stalls-22;
+  return {end,stalls,lip,centre:(lip+stalls)/2};
+}
 export function nearParking(x:number,y:number,width:number,height:number){
   return extraParking(x,y,width,height)||carParks.some(({left,right,road,side,back,route})=>
     x+width/2>=Math.min(left-12,route[0]) && x-width/2<=Math.max(right+12,route[0]) &&

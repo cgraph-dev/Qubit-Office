@@ -1,4 +1,4 @@
-import { venueCurb,venueParking,exitBay,terminalBay,avenueBay,pickupStops,pickupLights } from './parkingPlan';
+import { parkingSection,venueCurb,venueParking,exitBay,terminalBay,avenueBay,pickupStops,pickupLights } from './parkingPlan';
 import { terminalHead,terminalRows,avenueRows,terminalParkingWalk,avenueParkingWalk } from './parkingPlan';
 import type { CarPark } from './parkingPlan';
 import { asphalt,sidewalkStone } from './streetMaterials';
@@ -19,17 +19,28 @@ export function paintParking(c:C,lot:CarPark){
   c.lineCap=c.lineJoin='round';
   if(road===-480){c.strokeStyle='#756656';c.lineWidth=13;c.stroke(walk);}
   c.strokeStyle=paving;c.lineWidth=11;c.stroke(walk);
-  const end=Math.abs(back-road)-7, aisle=end-34, lip=aisle-22;
+  const {end,stalls:aisle,lip}=parkingSection(lot);
   const box=(x:number,d:number,w:number,h:number,color:string|CanvasPattern)=>{
     c.fillStyle=color;c.fillRect(x,road+side*d,w,side*h);
   };
   box(left-2,lip-2,right-left+4,end-lip+3,'#635b58');
   box(left-1,lip-1,right-left+2,end-lip+1,'#eed6a9');
   box(left,lip,right-left,end-lip,tar);
+  if(road===272){
+    box(left+22,16,right-left-44,lip-2-16,paving);
+    for(const x of [left+23,right-27]){
+      box(x,17,4,4,'#c28745');
+      for(const d of [1,3])box(x+d,18,1,2,'#fff0ad');
+    }
+    // A single westbound aisle, with vehicles reversing into the row.
+    const mid=(left+right)/2;
+    box(mid-5,30,11,1.4,'#fff2cb');
+    for(let d=0;d<4;d++)box(mid-6+d,30-d,1.2,1.4+2*d,'#fff2cb');
+  }
   for(const x of [left+11,right-11]){
     box(x-11,10,22,lip-8,tar);
     for(const edge of [x-11,x+10])box(edge,14,1,lip-14,'#f1dfba');
-    for(let i=-8;i<=8;i+=4)box(x+i-1,18,2,7,'#fff0ce');
+    for(let i=-8;i<=8;i+=4)box(x+i-1,road===272?16:18,2,7,'#fff0ce');
   }
   for(let i=0;i<=count;i++)box(left+i*20-.5,aisle,1,33,'#f8e7c7');
   for(let i=0;i<count;i++){

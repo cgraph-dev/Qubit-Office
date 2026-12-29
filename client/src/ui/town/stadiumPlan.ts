@@ -75,6 +75,17 @@ export const seaWalk=[
   4992,196,5104,212,5200,204,5304,216,5408,188,5460,176,
   5512,152,5624,36,5692,8,5756,4,5816,20,5868,60,5904,120,5912,160,5912,192,5812,192,
 ];
+// Keep the lookout on the existing coastal loop, with an entrance
+// from each crossing and seating spurs clear of the through path.
+const here=(x:number)=>seaWalk[seaWalk.indexOf(x)+1];
+const west=5104,east=5304,level=172;
+export const seaTerrace={
+  west,east,level,
+  walk:[west,here(west),west,level,east,level,east,here(east)],
+  seats:[-52,52].map(d=>[lakeAxis+d,level-16] as const),
+  lights:[west+18,lakeAxis,east-18].map(x=>[x,level-16] as const),
+};
+
 export const lakeHomes=lakeCrossings.flatMap((gate,index)=>[52,120,188].map((offset,i)=>({
   x:gate+(index?offset:-offset),y:524,lane:552,district:i%2?'homes' as const:'suburb' as const,
 })));

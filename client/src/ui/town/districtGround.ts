@@ -8,7 +8,7 @@ import { campusParking } from './parkingPlan';
 import { dunePaving, duneWalk, marketWalk } from './southBeachPlan';
 import { expressArrows } from './roadMarkings';
 import { terminalY,terminalCrossings,airportStop } from './terminalPlan';
-import { lakeCourts, lakeRim, stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate } from './stadiumPlan';
+import { seaTerrace, lakeCourts, lakeRim, stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate } from './stadiumPlan';
 import { edgedWalk } from './walkEdges';
 import { railing, campusYards, hedge, gardenFence, grove } from './gardenStreets';
 import { southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
@@ -337,6 +337,18 @@ export function districtGround(layers: StreetLayer[]) {
       box(stadiumCentre.x+dx,gateSill,2,16,'#ae894f');
       box(stadiumCentre.x+dx,gateSill,1,16,'#ffe9b6');
     }
+    // Fill the narrow lens between the coastal walk and the viewing
+    // terrace in one bond, then cap the exposed edge with a low rail.
+    const {west:lo,east:hi,level,seats}=seaTerrace;
+    c.save();
+    c.fillStyle=paving;
+    c.fillRect(lo-13,level-28,hi-lo+26,60);
+    railing(c,lo-13,hi+13,level-28);
+    for(const [x] of seats){
+      for(const d of [-1,1])bed(c,x+d*18-6,level-14,12,d<0?1:2);
+      hedge(c,x-32,level+67,x+32,level+67);
+    }
+    c.restore();
     lakeBridge(c);
     c.fillStyle=c.strokeStyle;
     for(const {x,y,width,end} of gardenEntries)c.fillRect(x-width/2,y,width,end-y);

@@ -1,6 +1,6 @@
 import { lakeRoad } from './expansion';
 import { stadiumRing } from './stadiumPlan';
-import { venueCurb,venueStops,avenueBay,terminalBay,pickupStops,ridgeParking,campusParking,exitBay,type CarPark } from './parkingPlan';
+import { parkingSection,venueCurb,venueStops,avenueBay,terminalBay,pickupStops,ridgeParking,campusParking,exitBay,type CarPark } from './parkingPlan';
 import { track } from './streetTrack';
 import { turnSignal,type StreetVehicle } from './vehicles';
 
@@ -21,7 +21,8 @@ function trip(lots:CarPark[],lane?:Sample[]){
     const dest=lots[(i+1)%lots.length];
     const a=exitBay(start),b=exitBay(dest),s=dest.side;
     const entry=s>0?dest.right-10:dest.left+10;
-    const aisle=dest.back-s*52, radius=dest.road===272?8:14, stop=aisle-radius*s;
+    const aisle=dest.road+s*parkingSection(dest).centre;
+    const radius=dest.road===272?11:14,stop=aisle-radius*s;
     const from=start.back-25*start.side;
     let points=track('M'+a+' '+from+'V'+(lane?start.road+s*20:dest.road+s*12));
     if(lane){
