@@ -1537,3 +1537,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared 6d7d5786 and b3a6dfe6 in Chrome. Seven views, 26 frames per version and four live screenshots in ~/Projects/Qubit-City-Review/map-audit/verges/cafeRun.zip and cafeRun-comparison.jpg.
 - [x] Desktop click and emulated 390×844 touch both reached the selected chair at (10168, 2288) with zero offset. All 24 seats tested for routes and reservations. 473 tests across 49 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · South Beach spectator decks
+- [x] Connect all four courts to the promenade with 8 paired benches. Move two approach lamps after a touch capture exposed a conflict.
+- [x] Compared 562fc096 and b63cf004 in Chrome. Seven views, 40 frames per version and four live screenshots in ~/Projects/Qubit-City-Review/map-audit/verges/standsRun.zip and standsRun-comparison.jpg.
+- [x] Live desktop click and emulated touch reached the bench at (10192, 2440). Route and reservation checks cover all eight benches. 474 tests in 49 suites, typecheck and build passed. Geography, sidewalk, mainland and fleet passed before the lamp-only correction.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
