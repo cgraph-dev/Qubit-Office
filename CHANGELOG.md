@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Chalés da montanha — entradas de madeira com lanternas, gramado contínuo e pomares ajustados para manter a trilha e as cercas visíveis.
 - Montanha — novo mirante acima do chalé com dois bancos, acesso pelas duas trilhas e iluminação independente da visibilidade do lago.
 - Alameda do lago — reposicionados os postes junto às casas e às curvas. Novas cercas, flores e sebes nas duas entradas dos jardins.
 - Lago do estádio — dois deques de madeira com quatro bancos acessíveis pelas duas margens, iluminação nos corrimãos e reflexos animados. A calçada termina nas entradas da ponte.

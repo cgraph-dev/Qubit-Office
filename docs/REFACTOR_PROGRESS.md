@@ -1584,4 +1584,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Connect both ridge forks to two reservable benches above the grazing area. Use shared cedar rails, stone footings and lanterns with the alpine lake terrace.
 - [x] 53 focused tests in five suites passed at c847d0b9. Fixed off-camera lake culling of the meadow lights at a3ebb346 and rechecked TypeScript and Chrome close-ups including night.
 - [x] ~/Projects/Qubit-City-Review/map-audit/verges/deerRun.zip and deerRun-comparison.jpg include the earlier afterSeams lodge view.
-- [ ] Live meadow seat clicks, physical devices, unsampled terrain joins and full city integration remain unverified.
+- [ ] Physical devices, unsampled terrain joins and full city integration remain unverified.
+
+### 2026-12-29 · Ridge cottage gates and orchard
+- [x] Preserve two navigation lanes per gate beneath one timber walk at each of six cottages. Add fence lighting and continuous turf. Protect orchard boundaries from downhill crowns.
+- [x] At 0e889ca7 both meadow benches accepted desktop clicks and emulated 390×844 taps in Chrome demo, with held reservations and exact arrival from opposite forks.
+- [x] At 0db95237 TypeScript and 55 focused tests in five suites passed. Inspected both orchard and cottage views after the crown correction. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/ridgeGateRun.zip and ridgeGateRun-comparison.jpg.
+- [ ] Physical devices, unsampled joins and the full city integration matrix remain open.
