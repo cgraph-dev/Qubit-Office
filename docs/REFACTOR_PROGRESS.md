@@ -1652,3 +1652,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Add twelve recessed night lights outside the seating positions.
 - [x] Six distinct demo agents started at the junctions, reserved and occupied all six benches simultaneously, released each reservation and walked at least 24 world units away. Inspected six night screenshots in ~/Projects/Qubit-City-Review/map-audit/verges/bayStay.zip. 27 tests across four suites, TypeScript and citations passed.
 - [ ] Double occupancy on each bench, additional terrain joins, rear sprite occlusion, physical devices and full city integration remain open.
+
+### 2026-12-29 · Marina pairs
+- [x] Share width, picking and seating dimensions on six marina benches. Keep standard bench dimensions elsewhere.
+- [x] 52 tests across five suites, including third reservation rejection. Both TypeScript projects and citations passed. First Chrome process exited 143 before departure records. Rerun logged all twelve demo agents seated simultaneously, 20 units between visible foot positions per pair. All twelve released their seats and moved at least 24 units away individually. Inspected six night captures in ~/Projects/Qubit-City-Review/map-audit/verges/bayPairs.zip.
+- [ ] Continuous separation during walk-out and pointer selection still need direct measurement. Other terrain joins, rear sprite occlusion, physical devices and full city integration remain open.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os bancos da marina têm espaço para dois visitantes, com assentos e áreas de seleção alinhados.
 - Luzes âmbar embutidas marcam os cantos das seis áreas de descanso da marina à noite.
 - Os seis bancos da marina ficam em recuos pavimentados com jardins e acessos próprios, deixando livres os caminhos do clube e do farol.
 - O rio mantém as faixas de margem até a foz, com juncos e reflexos. A trilha da serra se alarga na calçada do aeroporto.
