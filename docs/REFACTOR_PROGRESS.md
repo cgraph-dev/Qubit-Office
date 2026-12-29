@@ -1555,3 +1555,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared 9f754a16 and 398aff03 in Chrome. Seven views, 38 frames per version and four live screenshots in ~/Projects/Qubit-City-Review/map-audit/verges/bendRun.zip and bendRun-comparison.jpg.
 - [x] Desktop click and emulated 390×844 touch reached (11616, 1672). Verified reservations and routes from both ends of the promenade for all ten loungers. 476 tests across 49 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
 - [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
+
+### 2026-12-29 · Eastern headland
+- [x] Share the cape outline between land and beach. Taper sand and foam at the crossing and keep dune plants clear of the pavement and palm shadows above high water.
+- [x] Compared Chrome samples for bb648379 and 49a1e368. Nine views and 42 frames per version in ~/Projects/Qubit-City-Review/map-audit/verges/spurRun.zip and spurRun-comparison.jpg.
+- [x] 477 tests across 49 suites, typecheck, production build, geography, sidewalk, mainland and fleet passed.
+- [ ] Physical devices, unsampled terrain joins and exhaustive overlay coverage remain unverified.
