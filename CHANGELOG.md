@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O rio mantém as faixas de margem até a foz, com juncos e reflexos. A trilha da serra se alarga na calçada do aeroporto.
 - Nas sete passarelas, os nomes dos visitantes acompanham o lado da travessia para manter os grupos legíveis de perto.
 - Nas passarelas, a fila considera o último passo ocupado e mantém uma distância maior para visitantes rápidos.
 - Os pedestres usam o lado direito nas sete passarelas da montanha e do riacho. Flores silvestres e arbustos naturais substituem as jardineiras na encosta.

@@ -1637,3 +1637,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Compared seven Chrome mock frames against bridgeGroup. All six labels visible in each new capture. All 42 trips crossed and arrived with at least 16 world units of sampled separation on deck. Before on left, after on right in ~/Projects/Qubit-City-Review/map-audit/verges/bridgeLabels-comparison.jpg. Originals and logs in bridgeLabels.zip.
 - [x] 118 tests in 11 suites. Corrected test literal widening and reran 13 caption tests and both TypeScript projects successfully.
 - [ ] Rear sprites can still be partly hidden in projection. Physical devices, unsampled terrain joins and full city integration remain open.
+
+### 2026-12-29 · Mountain inlet and airport approach
+- [x] Continue four river materials around the mouth, place rushes on the banks, inset reflections and protect crowns from shore and trail edges. Extend the main gravel width through the fork and flare the stone threshold.
+- [x] 61 tests in six suites and both TypeScript projects passed. Inspected 16 Chrome captures at eight locations after correcting the initial paving fade and reflection offsets. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/saddleBank.zip. Comparison top row uses the prior inlet and bottom row uses the initial paving capture.
+- [ ] Other terrain joins, rear sprite occlusion, physical devices and full city integration remain open.
