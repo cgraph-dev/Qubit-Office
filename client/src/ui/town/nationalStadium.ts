@@ -1,3 +1,4 @@
+import { windowFrame } from './windowFrame';
 import { stadiumCentre, stadiumScale } from './stadiumPlan';
 import { planMetres as m } from '../../art/town/cityScale';
 
@@ -18,6 +19,29 @@ export function onOval(distance:number,r:number) {
 }
 
 export const ovalLength=(r:number)=>2*(straight+Math.PI*r);
+
+// A single plan drives painting and visitor placement. Bench coordinates
+// use the doubled walking grid, independent of the camera pitch.
+const sections=40;
+export const grandstand=Array.from({length:sections*25},(_,i)=>{
+  const section=Math.floor(i/25),row=Math.floor(i%25/5);
+  const fraction=(section+(i%5+1)/6)/sections,r=412+20*row;
+  const p=onOval(fraction*ovalLength(r),r);
+  const dir:'left'|'right'|'up'|'down'=Math.abs(p.dy)>.707
+    ? (p.dy>0?'left':'right') : (p.dx>0?'down':'up');
+  return {...p,section,row,dir,number:i+1,
+    bench:[2*(arena.x+p.x*stadiumScale),2*(arena.y+p.y*stadiumScale)] as const};
+});
+
+export function stadiumSeatAt(x:number,y:number){
+  if(Math.abs(x-2*arena.x)>750||Math.abs(y-2*arena.y)>430)return;
+  let best=100,hit:typeof grandstand[number]|undefined;
+  for(const seat of grandstand){
+    const d=(x-seat.bench[0])**2+(y-seat.bench[1])**2;
+    if(d<best){best=d;hit=seat}
+  }
+  return hit;
+}
 
 function loop(r:number){
   const path=new Path2D();
@@ -44,41 +68,46 @@ export function nationalStadium(c:C) {
     fill(532,y===36?navy:y===28?'#c29762':y<10?'#456784':'#30405c');
     c.restore();
   }
-  for(let x=-half;x<half-10;x+=24){
-    box(x,531,21,31,navy);box(x+2,534,17,18,'#668ea3');
-    box(x+3,534,6,16,'#a2c6c8');box(x+1,556,19,3,'#ecbd72');
-  }
   fill(530,'#7c95a6');border(525,'#e4e6d4',6);
-  // Raked bowl. Keep a continuous safety apron between the front row and lane eight.
-  for(let i=0;i<16;i++){
-    const r=507-7*i;
-    border(r,navy,7);
-    border(r-1,i===7?'#dca95e':i%4<2?'#406785':'#699bbb',4);
-    if(i===7)continue;
-    const count=Math.floor(2*(straight+Math.PI*r)/5);
-    c.setLineDash([3.9,2*(straight+Math.PI*r)/count-3.9]);
-    border(r+1,i<7?'#add5da':'#6cabb9',1.6);c.setLineDash([]);
+  fill(505,navy);
+  for(let row=0;row<5;row++){
+    border(411+20*row,'#40546a',17);
+    border(402+20*row,'#9babb0',2);
   }
-  const decks=44;
-  for(let i=0;i<decks;i++){
-    const step=i/decks;
-    const a=onOval(step*2*(straight+Math.PI*403),403);
-    const b=onOval(step*2*(straight+Math.PI*530),530);
-    c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);
-    c.strokeStyle=navy;c.lineWidth=8;c.stroke();c.strokeStyle='#c2c6bd';c.lineWidth=4;c.stroke();
-    if(i%2===0)box(a.x-6,a.y-5,12,10,navy);
+  for(let i=0;i<sections;i++){
+    for(let r=402;r<505;r+=7){
+      const p=onOval(i*ovalLength(r)/sections,r);
+      c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.dy,p.dx));
+      box(-5,-4,10,8,'#918f8b');box(-5,-3,10,2,'#efe3bd');c.restore();
+    }
   }
-  // Cantilevered translucent canopies above the two main stands.
+  for(const p of grandstand){
+    c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.dy,p.dx));
+    const amber=p.section%5===0,light=(p.section+p.row)%3===0;
+    box(-8,-8,16,16,'#192942');
+    box(-6,-4,12,10,amber?'#d27846':light?'#5199ae':'#326094');
+    box(-7,-8,14,5,amber?'#ffcd76':light?'#9ee3e6':'#6aaeda');
+    box(-6,4,12,2,amber?'#ffc078':'#89c6d6');c.restore();
+  }
+  // Narrow roof over the circulation ring, clear of the last row.
   for(const s of [-1,1]){
     c.save();c.scale(1,s);
-    box(-half-2,452,straight+4,84,'#11273c77');
     for(let i=0;i<22;i++){
       const x=-half+i*straight/22,w=straight/22;
-      box(x,462,w,70,navy);box(x+1,464,w-2,65,'#d4e0df');
-      for(let j=0;j<4;j++)box(x+3,468+j*15,w-6,13,['#80a1b3','#9ebbc3','#c1d5d4','#aac5cd'][j]);
-      box(x+1,465,2,63,'#fff7dd');
+      box(x,504,w,28,navy);box(x+1,506,w-2,23,'#466885');
+      box(x+3,508,w-6,9,'#94bfcc');box(x+3,518,w-6,9,'#6896aa');
+      box(x,505,2,25,'#fff7dd');
     }
     c.restore();
+  }
+  const span=straight/20;
+  for(let i=0;i<20;i++){
+    const x=-half+i*span;
+    windowFrame(c,'tower',x,532,span,31,(u,v,w,h)=>{
+      box(u,v,w,h,'#325272');box(u,v,w,h*.48,'#72b0c5');
+      box(u+w*.12,v,w*.16,h,'#d7faff66');
+      box(u+2,v+h-5,w-4,3,'#f3bf79');
+    });
   }
   fill(400,'#344b58');fill(radius+8*lane+6,'#a44b41');
   for(let i=0;i<=8;i++)border(radius+i*lane,white,i%8===0?2:1);
@@ -109,7 +138,7 @@ export function nationalStadium(c:C) {
     c.strokeRect(-17,-m(3.66),17,m(7.32));c.restore();
   }
   c.restore();
-  box(-82,517,164,45,navy);box(-81,519,162,3,'#f1ba67');
+  box(-3*span,517,6*span,46,navy);box(-81,519,162,3,'#f1ba67');
   c.textAlign='center';c.fillStyle=white;c.font='bold 14px sans-serif';c.fillText('QUBIT  STADIUM',0,539);
   for(let x=-69;x<70;x+=20){box(x,544,16,18,'#76aebd');box(x+7,544,2,18,navy)}
   c.restore();

@@ -2,7 +2,7 @@ import {expect,it} from 'vitest';
 import {planMetres} from '../../art/town/cityScale';
 import {airfieldTop,terminalSpan,terminalGate} from './terminalPlan';
 import {stadiumScale,ringSouth} from './stadiumPlan';
-import {arena,onOval} from './nationalStadium';
+import {arena,onOval,grandstand,stadiumSeatAt} from './nationalStadium';
 import {directions,lots} from './harbor';
 
 it('retains the school sports lots and provides a separate full-size pitch',()=>{
@@ -200,4 +200,13 @@ it('links both lake gardens to the home sidewalks with seating off the through r
       expect(directions(2*gate,1104,2*x,2*y).slice(-2)).toEqual([2*x,2*y]);
     }
   }
+});
+
+it('addresses every chair independently without picking the pitch or gate',()=>{
+  expect(grandstand).toHaveLength(1000);
+  for(const [i,p] of grandstand.entries()){
+    expect(stadiumSeatAt(...p.bench)?.number).toBe(i+1);
+  }
+  expect(stadiumSeatAt(arena.x*2,arena.y*2)).toBeUndefined();
+  expect(stadiumSeatAt(arena.x*2,-184)).toBeUndefined();
 });

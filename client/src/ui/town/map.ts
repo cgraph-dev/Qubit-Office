@@ -109,7 +109,7 @@ import { cityPulse } from '../feedback';
 import { outskirts } from './waterfront';
 import { outdoors } from './outdoors';
 import { entrance as stadiumEntrance, stadiumGame } from './stadiumGame';
-import { arena } from './nationalStadium';
+import { arena, grandstand, stadiumSeatAt } from './nationalStadium';
 import { bankAndPuddles, cityAmbient, cityLight, weather } from './weather';
 import { idleSitMs } from '../../world/sim/behavior';
 import { cargoControl, dispatch, dispatchAt, fireControl, serviceTraffic } from './dispatch';
@@ -184,7 +184,7 @@ import { flight, fly, jetBounds } from '../../art/town/flight';
 import { landscape, benches as oldBenches } from './landscape';
 
 type Bench = readonly [number, number];
-type Reservation = { bench: Bench; side: number };
+type Reservation = { bench: Bench; side: number; stadium?: number };
 const classicPlaza = [
   [2048, 104],
   [2080, 104],
@@ -1282,6 +1282,7 @@ export function cityMap(
     follow.value = id;
     follow.dispatchEvent(new Event('change'));
   });
+  let viewedSeat: Reservation | undefined;
   let seat = saved?.seat;
   if (saved) me.dir = saved.dir;
   function pulseAt(x: number, y: number) {
@@ -1492,6 +1493,13 @@ export function cityMap(
         return;
       }
       if (e.target !== canvas) return;
+      const chair=!classic && stadiumSeatAt(x,y);
+      if(chair){
+        e.stopPropagation();
+        go(...stadiumEntrance,seat?.stadium===chair.number ? undefined :
+          {bench:chair.bench,side:0,stadium:chair.number});
+        return;
+      }
       go(x, y);
     },
     true,
@@ -2422,8 +2430,10 @@ export function cityMap(
     }
     visible.clear();
     activeFeet.clear();
+    let matchScore='';
+    if(!seat?.stadium)viewedSeat=undefined;
     if(draw && stadium.seats.size){
-      const score=stadium.paint(c,clock,idle,activeFeet,streetScale);
+      const score=matchScore=stadium.paint(c,clock,idle,activeFeet,streetScale);
       for(const [id,p] of activeFeet)describe(id,tr('Jogando futebol')+' · '+score,p.x,p.y-36/pitch);
     }
     if (draw && !classic) bankAndPuddles(c,stopBenches,currentWeather() === 'rain',quiet.checked ? 0 : clock,ambient.night,sparse.getAttribute('aria-pressed') === 'true');
@@ -3143,7 +3153,7 @@ export function cityMap(
       const sprite = characterSprite({
         appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
         held: errand ? errand.held : carrying ?? outing?.held,
-        dir: swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? 'down' : p.dir),
+        dir: spot?.stadium ? grandstand[spot.stadium-1].dir : swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? 'down' : p.dir),
         seated: lane!==undefined || !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait',
         pose: lane!==undefined ? 'sit' : swing || react || (hello && !quiet.checked) ? 'raise_hand' : errand ? errand.pose : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
         frame: stairs?.frame ?? (p.walk ? strideFrame(p) : Math.floor(clock * (outing?.pose === 'walk' ? 9 : 2))),
@@ -3209,6 +3219,14 @@ export function cityMap(
       if (p !== me && !p.inside) paintStoryCargo(c, x, y, stories.cargo(id), delivery === 1 && !received, p.dir, p.walk, clock);
       if (p === me) inventory?.companion(c, x - 10, y - (resting ? 12 : 17), clock, quiet.checked);
       const head = y - (a ? 29 + 13 * labelScale : 29) / pitch;
+      if(p===me && spot?.stadium){
+        if(viewedSeat!==spot){
+          viewedSeat=spot;
+          touring=false;
+          frameDestination({x:2*arena.x,y:2*arena.y,w:1580,h:1100},48,3.8);
+        }
+        describe(id,['Qubit Stadium #'+spot.stadium,matchScore].filter(Boolean).join(' · '),x,head);
+      }
       if (p === me && trip && phase && phase !== 'arrived') {
         const bus = mode ?? tr('Ônibus');
         const status = phase === 'waiting' ? tr('Esperando · {0}', [bus])
