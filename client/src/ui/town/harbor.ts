@@ -1,3 +1,4 @@
+import { resortSurf } from './resort';
 import { parkingTraffic } from './parkingTraffic';
 import { venueGardenWalk,venueParkingWalk,carParks,terminalParkingWalk,avenueParkingWalk,pickupWalks,ridgeParking,exitBay } from './parkingPlan';
 import { passingRows } from './creek';
@@ -881,6 +882,7 @@ function* buildHarbor() {
       view.f + bottom * 2 * view.d >= 0 && view.f + y * 2 * view.d < h;
     if(visible(1800,-350,2450,0))valleyReflections(c,t,night,true);
     if(visible(240,1180,2260,1460))valleyReflections(c,t,night,false);
+    if(visible(3016,970,4136,1076))resortSurf(c,t,night);
     drawTrees(c,t);
     if (visible(455,-149,531,-74)) orchard(c,t);
     if (visible(650,-908,892,-632)) gondolas(c,t,night);

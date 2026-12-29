@@ -444,6 +444,48 @@ export function pavilion(c: C, x: number, style:number) {
 
 }
 
+// Board lengths and joints use one origin across the deck, spurs and pier.
+function timber(c:C,x:number,y:number,w:number,h:number){
+  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+  c.fillStyle='#77452e';c.fillRect(x,y,w,h);
+  for(let v=Math.floor(y/5)*5;v<y+h;v+=5){
+    const shift=v%10?14:0;
+    for(let u=Math.floor((x-shift)/28)*28+shift;u<x+w;u+=28){
+      c.fillStyle=['#bd7e49','#ca8a53','#cf955d'][Math.abs((u+v)%3)];
+      c.fillRect(u,v,27.5,4.45);
+      c.fillStyle='#ffdf98';c.fillRect(u,v,27.5,.7);
+      c.fillStyle='#6b392d';c.fillRect(u+1,v+2,1,1);c.fillRect(u+25,v+2,1,1);
+      c.fillStyle='#8c493448';c.fillRect(u+5,v+2,9+Math.abs(v%9),.65);
+    }
+  }
+  c.restore();
+}
+
+export function resortSurf(c:C,t:number,night:number){
+  const [x,y,w,h]=expanded.beach;
+  c.save();c.translate(x-w/2,y-h);
+  c.globalAlpha*=1-night*.45;
+  for(let u=0;u<w;u+=2){
+    if(Math.abs(u-pierX)<11)continue;
+    const wave=Math.sin(u*.043+t*1.6)+.48*Math.sin(u*.13-t*2);
+    const line=beachTide(u,w);
+    const v=line+4*wave;
+    c.fillStyle='#70efde66';c.fillRect(u,v,2,12-wave*3);
+    c.fillStyle='#fffde6cc';c.fillRect(u,v,2,1.3+wave*.6);
+    if(Math.sin(u*.23+t)>.1)c.fillRect(u,v+4+wave,2,1);
+    const shine=Math.sin(t*2.7+u*.36);
+    if(shine>.55){
+      c.fillStyle='#ddfffb99';c.fillRect(u,line+15+(u*7)%29+wave,3+shine,1);
+    }
+  }
+  for(const d of [-1,1])for(let i=0;i<34;i++){
+    const u=pierX+d*12+Math.sin(i+t*2)*2;
+    c.fillStyle='#1b344666';c.fillRect(u-2,310+i*2,5,1.7);
+    if(i%8===0){c.fillStyle='#ffd786bb';c.fillRect(u-1,311+i*2,3,1)}
+  }
+  c.restore();
+}
+
 export function resort(c: C) {
   const [x, y, w, h] = expanded.beach;
   c.save();
@@ -451,6 +493,7 @@ export function resort(c: C) {
   const { box, oval } = tools(c);
   const rand = mulberry32(340);
   const floor = (u: number, v: number, a: number, b: number, style: Parameters<typeof groundFinish>[1]) => {
+    if(style==='coast')return timber(c,u,v,a,b);
     lotFloor(c,style==='civic'?'promenade':style,u,v,a,b,Math.min(9,a/4,b/4));
   };
   const tide = (i:number) => beachTide(i,w);
@@ -467,21 +510,24 @@ export function resort(c: C) {
     for (let i = w; i >= 0; i -= 2) c.lineTo(i, tide(i) + dy);
     c.fill();
   }
-  const sand = c.createLinearGradient(0, 170, 0, 288);
-  sand.addColorStop(0, '#ffdb98');
-  sand.addColorStop(0.24, '#f4c78c');
-  sand.addColorStop(0.74, '#ffe2ad');
-  sand.addColorStop(1, '#d48b67');
-  c.fillStyle = sand;
-  c.fillRect(0, 133, w, 141);
-  for (let i = 0; i < 2300; i++)
-    box(rand() * w, 132 + rand() * 141, rand() * 1.7 + 0.3, 0.7, i % 2 ? '#b0694542' : '#fff8c4ac');
-  for (let i = 0; i < 3; i++) {
-    c.beginPath();
-    for (let u = 0; u <= w; u += 2) c.lineTo(u, tide(u) - 17 + 5 * i + 2 * Math.cos(u / 7 + i * 0.3));
-    c.strokeStyle = '#fff5d5aa';
-    c.lineWidth = 0.6;
-    c.stroke();
+  // Sample the same tide as the moving foam. Wet sand follows the
+  // changing elevation of the shore all the way around both coves.
+  for(let u=0;u<w;u+=2){
+    const v=tide(u);
+    const sand=c.createLinearGradient(0,103,0,v);
+    sand.addColorStop(0,'#dfa764');sand.addColorStop(.28,'#ffd991');
+    sand.addColorStop(.72,'#ffe2ac');sand.addColorStop(.94,'#e5ad76');
+    sand.addColorStop(1,'#c88762');
+    c.fillStyle=sand;c.fillRect(u,103,2,v-103);
+    box(u,v-12+2*Math.cos(u*.09),2,3,'#fff6c65e');
+  }
+  for(let i=0;i<8200;i++){
+    const u=rand()*w,v=132+rand()*(tide(u)-136);
+    box(u,v,rand()*1.7+.35,.7,i%3?'#fffbd49c':'#a961374d');
+    if(i%61===0){
+      oval(u,v,1.7,.9,'#a9654777');oval(u,v-.7,1.4,.85,'#fff1c8');
+      box(u,v-1,.8,1,'#eb987a');
+    }
   }
   floor(0, 0, w, 84, 'grass');
   // One continuous stone apron, joined to every north-south passage.
@@ -504,7 +550,19 @@ export function resort(c: C) {
       const left = u + i * 110;
       bed(c, left, 151, 28, i);
       seat(c, left + 49, 150, 'coast');
-      if (i !== 1) coconut(c, left + 78, 163, 38, 1, 0);
+      if (i !== 1){
+        const root=left+78;
+        oval(root+6,164,18,3,'#653d3144');
+        for(const side of [-1,1]){
+          const a=root+side*11;
+          oval(a,161,7,3,'#a76946');
+          for(let k=-4;k<=4;k++){
+            c.beginPath();c.moveTo(a,162);c.lineTo(a+k*1.8,154+Math.abs(k));
+            c.lineTo(a+k+2,162);c.fillStyle=k%2?'#437448':'#8cb64e';c.fill();
+          }
+        }
+        coconut(c,root,163,38,1,0);
+      }
     }
     if (u > 500) floor(918, 166, 178, 98, 'coast');
   }
