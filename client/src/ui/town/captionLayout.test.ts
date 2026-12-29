@@ -1,6 +1,6 @@
 import { bridgeLabelSide, pedestrianBridges } from "./bridgeTraffic";
 import { expect, it } from 'vitest';
-import { layoutCaptions } from './captionLayout';
+import { layoutCaptions, type StreetCaption } from './captionLayout';
 
 const name = {x: 40, y: 80, text: 'Aya', width: 40, speaking: true, alpha: 1};
 
@@ -30,7 +30,7 @@ for(const [a,b,u,v] of pedestrianBridges){
       const side=bridgeLabelSide(x,y)!;
       expect(side).toBe(vertical?(d<0?'left':'right'):(d<0?'above':'below'));
       const feet=(y-b-v)*1.6+180;
-      return {...name,width:86,x:(x-a-u)*2+240,y:feet-90,lane:{side,feet,size:2}};
+      return {...name,width:86,x:(x-a-u)*2+240,y:feet-90,lane:{side,feet,size:2}} satisfies StreetCaption;
     }));
     const obstacles=people.map(({x,lane:{feet}})=>({left:x-20,right:x+20,top:feet-62,bottom:feet+4}));
     const labels=layoutCaptions(people,obstacles,0,0,1,480,360);
