@@ -185,3 +185,7 @@ it('keeps lamp bases off both timber boardwalks',()=>{
     expect(along.some(s=>Math.abs(s.x-x)<=16),String(x)).toBe(true);
   }
 });
+
+it('leaves the south pier and tram platform clear of projecting lamps',()=>{
+  expect(lightSites().filter(({x,y})=>x>=2998 && x<=4154 && y>=1070 && y<=1105)).toEqual([]);
+});

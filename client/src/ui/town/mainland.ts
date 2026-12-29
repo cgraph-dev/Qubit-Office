@@ -1,3 +1,5 @@
+import { coversTramDeck } from './throughTram';
+import { resortDeck } from './expansion';
 import { canopyClearance } from './canopyClearance';
 import { headlands } from './soundPlan';
 import { alpineRiver, alpineTrails } from './reservePlan';
@@ -180,6 +182,13 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
         // its crown as well as its trunk against the rounded path.
         if(u-x<s.ax*k || x+w-u<(s.width-s.ax)*k ||
            v-y<s.ay*k || y+h-v<(s.height-s.ay)*k)continue;
+        if(index===1){
+          // This cache draws at plan scale. Test the entire painted crown.
+          const {left,right,y:landing}=resortDeck;
+          const top=v-k*s.ay;
+          if(coversTramDeck(u,v,k*s.width,k*s.ay))continue;
+          if(top<=landing+12 && u+k*(s.width-s.ax)>=left-10 && u-k*s.ax<=right+10)continue;
+        }
         if(!room(u,v,k*s.width,k*s.ay))continue;
         trees.push({x:u,y:v,k,tree:s});
       }

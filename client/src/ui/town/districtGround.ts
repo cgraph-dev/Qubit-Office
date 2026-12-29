@@ -32,7 +32,7 @@ import { groundFinish, groundTransition, lotFloor } from '../../art/town/surface
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat, turf } from '../../art/town/horticulture';
 import { gardenPavilions } from './gardenPavilions';
-import { strokeStadiumRoads, parkingRows, gardenEntries, campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
+import { strokeStadiumRoads, parkingRows, gardenEntries, campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortDeck, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { memorialGarden } from './sanctuary';
 
@@ -72,13 +72,15 @@ export function resortBoardwalk(c:C){
       box(x - 8, y, 16, 3.4, '#d39055');
     }
   }
-  for (let x = 3000; x < 4152; x += 4) {
-    box(x, 1072, 4, 17, '#704734');
-    box(x, 1073, 3.5, 15, '#cf854c');
-    box(x, 1073, .7, 15, '#fed28b');
-    if ((x - 3000) % 32 === 0) {
-      box(x, 1084, 4, 7, '#492f39');
-      box(x, 1084, 4, 2, '#fce8b9');
+  const {left,right,y,pier}=resortDeck;
+  for (let x = left-8; x < right+8; x += 4) {
+    box(x, y-8, 4, 17, '#704734');
+    box(x, y-7, 3.5, 15, '#cf854c');
+    box(x, y-7, .7, 15, '#fed28b');
+    // End piles below the walking lane, away from trail and pier mouths.
+    if ((x-left+8)%32===0 && [left,right,pier].every(u=>Math.abs(u-x)>12)) {
+      box(x, y+5, 4, 4, '#492f39');
+      box(x, y+5, 4, 1, '#fce8b9');
     }
   }
 }

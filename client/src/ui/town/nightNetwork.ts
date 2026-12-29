@@ -13,7 +13,7 @@ import { quayHeader, quayEnd } from './quayPlan';
 import { riverBridge, isLagoonPier, lagoonHalfWidth, boardwalks, roads, railLanes, vehicleLanes } from './geography';
 import { roadClearance, track } from './streetTrack';
 import { zebras } from './yielding';
-import { resortSides, footbridges, stadiumCircuit, expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, terminalParking, avenues, shuttleRoad, terminalAccess } from './expansion';
+import { resortDeck, resortSides, footbridges, stadiumCircuit, expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, terminalParking, avenues, shuttleRoad, terminalAccess } from './expansion';
 import { lamp } from './lamplight';
 import { lampPool } from './lampPool';
 import { shelters, stopBounds } from './transit';
@@ -67,6 +67,8 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   const venues=venueClearances();
   const badges=platforms.flat().map(p=>p.sign);
   function place(x:number,y:number,path:boolean) {
+    if(x>=resortDeck.left-10 && x<=resortDeck.right+10 &&
+       y>=resortDeck.y-10 && y<=resortDeck.y+25)return;
     // Keep the entire lamp base off the timber deck, even on cove approaches.
     if(resortSides.some(([u,start])=>y>=start && y<=1072 && Math.abs(x-u)<13))return;
     const [west,mid,east]=riverBridge;

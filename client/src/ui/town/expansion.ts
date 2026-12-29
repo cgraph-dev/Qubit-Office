@@ -97,6 +97,7 @@ const promenade=north+deckY;
 // Turn at the resort boundary, south of the shuttle return at y=680.
 // The previous walk cut across the vehicle envelope at the bend.
 const eastBoardwalk = west+beachWidth+8;
+export const resortDeck = {left:west-8,right:eastBoardwalk,y:beachBase,pier:west+pierX};
 const transferSeat = [4292,648] as const;
 export const beachWalks=[
   ...[-4,0,4].flatMap(d=>[
