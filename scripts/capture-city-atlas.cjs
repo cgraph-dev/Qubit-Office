@@ -182,6 +182,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['gardenEast',5528,532,1.02],['gardenWest',4872,532,1.02],['seatEast',5506,635,2.1],['seatWest',4894,635,2.1],
           ['lakeNorthDeck',1880,-376,3],['lakeSouthDeck',1990,-192,2.7],['lakeEastDeck',2112,-40,2.65],['lakeOutlet',1941,-226,4],
           ['airportWest',2790,-656,.94],['cityCourt',1298,92,1.86],['outlet',1256,-942,2.1],['meltHigh',1300,-804,2],['meltLow',1264,-640,2],
+          ['ridgeLinkWest',266,-565,2.1],['ridgeLinkEast',586,-565,1.52],['hillZebra',145,-480,3.8],
           ['peakParking',406,-516,1.52],['westParking',2760,-348,1.24],['eastParking',3812,-348,1.24],['airParking',3280,-682,1.38],['lakeParking',5190,300,.79],['alpineGroves',1070,-774,.29],['upperPines',1084,-1448,.228],['valleyGroves',1310,-416,.38],
           ['zooShore',3010,520,1.34],['rescueCurb',4100,514,.99],
           ['creekLoop',48,-59,2.1],['creekBirds',144,-78,2.1],['creekNorth',262,-151,1.9],['creekFair',228,-107,.86],['bluffFirst',201,-525,1.85],['bluffSecond',644,-525,1.85],['bluffShore',12,-124,1.08],['ridgeQuarters',370,-344,.43],
