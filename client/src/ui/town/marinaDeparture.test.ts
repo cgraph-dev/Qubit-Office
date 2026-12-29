@@ -14,10 +14,11 @@ for(const [i,bench] of marinaBenches.entries()){
     const last=pair.find(p=>held.has(p))!;
     if(x!==u)expect(first.reservation.side).toBe(Math.sign(u-x));
     first.seated=false;
-    for(let d=0;d<=40;d++){
+    const clearance=2*Math.hypot(u-x,v-y)+24;
+    for(let d=0;d<=clearance;d++){
       first.x=x*2+Math.sign(u-x)*d;
       first.y=y*2+Math.sign(v-y)*d;
-      expect(exit.prepare(pair,1+d/39).has(last)).toBe(d<36);
+      expect(exit.prepare(pair,1+d/39).has(last)).toBe(d<clearance);
       expect(Math.hypot(first.x+exit.offset(first)-last.x-exit.offset(last),first.y-last.y)).toBeGreaterThan(18);
     }
     expect(exit.offset(first)).toBe(0);
@@ -30,5 +31,5 @@ it('releases the second walker on a recall or stalled departure',()=>{
   expect(exit.prepare(pair,1).size).toBe(1);
   expect(exit.prepare([pair[0]],1.1).size).toBe(0);
   expect(exit.prepare(pair,2).size).toBe(1);
-  expect(exit.prepare(pair,4).size).toBe(0);
+  expect(exit.prepare(pair,6).size).toBe(0);
 });

@@ -50,7 +50,7 @@ if(!window.bayTrial && idle.size>=${count}){
         return group.map(({id,p,target})=>({
           id,side:p.reservation?.side,feet:visible.get(id),active:crowd.get(id)===p,
           arrived:p.seated&&p.reservation?.bench===target&&!p.route.length&&p.x===target[0]&&p.y===target[1],
-          left:p.reservation?.bench!==target&&Math.hypot(p.x-target[0],p.y-target[1])>=24,
+          left:p.reservation?.bench!==target&&Math.hypot(p.x-target[0],p.y-target[1])>=48,
           x:p.x,y:p.y
         }));
       }
