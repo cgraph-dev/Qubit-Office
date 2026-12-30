@@ -6,8 +6,9 @@ import {arena,onOval,grandstand,stadiumSeatAt} from './nationalStadium';
 import {directions,lots} from './harbor';
 
 it('retains the school sports lots and provides a separate full-size pitch',()=>{
-  expect(lots.football).toEqual([7528,1336,392,240]);
-  expect(lots.court).toEqual([7112,1344,320,256]);
+  expect(lots.football).toEqual([7528,1344,400,272]);
+  expect(lots.court).toEqual([7112,1344,328,272]);
+  expect(lots.pool).toEqual([7960,1336,400,264]);
   expect(arena.length).toBe(planMetres(105));
   expect(arena.width).toBe(planMetres(68));
   expect(Math.hypot((arena.length-arena.straight)/2,arena.width/2)).toBeLessThan(arena.radius);

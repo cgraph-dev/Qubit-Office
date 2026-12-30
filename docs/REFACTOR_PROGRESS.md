@@ -1916,4 +1916,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Storefronts and the western tram walk
 - [x] Connect 12 storefront benches and eight deck benches to the paired reservation system. Give each side a route from the promenade, widen the six approaches and carry the timber around the western return to the tram passing lane.
 - [x] 549 tests across 30 suites and both TypeScript projects passed. Checked 40 seat routes and reservations, plus paths from the tram to all six doors. Chrome clicks reached ten benches and emulated taps reached the other ten. Inspected occupied seats, the boardwalk corner, platform and storefronts. Recaptured after aligning trim and moving a palm clear of the planter. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/frontWalk.zip (92 screenshots and logs).
-- [ ] Follow the storefront passages north to the pool, school and sports courts. Check clear widths and planting around the entrances. Physical devices, live team data and exhaustive island-wide verification remain open.
+
+### School sports and tennis
+- [x] Follow the five resort passages north. Check 20 routes to the school, pool and school courts. Provide passing lanes at all four entrances and leave open gaps in the planted edges.
+- [x] Expand three sports lots, fit the pitch to the block, separate the scoreboard from the floodlight and rebuild the lap lanes and outdoor basketball surface.
+- [x] Run three independent tennis courts with six scheduled singles sets each. Competitors are local simulations without office identities or manual controls.
+- [x] 600 tests in 36 suites passed and both TypeScript projects passed. Inspected selected day, motion, rain and night views including scoreboard recaptures. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/campusRow.zip (48 captures, intermediate logs and final.log). School game captures use fixture players.
+- [ ] Verify on physical devices and with live team visits. Exhaustive island-wide checks remain open.

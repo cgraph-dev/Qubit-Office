@@ -24,12 +24,12 @@ export function pointText(points:Pair,i:number){
 
 // Simulate once per court, using elapsed game time for playback. Cameras,
 // pauses and frame rate cannot change who got to a shot or won a point.
-export function playSet(court:number){
-  const random=mulberry32(4517+court*961);
+export function playSet(court:number,round=0){
+  const random=mulberry32(4517+court*961+round*7919);
   const games:Pair=[0,0],points:Pair=[0,0],strokes:Stroke[]=[];
   let clock=0;
   while(Math.max(...games)<6||Math.abs(games[0]-games[1])<2){
-    const server=(games[0]+games[1]+court)%2;
+    const server=(games[0]+games[1]+court+round)%2;
     const side=((points[0]+points[1])%2?1:-1);
     let serve=1,hitter=server;
     const ready:Positions=[[side*(server?12:7),-75],[-side*(server?7:12),75]];
@@ -75,11 +75,19 @@ export function playSet(court:number){
   return {strokes,games,duration:clock+2.6};
 }
 
-const sets=new Map<number,ReturnType<typeof playSet>>();
+// Cycle through a fixture list rather than repeating the same set. A
+// bounded schedule also permits instant seeking on a long-running clock.
+const schedules=new Map<number,ReturnType<typeof playSet>[]>();
 export function tennisAt(court:number,seconds:number){
-  let set=sets.get(court);
-  if(!set){set=playSet(court);sets.set(court,set)}
-  const time=(Math.max(0,seconds)+court*18.7)%set.duration;
+  let schedule=schedules.get(court);
+  if(!schedule){
+    schedule=Array.from({length:6},(_,round)=>playSet(court,round));
+    schedules.set(court,schedule);
+  }
+  let time=(Math.max(0,seconds)+court*18.7)%schedule.reduce((n,set)=>n+set.duration,0);
+  let index=0;
+  while(index<schedule.length-1&&time>=schedule[index].duration)time-=schedule[index++].duration;
+  const set=schedule[index];
   let lo=0,hi=set.strokes.length-1;
   while(lo<hi){
     const mid=(lo+hi)>>1;

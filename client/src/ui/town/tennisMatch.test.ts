@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { lines, playSet, pointText, tennisAt } from './tennisMatch';
 
 it('plays three independent advantage sets, alternating servers and replaying first faults',()=>{
-  const sets=[0,1,2].map(playSet);
+  const sets=[0,1,2].map(court=>playSet(court));
   expect(new Set(sets.map(s=>s.duration)).size).toBe(3);
   for(const [court,{strokes,games}] of sets.entries()){
     expect(Math.max(...games)).toBeGreaterThanOrEqual(6);
@@ -35,4 +35,12 @@ it('shows deuce and advantage and lands the ball on the called spot',()=>{
   expect(frame.z).toBeCloseTo(0);
   expect(frame.x).toBeCloseTo(s.bounce[0]);
   expect(frame.y).toBeCloseTo(s.bounce[1]);
+});
+
+it('changes server for the next fixture and supports seeking during a rally',()=>{
+  const first=playSet(0);
+  const mid=tennisAt(0,15);
+  expect(tennisAt(0,first.duration+.1).server).toBe(1);
+  expect(tennisAt(0,15)).toEqual(mid);
+  expect(tennisAt(0,first.duration-.5).games).toEqual(first.games);
 });

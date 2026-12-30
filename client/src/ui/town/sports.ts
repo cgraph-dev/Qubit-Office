@@ -539,7 +539,9 @@ export function sports(
   const solo = !football && unpaired && t >= practice;
   const scores = solo ? matchAt(practice, false, round).score : match.score;
   if (solo && t >= practice + period + 2.8) scores[0] += 2;
-  scoreBoard(c, 67, 21, scores, Math.min(1.7, actorSize), pitch);
+  // Keep the entire display left of the north-west floodlight (x=53).
+  if(onMap)scoreBoard(c,29,30,scores,.86,pitch);
+  else scoreBoard(c,67,21,scores,Math.min(1.7,actorSize),pitch);
   if (agent && solo && t < finalWhistle) {
     const age = t - practice + 2 * period;
     const shot = soloShot(age, actorSize, pitch);
