@@ -1141,21 +1141,7 @@ export function* coast(
         r(x - 9, y + 17, 18, 1, '#f4c679');
       }
       layers.push(frontage(id, x, doorstep, span, height));
-      // Buildings shade a rectangular footprint, with a short cast shadow
-      // on the east edge. Keep steps and the pedestrian approach centred.
-      if (!['cave', 'dungeon', 'zoo'].includes(id)) {
-        const half = span * 0.457;
-        const shade = c.createLinearGradient(x + half - 2, 0, x + half + 5, 0);
-        shade.addColorStop(0, '#24183155');
-        shade.addColorStop(1, '#24183100');
-        c.fillStyle = shade;
-        const shadowRise = height * (id === 'tower' ? .37 : .69);
-        c.fillRect(x + half, doorstep - shadowRise, 7, shadowRise);
-        r(x - half, doorstep - 3, half * 2 + 3, 4, '#34243655');
-        r(x - half + 1, doorstep + 1, half * 2 + 3, 1, '#34243633');
-        // The facade already owns the three risers used by stairPose.
-        // Leave the approach at pavement level, including narrow corners.
-      }
+      // Contact, sun and reflected light share the frontage ground pass.
       if (!depth) for (const dx of [-0.42, 0.42]) {
         prop('bush', x + dx * w, y + 2, 0.45);
         prop('flowers', x + dx * w + 4, y + 3, 0.43);

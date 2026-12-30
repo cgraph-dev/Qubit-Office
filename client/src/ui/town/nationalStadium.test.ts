@@ -130,7 +130,7 @@ it('links the six lakeside doors to the coastal walk at the marked crossings',as
   }
 });
 
-import {entrance,sessionLength,stadiumFrame,stadiumGame} from './stadiumGame';
+import {exhibitionAt,entrance,sessionLength,stadiumFrame,stadiumGame} from './stadiumGame';
 it('routes real visitors to the pitch and releases recalled players',()=>{
   const path=directions(lots.tower[0],lots.tower[1],...entrance);
   expect(path.slice(-2)).toEqual([...entrance]);
@@ -377,5 +377,22 @@ it('continues the stadium zebras between the planted courts without a detour',as
     expect(path.slice(-2)).toEqual([x*2,stadiumGate*2]);
     for(let i=0;i<path.length;i+=2)expect(path[i]).toBe(x*2);
     for(const [u] of plazaLights)expect(Math.abs(x-u)).toBeGreaterThan(20);
+  }
+});
+
+it('approaches every selected seat through the pedestrian entrance',async()=>{
+  const {walking}=await import('./harbor');
+  const {seatApproach}=await import('./map');
+  for(const {bench,number} of grandstand){
+    expect(seatApproach({bench,side:0,stadium:number},walking)).toEqual(entrance);
+  }
+});
+
+it('keeps exhibition play live across repeat kickoffs',()=>{
+  for(let tick=0;tick<1500;tick++){
+    const frame=exhibitionAt(tick/4);
+    expect(frame.live).toBe(true);
+    expect(frame.players).toHaveLength(2);
+    expect(Number.isFinite(frame.ball.x+frame.ball.y)).toBe(true);
   }
 });

@@ -1964,3 +1964,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Anchor passes at release and the predicted catch point. Check defensive reach on through balls and bounce passes after kickoff. On interceptions, cancel the shot and keeper dive, transfer control and play through to the next attack.
 - [x] Passed 145 tests across 12 focused suites and both TypeScript projects. Sampled 100 fixtures per sport at 60 Hz. Recorded 424 football and 332 basketball turnovers with no 16 by 22 pairwise overlaps from the defensive approach through possession end. Inspected six approach, steal and transition images from 40 Chrome frames in ~/Projects/Qubit-City-Review/map-audit/verges/passReads.zip.
 - [ ] Physical devices and live office sessions remain unverified. Only the covering guard attempts interceptions on low deliveries.
+
+### Outdoor activity, estate walks and stadium seating
+- [x] Route spectators through the concourse before rendering the selected seat. Run automatic Harbor and Summit exhibitions between office visits. Share window frames across the stadium entrance. Keep exhibitions local.
+- [x] Align the castle and chapel with promenade paving. Divert the shortcut through the enlarged keep to the north walk. Remove the ridge bench discs and reduce the campfire patch. Separate fair layers by ground contact and light the midway at night.
+- [x] Use eight recruitable residents on bike and waterfront routes. Clear market swimmers, move eagle flights to the ridge and take two western vessels beyond the old clip. Add vehicle and facade lighting and reflections.
+- [x] Both TypeScript projects and 268 tests in 20 suites passed, including 1,000 seat centres and gate approaches. Browser hull checks found no contacts in 11,520 fleet and 2,760 coastal samples. Inspected selected Chrome day, night, rain and motion frames. Local evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor.jpg and outdoor.zip.
+- [ ] Physical touch input, live office handoffs and exhaustive overlap coverage remain unverified. Inner basin routes remain local loops.

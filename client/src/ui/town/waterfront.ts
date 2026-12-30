@@ -13,8 +13,7 @@ import { finishes } from '../../world/layout/roomStyle';
 import { coconut } from './palm';
 import { ledge } from '../../art/town/roofForms';
 import { buoys, marker } from './seaLife';
-import { harborFleet } from './harborFleet';
-import { swimmer } from './summer';
+import {crew, seatedResident, skiAt, fishingSpot} from './outdoorCrew';
 import { ferryDecks, quayWalks, berthSide, freightBays, berthMarkers, quayPassage, quayHeader, quayEnd, cranes, cab, cargoStacks, freightAt, freightEnd, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
 import { streetDoor } from './automaticDoor';
 import { entranceSteps } from '../../art/town/forecourt';
@@ -524,7 +523,7 @@ function quayLife(c: C, t: number) {
     r(x - 1, v - 8, 2, 2, Math.sin(t * 4 + x) > 0 ? sun : pale);
   }
 }
-function bayLife(c: C, t: number) {
+function bayLife(c: C, t: number, active?:ReadonlySet<string>) {
   const view = c.getTransform();
   const r = pen(c);
   const visible = (x: number, y: number, w: number, h: number) =>
@@ -584,13 +583,11 @@ function bayLife(c: C, t: number) {
 
   // The jet ski circles west of the swim boundary. Sample previous positions
   // so its wake follows the turn instead of swinging through the rider.
-  const path = (s: number) => [589 + 118 * Math.sin(s), 832 + 18 * Math.cos(s)];
-  const phase = t * 0.43;
-  const [x, y] = path(phase);
-  if (visible(x, y, 95, 48)) {
+  const {x,y,heading:facing}=skiAt(t);
+  if ((!active||active.has(crew[6].id))&&visible(x, y, 95, 48)) {
     for (let j = 0; j < 22; j++) {
       const f = j / 22;
-      const [a, b] = path(phase - f * 0.46);
+      const {x:a,y:b}=skiAt(t-f*1.07);
       for (const d of [-1, 1]) {
         const v = b + d * (2 + 6 * f) + Math.sin(t * 9 + j);
         r(a - 3, v, 7, 2, '#89ece1');
@@ -599,7 +596,7 @@ function bayLife(c: C, t: number) {
     }
     c.save();
     c.translate(x, y + Math.sin(t * 9));
-    const facing = Math.cos(phase);
+    const beam=.48+.52*Math.abs(facing);
     c.scale(Math.sign(facing || 1) * (0.48 + 0.52 * Math.abs(facing)), 1);
     c.rotate(-.07 + Math.sin(t*7)*.055);
     // Jets fan aft, then collapse into the wake.
@@ -622,33 +619,22 @@ function bayLife(c: C, t: number) {
     }
     r(-12,-7,8,1,'#a4dcec');
     r(4,-11,6,2,'#67d9f9');
-    r(-6, -14, 7, 8, '#ff782b');
-    r(-5, -12, 6, 2, sun);
-    r(0, -11, 6, 2, '#efad75');
-    r(-4, -20, 7, 7, ink);
-    r(-4, -20, 7, 3, pale);
-    r(0, -16, 3, 3, '#eab076');
-    r(-3,-21,5,1,sun);
-    r(-1,-18,5,2,'#3387b6');
-    r(2,-18,2,1,pale);
-    r(-4,-9,5,2,'#273041');
-    r(0,-8,2,4,'#eab076');
+    c.save();
+    c.scale(1/beam,1);
+    seatedResident(c,6,-3,-5,t,'right');
+    c.restore();
+    r(-2,-12,8,2,'#ffb979');
+    r(4,-12,4,2,ink);
     c.restore();
   }
 
   // Seated on the outside edge of the estate boardwalk, facing the bay.
-  if (visible(1725, 867, 38, 42)) {
+  if ((!active||active.has(crew[7].id))&&visible(1725, 867, 38, 42)) {
     c.save();
     const beat = t % 10;
     const pull = Math.max(0, 1 - Math.abs(beat - 7) / 1.2);
     const bob = 883 - 37 * pull + Math.sin(t * 4);
-    r(1740, 864, 10, 4, ink);
-    r(1740, 865, 3, 10, ink);
-    r(1743, 854, 7, 10, '#197587');
-    r(1742, 855, 3, 7, '#63c9ba');
-    r(1743, 847, 7, 7, '#cb8552');
-    r(1743, 845, 7, 4, sun);
-    r(1739, 848, 14, 2, '#8a5032');
+    seatedResident(c,7,fishingSpot.x,fishingSpot.y,t,'left');
     c.beginPath();
     c.moveTo(1745, 860);
     c.lineTo(1720 + 5 * pull, 844 - 8 * pull);
@@ -671,34 +657,18 @@ function bayLife(c: C, t: number) {
     c.restore();
   }
 
-  if (!visible(872, beachPier - 22, 144, 32)) return;
-  for (const left of [762,918]) for(let j=0;j<5;j++){
-    const u = left + j * 14;
-    const v = beachPier - 15 + Math.sin(t * 3 + j);
-    r(u - 3, v, 6, 2, '#236888');
-    r(u - 2, v - 3, 4, 4, j % 2 ? pale : '#fa6432');
-  }
-  for (const [i, cap] of ['#f35549', '#ffbd35', '#88fcbd'].entries()) {
-    const u = [777,809,946][i] + 10 * Math.sin(t * 0.38 + i);
-    const v = beachPier - 24 + (i % 2) * 3 + Math.sin(t * 4 + i);
-    c.save();
-    c.translate(u,v);
-    c.scale(.72,.72);
-    swimmer(c, 0, 0, t * 5 + i, cap);
-    c.restore();
-  }
+
 }
 
 const sprayFrames: HTMLCanvasElement[] = [];
 
-export function sea(c: C, t: number) {
+export function sea(c: C, t: number, active?:ReadonlySet<string>) {
   const r = pen(c);
   const view = c.getTransform();
   if (view.f + view.d * 630 < c.canvas.height) {
-    bayLife(c, t);
+    bayLife(c, t,active);
     crossing(c, t);
     quayLife(c, t);
-    harborFleet(c, t);
     for (const [x,y] of buoys) marker(c,x,y,t);
   }
   for (let i = 0; i < 15; i++) {

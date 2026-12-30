@@ -13,8 +13,8 @@ import type { Lot } from '../../world/town/catalog';
 export const expanded: Record<string, Lot> = {
   farm: [1080, 1452, 304, 184],
   airport: [terminalGate, terminalY, terminalSpan, terminalDepth],
-  castle: [2656, 580, 84, 100],
-  cemetery: [2752, 580, 88, 110],
+  castle: [2656, 580, 84, 124],
+  cemetery: [2752, 580, 84, 112],
   garden: [2744, 1020, 496, 294],
   zoo: [3228, 596, 248, 192],
   school: [3416, 516, 96, 86],
@@ -258,7 +258,7 @@ export const estateCourts = [
 export const estateSeats = estateCourts.map(({seat,aisle})=>[seat,aisle-12] as const);
 export const readingSeats = [[2640,436],[2676,436]] as const;
 export const estateWalks = [
-  [2612,448,2704,448,2704,476],
+  [2612,448,2704,448],
   [2656,388,2656,448],
   ...readingSeats.map(([x,y])=>[x,y,x,448]),
   [2480,556,2612,556],
@@ -269,7 +269,7 @@ export const estateWalks = [
   ...estateSeats.map(([x,y])=>[x,y,x,y+12]),
   [2612,388,2612,704],
   [2800,392,2800,704],
-  [2612,476,2704,476,2704,672,2800,672],
+  [2704,448,2704,672,2800,672],
   [2612,580,2800,580],
   [2704,448,2800,448],
   [2612,672,2704,672],

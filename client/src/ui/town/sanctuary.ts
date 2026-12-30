@@ -138,7 +138,7 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     r(x, y, 2, 1, j % 3 ? '#12293624' : '#ffff942f');
   }
   const cross = 47;
-  c.fillStyle=groundFinish(c,'crystal');
+  c.fillStyle=groundFinish(c,'promenade');
   c.fillRect(mid-5,24,11,h-24);
   c.fillRect(7,cross-4,w-14,10);
   r(mid-4,cross-3,9,8,'#513955');
@@ -248,12 +248,16 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     });
   }
   c.save();
-  c.translate(40.5,44);c.scale(1.34,1);c.translate(-40.5,-44);
+  c.translate(40.5,44);c.scale(1.48,1);c.translate(-40.5,-44);
   oval(40, 39, 20, 3, '#29494c');
   for (const x of [26,54]) {
     const centre=x+.5;
     r(x-4,19,9,21,ink);
     r(x-3,20,7,18,stone);
+    for(let j=0;j<6;j++){
+      r(x-3,20+j*3,7,.55,'#675975');
+      r(x-3+(j%2)*2,20+j*3,1,2,'#b4a195');
+    }
     r(x-3,21,1,17,trim);
     r(x+3,21,1,17,slate);
     lancet(centre,22,4.5,9);
@@ -287,6 +291,11 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     disc(40.5+Math.cos(a)*1.8,24+Math.sin(a)*1.8,.78,.78,i%2?'#cb8df5':'#e16485');
   }
   disc(40.5,24,.8,.8,sun);
+  const gleam=.55+.35*Math.sin(t*2.4);
+  c.save();c.globalAlpha=gleam;c.globalCompositeOperation='screen';
+  disc(40.5,24,3.2,3.2,'#fc985647');
+  for(const x of [26.5,54.5])disc(x,28,2,3,'#ffbb6c69');
+  c.restore();
   for(const [radius,base,color] of [[5,33,trim],[4,33,ink],[3.5,33,'#683650']] as const){
     disc(40.5,base,radius,radius,color);
     box(40.5-radius,base,radius*2,39-base,color);

@@ -39,7 +39,7 @@ export const grandstand=Array.from({length:sections*25},(_,i)=>{
 
 export function stadiumSeatAt(x:number,y:number){
   if(Math.abs(x-2*arena.x)>750||Math.abs(y-2*arena.y)>430)return;
-  let best=100,hit:typeof grandstand[number]|undefined;
+  let best=12*12,hit:typeof grandstand[number]|undefined;
   for(const seat of grandstand){
     const d=(x-seat.bench[0])**2+(y-seat.bench[1])**2;
     if(d<best){best=d;hit=seat}
@@ -104,7 +104,21 @@ export function nationalStadium(c:C) {
     }
     c.restore();
   }
+  // Cantilevered glass canopy. Tie the paired rafters into the same
+  // structural bays as the concourse glazing, outside the seating bowl.
   const span=straight/20;
+  for(const sign of [-1,1]){
+    c.save();c.scale(1,sign);
+    box(-half,528,straight,5,'#13253c');
+    for(let i=0;i<20;i++){
+      const left=-half+i*span;
+      c.beginPath();c.moveTo(left,529);c.lineTo(left+span*.5,505);c.lineTo(left+span,529);
+      c.strokeStyle='#193049';c.lineWidth=3.5;c.stroke();
+      c.strokeStyle='#def1ee';c.lineWidth=1.3;c.stroke();
+      box(left+1,529,span-2,1.5,i%4?'#a1f2eb':'#ffd78b');
+    }
+    c.restore();
+  }
   for(let i=0;i<20;i++){
     if(i>=7 && i<13)continue;
     const x=-half+i*span;
@@ -148,6 +162,11 @@ export function nationalStadium(c:C) {
   box(-portalHalf,504,portalHalf*2,60,navy);
   box(-portalHalf,504,portalHalf*2,3,'#f1ba67');
   box(-portalHalf,507,portalHalf*2,16,'#304d67');
+  for(const s of [-1,1]){
+    for(let j=0;j<3;j++)box(s*(82+j*6)-1,508,3,14,j%2?'#7fe4df':'#ffce87');
+    box(s*portalHalf-2,504,4,60,'#192636');
+    box(s*portalHalf-1,504,1,58,'#9ccdd3');
+  }
   box(-portalHalf,523,portalHalf*2,2,'#8db6ce');
   c.textAlign='center';c.textBaseline='middle';c.fillStyle=white;
   c.font='bold 14px sans-serif';c.fillText('QUBIT  STADIUM',0,515);
@@ -157,8 +176,10 @@ export function nationalStadium(c:C) {
     for(let d=0;d<2;d++){
       const u=x+2+d*18;
       box(u,528,17,32,navy);
-      box(u+1,529,15,28,'#276589');
-      box(u+1,529,15,9,'#689db2');
+      windowFrame(c,'tower',u,528,17,31,(x,y,w,h)=>{
+        box(x,y,w,h,'#276589');box(x,y,w,h*.36,'#689db2');
+        box(x+w*.16,y,2,h,'#c7fdff66');
+      });
       box(u+2,530,2,25,'#caefff80');
       box(u+1,538,15,1.5,'#193550');
       box(u+2,547,13,2,'#e5af60');
@@ -209,6 +230,13 @@ export function stadiumLife(c:C,t:number,night:number){
   const view=c.getTransform();
   if(view.a*(arena.x-940)+view.e>c.canvas.width||view.a*(arena.x+940)+view.e<0)return;
   c.save();c.translate(arena.x,arena.y);c.scale(stadiumScale,stadiumScale);
+  for(const sign of [-1,1])for(let i=0;i<40;i++){
+    const u=-half+straight*i/40;
+    const lit=(i+Math.floor(t*5))%10;
+    if(sign>0&&Math.abs(u)<portalHalf+12)continue;
+    c.fillStyle=lit<2?'#fff5b4':lit<5?'#5adadb':'#437997';
+    c.fillRect(u,sign*529,straight/40-2,2);
+  }
   for(const x of [-640,640])for(const y of [-456,550]){
     if(night>0){
       const pool=c.createRadialGradient(x,y-48,0,x,y-48,186);

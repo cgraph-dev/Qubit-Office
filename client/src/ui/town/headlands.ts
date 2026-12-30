@@ -33,7 +33,7 @@ import { cottagePaths, residentialPlot, residentialGround } from './residential'
 import { groundFinish } from '../../art/town/surfaces';
 import { bed, wind } from '../../art/town/horticulture';
 import { dryCoast, snowDepth, aridity } from './biomes';
-import { fairBays, creekBays, creekLandings, ridgeFootpaths, ridgeBenches } from './ridge';
+import { fairBays, creekBays, creekLandings, ridgeFootpaths } from './ridge';
 import { cityWidth, roads, riverBridge } from './geography';
 import { bluffGates, parkingTrails, valleyInlet } from './summitPlan';
 import { ridgeLinks } from './mainland';
@@ -118,13 +118,8 @@ export function* headlands() {
   ridgeTrail(c,trail,[...ridgeFootpaths,...approaches,...parkingTrails],.68,trunk);
   ridgeDecks(c);
   const landings=[...lakeBays,...creekLandings,...orchardBays,...valleySeats,...fairBays];
-  for (const [x, y] of ridgeBenches) {
-    if(landings.some(([u,v])=>2*u===x&&2*v===y))continue;
-    c.fillStyle = '#dbc587';
-    c.beginPath();
-    c.ellipse(x / 2, y / 2, 14, 9, 0, 0, Math.PI * 2);
-    c.fill();
-  }
+  // The paths already run below each bench. Keep their gravel grain
+  // and kerbs continuous under the feet instead of stamping a sand disc.
   let seed = 937;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   // Small clumps along the verge. Use a separate seed to keep tree positions stable.
@@ -477,9 +472,11 @@ export function* headlands() {
   c.globalAlpha = 1;
 
   c.translate(fireRing.x,fireRing.y);
-  c.fillStyle = '#907349';
+  const ash=c.createRadialGradient(0,0,1,0,0,8);
+  ash.addColorStop(0,'#342332');ash.addColorStop(1,'#523d3366');
+  c.fillStyle=ash;
   c.beginPath();
-  c.ellipse(0, 0, 14, 8, 0, 0, Math.PI * 2);
+  c.ellipse(0,0,8,4,0,0,Math.PI*2);
   c.fill();
   for (let i = 0; i < 14; i++) {
     const x = 8 * Math.cos((i * Math.PI) / 7),
@@ -544,8 +541,7 @@ export function* headlands() {
   return { tile, drawTrees, disposeForest: canopy.dispose };
 }
 
-export function ridgeLife(c: CanvasRenderingContext2D, t: number, night=0) {
-  reserveLife(c,t,true,night);
+function marquee(c:CanvasRenderingContext2D,t:number){
   // Paint on the moving layer so the marquee and blooms resolve at camera scale.
   c.save();
   c.fillStyle = '#42243b';
@@ -575,6 +571,26 @@ export function ridgeLife(c: CanvasRenderingContext2D, t: number, night=0) {
   c.translate(335,fairSign.y);
   fairLettering(c,t);
   c.restore();
+}
+
+// Feet and support posts share the street queue. A guest walking north
+// behind a ride is occluded by the ride, including the entrance marquee.
+export const fairLayers = ([
+  ['festoon',-70], ['midway',-56], ['marquee',-45],
+  ['swing',-38], ['wheel',-34], ['walkers',-29],
+] as const).map(([part,base])=>({
+  x:620,y:base*2,extent:{halfWidth:292,above:188,below:32},
+  paint(c:CanvasRenderingContext2D,t:number,_doors:unknown,night=0){
+    c.save();
+    c.scale(2,2);
+    if(part==='marquee')marquee(c,t);
+    else fairground(c,t,night,part);
+    c.restore();
+  },
+}));
+
+export function ridgeLife(c: CanvasRenderingContext2D, t: number, night=0) {
+  reserveLife(c,t,true,night);
   for (const [x, y, w] of borders) {
     c.save();
     c.translate(x, y);
@@ -582,7 +598,7 @@ export function ridgeLife(c: CanvasRenderingContext2D, t: number, night=0) {
     bed(c, 0, 0, w, x % 3);
     c.restore();
   }
-  fairground(c, t, night);
+
   creekLife(c,t,night);
   c.save();
   c.translate(fireRing.x,fireRing.y);

@@ -11,6 +11,7 @@ import { orchardBays } from './valley';
 import { bridgeRows, bridgeTraffic } from './bridgeTraffic';
 import { shorelinePainter } from "./shoreUnderlay";
 import { paintLifts } from "./tideGates";
+import { harborFleet } from './harborFleet';
 import { coastalYacht } from './yacht';
 import { eastLimit } from './stadiumPlan';
 import { buildMainland,ridgeLinks,southLinks } from './mainland';
@@ -60,7 +61,7 @@ import { frontageStop, zooTour } from './excursions';
 import { courtyards, birdSeats } from './courtyards';
 import { fairBays, ridgeBenches, ridgePaths } from './ridge';
 import { excludeTraffic } from './pavement';
-import { rimNorth, headlands, margin, ridgeLife } from './headlands';
+import { rimNorth, headlands, margin, fairLayers, ridgeLife } from './headlands';
 import { turnSignal, type StreetVehicle } from './vehicles';
 import { seat } from '../../art/town/horticulture';
 import { traffic } from './yielding';
@@ -794,7 +795,7 @@ function* buildHarbor() {
   }));
   const { tile, layers, arrows } = yield* coast(mainland, lanes, network, vehicles);
   const drawDistrict = districtGround(layers);
-  layers.push(...landingLights());
+  layers.push(...landingLights(), ...fairLayers);
   const paintCoast = yield* groundTiles(tile);
 
   layers.push({
@@ -862,7 +863,7 @@ function* buildHarbor() {
   let previous = '',
     cached = '';
   coastView.addEventListener('contextrestored', () => { cached = ''; });
-  const ground = (c: CanvasRenderingContext2D, t: number, passengers: number[] = [], night=0) => {
+  const ground = (c: CanvasRenderingContext2D, t: number, passengers: number[] = [], night=0, crew?:ReadonlySet<string>) => {
     c.save();
     c.imageSmoothingEnabled = true;
     c.save();
@@ -903,6 +904,7 @@ function* buildHarbor() {
     if(visible(2188,622,2540,1518))inletSurf(c,t,night);
     if(visible(2480,1290,3550,1600))clubSurf(c,t,night);
     if(visible(3640,1250,4360,1610))beaconSurf(c,t,night);
+    harborFleet(c,t);
     coastalYacht(c,t);
     drawTerrainFx(c, t);
     if(visible(1170,-980,1990,-310))riverLight(c,t,night);
@@ -930,7 +932,7 @@ function* buildHarbor() {
     c.clip();
     c.scale(2, 2);
 
-    sea(c, t);
+    sea(c, t,crew);
     if(visible(2330,660,2490,1310))paintLifts(c,t,night);
     if(visible(3220,1200,3964,1420))sailHarborLife(c,t,night);
     if(visible(170,812,2840,1650))reserveLife(c,t,false,night);
@@ -1027,7 +1029,7 @@ function* buildHarbor() {
   const tour = cycleRoute(walking, directions);
   const duration = tour[tour.length-1].at;
   function cyclists(t:number) {
-    return Array.from({length:6}, (_, i) => cyclistAt(tour, t + duration * i / 6));
+    return Array.from({length:6}, (_, i) => cyclistAt(tour, t + duration * i / 6,i));
   }
   function passingCars() {
     const cars: StreetVehicle[] = parking.fleet();

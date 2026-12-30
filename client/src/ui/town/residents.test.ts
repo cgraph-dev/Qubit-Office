@@ -23,9 +23,10 @@ it('gives each destination a distinct recruit with a walkable round trip in both
 
 
 it('keeps regulars out of live matches, replay and the cast after hiring', () => {
-  expect(new Set(recruits.map(([name]) => name.toLowerCase())).size).toBe(84);
+  expect(new Set(recruits.map(([name]) => name.toLowerCase())).size).toBe(92);
   const local = localVisits();
   local.sync(new Set(), false);
+  expect(local.outdoor.size).toBe(8);
   expect(local.players.get('resident/Pia')).toBe(local.visible.get('court')![0]);
   expect(local.players.has('resident/Rhea')).toBe(false);
   const basketball = local.stage('court', 4);
@@ -33,13 +34,15 @@ it('keeps regulars out of live matches, replay and the cast after hiring', () =>
   const live = {id: 'qubit:demo:10', start: 5};
   expect(local.stage('court', 5, live)).toBe(live);
   expect(local.games.has('court')).toBe(false);
-  local.sync(new Set(['Pia']), false);
+  local.sync(new Set(['Pia','Bruno']), false);
+  expect(local.outdoor.has('resident/Bruno')).toBe(false);
   expect(local.players.has('resident/Pia')).toBe(false);
   expect(local.stage('court', 6)?.id).toBe('resident/Kai');
   local.sync(new Set(), true);
   expect(local.stage('court', 7)).toBeUndefined();
   expect(local.visible.size).toBe(0);
   expect(local.players.size).toBe(0);
+  expect(local.outdoor.size).toBe(0);
 });
 
 it('keeps the dock crews apart and times the leaflet handoff at the street stand', () => {

@@ -172,11 +172,11 @@ export function flights(c: C, t: number, night: number, ground?: {depth: number;
     for(let j=0;j<(eagle?1:3);j++){
       // Spread the trailing birds through turns. Keep both wing tips and
       // shadows offshore, west of the estate and south of the public pier.
-      const a=phase-j*(gull?.31:.105);
+      const a=phase-j*(gull?.36:.31);
       const r=(eagle?194:144)+j*6;
-      const centre=eagle?1080+i*180:gull?185+348*(i-10):185+420*(i%5);
+      const centre=eagle?660+i*510:gull?185+348*(i-10):185+420*(i%5);
       const x=centre+r*Math.sin(a);
-      const y=(eagle?-76:gull?beachPier+110:281+(i%2)*151)+(58+j*8)*Math.cos(a);
+      const y=(eagle?-1160-i*52:gull?beachPier+110:281+(i%2)*151)+(58+j*8)*Math.cos(a);
       if(Math.abs(m.e+2*m.a*x-c.canvas.width/2)>c.canvas.width/2+80*m.a||
         Math.abs(m.f+2*m.d*y-c.canvas.height/2)>c.canvas.height/2+160*m.d)continue;
       const size=eagle?1.18:gull?.68:.55;

@@ -33,7 +33,6 @@ import { streetProp } from './streetProps';
 import { roadVehicle } from './vehicles';
 import {basin,fountainLayer} from './fountain';
 import { resort, resortLights } from './resort';
-import { districtStyle } from '../../world/layout/roomStyle';
 import { courtyardFurniture, furnish, readingLights, readingTerrace } from './courtyardFurniture';
 import { groundFinish, lotFloor } from '../../art/town/surfaces';
 import { tools } from '../../world/render/drawingTools';
@@ -218,11 +217,11 @@ export function districtGround(layers: StreetLayer[]) {
     southBeachGround(c);
     coastalBelt(c,shore,walks);
     eastCampus(c);
-    const stone = districtStyle('castle');
-    lotFloor(c,stone,...estate);
+    const stone = 'promenade';
+    c.fillStyle=sidewalkStone(c);c.fillRect(...estate);
     lotFloor(c,'grass',2500,400,440,292,20);
     const shade=c.createRadialGradient(2720,546,60,2720,546,229);
-    shade.addColorStop(0,'#34295388');
+    shade.addColorStop(0,'#34295326');
     shade.addColorStop(1,'#34295300');
     c.fillStyle=shade;
     c.fillRect(...estate);
@@ -311,7 +310,7 @@ export function districtGround(layers: StreetLayer[]) {
     // A continuous stone bond through the gates. The narrow centre aisle
     // passes between the castle and cemetery without covering their facades.
     c.save();
-    c.strokeStyle=groundFinish(c,stone);
+    c.strokeStyle=sidewalkStone(c);
     c.lineJoin='round';
     c.lineCap='butt';
     c.lineWidth=12;

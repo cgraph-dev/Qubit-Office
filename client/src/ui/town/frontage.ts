@@ -166,7 +166,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   const cutout = rise ? streetCutout(id,cx,base,w,h,rise) : undefined;
   let compact: StreetLayer | undefined;
   return {
-    groundPass: rise ? streetOptics(x,y,w,h,roofSection(id),overview,pad) : undefined,
+    groundPass: built ? streetOptics(x,y,w,h,rise ? roofSection(id) : [[4,96,0]],overview,pad) : undefined,
     signBounds,
     facadeId: id,
     occluder: built ? {source:sprite,left,top:y*groundPitch+top-y,width,height} : undefined,

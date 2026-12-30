@@ -50,6 +50,7 @@ export function residentLook(index: number) {
 }
 
 // Regulars belong to the local scene only. Keep the names stable for recruitment.
+export const outdoorNames = ['Ayla','Tomas','Sol','Yuri','Mae','Jonas','Tess','Bruno'] as const;
 export const regulars = [
   ['Pia', 'court'], ['Kai', 'court'], ['Jo', 'football'], ['Luis', 'football'],
   ['Bea', 'pingpong'], ['Sam', 'pingpong'], ['Nia', 'pool'], ['Tara', 'beach'],
@@ -61,5 +62,6 @@ export const regulars = [
   ['Rhea', 'beach'], ['Alba', 'beach'], ['Max', 'beach'], ['Luna', 'pool'],
   ['Nova', 'pool'], ['Rio', 'pool'], ['Leo', 'pool'], ['Skye', 'pool'],
   ['Belle', 'court'], ['Alexis', 'football'],
+  ...outdoorNames.map((name,i)=>[name,i<6?'park':i===6?'marina':'port'] as const),
 ] as const;
 export const recruits = [...residents, ...regulars];

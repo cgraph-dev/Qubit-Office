@@ -1,3 +1,5 @@
+import { skyLight } from '../../world/render/skyLight';
+import { currentWeather } from '../../world/climate';
 import { paintCyclist, type Cyclist } from './cycling';
 import { fleetDimensions } from '../../art/town/cityScale';
 import { lamp } from './lamplight';
@@ -285,6 +287,8 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
       top(nose-3,nose,sign*b,sign*(b+2),18,body);
     }
   }
+  poly('#d4f5ff36',[p(roofStart+1,-r,height),p(roofStart+(roofEnd-roofStart)*.55,-r,height),
+    p(roofStart+(roofEnd-roofStart)*.32,r,height),p(roofStart+1,r,height)]);
   top(roofStart + 1, roofEnd - 1, 1 - r, 3 - r, height, '#ffffffca');
   top(roofStart + 2, roofEnd - 1, r - 3, r, height, '#26345344');
   if (taxi) {
@@ -489,7 +493,12 @@ function headlights(c: C) {
   c.drawImage(beam,0,-8,24,16);
 }
 
-export function paintVehicle(c: C, v: StreetVehicle|Rider, night=0) {
+export function fleetLight(hour:number,wet=currentWeather()==='rain'){
+  const {progress,power}=skyLight(hour);
+  return {dx:6*Math.cos(progress*Math.PI),power,wet};
+}
+
+export function paintVehicle(c: C, v: StreetVehicle|Rider, night=0, light?:ReturnType<typeof fleetLight>) {
   if ("cyclist" in v) return paintCyclist(c,v.cyclist,night);
   c.save();
   if (v.north) {
@@ -500,12 +509,27 @@ export function paintVehicle(c: C, v: StreetVehicle|Rider, night=0) {
   }
   c.translate(v.x, v.y);
   c.scale(2, 2);
+  const vehicle=fleetDimensions(v.model);
+  const reach=vehicle.length/2,beam=vehicle.width/2;
+  c.save();
+  c.translate(light?.dx??2,2);
+  c.scale(1,.86);c.rotate(v.angle);
+  c.fillStyle='#111730';
+  c.globalAlpha=.16+.29*(light?.power??1-night);
+  c.beginPath();c.roundRect(-reach-1,-beam-1,2*reach+2,2*beam+2,3);c.fill();
+  c.restore();
+  if(light?.wet){
+    c.save();
+    const depth=.86*(Math.abs(Math.sin(v.angle))*reach+Math.abs(Math.cos(v.angle))*beam);
+    c.translate(0,depth*1.35);c.scale(1,-.35);c.globalAlpha=.23;
+    roadVehicle(c,v.model,v.angle,0,v.braking,true);
+    c.restore();
+  }
   if(!v.parked&&night>.02){
     c.save();
     c.scale(1,.86);
     c.rotate(v.angle);
-    const vehicle = fleetDimensions(v.model);
-    const reach = vehicle.length/2;
+
     c.translate(reach-1,0);
     c.globalCompositeOperation='screen';
     c.globalAlpha=night;
@@ -513,6 +537,9 @@ export function paintVehicle(c: C, v: StreetVehicle|Rider, night=0) {
       c.save();
       c.translate(0,side * vehicle.width * .34);
       headlights(c);
+      c.fillStyle='#fff7bd70';c.fillRect(1,-.6,light?.wet?14:5,1.2);
+      c.fillStyle=v.braking?'#ff3e47bd':'#f53a5040';
+      c.fillRect(-2*reach-5,-.75,6,1.5);
       lamp(c,0,0,7,1,'ice');
       lamp(c,-2*reach+2,0,v.braking?9:5,v.braking?1:.76,'rose');
       c.restore();

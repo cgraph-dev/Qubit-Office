@@ -6,6 +6,8 @@ const fs=require('node:fs');
 const out=process.env.CITY_FRAMES||'/tmp/street-surfaces';
 const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   resolveDir:process.cwd()+'/client/src/ui/town',contents:`
+    export {paintStreetOptics} from './streetOptics';
+    export {stadiumGame} from './stadiumGame';
     export {visibleActivity,visibleStreetLayer} from './streetVisibility';
     export {appearanceFromSeed,characterSprite} from '../../art';
     export {matchSeed,possessions} from './match';
@@ -52,7 +54,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {seafront} from './resortLayout';
     export {prepareLights} from '../../art/town/facadeLights';
     export {groundPitch} from '../../art/town/projection';
-    export {streetTraffic,paintVehicle} from './vehicles';
+    export {fleetLight,streetTraffic,paintVehicle} from './vehicles';
     export {sky} from './sky';
     export {fly} from '../../art/town/flight';
     export {streetProp} from './streetProps';
@@ -98,6 +100,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       }
       const lightStreets=town.streetLighting(lots,town.benches);
       const lightCity=town.cityLighting(lots,city.layers,lightStreets);
+      const arenaGame=town.stadiumGame(),groundPasses=city.layers.flatMap(layer=>layer.groundPass?[layer.groundPass]:[]);
       const landings=town.thresholdLights(lots);
       const roster=town.localVisits();
       roster.sync(new Set(),false);
@@ -111,6 +114,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         const riders=trips.filter(j=>town.journeyPhase(j,time)==='riding');
         const seats=riders.reduce((mask,j)=>mask|(1<<j.seat),0);
         town.prepareLights(c); city.ground(c,time,[0,0,seats],night); landings(c,night,sky==="rain",time,false);
+        town.paintStreetOptics(c,groundPasses,hour,time);const sunlight=town.fleetLight(hour);
+        arenaGame.paint(c,time,new Map(),new Map(),1);
         lightStreets(c,night,"fixtures",sky==="rain",time); town.dispatch(c,time,false,undefined,true);
         for(const id of ['farm','garden','park','court','pool','football','beach','marina','pingpong']){
           const m=c.getTransform();
@@ -157,11 +162,11 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         let i=0, mask; const cutouts=[];
         for(const layer of city.layers){
           while(birds.length && birds[0].depth < layer.y) birds.shift().paint();
-          while(i<cars.length && cars[i].y<=layer.y)town.paintVehicle(c,cars[i++],night);
+          while(i<cars.length && cars[i].y<=layer.y)town.paintVehicle(c,cars[i++],night,sunlight);
           if(culling && !town.visibleStreetLayer(layer,view.e,view.f,view.a,view.d,canvas.width,canvas.height))continue;
           const visible=expand && layer.skyline ? layer.skyline() : layer; mask ??= visible.streetMask; if(visible.streetCutout)cutouts.push(visible.streetCutout); visible.paint(c,time,openings,night,undefined,visitors,undefined,theme,town.dispatchAt("fire",time).lift,true,hour);
         }
-        while(i<cars.length)town.paintVehicle(c,cars[i++],night);
+        while(i<cars.length)town.paintVehicle(c,cars[i++],night,sunlight);
         while(birds.length) birds.shift().paint(); town.flights(c,time,night);town.trailGate(c,time,night,true);
         town.dispatch(c,time,true,undefined,true);
         town.flurries(c,time);
@@ -190,6 +195,9 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       if(campus==='west'){
         // Close views of the arts district and both station approaches.
         const views=[
+          ['midwayLights',309,-75,1.65],['midwaySign',336,-61,4],['shoreCrew',1743,861,4],['seaRider',634,868,3],
+          ['westRun',0,903,1],['vacantBath',868,785,2],['grounds',2712,540,1.05],['portalStands',3296,-124,2.1],
+          ['livePitch',3296,-348,.46],['firepit',526,-174,4],['cityShine',2000,356,1.3],['rider',city.cyclists(1)[0].x/2,city.cyclists(1)[0].y/2,4],
           ['hillMeadow',496,-935,2.4],['hillDeck',172,-532,2.6],['hillReturn',620,-534,2.6],
           ['railVerge',4,308,2.1],['curveVerge',0,436,2.1],['dockVerge',0,628,2.1],
           ['inletBuoy',2176,694,1.95],['inletHead',2300,732,1.9],['inletBend',2244,768,2.4],['inletTop',2392,822,1.85],
@@ -584,7 +592,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
                 frames[name+'-'+stage]=canvas.toDataURL();
               }
             }
-            if(label==='day' && ['netPlay','poolClub','hoopClub','pitchClub','tennisRow','schoolRun','courtEntry','campusStrip','shopA','shopC','shopF','pierTurn','tramWest','tramBoard','diningGate','diningTables','returnEast','returnWest','swimEdge','swimAccess','fishJoin','fishPool','fishWest','fishEast','westLink','westSill','eastSill','eastLink','parkN','parkS','marketBench','parkSpine','lakeAxis','lakeWestEnd','shoreSeats','lakeCentre','westArm','eastArm','westMouth','eastMouth','arrivalWide','northSlot','pickupTop','arrivalBench','fanPlaza','fanCross','fanLink','ovalEntry','ovalWest','ovalSouth','ovalRing','fanWest','fanEast','courtOne','courtThree','courtRow','tennisPark','capeSeats','capeBend','capeGateE','capeGateW','capeWest','lakeZebra','seaTerrace','duneDeck','duneEntry','duneHead','duneGate','duneOverview','surfLoop','rackTurn','rackReturn','matShore','pierSeat','surfNight','cafeExit0','courtEntry1','marketFront','courtLink3','westLookout','waterPosts','lagoonFoot','farmJunction','lightJetty','lightFork','grainBench','millBench','coveBench','orchardBench','linkGravel','quayFork','marshBend','marshBench','gardenSeat','duckEast','duckWest','beaconWalk','clubWalk','berthLines','berthLights','berthWest','berthEast','quayWestGate','quayEastGate','duneJoin','strandJoin','pierWash','pierPiles','duneFork','capeMarket','westLakeBend','eastLakeBend','channelSeat','channelCross','beachLamp','beachFoam','upperDeck','bendDeck','inletDeck','outflowDeck','eastRiverDeck','westDeck','fairDeck','forestVerge','estateEast','terraceWell','tramVerge','fallsLip','creekUpperRail','fireBasin','orchardJoin','fairJoin','upperForestJoin','lowerForestJoin','airportVerge','lakeBankNorth','lakeBankSouth','lakeOutlet','lakeFoot','orchardBays','valleyGarden','creekBend','creekLanding','deerWatch','lakeDeckWest','lakeDeckEast','lakeBridge','spurNorth','spurTip','spurPalm','spurShore','spurReeds','bendNorth','bendPair','bendSouth','bendMouth','rescueWest','rescueEast','sunLane','sunEast','sunMouth','sunRows','strandWest','strandPier','strandInner','strandEast','fringeEast','fringeWest','surfJoin','surfWestRack','surfEastRack','volleyNet','volleyFan','volleyScore','beachBasket','cafeRail','stallSide','pierSeat','pierWake','pierJoin','eastSeats','eastRamp','eastDune','gateSeats','gateBend','gateGreen','tennisNet','tennisGates','tennisNorth','seaTerrace','lakeIn','lakeOut','courtEast','courtWest','courtSouth','lakeEastBend','lakeWestBend','lakeZebra','duneShade','duneBank','pierFoot','coveEntry','coveTip','beachUpperTurn','beachLowerTurn','beachTrestle','groveMouth','botanicGate','botanicFront','villaThreshold','villaGrove','tideHedge','marketWest','produceEast','marketPier','marinaExit','marinaLights','marinaLanding','freightPad','freightEdge','freightTurn','lightJetty','lagoonSpan','produceGate','farmRide','farmCross','millDoor','millSweep','stallRows','duckWest','duckEast','gardenSeam','gardenSeat','bluffRocks','bluffTrees','bluffCrest','quayEast','slipTips','sailingDeck','tramBorder','pierRails','tideEast','tidePier','resortSurf','fishingDeck','squareWalk','streamBend'].includes(name)){
+            if(label==='day' && ['cityShine','livePitch','netPlay','poolClub','hoopClub','pitchClub','tennisRow','schoolRun','courtEntry','campusStrip','shopA','shopC','shopF','pierTurn','tramWest','tramBoard','diningGate','diningTables','returnEast','returnWest','swimEdge','swimAccess','fishJoin','fishPool','fishWest','fishEast','westLink','westSill','eastSill','eastLink','parkN','parkS','marketBench','parkSpine','lakeAxis','lakeWestEnd','shoreSeats','lakeCentre','westArm','eastArm','westMouth','eastMouth','arrivalWide','northSlot','pickupTop','arrivalBench','fanPlaza','fanCross','fanLink','ovalEntry','ovalWest','ovalSouth','ovalRing','fanWest','fanEast','courtOne','courtThree','courtRow','tennisPark','capeSeats','capeBend','capeGateE','capeGateW','capeWest','lakeZebra','seaTerrace','duneDeck','duneEntry','duneHead','duneGate','duneOverview','surfLoop','rackTurn','rackReturn','matShore','pierSeat','surfNight','cafeExit0','courtEntry1','marketFront','courtLink3','westLookout','waterPosts','lagoonFoot','farmJunction','lightJetty','lightFork','grainBench','millBench','coveBench','orchardBench','linkGravel','quayFork','marshBend','marshBench','gardenSeat','duckEast','duckWest','beaconWalk','clubWalk','berthLines','berthLights','berthWest','berthEast','quayWestGate','quayEastGate','duneJoin','strandJoin','pierWash','pierPiles','duneFork','capeMarket','westLakeBend','eastLakeBend','channelSeat','channelCross','beachLamp','beachFoam','upperDeck','bendDeck','inletDeck','outflowDeck','eastRiverDeck','westDeck','fairDeck','forestVerge','estateEast','terraceWell','tramVerge','fallsLip','creekUpperRail','fireBasin','orchardJoin','fairJoin','upperForestJoin','lowerForestJoin','airportVerge','lakeBankNorth','lakeBankSouth','lakeOutlet','lakeFoot','orchardBays','valleyGarden','creekBend','creekLanding','deerWatch','lakeDeckWest','lakeDeckEast','lakeBridge','spurNorth','spurTip','spurPalm','spurShore','spurReeds','bendNorth','bendPair','bendSouth','bendMouth','rescueWest','rescueEast','sunLane','sunEast','sunMouth','sunRows','strandWest','strandPier','strandInner','strandEast','fringeEast','fringeWest','surfJoin','surfWestRack','surfEastRack','volleyNet','volleyFan','volleyScore','beachBasket','cafeRail','stallSide','pierSeat','pierWake','pierJoin','eastSeats','eastRamp','eastDune','gateSeats','gateBend','gateGreen','tennisNet','tennisGates','tennisNorth','seaTerrace','lakeIn','lakeOut','courtEast','courtWest','courtSouth','lakeEastBend','lakeWestBend','lakeZebra','duneShade','duneBank','pierFoot','coveEntry','coveTip','beachUpperTurn','beachLowerTurn','beachTrestle','groveMouth','botanicGate','botanicFront','villaThreshold','villaGrove','tideHedge','marketWest','produceEast','marketPier','marinaExit','marinaLights','marinaLanding','freightPad','freightEdge','freightTurn','lightJetty','lagoonSpan','produceGate','farmRide','farmCross','millDoor','millSweep','stallRows','duckWest','duckEast','gardenSeam','gardenSeat','bluffRocks','bluffTrees','bluffCrest','quayEast','slipTips','sailingDeck','tramBorder','pierRails','tideEast','tidePier','resortSurf','fishingDeck','squareWalk','streamBend'].includes(name)){
               for(const sky of ['','rain','fog','snow']){
                 c.reset();paint(x,y,t+.85,'none',hour,z,false,sky);
                 frames[name+'-'+(sky||'motion')]=canvas.toDataURL();

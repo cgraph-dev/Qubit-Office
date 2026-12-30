@@ -1,3 +1,5 @@
+import {fleetLight} from './vehicles';
+import {crew, waterCrew} from './outdoorCrew';
 import { pickStadiumSeat } from './stadiumPicker';
 import { tideTraffic } from "./tideGates";
 import { northRidge } from './summitPlan';
@@ -222,7 +224,8 @@ export function chooseBench(
 
 // Only use a side cell when it connects directly to the bench centre.
 // A nearest-cell search from the seat itself can cross a hedge or a curb.
-export function seatApproach({bench,side}:Reservation, grid:{walkable(x:number,y:number):boolean}): Bench {
+export function seatApproach({bench,side,stadium}:Reservation, grid:{walkable(x:number,y:number):boolean}): Bench {
+  if(stadium)return stadiumEntrance;
   const [x,y]=bench;
   if(!side || x%8 || y%8 || !grid.walkable(x/8,y/8) || !grid.walkable(x/8+side,y/8))return bench;
   return [x+8*side,y];
@@ -2224,7 +2227,7 @@ export function cityMap(
         manifests.set(trip.line, riders);
       }
       prepareLights(c);
-      terrain(c, clock, [lines.length, lines.length+1, throughTramLine].map(line => manifests.get(line)?.mask ?? 0), ambient.night);
+      terrain(c, clock, [lines.length, lines.length+1, throughTramLine].map(line => manifests.get(line)?.mask ?? 0), ambient.night,regular.outdoor);
       if(groundPasses.length)paintStreetOptics(c,groundPasses,ambient.solar,quiet.checked || lowFx ? 0 : clock);
       lightLandings(c, ambient.night, currentWeather() === 'rain', quiet.checked ? 0 : clock, lowFx);
     }
@@ -2523,7 +2526,7 @@ export function cityMap(
     activeFeet.clear();
     let matchScore='';
     if(!seat?.stadium)viewedSeat=undefined;
-    if(draw && stadium.seats.size){
+    if(draw && !classic){
       matchScore=stadium.paint(c,clock,idle,activeFeet,streetScale) ?? '';
       for(const [id,p] of activeFeet)describe(id,tr('Jogando futebol')+' · '+matchScore,p.x,p.y-36/pitch);
     }
@@ -2668,10 +2671,13 @@ export function cityMap(
       }
     }
     if (draw && classic) for (const [x, y] of classicPlaza) plazaSeat(c, x, y);
+    const riders=draw&&cyclists?cyclists(quiet.checked?0:clock).filter(p=>regular.outdoor.has(crew[p.rider].id)):[];
+    for(const rider of riders)activeFeet.set(crew[rider.rider].id,rider);
+    if(draw&&!classic)for(const p of waterCrew(clock))if(regular.outdoor.has(p.id))activeFeet.set(p.id,p);
     const traffic = draw && passingCars ? streetTraffic(passingCars(), scheduled, {
       left: -ox / scale, top: -oy / groundY,
       right: (canvas.width - ox) / scale, bottom: (canvas.height - oy) / groundY,
-    }, cyclists?.(quiet.checked ? 0 : clock)) : [];
+    }, riders) : [];
     const fireLift = incident ? dispatchAt('fire', clock, incident).lift : 0;
     const gate = lots[highlightedPlace ?? ''];
     // Project the focused entrance from its ground anchor every frame.
@@ -2705,6 +2711,7 @@ export function cityMap(
     let patrolPadHidden=false;
     let streetMask: Path2D | undefined;
     const cutouts: Path2D[] = [];
+    const vehicleLight=fleetLight(ambient.solar);
     let depth = 0;
     function foreground(y: number) {
       if (!draw) return;
@@ -2713,7 +2720,7 @@ export function cityMap(
         if (vehicle && (depth === layers.length || vehicle.y <= layers[depth].y)) {
           if (vehicle.y > y) break;
           nextVehicle++;
-          paintVehicle(c, vehicle, ambient.night);
+          paintVehicle(c, vehicle, ambient.night,vehicleLight);
           continue;
         }
         if (layers[depth].y > y) break;
@@ -3545,7 +3552,7 @@ export function cityMap(
           const y = (canvas.height - extentH * fit * pitch) / 2 + top * fit * pitch;
           outer.save();
           outer.setTransform(fit, 0, 0, fit * pitch, x, y);
-          terrain(outer, clock, [], ambient.night);
+          terrain(outer, clock, [], ambient.night,regular.outdoor);
           lightLandings(outer, ambient.night, false, 0, true);
           cityLight(outer, ctx.prefs.daylight, ambient);
           outer.restore();

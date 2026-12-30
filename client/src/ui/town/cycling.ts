@@ -1,3 +1,4 @@
+import {crewSprite} from './outdoorCrew';
 import { farmSections, orchardLane } from './reservePlan';
 import { cycleSections } from './cycleways';
 import { tools } from '../../world/render/drawingTools';
@@ -50,7 +51,7 @@ export function cycleRoute(walk: Walk, directions: Directions) {
   return stops;
 }
 
-export function cyclistAt(stops: Stop[], seconds:number) {
+export function cyclistAt(stops: Stop[], seconds:number,rider=0) {
   const end = stops[stops.length-1].at;
   const phase = seconds % (2*end);
   const back = phase > end;
@@ -63,7 +64,7 @@ export function cyclistAt(stops: Stop[], seconds:number) {
   }
   const a=stops[lo-1], b=stops[lo], t=(now-a.at)/(b.at-a.at);
   const dx=b.x-a.x, dy=b.y-a.y;
-  return {x:a.x+dx*t,y:a.y+dy*t,ride:b.ride,dir:(dx || dy)*(back?-1:1)<0?-1:1,
+  return {rider,x:a.x+dx*t,y:a.y+dy*t,ride:b.ride,dir:(dx || dy)*(back?-1:1)<0?-1:1,
     vertical:Math.abs(dy)>Math.abs(dx),pedal:seconds*(b.ride?7:4)};
 }
 
@@ -122,27 +123,23 @@ export function paintCyclist(c:CanvasRenderingContext2D,p:Cyclist,night:number) 
   bicycle(c,p.vertical,night);
   const dx=p.ride?0:-3,dy=p.ride?1:-2;
   c.translate(dx,dy);
-  for(const side of [-1,1]){
+  if(p.ride)for(const side of [-1,1]){
     const x=side*step*3;
     const foot=p.ride?-6+side*Math.cos(p.pedal)*2:1;
     line(ink,3,-4,-13,p.ride?1+x:-4+x,-9,(p.ride?0:-4)+x,foot);
     box((p.ride?0:-4)+x-1,foot,4,1,light);
   }
-  const lean=p.ride?3:0;
-  line(ink,10,-4,-16,-4+lean,-20);
-  line(coat,7,-4,-16,-4+lean,-20);
-  // Transform the handlebar grip back into the rider's local coordinates.
-  const grip=7*bicycleWidth(p.vertical)-dx, height=-15-dy;
-  line(ink,4,-3+lean,-20,1,-16,grip,height);
-  line(gold,2,-3+lean,-20,1,-16,grip,height);
-  disc(grip,height,1.3,'#ffcc91');
-  box(-7,-17,5,1,light);
-  c.translate(-3+lean,-25);
-  disc(0,0,5.2,ink);
-  box(-1,-1,5,5,'#ffcc91');
-  box(2,0,1.3,1.8,ink);
-  oval(0,-2,5,3,gold);
-  box(-2,-4,4,1,light);
-  box(-4,-2,10,1.5,light);
+  // Keep the crank and shoes articulated below the seated torso.
+  c.save();
+  if(p.ride){
+    c.beginPath();c.rect(-18,-40,36,28);c.clip();
+  }
+  c.translate(-3,p.ride?-5:0);
+  crewSprite(c,p.rider,p.ride?'sit':'walk',p.vertical?p.dir<0?'up':'down':'right',p.pedal/5);
+  c.restore();
+  const grip=7*bicycleWidth(p.vertical)-dx;
+  line(ink,3,-2,-18,1,-15,grip,-15-dy);
+  line(coat,1.8,-2,-18,1,-15,grip,-15-dy);
+  disc(grip,-15-dy,1.4,gold);
   c.restore();
 }

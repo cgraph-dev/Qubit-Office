@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- O estádio recebe partidas de exibição entre visitas. A entrada envidraçada leva aos mil assentos numerados. O castelo e o cemitério ganharam novas proporções, iluminação e calçadas.
+- A feira ganhou luzes em outras atrações. Ciclistas, piloto de moto aquática e pescador usam moradores locais. Ajustamos as sombras, os reflexos, as rotas no porto, o voo das águias e o piso sob bancos e fogueira.
 - Na escola, a defesa pode interceptar passes rasteiros no futebol e passes quicados no basquete. A equipe que recupera a bola inicia o contra-ataque automaticamente.
 - Todos os quatro jogadores de linha disputam rebotes e sobras na escola. Quem recupera pela direita passa a bola ao companheiro antes da próxima jogada.
 - No futebol e no basquete da escola, dois jogadores disputam a bola solta. A trajetória, a distância e o tempo de reação determinam quem recupera a posse.

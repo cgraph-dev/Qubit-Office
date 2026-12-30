@@ -1,3 +1,4 @@
+import {streetOptics,paintStreetOptics,type GroundPass} from './streetOptics';
 import { streetJoin, roofFixture, roofPlane, returnWall } from './blockDepth';
 import { tools } from '../../world/render/drawingTools';
 import { entranceSteps } from '../../art/town/forecourt';
@@ -1595,6 +1596,23 @@ function motion(c: C, id: string, t: number, night: number, hour: number) {
   }
 }
 
+// Eastern plots include a forecourt in the cached wall image. Project from
+// the door sill after drawing the paving, before moving vehicles and people.
+const yardLights=new WeakMap<HTMLCanvasElement,GroundPass[]>();
+function yardLight(id:string,sprite:HTMLCanvasElement){
+  const cached=yardLights.get(sprite);
+  if(cached)return cached;
+  const {art:[width,height],door:[u,v]}=eastLots[id];
+  const span=id==='airport'?92:id==='island'?106:width-8;
+  const lower=document.createElement('canvas');
+  lower.width=span;lower.height=30;
+  lower.getContext('2d')!.drawImage(sprite,(u-span/2)*sprite.width/width,
+    (v-30)*sprite.height/height,span*sprite.width/width,30*sprite.height/height,0,0,span,30);
+  const passes=[streetOptics(2*u,2*v,span,id==='airport'?40:v,[[3,97,0]],lower,0)];
+  yardLights.set(sprite,passes);
+  return passes;
+}
+
 export function eastArt(c: C, id: string, x: number, y: number, w: number, h: number, t: number, open = 0, night = 0, visitor?: WindowVisit, winter = false, hour = 12) {
   const { art: [width, height], door: doorway } = eastLots[id];
   const density=facadeDensity(w);
@@ -1664,6 +1682,11 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
   }
   c.save();
   drawElevation(c,surface, 0, 0, width, height);
+  c.restore();
+  c.save();
+  c.scale(.5,.5);
+  c.beginPath();c.rect(0,2*doorway[1],width*2,36);c.clip();
+  paintStreetOptics(c,yardLight(id,sprite),hour,t);
   c.restore();
   if (winter && id === 'airport') {
     // Thin drifts on horizontal roof lips only, away from apron markings.

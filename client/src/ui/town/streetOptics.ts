@@ -23,9 +23,8 @@ export function streetOptics(x:number,y:number,width:number,h:number,tiers:reado
   g.translate(0,30);
   g.scale(1,-1);
   g.drawImage(sprite,pad,sprite.height-pad-30,width,30,0,0,width,30);
-  g.globalCompositeOperation='destination-over';
-  g.fillStyle='#ffda93';
-  g.fillRect(3,3,width-6,25);
+  // Keep the outside corners transparent. A continuous opaque backing
+  // would leave a rectangular patch under stepped or recessed elevations.
   return (c,light,rain,t)=>{
     const m=c.getTransform(), px=m.e+x*m.a,py=m.f+y*m.d;
     if(px+(width+64)*m.a<0||px-(width+64)*m.a>c.canvas.width||
@@ -56,9 +55,16 @@ export function streetOptics(x:number,y:number,width:number,h:number,tiers:reado
     c.globalAlpha=1;
     c.fillStyle=contact;
     c.fillRect(-width*.94,-2,width*1.88,12);
-    if(rain && m.a>.23){
-      for(let j=0;j<30;j+=2){
-        c.globalAlpha=.58*(1-j/30)**1.15;
+    const dusk=1-light.power;
+    if(m.a>.23){
+      const spill=c.createRadialGradient(0,4,0,0,4,24);
+      spill.addColorStop(0,'#ffb551');spill.addColorStop(1,'#ffcd7000');
+      c.globalCompositeOperation='screen';
+      c.globalAlpha=.35*dusk;
+      c.fillStyle=spill;c.fillRect(-24,0,48,28);
+      c.globalCompositeOperation='source-over';
+      for(let j=0;j<(rain?30:10);j+=2){
+        c.globalAlpha=rain ? .58*(1-j/30)**1.15:(.11+.08*dusk)*(1-j/10);
         const shift=Math.sin(j*4+x+t*2.7)*(.3+j*.08);
         c.drawImage(mirror,0,j,width,2,-width+shift,2+j*1.26,width*2,2.6);
       }

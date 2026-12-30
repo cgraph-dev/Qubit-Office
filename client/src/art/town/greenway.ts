@@ -120,7 +120,9 @@ export function parkLife(c: C, t: number) {
 // Cabins hang vertically from pivots on the rotating rim.
 // Full-height rides live on the upper promenade, outside the compressed
 // pond canvas. Bases face the southern footpath, leaving its lane clear.
-export function fairground(c: C, t: number, exteriorNight?:number) {
+const strings=[[177,248,-68],[313,354,-70],[400,440,-64]];
+export function fairground(c: C, t: number, exteriorNight?:number,
+  part?:'festoon'|'midway'|'swing'|'wheel'|'walkers') {
   const { box, oval, stroke } = tools(c);
   const ink = '#382844', brass = '#ffc559', cream = '#fff3ce';
   const { cabins, swings, walkers } = fairgroundAt(t);
@@ -137,157 +139,163 @@ export function fairground(c: C, t: number, exteriorNight?:number) {
   }
   // The posts sit outside the boarding aprons. Bulbs and pennants run
   // behind the attractions so they cannot cover riders or the FAIR sign.
-  c.save();
-  for (const [left, right, base] of [[177, 248, -68], [313, 354, -70], [400, 440, -64]]) {
-    const top = base - 34;
-    for (const x of [left, right]) {
-      oval(x, base, 4, 1.5, '#53394a77');
-      box(x - 1.5, top, 3, 34, ink);
-      box(x - .8, top, 1, 33, '#dc9a66');
-      box(x - 2, base - 5, 4, 5, '#604157');
-      box(x - 2, base - 5, 4, 1, brass);
-      oval(x, top, 2.5, 2.5, ink);
-      oval(x, top, 1.8, 1.8, cream);
-    }
-    const count = Math.round((right - left) / 6);
-    c.beginPath();
-    for (let j = 0; j <= count; j++) {
-      const u = j / count;
-      c.lineTo(left + u * (right - left), top + 32 * u * (1 - u));
-    }
-    c.lineWidth = .9;
-    c.strokeStyle = ink;
-    c.stroke();
-    for (let j = 1; j < count; j++) {
-      const u = j / count;
-      const x = left + u * (right - left), y = top + 32 * u * (1 - u);
-      if (j % 2) {
-        c.fillStyle = ['#d64462', '#ffbc4c', '#348c91'][(left + j) % 3];
-        c.beginPath();
-        c.moveTo(x - 2.7, y);
-        c.lineTo(x + 2.7, y);
-        c.lineTo(x + 1.6 * Math.sin(t * 3 + x * .2), y + 6);
-        c.fill();
-      } else {
-        const pulse = Math.cos(t * 3 - j) * .5 + .5;
-        if(exteriorNight){
-          c.save();
-          c.globalAlpha*=exteriorNight*(.48+.38*pulse);
-          oval(x,y+1.5,5,5,'#ffb75744');
-          oval(x,y+1.5,2.7,2.7,'#ffcc7488');
-          c.restore();
+  if(!part||part==='festoon'){
+    c.save();
+    for (const [left, right, base] of strings) {
+      const top = base - 34;
+      for (const x of [left, right]) {
+        oval(x, base, 4, 1.5, '#53394a77');
+        box(x - 1.5, top, 3, 34, ink);
+        box(x - .8, top, 1, 33, '#dc9a66');
+        box(x - 2, base - 5, 4, 5, '#604157');
+        box(x - 2, base - 5, 4, 1, brass);
+        oval(x, top, 2.5, 2.5, ink);
+        oval(x, top, 1.8, 1.8, cream);
+      }
+      const count = Math.round((right - left) / 6);
+      c.beginPath();
+      for (let j = 0; j <= count; j++) {
+        const u = j / count;
+        c.lineTo(left + u * (right - left), top + 32 * u * (1 - u));
+      }
+      c.lineWidth = .9;
+      c.strokeStyle = ink;
+      c.stroke();
+      for (let j = 1; j < count; j++) {
+        const u = j / count;
+        const x = left + u * (right - left), y = top + 32 * u * (1 - u);
+        if (j % 2) {
+          c.fillStyle = ['#d64462', '#ffbc4c', '#348c91'][(left + j) % 3];
+          c.beginPath();
+          c.moveTo(x - 2.7, y);
+          c.lineTo(x + 2.7, y);
+          c.lineTo(x + 1.6 * Math.sin(t * 3 + x * .2), y + 6);
+          c.fill();
+        } else {
+          const pulse = Math.cos(t * 3 - j) * .5 + .5;
+          if(exteriorNight){
+            c.save();
+            c.globalAlpha*=exteriorNight*(.48+.38*pulse);
+            oval(x,y+1.5,5,5,'#ffb75744');
+            oval(x,y+1.5,2.7,2.7,'#ffcc7488');
+            c.restore();
+          }
+          oval(x, y + 1.5, 3 + pulse, 3 + pulse, '#ffe67c44');
+          oval(x, y + 1.5, 1.4, 1.6, pulse > .45 ? cream : brass);
         }
-        oval(x, y + 1.5, 3 + pulse, 3 + pulse, '#ffe67c44');
-        oval(x, y + 1.5, 1.4, 1.6, pulse > .45 ? cream : brass);
       }
     }
+    c.restore();
   }
-  c.restore();
-  midway(c,t,visitor,exteriorNight);
-  c.save();
-  c.translate(wheelCentre.x,wheelCentre.y);
-  oval(0,39,28,5,'#24334d66');
-  for(const [w,color] of [[6,ink],[4,'#c64448'],[1,cream]] as const)
-    stroke('M-20 40L0 0L20 40',w,color);
-  box(-25,38,50,4,ink);
-  for(let j=0;j<12;j++)box(-24+4*j,39,3.7,2,j%2?'#b3684b':'#d99a62');
-  for (const radius of [32,28,13]) {
-    c.beginPath();c.arc(0,0,radius,0,Math.PI*2);
-    c.lineWidth=3;c.strokeStyle=ink;c.stroke();
-    c.lineWidth=1;c.strokeStyle=radius===28?'#52cbd2':brass;c.stroke();
-  }
-  if(exteriorNight===undefined){
-    for(let i=0;i<32;i++){
-      const a=i*Math.PI/16;
-      oval(30*Math.cos(a),30*Math.sin(a),1.2,1.2,(i+Math.floor(t*4))%4?brass:cream);
+  if(!part||part==='midway')midway(c,t,visitor,exteriorNight);
+  if(!part||part==='wheel'){
+    c.save();
+    c.translate(wheelCentre.x,wheelCentre.y);
+    oval(0,39,28,5,'#24334d66');
+    for(const [w,color] of [[6,ink],[4,'#c64448'],[1,cream]] as const)
+      stroke('M-20 40L0 0L20 40',w,color);
+    box(-25,38,50,4,ink);
+    for(let j=0;j<12;j++)box(-24+4*j,39,3.7,2,j%2?'#b3684b':'#d99a62');
+    for (const radius of [32,28,13]) {
+      c.beginPath();c.arc(0,0,radius,0,Math.PI*2);
+      c.lineWidth=3;c.strokeStyle=ink;c.stroke();
+      c.lineWidth=1;c.strokeStyle=radius===28?'#52cbd2':brass;c.stroke();
     }
-  }else for(const {x,y,i} of wheelLights)
-    oval(x,y,1,1,(i+Math.floor(t*4))%4?brass:cream);
-  for (const { x, y } of cabins) {
-    c.beginPath();
-    c.moveTo(0, 0);
-    c.lineTo(x, y);
-    c.strokeStyle = cream;
-    c.stroke();
-  }
-  wheelCars(cabins).forEach(({ x, y, seed }, i) => {
-    const paint = ['#e24952',brass,'#32a397','#cd5796'][i%4];
-    if(exteriorNight!==undefined){
-      // A seated rider stays behind a single sheet of glass. Trim and
-      // the sill are painted after the passenger, never through the face.
-      box(x-1,y-7,2,3,ink);
-      oval(x,y-6,1.3,1.3,brass);
-      box(x-7,y-5,14,13,ink);
-      box(x-6.5,y-4.5,13,12,paint);
-      box(x-6,y-4,12,1,cream);
-      windowFrame(c,'wheelCabin',x-6.5,y-3,13,8,(u,v,w,h)=>{
-        box(u,v,w,h,'#376480');
-        box(u,v,w,h*.48,'#81bdd0');
-        if(exteriorNight){
-          c.save();
-          c.globalAlpha*=exteriorNight*.76;
-          box(u,v,w,h,'#ffb45c');
-          box(u,v,w,h*.34,'#ffe9a7');
-          c.restore();
-        }
-        if(seed!==undefined){
-          c.save();
-          c.beginPath();c.rect(u,v,w,h);c.clip();
-          visitor(seed,x,y+8);
-          c.restore();
-        }
-        box(u+w*.08,v,w*.12,h,'#eeffff66');
-        box(u+w*.85,v,w*.06,h,'#eeffff44');
-      });
-      box(x-6,y+5,12,2,paint);
-      box(x-3,y+5.5,6,.65,cream);
-      return;
-    }
-    box(x-1,y-6,2,4,ink);
-    box(x-7,y-5,14,13,ink);
-    box(x-6,y-4,12,10,'#80cbd8');
-    box(x-6,y-4,3,7,'#b1e6e1');
-    box(x-7,y-5,14,2,paint);
-    box(x-5,y-5,8,1,cream);
-    if (seed !== undefined) visitor(seed, x, y + 8);
-    box(x-6,y+3,12,4,paint);
-    box(x - 3, y + 3, 4, 1, cream);
-  });
-  oval(0, 0, 5, 5, ink);
-  oval(0, 0, 4, 4, brass);
-  oval(0, 0, 2, 2, '#c84442');
-  c.restore();
-
-  c.save();
-  c.translate(26, -151);
-  // Two swings share a timber frame. Shorten the projected chains at the apex.
-  for (const x of [332, 355]) {
-    box(x, 78, 3, 35, ink);
-    box(x, 78, 1, 34, brass);
-  }
-  stroke('M330 113L333 78L337 113M353 113L356 78L360 113',1.8,ink);
-  for(let j=0;j<7;j++)box(331+j*4,74,4,4,j%2?cream:'#e5494c');
-  box(330, 77, 29, 4, ink);
-  box(331, 77, 27, 2, '#ed6450');
-  for (const { x: worldX, angle: a, seed } of swings) {
-    const x = worldX - 26 + Math.sin(a)*2;
-    const y = 81 + Math.cos(a) * 25 + Math.sin(a) * 10;
-    oval(x, 111 + Math.sin(a) * 6, 5, 2, '#27364f55');
-    for (const side of [-4, 4]) {
+    if(exteriorNight===undefined){
+      for(let i=0;i<32;i++){
+        const a=i*Math.PI/16;
+        oval(30*Math.cos(a),30*Math.sin(a),1.2,1.2,(i+Math.floor(t*4))%4?brass:cream);
+      }
+    }else for(const {x,y,i} of wheelLights)
+      oval(x,y,1,1,(i+Math.floor(t*4))%4?brass:cream);
+    for (const { x, y } of cabins) {
       c.beginPath();
-      c.moveTo(worldX-26+side,81);
-      c.lineTo(x+side,y);
-      c.lineWidth=.85;
-      c.strokeStyle=ink;
+      c.moveTo(0, 0);
+      c.lineTo(x, y);
+      c.strokeStyle = cream;
       c.stroke();
     }
-    box(x - 4, y, 9, 3, ink);
-    box(x - 4, y, 9, 2, brass);
-    if (seed !== undefined) visitor(seed, x, y + 4);
-    box(x-4,y+1,9,1,'#e16443');
+    wheelCars(cabins).forEach(({ x, y, seed }, i) => {
+      const paint = ['#e24952',brass,'#32a397','#cd5796'][i%4];
+      if(exteriorNight!==undefined){
+        // A seated rider stays behind a single sheet of glass. Trim and
+        // the sill are painted after the passenger, never through the face.
+        box(x-1,y-7,2,3,ink);
+        oval(x,y-6,1.3,1.3,brass);
+        box(x-7,y-5,14,13,ink);
+        box(x-6.5,y-4.5,13,12,paint);
+        box(x-6,y-4,12,1,cream);
+        windowFrame(c,'wheelCabin',x-6.5,y-3,13,8,(u,v,w,h)=>{
+          box(u,v,w,h,'#376480');
+          box(u,v,w,h*.48,'#81bdd0');
+          if(exteriorNight){
+            c.save();
+            c.globalAlpha*=exteriorNight*.76;
+            box(u,v,w,h,'#ffb45c');
+            box(u,v,w,h*.34,'#ffe9a7');
+            c.restore();
+          }
+          if(seed!==undefined){
+            c.save();
+            c.beginPath();c.rect(u,v,w,h);c.clip();
+            visitor(seed,x,y+8);
+            c.restore();
+          }
+          box(u+w*.08,v,w*.12,h,'#eeffff66');
+          box(u+w*.85,v,w*.06,h,'#eeffff44');
+        });
+        box(x-6,y+5,12,2,paint);
+        box(x-3,y+5.5,6,.65,cream);
+        return;
+      }
+      box(x-1,y-6,2,4,ink);
+      box(x-7,y-5,14,13,ink);
+      box(x-6,y-4,12,10,'#80cbd8');
+      box(x-6,y-4,3,7,'#b1e6e1');
+      box(x-7,y-5,14,2,paint);
+      box(x-5,y-5,8,1,cream);
+      if (seed !== undefined) visitor(seed, x, y + 8);
+      box(x-6,y+3,12,4,paint);
+      box(x - 3, y + 3, 4, 1, cream);
+    });
+    oval(0, 0, 5, 5, ink);
+    oval(0, 0, 4, 4, brass);
+    oval(0, 0, 2, 2, '#c84442');
+    c.restore();
+
   }
-  c.restore();
-  for (const { seed, x, y, dir } of walkers.sort((a, b) => a.y - b.y)) {
+  if(!part||part==='swing'){
+    c.save();
+    c.translate(26, -151);
+    // Two swings share a timber frame. Shorten the projected chains at the apex.
+    for (const x of [332, 355]) {
+      box(x, 78, 3, 35, ink);
+      box(x, 78, 1, 34, brass);
+    }
+    stroke('M330 113L333 78L337 113M353 113L356 78L360 113',1.8,ink);
+    for(let j=0;j<7;j++)box(331+j*4,74,4,4,j%2?cream:'#e5494c');
+    box(330, 77, 29, 4, ink);
+    box(331, 77, 27, 2, '#ed6450');
+    for (const { x: worldX, angle: a, seed } of swings) {
+      const x = worldX - 26 + Math.sin(a)*2;
+      const y = 81 + Math.cos(a) * 25 + Math.sin(a) * 10;
+      oval(x, 111 + Math.sin(a) * 6, 5, 2, '#27364f55');
+      for (const side of [-4, 4]) {
+        c.beginPath();
+        c.moveTo(worldX-26+side,81);
+        c.lineTo(x+side,y);
+        c.lineWidth=.85;
+        c.strokeStyle=ink;
+        c.stroke();
+      }
+      box(x - 4, y, 9, 3, ink);
+      box(x - 4, y, 9, 2, brass);
+      if (seed !== undefined) visitor(seed, x, y + 4);
+      box(x-4,y+1,9,1,'#e16443');
+    }
+    c.restore();
+  }
+  if(!part||part==='walkers')for (const { seed, x, y, dir } of walkers.sort((a, b) => a.y - b.y)) {
     oval(x, y, 4, 1.5, '#27364f55');
     visitor(seed, x, y, dir);
   }
@@ -324,6 +332,28 @@ export function fairNeon(c:C,t:number,night:number){
     c.globalAlpha=night*glow;
     oval(x,y,5,5,color+'22');oval(x,y,2.6,2.6,color+'55');oval(x,y,1,1,color);
   }
+  // Pools on the boarding aprons, followed by fixture-sized bulbs.
+  for(const [x,y,w] of [[208,-61,32],[281,-31,30],[336,-43,18],[371,-34,19],[418,-56,24]]){
+    c.save();
+    c.translate(x,y);
+    c.scale(w,8);
+    const pool=c.createRadialGradient(0,0,0,0,0,1);
+    pool.addColorStop(0,'#ffb84c66');pool.addColorStop(1,'#ff804000');
+    c.globalAlpha=night*.8;c.fillStyle=pool;c.fillRect(-1,-1,2,2);
+    c.restore();
+  }
+  for(const [left,right,base] of strings){
+    const count=Math.round((right-left)/6);
+    for(let i=0;i<=count;i+=2){
+      const f=i/count;
+      bulb(left+(right-left)*f,base-34+32*f*(1-f)+(i&&i<count?1.5:0),i+left);
+    }
+  }
+  for(let i=0;i<10;i++)bulb(181+6*i,-96.5,i);
+  for(let i=0;i<7;i++)bulb(359+4*i,-75,i+2);
+  for(let i=0;i<8;i++)bulb(400.5+5*i,-91,i+1);
+  for(let i=0;i<3;i++)bulb(408+10*i,-84,i);
+  for(let i=0;i<7;i++)bulb(323+4.3*i,-69,i+2);
   c.translate(wheelCentre.x,wheelCentre.y);
   const cars=wheelCars(fairgroundAt(t).cabins);
   // Clip the soft halo as well as the lamp core, including at the

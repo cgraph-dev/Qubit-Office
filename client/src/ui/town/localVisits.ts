@@ -1,7 +1,7 @@
 import { leafletSites } from './eastLots';
 import { cityScale } from '../../art/town/cityScale';
 import { freightAt, freightLanes, shippingOffice } from './quayPlan';
-import { residents, regulars, residentLook } from '../../../../shared/residents';
+import { residents, regulars, residentLook, outdoorNames } from '../../../../shared/residents';
 import type { AgentInfo } from '../../../../shared/types';
 import { activityDuration, hasBench, type Activity } from './activities';
 
@@ -28,11 +28,13 @@ export function localVisits() {
     const person = localProfile(name, residents.length + i);
     return { site, person };
   });
+  const outdoor=new Set<string>();
   const players = new Map<string, AgentInfo>();
   const extras = new Map<string, AgentInfo[]>();
   const visible = new Map<string, AgentInfo[]>();
   const games = new Map<string, Activity>();
   function sync(hired: Set<string | undefined>, replay: boolean) {
+    outdoor.clear();
     players.clear();
     visible.clear();
     extras.clear();
@@ -40,6 +42,7 @@ export function localVisits() {
     if (replay) return;
     for (const {site, person} of cast) {
       if (hired.has(person.name)) continue;
+      if(outdoorNames.some(name=>name===person.name)){outdoor.add(person.id);continue;}
       const target = ['Rhea','Alba','Max','Luna','Nova','Rio','Leo','Skye'].includes(person.name) ? extras : visible;
       if (target === visible) players.set(person.id, person);
       const group = target.get(site) ?? [];
@@ -74,7 +77,7 @@ export function localVisits() {
     games.set(site, match);
     return match;
   }
-  return { cast, sync, stage, games, visible, extras, players };
+  return { cast, outdoor, sync, stage, games, visible, extras, players };
 }
 
 // Fictional visitors only. The same clock drives approach, speech and exit.
