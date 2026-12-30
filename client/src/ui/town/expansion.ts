@@ -18,9 +18,9 @@ export const expanded: Record<string, Lot> = {
   garden: [2744, 1020, 496, 294],
   zoo: [3228, 596, 248, 192],
   school: [3416, 516, 96, 86],
-  football: [3764, 668, 196, 120],
-  court: [3556, 672, 160, 128],
-  pool: [3980, 668, 192, 120],
+  football: [3764, 672, 200, 136],
+  court: [3556, 672, 164, 136],
+  pool: [3980, 668, 200, 132],
   park: [4340, 612, 312, 192],
   beach: resortLot,
 };
@@ -136,7 +136,10 @@ export const campusWalks = [
   ...homeWalks,
   ...campusFronts.map(({x,y,walk})=>[x,4*Math.floor(y/4+1),x,walk]),
   [3360,516,3472,516],
-  [3416,516,3416,684],
+  ...[-4,0,4].flatMap(d=>[
+    [3416+d,516,3416+d,684],
+    [3160,684+d,4092,684+d],
+  ]),
   ...[576,604,644].map(y=>[3360,y,3464,y]),
   ...studySeats.map(([x,y])=>[x,y,x,644]),
   [3652,460,3696,460,3696,416,3816,416,3816,460,3852,460],
@@ -144,9 +147,9 @@ export const campusWalks = [
   [3696,460,3816,460],
   [3756,460,3756,532],
   ...cafeSeats.map(([x,y])=>[x,y,x,460]),
-  ...(['court','football','pool','park'] as const).map(id=>{
+  ...(['court','football','pool','park'] as const).flatMap(id=>{
     const [x,y]=expanded[id];
-    return [x,y,x,id==='park'?636:684];
+    return id==='park'?[[x,y,x,636]]:[-4,0,4].map(d=>[x+d,y,x+d,684]);
   }),
 ];
 // Carry the projected gate width out to the public sidewalk.

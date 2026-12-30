@@ -219,7 +219,7 @@ function stadiumGates(c:C,t:number,night:number) {
 const gardens = new Map<string, HTMLCanvasElement>();
 function grounds(soccer: boolean, exterior: boolean) {
   const bowl=soccer && exterior;
-  const key=bowl?'stadium':soccer?'pitch':'court';
+  const key=bowl?'stadium':soccer?'pitch':exterior?'arena':'court';
   const old = gardens.get(key);
   if (old) return old;
   const tile = document.createElement('canvas');
@@ -230,6 +230,30 @@ function grounds(soccer: boolean, exterior: boolean) {
   c.fillStyle=groundFinish(c,soccer?'grass':'transit');
   if(bowl) stadium(c);
   else c.fillRect(0,0,384,304);
+  if(exterior&&!soccer){
+    r(0,0,384,304,'#175767');
+    for(const side of [0,1]){
+      c.save();
+      if(side){c.translate(384,0);c.scale(-1,1)}
+      r(5,16,36,272,ink);
+      r(8,18,30,268,'#417c88');
+      for(let y=21;y<282;y+=8)r(9,y,28,2,'#83b9ba');
+      for(let row=0;row<3;row++)for(let i=0;i<20;i++){
+        const x=10+row*10,y=30+i*12;
+        if(i%5===4)continue;
+        r(x,y,9,11,ink);
+        r(x+1,y,7,9,(i+row)%5?'#2889ac':'#f3a448');
+        r(x+1,y,2,9,'#b7e7e7');
+        r(x+3,y+7,5,2,'#164f72');
+      }
+      for(const y of [6,293]){
+        r(20,y,140,6,ink);
+        for(let x=22;x<158;x+=6)r(x,y,2,5,'#578091');
+        r(20,y,140,1,'#acd6cc');
+      }
+      c.restore();
+    }
+  }
   for (const x of floodColumns) {
     const side = x < 192 ? 1 : -1;
     c.save();
@@ -288,7 +312,17 @@ function grounds(soccer: boolean, exterior: boolean) {
     for(let j=0;j<12;j++)
       r(edge-6,26+j*21,span+12,21,j%2?'#bced5955':'#39864133');
   } else {
-    r(edge-6,26,span+12,252,'#bb653932');
+    if(exterior){
+      r(edge-8,21,span+16,263,'#103855');
+      for(let x=edge-6;x<295+6;x+=4){
+        const column=(x-edge+6)/4;
+        r(x,26,4,252,['#dc935c','#e3a165','#efb575','#e5a56c'][column%4]);
+        r(x,26,1,252,'#ffecb73d');
+        for(let y=29+column*17%43;y<276;y+=43)r(x,y,4,1,'#83443655');
+      }
+
+      c.beginPath();c.arc(192,152,26,0,Math.PI*2);c.fillStyle='#14617c';c.fill();
+    }else r(edge-6,26,span+12,252,'#bb653932');
     for (const x of [112, 272])
       for (const y of [6, 287]) {
         r(x - 2, y, 4, 11, ink);
@@ -315,14 +349,24 @@ function grounds(soccer: boolean, exterior: boolean) {
       c.strokeRect(-58, 0, 116, 43);
       c.strokeRect(-34, 0, 68, 16);
       r(-1, 30, 3, 3, white);
+      if(bowl){
+        const angle=Math.asin(12/25);
+        c.beginPath();c.arc(0,31,25,angle,Math.PI-angle);c.stroke();
+        for(const d of [-1,1]){
+          c.beginPath();c.arc(80*d,0,6,d===1?Math.PI/2:0,d===1?Math.PI:Math.PI/2);c.stroke();
+        }
+      }
     } else {
-      r(-27, 1, 54, 53, '#977c73');
+      r(-27, 1, 54, 53, exterior?'#176681':'#977c73');
       c.strokeRect(-27, 0, 54, 54);
       c.beginPath();
       c.ellipse(0, 54, 27, 26, 0, 0, Math.PI * 2);
       c.stroke();
       c.beginPath();
-      c.ellipse(0, 0, 85, 96, 0, 0, Math.PI);
+      if(exterior){
+        c.moveTo(85,0);c.lineTo(85,19);
+        c.ellipse(0,19,85,74,0,0,Math.PI);c.lineTo(-85,0);
+      }else c.ellipse(0, 0, 85, 96, 0, 0, Math.PI);
       c.stroke();
     }
     c.restore();
@@ -444,7 +488,7 @@ export function sports(
   if(!onMap)c.restore();
 
   // Keep the seat rows and court clear as the tree crowns sway.
-  for (const x of football ? (onMap ? [] : [8, 376]) : [16, 36, 349, 369])
+  for (const x of onMap ? [] : football ? [8, 376] : [16, 36, 349, 369])
     for (let y = 12; y <= 340; y += 31) {
       const tree = streetProp(x === 16 || x === 369 ? 'pine' : 'tree',x+500,y+300);
       c.save();

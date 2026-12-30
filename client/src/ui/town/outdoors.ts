@@ -711,17 +711,60 @@ export function outdoorsScene(
       r(159,45,66,2,'#92614f');
       r(160,45,64,1,cream);
     }else for(let i=0;i<10;i++) r(157+i*7,4,7,7,i%2?cream:'#e26b59');
-    for(const x of [49,331]) {
+    if(!onMap)for(const x of [49,331]) {
       for(const d of [-6,6]) r(x+d,46,3,34,ink);
       for(let j=0;j<4;j++) r(x-5,53+j*7,12,3,cream);
     }
     c.restore();
     r(22, 51, 340, 154, ink);
     r(24, 53, 336, 150, cream);
-    r(30, 59, 324, 138, '#42b5ce');
-    for (let j = 0; j < 4; j++) {
-      r(42, 72 + j * 34, 299, 2, '#208097');
-      for (let x = 32; x < 354; x += 7) r(x, 90 + j * 34, 6, 3, x % 2 ? cream : '#e65c61');
+    if(onMap){
+      // A recessed basin with a tiled lip, shaded gutter and deep blue centre.
+      for(const x of [6,371]){
+        r(x,46,7,158,ink);
+        r(x+1,47,5,156,'#297b8a');
+        for(let y=49;y<202;y+=8)r(x+1,y,5,2,'#9bdbda');
+      }
+      for(const y of [54,198]){
+        for(let x=26;x<358;x+=6)r(x,y,5,4,x%24<8?'#207b97':'#66bcc2');
+      }
+      const water=c.createLinearGradient(30,0,354,0);
+      water.addColorStop(0,'#1c719e');
+      water.addColorStop(.08,'#44d5dd');
+      water.addColorStop(.5,'#168ec6');
+      water.addColorStop(.92,'#38c8d6');
+      water.addColorStop(1,'#167da1');
+      c.fillStyle=water;c.fillRect(30,59,324,138);
+      for(let y=60;y<197;y+=8)r(30,y,324,1,'#bcf9ff30');
+      for(let x=32;x<354;x+=8)r(x,59,1,138,'#bdfaff28');
+      r(30,59,324,5,'#123b6a60');
+      for(let j=0;j<4;j++){
+        const mid=76+j*34;
+        r(46,mid,292,2,'#0e578b');
+        for(const x of [46,336])r(x,mid-6,2,14,'#0e578b');
+        if(!j)continue;
+        const y=mid-17;
+        r(30,y+2,324,3,'#083d6680');
+        for(let x=31;x<352;x+=5){
+          const bob=Math.round(Math.sin(x*.09+t*3+j)*.65);
+          r(x,y+bob,4,3,x<66||x>314?'#eb544a':x%10===1?cream:'#ffc536');
+          r(x,y+bob,4,1,'#fffadaaa');
+        }
+      }
+      // Rails go on last so the coping never cuts off a rung.
+      for(const x of [64,320]){
+        for(const d of [-6,6]){
+          r(x+d-2,47,4,25,ink);
+          r(x+d-1,47,2,24,'#c7e9ed');
+        }
+        for(const y of [57,63,69])r(x-5,y,10,2,cream);
+      }
+    }else{
+      r(30, 59, 324, 138, '#42b5ce');
+      for (let j = 0; j < 4; j++) {
+        r(42, 72 + j * 34, 299, 2, '#208097');
+        for (let x = 32; x < 354; x += 7) r(x, 90 + j * 34, 6, 3, x % 2 ? cream : '#e65c61');
+      }
     }
     if(onMap){
       for(const x of [24,352])for(let i=0;i<4;i++){

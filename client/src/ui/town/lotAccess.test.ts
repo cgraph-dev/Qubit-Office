@@ -467,3 +467,13 @@ it('connects the two mountain portals to the castle and chapel by trail',()=>{
     }
   }
 });
+
+it('links the school and all three sports gates to five resort passages',()=>{
+  for(const [x,y] of [[3416,516],[3556,672],[3764,672],[3980,668]]){
+    for(const d of [-4,0,4])for(let v=y;v<=684;v+=4)
+      expect(walking.walkable((x+d)/4,v/4),String([x+d,v])).toBe(true);
+    for(const u of [3192,3368,3576,3784,3964]){
+      expect(directions(x*2,y*2,u*2,816*2).slice(-2)).toEqual([u*2,816*2]);
+    }
+  }
+});

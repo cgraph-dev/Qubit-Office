@@ -348,6 +348,10 @@ export function districtGround(layers: StreetLayer[]) {
     }
     const paving=sidewalkStone(c);
     edgedWalk(c,paving,[[walks,roadspec.pedestrian.sidewalk*2],[trailMouths,16],[links,12],[porches,14],[dunePath,16],[lookoutApron,aisle-back],[fanAprons,32]]);
+    for(const id of ['court','football','pool'] as const){
+      const [x,y,w]=expanded[id];
+      for(const d of [-1,1])hedge(c,x+d*16,y+2,x+d*(w/2-9),y+2);
+    }
     c.strokeStyle=paving;
     const gateSill=stadiumCentre.y+562*stadiumScale;
     c.fillStyle=c.strokeStyle;

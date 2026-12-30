@@ -97,7 +97,7 @@ export function lotLighting(c:C,lots:Record<string,number[]>,time:number,night:n
     } else if(id==='court'||id==='football'){
       const scale=h/fieldHeight;
       for(const column of floodColumns)for(const foot of floodFeet){
-        const u=w/2+(column-fieldWidth/2)*scale, v=(foot-bulbRise)*scale;
+        const u=column*w/fieldWidth, v=(foot-bulbRise)*scale;
         lens(u,v,'ice',34*scale,16*scale);
         lamp(c,u,v+(v<h/2?36:-36)*scale,58*scale,.24,'ice');
       }

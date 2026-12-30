@@ -98,7 +98,8 @@ export function paintActivity(
   c.rect(x - w / 2, y - h, w, h);
   c.clip();
   c.translate(x, y - h);
-  c.scale(h / fieldHeight, h / fieldHeight);
+  const scaleY=h/fieldHeight, scaleX=classic?scaleY:w/fieldWidth;
+  c.scale(scaleX,scaleY);
   c.translate(-(fieldWidth/2), 0);
   sports(
     c,
@@ -106,21 +107,21 @@ export function paintActivity(
     game ? clock - game.start : (clock + (sport === 'court' ? 2 : 0)) % activityDuration(sport),
     first,
     second,
-    (streetScale * fieldHeight) / h,
+    streetScale / scaleX,
     rest,
     (side, u, v) =>
       say(
         courtLine(sport, game ? clock - game.start : 0),
         side,
-        x + ((u - (fieldWidth/2)) * h) / fieldHeight,
+        x + (u-fieldWidth/2)*scaleX,
         y - h + (v * h) / fieldHeight - 29 * streetScale,
       ),
-    pitch,
+    pitch*scaleY/scaleX,
     true,
     (id, u, v, onBench) =>
       activeFeet.set(id, {
         onBench,
-        x: x + ((u - (fieldWidth/2)) * h) / fieldHeight,
+        x: x + (u-fieldWidth/2)*scaleX,
         y: y - h + (v * h) / fieldHeight,
       }),
     game?.bench,
