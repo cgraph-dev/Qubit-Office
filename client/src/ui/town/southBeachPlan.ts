@@ -167,9 +167,16 @@ for(const {seats,dining} of resortAisles){
   singleFacing.set(seats[0],dining?'right':'down');
   singleFacing.set(seats[1],dining?'left':'down');
 }
-export const cafePaths=marketSites.flatMap((x,i)=>[-1,1].flatMap(d=>{
-  const y=cafeTables[i][0].y,inner=x+d*24,outer=x+d*68;
-  return [[inner,marketAisle,inner,y],[x+d*12,y,x+d*36,y],
+// The gaps between café tables carry through traffic. Keep each planter
+// on the same axis as its table, away from both exits.
+export const promenadeY=1184;
+export const promenadeEdge=14;
+export const marketExits=marketSites.map(x=>[-1,1].map(side=>({
+  x:x+side*24, width:14, start:1164, end:promenadeY-promenadeEdge,
+})));
+export const cafePaths=marketSites.flatMap((x,i)=>[-1,1].flatMap((d,j)=>{
+  const y=cafeTables[i][0].y,inner=marketExits[i][j].x,outer=x+d*68;
+  return [[inner,marketAisle,inner,promenadeY],[x+d*12,y,x+d*36,y],
     [outer,marketAisle,outer,y,x+d*60,y]];
 }));
 export const marketHedges=marketSites.flatMap((centre,i)=>[-1,1].flatMap(d=>{
@@ -183,12 +190,22 @@ export const courtLandings=volleyCourts.map(court=>{
   const x=court+4,top=1200,y=1220,aisle=1204,half=26;
   const seats=[-12,12].map(dx=>[x+dx,y] as const);
   const lights=[-1,1].map(d=>[x+d*(half-1),y+3] as const);
-  const paths=seats.map(([u,v])=>[x,1184,x,aisle,u,aisle,u,v]);
+  const paths=seats.map(([u,v])=>[x,promenadeY,x,aisle,u,aisle,u,v]);
+  // Passing lanes stop behind the seat backs, clear of the scoreboard.
+  for(const d of [-4,4])paths.push([x+d,promenadeY,x+d,aisle]);
+  // Each half of a bench has a separate approach from the rear aisle.
+  for(const [u,v] of seats)for(const d of [-4,4])paths.push([u+d,aisle,u+d,v]);
   return {court,x,top,half,seats,lights,paths};
 });
 export const courtSeats=courtLandings.flatMap(b=>b.seats.map(([x,y])=>[2*x,2*y] as const));
+// Allow passing along the full width of the promenade and the timber
+// trading aisle. The drawing already includes these shoulders.
+export const marketPassing=[-4,4].flatMap(d=>[
+  ...[marketAisle,promenadeY].map(y=>[sandGates[0],y+d,sandGates.at(-1)!,y+d]),
+  ...sandGates.map(x=>[x+d,1016,x+d,promenadeY]),
+]);
 // Decks and beach approaches own their surfaces and lighting.
-export const deckPaths=[...duneAisles.flatMap(g=>g.paths),...loungerRows.flatMap(g=>g.paths),...surfBays.flatMap(b=>b.paths),...cafePaths,...courtLandings.flatMap(b=>b.paths)];
+export const deckPaths=[...marketPassing,...duneAisles.flatMap(g=>g.paths),...loungerRows.flatMap(g=>g.paths),...surfBays.flatMap(b=>b.paths),...cafePaths,...courtLandings.flatMap(b=>b.paths)];
 export const southSeats=[
   [4876,1032],[5096,1032],[5304,1032],[5524,1032],
   ...lookoutSeats,

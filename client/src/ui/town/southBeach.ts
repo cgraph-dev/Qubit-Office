@@ -15,7 +15,7 @@ import { coconut } from './palm';
 import { drawStall, beachCounters, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
-import { tideLine, northTide, sandEdge, capeTufts, beachSand, pierTop, lookoutPiles, palmFeet, duneAisles, loungerRows, courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, duneGrassFits, duneShades, marketPalms, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
+import { marketExits, promenadeY, promenadeEdge, tideLine, northTide, sandEdge, capeTufts, beachSand, pierTop, lookoutPiles, palmFeet, duneAisles, loungerRows, courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, duneGrassFits, duneShades, marketPalms, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
@@ -356,7 +356,7 @@ export function southBeachGround(c:C){
       const table=cafeTables[i][j];
       parasol(c,table.x,table.y,24+(i+j)%4);
     }
-    for(const d of [-1,1])bed(c,x+d*23-8,1161,16,i%3);
+    for(const [j,table] of cafeTables[i].entries())bed(c,table.x-8,1164,16,(i+j)%3);
   }
   for(const x of courts)beachCourt(c,x,volleyLayout.y);
   for(const x of rescuePosts)rescueChair(c,x,1244);
@@ -411,8 +411,30 @@ function surfStand(c:C){
   }
 }
 
+// Paint after the paving pass to keep the sill continuous at cache seams.
+function marketRamps(c:C){
+  const {box}=tools(c);
+  for(const row of marketExits)for(const {x,width,start,end} of row){
+    const left=x-width/2;
+    box(left+1,start,width,end-start+1,'#68373855');
+    box(left,start,width,end-start,ink);
+    for(let i=0;i<4;i++){
+      const u=left+1+i*3;
+      box(u,start,2.7,end-start,i%2?'#c88044':'#e6a363');
+      box(u,start,.6,end-start,'#ffde98');
+    }
+    deckThreshold(c,x,end,width);
+    for(const d of [-1,1]){
+      const u=x+d*(width/2+1);
+      box(u-1.6,start-2,3.2,5,ink);
+      box(u-1,start-1.5,2,2,'#ffdf89');
+    }
+  }
+}
+
 export function southBeachDeck(c:C){
-  if(!visible(c,1184))return;
+  if(!visible(c,1160))return;
+  marketRamps(c);
   const {box,oval}=tools(c);
   const {top,bottom,half,opening}=lookout;
   const left=pierAxis-half;
@@ -422,10 +444,22 @@ export function southBeachDeck(c:C){
   surfStand(c);
   for(const {x,top:rear,half:radius,lights} of courtLandings){
     const edge=x-radius;
+    // The promenade ends just short of the platform. Carry the grain
+    // through the gap and recess the light strips into the two side rails.
+    const sill=promenadeY+promenadeEdge;
+    box(x-9,sill,18,rear-sill+2,ink);
+    box(x-8,sill,16,rear-sill+2,'#ca894d');
     box(edge+2,rear+3,radius*2+1,26,'#83472f54');
     box(edge,rear,radius*2,26,ink);
     box(edge+1,rear+24,radius*2-2,1,'#ae5837');
     jettyBoards(c,x,rear,rear+24,radius*2);
+    deckThreshold(c,x,sill,18);
+    for(const d of [-1,1]){
+      const guide=x+d*9;
+      box(guide-1,sill,2,8,ink);
+      box(guide-.5,sill,1,7,'#6acdc0');
+      box(guide-.5,sill,1,2,'#fffada');
+    }
     for(const [u,v] of lights){
       box(u-1,rear,2,v-rear,'#6c4137');
       box(u-1,rear,1,v-rear,'#ffcb87');
@@ -486,6 +520,8 @@ export function beachLights(c:C,night:number){
   c.save();
   c.scale(2,2);
   if(visible(c,1030)){
+    for(const row of marketExits)for(const {x,width,start} of row)
+      for(const d of [-1,1])lamp(c,x+d*(width/2+1),start-.5,8,night*.6);
     for(const row of beachCounters)for(const {x,y,scale} of row)lamp(c,x,y-15*scale,23,night*.67);
     for(const {light:[x,y]} of surfBays)lamp(c,x,y-6,18,night*.78);
     for(const x of rescuePosts)lamp(c,x+15,1214,13,night*.78);

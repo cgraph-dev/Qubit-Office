@@ -24,7 +24,7 @@ if (!window.cafeTest) {
       browsing=true;
       follow.value='';
       const [x,y]=target;
-      Object.assign(me,walker(${resort?"x+72,y+(index===52?40:24)":bluff?"bluffLinks[index][2]*2,bluffLinks[index][3]*2":meadow?"(index?580:388)*2,(index?-972:-944)*2":lake?"lakeDecks[Math.floor(index/2)].gate*2,1104":dunes?"11568,1440":beach?"9896,2368":courts?"x+24,y-72":"x-24,y-64"},me.seed));
+      Object.assign(me,walker(${resort?"x+72,y+(index===52?40:24)":bluff?"bluffLinks[index][2]*2,bluffLinks[index][3]*2":meadow?"(index?580:388)*2,(index?-972:-944)*2":lake?"lakeDecks[Math.floor(index/2)].gate*2,1104":dunes?"11568,1440":beach?"9896,2368":courts?"marketExits[Math.floor(index/2)][index%2].x*2,marketAisle*2":"x-24,y-64"},me.seed));
       frameDestination({x,y:y-14,w:245,h:180},48);
       return benches.indexOf(target);
     },
@@ -40,7 +40,7 @@ if (!window.cafeTest) {
       if(!id.endsWith('/ui/town/map.ts'))return;
       const start='if (draw && touring && clock >= nextStop)';
       assert(src.includes(start));
-      return ("import {resortSeats} from './resortAccess';\nimport {bluffSeats} from './hillPlan';\nimport {bluffLinks} from './summitPlan';\nimport {meadowSeats} from './summitPlan';\nimport {lakeDecks} from './stadiumPlan';\nimport {courtSeats,loungerSeats,duneSeats,cafeSeats} from './southBeachPlan';\n")+src.replace(start,setup+start);
+      return ("import {resortSeats} from './resortAccess';\nimport {bluffSeats} from './hillPlan';\nimport {bluffLinks} from './summitPlan';\nimport {meadowSeats} from './summitPlan';\nimport {lakeDecks} from './stadiumPlan';\nimport {marketExits,marketAisle,courtSeats,loungerSeats,duneSeats,cafeSeats} from './southBeachPlan';\n")+src.replace(start,setup+start);
     }
   }]});
   await server.listen();
@@ -57,21 +57,29 @@ if (!window.cafeTest) {
     await page.waitForFunction(()=>window.cafeTest);
     const count=await page.evaluate(()=>window.cafeTest.count);
     assert.equal(count,resort?80:bluff||meadow?2:lake?4:dunes?10:beach?60:courts?8:24);
-    for(const index of resort?[0,52,64]:lake||bluff||meadow?Array.from({length:count},(_,i)=>i):[null]){
+    for(const index of resort?[0,52,64]:courts?[0,3,4,7]:lake||bluff||meadow?Array.from({length:count},(_,i)=>i):[null]){
       const id=await page.evaluate(i=>window.cafeTest.aim(i),index);
       assert(id>=0);
       const chair=page.locator('.town-map [data-bench="'+id+'"]');
       await page.waitForTimeout(800);
-      const capture=name=>page.locator('.town-map').screenshot({path:out+'/'+(resort?'resort-'+index+'-':bluff?'bluff-'+index+'-':meadow?'meadow-'+index+'-':lake?'lake-'+index+'-':dunes?'dune-':beach?'sun-':courts?'court-':'')+name+(touch?'-touch':'')+'.png'});
+      const capture=name=>page.locator('.town-map').screenshot({path:out+'/'+(resort?'resort-'+index+'-':bluff?'bluff-'+index+'-':meadow?'meadow-'+index+'-':lake?'lake-'+index+'-':dunes?'dune-':beach?'sun-':courts?'court-'+index+'-':'')+name+(touch?'-touch':'')+'.png'});
       await capture('ready');
-      if(touch)await chair.tap({timeout:5000});else await chair.click({timeout:5000});
+      const click={timeout:5000};
+      if(courts){
+        const bounds=await chair.boundingBox();
+        click.position={x:bounds.width*(touch?.75:.25),y:bounds.height/2};
+      }
+      if(touch)await chair.tap(click);else await chair.click(click);
       await page.waitForFunction(()=>window.cafeTest.state()[0] && !window.cafeTest.state()[2],null,{timeout:20000});
       const result=await page.evaluate(()=>window.cafeTest.state());
       console.log(result);
       assert.equal(result[0],true);
       assert.equal(Math.abs(result[1]),(lake||bluff||meadow||courts)?1:0);
       assert.equal(result[2],0);
-      assert.deepEqual(result.slice(3,5),result.slice(5));
+      if(courts){
+        assert.equal(result[1],touch?1:-1);
+        assert.deepEqual(result.slice(3,5),[result[5]+8*result[1],result[6]]);
+      }else assert.deepEqual(result.slice(3,5),result.slice(5));
       await capture('seated');
     }
     assert.deepEqual(errors,[]);

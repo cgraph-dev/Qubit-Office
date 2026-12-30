@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O mercado da praia ganhou oito saídas iluminadas para o calçadão. Cada lugar nos bancos das quatro quadras de vôlei agora tem acesso por trás do assento.
 - O resort e a enseada ganharam 80 lugares para sentar. O píer de pesca agora tem passagem lateral, iluminação refletida na água e acesso pelos dois lados.
 - O farol da marina ganhou uma base de pedra e jardins baixos. As trilhas dos mirantes agora fazem curvas suaves e as ondas acompanham a costa até a praia.
 - O caminho dos jardins ao clube náutico ganhou canteiros, cercas e iluminação. Rochas e ondas acompanham a costa e as copas respeitam a margem.

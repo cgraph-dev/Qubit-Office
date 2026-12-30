@@ -3,7 +3,7 @@ import { tideBridges, gardenLamps } from './reservePlan';
 import { clearOfJoint } from './pierJoints';
 import { walkLights } from './resortWalk';
 import { nearParking,pickupLights } from './parkingPlan';
-import { loungerRows, courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
+import { marketExits, loungerRows, courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
 import { expressY } from './terminalPlan';
 import { stadiumCentre, ringSouth, gateWalk, lakeCrossings, seaTerrace, rimApproach, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails, lakeRim, lakeDecks } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
@@ -125,6 +125,8 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     if(x>=2350 && x<=2460 && y>=50 && cap<=120)return;
     if(path && x>=marketWalk[0]-15 && x<=marketWalk[2]+15){
       if(Math.abs(y-marketAisle)<18)return;
+      if(marketExits.some(row=>row.some(g=>Math.abs(x-g.x)<g.width/2+5 &&
+        y>=g.start-4 && cap<=g.end+3)))return;
       if(sandGates.some(g=>Math.abs(x-g)<16) &&
          [...parkWalks,1016,1184].some(v=>Math.abs(y-v)<16))return;
     }

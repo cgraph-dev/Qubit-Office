@@ -1840,4 +1840,11 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Align the promenade and market thresholds, add pile ripples and keep the reflections inside the pool.
 - [x] The original clearance check flagged seats inside the beach button. Fit those controls to their chairs above venue hover, check all pairs for overlap and protect the volleyball strip. Both TypeScript projects and 490 tests in 27 suites passed. Inspected 27 day/night pairs and 43 motion, weather and wave frames.
 - [x] Chrome click and touch emulation reached exact coordinates for the west lounger, east dining chair and cove lounger. The first fixture put the player button over the target. Moved the start along the approach aisle and repeated with normal pointer checks. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/resortPass.zip.
-- [ ] Continue east along the market paths and court entrances. Physical devices and exhaustive island-wide coverage remain open.
+- [x] Continue east along the market paths and court entrances. See below.
+
+### 2026-12-30 · Beach market and spectator entrances
+- [x] Open two aisles through each café deck. Align the planters with their tables, recess the ramp lights and connect the stone promenade to all four spectator decks.
+- [x] Add passing space at all five market gates and individual rear approaches to both sides of each bench. Check all 16 exit-to-bench routes and 16 seating positions. Both TypeScript projects and 493 tests in 27 suites passed.
+- [x] Separate the west and centre capture names. Inspected 24 day/night pairs, 28 motion and weather frames and six volleyball rally frames.
+- [x] Chrome desktop clicks and emulated taps reached the selected left and right places at each court from the market. Retried after the initial concurrent capture timed out on the splash screen. Corrected the centre-only assertion after touch selected a right seat. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/marketFlow.zip.
+- [ ] Continue along the surf landing and lookout, including clearance where the beach mats meet the shore. Physical devices and exhaustive island-wide coverage remain open.

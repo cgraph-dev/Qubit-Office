@@ -526,3 +526,54 @@ it('routes to all resort and fishing cove places without walking through another
   for(let y=872;y<=1076;y+=4)for(const x of [4380,4384,4388])
     expect(walking.walkable(x/4,y/4)).toBe(true);
 });
+
+it('connects each market table aisle directly to both local spectator benches',async()=>{
+  const {courtLandings,marketExits,cafeTables,promenadeY}=await import('./southBeachPlan');
+  const {lightSites}=await import('./nightNetwork');
+  const lamps=lightSites();
+  expect(marketExits.flat()).toHaveLength(8);
+  for(const [i,row] of marketExits.entries())for(const gate of row){
+    for(const table of cafeTables[i])expect(Math.abs(table.x-gate.x)).toBeGreaterThan(12+4+gate.width/2);
+    expect(lamps.some(p=>Math.abs(p.x-gate.x)<gate.width/2+4 &&
+      p.y>=gate.start-4 && p.y-12<=gate.end)).toBe(false);
+    for(const [x,y] of courtLandings[i].seats){
+      const path=directions(2*gate.x,marketAisle*2,2*x,2*y);
+      expect(path.slice(-2)).toEqual([2*x,2*y]);
+      // No detour back to a side gate or through a table.
+      for(let j=0;j<path.length;j+=2){
+        if(path[j+1]<2*(promenadeY-4))expect(path[j]).toBe(2*gate.x);
+        expect(path[j+1]).toBeLessThanOrEqual(2*y);
+      }
+    }
+  }
+});
+
+it('keeps three continuous walking lanes at the trading aisle, promenade and court mouths',async()=>{
+  const {courtLandings,promenadeY}=await import('./southBeachPlan');
+  const {walking}=await import('./harbor');
+  for(const d of [-4,0,4]){
+    for(const y of [marketAisle,promenadeY])for(let x=sandGates[0];x<=sandGates.at(-1)!;x+=4)
+      expect(walking.walkable(x/4,(y+d)/4)).toBe(true);
+    for(const {x,top} of courtLandings)for(let y=promenadeY;y<=top+4;y+=4)
+      expect(walking.walkable((x+d)/4,y/4)).toBe(true);
+    for(const x of sandGates)for(let y=1016;y<=promenadeY;y+=4)
+      expect(walking.walkable((x+d)/4,y/4)).toBe(true);
+  }
+});
+
+it('approaches all sixteen spectator positions from behind without crossing a seated neighbour',async()=>{
+  const {courtSeats}=await import('./southBeachPlan');
+  const {seatApproach,chooseBench}=await import('./map');
+  const {walking}=await import('./harbor');
+  for(const bench of courtSeats){
+    const first=chooseBench([bench],[],undefined,0)!;
+    for(const place of [first,chooseBench([bench],[first],undefined,0)!]){
+      const x=bench[0]+place.side*8;
+      const goal=seatApproach(place,walking);
+      expect(goal).toEqual([x,bench[1]]);
+      const path=directions(x,bench[1]-32,...goal);
+      expect(path.slice(-2)).toEqual(goal);
+      expect(path.every((v,i)=>i%2 || v===x)).toBe(true);
+    }
+  }
+});
