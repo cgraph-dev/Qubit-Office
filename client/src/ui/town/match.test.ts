@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { activityDuration, releaseVisitor, type Activity } from './activities';
-import { basketAttempt, matchSeed, keeperAt, breakAt, courtLine, finalWhistle, lockerAt, matchAt, period, possessionSeconds } from './match';
+import { possessions, basketAttempt, matchSeed, keeperAt, breakAt, courtLine, finalWhistle, lockerAt, matchAt, period, possessionSeconds } from './match';
 
 describe.each(['court', 'football'])('%s visitor match', (site) => {
   const football = site === 'football';
@@ -8,28 +8,29 @@ describe.each(['court', 'football'])('%s visitor match', (site) => {
   const beat=duration/period;
 
   it('passes, shoots and hands possession across both ends', () => {
-    for (let n = 0; n < 4; n++) {
-      const start = n * duration;
-      const passer = (n % 2) * 2;
-      expect(matchAt(start + 0.5*beat, football, 0).owner).toBe(passer);
-      expect(matchAt(start + 1.4*beat, football, 0)).toMatchObject({ phase: 'pass', owner: -1 });
-      expect(matchAt(start + 2*beat, football, 0).owner).toBe(passer + 1);
-      expect(matchAt(start + 3*beat, football, 0)).toMatchObject({ phase: 'shot', owner: -1 });
-      const impact = matchAt(start + 3.45*beat, football, 0);
+    for (const {start,end,contact,team,retained} of possessions(football,0)) {
+      const passer=team*2;
+      const buildup=contact-.85*beat-start;
+      const at=(phase:number)=>matchAt(start+phase*buildup/2.6,football,0);
+      expect(at(.5).owner).toBe(passer);
+      expect(at(1.4)).toMatchObject({phase:'pass',owner:-1});
+      expect(at(2).owner).toBe(passer+1);
+      expect(matchAt(contact-.45*beat,football,0)).toMatchObject({phase:'shot',owner:-1});
+      const impact=matchAt(contact,football,0);
       expect(impact.bx).toBeCloseTo(impact.rimX);
       expect(impact.by).toBeCloseTo(impact.rimY);
-      expect(impact.rimY < 152).toBe(n % 2 === 0);
-      expect(matchAt(start + 3.9*beat, football, 0).phase).toBe(impact.scored ? 'score' : 'rebound');
-      expect(matchAt(start + duration, football, 0).owner).toBe(2 - passer);
+      expect(impact.rimY < 152).toBe(team === 0);
+      expect(matchAt(contact + .45*beat, football, 0).phase).toBe(impact.scored ? 'score' : 'rebound');
+      expect(matchAt(end, football, 0).owner).toBe(retained?passer:2-passer);
     }
   });
   it('scores once on contact, including when a hidden court is reopened', () => {
     expect(finalWhistle).toBe(144);
     for (const round of [0, 1, 2]) {
       const score = [0, 0];
-      for (let i = 0; i < finalWhistle/duration; i++) {
-        const play = matchAt(i * duration + 3.5*beat, football, round);
-        expect(matchAt(i*duration+3.44*beat,football,round).score).toEqual(score);
+      for (const {contact} of possessions(football,round)) {
+        const play = matchAt(contact + .05*beat, football, round);
+        expect(matchAt(contact-.01*beat,football,round).score).toEqual(score);
         if(football)expect(play.points).toBe(1);
         else expect([2,3]).toContain(play.points);
         if (play.scored) score[play.team] += play.points;
@@ -124,8 +125,8 @@ it('runs a six-second wing attack independently of the basketball fast break',()
 
 it('meets saved football shots at the glove and clears the keeper on goals',()=>{
   const ends=new Set<number>();
-  for(let turn=0;turn<24;turn++){
-    const play=matchAt(turn*6+4.6,true,0);
+  for(const {contact,end} of possessions(true,0)){
+    const play=matchAt(contact,true,0);
     const keeper=keeperAt(play,play.team);
     expect(keeperAt(play,1-play.team).dive).toBe(0);
     expect(keeper.dive).toBeCloseTo(1);
@@ -136,15 +137,15 @@ it('meets saved football shots at the glove and clears the keeper on goals',()=>
       expect(play.bx).toBeCloseTo(keeper.gloveX);
       expect(play.by).toBeCloseTo(keeper.gloveY);
     }
-    expect(keeperAt(matchAt(turn*6+5.99,true,0),play.team).dive).toBe(0);
+    expect(keeperAt(matchAt(end-.01,true,0),play.team).dive).toBe(0);
   }
   expect(ends.size).toBe(2);
 });
 
 it('collects a missed basket in the air before landing and starting a fast break',()=>{
   const ends=new Set<number>();
-  for(let start=0;start<finalWhistle;start+=period){
-    const pick=matchAt(start+4.17,false,0);
+  for(const {contact,end} of possessions(false,0)){
+    const pick=matchAt(contact+.72,false,0);
     if(pick.scored){
       expect(pick.reboundLift).toBe(0);
       continue;
@@ -153,7 +154,7 @@ it('collects a missed basket in the air before landing and starting a fast break
     expect(pick.owner).toBe(pick.receiver);
     expect(pick.reboundLift).toBeGreaterThan(11);
     expect(pick.players[pick.receiver].y-pick.by).toBeGreaterThan(32);
-    expect(matchAt(start+period,false,0).owner).toBe(pick.receiver);
+    expect(matchAt(end,false,0).owner).toBe(pick.receiver);
   }
   expect(ends.size).toBe(2);
 });
@@ -184,11 +185,10 @@ it('varies openings by fixture and reconstructs scores after seeking and evictio
 
 it('credits the exact world-clock contact frame once at either end',()=>{
   for(const football of [true,false]){
-    const duration=possessionSeconds(football);
     for(const start of [158,263.17,183006.26]){
       const seed=matchSeed({start});
-      for(let n=0;n<finalWhistle/duration;n++){
-        const world=start+n*duration+3.45*duration/period;
+      for(const {contact} of possessions(football,seed)){
+        const world=start+contact;
         const frame=(offset:number)=>matchAt(world+offset-start,football,seed);
         const hit=frame(0);
         const team=hit.team;
@@ -197,5 +197,41 @@ it('credits the exact world-clock contact frame once at either end',()=>{
         expect(frame(.001).score).toEqual(hit.score);
       }
     }
+  }
+});
+
+it('varies tempo, follows loose balls and restarts at the opposite end after every score',()=>{
+  for(const football of [true,false]){
+    const retakes=new Set<number>();let restarts=0;
+    for(let seed=0;seed<12;seed++){
+      const plays=possessions(football,seed);
+      expect(plays[0].start).toBe(0);
+      expect(plays.at(-1)!.end).toBe(finalWhistle);
+      expect(new Set(plays.map(p=>p.end-p.start)).size).toBeGreaterThan(5);
+      if(!football)expect(plays.some(p=>p.start===135)).toBe(true);
+      for(const [i,p] of plays.slice(1).entries()){
+        const prev=plays[i];
+        expect(p.start).toBe(prev.end);
+        if(prev.scored){
+          restarts++;
+          expect(p.team).not.toBe(prev.team);
+        }
+        if(prev.retained){
+          retakes.add(p.team);
+          expect(p.team).toBe(prev.team);
+          expect(p.secondChance).toBe(true);
+          expect(p.variant).toBe(0);
+        }
+        const left=matchAt(p.start-.00001,football,seed);
+        const right=matchAt(p.start,football,seed);
+        expect(Math.hypot(left.bx-right.bx,left.by-right.by)).toBeLessThan(.02);
+        for(const [slot,player] of left.players.entries()){
+          const next=right.players[slot];
+          expect(Math.hypot(next.x-player.x,next.y-player.y)).toBeLessThan(.02);
+        }
+      }
+    }
+    expect(retakes.size).toBe(2);
+    expect(restarts).toBeGreaterThan(0);
   }
 });

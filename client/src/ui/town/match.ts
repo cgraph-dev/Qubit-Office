@@ -2,10 +2,8 @@ import { mulberry32 } from '../../../../shared/hash';
 // The same elapsed time drives the match at street scale and in the court view.
 // Slots 0/1 are the visitors' side. Vacant slots and the opposition are locals.
 export const period = 4.5;
-const possessions = 32;
-export const finalWhistle = possessions * period;
-// Football builds up over six seconds. Normalize only the phase clock so
-// the two sports can share contact physics and the same end-of-visit cue.
+export const finalWhistle = 144;
+// Reference pace for the opening play and shot flight.
 export const possessionSeconds = (football:boolean) => football ? 6 : period;
 export const lockerAt = finalWhistle + 6;
 export const courtVisit = lockerAt + 8;
@@ -23,19 +21,21 @@ const smooth = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t));
 // changes of scale. Bench selection is independent of play.
 export const matchSeed=(visit:{start:number})=>Math.round(visit.start*1000)>>>0;
 
-function formation(t:number,football:boolean,round:number,turn:number,
+type Tactics={team:number; variant:number; secondChance:boolean; retained:boolean};
+
+function formation(t:number,football:boolean,plan:Tactics,turn:number,
   present?: readonly [boolean,boolean]){
-  const team=turn%2;
+  const {team,variant,secondChance,retained}=plan;
   const target = team ? 1 : -1;
   // The Office model has at most two visiting sessions on a court. Reuse
   // their lanes on the return leg and keep possession with a solo visitor.
   const slot = (turn: number) => present?.[turn] ? turn : 1 - turn;
   const passer = present ? slot(team) : team * 2,
     shooter = present ? slot(1 - team) : passer + 1,
-    receiver = present ? slot(1 - team) : 2 - passer;
+    receiver = retained ? passer : present ? slot(1 - team) : 2 - passer;
   // Choose once per possession, even after camera cuts. End each move
   // on the common inbound marks so the same player can start the next play.
-  const variant = (round + turn + Math.floor(turn / 5)) % 3;
+
   const play = football
     ? (['through', 'cross', 'curl'] as const)[variant]
     : (['bounce', 'lob', 'stepBack'] as const)[variant];
@@ -43,7 +43,9 @@ function formation(t:number,football:boolean,round:number,turn:number,
   const defender=team?1:3;
   const attack=team*2;
   const back=2-attack;
-  const centre=152+target*47*(smooth(t/2.7)*2-1);
+  // On a loose-ball recovery the new play starts in the attacking half.
+  const centre=secondChance?152+target*(47-16*pulse(0,2.6)):
+    152+target*47*(smooth(t/2.7)*2-1);
   const players=football ? [
     {x:132,y:centre+15},{x:251,y:centre+24},
     {x:170,y:centre-32},{x:220,y:centre-26},
@@ -63,7 +65,11 @@ function formation(t:number,football:boolean,round:number,turn:number,
     players[back].y-=target*15*cover;
     players[defender].x+=(team?-28:12)*pulse(1.1,4.1);
     players[defender].y+=target*29*cover;
-    players[receiver].x-=13*pulse(3.1,period);
+    // Both outlets close toward the middle before the ball comes loose.
+    for(const slot of [attack,back]){
+      const p=players[slot];
+      p.x=mix(p.x,166,.8*pulse(2.6,period));
+    }
   }else{
     // Open the inside passing lanes during the return attack, then close
     // ranks for the next possession. No lane changes at turn boundaries.
@@ -110,15 +116,15 @@ export function practiceAttempt(round:number,turn:number){
   return basketAttempt(turn?232:139,106,0,0,random()+random()-1);
 }
 
-function attempt(football:boolean,round:number,turn:number){
+function attempt(football:boolean,round:number,turn:number,plan:Tactics){
   // Sample the same cut and defensive closeout as the sprites, before
   // projecting the players into screen coordinates.
-  const release=formation(2.6,football,round,turn);
+  const release=formation(2.6,football,plan,turn);
   const player=release.players[release.shooter],marker=release.players[release.defender];
   const pressure=clamp(1-Math.hypot(marker.x-player.x,marker.y-player.y)/85)*release.contest;
   const rng=mulberry32(round+Math.imul(turn+1,0x9e3779b1));
   const error=rng()+rng()-1;
-  const end=turn%2;
+  const end=plan.team;
   if(!football)return basketAttempt(player.x,player.y,end,pressure,error);
   const range=Math.hypot(player.x-192,player.y-(end?273:31));
   const side=rng()<.5?-1:1;
@@ -134,38 +140,92 @@ function attempt(football:boolean,round:number,turn:number){
   return {scored,points:1,rimX:192+target,keeperX:192+(scored?dive:target)};
 }
 
-// Cache only recent fixtures. Scores accumulate at contact, never at release.
-const fixtures=new Map<string,ReturnType<typeof attempt>[]>();
-function attempts(football:boolean,round:number){
-  const key=Number(football)+'/'+round;
-  let shots=fixtures.get(key);
-  if(!shots){
-    shots=Array.from({length:finalWhistle/possessionSeconds(football)},(_,i)=>attempt(football,round,i));
-    if(fixtures.size>=16)fixtures.delete(fixtures.keys().next().value!);
-    fixtures.set(key,shots);
+// A weak parry or a long carom can reach the attacking side first.
+// Compare both outlet players at impact, independently of screen scale.
+function recoverAttack(football:boolean,plan:Tactics,turn:number,shot:ReturnType<typeof attempt>,energy:number){
+  if(shot.scored)return false;
+  const {players}=formation(3.45,football,plan,turn);
+  const x=192+(shot.rimX-192)*(football?1.7:4);
+  // A hard, long-range strike travels further off the rim or gloves.
+  const shooter=formation(2.6,football,plan,turn).players[plan.team*2+1];
+  const range=Math.hypot(shooter.x-192,shooter.y-(plan.team?273:31));
+  const depth=football?range*.46+energy*65:range*.5+energy*34;
+  const y=plan.team?273-depth:31+depth;
+  const distance=(i:number)=>Math.hypot(players[i].x-x,players[i].y-y);
+  // The defender has inside position, especially after a second effort.
+  const boxOut=plan.secondChance?18:6;
+  return distance(plan.team*2)+boxOut<distance(2-plan.team*2);
+}
+
+type Possession=Tactics & ReturnType<typeof attempt> & {start:number;end:number;contact:number};
+
+function buildFixture(football:boolean,round:number){
+  const pace=possessionSeconds(football);
+  const plays:Possession[]=[];
+  const score=[0,0];
+  const random=mulberry32(round+729);
+  let start=0,team=0,secondChance=false,restart=false;
+  // Preserve the last two basketball slots for an unpaired visitor's
+  // shooting practice. No play may straddle that handoff or the whistle.
+  const practice=finalWhistle-2*period;
+  while(start<finalWhistle){
+    const turn=plays.length;
+    const chasing=start>finalWhistle*.72&&score[team]<score[1-team];
+    const variant:number=turn===0?round%3:secondChance?0:chasing?2:
+      restart?1:Math.floor(random()*3);
+    const plan:Tactics={team,variant,secondChance,retained:false};
+    const shot=attempt(football,round,turn,plan);
+    plan.retained=recoverAttack(football,plan,turn,shot,random());
+    const segmentEnd=!football&&start<practice?practice:finalWhistle;
+    const remaining=segmentEnd-start;
+    const desired=pace*(secondChance ? .88 : chasing ? .93 : restart ? 1.19 : 1.04)+random()*.44;
+    let duration=turn===0||(!football&&start>=practice)?pace:desired;
+    // Split a short tail between two plays, or let the last one run long.
+    if(remaining<pace*1.76)duration=remaining;
+    else if(remaining-duration<pace*.88)duration=remaining/2;
+    const end=duration===remaining?segmentEnd:start+duration;
+    const contact=end-(period-3.45)*pace/period;
+    plays.push({...plan,...shot,start,end,contact});
+    if(shot.scored)score[team]+=shot.points;
+    restart=shot.scored;
+    secondChance=plan.retained;
+    if(!secondChance)team=1-team;
+    start=end;
   }
-  return shots;
+  return plays;
+}
+
+const fixtures=new Map<string,ReturnType<typeof buildFixture>>();
+export function possessions(football:boolean,round:number):ReadonlyArray<Readonly<Possession>>{
+  const key=Number(football)+'/'+round;
+  let plays=fixtures.get(key);
+  if(!plays){
+    plays=buildFixture(football,round);
+    if(fixtures.size>=16)fixtures.delete(fixtures.keys().next().value!);
+    fixtures.set(key,plays);
+  }
+  return plays;
 }
 
 export function matchAt(seconds: number, football: boolean, round: number, size = 1, pitch = 1,
   present?: readonly [boolean, boolean]) {
   const age = Math.max(0, Math.min(finalWhistle, seconds));
-  const duration=possessionSeconds(football);
-  const turns=finalWhistle/duration;
-  const turn=Math.min(turns-1,Math.floor(age/duration));
-  const tempo=period/duration;
-  // Subtracting a kickoff from the world clock can put the same
-  // contact a few floating-point units either side of the threshold.
-  const raw=(age-turn*duration)*tempo;
-  const t=Math.abs(raw-3.45)<1e-8?3.45:raw;
-  const team = turn % 2;
-  const shots=attempts(football,round);
+  const plays=possessions(football,round);
   const score=[0,0];
+  let turn=0;
+  while(turn<plays.length-1&&age>=plays[turn].end)turn++;
+  const current=plays[turn];
+  const {team,scored,rimX,keeperX,points,start,end}=current;
+  // Vary the buildup, keeping shot flight, rebound and landing time stable.
+  const tempo=period/possessionSeconds(football);
+  const release=end-(period-2.6)/tempo;
+  const raw=age<release?2.6*(age-start)/(release-start):2.6+(age-release)*tempo;
+  const t=age===end?period:Math.abs(raw-3.45)<1e-8?3.45:raw;
   for(let n=0;n<=turn;n++){
-    if((n<turn||t>=3.45)&&shots[n].scored)score[n%2]+=shots[n].points;
+    const shot=plays[n];
+    if((n<turn||t>=3.45)&&shot.scored)score[shot.team]+=shot.points;
   }
-  const {scored,rimX,keeperX,points}=shots[turn];
-  const {players,shooter,defender,receiver,passer,contest,play}=formation(t,football,round,turn,present);
+  const {players,shooter,defender,receiver,passer,contest,play}=formation(t,football,current,turn,present);
   const pulse=(start:number,end:number)=>Math.sin(Math.PI*clamp((t-start)/(end-start)));
   if(age<1){
     const join=smooth(age);
@@ -280,9 +340,9 @@ export function keeperAt(play:ReturnType<typeof matchAt>,end:number){
   return {x,y,dive,direction,gloveX:x+(play.keeperX-192)*.77,gloveY:y-18};
 }
 
-export function courtLine(site: string, age: number) {
+export function courtLine(site: string, age: number,round=0) {
   if (age >= finalWhistle) return 'courtBreak';
-  return age < possessionSeconds(site==='football') * 2 ? 'quickPass' : site;
+  return age < possessions(site==='football',round)[1].end ? 'quickPass' : site;
 }
 
 // A late guest walks in at normal speed and leaves with the rest of the audience.

@@ -1944,3 +1944,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Resolve attempts from the release formation and seeded aim. Use keeper reads and reach for football and the painted arc and rim clearance for basketball, including solo shooting. Synchronize score changes to contact across camera views.
 - [ ] Physical devices and live office sessions remain unverified. Local tactics and possession changes still follow the existing game clock.
 - [x] 142 tests in 12 suites and both TypeScript projects passed. Captured 21 frames and checked both keeper saves, goal, rebound and two- and three-point scores. Rechecked contact after correcting clock rounding. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/shotPhysics.zip.
+
+### Automatic possession changes
+- [x] Vary buildup time and tactics with restarts, recoveries and late deficits. Compare outlet positions and projected loose-ball travel after parries and misses. Retain the 144-second whistle, solo practice window and visit timing.
+- [x] Passed 143 tests across 12 focused suites and both TypeScript projects. Checked handoffs for all players and the ball across 24 fixtures. Inspected selected rebounds, follow-ups, a save and a goal from 25 Chrome captures in ~/Projects/Qubit-City-Review/map-audit/verges/possessionFlow.zip.
+- [ ] Physical devices and live office sessions remain unverified. The simulation uses seeded plays and simplified recovery distances.

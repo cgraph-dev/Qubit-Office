@@ -324,7 +324,7 @@ function openHarbor(ctx: UiContext, prepared?: Awaited<ReturnType<typeof prepare
       const resting = age >= finalWhistle;
       const rest = resting ? {seat:game.bench ?? 0, time:age-finalWhistle, friend:second} : undefined;
       sports(canvas!, football, age, first, second, 1, rest,
-        (side,x,y) => chat.say(courtLine(venue,age), side, x, y-29), 1, false, (id, x, y) => {
+        (side,x,y) => chat.say(courtLine(venue,age,matchSeed(game)), side, x, y-29), 1, false, (id, x, y) => {
           const player = here.find(guest => guest.id === id);
           if (player) hits.mark(player, x, y - 28);
         }, matchSeed(game), !football && !game.partner && !game.soloSide);

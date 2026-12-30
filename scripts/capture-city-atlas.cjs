@@ -8,7 +8,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   resolveDir:process.cwd()+'/client/src/ui/town',contents:`
     export {visibleActivity,visibleStreetLayer} from './streetVisibility';
     export {appearanceFromSeed,characterSprite} from '../../art';
-    export {matchSeed,matchAt,period,possessionSeconds,finalWhistle} from './match';
+    export {matchSeed,possessions} from './match';
     export {localVisits} from './localVisits';
     export {aquatics} from './aquatics';
     export {activityScale} from '../../art/town/cityScale';
@@ -501,11 +501,13 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
               // of which team scores first or the chosen kickoff offset.
               const football=name==='pitchClub',site=football?'football':'court';
               const game=roster.stage(site,200);
-              const step=town.possessionSeconds(football);
               const phases={};
-              for(let start=0;start<town.finalWhistle;start+=step){
-                const attempt=town.matchAt(start+3.45*step/town.period,football,town.matchSeed(game));
-                const contact=game.start+start+3.45*step/town.period;
+              for(const attempt of town.possessions(football,town.matchSeed(game))){
+                const contact=game.start+attempt.contact;
+                if(attempt.retained){
+                  phases.rebound??=contact+.71;
+                  phases.followup??=game.start+attempt.end+.65;
+                }
                 if(football){
                   if(attempt.scored)phases.goal??=contact;
                   else {

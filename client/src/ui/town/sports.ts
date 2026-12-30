@@ -437,13 +437,13 @@ export function playAt(s: number, football: boolean, size = 1, pitch = 1) {
 }
 // Two shots from opposite wings after the opening two possessions.
 // Begin at the receiver's exact feet and finish in the exit lane.
-export function soloShot(age: number, size: number, pitch: number, round=0) {
+export function soloShot(age: number, size: number, pitch: number, round=0, entryY=214) {
   const turn = age < period * 3 ? 0 : 1;
   const t = clamp((age - period * (2 + turn)) / period) * period;
   const wing = turn ? 232 : 139;
   const drive = clamp(t / 1.6);
   const x = blend(blend(turn ? 159 : 139, wing, drive), turn ? 160 : 159, clamp((t - 3.55) / .95));
-  const y = blend(blend(turn ? 121 : 214, 106, drive), turn ? 287 : 121, clamp((t - 3.55) / .95));
+  const y = blend(blend(turn ? 121 : entryY, 106, drive), turn ? 287 : 121, clamp((t - 3.55) / .95));
   const hand = 14 * size / pitch;
   const reach = Math.min(17, 8 * size);
   const flight = clamp((t - 2) / .8);
@@ -552,9 +552,10 @@ export function sports(
   else scoreBoard(c,67,21,scores,Math.min(1.7,actorSize),pitch);
   if (agent && solo && t < finalWhistle) {
     const age = t - practice + 2 * period;
-    const shot = soloShot(age, actorSize, pitch, round);
+    const entryY=matchAt(practice,false,round,actorSize,pitch).players[0].y;
+    const shot = soloShot(age, actorSize, pitch, round,entryY);
     if (shot.t > 2 && shot.t < 2.8) {
-      const prev = soloShot(age - .14, actorSize, pitch, round);
+      const prev = soloShot(age - .14, actorSize, pitch, round,entryY);
       streak(c, shot.bx, shot.by, shot.bx - prev.bx, shot.by - prev.by, 4, 0);
     }
     const reaction = shot.t > 2.8 && shot.t < 3.55;

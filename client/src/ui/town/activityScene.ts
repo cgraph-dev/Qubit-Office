@@ -111,7 +111,7 @@ export function paintActivity(
     rest,
     (side, u, v) =>
       say(
-        courtLine(sport, game ? clock - game.start : 0),
+        courtLine(sport, game ? clock - game.start : 0,game && matchSeed(game)),
         side,
         x + (u-fieldWidth/2)*scaleX,
         y - h + (v * h) / fieldHeight - 29 * streetScale,
