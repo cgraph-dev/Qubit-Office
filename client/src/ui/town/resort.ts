@@ -1,3 +1,4 @@
+import { deckThreshold } from './deckThreshold';
 import { windowFrame } from './windowFrame';
 import { groundPitch } from '../../art/town/projection';
 import { roofFixture, roofGallery, returnWall, streetJoin } from './blockDepth';
@@ -583,6 +584,16 @@ export function resort(c: C) {
     floor(x-9,141,18,shoreY-141,'coast');
     floor(Math.min(x-9,edge),shoreY-8,Math.abs(edge-x)+9,16,'coast');
   }
+  for(const [u] of shoreLoops){
+    for(const d of [-1,1]){
+      const x=u+8*d;
+      box(x-.8,142,1.6,shoreY-150,'#744230');
+      box(x-.6,142,.7,shoreY-150,'#ffcb78');
+      for(let y=149;y<shoreY-8;y+=15)box(x-.6,y,1.2,1.3,ink);
+    }
+    deckThreshold(c,u,141,18);
+    deckThreshold(c,u,shoreY-8,18);
+  }
   floor(547, 101, 26, 79, 'civic');
   for (const u of [530, 590]) {
     for (let v = 22; v < 104; v += 24) bed(c, u - 10, v, 20, 2);
@@ -625,6 +636,8 @@ export function resort(c: C) {
   }
   // Link the outer pier without running planks through the swim court.
   floor(pierX-7, 141, 14, h-141, 'coast');
+  deckThreshold(c,pierX,141,14);
+  deckThreshold(c,pierX,294,14);
   for(const side of [-1,1]){
     const x=pierX+side*8;
     box(x-1,296,2,76,ink);

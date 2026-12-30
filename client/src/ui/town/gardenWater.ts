@@ -48,6 +48,7 @@ export function jetty(c:C,x:number,top:number,bottom:number,width:number,gate?:n
       box(u-.5,a,1,b-a,'#f4b457');
     }
     for(const y of posts){
+      if(gate!==undefined && y>gate-6 && y<gate+10)continue;
       box(u-1.6,y-4,3.2,6,'#473040');box(u-1,y-4,1,5,'#ce744b');
       oval(u,y-4,2,1.4,'#402638');oval(u,y-4.4,1.6,1,'#ffe797');
     }

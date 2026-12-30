@@ -1,3 +1,4 @@
+import { resortAisles } from './resortAccess';
 import { beaconJoin } from './gardenCoast';
 import { lowlandBank, mountainToe, mountainBank, saddleBank } from './northernCoast';
 import {track} from './streetTrack';
@@ -162,6 +163,10 @@ export const cafeFacing=new Map<readonly [number,number],'left'|'right'>(
   cafeSeats.map((seat,i)=>[seat,i%2?'left':'right']));
 export const singleFacing=new Map<readonly [number,number],'left'|'right'|'down'>(cafeFacing);
 for(const seat of [...loungerSeats,...duneSeats])singleFacing.set(seat,'down');
+for(const {seats,dining} of resortAisles){
+  singleFacing.set(seats[0],dining?'right':'down');
+  singleFacing.set(seats[1],dining?'left':'down');
+}
 export const cafePaths=marketSites.flatMap((x,i)=>[-1,1].flatMap(d=>{
   const y=cafeTables[i][0].y,inner=x+d*24,outer=x+d*68;
   return [[inner,marketAisle,inner,y],[x+d*12,y,x+d*36,y],

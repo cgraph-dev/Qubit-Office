@@ -1833,4 +1833,11 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Join the lighthouse bank to the bluff. Follow the shared bank with rock beds and surf. Keep the tidal platform on the offshore tower and use a stone foundation at the land entrance.
 - [x] Add low gardens and lighting, finish all four slip junctions and the two resort thresholds. Rounded both lookout routes after the first capture exposed sharp turns beside the benches.
 - [x] 489 tests passed across 27 focused suites and both TypeScript projects passed. Reviewed Chrome day/night, motion, weather, wave and rotating lens captures. The archive contains 99 frames at ~/Projects/Qubit-City-Review/map-audit/verges/beaconPass.zip.
-- [ ] Continue along the resort promenade through the fishing pier and sand entrances. Physical devices and exhaustive island-wide coverage remain open.
+- [x] Continue along the resort promenade through the fishing pier and sand entrances. See below.
+
+### 2026-12-30 · Resort promenade and fishing cove
+- [x] Connect 56 resort and 24 cove places to the reservation system. Provide a dry approach at the foot of each row, gate the pier rails and add passing lanes on the deck.
+- [x] Align the promenade and market thresholds, add pile ripples and keep the reflections inside the pool.
+- [x] The original clearance check flagged seats inside the beach button. Fit those controls to their chairs above venue hover, check all pairs for overlap and protect the volleyball strip. Both TypeScript projects and 490 tests in 27 suites passed. Inspected 27 day/night pairs and 43 motion, weather and wave frames.
+- [x] Chrome click and touch emulation reached exact coordinates for the west lounger, east dining chair and cove lounger. The first fixture put the player button over the target. Moved the start along the approach aisle and repeated with normal pointer checks. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/resortPass.zip.
+- [ ] Continue east along the market paths and court entrances. Physical devices and exhaustive island-wide coverage remain open.

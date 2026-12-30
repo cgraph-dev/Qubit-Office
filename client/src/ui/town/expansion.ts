@@ -5,7 +5,7 @@ import { duneWalk, eastCape, eastTide, parkTurn, southRoad, southSeats, southSho
 import { inlet, islandSeat, quaySeats } from './marinaPlan';
 import { gardenGateWidth } from '../../art/town/gardenPaths';
 import { boardwalkX, bridgeY, zooDeckRise, annexPitch, picnicOffset, overlooks } from './zooPath';
-import { fishingPier, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, shops } from './resortLayout';
+import { resortLot, fishingPier, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, shops } from './resortLayout';
 import { groundPitch } from '../../art/town/projection';
 import type { Lot } from '../../world/town/catalog';
 
@@ -22,7 +22,7 @@ export const expanded: Record<string, Lot> = {
   court: [3556, 672, 160, 128],
   pool: [3980, 668, 192, 120],
   park: [4340, 612, 312, 192],
-  beach: [3576, 1080, 1120, 384],
+  beach: resortLot,
 };
 export const estate = [2496, 396, 448, 300] as const;
 // Project the annex about the bridge, keeping its end clear of the south path.

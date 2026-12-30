@@ -1,3 +1,5 @@
+import { deckThreshold } from './deckThreshold';
+import { fishingGate } from './resortAccess';
 import { fishingPier } from './resortLayout';
 import { mulberry32 } from '../../../../shared/hash';
 import { tools } from '../../world/render/drawingTools';
@@ -69,13 +71,21 @@ export function coveLanding(c:C){
     coconut(c,x,y,32+(x%11),d,0);
   }
   const x=axis,end=tip;
-  jetty(c,x,top,end,20);
+  jetty(c,x,top,end,20,fishingGate);
+  deckThreshold(c,x,top,20);
+  for(const d of [-1,1]){
+    // The dry-sand cross aisle needs a real break in both rails.
+    deckThreshold(c,x+9*d,fishingGate+2,16,true);
+  }
   // Low brass-edged stringers along both sides of the timber approach.
   for(const side of [-1,1]){
     const u=x+10*side;
     for(const v of posts.slice(1)){
-      box(u-1,v-18,2,14,'#503342');
-      box(u-.6,v-18,.72,14,'#f1ae67');
+      const a=v>fishingGate?Math.max(fishingGate+10,v-18):v-18;
+      const b=v<=fishingGate?Math.min(fishingGate-6,v-4):v-4;
+      if(b<=a)continue;
+      box(u-1,a,2,b-a,'#503342');
+      box(u-.6,a,.72,b-a,'#f1ae67');
     }
   }
   box(x-22,end-10,44,14,'#593949');
@@ -83,6 +93,8 @@ export function coveLanding(c:C){
     box(x-21+i*4.2,end-9,3.8,12,i%2?'#be7a41':'#d69250');
     box(x-21+i*4.2,end-9,.65,12,'#ffde95');
   }
+  box(x-20,end+1,40,2,'#483041');
+  box(x-20,end+1,40,.75,'#ffd289');
   for(const u of [x-20,x+20])for(const v of [end-9,end+2]){
     box(u-1.6,v-3,3.2,5,'#543542');oval(u,v-3,2,1.3,'#ffda88');
   }
@@ -121,7 +133,14 @@ export function coveRipples(c:C,t:number,night:number){
     c.fillStyle=i%3?'#aefff7':'#0a3f69';
     c.fillRect(a+Math.cos(f*.5)*3,b,2+i%8,.75);
   }
+  for(const v of offshore)for(const d of [-1,1]){
+    const phase=(t*.42+v*.061+d*.21)%1;
+    c.globalAlpha=(1-phase)*(.55-night*.25);
+    c.beginPath();c.ellipse(x+d*10,v,5+phase*8,2+phase*3,0,0,Math.PI*2);
+    c.strokeStyle='#d5fff2';c.lineWidth=.85;c.stroke();
+  }
   for(const d of [-1,1])for(let i=0;i<34;i++){
+    c.globalAlpha=(.28+.18*Math.sin(t*1.72+i*3.86))*(1-night*.6);
     c.fillStyle=i%5?'#102f54':'#f9ce87';
     c.fillRect(x+d*(16+Math.sin(t*2+i)*1.6)-3,968+i*2.8,6,1.4);
   }

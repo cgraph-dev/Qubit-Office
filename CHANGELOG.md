@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O resort e a enseada ganharam 80 lugares para sentar. O píer de pesca agora tem passagem lateral, iluminação refletida na água e acesso pelos dois lados.
 - O farol da marina ganhou uma base de pedra e jardins baixos. As trilhas dos mirantes agora fazem curvas suaves e as ondas acompanham a costa até a praia.
 - O caminho dos jardins ao clube náutico ganhou canteiros, cercas e iluminação. Rochas e ondas acompanham a costa e as copas respeitam a margem.
 - As margens do canal dos jardins ganharam curvas suaves, rochas, vegetação e ondas. As pontes levadiças ganharam eixos e reflexos, e a boia saiu da rota dos iates.

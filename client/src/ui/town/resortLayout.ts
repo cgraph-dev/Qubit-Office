@@ -70,9 +70,10 @@ export const shops=seafront.map(site=>site.centre);
 // All walking axes are local multiples of the four-unit routing grid.
 export const shopPassages = [176,352,560,768,948] as const;
 export const deckY = 120;
+export const resortLot: [number,number,number,number]=[3576,1080,1120,384];
 export const fishingPier=[4384,872,4384,1076];
-export const coveSeats=[[4190,865],[4190,913],[4272,862],[4272,922],[4340,928],[4426,928],
-  [4512,874],[4334,842],[4383,842],[4432,842],[4536,942],[4584,943]] as const;
+export const coveSeats=[[4192,864],[4192,912],[4272,864],[4272,920],[4340,928],[4428,928],
+  [4512,872],[4336,840],[4384,840],[4432,840],[4536,940],[4584,940]] as const;
 export const pierX = 684;
 export const pierLights = [296,320,344,368] as const;
 export const shoreLoops = [[220,0],[900,1120]] as const;
@@ -84,7 +85,7 @@ export const shades = [[135,178,260,307,354,401],[728,772,816,860,940,984,1028,1
   const sites=[];
   for(let j=0;j<2;j++) for(let i=0;i<row.length;i++) {
     sites.push({
-      x:row[i], y:197+j*46+2*Math.sin(i*.94),
+      x:Math.round(row[i]/4)*4, y:196+j*48,
       index:bank===0?j*6+i:12+i*2+j
     });
   }

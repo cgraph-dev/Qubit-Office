@@ -5,6 +5,7 @@ import { marinaDeparture } from './marinaDeparture';
 import { marinaBenches, benchGeometry, sailHarbor } from './soundPlan';
 import { silverRange,tidalGardens } from './reservePlan';
 import { hillside } from './hillPlan';
+import { resortTargets } from './resortAccess';
 import { singleFacing, southBeach } from './southBeachPlan';
 import { visibleActivity, visibleStreetLayer } from './streetVisibility';
 import { bridgeLabelSide } from './bridgeTraffic';
@@ -1417,7 +1418,9 @@ export function cityMap(
   // the group keeps a long waterfront from trapping keyboard navigation.
   const seats = benches.map((bench, i) => {
     const [u,v] = bench;
-    const {half}=benchGeometry(bench);
+    const target=resortTargets.get(bench);
+    const {half}=target ?? benchGeometry(bench);
+    const {above,below}=target ?? {above:16,below:4};
     // A boarding bench already has a button fitted to its roof or tablet.
     // Reuse it for arrow navigation without covering the adjacent pavement.
     const stop = platforms?.get(bench);
@@ -1429,8 +1432,9 @@ export function cityMap(
       seat.type = 'button';
       seat.setAttribute('aria-label', tr('Sentar-se') + ' · ' + (i + 1));
       Object.assign(seat.style, {
-        left: (u - half) * 100 / width + '%', top: (v - 16) * 100 / height + '%',
-        width: 2 * half * 100 / width + '%', height: 20 * 100 / height + '%',
+        left: (u - half) * 100 / width + '%', top: (v - above) * 100 / height + '%',
+        width: 2 * half * 100 / width + '%', height: (above+below) * 100 / height + '%',
+        zIndex: target?.layer.toString() ?? '',
       });
     }
     seat.onfocus = () => {

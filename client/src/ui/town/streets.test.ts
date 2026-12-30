@@ -1,3 +1,5 @@
+import { resortTargets } from './resortAccess';
+import { shoreActivity } from './expansion';
 import { hotelCrossingX } from "./geography";
 import { it, expect } from 'vitest';
 import { queueEntrances, queueWalkers } from './yielding';
@@ -124,9 +126,26 @@ it('keeps greenway and plaza bench fronts outside venue click targets', () => {
     [392,568], [432,568], [608,568], [648,568],
   ]);
   expect(bay.benches.filter(([x, y]) => y === 1200 && x >= 1152 && x <= 1296)).toHaveLength(4);
-  for (const [x, y] of bay.benches)
-    for (const [site, [u, v, w, h]] of Object.entries(bay.lots))
+  const beach=shoreActivity(bay.lots.beach);
+  for (const bench of bay.benches){
+    const [x,y]=bench;
+    const target=resortTargets.get(bench);
+    for (const [site, [u, v, w, h]] of Object.entries(bay.lots)){
+      if(site==='beach' && target){
+        // The two banks of interactive loungers are inside the venue.
+        // Leave the entire activity strip free and beat venue hover.
+        expect(Math.abs(x-beach[0])).toBeGreaterThan(beach[2]/2+target.half);
+        expect(target.layer).toBe(2);
+        for(const [other,rect] of resortTargets)if(other!==bench){
+          const dx=Math.abs(x-other[0]);
+          expect(dx>=target.half+rect.half || y+target.below<=other[1]-rect.above ||
+            y-target.above>=other[1]+rect.below).toBe(true);
+        }
+        continue;
+      }
       expect(Math.abs(x - u) >= w / 2 + 15 || y <= v - h || y - 16 >= v, site + ' / ' + [x, y]).toBe(true);
+    }
+  }
 });
 
 it('pairs idle walkers on opposite seats and releases a spot when a walker leaves', () => {

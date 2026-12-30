@@ -1,3 +1,4 @@
+import { deckThreshold } from './deckThreshold';
 import {channelSpan} from './stadiumPlan';
 import {deckBounds} from './deckProfile';
 import { streetProp } from './streetProps';
@@ -339,6 +340,7 @@ export function southBeachGround(c:C){
       }
     }
     for(const side of [-1,1]){
+      deckThreshold(c,x+side*75,marketAisle,16,true);
       for(const [a,b] of [[1058,marketAisle-10],[marketAisle+10,1162]]){
         const edge=x+side*75;
         box(edge-1,a,2,b-a,'#754a37');

@@ -252,7 +252,11 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['surfStand',5200,1424,1.52],['surfJoin',5200,1432,4],['surfWestRack',5118,1414,3.55],['surfEastRack',5298,1424,3.1],['surfCourt',5100,1408,1.7],
           ['fringeEast',4532,1060,3.2],['fringeWest',4216,1044,2.5],['fringeWide',4384,1040,.95],
           ['duneShade',5876,767,1.55],['duneBank',5760,1050,1.65],['pierFoot',5200,1594,2.4],
-          ['coveEntry',4384,886,2.2],['coveTip',4384,1050,2.85],
+          ['fishGate',4384,948,3.8],['fishFoot',4384,1070,4.2],['fishPool',4384,1014,1.9],
+          ['fishAisle',4384,850,2.1],['fishWide',4374,912,1.05],['fishSand',4548,932,1.8],['fishWest',4224,892,1.9],
+          ['sandWest',3236,848,2.4],['sandEast',3916,848,2.4],['sandWestSeat',3236,918,1.9],
+          ['sandEastSeat',3916,918,1.9],['sandCafe',4088,923,2.4],['sandPier',3700,840,2.4],
+          ['marketGate',4760,1112,2.6],['coveEntry',4384,886,2.2],['coveTip',4384,1050,2.85],
           ['beachUpperTurn',4144,808,1.8],['beachLowerTurn',4144,967,2.1],['beachTrestle',3008,1024,2.25],
           ['groveMouth',2480,1064,3.2],['botanicGate',2768,1064,3.2],['botanicFront',2620,1074,1.15],['botanicEast',2880,1060,1.72],['channelGrove',2580,1150,1.22],
           ['duneJoin',5950,636,2.4],['strandJoin',5840,1170,1.55],['pierWash',5200,1512,3.8],
@@ -428,7 +432,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
                 frames[name+'-dock'+dt]=canvas.toDataURL();
               }
             }
-            if(['beaconBeach','beaconBank','beaconBight','beaconPoint','beaconCape','slipTips','clubRise','clubCove','clubRim','clubJoin','gardenBank','saltJoin','inletHead','inletPass','inletRocks','inletPoint','quayBank','lowCreek','hillToe','ridgeSeam','ridgeJoin','airNorth','arenaCove','shelfReef','tideTerrace','tideJoin','tideBend'].includes(name) && label==='day'){
+            if(['fishGate','fishPool','fishFoot','beaconBeach','beaconBank','beaconBight','beaconPoint','beaconCape','slipTips','clubRise','clubCove','clubRim','clubJoin','gardenBank','saltJoin','inletHead','inletPass','inletRocks','inletPoint','quayBank','lowCreek','hillToe','ridgeSeam','ridgeJoin','airNorth','arenaCove','shelfReef','tideTerrace','tideJoin','tideBend'].includes(name) && label==='day'){
               c.reset();paint(x,y,t+1.9,'none',hour,z);
               frames[name+'-surge']=canvas.toDataURL();
             }

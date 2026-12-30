@@ -499,3 +499,30 @@ it('keeps the outer shelf advancing through the western inlet',()=>{
     expect(dx*ux+dy*uy).toBeGreaterThan(0);
   }
 });
+
+it('routes to all resort and fishing cove places without walking through another seat',async()=>{
+  const {resortSeats,resortPaths,resortAisles}=await import('./resortAccess');
+  const {benches,walking}=await import('./harbor');
+  const {singleFacing}=await import('./southBeachPlan');
+  const {chooseBench}=await import('./map');
+  const occupied=new Set(resortSeats.map(s=>s.join()));
+  expect(occupied.size).toBe(80);
+  for(const line of resortPaths)for(const n of line)expect(n%4).toBe(0);
+  for(const {seats,dining} of resortAisles)for(const [i,seat] of seats.entries()){
+    expect(benches).toContain(seat);
+    expect(singleFacing.get(seat)).toBe(dining?(i?'left':'right'):'down');
+    const guest=chooseBench([seat],[],undefined,0)!;
+    expect(guest.side).toBe(0);
+    expect(chooseBench([seat],[guest],undefined,0)).toBeUndefined();
+    for(const start of [[3576,816],[4384,1076]]){
+      const path=directions(start[0]*2,start[1]*2,...seat);
+      expect(path.slice(-2),seat.join()).toEqual(seat);
+      for(let j=0;j<path.length-2;j+=2){
+        const point=path[j]+','+path[j+1];
+        if(occupied.has(point))throw Error('Through '+point+' to '+seat);
+      }
+    }
+  }
+  for(let y=872;y<=1076;y+=4)for(const x of [4380,4384,4388])
+    expect(walking.walkable(x/4,y/4)).toBe(true);
+});

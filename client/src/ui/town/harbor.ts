@@ -39,6 +39,7 @@ import { linkApproaches, joinVerges, widenPromenades } from './sidewalks';
 import { garageCrossingY } from './dispatch';
 import { greenhouseWalks, squareWalks } from './publicSquares';
 import {groundPitch} from '../../art/town/projection';
+import { resortSeats, resortPaths } from './resortAccess';
 import { cafeSeats, singleFacing, courtSeats, loungerSeats, duneSeats } from './southBeachPlan';
 import { transferGate, lookoutWalk, campusWalks, estateWalks, zooLinks, zooDecks, beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
 import { districtGround, resortBoardwalk } from './districtGround';
@@ -171,6 +172,7 @@ export const benches = [
   ...courtSeats,
   ...loungerSeats,
   ...duneSeats,
+  ...resortSeats,
 ] as const;
 export const promenade = [
   [686, 266],
@@ -669,6 +671,7 @@ for(const path of stadiumTrails)trace(routes,northRows,path);
 for(const {route} of carParks)trace(routes,northRows,route);
 for(const route of [terminalParkingWalk,avenueParkingWalk,...pickupWalks])trace(routes,northRows,route);
 trace(routes,northRows,lookoutWalk);
+for(const points of resortPaths) trace(routes,northRows,points);
 for(const points of beachWalks) trace(routes,northRows,points);
 for (const points of ridgePaths) trace(routes, northRows, points);
 for (const points of southLinks) trace(routes,northRows,points);
