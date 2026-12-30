@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As passarelas da enseada agora atravessam o píer de pesca pelas aberturas laterais. As espreguiçadeiras ganharam acessos iluminados e a espuma acompanha a margem da piscina natural.
 - A feira da praia ganhou entradas laterais iluminadas, uma esteira até as espreguiçadeiras da enseada e uma segunda saída no mirante das dunas.
 - As seis travessias entre o lago e a feira da praia ganharam iluminação e espaço para os pedestres se cruzarem. Cada banco na entrada da feira tem dois acessos independentes, floreiras e uma base de madeira.
 - Uma faixa central liga a ponte do lago ao mirante à beira-mar. Os três estacionamentos ganharam acesso contínuo pela calçada e o jardim a leste recebeu dois bancos iluminados.

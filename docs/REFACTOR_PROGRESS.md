@@ -1901,4 +1901,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Outer beach market gates
 - [x] Connect the cove mats to the stone diagonal, open a second path between the dune benches and add passing lanes, planting and lighting at the outer approaches. Check paths avoid occupied seats.
 - [x] 546 tests across 30 suites and both TypeScript projects passed. Chrome clicks reached four cove loungers on rerun after an interrupted run. Emulated taps reached both dune benches. Inspected daytime joins, night lighting, occupied seats and sample weather frames. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outerGates.zip (76 screenshots and logs).
-- [ ] Follow the western waterfront to the fishing pier and check the paths along the shallow inlet. Physical devices, live team data and exhaustive island-wide verification remain open.
+- [x] Follow the western waterfront to the fishing pier and check the paths along the shallow inlet. See below.
+
+### Fishing pier and western cove
+- [x] Link the two open gates to the western promenade and the market runner. Share mat centre lines with walking routes. Stop the pier rails at the landing, separate the cast shadows and follow the tide pool with animated foam.
+- [x] 547 tests across 30 suites and both TypeScript projects passed. Chrome clicks reached two loungers and emulated taps reached their two partners from the pier. After the seating checks, adjusted palm and lamp placement and inspected fresh day and night views. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/fishPaths.zip (53 screenshots and logs).
+- [ ] Check the resort dining terrace, timber returns and swim access west of the fishing cove. Physical devices, live team data and exhaustive island-wide verification remain open.

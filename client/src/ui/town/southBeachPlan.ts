@@ -1,4 +1,4 @@
-import { coveJunction, resortAisles } from './resortAccess';
+import { fishingLights, coveJunction, resortAisles } from './resortAccess';
 import { beaconJoin } from './gardenCoast';
 import { lowlandBank, mountainToe, mountainBank, saddleBank } from './northernCoast';
 import {track} from './streetTrack';
@@ -252,7 +252,8 @@ export const entrySeats=marketSites.map(x=>[x,marketEntry+16] as const);
 export const entryLanterns=entrySeats.flatMap(([x,y])=>[-15,15].map(dx=>[x+dx,y] as const));
 export const coveApproach=[4464,804,4520,804,...coveJunction,4704,marketEntry,sandGates[0],marketEntry];
 export const outerLamps=[
-  [4477,880],[4491,930],[4512,975],[4560,975],[4624,975],
+  ...fishingLights,
+  [4477,880],[4491,930],[4504,948],[4560,975],[4624,975],
   [5708,978],[5686,1007],
   ...[sandGates[0],sandGates.at(-1)!].flatMap(x=>
     [-1,1].map(d=>[x+Math.sign(x-pierAxis)*18,marketAisle+d*16])),

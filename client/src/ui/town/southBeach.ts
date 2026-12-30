@@ -1,5 +1,5 @@
 import { sidewalkStone } from './streetMaterials';
-import { coveRunner, coveBranch } from './resortAccess';
+import { fishingMats, coveRunner, coveBranch } from './resortAccess';
 import { deckThreshold } from './deckThreshold';
 import {channelSpan} from './stadiumPlan';
 import {deckBounds} from './deckProfile';
@@ -157,9 +157,9 @@ function duneAccess(c:C){
   const spurs=duneAisles.filter(g=>g.mat).map(({trail})=>
     trail.at(-1)===entry?trail.slice(0,-2):trail);
   const perimeter=[...spurs[0],...duneLoop.slice(2)];
-  // All three mats end beneath the shared paving pass. The deck covers
+  // The mats end beneath the shared paving pass. The deck covers
   // the first section of the return and leaves a sill at its south edge.
-  for(const trail of [perimeter,...spurs.slice(1),duneReturnWalk,coveRunner,coveBranch]){
+  for(const trail of [perimeter,...spurs.slice(1),duneReturnWalk,coveRunner,coveBranch,...fishingMats]){
     paths.moveTo(trail[0],trail[1]);
     for(let i=2;i<trail.length;i+=2)paths.lineTo(trail[i],trail[i+1]);
   }

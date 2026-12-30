@@ -34,9 +34,18 @@ export const coveJunction=[4644,948] as const;
 export const coveRunner=[4464,entry,4464,896,4480,912,4480,944,4496,960,
   coveJunction[0],960,...coveJunction];
 export const coveBranch=[4464,892,4520,892];
+// Through route between the western promenade and the market runner.
+// The centre section crosses the open rail gates, above the high tide line.
+export const fishingCrossing=[4240,884,4304,884,4304,936,4316,fishingGate,
+  axis,fishingGate,4468,fishingGate,4480,936];
+export const fishingMats=[
+  fishingCrossing,[4304,entry,4304,884],
+  [4184,884,4240,884],[4184,932,4240,932],[4240,940,4308,940],
+];
+export const fishingLights=[[4216,901],[4216,918],[4291,901],[4316,960],[4362,920],[4406,920],[4456,960]];
 export const resortPaths=[
   ...resortAisles.flatMap(a=>a.paths),
-  coveRunner,coveBranch,
+  coveRunner,coveBranch,...fishingMats,
   ...[-4,4].map(d=>[axis,entry,axis+d,entry,axis+d,tip,axis,tip]),
 ];
 

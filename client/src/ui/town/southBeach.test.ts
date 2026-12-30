@@ -784,3 +784,26 @@ it('links the two outer markets to the cove and dune landing without traversing 
     for(const d of [-4,0,4])expect(walking.walkable((gate+d)/4,marketEntry/4)).toBe(true);
   }
 });
+
+it('crosses the fishing pier through the open rails from both sides of the cove',async()=>{
+  const {fishingCrossing,fishingGate,fishingMats,fishingLights,resortSeats}=await import('./resortAccess');
+  const {fishingPier:[axis]}=await import('./resortLayout');
+  const {walking}=await import('./harbor');
+  for(const mat of fishingMats){
+    for(let i=2;i<mat.length;i+=2){
+      const x=mat[i-2],y=mat[i-1],dx=mat[i]-x,dy=mat[i+1]-y;
+      const steps=Math.max(Math.abs(dx),Math.abs(dy))/4;
+      for(let j=0;j<=steps;j++){
+        const a=x+dx*j/steps,b=y+dy*j/steps;
+        expect(walking.walkable(a/4,b/4),[a,b].join()).toBe(true);
+        expect(fishingLights.every(([u,v])=>Math.hypot(u-a,v-b)>8)).toBe(true);
+        expect(resortSeats.every(([u,v])=>Math.hypot(u/2-a,v/2-b)>6)).toBe(true);
+      }
+    }
+  }
+  for(const [x,y] of [fishingCrossing.slice(0,2),fishingCrossing.slice(-2)]){
+    const path=directions(x*2,y*2,axis*2,2016);
+    expect(path.slice(-2)).toEqual([axis*2,2016]);
+    expect(path.some((n,i)=>i%2===1&&n===2*fishingGate&&Math.abs(path[i-1]/2-axis)<=12)).toBe(true);
+  }
+});

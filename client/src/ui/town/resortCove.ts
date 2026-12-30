@@ -12,7 +12,8 @@ let water:Path2D|undefined;
 
 const [axis,entrance,,tip]=fishingPier;
 const top=entrance+8;
-const posts=jettyPosts(top,tip-10);
+const landingTop=tip-10;
+const posts=jettyPosts(top,landingTop).filter(y=>y!==fishingGate);
 const offshore=posts.filter(v=>v>=968 && v<tip-20);
 export const coveLanterns=[-1,1].flatMap(side=>[
   ...offshore.filter((_,i)=>i%3===0).map(v=>({u:axis+10*side,v,side})),
@@ -56,7 +57,9 @@ export function coveLanding(c:C){
       oval(u-1,v-.6,r*.55,.46,'#aff8c971');
     }
   }
-  box(axis-7,959,25,tip-959,'#102b4780');
+  // Clip the pier's cast shadow to the pool. Stop at the landing shadow
+  // so the two translucent slabs never double-darken their shared edge.
+  box(axis-7,959,25,tip-6-959,'#102b4780');
   box(axis-19,tip-6,45,14,'#102b4780');
   c.restore();
   const grain=mulberry32(831);
@@ -67,27 +70,18 @@ export function coveLanding(c:C){
       oval(u,v,r,r*.75,'#89736a');oval(u-1,v-1,r*.76,r*.48,'#dfbd8b');
     }
   }
-  for(const [x,y,d] of [[4251,1024,-1],[4274,994,1],[4494,1006,1],[4520,1017,-1]]){
+  for(const [x,y,d] of [[4251,1024,-1],[4274,1006,1],[4498,1032,1],[4536,1038,-1]]){
     coconut(c,x,y,32+(x%11),d,0);
   }
   const x=axis,end=tip;
-  jetty(c,x,top,end,20,fishingGate);
+  jetty(c,x,top,landingTop,20,fishingGate);
   deckThreshold(c,x,top,20);
   for(const d of [-1,1]){
     // The dry-sand cross aisle needs a real break in both rails.
     deckThreshold(c,x+9*d,fishingGate+2,16,true);
   }
-  // Low brass-edged stringers along both sides of the timber approach.
-  for(const side of [-1,1]){
-    const u=x+10*side;
-    for(const v of posts.slice(1)){
-      const a=v>fishingGate?Math.max(fishingGate+10,v-18):v-18;
-      const b=v<=fishingGate?Math.min(fishingGate-6,v-4):v-4;
-      if(b<=a)continue;
-      box(u-1,a,2,b-a,'#503342');
-      box(u-.6,a,.72,b-a,'#f1ae67');
-    }
-  }
+  // The jetty owns the stringers and their openings. Fit the landing
+  // flush to its final board, without a second run of rails over the gate.
   box(x-22,end-10,44,14,'#593949');
   for(let i=0;i<10;i++){
     box(x-21+i*4.2,end-9,3.8,12,i%2?'#be7a41':'#d69250');
@@ -126,6 +120,22 @@ export function coveRipples(c:C,t:number,night:number){
   c.save();
   const x=axis;
   openWater(c);
+  // Broken foam lines follow the actual bank, including the western
+  // indentation. Keep both the fish and the moving surf off the planks.
+  for(let i=0;i<2;i++){
+    const swell=(t*.24+i*.5)%1;
+    c.save();
+    c.globalAlpha=Math.sin(Math.PI*swell)*(.63-night*.32);
+    c.strokeStyle='#e2fff4';
+    c.lineWidth=.85;
+    c.setLineDash([6,3,2,7,10,12]);
+    c.lineDashOffset=-t*2+i*14;
+    c.translate(4384,1027);
+    c.scale(.92+swell*.078,.84+swell*.15);
+    c.translate(-4384,-1027);
+    c.stroke(water);
+    c.restore();
+  }
   shoals(c,t,night);
   for(let i=0;i<124;i++){
     const a=4270+i*83%238,b=964+i*37%126,f=t*1.72+i*3.86;
