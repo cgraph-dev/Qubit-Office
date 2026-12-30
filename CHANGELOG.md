@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O terraço da praia agora abre para a passarela da enseada. Esteiras ligam as espreguiçadeiras ao píer, com faixas de passagem nos dois retornos e boias animadas na área de banho.
 - As passarelas da enseada agora atravessam o píer de pesca pelas aberturas laterais. As espreguiçadeiras ganharam acessos iluminados e a espuma acompanha a margem da piscina natural.
 - A feira da praia ganhou entradas laterais iluminadas, uma esteira até as espreguiçadeiras da enseada e uma segunda saída no mirante das dunas.
 - As seis travessias entre o lago e a feira da praia ganharam iluminação e espaço para os pedestres se cruzarem. Cada banco na entrada da feira tem dois acessos independentes, floreiras e uma base de madeira.

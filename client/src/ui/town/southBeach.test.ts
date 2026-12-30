@@ -807,3 +807,30 @@ it('crosses the fishing pier through the open rails from both sides of the cove'
     expect(path.some((n,i)=>i%2===1&&n===2*fishingGate&&Math.abs(path[i-1]/2-axis)<=12)).toBe(true);
   }
 });
+
+it('opens the dining gate toward the cove and keeps return lanes on timber',async()=>{
+  const {terrace,resortLot,shoreLoops,shoreY,pierX,swimMarkers,beachTide}=await import('./resortLayout');
+  const {resortDeck}=await import('./expansion');
+  const {sideRails}=await import('./resortWalk');
+  const {resortSeats,resortAisles}=await import('./resortAccess');
+  const {walking}=await import('./harbor');
+  const [centre,base,w,h]=resortLot,left=centre-w/2,top=base-h;
+  const gate=top+terrace.aisle;
+  expect(sideRails.some(r=>r.edge===resortDeck.right-8&&r.from-7<=gate+8&&r.to>=gate-8)).toBe(false);
+  for(let x=left+pierX;x<=resortDeck.right;x+=4)expect(walking.walkable(x/4,gate/4)).toBe(true);
+  for(const [x,edge] of shoreLoops)for(const d of [-4,0,4]){
+    for(let i=Math.min(x+d,edge);i<=Math.max(x+d,edge);i+=4)
+      expect(walking.walkable((left+i)/4,(top+shoreY+d)/4)).toBe(true);
+  }
+  for(const d of [-4,0,4])for(let y=gate;y<=base;y+=4)
+    expect(walking.walkable((left+pierX+d)/4,y/4)).toBe(true);
+  for(const x of swimMarkers)expect(beachTide(x,w)).toBeLessThan(305);
+  const occupied=new Set(resortSeats.map(p=>p.join()));
+  const chairs=resortAisles.filter(a=>a.dining).flatMap(a=>a.seats);
+  expect(chairs).toHaveLength(8);
+  for(const seat of chairs){
+    const path=directions(resortDeck.right*2,gate*2,...seat);
+    expect(path.slice(-2)).toEqual(seat);
+    for(let i=0;i<path.length-2;i+=2)expect(occupied.has(path.slice(i,i+2).join())).toBe(false);
+  }
+});

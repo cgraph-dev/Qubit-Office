@@ -92,6 +92,17 @@ export const shades = [[135,178,260,307,354,401],[728,772,816,860,940,984,1028,1
   return sites;
 });
 
+// Shared by the apron renderer, side rail openings and navigation.
+// Stay beyond the foot of the chairs and leave the volleyball court clear.
+export const terrace={left:912,right:1120,top:166,aisle:216,returnY:264,passage:1048};
+export const beachMats=[
+  [124,216,420,216,420,264,shoreLoops[0][0],264],
+  [pierX,216,terrace.left,216],
+  [pierX,264,shoreLoops[1][0],264],
+];
+export const terraceLights=[[922,204],[920,250],[1108,204],[1108,250]];
+export const swimMarkers=[428,664];
+
 export function tasselOffset(time:number,index:number,side:number){
   return side+Math.sin(time*2.6+index*.8+side*.08)*1.25;
 }

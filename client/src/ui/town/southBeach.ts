@@ -1,3 +1,4 @@
+import { wovenRunner } from './wovenRunner';
 import { sidewalkStone } from './streetMaterials';
 import { fishingMats, coveRunner, coveBranch } from './resortAccess';
 import { deckThreshold } from './deckThreshold';
@@ -131,18 +132,6 @@ function rescueChair(c:C,x:number,y:number){
   box(-15,-40,30,.8,'#ffd991');
   box(14,-31,1.5,9,ink);
   box(13,-32,4,4,ink);box(14,-31,2,2,'#ffe690');
-  c.restore();
-}
-
-function wovenRunner(c:C,runners:Path2D){
-  c.save();
-  c.lineJoin='round';c.lineCap='butt';
-  for(const [w,tint] of [[10,'#915c3a'],[9,'#327875'],[7,'#c28752']] as const){
-    c.lineWidth=w;c.strokeStyle=tint;c.stroke(runners);
-  }
-  c.lineWidth=7;c.setLineDash([1.65,.35]);
-  c.strokeStyle='#f6d79e';c.stroke(runners);
-  c.setLineDash([1.65,4.35]);c.strokeStyle='#e6b16b';c.stroke(runners);
   c.restore();
 }
 

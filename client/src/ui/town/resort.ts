@@ -9,7 +9,8 @@ import { streetRoom } from './streetRooms';
 
 import { streetDoor } from './automaticDoor';
 import { furnish } from './courtyardFurniture';
-import { beachTide, wingLights, suiteBays, roofHalf, suiteRise, seafront, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
+import { wovenRunner } from './wovenRunner';
+import { beachMats, terrace, terraceLights, swimMarkers, beachTide, wingLights, suiteBays, roofHalf, suiteRise, seafront, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
 import { enamel, displayGlazing, sconce } from './facadeGlass';
 import type { StreetLayer } from './frontage';
 import { finishes } from '../../world/layout/roomStyle';
@@ -513,6 +514,23 @@ export function resortSurf(c:C,t:number,night:number){
       c.fillStyle='#ddfffb99';c.fillRect(u,beachTide(u,w)+13+(u*7)%29+shine,3+shine,1);
     }
   }
+  // Buoys flank the active swim area. Clip their wakes to the tide,
+  // never to an independent rectangle that could spill onto the pier.
+  const {oval}=tools(c);
+  for(const x of swimMarkers)for(let k=0;k<3;k++){
+    const phase=t*2.1+x+k;
+    const u=x+Math.sin(phase*.5)*1.3,v=310+22*k+Math.cos(phase);
+    oval(u,v+1,5.2,.95,'#0e436997');
+    oval(u,v-1,2.7,2.4,'#a84437');
+    oval(u,v-2,2.35,1.9,'#ff994a');
+    oval(u,v-3,1.45,.65,'#fff2bf');
+    c.fillStyle='#fffbda';
+    c.fillRect(u-2.6,v-1.6,5.2,.82);
+    for(let i=0;i<4;i++){
+      c.fillStyle=i%2?'#ffb65c99':'#e5ffff85';
+      c.fillRect(u-2+Math.cos(phase+i),v+2+i*1.6,4-i*.64,.68);
+    }
+  }
   for(const d of [-1,1])for(const post of pierLights){
     for(let i=0;i<14;i++){
       const phase=i*2.7+post+t*2;
@@ -579,6 +597,12 @@ export function resort(c: C) {
     box(u+9,141,2,shoreY-141,'#83472b50');
     box(Math.min(u,edge),shoreY+8,Math.abs(edge-u),2,'#83472b50');
   }
+  const mats=new Path2D();
+  for(const line of beachMats){
+    mats.moveTo(line[0],line[1]);
+    for(let i=2;i<line.length;i+=2)mats.lineTo(line[i],line[i+1]);
+  }
+  wovenRunner(c,mats);
   floor(0, deckY-19, w, 40, 'coast');
   for(const [x,edge] of shoreLoops){
     floor(x-9,141,18,shoreY-141,'coast');
@@ -587,9 +611,15 @@ export function resort(c: C) {
   for(const [u] of shoreLoops){
     for(const d of [-1,1]){
       const x=u+8*d;
-      box(x-.8,142,1.6,shoreY-150,'#744230');
-      box(x-.6,142,.7,shoreY-150,'#ffcb78');
-      for(let y=149;y<shoreY-8;y+=15)box(x-.6,y,1.2,1.3,ink);
+      // Break only the edges reached by each mat.
+      const through=u===shoreLoops[1][0]||d===1;
+      const spans=through?[[142,210],[222,258]]:[[142,210],[222,shoreY-8]];
+      for(const [a,b] of spans){
+        box(x-.8,a,1.6,b-a,'#744230');
+        box(x-.6,a,.7,b-a,'#ffcb78');
+        for(let y=a+2;y<b;y+=15)box(x-.6,y,1.2,1.3,ink);
+      }
+      deckThreshold(c,x,terrace.aisle,10,true);
     }
     deckThreshold(c,u,141,18);
     deckThreshold(c,u,shoreY-8,18);
@@ -619,7 +649,28 @@ export function resort(c: C) {
         coconut(c,root,163,corner?24:38,corner?.45:1,0);
       }
     }
-    if (u > 500) floor(918, 166, 178, 98, 'coast');
+  }
+  // One level platform from the return walk to the new cove gate.
+  const {left,right,top,aisle,returnY,passage}=terrace;
+  floor(left,top,right-left,returnY-top,'coast');
+  for(const v of [aisle,returnY]){
+    floor(shoreLoops[1][0]+9,v-5,left-shoreLoops[1][0]-9,v===aisle?10:5,'coast');
+  }
+  for(const [u,v] of [[left,aisle],[right-2,aisle]])deckThreshold(c,u,v,12,true);
+  deckThreshold(c,passage,returnY,12);
+  for(const u of [left,right-20]){
+    for(const v of [174,232]){
+      box(u+3,v,12,2,'#67413966');
+      bed(c,u+2,v,12,v===232?2:1);
+    }
+  }
+  for(const [u,v] of terraceLights){
+    oval(u+1,v,3,1,'#56353588');
+    box(u-1,v-7,2,7,ink);
+    box(u-2,v-9,4,5,ink);
+    box(u-1,v-8,2,3,'#ffedb7');
+    box(u-2.5,v-10,5,1,'#e7af65');
+
   }
   for(const site of shades) parasol(c,site.x,site.y,site.index);
   floor(24, 175, 84, 86, 'coast');
@@ -733,6 +784,12 @@ export function resortLights():StreetLayer[] {
     }
     for(const side of [-1,1])sconce(c,side*shopEntry.lamp,-16,n);
   },i));
+  for(const [x,y] of terraceLights)at(x,y,(c,_t,n)=>{
+    if(n<=.01)return;
+    const glow=c.createRadialGradient(0,-6,0,0,-6,12);
+    glow.addColorStop(0,'#fff7bcd9');glow.addColorStop(.33,'#ffc15660');glow.addColorStop(1,'#f49a2700');
+    c.save();c.globalAlpha*=n;c.fillStyle=glow;c.fillRect(-12,-18,24,24);c.restore();
+  });
   for(const {x,y,index} of shades)at(x,y,(c,t,n)=>{
     for(const d of [-8,8]){
       const tip=tasselOffset(t,index,d);

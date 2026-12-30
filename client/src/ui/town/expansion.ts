@@ -5,7 +5,7 @@ import { duneWalk, eastCape, eastTide, parkTurn, southRoad, southSeats, southSho
 import { inlet, islandSeat, quaySeats } from './marinaPlan';
 import { gardenGateWidth } from '../../art/town/gardenPaths';
 import { boardwalkX, bridgeY, zooDeckRise, annexPitch, picnicOffset, overlooks } from './zooPath';
-import { resortLot, fishingPier, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, shops } from './resortLayout';
+import { beachMats, terrace, resortLot, fishingPier, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, shops } from './resortLayout';
 import { groundPitch } from '../../art/town/projection';
 import type { Lot } from '../../world/town/catalog';
 
@@ -100,6 +100,13 @@ const eastBoardwalk = west+beachWidth+8;
 export const resortDeck = {left:west-8,right:eastBoardwalk,y:beachBase,pier:west+pierX};
 const transferSeat = [4292,648] as const;
 export const beachWalks=[
+  ...beachMats.map(path=>path.map((n,i)=>n+(i%2?north:west))),
+  [west+terrace.left,north+terrace.aisle,eastBoardwalk,north+terrace.aisle],
+  [west+terrace.passage,north+terrace.aisle,west+terrace.passage,north+shoreY],
+  // Return traffic stays one cell inside the edge stringers.
+  ...shoreLoops.flatMap(([x,edge])=>[-4,4].map(d=>[
+    west+x+d,promenade,west+x+d,north+shoreY+d,west+edge+(edge===0?-8:8),north+shoreY+d])),
+  ...[-4,4].map(d=>[west+pierX+d,promenade,west+pierX+d,beachBase]),
   ...[-4,0,4].flatMap(d=>[
     [west-8,promenade+d,west+beachWidth+8,promenade+d],
     ...shopPassages.map(x=>[west+x+d,north-12,west+x+d,promenade]),

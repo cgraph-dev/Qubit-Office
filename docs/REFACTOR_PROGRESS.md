@@ -1906,4 +1906,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Fishing pier and western cove
 - [x] Link the two open gates to the western promenade and the market runner. Share mat centre lines with walking routes. Stop the pier rails at the landing, separate the cast shadows and follow the tide pool with animated foam.
 - [x] 547 tests across 30 suites and both TypeScript projects passed. Chrome clicks reached two loungers and emulated taps reached their two partners from the pier. After the seating checks, adjusted palm and lamp placement and inspected fresh day and night views. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/fishPaths.zip (53 screenshots and logs).
-- [ ] Check the resort dining terrace, timber returns and swim access west of the fishing cove. Physical devices, live team data and exhaustive island-wide verification remain open.
+- [x] Check the resort dining terrace, timber returns and swim access west of the fishing cove. See below.
+
+### Resort dining and swim pier
+- [x] Open a terrace gate onto the cove walk. Connect both rows with woven paths and give the timber returns and swim pier passing lanes. Add terrace lighting, beds and floating markers.
+- [x] 548 tests across 30 suites and both TypeScript projects passed. The first browser runs timed out at startup. The next screenshots showed four loungers in the selection. Switched to the dining flag and verified four desktop clicks and four emulated taps across all eight chairs. Inspected both returns, the pier and terrace in day, night and sample weather frames. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/terrace.zip.
+- [ ] Check the six resort storefront approaches, promenade seating and western boardwalk connection to the tram. Physical devices, live team data and exhaustive island-wide verification remain open.
