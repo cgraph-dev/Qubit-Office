@@ -3,7 +3,7 @@ import { floodColumns, floodFeet, bulbRise } from './sportGeometry';
 import { groundFinish } from '../../art/town/surfaces';
 import { cityEffect } from './cityEffect';
 import { scoreBoard, streak, strike, teamColors } from './sportEffects';
-import { keeperAt, matchAt, lockerAt, period, finalWhistle } from './match';
+import { practiceAttempt, keeperAt, matchAt, lockerAt, period, finalWhistle } from './match';
 import { speaker } from './conversation';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
@@ -437,7 +437,7 @@ export function playAt(s: number, football: boolean, size = 1, pitch = 1) {
 }
 // Two shots from opposite wings after the opening two possessions.
 // Begin at the receiver's exact feet and finish in the exit lane.
-export function soloShot(age: number, size: number, pitch: number) {
+export function soloShot(age: number, size: number, pitch: number, round=0) {
   const turn = age < period * 3 ? 0 : 1;
   const t = clamp((age - period * (2 + turn)) / period) * period;
   const wing = turn ? 232 : 139;
@@ -448,13 +448,13 @@ export function soloShot(age: number, size: number, pitch: number) {
   const reach = Math.min(17, 8 * size);
   const flight = clamp((t - 2) / .8);
   const rebound = clamp((t - 2.8) / .75);
-  const rim = turn ? 192 : 201;
+  const {rimX:rim,scored}=practiceAttempt(round,turn);
   const jump = 10 * Math.sin(Math.PI * clamp((t - 1.7) / .6));
   const bounce = t < 1.6 ? Math.sin(Math.PI * 4 * drive) : t > 3.55 ? Math.sin(Math.PI * 3 * (t - 3.55) / .95) : 0;
   const bx = blend(blend(x + reach, rim, flight), x + reach, rebound);
   const by = blend(blend(y - hand - jump + Math.abs(bounce) * (hand - 5), 29, flight), y - hand, rebound)
-    - 21 * Math.sin(Math.PI * flight) + (turn ? 14 : -9) * Math.sin(Math.PI * rebound);
-  return { x, y, bx, by, jump, t, scored: !!turn, rim };
+    - 21 * Math.sin(Math.PI * flight) + (scored ? 14 : -9) * Math.sin(Math.PI * rebound);
+  return { x, y, bx, by, jump, t, scored, rim };
 }
 
 function rimResponse(c: C, y: number, age: number, scored: boolean) {
@@ -543,15 +543,18 @@ export function sports(
   const practice = finalWhistle - 2 * period;
   const solo = !football && unpaired && t >= practice;
   const scores = solo ? matchAt(practice, false, round).score : match.score;
-  if (solo && t >= practice + period + 2.8) scores[0] += 2;
+  if(solo)for(const turn of [0,1]){
+    const attempt=practiceAttempt(round,turn);
+    if(t>=practice+turn*period+2.8&&attempt.scored)scores[0]+=attempt.points;
+  }
   // Keep the entire display left of the north-west floodlight (x=53).
   if(onMap)scoreBoard(c,29,30,scores,.86,pitch);
   else scoreBoard(c,67,21,scores,Math.min(1.7,actorSize),pitch);
   if (agent && solo && t < finalWhistle) {
     const age = t - practice + 2 * period;
-    const shot = soloShot(age, actorSize, pitch);
+    const shot = soloShot(age, actorSize, pitch, round);
     if (shot.t > 2 && shot.t < 2.8) {
-      const prev = soloShot(age - .14, actorSize, pitch);
+      const prev = soloShot(age - .14, actorSize, pitch, round);
       streak(c, shot.bx, shot.by, shot.bx - prev.bx, shot.by - prev.by, 4, 0);
     }
     const reaction = shot.t > 2.8 && shot.t < 3.55;

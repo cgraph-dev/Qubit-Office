@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os placares da escola agora dependem da posição de arremesso, da marcação e do alcance dos goleiros. As cestas de longe valem três pontos e o placar acompanha o instante do contato.
 - Os goleiros agora acompanham os chutes e defendem com as luvas. No basquete, os jogadores saltam para pegar o rebote e a bola fica visível na cesta mais próxima.
 - Na piscina, os nadadores disputam duas extensões com virada, cronômetros e indicação da vitória. O futebol e o basquete da escola agora têm intervalos em horários diferentes.
 - As partidas de tênis agora seguem automaticamente até alguém vencer dois sets. Os jogadores trocam de lado, disputam o desempate e se encontram na rede ao fim do jogo. O placar mostra sets, games e pontos.

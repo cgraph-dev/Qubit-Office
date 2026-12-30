@@ -16,7 +16,7 @@ import { bindAgentButton } from './agentButton';
 import { stopLine } from './yardBreak';
 import { zooActions } from './zoo';
 import { coffeeLabel, paintCafe } from './cafeFloor';
-import { courtLine, finalWhistle, lockerAt, matchAt } from './match';
+import { matchSeed, courtLine, finalWhistle, lockerAt, matchAt } from './match';
 import { sports } from './sports';
 import { arenaTime, doorwayShade, galleryAt, vaultDuration } from './vaultRoute';
 import { galleryRemark, galleryTitle, paintGallery } from './vaultGallery';
@@ -241,7 +241,7 @@ function openHarbor(ctx: UiContext, prepared?: Awaited<ReturnType<typeof prepare
     const fishing = cue?.[4] === 'fish' || cue?.[4] === 'release';
     const hour = cityAmbient(ctx.prefs.daylight).hour;
     const football = venue === 'football';
-    const match = game && matchAt(age, football, game.bench ?? 0);
+    const match = game && matchAt(age, football, matchSeed(game));
     const score = match && game?.partner ? tr('Ouro {0} · Azul {1}', match.score) : '';
     const coffee = venue === 'cafe' ? here.flatMap(agent => {
       const current = visitAt(venue, agent.id);
@@ -327,7 +327,7 @@ function openHarbor(ctx: UiContext, prepared?: Awaited<ReturnType<typeof prepare
         (side,x,y) => chat.say(courtLine(venue,age), side, x, y-29), 1, false, (id, x, y) => {
           const player = here.find(guest => guest.id === id);
           if (player) hits.mark(player, x, y - 28);
-        }, game.bench, !football && !game.partner && !game.soloSide);
+        }, matchSeed(game), !football && !game.partner && !game.soloSide);
       battle.hide();
       insight.hidden = true;
       chat.paint();

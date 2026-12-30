@@ -8,6 +8,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   resolveDir:process.cwd()+'/client/src/ui/town',contents:`
     export {visibleActivity,visibleStreetLayer} from './streetVisibility';
     export {appearanceFromSeed,characterSprite} from '../../art';
+    export {matchSeed,matchAt,period,possessionSeconds,finalWhistle} from './match';
     export {localVisits} from './localVisits';
     export {aquatics} from './aquatics';
     export {activityScale} from '../../art/town/cityScale';
@@ -496,9 +497,25 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
               }
             }
             if(games&&label==='day'&&(name==='pitchClub'||name==='hoopClub')){
-              const phases=name==='pitchClub'?
-                {save:267.6,goal:273.6,south:285.6,recover:268.4}:
-                {miss:3.45,grab:4.16,land:4.48,score:7.96};
+              // Locate actual contacts in the running fixture, independent
+              // of which team scores first or the chosen kickoff offset.
+              const football=name==='pitchClub',site=football?'football':'court';
+              const game=roster.stage(site,200);
+              const step=town.possessionSeconds(football);
+              const phases={};
+              for(let start=0;start<town.finalWhistle;start+=step){
+                const attempt=town.matchAt(start+3.45*step/town.period,football,town.matchSeed(game));
+                const contact=game.start+start+3.45*step/town.period;
+                if(football){
+                  if(attempt.scored)phases.goal??=contact;
+                  else {
+                    phases[attempt.team?'south':'save']??=contact;
+                    phases.recover??=contact+.8;
+                  }
+                }else if(attempt.scored)phases[attempt.points===3?'three':'score']??=contact;
+                else if(!phases.miss)Object.assign(phases,{miss:contact,grab:contact+.71,land:contact+1.03});
+              }
+              if(Object.keys(phases).length<4)throw Error('Insufficient contacts for '+site);
               for(const [phase,sec] of Object.entries(phases)){
                 c.reset();paint(x,y,sec,'none',hour,z);
                 frames[name+'-'+phase]=canvas.toDataURL();

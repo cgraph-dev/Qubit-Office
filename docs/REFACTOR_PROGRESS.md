@@ -1938,4 +1938,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### School saves and rebounds
 - [x] Animate two local keepers at the school pitch and align parries with the ball. Give the basketball receiver possession in the air, clear the near rim and preserve the existing score schedule.
 - [x] 139 tests passed across 12 focused suites and both TypeScript projects passed. Inspected both goals, a recovery, a missed basket, rebound, landing and score. Recaptured after separating glove and head positions and correcting near-board depth. See ~/Projects/Qubit-City-Review/map-audit/verges/courtPlay.zip.
-- [ ] Physical devices and live office sessions remain unverified. Match outcomes still use the scheduled scoring model.
+- [ ] Physical devices and live office sessions remain unverified. The following scoring pass supersedes the scheduled outcomes.
+
+### School shot resolution
+- [x] Resolve attempts from the release formation and seeded aim. Use keeper reads and reach for football and the painted arc and rim clearance for basketball, including solo shooting. Synchronize score changes to contact across camera views.
+- [ ] Physical devices and live office sessions remain unverified. Local tactics and possession changes still follow the existing game clock.
+- [x] 142 tests in 12 suites and both TypeScript projects passed. Captured 21 frames and checked both keeper saves, goal, rebound and two- and three-point scores. Rechecked contact after correcting clock rounding. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/shotPhysics.zip.

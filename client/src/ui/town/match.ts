@@ -1,3 +1,4 @@
+import { mulberry32 } from '../../../../shared/hash';
 // The same elapsed time drives the match at street scale and in the court view.
 // Slots 0/1 are the visitors' side. Vacant slots and the opposition are locals.
 export const period = 4.5;
@@ -18,30 +19,13 @@ const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const mix = (a: number, b: number, f: number) => a + (b - a) * clamp(f);
 const smooth = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t));
 
-// Each team gets one clean finish. The other attempts alternate between
-// a miss, a rebound and a deciding basket/goal according to the visit.
-function scores(turn: number, round: number) {
-  if (turn >= 4) {
-    // Change the defensive pressure every quarter, including runs of stops.
-    const roll = (turn * 31 + turn * turn * 7 + round * 11) % 37;
-    return roll < 19 + (turn % 2 ? -1 : 1) * (Math.floor(turn / 8) % 2 ? 5 : -5);
-  }
-  return turn === 1 || turn === 2 || (turn === 0 && round % 3 === 1) || (turn === 3 && round % 3 === 2);
-}
+// A visit keeps the same release errors through recalls, camera cuts and
+// changes of scale. Bench selection is independent of play.
+export const matchSeed=(visit:{start:number})=>Math.round(visit.start*1000)>>>0;
 
-export function matchAt(seconds: number, football: boolean, round: number, size = 1, pitch = 1,
-  present?: readonly [boolean, boolean]) {
-  const age = Math.max(0, Math.min(finalWhistle, seconds));
-  const duration=possessionSeconds(football);
-  const turns=finalWhistle/duration;
-  const turn=Math.min(turns-1,Math.floor(age/duration));
-  const tempo=period/duration;
-  const t=(age-turn*duration)*tempo;
-  const team = turn % 2;
-  const points = football ? 1 : 2;
-  const score = [0, 0];
-  for (let n = 0; n < turns; n++) if (age >= n * duration + 3.45/tempo && scores(n, round)) score[n % 2] += points;
-  const scored = scores(turn, round);
+function formation(t:number,football:boolean,round:number,turn:number,
+  present?: readonly [boolean,boolean]){
+  const team=turn%2;
   const target = team ? 1 : -1;
   // The Office model has at most two visiting sessions on a court. Reuse
   // their lanes on the return leg and keep possession with a solo visitor.
@@ -108,6 +92,81 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
     players[receiver].x += chase * 10;
   }
   const contest=football?pulse(2.07,2.85):pulse(2.38,3.02);
+  return {players,shooter,defender,receiver,passer,contest,play};
+}
+
+export function basketAttempt(x:number,y:number,end:number,pressure:number,error:number){
+  const depth=end?273-y:y-31;
+  const distance=Math.hypot(x-192,depth-2);
+  // Angular release error becomes lateral displacement at the basket.
+  const miss=distance*Math.tan(error*(.125+.105*pressure));
+  const scored=Math.abs(miss)<=4; // radius nine minus ball radius five
+  const outside=Math.abs(x-192)>85 || ((x-192)/85)**2+(Math.max(0,depth-19)/74)**2>1;
+  return {scored,points:outside?3:2,rimX:192+(scored?miss:Math.sign(miss)*9),keeperX:192};
+}
+
+export function practiceAttempt(round:number,turn:number){
+  const random=mulberry32(round+turn*7919);
+  return basketAttempt(turn?232:139,106,0,0,random()+random()-1);
+}
+
+function attempt(football:boolean,round:number,turn:number){
+  // Sample the same cut and defensive closeout as the sprites, before
+  // projecting the players into screen coordinates.
+  const release=formation(2.6,football,round,turn);
+  const player=release.players[release.shooter],marker=release.players[release.defender];
+  const pressure=clamp(1-Math.hypot(marker.x-player.x,marker.y-player.y)/85)*release.contest;
+  const rng=mulberry32(round+Math.imul(turn+1,0x9e3779b1));
+  const error=rng()+rng()-1;
+  const end=turn%2;
+  if(!football)return basketAttempt(player.x,player.y,end,pressure,error);
+  const range=Math.hypot(player.x-192,player.y-(end?273:31));
+  const side=rng()<.5?-1:1;
+  const aim=side*(12+rng()*11)+error*range*(.07+.1*pressure);
+  const target=Math.max(-25,Math.min(25,aim));
+  // The keeper reads the initial line of flight. Curl and reaction
+  // delay can put the final ball outside the reachable interval.
+  const curl=release.play==='curl'?-15:release.play==='cross'?9:0;
+  const read=target+curl+(rng()-.5)*35;
+  const reach=12+clamp(range/120)*11;
+  const dive=Math.sign(read)*Math.min(reach,Math.abs(read));
+  const scored=Math.abs(target-dive)>7;
+  return {scored,points:1,rimX:192+target,keeperX:192+(scored?dive:target)};
+}
+
+// Cache only recent fixtures. Scores accumulate at contact, never at release.
+const fixtures=new Map<string,ReturnType<typeof attempt>[]>();
+function attempts(football:boolean,round:number){
+  const key=Number(football)+'/'+round;
+  let shots=fixtures.get(key);
+  if(!shots){
+    shots=Array.from({length:finalWhistle/possessionSeconds(football)},(_,i)=>attempt(football,round,i));
+    if(fixtures.size>=16)fixtures.delete(fixtures.keys().next().value!);
+    fixtures.set(key,shots);
+  }
+  return shots;
+}
+
+export function matchAt(seconds: number, football: boolean, round: number, size = 1, pitch = 1,
+  present?: readonly [boolean, boolean]) {
+  const age = Math.max(0, Math.min(finalWhistle, seconds));
+  const duration=possessionSeconds(football);
+  const turns=finalWhistle/duration;
+  const turn=Math.min(turns-1,Math.floor(age/duration));
+  const tempo=period/duration;
+  // Subtracting a kickoff from the world clock can put the same
+  // contact a few floating-point units either side of the threshold.
+  const raw=(age-turn*duration)*tempo;
+  const t=Math.abs(raw-3.45)<1e-8?3.45:raw;
+  const team = turn % 2;
+  const shots=attempts(football,round);
+  const score=[0,0];
+  for(let n=0;n<=turn;n++){
+    if((n<turn||t>=3.45)&&shots[n].scored)score[n%2]+=shots[n].points;
+  }
+  const {scored,rimX,keeperX,points}=shots[turn];
+  const {players,shooter,defender,receiver,passer,contest,play}=formation(t,football,round,turn,present);
+  const pulse=(start:number,end:number)=>Math.sin(Math.PI*clamp((t-start)/(end-start)));
   if(age<1){
     const join=smooth(age);
     players[0].x=mix(164,players[0].x,join);
@@ -137,8 +196,6 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   const a = contact(passer),
     b = contact(shooter),
     d = contact(receiver);
-  const flank=(turn+variant+round)%2?1:-1;
-  const rimX = football ? 192+flank*(scored?21:23) : scored?192:201;
   const rimY = football ? (scored ? team ? 275 : 25 : team ? 248 : 36) : team ? 245 : 29;
   const pass = passer === shooter ? 0 : clamp((t - 1) / 0.75),
     shot = clamp((t - 2.6) / 0.85),
@@ -184,6 +241,7 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
     by=mix(rimY,d.y-reboundLift-reachUp,flight)-19*Math.sin(Math.PI*flight);
   }
   return {
+    points,keeperX,
     reboundLift,
     players,
     tempo,
@@ -212,14 +270,14 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
 // recover before the next possession. The parry point is the ball target.
 export function keeperAt(play:ReturnType<typeof matchAt>,end:number){
   const active=play.team===end;
-  const side=Math.sign(play.rimX-192);
+  const side=Math.sign(play.keeperX-192);
   const dive=active?smooth((play.t-2.85)/.6)*(1-smooth((play.t-3.52)/.83)):0;
   const track=clamp(play.t/.6)*clamp((period-play.t)/.6);
   const ready=192+Math.max(-8,Math.min(8,(play.bx-192)*.15))*track*(active?1:.45);
-  const direction=side*(play.scored?-1:1);
-  const x=mix(ready,192+direction*5,dive);
+  const direction=side;
+  const x=mix(ready,192+(play.keeperX-192)*.23,dive);
   const y=end?266:54;
-  return {x,y,dive,direction,gloveX:x+direction*18,gloveY:y-18};
+  return {x,y,dive,direction,gloveX:x+(play.keeperX-192)*.77,gloveY:y-18};
 }
 
 export function courtLine(site: string, age: number) {

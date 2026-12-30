@@ -27,12 +27,18 @@ it('aligns the ball with street-scale hands without moving the basket', () => {
     expect(by).toBeGreaterThan(7);
   }
 });
-it('continues a solo visit from the catch to a miss, a basket and the bench approach', () => {
+it('continues a solo visit from the catch to two practice attempts and the bench approach', () => {
   for (const size of [1, 2.375]) {
     const at = (age: number) => soloShot(age, size, .86);
     expect(at(9)).toMatchObject({ x:139, y:214 });
-    expect(at(11.8)).toMatchObject({ scored:false, bx:expect.closeTo(201) });
-    expect(at(16.3)).toMatchObject({ scored:true, bx:expect.closeTo(192) });
+    const results=new Set<boolean>();
+    for(let round=0;round<12;round++)for(const age of [11.8,16.3]){
+      const shot=soloShot(age,size,.86,round);
+      results.add(shot.scored);
+      expect(shot.bx).toBeCloseTo(shot.rim);
+      expect(Math.abs(shot.bx-192)<=4).toBe(shot.scored);
+    }
+    expect(results.size).toBe(2);
     expect(at(18)).toMatchObject({ x:160, y:287 });
     for (let i=1; i<=540; i++) {
       const a=at(9+(i-1)/60), b=at(9+i/60);

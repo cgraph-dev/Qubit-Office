@@ -2,7 +2,7 @@ import { ambientAt } from '../../world/render/daylight';
 import { fieldHeight, fieldWidth } from './sportGeometry';
 import {activityScale} from '../../art/town/cityScale';
 import { activityDuration } from './activities';
-import { breakAt, courtLine } from './match';
+import { matchSeed, breakAt, courtLine } from './match';
 import type { AgentInfo } from '../../../../shared/types';
 import type { Activity } from './activities';
 import { speaker } from './conversation';
@@ -124,7 +124,7 @@ export function paintActivity(
         x: x + (u-fieldWidth/2)*scaleX,
         y: y - h + (v * h) / fieldHeight,
       }),
-    game?.bench,
+    game && matchSeed(game),
     sport === 'court' && !!game && !game.partner && !game.soloSide,
     sport === 'football' ? ambientAt(cityHour).night : 0,
   );
