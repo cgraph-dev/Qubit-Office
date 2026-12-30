@@ -92,6 +92,22 @@ export function timberWalk(c:C){
     box(x+1.6,y-4+x%3,.55,5,'#82432e6a');
     for(const dy of [-6,6])box(x+1,y+dy,1,1,'#744133');
   }
+  // Scarf the gravel returns into the deck. Both walking columns stay
+  // flush and the edge stones sit outside the turn at the last plank.
+  for(const x of [left,right]){
+    box(x-9,y+8,18,3,'#675040');
+    for(let i=0;i<6;i++){
+      const u=x-9+i*3;
+      box(u,y+8.5,2.7,2.2,i%2?'#ddb788':'#eec99b');
+      box(u,y+8.5,2.7,.6,'#fff0c4');
+    }
+    for(const d of [-1,1]){
+      const u=x+d*9;
+      box(u-1.6,y+5,3.2,6,'#302d40');
+      box(u-1,y+6,2,4,'#a56538');
+      box(u-1.3,y+5,2.6,1.3,'#ffde90');
+    }
+  }
   for(const [a,b] of segments)railing(c,a,b,y-7);
   for(const x of walkLights){
     box(x-2,y-17,4,10,'#223542');box(x-1,y-12,2,4,'#996247');

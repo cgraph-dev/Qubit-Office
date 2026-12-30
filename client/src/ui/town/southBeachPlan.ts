@@ -1,3 +1,4 @@
+import { beaconJoin } from './gardenCoast';
 import { lowlandBank, mountainToe, mountainBank, saddleBank } from './northernCoast';
 import {track} from './streetTrack';
 import {airportStart,airportBank,lakeAxis,lakeCrossings,lakeShore,lakeShoreStart} from './stadiumPlan';
@@ -229,7 +230,7 @@ export const pierOutline=`M${pierAxis-lookout.opening} ${pierTop} H${pierAxis+lo
 const tip=[surfWest,surfY(surfWest)],crest=[4480,1080];
 // Meet the lighthouse cape halfway along its quadratic. Its reversed
 // tangent is (6,-34). Keep the closing run inside the wooded parcel.
-const join=[4330,1282],bend=[4536,1081],rise=[4342,1214],fall=[4430,1079];
+const join=beaconJoin,bend=[4536,1081],rise=[4342,1214],fall=[4430,1079];
 export const duneMargins=track('M'+tip.join(' ')+bluffReturn)
   .map(({x,y,angle})=>{
     const setback=x<4300?Math.min(x-4164,4240-x):Math.min(x-4500,1086-y);

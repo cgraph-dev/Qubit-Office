@@ -136,3 +136,55 @@ it('carries the club surf across both terrain seams without reversing or reachin
     expect(b+15).toBeLessThan(gardenLink[4]);
   }
 });
+
+it('joins the exposed lighthouse bank to the bluff and clears the lookout walks',async()=>{
+  const {beaconSamples,beaconJoin}=await import('./gardenCoast');
+  const {beachBank}=await import('./southBeachPlan');
+  const {track}=await import('./streetTrack');
+  const [a,b]=track(beachBank);
+  expect([a.x,a.y]).toEqual(beaconJoin);
+  const first=beaconSamples[0];
+  const dx=b.x-a.x,dy=b.y-a.y;
+  expect((first.nx*dy-first.ny*dx)/Math.hypot(dx,dy)).toBeLessThan(-.99);
+  let margin=Infinity;
+  for(const [i,p] of beaconSamples.entries()){
+    if(i){
+      const prev=beaconSamples[i-1];
+      expect(Math.hypot(prev.x-p.x,prev.y-p.y)).toBeCloseTo(3,1);
+      expect(prev.nx*p.nx+prev.ny*p.ny).toBeGreaterThan(.97);
+    }
+    for(const line of harborTrails)for(let k=2;k<line.length;k+=2){
+      const x=line[k-2],y=line[k-1],u=line[k]-x,v=line[k+1]-y;
+      const t=Math.max(0,Math.min(1,((p.x-x)*u+(p.y-y)*v)/(u*u+v*v||1)));
+      margin=Math.min(margin,Math.hypot(p.x-x-u*t,p.y-y-v*t));
+    }
+  }
+  expect(margin).toBeGreaterThan(15);
+});
+
+it('keeps the lighthouse entrance and the beach return clear of planting',async()=>{
+  const {beaconCourt,harborPlots}=await import('./soundPlan');
+  for(const [a,b] of beaconCourt){
+    expect(a-6).toBeGreaterThan(3984+10);
+    expect(b+6).toBeLessThan(4144-10);
+    expect(harborPlots.some(([x,y,w,h])=>x<a && x+w>b && y<=1238 && y+h>1256)).toBe(true);
+  }
+  for(const x of [4028,4036]){
+    for(let y=1476;y<=1488;y+=4)expect(walking.walkable(x/4,y/4)).toBe(true);
+    expect(directions(8288,2160,x*2,2952).slice(-2)).toEqual([x*2,2952]);
+  }
+});
+
+it('turns gradually around both lookout benches without reversing on a single cell',()=>{
+  for(const [x,y] of [harborSeats[2],harborSeats[3]]){
+    let corners=0;
+    for(const line of harborApproaches)for(let i=2;i<line.length-2;i+=2){
+      const u=line[i],v=line[i+1];
+      if(Math.hypot(u-x,v-y)>55)continue;
+      const a=u-line[i-2],b=v-line[i-1],c=line[i+2]-u,d=line[i+3]-v;
+      expect((a*c+b*d)/(Math.hypot(a,b)*Math.hypot(c,d))).toBeGreaterThan(.6);
+      corners++;
+    }
+    expect(corners).toBeGreaterThan(5);
+  }
+});

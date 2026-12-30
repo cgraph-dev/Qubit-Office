@@ -1,4 +1,4 @@
-import { clubShoals } from './gardenCoast';
+import { beaconShoals, clubShoals } from './gardenCoast';
 import { canopyClearance, fitsPlant } from './canopyClearance';
 import {bed} from '../../art/town/horticulture';
 import {mulberry32} from '../../../../shared/hash';
@@ -15,7 +15,7 @@ import {coconut} from './palm';
 import {vessel,sailings} from './harborFleet';
 import {landJoins,marinaScale,marinaSeam,southLinks} from './mainland';
 import {sidewalkStone} from "./streetMaterials";
-import {clubBorders,harborPlantBuffer,berths,deckEdge,deckHalf,quayBeds,beaconWings,headlands,harborBays,harborSpurs,harborDecks,harborTrails,harborApproaches,fingerWidth,fingerEnd,fingers} from './soundPlan';
+import {beaconCourt,clubBorders,harborPlantBuffer,berths,deckEdge,deckHalf,quayBeds,beaconWings,headlands,harborBays,harborSpurs,harborDecks,harborTrails,harborApproaches,fingerWidth,fingerEnd,fingers} from './soundPlan';
 import {groundTiles} from './groundTiles';
 import {beacon} from './beacon';
 import type {StreetLayer} from './frontage';
@@ -148,7 +148,16 @@ function boardwalk(c:C){
   let start=left;
   for(const pier of fingers){
     rail(start,pier.left,y+half);
-    box(pier.left+1,y+half-1,fingerWidth-2,1,'#ffc980');
+    // Mortise the finger into the main deck. Amber studs and a cross
+    // plank stay flush with the walking surface between the rail ends.
+    box(pier.left+1,y+half-2,fingerWidth-2,3,'#693934');
+    box(pier.left+1,y+half-1.5,fingerWidth-2,1.8,'#e4a95c');
+    for(let dx=-6;dx<=6;dx+=3)box(pier.x+dx-.6,y+half-1.5,1.2,1.2,cream);
+    for(const d of [-1,1]){
+      const x=pier.x+d*(fingerWidth/2-1);
+      box(x-1.6,fingerEnd-3,3.2,4,ink);
+      box(x-1,fingerEnd-3,2,1.5,'#ffbf74');
+    }
     start=pier.right;
   }
   rail(start,right,y+half);
@@ -163,6 +172,7 @@ export function* buildSailHarbor(layers:StreetLayer[]){
   const land=new Path2D(headlands.join(' '));
   meadowMaterial(c,land);
   clubShoals(c,'club');
+  beaconShoals(c);
   // The north/south approaches are already part of harborApproaches.
   // Only the link from the garden and the cross-town trail need adding.
   const connectors=southLinks.filter(path=>path[0]!==path[2]);
@@ -208,11 +218,11 @@ export function* buildSailHarbor(layers:StreetLayer[]){
       c.drawImage(s.canvas,a-s.ax*k,b-s.ay*k,s.width*k,s.height*k);
     }
   }
-  for(const [a,b] of clubBorders){
+  for(const [a,b] of [...clubBorders,...beaconCourt]){
     const mid=(a+b)/2;
     hedge(c,a,1252,b,1252);
     gardenFence(c,a,b,1256);
-    bed(c,mid-10,1248,20,a<2900?1:0);
+    bed(c,mid-10,1248,20,a<2900||a>4050?1:0);
     for(const x of [a+3,b-3]){
       c.fillStyle=ink;c.fillRect(x-1.5,1242,3,9);
       c.fillStyle='#be8050';c.fillRect(x-.8,1244,1.5,6);
@@ -256,8 +266,8 @@ export function* buildSailHarbor(layers:StreetLayer[]){
     const positions=right-left<30?[0]:[-1,1];
     for(const side of positions){
       const x=mid+side*(right-left)*.25;
-      const tree=streetProp(side===1?'pine':'tree',x,1445,0,true);
-      const k=Math.min(19/tree.height,(right-left)*.84/positions.length/tree.width);
+      const tree=streetProp('bush',x,1439,side===1?1:0,true);
+      const k=Math.min(17/tree.height,(right-left)*.9/positions.length/tree.width);
       c.drawImage(tree.canvas,x-tree.width*k/2,1439-tree.height*k,tree.width*k,tree.height*k);
     }
     hedge(c,left,1470,right,1470);
@@ -265,6 +275,15 @@ export function* buildSailHarbor(layers:StreetLayer[]){
   }
   for(const x of [3040,3168])coconut(c,x,1270,22,x>3104?1:-1,0);
   for(const x of [3058,3120])bed(c,x,1255,30,1);
+  // Paired recessed lamps mark the step without occupying either
+  // approach cell. Render the glow at the same origin as the lens.
+  for(const x of [4020,4044]){
+    c.fillStyle=ink;c.fillRect(x-2,1475,4,3);
+    c.fillStyle=cream;c.fillRect(x-1.5,1475.5,3,1.3);
+    layers.push({x:2*x,y:2952,paint(){},glow(ctx,_t,n){
+      lamp(ctx,2*x,2952,14,n*.8);
+    }});
+  }
   const tower=beacon(4032,1464,false);
   tower.glow=(ctx,t,n)=>lamp(ctx,8064,2837,36,n*(.7+.3*Math.sin(t*.86)));
   layers.push(tower);
@@ -326,6 +345,17 @@ export function sailHarborLife(c:C,t:number,night:number){
   const {oval,box}=tools(c);
   // Broken reflections in the sheltered water between slips. Leave
   // the dock approaches alone where the deck runs over dry ground.
+  // Wind ripples spread out from the end piles into the fairway.
+  for(const {x} of fingers){
+    for(let j=0;j<3;j++){
+      const phase=(t*.55+j/3+x*.01)%1;
+      c.beginPath();
+      c.ellipse(x,fingerEnd+4,8+phase*8,2+phase*6,0,.2,Math.PI-.2);
+      c.strokeStyle='rgba(173,249,245,'+(.55*(1-phase)*(1-night*.55))+')';
+      c.lineWidth=.8;
+      c.stroke();
+    }
+  }
   const edge=deckEdge;
   const [west,east]=openWater();
   for(let i=0;i<=fingers.length;i++){

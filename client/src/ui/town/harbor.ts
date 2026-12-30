@@ -1,4 +1,4 @@
-import { gardenBreakers, inletSurf, clubSurf } from './gardenCoast';
+import { gardenBreakers, inletSurf, clubSurf, beaconSurf } from './gardenCoast';
 import { lakeReturns } from './alpineCrossings';
 import { pierReflections } from './resortWalk';
 import { coveRipples } from './resortCove';
@@ -897,6 +897,7 @@ function* buildHarbor() {
       view.f + bottom * 2 * view.d >= 0 && view.f + y * 2 * view.d < h;
     if(visible(2188,622,2540,1518))inletSurf(c,t,night);
     if(visible(2480,1290,3550,1600))clubSurf(c,t,night);
+    if(visible(3640,1250,4360,1610))beaconSurf(c,t,night);
     coastalYacht(c,t);
     drawTerrainFx(c, t);
     if(visible(1170,-980,1990,-310))riverLight(c,t,night);

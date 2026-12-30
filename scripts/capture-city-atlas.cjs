@@ -283,6 +283,11 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['quayWest',3200,1186,1.75],['quayEast',3984,1186,1.75],['slipTips',3666,1352,1.8],
           ['clubPalm',2952,1420,2.7],['clubSeat',3160,1380,2.8],['clubPoint',3376,1488,3],
           ['lightPoint',3784,1492,3],['lightSeat',4104,1364,2.7],['lightPalm',4236,1272,2.7],
+          ['beaconBeach',4330,1282,2.35],['beaconBank',4282,1380,2.35],['beaconFoot',4032,1478,4.2],
+          ['beaconCape',4170,1548,2.4],['beaconBight',3968,1544,2.2],['beaconPoint',3696,1488,2.1],
+          ['beaconBasin',3896,1344,2.1],['beaconCourt',4064,1242,2.2],['beaconSpine',4144,1144,2.8],
+          ['beaconGarden',4052,1436,2.65],['beaconWide',4064,1352,.74],['beaconWest',3008,1080,2.35],
+          ['slipOne',3378,1235,3.6],['slipTwo',3522,1235,3.6],['slipThree',3666,1235,3.6],['slipFour',3810,1235,3.6],
           ['beaconWalk',4032,1452,2.85],['clubWalk',3104,1328,2.8],['berthLines',3522,1312,3.55],
           ['berthLights',3810,1370,3.3],['berthWest',3272,1236,3.6],['berthEast',3886,1236,3.6],
           ['quayWestGate',3200,1166,2.36],['quayEastGate',3984,1166,2.36],
@@ -423,9 +428,15 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
                 frames[name+'-dock'+dt]=canvas.toDataURL();
               }
             }
-            if(['clubRise','clubCove','clubRim','clubJoin','gardenBank','saltJoin','inletHead','inletPass','inletRocks','inletPoint','quayBank','lowCreek','hillToe','ridgeSeam','ridgeJoin','airNorth','arenaCove','shelfReef','tideTerrace','tideJoin','tideBend'].includes(name) && label==='day'){
+            if(['beaconBeach','beaconBank','beaconBight','beaconPoint','beaconCape','slipTips','clubRise','clubCove','clubRim','clubJoin','gardenBank','saltJoin','inletHead','inletPass','inletRocks','inletPoint','quayBank','lowCreek','hillToe','ridgeSeam','ridgeJoin','airNorth','arenaCove','shelfReef','tideTerrace','tideJoin','tideBend'].includes(name) && label==='day'){
               c.reset();paint(x,y,t+1.9,'none',hour,z);
               frames[name+'-surge']=canvas.toDataURL();
+            }
+            if(name==='beaconWalk' && label==='night'){
+              for(const sec of [0,1.8,3.65,5.48]){
+                c.reset();paint(x,y,sec,'none',22,z,false,sec===3.65?'rain':'');
+                frames[name+'-turn'+sec]=canvas.toDataURL();
+              }
             }
             if(name==='volleyMatch' && label==='day'){
               for(const sec of [.48,2.4,4.08,4.5,5.1,143.5]){

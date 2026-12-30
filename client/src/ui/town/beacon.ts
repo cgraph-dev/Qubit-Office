@@ -26,18 +26,32 @@ export function beacon(x: number, y: number, tidal = true): StreetLayer {
     g.closePath();
     g.fill();
   }
-  // Faceted granite stacks with a tide mark below the grass line.
-  shape('#164866', -27, -5, -12, -15, 14, -14, 29, -1, 25, 11, 7, 21, -12, 18, -26, 10);
-  shape('#599153', -26, -7, -13, -16, 10, -16, 26, -6, 26, 6, 8, 16, -14, 12, -26, 4);
-  for (let i = 0; i < 24; i++) {
-    const a = (2 * Math.PI * i) / 24;
-    const u = Math.round(Math.cos(a) * (23 + Math.sin(i * 17) * 3)),
-      v = Math.round(Math.sin(a) * 15);
-    const h = 4 + ((i * 7) % 5);
-    shape(ink, u - 5, v + 2, u - 5, v - h + 3, u - 2, v - h, u + 4, v - h + 1, u + 5, v + 3, u, v + 5);
-    shape('#586383', u - 4, v + 2, u - 4, v - h + 3, u, v - h + 2, u + 4, v - h + 1, u + 4, v + 2, u, v + 4);
-    shape('#8d96a7', u - 4, v + 2, u - 4, v - h + 3, u, v - h + 2, u - 1, v + 2);
-    shape('#c9c4b0', u - 4, v - h + 3, u - 2, v - h + 1, u + 3, v - h + 1, u, v - h + 3);
+  if(tidal){
+    // Faceted granite stacks with a tide mark below the grass line.
+    shape('#164866', -27, -5, -12, -15, 14, -14, 29, -1, 25, 11, 7, 21, -12, 18, -26, 10);
+    shape('#599153', -26, -7, -13, -16, 10, -16, 26, -6, 26, 6, 8, 16, -14, 12, -26, 4);
+    for (let i = 0; i < 24; i++) {
+      const a = (2 * Math.PI * i) / 24;
+      const u = Math.round(Math.cos(a) * (23 + Math.sin(i * 17) * 3)),
+        v = Math.round(Math.sin(a) * 15);
+      const h = 4 + ((i * 7) % 5);
+      shape(ink, u - 5, v + 2, u - 5, v - h + 3, u - 2, v - h, u + 4, v - h + 1, u + 5, v + 3, u, v + 5);
+      shape('#586383', u - 4, v + 2, u - 4, v - h + 3, u, v - h + 2, u + 4, v - h + 1, u + 4, v + 2, u, v + 4);
+      shape('#8d96a7', u - 4, v + 2, u - 4, v - h + 3, u, v - h + 2, u - 1, v + 2);
+      shape('#c9c4b0', u - 4, v - h + 3, u - 2, v - h + 1, u + 3, v - h + 1, u, v - h + 3);
+    }
+  }else{
+    // The promenade tower stands on dry land. Its stair meets the stone
+    // path at +13 without the offshore platform and projecting gangway.
+    shape('#28334a55',-23,4,18,-6,32,1,25,11,-14,11);
+    for(const [dy,tone] of [[3,ink],[2,'#907059'],[0,'#ffdea0'],[-1,'#b19b7c']] as const){
+      shape(tone,-23,dy-5,-16,dy-10,16,dy-10,23,dy-5,23,dy+4,16,dy+8,-16,dy+8,-23,dy+4);
+    }
+    for(const d of [-1,1]){
+      rect(d*10-1,4,2,7,ink);
+      rect(d*10-1,4,2,2,'#ffe9ac');
+      rect(d*16-4,6,8,1,'#7f6852');
+    }
   }
   for (const u of [-15, 15]) {
     for (let i = 0; i < 9; i++) {
@@ -51,15 +65,17 @@ export function beacon(x: number, y: number, tidal = true): StreetLayer {
     rect(-5 - i / 2, 4 + i * 2, 10 + i, 2, ink);
     rect(-5 - i / 2, 4 + i * 2, 10 + i, 1, '#e1caa3');
   }
-  // Timber gangway over the last rocks to the shared pier at y + 20.
-  for (let v = 14; v < 22; v += 2) {
-    rect(-5, v, 10, 2, '#955834');
-    rect(-5, v, 10, 1, '#edbb77');
-  }
-  for (const u of [-6, 5]) {
-    rect(u, 11, 1, 10, ink);
-    rect(u - 1, 10, 3, 3, '#83412e');
-    rect(u - 1, 10, 3, 1, '#ffe29c');
+  if(tidal){
+    // Timber gangway over the last rocks to the shared pier at y + 20.
+    for (let v = 14; v < 22; v += 2) {
+      rect(-5, v, 10, 2, '#955834');
+      rect(-5, v, 10, 1, '#edbb77');
+    }
+    for (const u of [-6, 5]) {
+      rect(u, 11, 1, 10, ink);
+      rect(u - 1, 10, 3, 3, '#83412e');
+      rect(u - 1, 10, 3, 1, '#ffe29c');
+    }
   }
   // Shadowed brick courses narrow toward the gallery.
   for (let i = 0; i < 42; i++) {
@@ -108,7 +124,7 @@ export function beacon(x: number, y: number, tidal = true): StreetLayer {
   beam.addColorStop(0,'#fff29bae');
   beam.addColorStop(1,'#ffffc900');
   return {
-    y: 2 * y + 36,
+    y: 2 * (y + (tidal ? 18 : 13)),
     paint(c, t, _, night = 0) {
       c.save();
       c.translate(x * 2, y * 2);

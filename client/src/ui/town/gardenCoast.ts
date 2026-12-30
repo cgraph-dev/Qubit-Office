@@ -55,6 +55,18 @@ function samples(segments:number[][]){
 export const bankSamples=samples(segments);
 // These three runs belong to separate terrain caches. Trace the exposed
 // edge east to west so all three have the same normal as the inlet.
+// The two half quadratics meet exactly where the exposed bluff starts.
+// Continue west round the lighthouse, then north into the sheltered basin.
+export const beaconJoin=[4330,1282];
+const beaconCurve=[
+  [...beaconJoin,4326,1304+2/3,4312,1328,4288,1352],
+  [4288,1352,4240,1400,4328,1484,4168,1548],
+  [4168,1548,4072,1586.4,3968,1518.8,3824,1544],
+  [3824,1544,3717+1/3,1562+2/3,3674+2/3,1525+1/3,3696,1488],
+  [3696,1488,3736,1418,3892,1452,3896,1344],
+];
+export const beaconBank='Q4336 1248 '+beaconJoin.join(' ')+' '+commands(beaconCurve);
+export const beaconSamples=samples(beaconCurve);
 const saltCurve=[[2512,1440,2570,1440,2624,1376,2692,1378]];
 const linkCurve=[[2692,1378,2800,1380,2844,1558,2992,1558]];
 const clubCurve=[
@@ -80,6 +92,7 @@ function tidalReach(bank:typeof bankSamples,bridges:boolean){
   });
 }
 const reaches=inletSamples.map(bank=>tidalReach(bank,true));
+const beaconReach=tidalReach(beaconSamples,false);
 const clubReaches=clubSamples.map(bank=>tidalReach(bank,false));
 type C=CanvasRenderingContext2D;
 
@@ -110,6 +123,13 @@ function shoals(c:C,bank:typeof reaches[number]){
       c.fillRect(x+nx*2,y+ny*2,1.45,.85);
     }
   }
+}
+
+export function beaconShoals(c:C){
+  shoals(c,beaconReach);
+}
+export function beaconSurf(c:C,t:number,night:number){
+  tidalSurf(c,t,night,[beaconReach]);
 }
 
 export function clubShoals(c:C,section:'club'|'link'){
