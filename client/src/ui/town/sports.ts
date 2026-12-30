@@ -3,7 +3,7 @@ import { floodColumns, floodFeet, bulbRise } from './sportGeometry';
 import { groundFinish } from '../../art/town/surfaces';
 import { cityEffect } from './cityEffect';
 import { scoreBoard, streak, strike, teamColors } from './sportEffects';
-import { matchAt, lockerAt, period, finalWhistle } from './match';
+import { keeperAt, matchAt, lockerAt, period, finalWhistle } from './match';
 import { speaker } from './conversation';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
@@ -32,7 +32,7 @@ function hoop(c: C, end: number, soccer: boolean) {
   } else {
     // A ground socket and cantilever support two different faces of the board.
     const base = end ? 20 : 2;
-    const board = end ? -22 : -13;
+    const board = end ? -15 : -13;
     c.fillStyle = '#24223d55';
     c.beginPath();
     c.ellipse(6, base, 15, 4, -0.12, 0, Math.PI * 2);
@@ -77,6 +77,11 @@ function hoop(c: C, end: number, soccer: boolean) {
       }
       r(-5, board - 4, 10, 22, ink);
       r(-3, board - 3, 5, 21, '#838da4');
+      // Keep the near rim above the backboard silhouette at y=245.
+      for(let k=-2;k<=2;k++)r(k*4,-27,1,9,white);
+      c.beginPath();c.ellipse(0,-28,9,3,0,0,2*Math.PI);
+      c.strokeStyle=ink;c.lineWidth=4;c.stroke();
+      c.strokeStyle='#ff673c';c.lineWidth=2;c.stroke();
     }
   }
   c.restore();
@@ -509,7 +514,7 @@ export function sports(
   const match = matchAt(t, football, round, actorSize, pitch);
   if (football) terraces(c, t, !rest && match.phase === 'score' ? match.team : -1);
   const { bx, by } = match;
-  function actor(a: AgentInfo | number | undefined, x: number, y: number, pose: Pose, dir: Dir, j = 0, lean = 0) {
+  function actor(a: AgentInfo | number | undefined, x: number, y: number, pose: Pose, dir: Dir, j = 0, lean = 0, scale = actorSize) {
     if (!a) return;
     if (typeof a !== 'number') mark?.(a.id, Math.round(x), Math.round(y - j), !!rest && (pose === 'sit' || pose === 'talk'));
     const s = characterSprite({
@@ -525,12 +530,12 @@ export function sports(
     });
     c.fillStyle = '#21233b52';
     c.beginPath();
-    c.ellipse(x, y, 7 * actorSize, 2 * actorSize, 0, 0, Math.PI * 2);
+    c.ellipse(x, y, 7 * scale, 2 * scale, 0, 0, Math.PI * 2);
     c.fill();
     c.save();
     c.translate(Math.round(x), Math.round(y - j));
     c.imageSmoothingEnabled = false;
-    c.scale(actorSize, actorSize / pitch);
+    c.scale(scale, scale / pitch);
     if (lean) c.rotate(lean);
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
@@ -609,6 +614,25 @@ export function sports(
       c.ellipse(bx + 2, ground, 6, 2, 0, 0, Math.PI * 2);
       c.fill();
     }
+    function keeper(end:number){
+      const k=keeperAt(match,end);
+      const shirt=teamColors[1-end];
+      // Keep both heads below the back rail even in the close-up view.
+      actor(7420+end,k.x,k.y,k.dive>.1?'stretch':'stand',end?'up':'down',0,k.direction*k.dive*.23,Math.min(actorSize,pitch*1.6));
+      r(k.x-7,k.y-2,14,2,shirt);
+      if(k.dive>.05){
+        const x=blend(k.x,k.gloveX,k.dive),y=blend(k.y-10,k.gloveY,k.dive);
+        c.beginPath();
+        c.moveTo(k.x+k.direction*4,k.y-11);
+        c.lineTo(x,y);
+        c.strokeStyle=ink;c.lineWidth=6;c.stroke();
+        c.strokeStyle=shirt;c.lineWidth=3;c.stroke();
+        r(x-4,y-4,9,8,ink);
+        r(x-3,y-3,7,5,white);
+        r(x-2,y+2,5,2,shirt);
+      }
+    }
+    if(football&&onMap)keeper(0);
     const order = [0, 1, 2, 3].sort((a, b) => players[a].y - players[b].y);
     for (const i of order) {
       const player = i === 0 ? agent : i === 1 ? partner : undefined;
@@ -645,7 +669,7 @@ export function sports(
                 : by < v
                   ? 'up'
                   : 'down';
-      const lift = shooting ? match.jump : challenge && !football ? 13 * match.contest : 0;
+      const lift = shooting ? match.jump : i===match.receiver && match.reboundLift ? match.reboundLift : challenge && !football ? 13 * match.contest : 0;
       const color = teamColors[i >> 1];
       c.beginPath();
       c.ellipse(u, v, 9 * actorSize, 3 * actorSize, 0, 0, Math.PI * 2);
@@ -672,6 +696,7 @@ export function sports(
       )
         say?.(i === 0 ? -1 : 1, u, v - lift);
     }
+    if(football&&onMap)keeper(1);
     if (phase === 'pass' || phase === 'shot') {
       const prev = matchAt(t - .17, football, round, actorSize, pitch);
       streak(c, bx, by, bx - prev.bx, by - prev.by, 5, team);
@@ -682,10 +707,7 @@ export function sports(
       strike(c, release.bx, release.by, Math.atan2(match.rimY - release.by, match.rimX - release.bx),
         match.t - 2.6, team);
     }
-    if (!football && team === 1) {
-      r(183, 244, 19, 3, '#f77d4e');
-      for (let k = 0; k < 5; k++) r(184 + 4 * k, 247, 1, 8, white);
-    }
+    if(!football)hoop(c,1,false);
   }
   c.beginPath();
   c.save();
@@ -708,7 +730,7 @@ export function sports(
     r(bx, by - 4, 1, 9, ink);
   }
   c.restore();
-  hoop(c, 1, football);
+  if(football)hoop(c,1,true);
   if (!football) rimResponse(c, match.rimY, match.t - 3.45, match.scored);
   if (football) impact(c, match.rimX, match.rimY, match.t - 3.45, match.scored ? 0.75 : 0.36);
   else cityEffect(c, 'ball.rim', match.rimX, match.rimY, match.t - 3.45, match.scored ? 0.75 : 0.36);

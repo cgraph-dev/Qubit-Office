@@ -117,12 +117,15 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   const hand = ((football ? 4 : 14) * size) / pitch;
   const reach = 8 * size;
   const jump = football || t < 2.25 || t > 2.95 ? 0 : Math.sin((Math.PI * (t - 2.25)) / 0.7) * 10;
+  // A missed basket comes back above the receiver's hands. Reserve the
+  // same lift in the camera bounds, the sprite and the ball contact.
+  const reboundLift=!football&&!scored?12*pulse(3.83,4.49):0;
   // Reserve headroom at the far baseline before projecting ball contacts.
   // Keep the inbound line fixed and preserve spacing between the four lanes.
   const ceiling = Math.ceil(31 * size / pitch) + 1;
   let stretch = 1;
   for (let i = 0; i < players.length; i++) {
-    const lift = i === shooter ? jump : i === defender && !football ? 13 * contest : 0;
+    const lift = i === shooter ? jump : i === receiver && reboundLift ? reboundLift : i === defender && !football ? 13 * contest : 0;
     if (players[i].y < ceiling + lift)
       stretch = Math.min(stretch, (287 - ceiling - lift) / (287 - players[i].y));
   }
@@ -134,12 +137,14 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   const a = contact(passer),
     b = contact(shooter),
     d = contact(receiver);
-  const rimX = scored ? (football ? 192 - target * 19 : 192) : football ? 222 : 201;
-  const rimY = football ? (team ? 275 : 25) : team ? 245 : 29;
+  const flank=(turn+variant+round)%2?1:-1;
+  const rimX = football ? 192+flank*(scored?21:23) : scored?192:201;
+  const rimY = football ? (scored ? team ? 275 : 25 : team ? 248 : 36) : team ? 245 : 29;
   const pass = passer === shooter ? 0 : clamp((t - 1) / 0.75),
     shot = clamp((t - 2.6) / 0.85),
     recover = clamp((t - 3.45) / 1.05);
-  const owner = t < 2.6 && passer === shooter ? passer : t < 1 ? passer : t < 1.75 ? -1 : t < 2.6 ? shooter : t < period ? -1 : receiver;
+  const collected=!football&&!scored&&t>=4.16;
+  const owner = collected ? receiver : t < 2.6 && passer === shooter ? passer : t < 1 ? passer : t < 1.75 ? -1 : t < 2.6 ? shooter : t < period ? -1 : receiver;
   const phase =
     t < 1
       ? 'carry'
@@ -171,7 +176,15 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
       Math.sin(Math.PI * shot) * arc -
       Math.abs(Math.sin(2 * Math.PI * recover)) * (football ? 3 : 12) * (1 - recover);
   }
+  if(!football&&!scored&&t>=3.45){
+    const flight=clamp((t-3.45)/.71);
+    const reachUp=8*pulse(3.83,4.49);
+    bx=mix(rimX,d.x,flight);
+    ground=mix(team?261:43,d.ground,flight);
+    by=mix(rimY,d.y-reboundLift-reachUp,flight)-19*Math.sin(Math.PI*flight);
+  }
   return {
+    reboundLift,
     players,
     tempo,
     play,
@@ -193,6 +206,20 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
     team,
     scored,
   };
+}
+
+// Keepers shadow the angle of attack, commit after the kick and
+// recover before the next possession. The parry point is the ball target.
+export function keeperAt(play:ReturnType<typeof matchAt>,end:number){
+  const active=play.team===end;
+  const side=Math.sign(play.rimX-192);
+  const dive=active?smooth((play.t-2.85)/.6)*(1-smooth((play.t-3.52)/.83)):0;
+  const track=clamp(play.t/.6)*clamp((period-play.t)/.6);
+  const ready=192+Math.max(-8,Math.min(8,(play.bx-192)*.15))*track*(active?1:.45);
+  const direction=side*(play.scored?-1:1);
+  const x=mix(ready,192+direction*5,dive);
+  const y=end?266:54;
+  return {x,y,dive,direction,gloveX:x+direction*18,gloveY:y-18};
 }
 
 export function courtLine(site: string, age: number) {

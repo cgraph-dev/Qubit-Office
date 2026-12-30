@@ -495,6 +495,15 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
                 frames[name+'-turn'+sec]=canvas.toDataURL();
               }
             }
+            if(games&&label==='day'&&(name==='pitchClub'||name==='hoopClub')){
+              const phases=name==='pitchClub'?
+                {save:267.6,goal:273.6,south:285.6,recover:268.4}:
+                {miss:3.45,grab:4.16,land:4.48,score:7.96};
+              for(const [phase,sec] of Object.entries(phases)){
+                c.reset();paint(x,y,sec,'none',hour,z);
+                frames[name+'-'+phase]=canvas.toDataURL();
+              }
+            }
             if(games&&label==='day'&&name==='poolClub'){
               for(const sec of [1,6,13.8,20,29,46,53]){
                 c.reset();paint(x,y,sec,'none',hour,z);

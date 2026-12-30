@@ -1934,3 +1934,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Offset local football kickoffs by 53 seconds to separate them from basketball breaks. Keep live visitor start times authoritative and use the resident roster for campus captures.
 - [ ] Physical devices and live office session checks remain open.
 - [x] 137 tests across 12 focused suites and both TypeScript projects passed. Inspected selected school court, heat, rescue, finish and night frames. Recaptured after correcting patrol bounds and sharp elbow joins. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/campusHeats.zip (31 images and logs).
+
+### School saves and rebounds
+- [x] Animate two local keepers at the school pitch and align parries with the ball. Give the basketball receiver possession in the air, clear the near rim and preserve the existing score schedule.
+- [x] 139 tests passed across 12 focused suites and both TypeScript projects passed. Inspected both goals, a recovery, a missed basket, rebound, landing and score. Recaptured after separating glove and head positions and correcting near-board depth. See ~/Projects/Qubit-City-Review/map-audit/verges/courtPlay.zip.
+- [ ] Physical devices and live office sessions remain unverified. Match outcomes still use the scheduled scoring model.
