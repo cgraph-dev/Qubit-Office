@@ -1,5 +1,5 @@
 import { parkingSection,venueCurb,venueParking,exitBay,terminalBay,avenueBay,pickupStops,pickupLights } from './parkingPlan';
-import { terminalHead,terminalRows,avenueRows,terminalParkingWalk,avenueParkingWalk } from './parkingPlan';
+import { northPassage,terminalHead,terminalRows,avenueRows,terminalParkingWalk,avenueParkingWalk } from './parkingPlan';
 import type { CarPark } from './parkingPlan';
 import { asphalt,sidewalkStone } from './streetMaterials';
 import { streetProp } from './streetProps';
@@ -26,6 +26,12 @@ export function paintParking(c:C,lot:CarPark){
   box(left-2,lip-2,right-left+4,end-lip+3,'#635b58');
   box(left-1,lip-1,right-left+2,end-lip+1,'#eed6a9');
   box(left,lip,right-left,end-lip,tar);
+  if(road===-648){
+    box(left+22,16,right-left-44,10,paving);
+    const mid=(left+right)/2;
+    box(mid-6,43,12,2,'#fff2cb');
+    for(let d=0;d<4;d++)box(mid+6-d,43-d,1,2+2*d,'#fff2cb');
+  }
   if(road===272){
     box(left+22,16,right-left-44,lip-2-16,paving);
     for(const x of [left+23,right-27]){
@@ -42,6 +48,7 @@ export function paintParking(c:C,lot:CarPark){
     for(const edge of [x-11,x+10])box(edge,14,1,lip-14,'#f1dfba');
     for(let i=-8;i<=8;i+=4)box(x+i-1,road===272?16:18,2,7,'#fff0ce');
   }
+  if(road===-648)box(right-20,27,18,1.5,'#fff2cb');
   for(let i=0;i<=count;i++)box(left+i*20-.5,aisle,1,33,'#f8e7c7');
   for(let i=0;i<count;i++){
     const x=left+10+i*20;
@@ -66,10 +73,11 @@ export function paintParking(c:C,lot:CarPark){
   // South-facing signs would project back over the traffic lanes from
   // the entrance. Use the grass verge opposite the return walk instead.
   const verge=route[0]>right?right+7:left-7;
-  const x=side>0?verge:left+26,y=road+side*(side>0?48:lip-2);
+  const north=road===-648;
+  const x=north||side>0?verge:left+26,y=road+side*(north?40:side>0?48:lip-2);
   if(road!==-480){
     for(const offset of [38,52,66]){
-      if(side>0 && offset<52)continue;
+      if((side>0 && offset<52)||(north && offset<66))continue;
       const s=streetProp(offset===52?'flowers':'bush',verge,road,offset);
       c.drawImage(s.canvas,verge-s.ax*.49,road+side*offset-s.ay*.49,s.width*.49,s.height*.49);
     }
@@ -148,13 +156,25 @@ function pickup(c:C,index:number){
 }
 export function airportParking(c:C){
   c.save();
+  // A square joint meets the existing sidewalk without covering its kerb.
+  const [axis,top,,bottom]=northPassage;
+  c.fillStyle=sidewalkStone(c);c.fillRect(axis-6,top,12,bottom-top);
   path(c,terminalParkingWalk);
   apron(c,[terminalHead,[2708,-714,96,180],[2632,-697,134,24],[2632,-596,134,24],[2640,-697,24,125]]);
   for(const y of [-685,-584]){
+    for(const d of [-1,1]){
+      c.fillStyle='#514859';c.fillRect(2620,y+d*12,18,d*3);
+      c.fillStyle='#f8e3b8';c.fillRect(2620,y+d*12,18,d*2);
+    }
     c.fillStyle=asphalt(c);c.fillRect(2619,y-12,26,24);
     c.fillStyle='#fff4d7';
     for(let d=-9;d<=9;d+=3)c.fillRect(2678,y+d,12,1.6);
-    for(let x=2638;x<2698;x+=10)c.fillRect(x,y,5,1);
+    for(const x of [2626,2635,2667,2696])c.fillRect(x,y,5,1);
+    // Opposing hold lines stay outside the full pedestrian stripe field.
+    c.fillRect(2674,y+1,1.5,10);c.fillRect(2693,y-11,1.5,10);
+    const d=y===-685?1:-1;
+    c.fillRect(2732,y-1,12,2);
+    for(let i=0;i<4;i++)c.fillRect(2738+d*(6-i),y-1-i,1,2+2*i);
   }
   for(const bay of terminalRows)row(c,bay);
   for(let x=2828;x<2912;x+=12){
@@ -162,7 +182,7 @@ export function airportParking(c:C){
   }
   pickup(c,0);
   c.fillStyle=sidewalkStone(c);c.fillRect(2666,-664,13,57);
-  marker(c,2652,-700);marker(c,2652,-551);
+  marker(c,2652,-700);marker(c,2652,-547);
   for(const y of [-634,-614,-594,-574,-554])plant(c,2813,y);
   for(const y of [-660,-640,-620])plant(c,2700,y);
   c.restore();

@@ -8,7 +8,7 @@ function court(left:number,road:number,side:1|-1,count:number,link:number){
   const route=road===-480
     ? [left-8,road-24,left-8,back,right+8,back,right+8,road-24]
     : road===272 ? [left,back,right,back]
-    : road===-648 ? [link,back,far,back,far,-748]
+    : road===-648 ? [link,back,3288,back,3288,-748]
     : [link,back,far,back,far,walk,link,walk];
   return {left,right,road,side,count,back,route};
 }
@@ -20,6 +20,10 @@ export const campusParking=[
   court(3176,-648,-1,5,3144),court(3300,-648,-1,5,3424),
   court(4880,272,1,4,0),court(5040,272,1,6,0),court(5240,272,1,6,0),
 ];
+// Keep pedestrians between the two parked rows until the marked
+// driveway crossings. The only crossings of the ring remain its zebras.
+export const northPassage=[3288,-748,3288,-668];
+export const northFootway=[3144,-668,3424,-668];
 export const carParks=[ridgeParking,...campusParking];
 export type CarPark=typeof ridgeParking;
 // Distances from the road centre, increasing towards the parked row.

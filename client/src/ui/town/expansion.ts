@@ -1,5 +1,5 @@
 import { terminalSpan, terminalDepth, terminalGate, terminalY, terminalWalks, terminalCrossings, expressY, arrivalsCurve } from './terminalPlan';
-import { plazaLinks, tennisSeats, tennisSeatPaths, fanSeats, capeLookout, channelDeck, airportBank, tennisGates, tennisGround, lakeRim, lakeShore, lakeCrossings, seaTerrace, rimGardens, lakeCourts, lakeGardens, lakeHomes, seaWalk, lakeWalks, stadiumRing, stadiumAccess, lakeDecks } from './stadiumPlan';
+import { arrivalSeats, plazaLinks, tennisSeats, tennisSeatPaths, fanSeats, capeLookout, channelDeck, airportBank, tennisGates, tennisGround, lakeRim, lakeShore, lakeCrossings, seaTerrace, rimGardens, lakeCourts, lakeGardens, lakeHomes, seaWalk, lakeWalks, stadiumRing, stadiumAccess, lakeDecks } from './stadiumPlan';
 import { homeWalks } from './gardenStreets';
 import { duneWalk, eastCape, eastTide, parkTurn, southRoad, southSeats, southShore, southWalks } from './southBeachPlan';
 import { inlet, islandSeat, quaySeats } from './marinaPlan';
@@ -276,6 +276,7 @@ export const publicSeats = [
   transferSeat,
   ...lakeDecks.flatMap(d=>d.seats),
   ...fanSeats,
+  ...arrivalSeats,
 ] as const;
 // Two low-speed accesses use the vacant stalls. Keep the platform on the
 // south side and turn into the existing bus loop on dry land.

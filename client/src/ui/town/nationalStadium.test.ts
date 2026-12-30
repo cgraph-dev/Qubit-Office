@@ -342,14 +342,15 @@ it('routes from the sports crossings to either half of all six outdoor benches',
 it('keeps gate glazing, court paths and stadium crossings clear of lamp posts',async()=>{
   const {sportsLanterns,tennisCentres,stadiumCrosswalks,stadiumGate}=await import('./stadiumPlan');
   const {lightSites}=await import('./nightNetwork');
-  expect(sportsLanterns).toHaveLength(12);
+  expect(sportsLanterns).toHaveLength(20);
   for(const [x,y] of sportsLanterns){
     if(y===320){
       expect(Math.min(...tennisCentres.map(u=>Math.abs(x-u)))).toBeGreaterThan(12);
       expect(Math.min(...[4160,4376,4508].map(u=>Math.abs(x-u)))).toBeGreaterThan(16);
     }else{
       expect(Math.min(...stadiumCrosswalks.map(u=>Math.abs(x-u)))).toBeGreaterThan(35);
-      expect(y-11-ringSouth).toBeGreaterThan(26);
+      if(y<0)expect(y-11).toBeGreaterThan(-784);
+      else expect(y-11-ringSouth).toBeGreaterThan(26);
     }
   }
   for(const {x,y} of lightSites()){

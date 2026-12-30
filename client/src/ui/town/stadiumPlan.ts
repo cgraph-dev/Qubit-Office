@@ -27,6 +27,9 @@ export const plazaGardens=stadiumCrosswalks.flatMap((x,i)=>{
   return [[left,x-20],[x+20,right]];
 });
 export const plazaLights=plazaGardens.flatMap(([l,r])=>[l+4,r-4].map(x=>[x,61] as const));
+// Recessed waiting areas between the express lane and pedestrian spine.
+export const arrivalSeats=[3072,3208,3360,3496].map(x=>[x,-768] as const);
+export const arrivalPaths=benchPaths(arrivalSeats,-748);
 export const stadiumTrails=[
   northConcourse,
   [2520,-468,2684,-468],
@@ -35,7 +38,7 @@ export const stadiumTrails=[
   [3880,-748,3880,-104,3800,-72,3688,24,3568,24],
   [2872,24,3688,24],
   ...stadiumCrosswalks.map(x=>[x,24,x,stadiumGate]),
-  gateWalk,...fanPaths,
+  gateWalk,...fanPaths,...arrivalPaths,
 ];
 
 // Beach promenade and lake retain their own entrance and pier axis.
@@ -49,7 +52,7 @@ export const tennisSeats=[4188,4268,4344,4464].map(x=>[x,320] as const);
 export const tennisSeatPaths=benchPaths(tennisSeats,332);
 export const sportsSeats=[...tennisSeats,...fanSeats];
 // Tuck a lantern nearer the bench at the west passage and east gate.
-export const sportsLanterns=sportsSeats.flatMap(([x,y])=>[-1,1].map(d=>{
+export const sportsLanterns=[...sportsSeats,...arrivalSeats].flatMap(([x,y])=>[-1,1].map(d=>{
   const edge=x+14*d;
   const narrow=Math.abs(edge-4160)<18 || tennisCentres.some(u=>Math.abs(u-edge)<13);
   return [x+(narrow?10:14)*d,y] as const;

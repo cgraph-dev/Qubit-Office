@@ -280,3 +280,30 @@ it('lights both verges without putting a pole on a lake crossing approach',async
     for(const y of [238,324])expect(nearby.some(p=>p.y===y),[gate,y].join()).toBe(true);
   }
 });
+
+it('links the terminal to both ring crossings across the four marked drives',()=>{
+  for(let y=-748;y<=-668;y+=4)expect(walking.walkable(3288/4,y/4)).toBe(true);
+  for(let x=3144;x<=3424;x+=4)expect(walking.walkable(x/4,-668/4)).toBe(true);
+  for(const x of [3144,3424]){
+    const path=directions(3284*2,-840*2,x*2,-608*2);
+    expect(path.slice(-2)).toEqual([x*2,-608*2]);
+  }
+});
+
+it('offers both seats in every arrivals bay from all three airport crossings',async()=>{
+  const {arrivalSeats}=await import('./stadiumPlan');
+  const {terminalCrossings}=await import('./terminalPlan');
+  const {benches}=await import('./harbor');
+  const {seatApproach}=await import('./map');
+  expect(arrivalSeats).toHaveLength(4);
+  for(const [x,y] of arrivalSeats){
+    const bench=benches.find(([a,b])=>a===2*x&&b===2*y)!;
+    expect(bench).toBeDefined();
+    for(const side of [-1,1] as const){
+      const target=seatApproach({bench,side},walking);
+      expect(target).toEqual([x*2+8*side,y*2]);
+      for(const gate of terminalCrossings)
+        expect(directions(2*gate,-832*2,...target).slice(-2)).toEqual(target);
+    }
+  }
+});

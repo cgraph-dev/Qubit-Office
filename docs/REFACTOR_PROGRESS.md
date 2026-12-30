@@ -1873,4 +1873,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Number all three courts. Raise the plaques clear of planters and draw the bench platforms after forecourt paving. Connect both halves of all six outdoor benches to the walking grid.
 - [x] 536 tests across 30 suites, both TypeScript projects and client build passed. Inspected 24 day and night views and weather samples. Chrome clicks reached six left seats and emulated taps reached six right seats.
 - [x] Built client with mock sessions reached 1–0 and followed the clicked player. Static hosting had no /api/city-team endpoint. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/sportFlow.zip (138 screenshots and logs).
-- [ ] Continue along the northern stadium parking entrances and airport pedestrian links. Physical devices, live team data and exhaustive island-wide verification remain open.
+- [x] Continue along the northern stadium parking entrances and airport pedestrian links. See below.
+
+### Airport transfer walk and north ring
+- [x] Join both stadium crossings via the four marked driveway mouths and a central passage to arrivals. Move signs onto the verge and restore the pickup loop curbs, lane arrows and hold lines.
+- [x] Add four illuminated two-place waiting bays. Confirm routes from all three terminal crossings. Chrome clicked four left seats and emulated taps reached four right seats.
+- [x] Inspect day and night views, weather and traffic samples. Correct the curb cap and paint exit lines above asphalt. All 538 tests in 30 suites and both TypeScript projects passed. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/northFlow.zip (68 screenshots and logs).
+- [ ] Review side parking aisle signs and pedestrian continuity at the west and east ring approaches. Physical devices, live team data and exhaustive island-wide verification remain open.

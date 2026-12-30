@@ -3,7 +3,8 @@ import { bed } from '../../art/town/horticulture';
 import { tools } from '../../world/render/drawingTools';
 import { pierLantern } from './gardenWater';
 import { gardenFence, hedge } from './gardenStreets';
-import { plazaLights, fanSeats, sportsSeats, sportsLanterns, tennisCentres, tennisGround, tennisLights } from './stadiumPlan';
+import { sidewalkStone } from './streetMaterials';
+import { arrivalSeats, plazaLights, fanSeats, sportsSeats, sportsLanterns, tennisCentres, tennisGround, tennisLights } from './stadiumPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#192e43',line='#f6f7df';
@@ -95,7 +96,12 @@ export function sportsBays(c:C){
     gardenFence(c,x-31,x+31,y-11);
     for(const d of [-1,1])bed(c,x+d*24-6,y,12,d<0?1:2);
   }
-  for(const [x,y] of sportsSeats){
+  for(const [x,y] of arrivalSeats){
+    c.fillStyle=sidewalkStone(c);
+    c.beginPath();c.roundRect(x-32,y-9,64,23,5);c.fill();
+    for(const d of [-1,1])bed(c,x+d*24-6,y,12,d<0?2:1);
+  }
+  for(const [x,y] of [...sportsSeats,...arrivalSeats]){
     box(x-12,y-8,24,10,'#35424a42');
     for(let i=0;i<5;i++){
       box(x-12,y-8+i*2,24,1.8,'#ae7650');

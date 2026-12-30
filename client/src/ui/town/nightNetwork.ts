@@ -5,7 +5,7 @@ import { walkLights } from './resortWalk';
 import { nearParking,pickupLights } from './parkingPlan';
 import { marketExits, loungerRows, courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
 import { expressY } from './terminalPlan';
-import { sportsSeats, stadiumGate, stadiumCentre, ringSouth, gateWalk, seaWalk, capeLookout, promenadeLights, lakeCrossings, seaTerrace, rimApproach, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails, lakeRim, lakeDecks } from './stadiumPlan';
+import { arrivalSeats, sportsSeats, stadiumGate, stadiumCentre, ringSouth, gateWalk, seaWalk, capeLookout, promenadeLights, lakeCrossings, seaTerrace, rimApproach, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails, lakeRim, lakeDecks } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
 import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
@@ -75,7 +75,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     // their bases, clear of the glass, entry doors and seating bays.
     if(Math.abs(x-stadiumCentre.x)<182 && y>=stadiumGate-34 && y<=stadiumGate+16)return;
     if(x>=3000 && x<=3564 && y>=-10 && y<=120)return;
-    if(sportsSeats.some(([u,v])=>Math.abs(x-u)<46 && y>v-28 && y<v+36))return;
+    if([...sportsSeats,...arrivalSeats].some(([u,v])=>Math.abs(x-u)<46 && y>v-28 && y<v+36))return;
     if(y>=1184 && y<=pierEnd+16 && Math.abs(x-pierAxis)<(y>pierEnd-36?55:22))return;
     if(x>=resortDeck.left-10 && x<=resortDeck.right+10 &&
        y>=resortDeck.y-10 && y<=resortDeck.y+25)return;

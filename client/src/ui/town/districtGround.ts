@@ -10,7 +10,7 @@ import { campusParking } from './parkingPlan';
 import { dunePaving, duneWalk, marketWalk, deckPaths } from './southBeachPlan';
 import { expressArrows } from './roadMarkings';
 import { terminalY,terminalCrossings,airportStop } from './terminalPlan';
-import { plazaGardens, plazaLights, fanSeats, fanPaths, tennisSeatPaths, capeLookout, promenadeBeds, promenadeGroves, tennisGates, seaWalk, seaPaving, seaTerrace, lakeCourts, lakeRim, stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate, lakeSpine, lakeDeckPaths } from './stadiumPlan';
+import { arrivalPaths, plazaGardens, plazaLights, fanSeats, fanPaths, tennisSeatPaths, capeLookout, promenadeBeds, promenadeGroves, tennisGates, seaWalk, seaPaving, seaTerrace, lakeCourts, lakeRim, stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate, lakeSpine, lakeDeckPaths } from './stadiumPlan';
 import { edgedWalk } from './walkEdges';
 import { railing, campusYards, hedge, gardenFence, grove } from './gardenStreets';
 import { coastalWaves, southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
@@ -112,7 +112,7 @@ export function districtGround(layers: StreetLayer[]) {
   const walks = new Path2D(),porches=new Path2D();
   for (const line of [...avenues,...stadiumTrails]) {
     // The gate has a flush landing instead of a round path cap.
-    if(fanPaths.includes(line)||tennisSeatPaths.includes(line))continue;
+    if(arrivalPaths.includes(line)||fanPaths.includes(line)||tennisSeatPaths.includes(line))continue;
     if(line===gateWalk || line===marketWalk || deckPaths.includes(line) || line===fishingPier)continue;
     if(lakeDeckPaths.includes(line) || seaTerrace.paths.includes(line) || capeLookout.paths.includes(line))continue;
     if(line===lakeSpine){
