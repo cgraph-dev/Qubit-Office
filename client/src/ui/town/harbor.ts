@@ -1,5 +1,6 @@
 import { gardenBreakers, inletSurf, clubSurf, beaconSurf } from './gardenCoast';
 import { lakeReturns } from './alpineCrossings';
+import { lakeFrontage } from './stadiumPlan';
 import { pierReflections } from './resortWalk';
 import { coveRipples } from './resortCove';
 import { riverLight } from './glacialFlow';
@@ -669,7 +670,7 @@ for(const points of greenhouseWalks) trace(routes,northRows,points);
 for(const path of avenues)if(path.some((n,i)=>i%2===1 && n<0))trace(routes,northRows,path);
 for(const path of stadiumTrails)trace(routes,northRows,path);
 for(const {route} of carParks)trace(routes,northRows,route);
-for(const route of [northPassage,northFootway,terminalParkingWalk,avenueParkingWalk,...pickupWalks])trace(routes,northRows,route);
+for(const route of [lakeFrontage,northPassage,northFootway,terminalParkingWalk,avenueParkingWalk,...pickupWalks])trace(routes,northRows,route);
 trace(routes,northRows,lookoutWalk);
 for(const points of resortPaths) trace(routes,northRows,points);
 for(const points of beachWalks) trace(routes,northRows,points);

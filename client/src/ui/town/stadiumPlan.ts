@@ -76,6 +76,13 @@ export const tennisLights=tennisCentres.flatMap(x=>[-1,1].flatMap(d=>
 
 export const lakeAxis = 5200;
 export const lakeCrossings=[lakeAxis-208,lakeAxis+208];
+// The two residential axes also place cottages and piers. Only the road
+// crossings include the direct connection from the timber bridge to the sea.
+export const lakeZebras=[lakeCrossings[0],lakeAxis,lakeCrossings[1]];
+export const lakeFrontage=[4856,lakeGate,4856,292,lakeCrossings[1],292];
+export const shoreSeats=[5464,5536].map(x=>[x,324] as const);
+export const shoreSpurs=benchPaths(shoreSeats,lakeGate);
+export const shoreLights=shoreSeats.flatMap(([x,y])=>[-14,14].map(dx=>[x+dx,y] as const));
 export const lakeEnds=[4532,5868];
 export const eastLimit=5984;
 export const lakeReturns=[4752,5648].map(x=>[x,308,x,552]);
@@ -135,7 +142,7 @@ export const lakeDecks=lakeCrossings.map(gate=>{
 export const lakeDeckPaths=lakeDecks.flatMap(d=>d.paths);
 export const lakeSpine=[lakeAxis,lakeGate,lakeAxis,740];
 export const lakeWalks = [
-  lakeSpine,...lakeDeckPaths,
+  lakeSpine,...lakeDeckPaths,...shoreSpurs,
   ...rimGardens.flatMap(({walk,seats})=>[
     walk,...seats.map(([x,y])=>[x,y,x,walk[3]]),
   ]),
@@ -192,6 +199,7 @@ function benchPaths(seats:readonly (readonly [number,number])[],row:number){
 const terraceSeats=[-52,52].map(d=>[lakeAxis+d,level-16] as const);
 export const seaTerrace={
   west,east,level,
+  centre:[lakeAxis,level,lakeAxis,here(lakeAxis)],
   walk:[west,here(west),west,level,east,level,east,here(east)],
   seats:terraceSeats,paths:benchPaths(terraceSeats,level),
   lights:[lakeAxis-86,lakeAxis,lakeAxis+86].map(x=>[x,level-16] as const),
@@ -226,6 +234,7 @@ export const promenadeGroves=[
   [5694,36,5756,59],[5756,42,5792,61],
 ] as const;
 export function reservedPromenade(x:number,y:number,w:number,h:number){
+  if(shoreSeats.some(([u,v])=>Math.abs(x-u)<w+34 && y>v-24 && y-h<lakeGate))return true;
   const {left,right,back,aisle}=capeLookout;
   if(x+w>left-4 && x-w<right+4 && y>back-8 && y-h<aisle+16)return true;
   if(promenadeGroves.some(([l,t,r,b])=>x+w>l && x-w<r && y>t && y-h<b))return true;
@@ -239,7 +248,7 @@ export const seaPaving=seaWalk.reduce((path,x,i)=>{
   if(i%2)return path;
   const y=seaWalk[i+1];
   if(i===0)return 'M'+x+' '+y;
-  if(i>=seaWalk.length-6 || lakeCrossings.includes(x) || x===west || x===east || x===ledgeWest || x===ledgeEast)return path+' L'+x+' '+y;
+  if(i>=seaWalk.length-6 || lakeZebras.includes(x) || x===west || x===east || x===ledgeWest || x===ledgeEast)return path+' L'+x+' '+y;
   const trim=(j:number)=>{
     const dx=seaWalk[j]-x,dy=seaWalk[j+1]-y;
     const k=Math.min(.38,24/Math.hypot(dx,dy));

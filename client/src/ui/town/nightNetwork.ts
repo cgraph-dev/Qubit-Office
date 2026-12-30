@@ -5,7 +5,7 @@ import { walkLights } from './resortWalk';
 import { nearParking,pickupLights } from './parkingPlan';
 import { marketExits, loungerRows, courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
 import { expressY } from './terminalPlan';
-import { sidePaths, arrivalSeats, sportsSeats, stadiumGate, stadiumCentre, ringSouth, gateWalk, seaWalk, capeLookout, promenadeLights, lakeCrossings, seaTerrace, rimApproach, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails, lakeRim, lakeDecks } from './stadiumPlan';
+import { sidePaths, arrivalSeats, sportsSeats, stadiumGate, stadiumCentre, ringSouth, gateWalk, seaWalk, capeLookout, promenadeLights, lakeZebras, shoreSeats, seaTerrace, rimApproach, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails, lakeRim, lakeDecks } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
 import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
@@ -102,7 +102,8 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     }
     // Keep the entire fixture outside the 29-unit zebra approaches.
     // The parking signs occupy the west verge of the southern walks.
-    if(y>=168 && y<=352 && lakeCrossings.some(u=>Math.abs(x-u)<18))return;
+    if(shoreSeats.some(([u,v])=>Math.abs(x-u)<35 && y>v-26 && y<365))return;
+    if(y>=168 && y<=352 && lakeZebras.some(u=>Math.abs(x-u)<18))return;
     if(x>=seaTerrace.west-12 && x<=seaTerrace.east+12 && y>=140 && y<=224 &&
        !seaTerrace.lights.some(([a,b])=>a===x && b===y))return;
     // The courts carry dedicated perimeter lighting. Keep the adjoining
@@ -184,8 +185,8 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   }
   // Light the outside of the bends without putting poles in the vehicle
   // swept path, loading apron or the accessible parking exits.
-  for(const gate of lakeCrossings){
-    place(gate+20,238,true);
+  for(const gate of lakeZebras){
+    place(gate+20,gate===lakeAxis?246:238,true);
     place(gate+20,324,true);
   }
   for(const [x,y] of [...seaTerrace.lights,...promenadeLights,...rimGardens.flatMap(g=>g.lamps)])place(x,y,true);

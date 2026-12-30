@@ -350,3 +350,50 @@ it('stops ring traffic before each new zebra and restarts when pedestrians leave
     expect(stopped,[x,y].join(',')).toBe(true);
   }
 });
+
+it('continues the bridge directly to the terrace and links the full parking frontage',async()=>{
+  const {lakeAxis,lakeFrontage,lakeGate,seaTerrace,lakeZebras}=await import('./stadiumPlan');
+  const {campusZebras}=await import('./campusMarkings');
+  for(const x of lakeZebras)expect(campusZebras).toContainEqual({x,y:272,vertical:false});
+  for(let y=seaTerrace.level;y<=lakeGate;y+=4)
+    expect(walking.walkable(lakeAxis/4,y/4),String(y)).toBe(true);
+  for(let x=lakeFrontage[0];x<=lakeFrontage[4];x+=4)
+    expect(walking.walkable(x/4,292/4),String(x)).toBe(true);
+  const path=directions(2*lakeAxis,1104,2*lakeAxis,2*seaTerrace.level);
+  expect(path.slice(-2)).toEqual([lakeAxis*2,seaTerrace.level*2]);
+  expect(path.every((v,i)=>i%2===1||v===2*lakeAxis)).toBe(true);
+  expect(lightSites().filter(p=>Math.abs(p.x-lakeAxis)<18 && p.y>=168 && p.y<=352)).toEqual([]);
+});
+
+it('routes from all three parking courts to both sides of each shore bench',async()=>{
+  const {shoreSeats}=await import('./stadiumPlan');
+  const {benches}=await import('./harbor');
+  const {seatApproach}=await import('./map');
+  expect(shoreSeats).toHaveLength(2);
+  for(const [x,y] of shoreSeats){
+    const bench=benches.find(([a,b])=>a===2*x&&b===2*y)!;
+    expect(bench).toBeDefined();
+    for(const side of [-1,1] as const){
+      const target=seatApproach({bench,side},walking);
+      expect(target).toEqual([x*2+8*side,y*2]);
+      for(const lot of carParks.filter(p=>p.road===272))
+        expect(directions(lot.left*2,lot.back*2,...target).slice(-2)).toEqual(target);
+    }
+  }
+});
+
+it('holds the lake circuit before the central pedestrian crossing then resumes',()=>{
+  const sim=parkingTraffic(),walker={x:10400,y:544};
+  for(let i=0;i<1800;i++){
+    sim.advance(.1,[walker]);
+    const car=sim.fleet()[3];
+    if(!car.braking||Math.abs(car.x-walker.x)>60||Math.abs(car.y-walker.y)>20)continue;
+    expect(Math.abs(car.x-walker.x)).toBeGreaterThan(32);
+    sim.advance(1,[walker]);
+    expect(sim.fleet()[3].x).toBe(car.x);
+    sim.advance(1);
+    expect(sim.fleet()[3].x).not.toBe(car.x);
+    return;
+  }
+  throw Error('Lake traffic did not stop');
+});

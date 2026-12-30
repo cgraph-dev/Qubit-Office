@@ -59,6 +59,7 @@ export function paintParking(c:C,lot:CarPark){
     for(const edge of [x-11,x+10])box(edge,14,1,lip-14,'#f1dfba');
     for(let i=-8;i<=8;i+=4)box(x+i-1,road===272?16:18,2,7,'#fff0ce');
   }
+  if(road===272)box(exitBay(lot)-9,24,18,1.25,'#fff2cb');
   if(stadium)box(exitBay(lot)-9,27,18,1.5,'#fff2cb');
   for(let i=0;i<=count;i++)box(left+i*20-.5,aisle,1,33,'#f8e7c7');
   for(let i=0;i<count;i++){
@@ -88,7 +89,7 @@ export function paintParking(c:C,lot:CarPark){
   const y=road+side*(stadium?(side>0?56:40):side>0?48:lip-2);
   if(road!==-480){
     for(const offset of [38,52,66]){
-      if(stadium?offset<66:side>0 && offset<52)continue;
+      if((stadium||side>0) && offset<66)continue;
       const s=streetProp(offset===52?'flowers':'bush',verge,road,offset);
       c.drawImage(s.canvas,verge-s.ax*.49,road+side*offset-s.ay*.49,s.width*.49,s.height*.49);
     }

@@ -1885,4 +1885,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Join four car parks to the concourse with marked crossings, tactile paving and paired lanterns. Move the eastern rows four plan units east and align the car circuits with their bays.
 - [x] Move signs out of driving aisles. Align aisle arrows and exit bars with the circulating vehicles. Keep pedestrians on the stone returns and lamps clear of the new paths.
 - [x] 540 tests across 30 suites and both TypeScript projects passed. Checked crossing close-ups, day and night views, traffic and weather samples. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/sideFlow.zip and before/after in sideFlow.jpg.
-- [ ] Continue along the lakeside parking approaches and the return to the coastal promenade. Physical devices, live team data and exhaustive island-wide verification remain open.
+- [x] Continue along the lakeside parking approaches and the return to the coastal promenade. See below.
+
+### Lake bridge to coastal lookout
+- [x] Connect the lake bridge directly to the terrace at a third marked crossing. Join all three car parks along the front sidewalk and return the west end to the rear walk. Place hold lines behind the driveway stripes.
+- [x] Add an east seating garden with four reservable places. Check both benches in Chrome using desktop clicks and emulated taps. Inspect crossing, parking and seating views by day and night plus traffic and weather samples.
+- [x] 543 focused tests passed across 30 suites including traffic yielding and the six cottage routes. Both TypeScript projects passed. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/lakeFlow.zip (96 screenshots and logs).
+- [ ] Follow the lake bridge south to the beach market crossings and check the pedestrian links to the boardwalk. Physical devices, live team data and exhaustive island-wide verification remain open.

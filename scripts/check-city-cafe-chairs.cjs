@@ -12,14 +12,15 @@ const courts=process.argv.includes('--courts');
 const beach=process.argv.includes('--loungers');
 const resort=process.argv.includes('--resort');
 const arrivals=process.argv.includes('--arrivals');
-const sports=arrivals||process.argv.includes('--sports');
+const shore=process.argv.includes('--shore');
+const sports=shore||arrivals||process.argv.includes('--sports');
 const cape=process.argv.includes('--cape');
 const landing=process.argv.includes('--dune-deck');
 const dunes=process.argv.includes('--dunes');
 const setup = `
 if (!window.cafeTest) {
   const publicBenches=points=>points.map(([u,v])=>benches.find(([x,y])=>x===u*2 && y===v*2));
-  const targets=${arrivals?'publicBenches(arrivalSeats)':sports?'publicBenches(sportsSeats)':cape?'publicBenches([...capeLookout.seats,...seaTerrace.seats])':landing?'publicBenches(duneBenches)':surf?'publicBenches([...surfBays.map(b=>b.seat),...lookoutSeats])':resort?'resortSeats':bluff?'publicBenches(bluffSeats)':meadow?'publicBenches(meadowSeats)':lake?'publicBenches(lakeDecks.flatMap(d=>d.seats))':dunes?'duneSeats':courts?'courtSeats':beach?'loungerSeats':'cafeSeats'};
+  const targets=${shore?'publicBenches(shoreSeats)':arrivals?'publicBenches(arrivalSeats)':sports?'publicBenches(sportsSeats)':cape?'publicBenches([...capeLookout.seats,...seaTerrace.seats])':landing?'publicBenches(duneBenches)':surf?'publicBenches([...surfBays.map(b=>b.seat),...lookoutSeats])':resort?'resortSeats':bluff?'publicBenches(bluffSeats)':meadow?'publicBenches(meadowSeats)':lake?'publicBenches(lakeDecks.flatMap(d=>d.seats))':dunes?'duneSeats':courts?'courtSeats':beach?'loungerSeats':'cafeSeats'};
   let target=${sports||cape||landing||surf||resort||lake||bluff||meadow?'targets[0]':dunes?'targets[5]':beach?"targets.find(([x,y])=>x===9984 && y===2568)":courts?"targets[2]":"targets[8]"};
   window.cafeTest={
     count:targets.length,
@@ -29,7 +30,7 @@ if (!window.cafeTest) {
       browsing=true;
       follow.value='';
       const [x,y]=target;
-      Object.assign(me,walker(${arrivals?"x+48,-1496":sports?"x+(index%2?-48:48),index<4?664:fanWalk*2":cape?"x,(index<2?capeLookout.aisle:seaTerrace.level)*2":landing?"duneDeck.x*2,duneDeck.entry*2":surf?"index<2?surfBays[index].link[0]*2:pierAxis*2,index<2?surfBays[index].link[1]*2:(pierEnd-48)*2":resort?"x+72,y+(index===52?40:24)":bluff?"bluffLinks[index][2]*2,bluffLinks[index][3]*2":meadow?"(index?580:388)*2,(index?-972:-944)*2":lake?"lakeDecks[Math.floor(index/2)].gate*2,1104":dunes?"11568,1440":beach?"9896,2368":courts?"marketExits[Math.floor(index/2)][index%2].x*2,marketAisle*2":"x-24,y-64"},me.seed));
+      Object.assign(me,walker(${shore?"x+32,704":arrivals?"x+48,-1496":sports?"x+(index%2?-48:48),index<4?664:fanWalk*2":cape?"x,(index<2?capeLookout.aisle:seaTerrace.level)*2":landing?"duneDeck.x*2,duneDeck.entry*2":surf?"index<2?surfBays[index].link[0]*2:pierAxis*2,index<2?surfBays[index].link[1]*2:(pierEnd-48)*2":resort?"x+72,y+(index===52?40:24)":bluff?"bluffLinks[index][2]*2,bluffLinks[index][3]*2":meadow?"(index?580:388)*2,(index?-972:-944)*2":lake?"lakeDecks[Math.floor(index/2)].gate*2,1104":dunes?"11568,1440":beach?"9896,2368":courts?"marketExits[Math.floor(index/2)][index%2].x*2,marketAisle*2":"x-24,y-64"},me.seed));
       frameDestination({x,y:y-14,w:245,h:180},48);
       return benches.indexOf(target);
     },
@@ -45,7 +46,7 @@ if (!window.cafeTest) {
       if(!id.endsWith('/ui/town/map.ts'))return;
       const start='if (draw && touring && clock >= nextStop)';
       assert(src.includes(start));
-      return ("import {resortSeats} from './resortAccess';\nimport {bluffSeats} from './hillPlan';\nimport {bluffLinks} from './summitPlan';\nimport {meadowSeats} from './summitPlan';\nimport {arrivalSeats,sportsSeats,fanWalk,capeLookout,seaTerrace,lakeDecks} from './stadiumPlan';\nimport {duneDeck,duneBenches,pierAxis,pierEnd,surfBays,lookoutSeats,marketExits,marketAisle,courtSeats,loungerSeats,duneSeats,cafeSeats} from './southBeachPlan';\n")+src.replace(start,setup+start);
+      return ("import {resortSeats} from './resortAccess';\nimport {bluffSeats} from './hillPlan';\nimport {bluffLinks} from './summitPlan';\nimport {meadowSeats} from './summitPlan';\nimport {shoreSeats,arrivalSeats,sportsSeats,fanWalk,capeLookout,seaTerrace,lakeDecks} from './stadiumPlan';\nimport {duneDeck,duneBenches,pierAxis,pierEnd,surfBays,lookoutSeats,marketExits,marketAisle,courtSeats,loungerSeats,duneSeats,cafeSeats} from './southBeachPlan';\n")+src.replace(start,setup+start);
     }
   }]});
   await server.listen();
@@ -61,13 +62,13 @@ if (!window.cafeTest) {
     if(!await page.locator('dialog.town[open]').count())await page.getByRole('button',{name:'Map',exact:true}).click();
     await page.waitForFunction(()=>window.cafeTest);
     const count=await page.evaluate(()=>window.cafeTest.count);
-    assert.equal(count,arrivals?4:sports?6:cape?4:landing?2:surf?4:resort?80:bluff||meadow?2:lake?4:dunes?10:beach?60:courts?8:24);
-    for(const index of arrivals?[0,1,2,3]:sports?[0,1,2,3,4,5]:cape?[0,1,2,3]:landing?[0,1]:surf?[0,1,2,3]:resort?[0,52,64]:courts?[0,3,4,7]:lake||bluff||meadow?Array.from({length:count},(_,i)=>i):[null]){
+    assert.equal(count,shore?2:arrivals?4:sports?6:cape?4:landing?2:surf?4:resort?80:bluff||meadow?2:lake?4:dunes?10:beach?60:courts?8:24);
+    for(const index of shore?[0,1]:arrivals?[0,1,2,3]:sports?[0,1,2,3,4,5]:cape?[0,1,2,3]:landing?[0,1]:surf?[0,1,2,3]:resort?[0,52,64]:courts?[0,3,4,7]:lake||bluff||meadow?Array.from({length:count},(_,i)=>i):[null]){
       const id=await page.evaluate(i=>window.cafeTest.aim(i),index);
       assert(id>=0);
       const chair=page.locator('.town-map [data-bench="'+id+'"]');
       await page.waitForTimeout(800);
-      const capture=name=>page.locator('.town-map').screenshot({path:out+'/'+(sports?'sports-'+index+'-':cape?'cape-'+index+'-':landing?'landing-'+index+'-':surf?'surf-'+index+'-':resort?'resort-'+index+'-':bluff?'bluff-'+index+'-':meadow?'meadow-'+index+'-':lake?'lake-'+index+'-':dunes?'dune-':beach?'sun-':courts?'court-'+index+'-':'')+name+(touch?'-touch':'')+'.png'});
+      const capture=name=>page.locator('.town-map').screenshot({path:out+'/'+(shore?'shore-'+index+'-':sports?'sports-'+index+'-':cape?'cape-'+index+'-':landing?'landing-'+index+'-':surf?'surf-'+index+'-':resort?'resort-'+index+'-':bluff?'bluff-'+index+'-':meadow?'meadow-'+index+'-':lake?'lake-'+index+'-':dunes?'dune-':beach?'sun-':courts?'court-'+index+'-':'')+name+(touch?'-touch':'')+'.png'});
       await capture('ready');
       const click={timeout:5000};
       if(courts||surf||landing||cape||sports){

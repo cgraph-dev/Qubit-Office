@@ -105,7 +105,7 @@ it('crosses the wooded saddle on foot without the southern city bridge',async()=
 });
 
 it('links the six lakeside doors to the coastal walk at the marked crossings',async()=>{
-  const {lakeHomes,lakeCrossings,seaWalk}=await import('./stadiumPlan');
+  const {lakeHomes,lakeAxis,lakeCrossings,seaWalk}=await import('./stadiumPlan');
   const {walking}=await import('./harbor');
   expect(lakeHomes).toHaveLength(6);
   for(let i=0;i<seaWalk.length;i+=2)
@@ -117,7 +117,15 @@ it('links the six lakeside doors to the coastal walk at the marked crossings',as
     const bars=[];
     for(let i=0;i<path.length;i+=2)
       if(path[i+1]===272*2)bars.push(path[i]/2);
-    expect(bars).toEqual([lakeCrossings[x<5200?0:1]]);
+    // The central bridge now reaches the lookout directly. A house may
+    // use that crossing or its local one, never the opposite bank.
+    const local=lakeCrossings[x<lakeAxis?0:1];
+    expect(bars).toHaveLength(1);
+    expect([lakeAxis,local]).toContain(bars[0]);
+    const goal=[local*2,seaWalk[seaWalk.indexOf(local)+1]*2] as const;
+    const direct=directions(x*2,y*2,...goal);
+    expect(direct.slice(-2)).toEqual(goal);
+    expect(direct.filter((_,i)=>i%2===0 && direct[i+1]===544)).toEqual([local*2]);
   }
 });
 

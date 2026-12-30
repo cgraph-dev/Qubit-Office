@@ -4,7 +4,7 @@ import { tools } from '../../world/render/drawingTools';
 import { pierLantern } from './gardenWater';
 import { gardenFence, hedge } from './gardenStreets';
 import { sidewalkStone } from './streetMaterials';
-import { sideLanterns, arrivalSeats, plazaLights, fanSeats, sportsSeats, sportsLanterns, tennisCentres, tennisGround, tennisLights } from './stadiumPlan';
+import { shoreLights, shoreSeats, sideLanterns, arrivalSeats, plazaLights, fanSeats, sportsSeats, sportsLanterns, tennisCentres, tennisGround, tennisLights } from './stadiumPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#192e43',line='#f6f7df';
@@ -101,7 +101,7 @@ export function sportsBays(c:C){
     c.beginPath();c.roundRect(x-32,y-9,64,23,5);c.fill();
     for(const d of [-1,1])bed(c,x+d*24-6,y,12,d<0?2:1);
   }
-  for(const [x,y] of [...sportsSeats,...arrivalSeats]){
+  for(const [x,y] of [...sportsSeats,...arrivalSeats,...shoreSeats]){
     box(x-12,y-8,24,10,'#35424a42');
     for(let i=0;i<5;i++){
       box(x-12,y-8+i*2,24,1.8,'#ae7650');
@@ -109,7 +109,7 @@ export function sportsBays(c:C){
     }
     box(x-12,y+2,24,.8,'#674440');
   }
-  for(const [x,y] of sportsLanterns){
+  for(const [x,y] of [...sportsLanterns,...shoreLights]){
     oval(x+1,y+1,3,1,'#24364655');
     box(x-1.5,y-5,3,6,ink);box(x-.8,y-5,.8,5,'#ebbc76');
     pierLantern(c,x,y);
@@ -120,7 +120,7 @@ export function sportsBays(c:C){
 export function courtLights(c:C,night:number){
   if(night<=.01)return;
   const m=c.getTransform();
-  for(const [x,y] of [...sportsLanterns,...plazaLights,...sideLanterns]){
+  for(const [x,y] of [...sportsLanterns,...plazaLights,...shoreLights,...sideLanterns]){
     if(m.e+(x+20)*m.a<0||m.e+(x-20)*m.a>c.canvas.width)continue;
     lamp(c,x,y-6,17,night*.78);
   }

@@ -10,7 +10,7 @@ import { campusParking } from './parkingPlan';
 import { dunePaving, duneWalk, marketWalk, deckPaths } from './southBeachPlan';
 import { expressArrows } from './roadMarkings';
 import { terminalY,terminalCrossings,airportStop } from './terminalPlan';
-import { sideLanterns, sideApproaches, sidePaths, arrivalPaths, plazaGardens, plazaLights, fanSeats, fanPaths, tennisSeatPaths, capeLookout, promenadeBeds, promenadeGroves, tennisGates, seaWalk, seaPaving, seaTerrace, lakeCourts, lakeRim, stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate, lakeSpine, lakeDeckPaths } from './stadiumPlan';
+import { lakeFrontage, shoreSpurs, shoreSeats, sideLanterns, sideApproaches, sidePaths, arrivalPaths, plazaGardens, plazaLights, fanSeats, fanPaths, tennisSeatPaths, capeLookout, promenadeBeds, promenadeGroves, tennisGates, seaWalk, seaPaving, seaTerrace, lakeCourts, lakeRim, stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate, lakeSpine, lakeDeckPaths } from './stadiumPlan';
 import { edgedWalk } from './walkEdges';
 import { railing, campusYards, hedge, gardenFence, grove } from './gardenStreets';
 import { coastalWaves, southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
@@ -112,7 +112,7 @@ export function districtGround(layers: StreetLayer[]) {
   const walks = new Path2D(),porches=new Path2D();
   for (const line of [...avenues,...stadiumTrails]) {
     // The gate has a flush landing instead of a round path cap.
-    if(arrivalPaths.includes(line)||fanPaths.includes(line)||tennisSeatPaths.includes(line))continue;
+    if(shoreSpurs.includes(line)||arrivalPaths.includes(line)||fanPaths.includes(line)||tennisSeatPaths.includes(line))continue;
     if(line===gateWalk || line===marketWalk || deckPaths.includes(line) || line===fishingPier)continue;
     if(lakeDeckPaths.includes(line) || seaTerrace.paths.includes(line) || capeLookout.paths.includes(line))continue;
     if(line===lakeSpine){
@@ -365,7 +365,8 @@ export function districtGround(layers: StreetLayer[]) {
     railing(c,lo-14.5,hi+14.5,level-28);
     for(const [x] of seats){
       for(const d of [-1,1])bed(c,x+d*18-6,level-14,12,d<0?1:2);
-      hedge(c,x-32,level+67,x+32,level+67);
+      const centre=x+6*Math.sign(x-seaTerrace.centre[0]);
+      hedge(c,centre-27,level+67,centre+27,level+67);
     }
     c.restore();
     // Seat spurs are part of the plaza, never individual path caps.
@@ -440,6 +441,15 @@ export function districtGround(layers: StreetLayer[]) {
       lotFloor(c,'grass',left,84,right-left,38,5);
       grove(c,left+3,84,right-3,118);
       railing(c,left+3,right-3,122);
+    }
+    // A continuous stone apron joins both seating bays to the lake walk.
+    // Keep the backs planted and the two seat approaches free of furniture.
+    for(const [x,y] of shoreSeats){
+      c.fillStyle=paving;
+      c.beginPath();c.roundRect(x-32,y-10,64,32,5);c.fill();
+      hedge(c,x-30,y-18,x+30,y-18);
+      railing(c,x-31,x+31,y-13);
+      for(const d of [-1,1])bed(c,x+d*24-6,y,12,d<0?1:2);
     }
     sportsBays(c);
     for(const [left,right] of plazaGardens){
@@ -521,6 +531,11 @@ export function districtGround(layers: StreetLayer[]) {
       c.fillStyle=paving;
       c.fillRect(ring+dir*19,stadiumCentre.y-101,dir*22,202);
     }
+    // The frontage follows the curb already in the road surface. Pave
+    // just the west return so the asphalt and tactile strips stay intact.
+    const [westReturn,backWalk,,frontWalk]=lakeFrontage;
+    c.fillStyle=paving;
+    c.fillRect(westReturn-7,frontWalk,14,backWalk-frontWalk);
     for(const [x,y] of sideLanterns){
       box(x-1.6,y-5,3.2,6,'#233c4d');
       pierLantern(c,x,y);
