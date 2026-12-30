@@ -505,17 +505,19 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
               for(const attempt of town.possessions(football,town.matchSeed(game))){
                 const contact=game.start+attempt.contact;
                 if(attempt.retained){
-                  phases.rebound??=contact+.71;
+                  phases.chase??=contact+attempt.recovery.seconds*.6;
+                  phases.rebound??=contact+attempt.recovery.seconds;
                   phases.followup??=game.start+attempt.end+.65;
                 }
                 if(football){
                   if(attempt.scored)phases.goal??=contact;
                   else {
                     phases[attempt.team?'south':'save']??=contact;
-                    phases.recover??=contact+.8;
+                    phases.recover??=contact+attempt.recovery.seconds;
+                    phases.deflect??=contact+attempt.recovery.seconds*.36;
                   }
                 }else if(attempt.scored)phases[attempt.points===3?'three':'score']??=contact;
-                else if(!phases.miss)Object.assign(phases,{miss:contact,grab:contact+.71,land:contact+1.03});
+                else if(!phases.miss)Object.assign(phases,{miss:contact,grab:contact+attempt.recovery.seconds,land:contact+1.03});
               }
               if(Object.keys(phases).length<4)throw Error('Insufficient contacts for '+site);
               for(const [phase,sec] of Object.entries(phases)){

@@ -1949,3 +1949,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Vary buildup time and tactics with restarts, recoveries and late deficits. Compare outlet positions and projected loose-ball travel after parries and misses. Retain the 144-second whistle, solo practice window and visit timing.
 - [x] Passed 143 tests across 12 focused suites and both TypeScript projects. Checked handoffs for all players and the ball across 24 fixtures. Inspected selected rebounds, follow-ups, a save and a goal from 25 Chrome captures in ~/Projects/Qubit-City-Review/map-audit/verges/possessionFlow.zip.
 - [ ] Physical devices and live office sessions remain unverified. The simulation uses seeded plays and simplified recovery distances.
+
+### Automatic loose-ball contests
+- [x] Drive school football deflections and basketball rebounds from a shared landing point, sprint estimates and reaction delays. Animate the chase, contact and recovery into the next play.
+- [x] 144 tests in 12 focused suites and both TypeScript projects passed. Across 100 seeds per sport, 1,409 football and 1,656 basketball pickups had no early awards or pickup overlaps. Sampled the two contenders at 60 Hz from impact to play end. Inspected six chase, pickup and follow-up frames from 28 Chrome captures. Evidence and audit script in ~/Projects/Qubit-City-Review/map-audit/verges/looseBall.zip.
+- [ ] Physical devices and live office sessions remain unverified. Only the two designated support players contest loose balls.

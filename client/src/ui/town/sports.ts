@@ -612,7 +612,7 @@ export function sports(
   if (match) {
     const { players, owner, shooter, passer, team, phase, ground } = match;
     const celebrating = phase === 'score';
-    if (!football) {
+    if (!football || phase==='rebound' && !match.collected) {
       c.fillStyle = '#30213e62';
       c.beginPath();
       c.ellipse(bx + 2, ground, 6, 2, 0, 0, Math.PI * 2);
@@ -645,7 +645,9 @@ export function sports(
       const challenge = i === match.defender && match.contest > .08;
       const pose: Pose =
         challenge ? football ? 'use' : 'stretch' :
-        phase === 'rebound' && i === shooter ? 'sulk' :
+        phase === 'rebound' && i%2===0 ?
+          i===match.receiver&&match.reboundLift>2?'raise_hand':match.collected&&i===match.receiver?'use':'run' :
+        phase === 'rebound' && i === shooter ? match.collected && (owner >> 1) !== team ? 'sulk' : 'stand' :
         celebrating && (i >> 1) === team
           ? 'cheer'
           : shooting && !football
@@ -654,10 +656,10 @@ export function sports(
               ? 'use'
               : match.t < 2.6
                 ? 'run'
-                : i === match.receiver && phase === 'rebound'
-                  ? 'raise_hand'
-                  : 'stand';
+                : 'stand';
       const facing: Dir =
+        phase==='rebound' && i%2===0 && !match.collected ?
+          Math.abs(bx-u)>Math.abs(ground-v)?bx<u?'left':'right':ground<v?'up':'down':
         i === match.receiver && (phase === 'rebound' || phase === 'score')
           ? team
             ? 'down'

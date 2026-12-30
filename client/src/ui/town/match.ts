@@ -1,3 +1,4 @@
+import { chasePosition, looseBall, type Recovery } from './looseBall';
 import { mulberry32 } from '../../../../shared/hash';
 // The same elapsed time drives the match at street scale and in the court view.
 // Slots 0/1 are the visitors' side. Vacant slots and the opposition are locals.
@@ -140,24 +141,17 @@ function attempt(football:boolean,round:number,turn:number,plan:Tactics){
   return {scored,points:1,rimX:192+target,keeperX:192+(scored?dive:target)};
 }
 
-// A weak parry or a long carom can reach the attacking side first.
-// Compare both outlet players at impact, independently of screen scale.
-function recoverAttack(football:boolean,plan:Tactics,turn:number,shot:ReturnType<typeof attempt>,energy:number){
-  if(shot.scored)return false;
+function recoveryFor(football:boolean,plan:Tactics,turn:number,shot:ReturnType<typeof attempt>,energy:number){
+  if(shot.scored)return;
   const {players}=formation(3.45,football,plan,turn);
-  const x=192+(shot.rimX-192)*(football?1.7:4);
-  // A hard, long-range strike travels further off the rim or gloves.
   const shooter=formation(2.6,football,plan,turn).players[plan.team*2+1];
   const range=Math.hypot(shooter.x-192,shooter.y-(plan.team?273:31));
-  const depth=football?range*.46+energy*65:range*.5+energy*34;
-  const y=plan.team?273-depth:31+depth;
-  const distance=(i:number)=>Math.hypot(players[i].x-x,players[i].y-y);
-  // The defender has inside position, especially after a second effort.
-  const boxOut=plan.secondChance?18:6;
-  return distance(plan.team*2)+boxOut<distance(2-plan.team*2);
+  return looseBall(football,plan.team,players,shot.rimX,range,energy,plan.secondChance);
 }
 
-type Possession=Tactics & ReturnType<typeof attempt> & {start:number;end:number;contact:number};
+type Possession=Tactics & ReturnType<typeof attempt> & {
+  start:number;end:number;contact:number;recovery?:Recovery;
+};
 
 function buildFixture(football:boolean,round:number){
   const pace=possessionSeconds(football);
@@ -175,7 +169,8 @@ function buildFixture(football:boolean,round:number){
       restart?1:Math.floor(random()*3);
     const plan:Tactics={team,variant,secondChance,retained:false};
     const shot=attempt(football,round,turn,plan);
-    plan.retained=recoverAttack(football,plan,turn,shot,random());
+    const recovery=recoveryFor(football,plan,turn,shot,random());
+    plan.retained=recovery?.pickup.slot===team*2;
     const segmentEnd=!football&&start<practice?practice:finalWhistle;
     const remaining=segmentEnd-start;
     const desired=pace*(secondChance ? .88 : chasing ? .93 : restart ? 1.19 : 1.04)+random()*.44;
@@ -185,7 +180,7 @@ function buildFixture(football:boolean,round:number){
     else if(remaining-duration<pace*.88)duration=remaining/2;
     const end=duration===remaining?segmentEnd:start+duration;
     const contact=end-(period-3.45)*pace/period;
-    plays.push({...plan,...shot,start,end,contact});
+    plays.push({...plan,...shot,start,end,contact,recovery});
     if(shot.scored)score[team]+=shot.points;
     restart=shot.scored;
     secondChance=plan.retained;
@@ -238,7 +233,17 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   const jump = football || t < 2.25 || t > 2.95 ? 0 : Math.sin((Math.PI * (t - 2.25)) / 0.7) * 10;
   // A missed basket comes back above the receiver's hands. Reserve the
   // same lift in the camera bounds, the sprite and the ball contact.
-  const reboundLift=!football&&!scored?12*pulse(3.83,4.49):0;
+  const recovery=current.recovery;
+  const elapsed=(t-3.45)/tempo;
+  const pickup=recovery?.seconds??0;
+  const collected=!!recovery&&elapsed+1e-8>=pickup;
+  const rise=!football&&recovery?pulse(3.45+pickup-.29,3.45+pickup+.29):0;
+  const reboundLift=12*rise;
+  if(recovery&&elapsed>=0&&!present){
+    for(const chase of [recovery.pickup,recovery.challenger]){
+      players[chase.slot]=chasePosition(chase,pickup,elapsed,1.05/tempo,players[chase.slot]);
+    }
+  }
   // Reserve headroom at the far baseline before projecting ball contacts.
   // Keep the inbound line fixed and preserve spacing between the four lanes.
   const ceiling = Math.ceil(31 * size / pitch) + 1;
@@ -260,7 +265,7 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   const pass = passer === shooter ? 0 : clamp((t - 1) / 0.75),
     shot = clamp((t - 2.6) / 0.85),
     recover = clamp((t - 3.45) / 1.05);
-  const collected=!football&&!scored&&t>=4.16;
+
   const owner = collected ? receiver : t < 2.6 && passer === shooter ? passer : t < 1 ? passer : t < 1.75 ? -1 : t < 2.6 ? shooter : t < period ? -1 : receiver;
   const phase =
     t < 1
@@ -293,15 +298,23 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
       Math.sin(Math.PI * shot) * arc -
       Math.abs(Math.sin(2 * Math.PI * recover)) * (football ? 3 : 12) * (1 - recover);
   }
-  if(!football&&!scored&&t>=3.45){
-    const flight=clamp((t-3.45)/.71);
-    const reachUp=8*pulse(3.83,4.49);
-    bx=mix(rimX,d.x,flight);
-    ground=mix(team?261:43,d.ground,flight);
-    by=mix(rimY,d.y-reboundLift-reachUp,flight)-19*Math.sin(Math.PI*flight);
+  if(recovery&&elapsed>=0){
+    // Use the pickup point until contact. After that the same ball
+    // stays attached to the owner's boot or raised hands through landing.
+    const f=clamp(elapsed/pickup);
+    const travel=football?f*(1.48-.48*f):f;
+    const dest=collected||present?d:{
+      x:recovery.pickup.feet.x+Math.min(reach,17),
+      ground:mix(recovery.pickup.feet.y,287,1-stretch),
+      y:mix(recovery.pickup.feet.y,287,1-stretch)-hand,
+    };
+    bx=mix(rimX,dest.x,travel)+recovery.bend*Math.sin(Math.PI*f);
+    ground=mix(team?261:43,dest.ground,travel);
+    const lift=football?Math.abs(Math.sin(2*Math.PI*f))*7*(1-f):19*Math.sin(Math.PI*f);
+    by=mix(rimY,dest.y-reboundLift-8*rise,travel)-lift;
   }
   return {
-    points,keeperX,
+    points,keeperX,collected,
     reboundLift,
     players,
     tempo,
