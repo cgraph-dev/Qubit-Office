@@ -17,7 +17,9 @@ export const loungerRows=rescuePosts.map((post,i)=>{
     const beds=[centre-32,centre,centre+32].filter(x=>
       y+52<surfY(x)&&volleyCourts.every(cx=>Math.abs(cx-x)>60));
     if(!beds.length)return [];
-    const feet=y+20;
+    // The final inner row shares the ten-unit runner to the racks.
+    // Leave four units of sand beyond the cushions before its edge.
+    const feet=y+(y===1380 && (i===1 || i===2)?24:20);
     const seats=beds.flatMap(x=>[x-8,x+8].map(u=>[u,y+8] as const));
     const end=lane<centre?beds[beds.length-1]+8:beds[0]-8;
     return [{beds,y,feet,end,seats}];
@@ -146,13 +148,24 @@ export const marketWalk=[sandGates[0],marketAisle,sandGates[sandGates.length-1],
 // Shared by the pier rail openings, deck renderer and pedestrian graph.
 // The aisle runs between consecutive piles at y=1426 and y=1442.
 export const surfLanding={aisle:1432,half:136,rear:1406,front:1442};
+// A three-cell landing approach separates a seated pair from through traffic.
+function benchSpurs([x,y]:readonly [number,number],aisle:number){
+  return [-4,0,4].map(dx=>[x+dx,aisle,x+dx,y]);
+}
 export const surfBays=[-1,1].map(side=>{
   const at=(d:number)=>pierAxis+side*d;
-  const {aisle}=surfLanding;
+  const {aisle,half}=surfLanding;
   const seat=[at(80),aisle-16] as const;
   const racks=[at(48),at(112)];
-  return {side,seat,racks,light:[at(24),aisle-14] as const,
-    paths:[[pierAxis,aisle,at(128),aisle],[...seat,seat[0],aisle]]};
+  const mat=loungerRows[side<0?1:2];
+  // Stay inland around the western pocket of wet sand. On the eastern
+  // return keep the full mat width outside the end of the board rack.
+  const bend=at(half+(side<0?16:12));
+  const link=[mat.lane,mat.bottom,bend,mat.bottom,bend,aisle,at(half),aisle];
+  return {side,seat,racks,light:[at(24),aisle-14] as const,link,
+    paths:[link,[pierAxis,aisle,at(half),aisle],
+      [pierAxis,aisle+4,at(half-8),aisle+4,at(half-8),aisle],
+      ...benchSpurs(seat,aisle)]};
 });
 // Approach chairs from the sides of each parasol. Adjacent tables share
 // one approach, so no route threads through the table or a seated guest.
@@ -204,8 +217,15 @@ export const marketPassing=[-4,4].flatMap(d=>[
   ...[marketAisle,promenadeY].map(y=>[sandGates[0],y+d,sandGates.at(-1)!,y+d]),
   ...sandGates.map(x=>[x+d,1016,x+d,promenadeY]),
 ]);
+// Route on the timber itself. Keeping these paths in deckPaths avoids
+// painting a stone sidewalk down the pier and into the sea.
+export const pierWalks=[
+  ...[-4,0,4].map(dx=>[pierAxis+dx,promenadeY,pierAxis+dx,pierEnd]),
+  ...[pierEnd-4,pierEnd].map(y=>[pierAxis-36,y,pierAxis+36,y]),
+  ...lookoutSeats.flatMap(seat=>benchSpurs(seat,pierEnd-4)),
+];
 // Decks and beach approaches own their surfaces and lighting.
-export const deckPaths=[...marketPassing,...duneAisles.flatMap(g=>g.paths),...loungerRows.flatMap(g=>g.paths),...surfBays.flatMap(b=>b.paths),...cafePaths,...courtLandings.flatMap(b=>b.paths)];
+export const deckPaths=[...pierWalks,...marketPassing,...duneAisles.flatMap(g=>g.paths),...loungerRows.flatMap(g=>g.paths),...surfBays.flatMap(b=>b.paths),...cafePaths,...courtLandings.flatMap(b=>b.paths)];
 export const southSeats=[
   [4876,1032],[5096,1032],[5304,1032],[5524,1032],
   ...lookoutSeats,
@@ -218,8 +238,6 @@ export const southWalks=[
   ...parkWalks.map(y=>[crossings[0],y,crossings[2],y]),
   marketWalk,
   ...deckPaths,
-  [pierAxis,1184,pierAxis,pierEnd],
-  ...lookoutSeats.map(([x,y])=>[pierAxis,pierEnd,x,pierEnd,x,y,pierAxis,y]),
   ...southSeats.slice(0,4).map(([x,y])=>[x,y,x,1016]),
 ];
 export function surfY(x:number){

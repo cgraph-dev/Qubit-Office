@@ -1847,4 +1847,11 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Add passing space at all five market gates and individual rear approaches to both sides of each bench. Check all 16 exit-to-bench routes and 16 seating positions. Both TypeScript projects and 493 tests in 27 suites passed.
 - [x] Separate the west and centre capture names. Inspected 24 day/night pairs, 28 motion and weather frames and six volleyball rally frames.
 - [x] Chrome desktop clicks and emulated taps reached the selected left and right places at each court from the market. Retried after the initial concurrent capture timed out on the splash screen. Corrected the centre-only assertion after touch selected a right seat. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/marketFlow.zip.
-- [ ] Continue along the surf landing and lookout, including clearance where the beach mats meet the shore. Physical devices and exhaustive island-wide coverage remain open.
+- [x] Continue along the surf landing and lookout. See below.
+
+### 2026-12-30 · Surf landing and lookout
+- [x] Connect both inner mats to the board racks. Keep the mat edge four units off the cushions after the initial render exposed contact. Check both new links against the wave line, including their shoulders.
+- [x] Route passing traffic along the timber pier and away from seated guests. Finish the side thresholds, front rails and lookout guide lights.
+- [x] 495 tests passed across 27 suites. Both TypeScript projects passed. Inspected the approach bends, rack thresholds, lit lookout, pier reflections, weather samples and chart. The chart hit checks passed.
+- [x] Chrome click and touch emulation reached opposite halves of all four benches. The visitor started on the two mat bends and on the pier. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/surfFlow.zip.
+- [ ] Review the eastern dune approach and parkway return for path, planting and lamp clearance. Physical devices and exhaustive island-wide coverage remain open.

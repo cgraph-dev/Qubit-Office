@@ -577,3 +577,43 @@ it('approaches all sixteen spectator positions from behind without crossing a se
     }
   }
 });
+
+it('links the two inner mats to the surf decks on dry sand without backtracking',async()=>{
+  const {surfBays,surfLanding,loungerRows}=await import('./southBeachPlan');
+  for(const {link,seat,side} of surfBays){
+    const row=loungerRows[side<0?1:2];
+    expect(link.slice(0,2)).toEqual([row.lane,row.bottom]);
+    expect(row.bottom-5-row.rows.at(-1)!.y-15).toBeGreaterThanOrEqual(4);
+    expect(link.slice(-2)).toEqual([pierAxis+side*surfLanding.half,surfLanding.aisle]);
+    for(let i=2;i<link.length;i+=2){
+      const dx=link[i]-link[i-2],dy=link[i+1]-link[i-1];
+      for(let j=0;j<=Math.abs(dx)+Math.abs(dy);j++){
+        const x=link[i-2]+j*Math.sign(dx),y=link[i-1]+j*Math.sign(dy);
+        // Include the five-unit shoulder, even at a concave stretch of coast.
+        expect(waveLine.some(p=>Math.abs(p.x-x)<28 && Math.hypot(p.x-x,p.y-y)<28),[x,y].join()).toBe(false);
+      }
+    }
+    const route=directions(row.lane*2,row.bottom*2,seat[0]*2,seat[1]*2);
+    expect(route.slice(-2)).toEqual(seat.map(v=>v*2));
+    expect(route.every((n,i)=>i%2?n>=row.bottom*2:(n/2-pierAxis)*side>0)).toBe(true);
+  }
+});
+
+it('provides clear routes to both halves of each surf and lookout bench and three paths along the pier',async()=>{
+  const {lookoutSeats,surfBays,surfLanding,promenadeY}=await import('./southBeachPlan');
+  const {walking}=await import('./harbor');
+  const {seatApproach}=await import('./map');
+  for(let y=promenadeY;y<=pierEnd;y+=4)for(const d of [-4,0,4])
+    expect(walking.walkable((pierAxis+d)/4,y/4)).toBe(true);
+  for(const [x,y] of [...lookoutSeats,...surfBays.map(b=>b.seat)]){
+    for(const side of [-1,1] as const){
+      const bench=[x*2,y*2] as const;
+      const goal=seatApproach({bench,side},walking);
+      expect(goal).toEqual([bench[0]+side*8,bench[1]]);
+      const aisle=y>surfLanding.front?pierEnd-4:surfLanding.aisle;
+      const path=directions(goal[0],aisle*2,...goal);
+      expect(path.slice(-2)).toEqual(goal);
+      expect(path.every((n,i)=>i%2||n===goal[0])).toBe(true);
+    }
+  }
+});
