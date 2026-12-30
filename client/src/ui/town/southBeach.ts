@@ -15,7 +15,7 @@ import { coconut } from './palm';
 import { drawStall, beachCounters, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
-import { marketExits, promenadeY, promenadeEdge, tideLine, northTide, sandEdge, capeTufts, beachSand, pierEnd, pierTop, lookoutPiles, palmFeet, duneAisles, loungerRows, courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, duneGrassFits, duneShades, marketPalms, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
+import { duneVerge, duneLoop, duneDeck, duneLanterns, marketExits, promenadeY, promenadeEdge, tideLine, northTide, sandEdge, capeTufts, beachSand, pierEnd, pierTop, lookoutPiles, palmFeet, duneAisles, loungerRows, courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, duneGrassFits, duneShades, marketPalms, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
@@ -131,42 +131,54 @@ function rescueChair(c:C,x:number,y:number){
   c.restore();
 }
 
-// A single compound stroke keeps the shared fork free of end caps.
-// The sidewalk paints over the inland ends, so even the diagonal mats
-// meet its curve without crossing the paving.
-function duneAccess(c:C){
-  const paths=new Path2D(),mats=new Path2D();
-  const {oval}=tools(c);
+function wovenRunner(c:C,runners:Path2D){
   c.save();
-  c.lineJoin=c.lineCap='round';
-  for(const {mat,trail} of duneAisles){
-    const [x,y,u,v]=trail;
-    paths.moveTo(x,y);
-    for(let i=2;i<trail.length;i+=2)paths.lineTo(trail[i],trail[i+1]);
-    if(!mat)continue;
-    const k=32/Math.hypot(u-x,v-y);
-    mats.moveTo(x,y);mats.lineTo(x+(u-x)*k,y+(v-y)*k);
+  c.lineJoin='round';c.lineCap='butt';
+  for(const [w,tint] of [[10,'#915c3a'],[9,'#327875'],[7,'#c28752']] as const){
+    c.lineWidth=w;c.strokeStyle=tint;c.stroke(runners);
   }
-  for(const [w,color] of [[11,'#aa653523'],[9,'#ffecb259']] as const){
-    c.strokeStyle=color;c.lineWidth=w;c.stroke(paths);
-  }
-  for(const {trail} of duneAisles){
-    for(let i=2;i<trail.length;i+=2){
-      const x=trail[i-2],y=trail[i-1],dx=trail[i]-x,dy=trail[i+1]-y;
-      const len=Math.hypot(dx,dy);
-      for(let d=3;d<len;d+=5){
-        const offset=d%2?1:-1;
-        const u=x+(dx*d-dy*offset)/len,v=y+(dy*d+dx*offset)/len;
-        oval(u,v,1.3,.85,'#ae653c52');oval(u,v+.6,1,.4,'#fff6c9bf');
-      }
-    }
-  }
-  c.lineCap='butt';
-  for(const [w,color] of [[11,'#946545'],[10,'#317c79'],[8,'#b67c52']] as const){
-    c.lineWidth=w;c.strokeStyle=color;c.stroke(mats);
-  }
-  c.setLineDash([2.4,.6]);c.strokeStyle='#f4d296';c.stroke(mats);
+  c.lineWidth=7;c.setLineDash([1.65,.35]);
+  c.strokeStyle='#f6d79e';c.stroke(runners);
+  c.setLineDash([1.65,4.35]);c.strokeStyle='#e6b16b';c.stroke(runners);
   c.restore();
+}
+
+// Everything joins in one stroke before the stone paving is painted.
+// Only the two short seat spurs at each umbrella remain bare sand.
+function duneAccess(c:C){
+  const paths=new Path2D();
+  const {oval,box}=tools(c);
+  const {x,top,front,half,entry}=duneDeck;
+  paths.moveTo(x,entry);paths.lineTo(x,top);
+  // The shared fork and the last row of seats are already on the loop.
+  const spurs=duneAisles.filter(g=>g.mat).map(({trail})=>
+    trail.at(-1)===entry?trail.slice(0,-2):trail);
+  const perimeter=[...spurs[0],...duneLoop.slice(2)];
+  for(const trail of [perimeter,...spurs.slice(1)]){
+    paths.moveTo(trail[0],trail[1]);
+    for(let i=2;i<trail.length;i+=2)paths.lineTo(trail[i],trail[i+1]);
+  }
+  wovenRunner(c,paths);
+  // All ten feet are on the inland side of the mat.
+  for(const {seats} of duneAisles)for(const [u,v] of seats){
+    for(const d of [-1,1])oval(u/2+d,v/2+9+d,1,1.35,'#9b5b3c58');
+  }
+  box(x-half+2,top+3,half*2,front-top+1,'#68373855');
+  box(x-half,top,half*2,front-top+1,ink);
+  jettyBoards(c,x,top,front,half*2);
+  deckThreshold(c,x,top,12);
+  for(const d of [-1,1]){
+    const edge=x+d*(half-2);
+    box(edge-1,top,2,front-top,ink);
+    box(edge-.6,top,1,front-top,'#faba74');
+    gardenFence(c,Math.min(edge,edge+14*d),Math.max(edge,edge+14*d),front-4);
+    bed(c,edge+(d<0?-15:3),front-10,12,d<0?1:2);
+  }
+  for(const [u,v] of duneLanterns){
+    oval(u+1,v,3,1.5,'#60363b55');
+    box(u-1.6,v-5,3.2,6,ink);box(u-1,v-4,1.5,4,'#c17e49');
+    pierLantern(c,u,v);
+  }
 }
 
 // Stroke all the mat backings first so the end of a roll never seals
@@ -179,15 +191,7 @@ function beachAccess(c:C){
     const link=surfBays.find(b=>b.link[0]===lane)?.link;
     if(link)for(let i=2;i<link.length;i+=2)runners.lineTo(link[i],link[i+1]);
   }
-  c.save();
-  c.lineJoin='round';c.lineCap='butt';
-  for(const [w,tint] of [[10,'#915c3a'],[9,'#327875'],[7,'#c28752']] as const){
-    c.lineWidth=w;c.strokeStyle=tint;c.stroke(runners);
-  }
-  c.lineWidth=7;c.setLineDash([1.65,.35]);
-  c.strokeStyle='#f6d79e';c.stroke(runners);
-  c.setLineDash([1.65,4.35]);c.strokeStyle='#e6b16b';c.stroke(runners);
-  c.restore();
+  wovenRunner(c,runners);
   for(const {lane,bottom,rows} of loungerRows){
     deckThreshold(c,lane,pierTop,10);
     const link=surfBays.find(b=>b.link[0]===lane)?.link;
@@ -288,6 +292,11 @@ export function southBeachGround(c:C){
   c.restore();
   capeGrass(c);
   duneAccess(c);
+  for(const [x,y,u,v] of duneVerge){
+    hedge(c,x,y,u,v);
+    gardenFence(c,u-6,u+6,v+5);
+  }
+  bed(c,5596,991,18,1);
   for(const {x,y,h,lean} of palmFeet)coconut(c,x,y,h,lean,0);
   for(const [i,{x,y}] of duneShades.entries())parasol(c,x,y,3+i*3);
   // The parkway and paths are painted later. Fit the full silhouettes,
@@ -559,6 +568,7 @@ export function southBeachDeck(c:C){
 export function beachLights(c:C,night:number){
   c.save();
   c.scale(2,2);
+  if(visible(c,740))for(const [x,y] of duneLanterns)lamp(c,x,y-6,17,night*.78);
   if(visible(c,1030)){
     for(const row of marketExits)for(const {x,width,start} of row)
       for(const d of [-1,1])lamp(c,x+d*(width/2+1),start-.5,8,night*.6);

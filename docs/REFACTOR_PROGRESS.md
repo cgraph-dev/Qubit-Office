@@ -1854,4 +1854,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Route passing traffic along the timber pier and away from seated guests. Finish the side thresholds, front rails and lookout guide lights.
 - [x] 495 tests passed across 27 suites. Both TypeScript projects passed. Inspected the approach bends, rack thresholds, lit lookout, pier reflections, weather samples and chart. The chart hit checks passed.
 - [x] Chrome click and touch emulation reached opposite halves of all four benches. The visitor started on the two mat bends and on the pier. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/surfFlow.zip.
-- [ ] Review the eastern dune approach and parkway return for path, planting and lamp clearance. Physical devices and exhaustive island-wide coverage remain open.
+- [x] Review the eastern dune approach and parkway return. See below.
+
+### 2026-12-30 · Eastern dunes and parkway return
+- [x] Join all five parasol groups to the paved return and timber deck. Route to ten loungers and four independent bench positions. Separate hedges and fence ends from the walk.
+- [x] Move two lights, join the northern turn and clear the fourth lounger after the first checks. 498 tests passed across 27 suites. Both TypeScript projects passed.
+- [x] Inspect day and night views, motion, weather samples and the chart. Chrome clicks reached both left seats and emulated taps both right seats. Saved 121 captures and logs in ~/Projects/Qubit-City-Review/map-audit/verges/duneFlow.zip.
+- [ ] Continue north at the eastern headland crossing and lake promenade. Physical devices and exhaustive island-wide coverage remain open.

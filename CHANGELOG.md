@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As cinco áreas de guarda-sóis na curva leste agora formam um circuito iluminado com acesso ao novo deque de descanso. As cercas vivas acompanham a curva da avenida.
 - As passadeiras de praia agora chegam às duas laterais do deque de surfe. O píer ganhou espaço para cruzamentos, guias luminosas e acesso individual aos assentos do mirante.
 - O mercado da praia ganhou oito saídas iluminadas para o calçadão. Cada lugar nos bancos das quatro quadras de vôlei agora tem acesso por trás do assento.
 - O resort e a enseada ganharam 80 lugares para sentar. O píer de pesca agora tem passagem lateral, iluminação refletida na água e acesso pelos dois lados.

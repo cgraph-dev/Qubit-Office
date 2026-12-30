@@ -617,3 +617,54 @@ it('provides clear routes to both halves of each surf and lookout bench and thre
     }
   }
 });
+
+it('keeps the continuous dune mat clear of planted banks, lights, loungers and high water',async()=>{
+  const {duneLoop,duneLanterns,duneLights,duneGrassFits}=await import('./southBeachPlan');
+  const line=track('M'+duneLoop.slice(0,2).join(' ')+duneLoop.slice(2).map((u,i)=>(i%2?' ':' L')+u).join(''));
+  for(const {x,y} of line){
+    const tag=x.toFixed(1)+','+y.toFixed(1);
+    expect(duneGrassFits(x,y),tag).toBe(false);
+    expect(waveLine.every(p=>Math.abs(p.x-x)>29||Math.hypot(p.x-x,p.y-y)>29),tag).toBe(true);
+    for(const [u,v] of [...duneLanterns,...duneLights])
+      expect(Math.hypot(u-x,Math.max(0,y-v,v-11-y)),tag).toBeGreaterThan(8);
+    for(const shade of duneShades){
+      expect(Math.hypot(Math.max(0,Math.abs(shade.x-x)-13),Math.max(0,shade.y-8-y,y-shade.y-15)),tag).toBeGreaterThan(5);
+    }
+  }
+});
+
+it('fits the parkway hedge and fence ends between the two curbs',async()=>{
+  const {duneVerge,dunePaving}=await import('./southBeachPlan');
+  const path=track('M'+dunePaving.slice(0,2).join(' ')+dunePaving.slice(2).map((u,i)=>(i%2?' ':' L')+u).join(''));
+  for(const [x,y,u,v] of duneVerge){
+    for(const pt of track('M'+x+' '+y+' L'+u+' '+v)){
+      expect(pt.x-5552).toBeGreaterThan(30);
+      expect(path.every(p=>Math.hypot(p.x-pt.x,p.y-pt.y)>17)).toBe(true);
+    }
+    expect(path.every(p=>Math.hypot(p.x-u,p.y-v-5)>18)).toBe(true);
+  }
+});
+
+it('links the dune landing to the market and all ten loungers with independent bench approaches',async()=>{
+  const {duneDeck,duneBenches,duneSeats,duneLoop}=await import('./southBeachPlan');
+  const {walking,benches}=await import('./harbor');
+  const {seatApproach}=await import('./map');
+  for(let i=0;i<duneLoop.length;i+=2)
+    expect(walking.walkable(duneLoop[i]/4,duneLoop[i+1]/4)).toBe(true);
+  for(const [x,y] of duneBenches){
+    const bench=benches.find(([u,v])=>u===2*x && v===2*y)!;
+    expect(bench).toBeDefined();
+    for(const side of [-1,1] as const){
+      const target=seatApproach({bench,side},walking);
+      expect(target).toEqual([x*2+8*side,y*2]);
+      const path=directions(5640*2,1016*2,...target);
+      expect(path.slice(-2)).toEqual(target);
+    }
+  }
+  for(const seat of duneSeats){
+    const path=directions(duneDeck.x*2,duneDeck.entry*2,...seat);
+    expect(path.slice(-2)).toEqual(seat);
+    for(let i=0;i<path.length-2;i+=2)
+      expect(duneSeats.some(([x,y])=>x===path[i]&&y===path[i+1])).toBe(false);
+  }
+});

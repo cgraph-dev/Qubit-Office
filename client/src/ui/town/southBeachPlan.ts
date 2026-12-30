@@ -59,7 +59,10 @@ const snap=(n:number)=>4*Math.round(n/4);
 export const dunePaving=[5896,192,...Array.from({length:57},(_,i)=>{
   const {x,y}=dunePoint(i/64,28);
   return [x,y];
-}).flat(),5616,832,5616,928,5640,972,5640,1016];
+}).flat(),
+  // Ease off the parkway parallel before turning towards the market.
+  5620,808,5618,812,5616,820,5616,912,5616,924,5617,930,
+  5620,936,5636,964,5639,971,5640,978,5640,1016];
 export const duneWalk=dunePaving.map(snap);
 export const duneLights=[
   [5908,224],[5908,308],
@@ -67,7 +70,7 @@ export const duneLights=[
     const {x,y}=dunePoint(t,40);
     return [Math.round(x),Math.round(y)];
   }),
-  [5628,866],[5628,920],[5652,980],
+  [5628,866],[5636,942],[5652,992],
 ];
 export const dunePalms=[
   {x:east+52,y:260,h:22},{x:east+54,y:338,h:24},
@@ -91,7 +94,7 @@ const duneEntries=[
 ];
 export const duneAisles=duneShades.map(({x,y},i)=>{
   const approach=duneEntries[i];
-  const lane=approach[approach.length-2],feet=y+20;
+  const lane=approach[approach.length-2],feet=y+24;
   const seats=[x-8,x+8].map(u=>[2*u,2*(y+8)] as const);
   const trail=[...approach];
   if(trail.at(-1)!==feet)trail.push(lane,feet);
@@ -99,6 +102,31 @@ export const duneAisles=duneShades.map(({x,y},i)=>{
   return {trail,seats,mat:approach.length>2,paths:[trail,...seats.map(([u,v])=>[u/2,feet,u/2,v/2])]};
 });
 export const duneSeats=duneAisles.flatMap(g=>g.seats);
+
+// Join the foot of each group on dry sand. The middle pair already
+// share a path along the fork, so enter the third row from its east end.
+const toes=duneAisles.map(a=>a.trail.slice(-2));
+export const duneLoop=[
+  ...toes[0],5900,772,5892,792,5876,808,...toes[1],
+  5824,808,5824,852,...toes[2],5776,864,5768,880,5764,888,...toes[3],
+  5728,904,5708,912,...toes[4],5616,912,
+];
+export const duneDeck={x:5696,top:924,half:32,front:952,entry:912};
+export const duneBenches=[-16,16].map(dx=>[duneDeck.x+dx,duneDeck.front-8] as const);
+export const duneLandingPaths=[
+  [duneDeck.x,duneDeck.entry,duneDeck.x,duneDeck.top+4],
+  [duneDeck.x-20,duneDeck.top+4,duneDeck.x+20,duneDeck.top+4],
+  ...duneBenches.flatMap(seat=>benchSpurs(seat,duneDeck.top+4)),
+];
+// Shelter the narrow strip between the parkway and its seaward walk.
+// Step the planting out with the two converging curbs.
+export const duneVerge=[
+  [5590,834,5590,875],[5590,890,5590,927],[5592,940,5604,970],
+] as const;
+export const duneLanterns=[
+  [5911,786],[5889,825],[5840,846],[5801,877],[5783,899],[5750,917],
+  ...[-1,1].map(d=>[duneDeck.x+d*(duneDeck.half-2),duneDeck.front-2]),
+];
 // The headland and beach share a vertical tangent at the crossing.
 export const eastCape='C5904 66.857 5952 78 5952 156 ';
 export const eastTide='C5952 228 5954 300 5954 374 C5954 484 5952 570 5952 636 ';
@@ -225,9 +253,10 @@ export const pierWalks=[
   ...lookoutSeats.flatMap(seat=>benchSpurs(seat,pierEnd-4)),
 ];
 // Decks and beach approaches own their surfaces and lighting.
-export const deckPaths=[...pierWalks,...marketPassing,...duneAisles.flatMap(g=>g.paths),...loungerRows.flatMap(g=>g.paths),...surfBays.flatMap(b=>b.paths),...cafePaths,...courtLandings.flatMap(b=>b.paths)];
+export const deckPaths=[duneLoop,...duneLandingPaths,...pierWalks,...marketPassing,...duneAisles.flatMap(g=>g.paths),...loungerRows.flatMap(g=>g.paths),...surfBays.flatMap(b=>b.paths),...cafePaths,...courtLandings.flatMap(b=>b.paths)];
 export const southSeats=[
   [4876,1032],[5096,1032],[5304,1032],[5524,1032],
+  ...duneBenches,
   ...lookoutSeats,
   ...surfBays.map(b=>b.seat),
 ] as const;
@@ -333,9 +362,11 @@ export const northTide=tideLine.slice(0,northSteps+1);
 
 // Reserve the whole tuft (blades and shadow) against walking surfaces.
 // Use projected distance, including the round ends at the fork.
-const duneRoutes=[dunePaving,...duneAisles.map(a=>a.trail)];
+const duneRoutes=[dunePaving,duneLoop,...duneAisles.map(a=>a.trail)];
 export function duneGrassFits(x:number,y:number){
   if([...dunePalms,...duneShades].some(p=>Math.hypot(p.x-x,p.y-y)<50))return false;
+  if(Math.abs(x-duneDeck.x)<duneDeck.half+20 && y>=duneDeck.entry-10 && y<duneDeck.front+16)return false;
+  if(duneLanterns.some(([u,v])=>Math.hypot(u-x,v-y)<20))return false;
   if(duneLights.some(([u,v])=>Math.hypot(u-x,v-y)<24))return false;
   for(const path of duneRoutes){
     for(let i=2;i<path.length;i+=2){
