@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O farol da marina ganhou uma base de pedra e jardins baixos. As trilhas dos mirantes agora fazem curvas suaves e as ondas acompanham a costa até a praia.
 - O caminho dos jardins ao clube náutico ganhou canteiros, cercas e iluminação. Rochas e ondas acompanham a costa e as copas respeitam a margem.
 - As margens do canal dos jardins ganharam curvas suaves, rochas, vegetação e ondas. As pontes levadiças ganharam eixos e reflexos, e a boia saiu da rota dos iates.
 - As duas paradas da balsa ganharam passarelas mais largas e luzes de embarque. A curva da orla acompanha o caminho da mansão e o cais de carga ganhou guarda-corpos.

@@ -1827,4 +1827,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Share the three coastal curves with the shoals and wave passes. Check the crown and shadow against the exposed bank while allowing trees across the inland turf seam.
 - [x] Drop duplicate gravel passes at the marina approaches and reserve both planted borders before placing trees. Keep the existing walking grid and bench identities.
 - [x] 474 tests passed in 26 suites, including the new coast and path separation regression. Both TypeScript projects passed. Reviewed 26 day/night pairs, six wave phases and 32 weather and motion captures in ~/Projects/Qubit-City-Review/map-audit/verges/clubPass.zip.
-- [ ] Continue around the eastern beacon, pier returns and beach approach. Physical devices and exhaustive island-wide visual coverage remain open.
+- [x] Continue around the eastern beacon, pier returns and beach approach. See below.
+
+### 2026-12-30 · Lighthouse cape and beach returns
+- [x] Join the lighthouse bank to the bluff. Follow the shared bank with rock beds and surf. Keep the tidal platform on the offshore tower and use a stone foundation at the land entrance.
+- [x] Add low gardens and lighting, finish all four slip junctions and the two resort thresholds. Rounded both lookout routes after the first capture exposed sharp turns beside the benches.
+- [x] 489 tests passed across 27 focused suites and both TypeScript projects passed. Reviewed Chrome day/night, motion, weather, wave and rotating lens captures. The archive contains 99 frames at ~/Projects/Qubit-City-Review/map-audit/verges/beaconPass.zip.
+- [ ] Continue along the resort promenade through the fishing pier and sand entrances. Physical devices and exhaustive island-wide coverage remain open.
