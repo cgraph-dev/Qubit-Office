@@ -145,7 +145,7 @@ it('fits the north pair between the preceding arrows and the suburban zebra',()=
 
 it('centres eastern markings on actual straight lanes and keeps arrows clear of crossings',()=>{
   const centre=circuitDividers.split(/(?=M)/).flatMap(track);
-  expect(campusZebras).toHaveLength(20);
+  expect(campusZebras).toHaveLength(24);
   expect(campusPairs).toHaveLength(29);
   for(const p of [...campusPairs,...campusZebras]){
     for(const delta of [-7,0,7]){

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Quatro novas faixas ligam os estacionamentos laterais ao estádio. As travessias ganharam iluminação, e as setas e placas agora acompanham o sentido dos veículos em cada corredor.
 - O aeroporto ganhou quatro bancos iluminados e um caminho entre os estacionamentos até as duas faixas do estádio. As entradas de veículos têm setas e linhas de parada antes das travessias.
 - O estádio ganhou portas de vidro, iluminação na entrada e áreas de descanso. Duas passagens ligam as faixas de pedestres ao passeio da marina. As quadras de tênis têm portões numerados e acesso aos dois lugares de cada banco.
 - O mirante no cabo ganhou dois bancos e lanternas. A iluminação acompanha as bordas do passeio, com jardins nas entradas do lago e piso tátil nas travessias. A seta do visitante sai da frente dos bancos ao se aproximar.

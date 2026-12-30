@@ -2,13 +2,14 @@ import { fittedRuns } from './roadMarkings';
 import { track } from './streetTrack';
 import { circuitDividers, lookoutGates } from './expansion';
 import { beachTurns, crossings } from './southBeachPlan';
-import { lakeCrossings, lakeEnds, ringSouth, stadiumCentre, stadiumCrosswalks } from './stadiumPlan';
+import { sideCrossings, lakeCrossings, lakeEnds, ringSouth, stadiumCentre, stadiumCrosswalks } from './stadiumPlan';
 
 // In road coordinates +x follows the street, +y is its right-hand lane.
 // A single station controls the stripes, stop lines and divider exclusion.
 const row=(xs:readonly number[],y:number,vertical=false)=>xs.map(x=>({x,y,vertical}));
 const mid=stadiumCentre.y;
 export const campusZebras=[
+  ...sideCrossings,
   ...row(stadiumCrosswalks,mid-300),...row(stadiumCrosswalks,ringSouth),
   ...row([2684,3880],mid),...row(lookoutGates,16),...row([4160,4428],364),
   ...row(lakeEnds,192,true),...row(lakeCrossings,272),

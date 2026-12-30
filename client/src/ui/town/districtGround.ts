@@ -10,7 +10,7 @@ import { campusParking } from './parkingPlan';
 import { dunePaving, duneWalk, marketWalk, deckPaths } from './southBeachPlan';
 import { expressArrows } from './roadMarkings';
 import { terminalY,terminalCrossings,airportStop } from './terminalPlan';
-import { arrivalPaths, plazaGardens, plazaLights, fanSeats, fanPaths, tennisSeatPaths, capeLookout, promenadeBeds, promenadeGroves, tennisGates, seaWalk, seaPaving, seaTerrace, lakeCourts, lakeRim, stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate, lakeSpine, lakeDeckPaths } from './stadiumPlan';
+import { sideLanterns, sideApproaches, sidePaths, arrivalPaths, plazaGardens, plazaLights, fanSeats, fanPaths, tennisSeatPaths, capeLookout, promenadeBeds, promenadeGroves, tennisGates, seaWalk, seaPaving, seaTerrace, lakeCourts, lakeRim, stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate, lakeSpine, lakeDeckPaths } from './stadiumPlan';
 import { edgedWalk } from './walkEdges';
 import { railing, campusYards, hedge, gardenFence, grove } from './gardenStreets';
 import { coastalWaves, southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
@@ -121,7 +121,7 @@ export function districtGround(layers: StreetLayer[]) {
       walks.moveTo(x,668);walks.lineTo(x,end);
       continue;
     }
-    if(tennisGates.includes(line)){
+    if(sidePaths.includes(line)||tennisGates.includes(line)){
       porches.moveTo(line[0],line[1]);porches.lineTo(line[2],line[3]);continue;
     }
     if(line===seaWalk){walks.addPath(new Path2D(seaPaving));continue;}
@@ -514,6 +514,17 @@ export function districtGround(layers: StreetLayer[]) {
     // Reserve the entire crossing and turning envelope before painting any
     // centre lines. The parking spur used to be hidden under the road fill.
 
+    // The square concourse and round kerb diverge slightly near the bends.
+    // Carry the paving across the resulting slivers behind the tactile strips.
+    for(const {ring,inner} of sideApproaches){
+      const dir=Math.sign(inner-ring);
+      c.fillStyle=paving;
+      c.fillRect(ring+dir*19,stadiumCentre.y-101,dir*22,202);
+    }
+    for(const [x,y] of sideLanterns){
+      box(x-1.6,y-5,3.2,6,'#233c4d');
+      pierLantern(c,x,y);
+    }
     stadiumCrossings(c);
     for(const lot of campusParking)paintParking(c,lot);
     airportParking(c);

@@ -4,7 +4,7 @@ import { tools } from '../../world/render/drawingTools';
 import { pierLantern } from './gardenWater';
 import { gardenFence, hedge } from './gardenStreets';
 import { sidewalkStone } from './streetMaterials';
-import { arrivalSeats, plazaLights, fanSeats, sportsSeats, sportsLanterns, tennisCentres, tennisGround, tennisLights } from './stadiumPlan';
+import { sideLanterns, arrivalSeats, plazaLights, fanSeats, sportsSeats, sportsLanterns, tennisCentres, tennisGround, tennisLights } from './stadiumPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#192e43',line='#f6f7df';
@@ -120,7 +120,7 @@ export function sportsBays(c:C){
 export function courtLights(c:C,night:number){
   if(night<=.01)return;
   const m=c.getTransform();
-  for(const [x,y] of [...sportsLanterns,...plazaLights]){
+  for(const [x,y] of [...sportsLanterns,...plazaLights,...sideLanterns]){
     if(m.e+(x+20)*m.a<0||m.e+(x-20)*m.a>c.canvas.width)continue;
     lamp(c,x,y-6,17,night*.78);
   }

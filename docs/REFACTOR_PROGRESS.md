@@ -1879,4 +1879,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Join both stadium crossings via the four marked driveway mouths and a central passage to arrivals. Move signs onto the verge and restore the pickup loop curbs, lane arrows and hold lines.
 - [x] Add four illuminated two-place waiting bays. Confirm routes from all three terminal crossings. Chrome clicked four left seats and emulated taps reached four right seats.
 - [x] Inspect day and night views, weather and traffic samples. Correct the curb cap and paint exit lines above asphalt. All 538 tests in 30 suites and both TypeScript projects passed. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/northFlow.zip (68 screenshots and logs).
-- [ ] Review side parking aisle signs and pedestrian continuity at the west and east ring approaches. Physical devices, live team data and exhaustive island-wide verification remain open.
+- [x] Review side parking aisle signs and pedestrian continuity at the west and east ring approaches. See below.
+
+### Stadium side approaches
+- [x] Join four car parks to the concourse with marked crossings, tactile paving and paired lanterns. Move the eastern rows four plan units east and align the car circuits with their bays.
+- [x] Move signs out of driving aisles. Align aisle arrows and exit bars with the circulating vehicles. Keep pedestrians on the stone returns and lamps clear of the new paths.
+- [x] 540 tests across 30 suites and both TypeScript projects passed. Checked crossing close-ups, day and night views, traffic and weather samples. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/sideFlow.zip and before/after in sideFlow.jpg.
+- [ ] Continue along the lakeside parking approaches and the return to the coastal promenade. Physical devices, live team data and exhaustive island-wide verification remain open.

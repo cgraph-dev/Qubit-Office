@@ -1,5 +1,5 @@
 import { lakeRoad } from './expansion';
-import { stadiumRing } from './stadiumPlan';
+import { sideApproaches, stadiumRing } from './stadiumPlan';
 import { parkingSection,venueCurb,venueStops,avenueBay,terminalBay,pickupStops,ridgeParking,campusParking,exitBay,type CarPark } from './parkingPlan';
 import { track } from './streetTrack';
 import { turnSignal,type StreetVehicle } from './vehicles';
@@ -82,7 +82,7 @@ function venueCircuit():Leg[]{
 export function parkingTraffic(ridgeBusy:()=>boolean=()=>false,avenueBusy:(x:number)=>boolean=()=>false){
   const ring=campusParking.filter(l=>l.road===-648);
   const lake=campusParking.filter(l=>l.road===272);
-  const routes=[2712,3772].map(x=>trip(campusParking.filter(l=>l.left===x)));
+  const routes=sideApproaches.map(({left})=>trip(campusParking.filter(l=>l.left===left)));
   routes.push(trip(ring,circuit(stadiumRing,true)),trip(lake,circuit(lakeRoad+'V112',false)));
   const [terminal,avenue]=pickupStops;
   routes.push(

@@ -6,6 +6,20 @@ export const stadiumGate=-92;
 export const ringSouth=-48;
 export const stadiumCrosswalks=[3144,3424];
 export const stadiumRing='M3080 -648H3512Q3744 -648 3744 -416V-280Q3744 -48 3512 -48H3080Q2848 -48 2848 -280V-416Q2848 -648 3080 -648';
+// The two side courts on each approach use the straight part of the
+// ring. Walks start on the rear return and finish on the inner concourse.
+export const sideApproaches=[
+  {left:2712,count:5,street:2684,ring:2848,inner:2888},
+  {left:3776,count:4,street:3880,ring:3744,inner:3704},
+].map(a=>({...a,walk:a.left+(a.street<a.left?a.count*20+8:-8)}));
+export const sideCrossings=sideApproaches.flatMap(({ring,walk,inner})=>
+  [-1,1].map(side=>{
+    const y=stadiumCentre.y+side*52;
+    return {x:ring,y,vertical:true,link:[walk,y,inner,y]};
+  }));
+export const sideLanterns=sideCrossings.flatMap(({x,y,link})=>
+  [-14,20].map(d=>[x+22*Math.sign(link[2]-x),y+d] as const));
+export const sidePaths=sideCrossings.map(c=>c.link);
 export const stadiumAccess='M2612 -348H2848 M3744 -348H3948';
 export const northConcourse=[
   3080,-608,3512,-608,3584,-596,3652,-556,3692,-488,3704,-416,
@@ -31,7 +45,7 @@ export const plazaLights=plazaGardens.flatMap(([l,r])=>[l+4,r-4].map(x=>[x,61] a
 export const arrivalSeats=[3072,3208,3360,3496].map(x=>[x,-768] as const);
 export const arrivalPaths=benchPaths(arrivalSeats,-748);
 export const stadiumTrails=[
-  northConcourse,
+  northConcourse,...sidePaths,
   [2520,-468,2684,-468],
   [3144,-748,3144,-608], [3424,-748,3424,-608],
   [2684,-748,2684,-104,2764,-72,2872,24,2992,24],

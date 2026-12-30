@@ -15,22 +15,33 @@ export function paintParking(c:C,lot:CarPark){
   const paving=sidewalkStone(c), tar=asphalt(c);
   const walk=new Path2D();
   walk.moveTo(route[0],route[1]);
-  for(let i=2;i<route.length;i+=2)walk.lineTo(route[i],route[i+1]);
+  // The final leg along the access street already has stone paving.
+  // Join the long edge to the street with a flush landing below.
+  const arm=road===-348;
+  const length=arm?route.length-4:route.length;
+  for(let i=2;i<length;i+=2)walk.lineTo(route[i],route[i+1]);
   c.lineCap=c.lineJoin='round';
   if(road===-480){c.strokeStyle='#756656';c.lineWidth=13;c.stroke(walk);}
   c.strokeStyle=paving;c.lineWidth=11;c.stroke(walk);
-  const {end,stalls:aisle,lip}=parkingSection(lot);
+  const {end,stalls:aisle,lip,centre}=parkingSection(lot);
+  const stadium=road===-648||road===-348;
   const box=(x:number,d:number,w:number,h:number,color:string|CanvasPattern)=>{
     c.fillStyle=color;c.fillRect(x,road+side*d,w,side*h);
   };
+  if(arm){
+    const landing=route[2];
+    box(landing-8,23,16,end-16,paving);
+  }
   box(left-2,lip-2,right-left+4,end-lip+3,'#635b58');
   box(left-1,lip-1,right-left+2,end-lip+1,'#eed6a9');
   box(left,lip,right-left,end-lip,tar);
-  if(road===-648){
+  if(stadium){
     box(left+22,16,right-left-44,10,paving);
+    // Opposite rows circulate in opposite directions. Register paint to
+    // the same aisle and exit as the reversing vehicles.
     const mid=(left+right)/2;
-    box(mid-6,43,12,2,'#fff2cb');
-    for(let d=0;d<4;d++)box(mid+6-d,43-d,1,2+2*d,'#fff2cb');
+    box(mid-6,centre-1,12,2,'#fff2cb');
+    for(let d=0;d<4;d++)box(mid-side*(6-d),centre-1-d,1,2+2*d,'#fff2cb');
   }
   if(road===272){
     box(left+22,16,right-left-44,lip-2-16,paving);
@@ -48,7 +59,7 @@ export function paintParking(c:C,lot:CarPark){
     for(const edge of [x-11,x+10])box(edge,14,1,lip-14,'#f1dfba');
     for(let i=-8;i<=8;i+=4)box(x+i-1,road===272?16:18,2,7,'#fff0ce');
   }
-  if(road===-648)box(right-20,27,18,1.5,'#fff2cb');
+  if(stadium)box(exitBay(lot)-9,27,18,1.5,'#fff2cb');
   for(let i=0;i<=count;i++)box(left+i*20-.5,aisle,1,33,'#f8e7c7');
   for(let i=0;i<count;i++){
     const x=left+10+i*20;
@@ -73,11 +84,11 @@ export function paintParking(c:C,lot:CarPark){
   // South-facing signs would project back over the traffic lanes from
   // the entrance. Use the grass verge opposite the return walk instead.
   const verge=route[0]>right?right+7:left-7;
-  const north=road===-648;
-  const x=north||side>0?verge:left+26,y=road+side*(north?40:side>0?48:lip-2);
+  const x=stadium||side>0?verge:left+26;
+  const y=road+side*(stadium?(side>0?56:40):side>0?48:lip-2);
   if(road!==-480){
     for(const offset of [38,52,66]){
-      if((side>0 && offset<52)||(north && offset<66))continue;
+      if(stadium?offset<66:side>0 && offset<52)continue;
       const s=streetProp(offset===52?'flowers':'bush',verge,road,offset);
       c.drawImage(s.canvas,verge-s.ax*.49,road+side*offset-s.ay*.49,s.width*.49,s.height*.49);
     }

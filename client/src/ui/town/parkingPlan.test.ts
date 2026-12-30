@@ -307,3 +307,46 @@ it('offers both seats in every arrivals bay from all three airport crossings',as
     }
   }
 });
+
+it('links all four side courts directly to the concourse on marked crossings',async()=>{
+  const {sideCrossings,stadiumCentre}=await import('./stadiumPlan');
+  const {campusZebras}=await import('./campusMarkings');
+  const sites=lightSites();
+  const courts=carParks.filter(p=>p.road===stadiumCentre.y);
+  expect(courts).toHaveLength(4);
+  for(const court of courts){
+    const [,back,walk]=court.route;
+    const crossing=sideCrossings.find(p=>p.link[0]===walk && Math.sign(p.y-court.road)===court.side)!;
+    expect(campusZebras).toContainEqual(crossing);
+    const {y,link:[,,inner]}=crossing;
+    const path=directions(walk*2,back*2,inner*2,y*2);
+    expect(path.slice(-2)).toEqual([inner*2,y*2]);
+    for(let i=0;i<path.length;i+=2)expect(path[i]===walk*2||path[i+1]===y*2).toBe(true);
+    for(let x=Math.min(walk,inner);x<=Math.max(walk,inner);x+=4)
+      expect(walking.walkable(x/4,y/4)).toBe(true);
+    expect(sites.filter(p=>p.x>=Math.min(walk,inner)-4 && p.x<=Math.max(walk,inner)+4 &&
+      p.y>=y-7 && p.y-(p.path?11:17)<=y+7)).toEqual([]);
+  }
+});
+
+it('stops ring traffic before each new zebra and restarts when pedestrians leave',async()=>{
+  const {sideCrossings}=await import('./stadiumPlan');
+  for(const {x,y} of sideCrossings){
+    const sim=parkingTraffic();
+    const walker={x:x*2,y:y*2};
+    let stopped=false;
+    for(let i=0;i<1800;i++){
+      sim.advance(.1,[walker]);
+      const car=sim.fleet()[2];
+      if(!car.braking||Math.abs(car.x-walker.x)>20||Math.abs(car.y-walker.y)>60)continue;
+      expect(Math.abs(car.y-walker.y)).toBeGreaterThan(32);
+      sim.advance(1,[walker]);
+      expect(sim.fleet()[2].y).toBe(car.y);
+      sim.advance(1);
+      expect(sim.fleet()[2].y).not.toBe(car.y);
+      stopped=true;
+      break;
+    }
+    expect(stopped,[x,y].join(',')).toBe(true);
+  }
+});
