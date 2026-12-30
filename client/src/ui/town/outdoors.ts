@@ -1,3 +1,4 @@
+import { heatDuration, swimAt } from './swimHeat';
 import { lamp } from '../../art/town/lamp';
 import { shopWindow } from './facadeGlass';
 import { ambientAt } from '../../world/render/daylight';
@@ -797,19 +798,69 @@ export function outdoorsScene(
         r(32+k,y+6+Math.sin(k/9 + t*2)*3,8,2,'#bfffff88');
       }
     }
-    const x = 55 + 270 * walk;
-    c.save();
-    c.beginPath();
-    c.rect(30, 0, 324, 115);
-    c.clip();
-    actor(x, 110 + 10 * (size?.[1] ?? 1) + Math.sin(t * 5), 'stand', u < 0.5 ? 'right' : 'left');
-    c.restore();
-    if (a) {
-      const sign = u < .5 ? 1 : -1;
-      for (let j = 0; j < 9; j++) {
-        const wave = Math.sin(j + t * 8);
-        r(x - 13 + j * 3, 111 + wave * 2, 4, 2, cream);
-        r(x - sign * (13 + j * 2), 110 + wave * 5, 3, 1, '#bdfeff');
+    if(onMap && a){
+      const heat=Math.round((t-elapsed)/heatDuration);
+      const lanes=[swimAt(elapsed,0,heat),swimAt(elapsed,1,heat)];
+      const {oval,stroke}=tools(c);
+      for(const [lane,racer] of lanes.entries()){
+        const {x,y,dir,turning,finished,moving}=racer;
+        const color=lane?'#ff8b38':'#a3fff2';
+        // Lane clocks are mounted on the dry side of the timing pads.
+        const first=finished&&racer.finish<lanes[1-lane].finish;
+        r(1,y-7,29,13,ink);
+        r(2,y-7,27,2,first?'#ffda68':color);
+        c.save();
+        c.font='bold 8px monospace';c.textAlign='center';c.textBaseline='middle';
+        c.fillStyle=first?'#ffda68':cream;
+        c.fillText(Math.max(0,Math.min(elapsed,racer.finish)-1.5).toFixed(2),15,y+1);
+        c.restore();
+        c.save();
+        c.beginPath();c.rect(30,y-15,324,30);c.clip();
+        const wave=Math.sin(racer.stroke);
+        const bob=turning?6:moving?wave:Math.sin(t*3);
+        oval(x-dir*6,y+2,15,4,'#0e577f88');
+        if(moving){
+          for(let j=0;j<10;j++){
+            const drift=(elapsed*32+j*3)%30;
+            const side=j%2?1:-1;
+            r(x-dir*(8+drift),y+side*(2+drift*.18)+Math.sin(t*9+j),4,1,'#c7ffffba');
+          }
+        }
+        // Render the actual visitor above the waterline. The pace swimmer
+        // has no office ID, no selection target and no reservation.
+        c.save();c.beginPath();c.rect(30,y-15,324,16);c.clip();
+        actor(x,y+15*(size?.[1]??1)+bob,'stand',dir>0?'right':'left',lane?a:9174);
+        c.restore();
+        if(moving){
+          c.lineJoin='round';c.lineCap='round';
+          const elbow=x+dir*(Math.cos(racer.stroke)*6-2);
+          const hand=x+dir*Math.cos(racer.stroke)*13;
+          const lift=Math.max(0,wave)*7;
+          const arm='M'+(x-dir*3)+' '+y+' L'+elbow+' '+(y-lift)+' L'+hand+' '+(y+1);
+          stroke(arm,3.8,ink);stroke(arm,2.4,color);
+          if(wave<-.55)for(let k=0;k<4;k++)oval(hand+k*dir,y-k,1,.8,cream);
+        }
+        r(x-9,y,18,2,'#83ecf0');
+        r(x-6+wave*2,y,9,1,cream);
+        if(turning)for(let j=0;j<8;j++)oval(x-8+j*2,y-4+4*Math.sin(t*13+j),2,1.3,cream);
+        c.restore();
+      }
+    }else if(!onMap){
+      const lap=(elapsed%6)/5;
+      const x = 55 + 270 * Math.sin(Math.PI*Math.min(1,lap));
+      c.save();
+      c.beginPath();
+      c.rect(30, 0, 324, 115);
+      c.clip();
+      actor(x, 110 + 10 * (size?.[1] ?? 1) + Math.sin(t * 5), 'stand', lap < 0.5 ? 'right' : 'left');
+      c.restore();
+      if (a) {
+        const sign = lap < .5 ? 1 : -1;
+        for (let j = 0; j < 9; j++) {
+          const wave = Math.sin(j + t * 8);
+          r(x - 13 + j * 3, 111 + wave * 2, 4, 2, cream);
+          r(x - sign * (13 + j * 2), 110 + wave * 5, 3, 1, '#bdfeff');
+        }
       }
     }
   } else if (id === 'marina') {

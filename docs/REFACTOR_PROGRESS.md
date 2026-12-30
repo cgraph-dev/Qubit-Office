@@ -1928,3 +1928,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Continue service across sets, switch ends around the posts, play seven-point tiebreaks at 6–6 and finish at two set wins. Show sets, games and points. No manual input required.
 - [x] 114 tests across eight focused suites and both TypeScript projects passed. Captured 18 frames and inspected serves, returns, bounces, changeovers, set transitions and the finish. After separating the players at the net and fixing contact timing, recaptured the same views. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/tennisLive.zip.
 - [ ] Physical devices and live office sessions remain unverified.
+
+### Automatic pool heats and staggered school fixtures
+- [x] Run a two-length heat in the upper lanes during each 30-second pool visit. Keep the visiting swimmer selectable and the local pace swimmer outside the office roster. Keep the lifeguard within the lower lanes.
+- [x] Offset local football kickoffs by 53 seconds to separate them from basketball breaks. Keep live visitor start times authoritative and use the resident roster for campus captures.
+- [ ] Physical devices and live office session checks remain open.
+- [x] 137 tests across 12 focused suites and both TypeScript projects passed. Inspected selected school court, heat, rescue, finish and night frames. Recaptured after correcting patrol bounds and sharp elbow joins. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/campusHeats.zip (31 images and logs).

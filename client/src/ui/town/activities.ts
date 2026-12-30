@@ -1,3 +1,4 @@
+import {heatDuration} from './swimHeat';
 import { breakAt, courtVisit, isCourt, parkSet } from './match';
 import { beachDuration } from './idle';
 // Occupancy is derived from the current roster, with no pending callbacks.
@@ -24,6 +25,7 @@ export function benchRotation() {
 }
 
 export function activityDuration(site: string) {
+  if (site === 'pool') return heatDuration;
   if (site === 'park') return breakAt(site) + 6;
   if (site === 'beach') return beachDuration;
   if (isCourt(site)) return courtVisit;

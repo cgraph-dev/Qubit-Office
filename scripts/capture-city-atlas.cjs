@@ -8,6 +8,9 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   resolveDir:process.cwd()+'/client/src/ui/town',contents:`
     export {visibleActivity,visibleStreetLayer} from './streetVisibility';
     export {appearanceFromSeed,characterSprite} from '../../art';
+    export {localVisits} from './localVisits';
+    export {aquatics} from './aquatics';
+    export {activityScale} from '../../art/town/cityScale';
     export {fixture} from './tennisMatch';
     export {cityRise} from './metropolitan';
     export {eastLots} from './eastLots';
@@ -95,6 +98,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const lightStreets=town.streetLighting(lots,town.benches);
       const lightCity=town.cityLighting(lots,city.layers,lightStreets);
       const landings=town.thresholdLights(lots);
+      const roster=town.localVisits();
+      roster.sync(new Set(),false);
       function paint(x,y,time,theme,hour,zoom,expand=false,sky='',openings=new Map(),counter,culling=true,visitors=new Map(),trips=[]){
         town.choose(sky);
         const ambient={...town.outdoorAmbient(hour),solar:hour};
@@ -110,8 +115,14 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           const m=c.getTransform();
           if(!town.visibleActivity(lots[id],m.e,m.f,m.a,m.d,canvas.width,canvas.height))continue;
           const stage=id==='beach'?town.shoreActivity(lots.beach):lots[id];
-          const game=games&&time>0&&(id==='court'||id==='football')?{id:'red',partner:'blue',start:0,bench:0}:undefined;
-          town.paintActivity(c,id,stage,time,game,game?new Map([['red',{id:'red',seed:25}],['blue',{id:'blue',seed:93}]]):new Map(),new Map(),()=>{},town.groundPitch,1,false,hour);
+          const game=games&&['court','football','pool'].includes(id)?roster.stage(id,time):undefined;
+          town.paintActivity(c,id,stage,time,game,roster.players,new Map(),()=>{},town.groundPitch,1,false,hour);
+          if(games&&id==='pool'){
+            const [px,py,w,h]=stage;
+            c.save();c.translate(px-w/2,py-h);c.scale(w/384,h/224);
+            town.aquatics(c,id,time,roster.extras.get(id),()=>{},false,town.activityScale(w,h,town.groundPitch),true);
+            c.restore();
+          }
         }
         const view=c.getTransform();
         const cars=town.streetTraffic(city.passingCars(),[],undefined,city.cyclists(time));
@@ -482,6 +493,12 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
               for(const sec of [0,1.8,3.65,5.48]){
                 c.reset();paint(x,y,sec,'none',22,z,false,sec===3.65?'rain':'');
                 frames[name+'-turn'+sec]=canvas.toDataURL();
+              }
+            }
+            if(games&&label==='day'&&name==='poolClub'){
+              for(const sec of [1,6,13.8,20,29,46,53]){
+                c.reset();paint(x,y,sec,'none',hour,z);
+                frames[name+'-heat'+sec]=canvas.toDataURL();
               }
             }
             if(name==='netPlay' && label==='day'){

@@ -57,7 +57,8 @@ export function localVisits() {
     const duration = activityDuration(site);
     // The farm and garden share a gate-to-bench choreography. Put the farm
     // half a visit ahead, including after reloads or a live player's departure.
-    const offset = site === 'farm' ? duration / 2 : 0;
+    // Stagger local kickoffs so half-time never empties both venues.
+    const offset = site === 'farm' ? duration / 2 : site === 'football' ? 53 : 0;
     const round = Math.floor((clock + offset) / duration);
     const start = round * duration - offset;
     const previous = games.get(site);

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Na piscina, os nadadores disputam duas extensões com virada, cronômetros e indicação da vitória. O futebol e o basquete da escola agora têm intervalos em horários diferentes.
 - As partidas de tênis agora seguem automaticamente até alguém vencer dois sets. Os jogadores trocam de lado, disputam o desempate e se encontram na rede ao fim do jogo. O placar mostra sets, games e pontos.
 - As três quadras de tênis agora têm partidas de simples com saques, devoluções e placares independentes. A piscina e as quadras da escola ganharam mais espaço e acessos mais largos até a orla.
 - Os 20 bancos da orla agora acomodam duas pessoas cada. As seis lojas ganharam acessos mais largos e a passarela oeste tem uma faixa de passagem até a parada do bonde.

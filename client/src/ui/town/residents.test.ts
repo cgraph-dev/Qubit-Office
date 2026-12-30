@@ -59,8 +59,8 @@ it('rotates sports partners and never puts a sunbather in a vacant volleyball sl
   local.sync(new Set(['Tara']),false);
   for (const sport of ['football','court']) {
     const first = local.stage(sport,0);
-    expect(local.stage(sport, activityDuration(sport)-1)).toEqual(first);
-    const second = local.stage(sport,activityDuration(sport));
+    expect(local.stage(sport, first!.start+activityDuration(sport)-1)).toEqual(first);
+    const second = local.stage(sport,first!.start+activityDuration(sport));
     expect(first?.partner).toBe(second?.id);
     expect(second?.partner).not.toBe(first?.id);
   }
@@ -206,4 +206,16 @@ it('stages the leaflet exchange on either side of the case in world units', () =
     }
   }
   expect(leafletSites.redstreet.y-13).toBeGreaterThan(0);
+});
+
+it('stays active at one school venue while the other takes a break',()=>{
+  const roster=localVisits();
+  roster.sync(new Set(),false);
+  for(let t=0;t<500;t++){
+    const ages=['football','court'].map(site=>t-roster.stage(site,t)!.start);
+    expect(ages[0]).not.toBe(ages[1]);
+    expect(Math.min(...ages)).toBeLessThan(144);
+  }
+  const live={id:'visiting',start:501};
+  expect(roster.stage('football',501,live)).toBe(live);
 });

@@ -56,12 +56,15 @@ export function aquatics(c: CanvasRenderingContext2D, site: string, seconds: num
   const alert = rescue && t>=10 && t<27;
   const edge = clamp((t-15)/7)*clamp((27-t)/3);
   const x = alert ? drift*(1-edge)+50*edge : drift;
-  const patrol = 325 - 50*Math.cos(seconds*.43);
+  const patrol = exterior ? 292 - 40*Math.cos(seconds*.43) : 325 - 50*Math.cos(seconds*.43);
   const meet = incident ? clamp((t-42)/4)*clamp((52-t)/5) : 0;
   const target = 185+55*Math.cos(seconds*.4);
   const crowd = incident ? clamp((t-39)/4)*clamp((49-t)/4) : 0;
   const jostle = crowd === 1 ? 3*Math.sin(t*17) : 0;
-  swim('Rio',x+(target-16-x)*crowd+jostle,148+33*crowd,coral,alert && t<15);
+  // A lane rope separates the bystander from the rescue pair. Let
+  // swimmers approach it from their own side, keeping room for both arms.
+  const rio=x+(target-(exterior?24:16)-x)*crowd+jostle;
+  swim('Rio',rio,148+(exterior?4:33)*crowd,coral,alert && t<15);
   if (crowd === 1) {
     for(let i=0;i<5;i++) {
       const angle = i*1.257+t;
@@ -69,8 +72,10 @@ export function aquatics(c: CanvasRenderingContext2D, site: string, seconds: num
     }
   }
   swim('Leo',target,181,'#445bb9');
-  const guard = alert ? patrol+(x+20-patrol)*clamp((t-10)/5)*clamp((27-t)/3) : patrol;
-  swim('Skye',guard+(target+20-guard)*meet,148+33*meet,'#ffe255');
+  const guard = alert ? patrol+(x+(exterior?36:20)-patrol)*clamp((t-10)/5)*clamp((27-t)/3) : patrol;
+  const approach=guard+(target+20-guard)*meet;
+  const guardX=exterior?Math.max(rio+36,approach):approach;
+  swim('Skye',guardX,148+(exterior?4:33)*meet,'#ffe255');
   if (alert && t>=15) {
     oval(x,148,12,5,white);
     oval(x,148,9,3,coral);
@@ -80,7 +85,7 @@ export function aquatics(c: CanvasRenderingContext2D, site: string, seconds: num
   const text = speech && (alert || (incident && t>=39)) && poolBeat(t);
   if (text) {
     const chat=conversations(c,1,0,0,384,224,true);
-    const speaker=t<15?x:t>=39&&t<43?target:guard+(target+20-guard)*meet;
+    const speaker=t<15?x:t>=39&&t<43?target:guardX;
     chat.add(text,speaker,t>=39?151:117,true,true);
     chat.paint();
   }
