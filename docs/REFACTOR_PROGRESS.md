@@ -1920,6 +1920,11 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### School sports and tennis
 - [x] Follow the five resort passages north. Check 20 routes to the school, pool and school courts. Provide passing lanes at all four entrances and leave open gaps in the planted edges.
 - [x] Expand three sports lots, fit the pitch to the block, separate the scoreboard from the floodlight and rebuild the lap lanes and outdoor basketball surface.
-- [x] Run three independent tennis courts with six scheduled singles sets each. Competitors are local simulations without office identities or manual controls.
+- [x] Run three independent tennis courts with three scheduled best-of-three matches each. Competitors are local simulations without office identities or manual controls.
 - [x] 600 tests in 36 suites passed and both TypeScript projects passed. Inspected selected day, motion, rain and night views including scoreboard recaptures. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/campusRow.zip (48 captures, intermediate logs and final.log). School game captures use fixture players.
 - [ ] Verify on physical devices and with live team visits. Exhaustive island-wide checks remain open.
+
+### Automatic tennis
+- [x] Continue service across sets, switch ends around the posts, play seven-point tiebreaks at 6–6 and finish at two set wins. Show sets, games and points. No manual input required.
+- [x] 114 tests across eight focused suites and both TypeScript projects passed. Captured 18 frames and inspected serves, returns, bounces, changeovers, set transitions and the finish. After separating the players at the net and fixing contact timing, recaptured the same views. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/tennisLive.zip.
+- [ ] Physical devices and live office sessions remain unverified.

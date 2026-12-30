@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As partidas de tênis agora seguem automaticamente até alguém vencer dois sets. Os jogadores trocam de lado, disputam o desempate e se encontram na rede ao fim do jogo. O placar mostra sets, games e pontos.
 - As três quadras de tênis agora têm partidas de simples com saques, devoluções e placares independentes. A piscina e as quadras da escola ganharam mais espaço e acessos mais largos até a orla.
 - Os 20 bancos da orla agora acomodam duas pessoas cada. As seis lojas ganharam acessos mais largos e a passarela oeste tem uma faixa de passagem até a parada do bonde.
 - O terraço da praia agora abre para a passarela da enseada. Esteiras ligam as espreguiçadeiras ao píer, com faixas de passagem nos dois retornos e boias animadas na área de banho.

@@ -143,19 +143,21 @@ export function tennisLife(c:C,t:number){
     c.save();c.translate(cx,mid);
     const {box,oval}=tools(c);
     // Mount the board on the rear fence, clear of the service run-up.
-    c.fillStyle=ink;c.fillRect(-21,-103,42,10);
+    c.fillStyle=ink;c.fillRect(-29,-103,58,10);
     c.font='bold 6px monospace';c.textAlign='center';c.textBaseline='middle';
     for(const [i,p] of match.players.entries()){
       const color=i?'#ffa369':'#73ecff',d=i?1:-1;
-      box(d*10-9,-103,18,1,color);
-      c.fillStyle=color;c.fillText(match.games[i]+' '+pointText(match.points,i),d*10,-98);
-      if(i===match.server)oval(d*19,-98,1,1,'#edff72');
+      box(d*14-13,-103,26,1,color);
+      const points=match.breaker?String(match.points[i]):pointText(match.points,i);
+      c.fillStyle=color;
+      c.fillText(match.sets[i]+' '+match.games[i]+' '+points,d*13,-98);
+      if(i===match.server)oval(d*26,-98,1,1,'#edff72');
       const sprite=characterSprite({appearance:appearanceFromSeed(3791+index*25+i*11),
-        dir:i?'up':'down',pose:p.swing?'use':p.run?'run':'stand',frame:Math.floor(t*9)%4});
+        dir:p.heading<0?'up':'down',pose:p.swing?'use':p.walking?'walk':p.run?'run':'stand',frame:Math.floor(t*9)%4});
       oval(p.x+1,p.y,5,1.8,'#10273782');
       c.save();c.translate(p.x,p.y);c.scale(.5,.5/groundPitch);
       c.imageSmoothingEnabled=false;c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);c.restore();
-      const side=match.x<p.x?-1:1;
+      const side=p.walking?(p.x>0?-1:1):match.x<p.x?-1:1;
       c.save();c.translate(p.x+side*2.7,p.y-5);
       const dx=p.swing?match.x-p.x-side*2.7:side*3;
       const dy=p.swing?match.y-match.z-p.y+5:-4;

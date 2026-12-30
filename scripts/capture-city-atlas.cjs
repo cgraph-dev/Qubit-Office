@@ -8,6 +8,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   resolveDir:process.cwd()+'/client/src/ui/town',contents:`
     export {visibleActivity,visibleStreetLayer} from './streetVisibility';
     export {appearanceFromSeed,characterSprite} from '../../art';
+    export {fixture} from './tennisMatch';
     export {cityRise} from './metropolitan';
     export {eastLots} from './eastLots';
     export * as quay from './quayMarket';
@@ -481,6 +482,22 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
               for(const sec of [0,1.8,3.65,5.48]){
                 c.reset();paint(x,y,sec,'none',22,z,false,sec===3.65?'rain':'');
                 frames[name+'-turn'+sec]=canvas.toDataURL();
+              }
+            }
+            if(name==='netPlay' && label==='day'){
+              const sets=town.fixture(0),first=sets[0].strokes;
+              const rally=first.find(s=>!s.serve);
+              const change=first.find(s=>s.games[0]+s.games[1]===1);
+              let end=0;
+              for(const [i,set] of sets.entries()){
+                if(i)end+=sets[i-1].strokes.at(-1).after[0][1]*set.strokes[0].before[0][1]<0?8:2;
+                end+=set.duration;
+              }
+              for(const [phase,sec] of Object.entries({serve:first[0].start,return:rally.start,
+                bounce:rally.start+rally.timeToBounce,change:change.start-5.2,
+                next:sets[0].duration+12,finish:end+2.4})){
+                c.reset();paint(4220,184,sec,'none',hour,1.39);
+                frames[name+'-'+phase]=canvas.toDataURL();
               }
             }
             if(name==='volleyMatch' && label==='day'){
