@@ -762,3 +762,25 @@ it('reaches either half of all four market entrance benches without crossing a s
     }
   }
 });
+
+it('links the two outer markets to the cove and dune landing without traversing seats',async()=>{
+  const {coveRunner,coveBranch,resortSeats}=await import('./resortAccess');
+  const {duneReturnWalk,duneBenches,duneDeck,marketEntry,outerLamps}=await import('./southBeachPlan');
+  const {walking}=await import('./harbor');
+  const occupied=new Set(resortSeats.map(p=>p.join()));
+  for(const [x,y] of duneBenches)for(const d of [-4,0,4])occupied.add([2*(x+d),2*y].join());
+  for(const line of [coveRunner,coveBranch,duneReturnWalk]){
+    for(let i=0;i<line.length;i+=2)expect(walking.walkable(line[i]/4,line[i+1]/4)).toBe(true);
+  }
+  for(const [x,y,gate,via] of [[4464,872,4760,960],[duneDeck.x,duneDeck.entry,5640,duneDeck.front]]){
+    const path=directions(x*2,y*2,gate*2,marketAisle*2);
+    expect(path.slice(-2)).toEqual([gate*2,marketAisle*2]);
+    expect(path.some((n,i)=>i%2===1&&n===2*via)).toBe(true);
+    for(let i=0;i<path.length;i+=2){
+      const u=path[i],v=path[i+1];
+      expect(occupied.has([u,v].join())).toBe(false);
+      expect(outerLamps.every(([a,b])=>Math.hypot(a-u/2,b-v/2)>6)).toBe(true);
+    }
+    for(const d of [-4,0,4])expect(walking.walkable((gate+d)/4,marketEntry/4)).toBe(true);
+  }
+});

@@ -1896,4 +1896,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Beach market and park crossings
 - [x] Continue three walkable lanes through all six crossings and the park walks. Align the road paint and lights, close gaps in the stone paving and give four existing market benches timber landings and independent seat approaches.
 - [x] 545 tests across 30 suites and both TypeScript projects passed. Chrome clicks reached the four left seats and emulated taps reached the four right seats. Inspected crossings, occupied benches, night lighting and sample weather frames. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/parkCrossings.zip (74 screenshots and logs).
-- [ ] Check the outer beach market gates and the transitions to the west cove and eastern dune paths. Physical devices, live team data and exhaustive island-wide verification remain open.
+- [x] Check the outer beach market gates and the transitions to the west cove and eastern dune paths. See below.
+
+### Outer beach market gates
+- [x] Connect the cove mats to the stone diagonal, open a second path between the dune benches and add passing lanes, planting and lighting at the outer approaches. Check paths avoid occupied seats.
+- [x] 546 tests across 30 suites and both TypeScript projects passed. Chrome clicks reached four cove loungers on rerun after an interrupted run. Emulated taps reached both dune benches. Inspected daytime joins, night lighting, occupied seats and sample weather frames. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outerGates.zip (76 screenshots and logs).
+- [ ] Follow the western waterfront to the fishing pier and check the paths along the shallow inlet. Physical devices, live team data and exhaustive island-wide verification remain open.

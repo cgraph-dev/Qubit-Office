@@ -1,4 +1,5 @@
 import { sidewalkStone } from './streetMaterials';
+import { coveRunner, coveBranch } from './resortAccess';
 import { deckThreshold } from './deckThreshold';
 import {channelSpan} from './stadiumPlan';
 import {deckBounds} from './deckProfile';
@@ -17,7 +18,7 @@ import { drawStall, beachCounters, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
 import { promenadeLights } from './stadiumPlan';
-import { parkRoads, crossings, entrySeats, entryLanterns, parkLanterns, duneVerge, duneLoop, duneDeck, duneLanterns, marketExits, promenadeY, promenadeEdge, tideLine, northTide, sandEdge, capeTufts, beachSand, pierEnd, pierTop, lookoutPiles, palmFeet, duneAisles, loungerRows, courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, duneGrassFits, duneShades, marketPalms, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
+import { duneReturnWalk, outerLamps, parkRoads, crossings, entrySeats, entryLanterns, parkLanterns, duneVerge, duneLoop, duneDeck, duneLanterns, marketExits, promenadeY, promenadeEdge, tideLine, northTide, sandEdge, capeTufts, beachSand, pierEnd, pierTop, lookoutPiles, palmFeet, duneAisles, loungerRows, courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, duneGrassFits, duneShades, marketPalms, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
@@ -156,7 +157,9 @@ function duneAccess(c:C){
   const spurs=duneAisles.filter(g=>g.mat).map(({trail})=>
     trail.at(-1)===entry?trail.slice(0,-2):trail);
   const perimeter=[...spurs[0],...duneLoop.slice(2)];
-  for(const trail of [perimeter,...spurs.slice(1)]){
+  // All three mats end beneath the shared paving pass. The deck covers
+  // the first section of the return and leaves a sill at its south edge.
+  for(const trail of [perimeter,...spurs.slice(1),duneReturnWalk,coveRunner,coveBranch]){
     paths.moveTo(trail[0],trail[1]);
     for(let i=2;i<trail.length;i+=2)paths.lineTo(trail[i],trail[i+1]);
   }
@@ -169,6 +172,7 @@ function duneAccess(c:C){
   box(x-half,top,half*2,front-top+1,ink);
   jettyBoards(c,x,top,front,half*2);
   deckThreshold(c,x,top,12);
+  deckThreshold(c,x,front,12);
   for(const d of [-1,1]){
     const edge=x+d*(half-2);
     box(edge-1,top,2,front-top,ink);
@@ -497,7 +501,18 @@ function marketApproach(c:C){
     }
     for(const d of [-1,1])bed(c,x+d*24-6,y+1,12,d<0?2:1);
   }
-  for(const [x,y] of [...parkLanterns,...entryLanterns]){
+  // Mark the outside of each trading aisle, leaving the full timber
+  // width open to walkers arriving from either beach entrance.
+  for(const x of [sandGates[0],sandGates.at(-1)!]){
+    const side=Math.sign(x-pierAxis);
+    deckThreshold(c,x-side*15,marketAisle,16,true);
+    for(const d of [-1,1]){
+      const u=x+side*22;
+      gardenFence(c,u-6,u+6,marketAisle+d*27+3);
+      bed(c,u-6,marketAisle+d*27,12,d<0?1:2);
+    }
+  }
+  for(const [x,y] of [...parkLanterns,...entryLanterns,...outerLamps]){
     oval(x+1,y+1,3,1,'#1c303950');
     box(x-1.6,y-5,3.2,6,ink);
     box(x-.8,y-5,.8,5,'#e1a868');
@@ -602,7 +617,7 @@ export function southBeachDeck(c:C){
 export function beachLights(c:C,night:number){
   c.save();
   c.scale(2,2);
-  if(visible(c,740))for(const [x,y] of [...duneLanterns,...parkLanterns,...entryLanterns])lamp(c,x,y-6,17,night*.78);
+  if(visible(c,740))for(const [x,y] of [...duneLanterns,...parkLanterns,...entryLanterns,...outerLamps])lamp(c,x,y-6,17,night*.78);
   if(visible(c,1030)){
     for(const row of marketExits)for(const {x,width,start} of row)
       for(const d of [-1,1])lamp(c,x+d*(width/2+1),start-.5,8,night*.6);

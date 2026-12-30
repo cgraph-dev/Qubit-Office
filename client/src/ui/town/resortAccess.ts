@@ -28,10 +28,15 @@ export const resortAisles=[
   }),
 ];
 export const resortSeats=resortAisles.flatMap(a=>a.seats);
+// Both the stone diagonal and the lounger mat meet at this lattice point.
+// A second rasterization of the last diagonal used to create stray cells.
+export const coveJunction=[4644,948] as const;
+export const coveRunner=[4464,entry,4464,896,4480,912,4480,944,4496,960,
+  coveJunction[0],960,...coveJunction];
+export const coveBranch=[4464,892,4520,892];
 export const resortPaths=[
   ...resortAisles.flatMap(a=>a.paths),
-  [4464,entry,4464,892],
-  [4644,960,4644,948,4704,1016],
+  coveRunner,coveBranch,
   ...[-4,4].map(d=>[axis,entry,axis+d,entry,axis+d,tip,axis,tip]),
 ];
 

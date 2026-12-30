@@ -1,4 +1,4 @@
-import { resortAisles } from './resortAccess';
+import { coveJunction, resortAisles } from './resortAccess';
 import { beaconJoin } from './gardenCoast';
 import { lowlandBank, mountainToe, mountainBank, saddleBank } from './northernCoast';
 import {track} from './streetTrack';
@@ -113,7 +113,10 @@ export const duneLoop=[
 ];
 export const duneDeck={x:5696,top:924,half:32,front:952,entry:912};
 export const duneBenches=[-16,16].map(dx=>[duneDeck.x+dx,duneDeck.front-8] as const);
+// Leave the deck between the benches, then turn inland before the palms.
+export const duneReturnWalk=[duneDeck.x,duneDeck.top+4,duneDeck.x,972,5672,996,5672,1016,5640,1016];
 export const duneLandingPaths=[
+  duneReturnWalk,
   [duneDeck.x,duneDeck.entry,duneDeck.x,duneDeck.top+4],
   [duneDeck.x-20,duneDeck.top+4,duneDeck.x+20,duneDeck.top+4],
   ...duneBenches.flatMap(seat=>benchSpurs(seat,duneDeck.top+4)),
@@ -247,10 +250,21 @@ export const courtSeats=courtLandings.flatMap(b=>b.seats.map(([x,y])=>[2*x,2*y] 
 export const marketEntry=1016;
 export const entrySeats=marketSites.map(x=>[x,marketEntry+16] as const);
 export const entryLanterns=entrySeats.flatMap(([x,y])=>[-15,15].map(dx=>[x+dx,y] as const));
+export const coveApproach=[4464,804,4520,804,...coveJunction,4704,marketEntry,sandGates[0],marketEntry];
+export const outerLamps=[
+  [4477,880],[4491,930],[4512,975],[4560,975],[4624,975],
+  [5708,978],[5686,1007],
+  ...[sandGates[0],sandGates.at(-1)!].flatMap(x=>
+    [-1,1].map(d=>[x+Math.sign(x-pierAxis)*18,marketAisle+d*16])),
+];
 export const marketPassing=[-4,4].flatMap(d=>[
   // Keep the outside lanes inside the painted width of all six zebras.
   // Stop at the lake walk so no route threads through the planting beds.
   ...crossings.map(x=>[x+d,740,x+d,marketEntry]),
+  coveApproach.map((n,i)=>n+(i%2?d:0)),
+  // The parkway sidewalk is narrower than the plaza. Keep both passing
+  // lanes inside the eight-unit half-width and centred on the last bend.
+  [5616+d,912,5616+d,924,5620+d,936,5636+d,964,5640+d,972,5640+d,marketEntry],
   ...parkWalks.map(y=>[crossings[0],y+d,crossings[2],y+d]),
   [sandGates[0],marketEntry+d,sandGates.at(-1)!,marketEntry+d],
   ...[marketAisle,promenadeY].map(y=>[sandGates[0],y+d,sandGates.at(-1)!,y+d]),
@@ -272,7 +286,7 @@ export const southSeats=[
   ...surfBays.map(b=>b.seat),
 ] as const;
 export const southWalks=[
-  [4464,804,4520,804,4704,1016,4760,1016,5640,1016],
+  [...coveApproach,sandGates.at(-1)!,marketEntry],
   [4760,1016,4760,1184,5640,1184,5640,1016],
   ...crossings.map(x=>[x,740,x,1184]),
   ...parkWalks.map(y=>[crossings[0],y,crossings[2],y]),
@@ -372,7 +386,7 @@ export const northTide=tideLine.slice(0,northSteps+1);
 
 // Reserve the whole tuft (blades and shadow) against walking surfaces.
 // Use projected distance, including the round ends at the fork.
-const duneRoutes=[dunePaving,duneLoop,...duneAisles.map(a=>a.trail)];
+const duneRoutes=[dunePaving,duneLoop,duneReturnWalk,...duneAisles.map(a=>a.trail)];
 export function duneGrassFits(x:number,y:number){
   if([...dunePalms,...duneShades].some(p=>Math.hypot(p.x-x,p.y-y)<50))return false;
   if(Math.abs(x-duneDeck.x)<duneDeck.half+20 && y>=duneDeck.entry-10 && y<duneDeck.front+16)return false;

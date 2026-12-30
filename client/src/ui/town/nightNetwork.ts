@@ -3,7 +3,7 @@ import { tideBridges, gardenLamps } from './reservePlan';
 import { clearOfJoint } from './pierJoints';
 import { walkLights } from './resortWalk';
 import { nearParking,pickupLights } from './parkingPlan';
-import { entrySeats, parkLanterns, marketExits, loungerRows, courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
+import { outerLamps, southWalks, entrySeats, parkLanterns, marketExits, loungerRows, courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
 import { expressY } from './terminalPlan';
 import { sidePaths, arrivalSeats, sportsSeats, stadiumGate, stadiumCentre, ringSouth, gateWalk, seaWalk, capeLookout, promenadeLights, lakeZebras, shoreSeats, seaTerrace, rimApproach, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails, lakeRim, lakeDecks } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
@@ -102,6 +102,8 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     }
     // Keep the entire fixture outside the 29-unit zebra approaches.
     // The parking signs occupy the west verge of the southern walks.
+    if(outerLamps.some(([u,v])=>Math.hypot(x-u,y-v)<32))return;
+    if(path && y>=892 && y<=984 && x>=4460 && x<=4656)return;
     if(parkLanterns.some(([u,v])=>Math.hypot(x-u,y-v)<31))return;
     if(entrySeats.some(([u,v])=>Math.abs(x-u)<38 && y>=v-16 && y<=v+20))return;
     if(shoreSeats.some(([u,v])=>Math.abs(x-u)<35 && y>v-26 && y<365))return;
@@ -253,7 +255,8 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
       const deckEdge=resortSides.some(([cx,start])=>u===cx && v>=start && v<=1072);
       // Keep the entire upright above the south diagonal, including its head.
       const rimOffset=20+11*Math.abs(dx)/length;
-      const verge=line===lakeRim && dy!==0 ? rimOffset : deckEdge ? 14 : waterfront ? 12 : v<0 || (u>4500 && v>=lakeGate-1 && v<740) ? 18 : 8;
+      const diagonal=(line===southWalks[0] || line===lakeRim) && dy!==0;
+      const verge=diagonal ? rimOffset : deckEdge ? 14 : waterfront ? 12 : v<0 || (u>4500 && v>=lakeGate-1 && v<740) ? 18 : 8;
       const offsetX=-verge*dy/length, offsetY=verge*dx/length;
       // Try the opposite verge before giving up a walking light. Both
       // sides still have to pass crossing, rail and furniture clearances.

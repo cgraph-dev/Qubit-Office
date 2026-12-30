@@ -10,7 +10,8 @@ const lake=process.argv.includes('--lake');
 const surf=process.argv.includes('--surf');
 const courts=process.argv.includes('--courts');
 const beach=process.argv.includes('--loungers');
-const resort=process.argv.includes('--resort');
+const cove=process.argv.includes('--cove-approach');
+const resort=cove||process.argv.includes('--resort');
 const arrivals=process.argv.includes('--arrivals');
 const shore=process.argv.includes('--shore');
 const entry=process.argv.includes('--market-entry');
@@ -31,7 +32,7 @@ if (!window.cafeTest) {
       browsing=true;
       follow.value='';
       const [x,y]=target;
-      Object.assign(me,walker(${entry?"x+48,2032":shore?"x+32,704":arrivals?"x+48,-1496":sports?"x+(index%2?-48:48),index<4?664:fanWalk*2":cape?"x,(index<2?capeLookout.aisle:seaTerrace.level)*2":landing?"duneDeck.x*2,duneDeck.entry*2":surf?"index<2?surfBays[index].link[0]*2:pierAxis*2,index<2?surfBays[index].link[1]*2:(pierEnd-48)*2":resort?"x+72,y+(index===52?40:24)":bluff?"bluffLinks[index][2]*2,bluffLinks[index][3]*2":meadow?"(index?580:388)*2,(index?-972:-944)*2":lake?"lakeDecks[Math.floor(index/2)].gate*2,1104":dunes?"11568,1440":beach?"9896,2368":courts?"marketExits[Math.floor(index/2)][index%2].x*2,marketAisle*2":"x-24,y-64"},me.seed));
+      Object.assign(me,walker(${cove?"8928,1744":entry?"x+48,2032":shore?"x+32,704":arrivals?"x+48,-1496":sports?"x+(index%2?-48:48),index<4?664:fanWalk*2":cape?"x,(index<2?capeLookout.aisle:seaTerrace.level)*2":landing?"11280,2032":surf?"index<2?surfBays[index].link[0]*2:pierAxis*2,index<2?surfBays[index].link[1]*2:(pierEnd-48)*2":resort?"x+72,y+(index===52?40:24)":bluff?"bluffLinks[index][2]*2,bluffLinks[index][3]*2":meadow?"(index?580:388)*2,(index?-972:-944)*2":lake?"lakeDecks[Math.floor(index/2)].gate*2,1104":dunes?"11568,1440":beach?"9896,2368":courts?"marketExits[Math.floor(index/2)][index%2].x*2,marketAisle*2":"x-24,y-64"},me.seed));
       frameDestination({x,y:y-14,w:245,h:180},48);
       return benches.indexOf(target);
     },
@@ -64,7 +65,7 @@ if (!window.cafeTest) {
     await page.waitForFunction(()=>window.cafeTest);
     const count=await page.evaluate(()=>window.cafeTest.count);
     assert.equal(count,entry?4:shore?2:arrivals?4:sports?6:cape?4:landing?2:surf?4:resort?80:bluff||meadow?2:lake?4:dunes?10:beach?60:courts?8:24);
-    for(const index of entry?[0,1,2,3]:shore?[0,1]:arrivals?[0,1,2,3]:sports?[0,1,2,3,4,5]:cape?[0,1,2,3]:landing?[0,1]:surf?[0,1,2,3]:resort?[0,52,64]:courts?[0,3,4,7]:lake||bluff||meadow?Array.from({length:count},(_,i)=>i):[null]){
+    for(const index of cove?[76,77,78,79]:entry?[0,1,2,3]:shore?[0,1]:arrivals?[0,1,2,3]:sports?[0,1,2,3,4,5]:cape?[0,1,2,3]:landing?[0,1]:surf?[0,1,2,3]:resort?[0,52,64]:courts?[0,3,4,7]:lake||bluff||meadow?Array.from({length:count},(_,i)=>i):[null]){
       const id=await page.evaluate(i=>window.cafeTest.aim(i),index);
       assert(id>=0);
       const chair=page.locator('.town-map [data-bench="'+id+'"]');
