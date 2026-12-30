@@ -3,7 +3,7 @@ import { tideBridges, gardenLamps } from './reservePlan';
 import { clearOfJoint } from './pierJoints';
 import { walkLights } from './resortWalk';
 import { nearParking,pickupLights } from './parkingPlan';
-import { marketExits, loungerRows, courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
+import { entrySeats, parkLanterns, marketExits, loungerRows, courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
 import { expressY } from './terminalPlan';
 import { sidePaths, arrivalSeats, sportsSeats, stadiumGate, stadiumCentre, ringSouth, gateWalk, seaWalk, capeLookout, promenadeLights, lakeZebras, shoreSeats, seaTerrace, rimApproach, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails, lakeRim, lakeDecks } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
@@ -102,6 +102,8 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     }
     // Keep the entire fixture outside the 29-unit zebra approaches.
     // The parking signs occupy the west verge of the southern walks.
+    if(parkLanterns.some(([u,v])=>Math.hypot(x-u,y-v)<31))return;
+    if(entrySeats.some(([u,v])=>Math.abs(x-u)<38 && y>=v-16 && y<=v+20))return;
     if(shoreSeats.some(([u,v])=>Math.abs(x-u)<35 && y>v-26 && y<365))return;
     if(y>=168 && y<=352 && lakeZebras.some(u=>Math.abs(x-u)<18))return;
     if(x>=seaTerrace.west-12 && x<=seaTerrace.east+12 && y>=140 && y<=224 &&

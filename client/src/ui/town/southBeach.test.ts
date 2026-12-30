@@ -718,3 +718,47 @@ it('keeps the paired promenade gardens clear of paving, road, and light posts',a
     expect(sites.every(p=>Math.abs(p.x-x)>48||p.y<y-16||p.y>y+21)).toBe(true);
   }
 });
+
+it('carries all three passing lanes across the park roads to the boardwalk',async()=>{
+  const {parkWalks,parkRoads,marketEntry,promenadeY,parkLanterns}=await import('./southBeachPlan');
+  const {campusZebras}=await import('./campusMarkings');
+  const {lightSites}=await import('./nightNetwork');
+  const posts=lightSites();
+  expect(parkLanterns).toHaveLength(12);
+  for(const x of crossings){
+    for(const y of parkRoads){
+      expect(campusZebras).toContainEqual({x,y,vertical:false});
+      for(let offset=-12;offset<=12;offset+=4)
+        expect(network.walkable((x+offset)/4,y/4)).toBe(Math.abs(offset)<=4);
+      expect(parkLanterns.filter(([a,b])=>Math.abs(a-x)<24 && Math.abs(b-y)<28)).toHaveLength(2);
+    }
+    for(const d of [-4,0,4]){
+      for(let y=740;y<=promenadeY;y+=4)
+        expect(network.walkable((x+d)/4,y/4),[x+d,y].join()).toBe(true);
+      const path=directions(2*(x+d),1480,2*(x+d),2*promenadeY);
+      expect(path.slice(-2)).toEqual([2*(x+d),2*promenadeY]);
+      expect(path.every((v,i)=>i%2===1||v===2*(x+d))).toBe(true);
+    }
+    expect(posts.filter(p=>Math.abs(p.x-x)<10 && p.y>=740 && p.y<=marketEntry)).toEqual([]);
+  }
+  for(const y of parkWalks)for(const d of [-4,0,4])
+    for(let x=crossings[0];x<=crossings[2];x+=4)expect(network.walkable(x/4,(y+d)/4)).toBe(true);
+});
+
+it('reaches either half of all four market entrance benches without crossing a seated neighbour',async()=>{
+  const {entrySeats,marketEntry}=await import('./southBeachPlan');
+  const {walking,benches}=await import('./harbor');
+  const {seatApproach}=await import('./map');
+  expect(entrySeats).toHaveLength(4);
+  for(const [x,y] of entrySeats){
+    const bench=benches.find(([a,b])=>a===2*x&&b===2*y)!;
+    expect(bench).toBeDefined();
+    for(const side of [-1,1] as const){
+      const target=seatApproach({bench,side},walking);
+      expect(target).toEqual([x*2+side*8,y*2]);
+      const path=directions(target[0],marketEntry*2,...target);
+      expect(path.slice(-2)).toEqual(target);
+      expect(path.every((v,i)=>i%2===1||v===target[0])).toBe(true);
+    }
+  }
+});

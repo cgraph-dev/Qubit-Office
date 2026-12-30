@@ -1891,4 +1891,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Connect the lake bridge directly to the terrace at a third marked crossing. Join all three car parks along the front sidewalk and return the west end to the rear walk. Place hold lines behind the driveway stripes.
 - [x] Add an east seating garden with four reservable places. Check both benches in Chrome using desktop clicks and emulated taps. Inspect crossing, parking and seating views by day and night plus traffic and weather samples.
 - [x] 543 focused tests passed across 30 suites including traffic yielding and the six cottage routes. Both TypeScript projects passed. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/lakeFlow.zip (96 screenshots and logs).
-- [ ] Follow the lake bridge south to the beach market crossings and check the pedestrian links to the boardwalk. Physical devices, live team data and exhaustive island-wide verification remain open.
+- [x] Follow the lake bridge south to the beach market crossings and check the pedestrian links to the boardwalk. See below.
+
+### Beach market and park crossings
+- [x] Continue three walkable lanes through all six crossings and the park walks. Align the road paint and lights, close gaps in the stone paving and give four existing market benches timber landings and independent seat approaches.
+- [x] 545 tests across 30 suites and both TypeScript projects passed. Chrome clicks reached the four left seats and emulated taps reached the four right seats. Inspected crossings, occupied benches, night lighting and sample weather frames. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/parkCrossings.zip (74 screenshots and logs).
+- [ ] Check the outer beach market gates and the transitions to the west cove and eastern dune paths. Physical devices, live team data and exhaustive island-wide verification remain open.

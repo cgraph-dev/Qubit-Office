@@ -155,6 +155,9 @@ export const crossings=[lakeCrossings[0],pierAxis,lakeCrossings[1]];
 export const sandGates=[4760,...crossings,5640];
 export const marketSites=sandGates.slice(1).map((right,i)=>(right+sandGates[i])/2);
 // Keep the taller planting in the wide strip between the two walks.
+export const parkRoads=[parkBend.bottom,968] as const;
+export const parkLanterns=parkRoads.flatMap(y=>crossings.flatMap(x=>
+  [-1,1].map(side=>[x+side*19,y+(side<0?-22:27)] as const)));
 export const parkWalks=[848,924] as const;
 export const parkGardens=crossings.slice(1).map((right,i)=>({
   left:crossings[i]+22,right:right-22,
@@ -241,9 +244,17 @@ export const courtLandings=volleyCourts.map(court=>{
 export const courtSeats=courtLandings.flatMap(b=>b.seats.map(([x,y])=>[2*x,2*y] as const));
 // Allow passing along the full width of the promenade and the timber
 // trading aisle. The drawing already includes these shoulders.
+export const marketEntry=1016;
+export const entrySeats=marketSites.map(x=>[x,marketEntry+16] as const);
+export const entryLanterns=entrySeats.flatMap(([x,y])=>[-15,15].map(dx=>[x+dx,y] as const));
 export const marketPassing=[-4,4].flatMap(d=>[
+  // Keep the outside lanes inside the painted width of all six zebras.
+  // Stop at the lake walk so no route threads through the planting beds.
+  ...crossings.map(x=>[x+d,740,x+d,marketEntry]),
+  ...parkWalks.map(y=>[crossings[0],y+d,crossings[2],y+d]),
+  [sandGates[0],marketEntry+d,sandGates.at(-1)!,marketEntry+d],
   ...[marketAisle,promenadeY].map(y=>[sandGates[0],y+d,sandGates.at(-1)!,y+d]),
-  ...sandGates.map(x=>[x+d,1016,x+d,promenadeY]),
+  ...sandGates.map(x=>[x+d,marketEntry,x+d,promenadeY]),
 ]);
 // Route on the timber itself. Keeping these paths in deckPaths avoids
 // painting a stone sidewalk down the pier and into the sea.
@@ -253,9 +264,9 @@ export const pierWalks=[
   ...lookoutSeats.flatMap(seat=>benchSpurs(seat,pierEnd-4)),
 ];
 // Decks and beach approaches own their surfaces and lighting.
-export const deckPaths=[duneLoop,...duneLandingPaths,...pierWalks,...marketPassing,...duneAisles.flatMap(g=>g.paths),...loungerRows.flatMap(g=>g.paths),...surfBays.flatMap(b=>b.paths),...cafePaths,...courtLandings.flatMap(b=>b.paths)];
+export const deckPaths=[duneLoop,...duneLandingPaths,...pierWalks,...marketPassing,...entrySeats.flatMap(b=>benchSpurs(b,marketEntry)),...duneAisles.flatMap(g=>g.paths),...loungerRows.flatMap(g=>g.paths),...surfBays.flatMap(b=>b.paths),...cafePaths,...courtLandings.flatMap(b=>b.paths)];
 export const southSeats=[
-  [4876,1032],[5096,1032],[5304,1032],[5524,1032],
+  ...entrySeats,
   ...duneBenches,
   ...lookoutSeats,
   ...surfBays.map(b=>b.seat),
@@ -267,7 +278,6 @@ export const southWalks=[
   ...parkWalks.map(y=>[crossings[0],y,crossings[2],y]),
   marketWalk,
   ...deckPaths,
-  ...southSeats.slice(0,4).map(([x,y])=>[x,y,x,1016]),
 ];
 export function surfY(x:number){
   const u=(x-pierAxis)/660;

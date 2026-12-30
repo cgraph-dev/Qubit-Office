@@ -1,7 +1,7 @@
 import { fittedRuns } from './roadMarkings';
 import { track } from './streetTrack';
 import { circuitDividers, lookoutGates } from './expansion';
-import { beachTurns, crossings } from './southBeachPlan';
+import { beachTurns, crossings, parkRoads } from './southBeachPlan';
 import { sideCrossings, lakeZebras, lakeEnds, ringSouth, stadiumCentre, stadiumCrosswalks } from './stadiumPlan';
 
 // In road coordinates +x follows the street, +y is its right-hand lane.
@@ -13,7 +13,7 @@ export const campusZebras=[
   ...row(stadiumCrosswalks,mid-300),...row(stadiumCrosswalks,ringSouth),
   ...row([2684,3880],mid),...row(lookoutGates,16),...row([4160,4428],364),
   ...row(lakeEnds,192,true),...row(lakeZebras,272),
-  ...row(crossings,784),...row(crossings,968),
+  ...parkRoads.flatMap(y=>row(crossings,y)),
 ];
 
 // Only long, straight intervals have enough sight distance for a pair.
@@ -23,7 +23,7 @@ export const campusPairs=[
   ...row([2760,3812],mid),...row([4256,4376],16),...row([4240,4360],364),
   ...row(lakeEnds,260,true),
   ...row([4936,5060,5320,5452],272),
-  ...[784,968].flatMap(y=>row([4936,5052,5164,5312,5460],y)),
+  ...parkRoads.flatMap(y=>row([4936,5052,5164,5312,5460],y)),
   ...row([4848,5552],864,true),
 ];
 

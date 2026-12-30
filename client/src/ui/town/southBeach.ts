@@ -1,3 +1,4 @@
+import { sidewalkStone } from './streetMaterials';
 import { deckThreshold } from './deckThreshold';
 import {channelSpan} from './stadiumPlan';
 import {deckBounds} from './deckProfile';
@@ -16,7 +17,7 @@ import { drawStall, beachCounters, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
 import { promenadeLights } from './stadiumPlan';
-import { duneVerge, duneLoop, duneDeck, duneLanterns, marketExits, promenadeY, promenadeEdge, tideLine, northTide, sandEdge, capeTufts, beachSand, pierEnd, pierTop, lookoutPiles, palmFeet, duneAisles, loungerRows, courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, duneGrassFits, duneShades, marketPalms, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
+import { parkRoads, crossings, entrySeats, entryLanterns, parkLanterns, duneVerge, duneLoop, duneDeck, duneLanterns, marketExits, promenadeY, promenadeEdge, tideLine, northTide, sandEdge, capeTufts, beachSand, pierEnd, pierTop, lookoutPiles, palmFeet, duneAisles, loungerRows, courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, duneGrassFits, duneShades, marketPalms, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#26374d', white='#fffae5';
@@ -474,7 +475,39 @@ function marketRamps(c:C){
   }
 }
 
+// Render after the street surface so paving never cuts through a lamp
+// or planter. Benches remain in the actor layer for picking and occupancy.
+function marketApproach(c:C){
+  const {box,oval}=tools(c);
+  c.save();
+  // Meet the upper walk on each block without leaving a sliver of grass
+  // between the two stone borders. Keep the curb and tactile sills intact.
+  c.fillStyle=sidewalkStone(c);
+  const start=crossings[0]-14,span=crossings[2]+14-start;
+  for(const y of parkRoads)c.fillRect(start,y-34,span,14);
+  c.fillRect(start,parkRoads[1]+20,span,15);
+  for(const [x,y] of entrySeats){
+    box(x-32,y-8,64,13,'#6d403851');
+    box(x-32,y-9,64,13,'#593541');
+    for(let i=0;i<4;i++){
+      const v=y-8+i*2.8;
+      box(x-31,v,62,2.6,i%2?'#b67043':'#cd8953');
+      box(x-31,v,62,.6,'#ffd991');
+      for(const d of [-1,1])box(x+d*18,v+1,1,1,'#654539');
+    }
+    for(const d of [-1,1])bed(c,x+d*24-6,y+1,12,d<0?2:1);
+  }
+  for(const [x,y] of [...parkLanterns,...entryLanterns]){
+    oval(x+1,y+1,3,1,'#1c303950');
+    box(x-1.6,y-5,3.2,6,ink);
+    box(x-.8,y-5,.8,5,'#e1a868');
+    pierLantern(c,x,y);
+  }
+  c.restore();
+}
+
 export function southBeachDeck(c:C){
+  if(visible(c,740))marketApproach(c);
   if(!visible(c,1160))return;
   marketRamps(c);
   const {box,oval}=tools(c);
@@ -569,7 +602,7 @@ export function southBeachDeck(c:C){
 export function beachLights(c:C,night:number){
   c.save();
   c.scale(2,2);
-  if(visible(c,740))for(const [x,y] of duneLanterns)lamp(c,x,y-6,17,night*.78);
+  if(visible(c,740))for(const [x,y] of [...duneLanterns,...parkLanterns,...entryLanterns])lamp(c,x,y-6,17,night*.78);
   if(visible(c,1030)){
     for(const row of marketExits)for(const {x,width,start} of row)
       for(const d of [-1,1])lamp(c,x+d*(width/2+1),start-.5,8,night*.6);
