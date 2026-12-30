@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Todos os quatro jogadores de linha disputam rebotes e sobras na escola. Quem recupera pela direita passa a bola ao companheiro antes da próxima jogada.
 - No futebol e no basquete da escola, dois jogadores disputam a bola solta. A trajetória, a distância e o tempo de reação determinam quem recupera a posse.
 - As equipes da escola agora podem recuperar a bola depois de uma defesa ou de um arremesso perdido. O ritmo das jogadas varia com o placar e a posse.
 - Os placares da escola agora dependem da posição de arremesso, da marcação e do alcance dos goleiros. As cestas de longe valem três pontos e o placar acompanha o instante do contato.

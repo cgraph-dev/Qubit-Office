@@ -170,7 +170,7 @@ function buildFixture(football:boolean,round:number){
     const plan:Tactics={team,variant,secondChance,retained:false};
     const shot=attempt(football,round,turn,plan);
     const recovery=recoveryFor(football,plan,turn,shot,random());
-    plan.retained=recovery?.pickup.slot===team*2;
+    plan.retained=!!recovery && (recovery.pickup.slot>>1)===team;
     const segmentEnd=!football&&start<practice?practice:finalWhistle;
     const remaining=segmentEnd-start;
     const desired=pace*(secondChance ? .88 : chasing ? .93 : restart ? 1.19 : 1.04)+random()*.44;
@@ -220,7 +220,7 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
     const shot=plays[n];
     if((n<turn||t>=3.45)&&shot.scored)score[shot.team]+=shot.points;
   }
-  const {players,shooter,defender,receiver,passer,contest,play}=formation(t,football,current,turn,present);
+  const {players,shooter,defender,receiver:outlet,passer,contest,play}=formation(t,football,current,turn,present);
   const pulse=(start:number,end:number)=>Math.sin(Math.PI*clamp((t-start)/(end-start)));
   if(age<1){
     const join=smooth(age);
@@ -234,13 +234,14 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   // A missed basket comes back above the receiver's hands. Reserve the
   // same lift in the camera bounds, the sprite and the ball contact.
   const recovery=current.recovery;
+  const receiver=recovery&&!present ? recovery.pickup.slot : outlet;
   const elapsed=(t-3.45)/tempo;
   const pickup=recovery?.seconds??0;
   const collected=!!recovery&&elapsed+1e-8>=pickup;
   const rise=!football&&recovery?pulse(3.45+pickup-.29,3.45+pickup+.29):0;
   const reboundLift=12*rise;
   if(recovery&&elapsed>=0&&!present){
-    for(const chase of [recovery.pickup,recovery.challenger]){
+    for(const chase of recovery.runners){
       players[chase.slot]=chasePosition(chase,pickup,elapsed,1.05/tempo,players[chase.slot]);
     }
   }
@@ -249,7 +250,7 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   const ceiling = Math.ceil(31 * size / pitch) + 1;
   let stretch = 1;
   for (let i = 0; i < players.length; i++) {
-    const lift = i === shooter ? jump : i === receiver && reboundLift ? reboundLift : i === defender && !football ? 13 * contest : 0;
+    const lift = i === receiver && reboundLift ? reboundLift : i === shooter ? jump : i === defender && !football ? 13 * contest : 0;
     if (players[i].y < ceiling + lift)
       stretch = Math.min(stretch, (287 - ceiling - lift) / (287 - players[i].y));
   }
@@ -266,7 +267,11 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
     shot = clamp((t - 2.6) / 0.85),
     recover = clamp((t - 3.45) / 1.05);
 
-  const owner = collected ? receiver : t < 2.6 && passer === shooter ? passer : t < 1 ? passer : t < 1.75 ? -1 : t < 2.6 ? shooter : t < period ? -1 : receiver;
+  // A forward who wins the rebound feeds their own guard before the
+  // restart. Keep the pass airborne until the next possession begins.
+  const passStart=pickup+(football ? .13 : .08);
+  const outletPass=collected && receiver!==outlet && elapsed>passStart;
+  const owner = outletPass ? t>=period ? outlet : -1 : collected ? receiver : t < 2.6 && passer === shooter ? passer : t < 1 ? passer : t < 1.75 ? -1 : t < 2.6 ? shooter : t < period ? -1 : receiver;
   const phase =
     t < 1
       ? 'carry'
@@ -304,7 +309,7 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
     const f=clamp(elapsed/pickup);
     const travel=football?f*(1.48-.48*f):f;
     const dest=collected||present?d:{
-      x:recovery.pickup.feet.x+Math.min(reach,17),
+      x:recovery.pickup.feet.x+(receiver%2 ? -1 : 1)*Math.min(reach,17),
       ground:mix(recovery.pickup.feet.y,287,1-stretch),
       y:mix(recovery.pickup.feet.y,287,1-stretch)-hand,
     };
@@ -312,9 +317,16 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
     ground=mix(team?261:43,dest.ground,travel);
     const lift=football?Math.abs(Math.sin(2*Math.PI*f))*7*(1-f):19*Math.sin(Math.PI*f);
     by=mix(rimY,dest.y-reboundLift-8*rise,travel)-lift;
+    if(outletPass){
+      const progress=clamp((elapsed-passStart)/(1.05/tempo-passStart));
+      const next=contact(outlet);
+      bx=mix(bx,next.x,progress);
+      ground=mix(ground,next.ground,progress);
+      by=mix(by,next.y,progress)-(football?3:8)*Math.sin(Math.PI*progress);
+    }
   }
   return {
-    points,keeperX,collected,
+    points,keeperX,collected,outletPass,outlet,
     reboundLift,
     players,
     tempo,

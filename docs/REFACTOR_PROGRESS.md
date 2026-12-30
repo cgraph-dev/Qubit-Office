@@ -1954,3 +1954,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Drive school football deflections and basketball rebounds from a shared landing point, sprint estimates and reaction delays. Animate the chase, contact and recovery into the next play.
 - [x] 144 tests in 12 focused suites and both TypeScript projects passed. Across 100 seeds per sport, 1,409 football and 1,656 basketball pickups had no early awards or pickup overlaps. Sampled the two contenders at 60 Hz from impact to play end. Inspected six chase, pickup and follow-up frames from 28 Chrome captures. Evidence and audit script in ~/Projects/Qubit-City-Review/map-audit/verges/looseBall.zip.
 - [ ] Physical devices and live office sessions remain unverified. Only the two designated support players contest loose balls.
+
+### Four-player recoveries
+- [x] Allow either teammate to collect on either side. Track all four approaches and return possession through a visible outlet pass when the forward wins. Solo practice retains its existing rules.
+- [x] Both TypeScript projects and 144 tests in 12 suites passed. In 100 seeds per sport, every slot won recoveries. No early pickups or pairwise overlap within the 16 by 22 simulation bounds at 60 Hz during 1,448 football and 1,655 basketball recoveries. Inspected Chrome frames for forward pickup, pass and restart in both games. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/fourWay.zip.
+- [ ] Physical devices and live office sessions remain unverified.

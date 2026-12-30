@@ -645,9 +645,8 @@ export function sports(
       const challenge = i === match.defender && match.contest > .08;
       const pose: Pose =
         challenge ? football ? 'use' : 'stretch' :
-        phase === 'rebound' && i%2===0 ?
+        phase === 'rebound' ?
           i===match.receiver&&match.reboundLift>2?'raise_hand':match.collected&&i===match.receiver?'use':'run' :
-        phase === 'rebound' && i === shooter ? match.collected && (owner >> 1) !== team ? 'sulk' : 'stand' :
         celebrating && (i >> 1) === team
           ? 'cheer'
           : shooting && !football
@@ -658,7 +657,8 @@ export function sports(
                 ? 'run'
                 : 'stand';
       const facing: Dir =
-        phase==='rebound' && i%2===0 && !match.collected ?
+        match.outletPass && i===match.receiver ? 'left' :
+        phase==='rebound' && (!match.collected || match.outletPass) ?
           Math.abs(bx-u)>Math.abs(ground-v)?bx<u?'left':'right':ground<v?'up':'down':
         i === match.receiver && (phase === 'rebound' || phase === 'score')
           ? team

@@ -154,7 +154,7 @@ it('collects a missed basket in the air before landing and starting a fast break
     expect(pick.owner).toBe(pick.receiver);
     expect(pick.reboundLift).toBeGreaterThan(11);
     expect(pick.players[pick.receiver].y-pick.by).toBeGreaterThan(32);
-    expect(matchAt(end,false,0).owner).toBe(pick.receiver);
+    expect(matchAt(end,false,0).owner).toBe(pick.outlet);
   }
   expect(ends.size).toBe(2);
 });
@@ -242,17 +242,20 @@ it('keeps the deflection free until contact, then follows the recovering player'
     for(let seed=0;seed<8;seed++){
       for(const {recovery,contact,end} of possessions(football,seed)){
         if(!recovery)continue;
-        const {pickup,challenger,seconds}=recovery;
+        const {pickup,runners,seconds}=recovery;
         const time=contact+seconds;
         winners.add(pickup.slot);
-        expect(pickup.arrival).toBeLessThanOrEqual(challenger.arrival);
+        expect(pickup.arrival).toBe(Math.min(...runners.map(r=>r.arrival)));
         expect(pickup.arrival).toBeLessThanOrEqual(seconds);
         expect(time).toBeLessThan(end);
         for(let t=contact;t<end;t+=1/60){
           const {players}=matchAt(t,football,seed);
-          const [a,,b]=players;
-          if(Math.abs(a.x-b.x)<16 && Math.abs(a.y-b.y)<22)
-            throw new Error(`Overlapping outlets at ${t} in fixture ${seed}, football=${football}`);
+          const a=players[pickup.slot];
+            for(const [slot,b] of players.entries()){
+            if(slot===pickup.slot)continue;
+            if(Math.abs(a.x-b.x)<16 && Math.abs(a.y-b.y)<22)
+            throw new Error(`Overlapping collector at ${t} in fixture ${seed}, football=${football}`);
+          }
         }
         const before=matchAt(time-.00001,football,seed);
         const hit=matchAt(time,football,seed);
@@ -263,13 +266,20 @@ it('keeps the deflection free until contact, then follows the recovering player'
         expect(hit.players[hit.owner].x).toBeCloseTo(pickup.feet.x);
         expect(hit.players[hit.owner].y).toBeCloseTo(pickup.feet.y);
         expect(Math.hypot(before.bx-hit.bx,before.by-hit.by)).toBeLessThan(.02);
-        expect(hit.bx).toBeCloseTo(pickup.feet.x+8);
+        expect(hit.bx).toBeCloseTo(pickup.feet.x+(pickup.slot%2?-8:8));
         expect(hit.ground).toBeCloseTo(pickup.feet.y);
         const landing=matchAt((time+end)/2,football,seed);
-        expect(landing.bx).toBeCloseTo(landing.players[hit.owner].x+8);
-        expect(matchAt(end,football,seed).owner).toBe(hit.owner);
+        if(pickup.slot%2){
+          expect(landing.outletPass).toBe(true);
+          expect(landing.owner).toBe(-1);
+          expect(hit.outlet).toBe(pickup.slot-1);
+        }else{
+          expect(landing.bx).toBeCloseTo(landing.players[hit.owner].x+8);
+          expect(hit.outlet).toBe(hit.owner);
+        }
+        expect(matchAt(end,football,seed).owner).toBe(hit.outlet);
       }
     }
-    expect(winners.size).toBe(2);
+    expect(winners.size).toBe(4);
   }
 });
