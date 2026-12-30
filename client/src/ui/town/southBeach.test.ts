@@ -668,3 +668,53 @@ it('links the dune landing to the market and all ten loungers with independent b
       expect(duneSeats.some(([x,y])=>x===path[i]&&y===path[i+1])).toBe(false);
   }
 });
+
+it('keeps the headland rail inland and both bench approaches on the level promenade',async()=>{
+  const {capeLookout:deck,seaTerrace,lakeCrossings}=await import('./stadiumPlan');
+  const {walking,benches}=await import('./harbor');
+  const {seatApproach}=await import('./map');
+  const bank=tideLine.filter(p=>p.x>=deck.left-20 && p.x<=deck.right+20 && p.y<0);
+  expect(bank.length).toBeGreaterThan(20);
+  for(const p of bank)expect(p.y).toBeLessThan(deck.back-8);
+  for(const [x,y] of [...deck.seats,...seaTerrace.seats]){
+    const bench=benches.find(([u,v])=>u===2*x && v===2*y)!;
+    expect(bench).toBeDefined();
+    for(const side of [-1,1] as const){
+      const target=seatApproach({bench,side},walking);
+      expect(target).toEqual([x*2+8*side,y*2]);
+      for(const [u,v] of [[lakeCrossings[1],352],[5896,224]])
+        expect(directions(2*u,2*v,...target).slice(-2)).toEqual(target);
+    }
+  }
+});
+
+it('lights the entire sea walk from outside the paving and keeps lanterns inland',async()=>{
+  const {seaPaving,promenadeLights}=await import('./stadiumPlan');
+  const {lightSites}=await import('./nightNetwork');
+  const sites=lightSites();
+  const walk=track(seaPaving);
+  for(const [x,y] of promenadeLights){
+    const tag=x+','+y;
+    expect(sites.some(p=>p.x===x && p.y===y),tag).toBe(true);
+    expect(Math.min(...walk.map(p=>Math.hypot(x-p.x,y-p.y))),tag).toBeGreaterThan(17);
+    expect(tideLine.every(p=>Math.abs(p.x-x)>6||p.y<y-13||p.y>y+6),tag).toBe(true);
+  }
+});
+
+it('keeps the paired promenade gardens clear of paving, road, and light posts',async()=>{
+  const {seaPaving,promenadeBeds,promenadeGroves}=await import('./stadiumPlan');
+  const {lakeRoad}=await import('./expansion');
+  const {lightSites}=await import('./nightNetwork');
+  const curb=track(lakeRoad),walk=track(seaPaving),sites=lightSites();
+  for(const [a,b,u,v] of promenadeGroves){
+    const distance=(p:{x:number;y:number})=>Math.hypot(Math.max(0,a-p.x,p.x-u),Math.max(0,b-p.y,p.y-v));
+    expect(Math.min(...walk.map(distance)),String(a)).toBeGreaterThan(15);
+    expect(Math.min(...curb.map(distance)),String(a)).toBeGreaterThan(26);
+  }
+  for(const {x,y} of promenadeBeds){
+    const distance=(p:{x:number;y:number})=>Math.hypot(Math.max(0,Math.abs(p.x-x)-44),Math.max(0,y-12-p.y,p.y-y-8));
+    expect(Math.min(...walk.map(distance))).toBeGreaterThan(15);
+    expect(Math.min(...curb.map(distance))).toBeGreaterThan(26);
+    expect(sites.every(p=>Math.abs(p.x-x)>48||p.y<y-16||p.y>y+21)).toBe(true);
+  }
+});

@@ -10,7 +10,7 @@ import { campusParking } from './parkingPlan';
 import { dunePaving, duneWalk, marketWalk, deckPaths } from './southBeachPlan';
 import { expressArrows } from './roadMarkings';
 import { terminalY,terminalCrossings,airportStop } from './terminalPlan';
-import { tennisGates, seaWalk, seaPaving, seaTerrace, lakeCourts, lakeRim, stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate, lakeSpine, lakeDeckPaths } from './stadiumPlan';
+import { capeLookout, promenadeBeds, promenadeGroves, tennisGates, seaWalk, seaPaving, seaTerrace, lakeCourts, lakeRim, stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate, lakeSpine, lakeDeckPaths } from './stadiumPlan';
 import { edgedWalk } from './walkEdges';
 import { railing, campusYards, hedge, gardenFence, grove } from './gardenStreets';
 import { coastalWaves, southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
@@ -24,7 +24,7 @@ import { paintCycleways } from './cycleways';
 import { paintCircle, terminalCircle } from './precinctCircle';
 import { paintSurface, streetSurface } from './sidewalks';
 import { docks, pierCenters, quayFurniture, marinaSpans, islandSeat } from './marinaPlan';
-import { bridges, jetty, waterFeatures } from './gardenWater';
+import { pierLantern, bridges, jetty, waterFeatures } from './gardenWater';
 import { enamel } from './facadeGlass';
 import { asphalt, sidewalkStone } from './streetMaterials';
 import { silhouette } from '../../art/town/silhouette';
@@ -99,11 +99,16 @@ export function districtGround(layers: StreetLayer[]) {
   const shore = new Path2D(districtShore);
   const exposed=new Path2D(saddleBank+" "+districtCoast);
   const dunePath=new Path2D();
+  // Join the stone apron in the curb pass so no return line runs into the walk.
+  const lookoutApron=new Path2D();
+  const {left,right,back,aisle,lamps}=capeLookout;
+  const mid=(back+aisle)/2;
+  lookoutApron.moveTo(left,mid);lookoutApron.lineTo(right,mid);
   const walks = new Path2D(),porches=new Path2D();
   for (const line of [...avenues,...stadiumTrails]) {
     // The gate has a flush landing instead of a round path cap.
     if(line===gateWalk || line===marketWalk || deckPaths.includes(line) || line===fishingPier)continue;
-    if(lakeDeckPaths.includes(line))continue;
+    if(lakeDeckPaths.includes(line) || seaTerrace.paths.includes(line) || capeLookout.paths.includes(line))continue;
     if(line===lakeSpine){
       const [x,start,,end]=line;
       walks.moveTo(x,start);walks.lineTo(x,420);
@@ -133,7 +138,7 @@ export function districtGround(layers: StreetLayer[]) {
   walks.moveTo(rimX,rimY+8);walks.lineTo(rimX,rimY);walks.lineTo(rimX+8,rimY);
   // Fill the pinched turf between the road shoulder and the sea walk
   // with the same paving pass, before the road curb is composited.
-  walks.moveTo(5880,110);walks.lineTo(5892,156);walks.lineTo(5892,rimY);
+  walks.moveTo(5874,110);walks.lineTo(5892,156);walks.lineTo(5892,rimY);
   // Close the narrow tips between the return and the diagonal where
   // the remaining turf would taper to a single pixel beneath the light.
   for(const {lane,side} of lakeCourts){
@@ -336,7 +341,7 @@ export function districtGround(layers: StreetLayer[]) {
       for(let i=0;i<rest.length;i+=2)links.lineTo(rest[i],rest[i+1]);
     }
     const paving=sidewalkStone(c);
-    edgedWalk(c,paving,[[walks,roadspec.pedestrian.sidewalk*2],[trailMouths,16],[links,12],[porches,14],[dunePath,16]]);
+    edgedWalk(c,paving,[[walks,roadspec.pedestrian.sidewalk*2],[trailMouths,16],[links,12],[porches,14],[dunePath,16],[lookoutApron,aisle-back]]);
     c.strokeStyle=paving;
     const gateSill=stadiumCentre.y+562*stadiumScale;
     c.fillStyle=c.strokeStyle;
@@ -355,6 +360,23 @@ export function districtGround(layers: StreetLayer[]) {
     for(const [x] of seats){
       for(const d of [-1,1])bed(c,x+d*18-6,level-14,12,d<0?1:2);
       hedge(c,x-32,level+67,x+32,level+67);
+    }
+    c.restore();
+    // Seat spurs are part of the plaza, never individual path caps.
+    c.save();
+    for(const [a,b,u,v] of promenadeGroves)grove(c,a,b,u,v);
+    railing(c,left+2,right-2,back+1);
+    for(const [x,y] of lamps){
+      box(x-2,y-5,4,6,'#293048');box(x-1,y-4,2,4,'#a67848');
+      pierLantern(c,x,y);
+    }
+    for(const d of [-1,1])bed(c,lamps[1][0]+d*9-5,aisle-15,10,d<0?1:2);
+    // Mirror the small gardens around the crossing gates. The staggered
+    // returns preserve the open view of the road from both approaches.
+    for(const {x,y,side} of promenadeBeds){
+      hedge(c,x-40,y,x+40,y);
+      gardenFence(c,x-41,x+41,y+7);
+      for(const d of [-1,1])bed(c,x+d*21-12,y+5,24,d===side?2:1);
     }
     c.restore();
     lakeBridge(c);

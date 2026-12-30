@@ -1,4 +1,5 @@
-import { channelSpan } from './stadiumPlan';
+import { lamp } from '../../art/town/lamp';
+import { capeLookout, channelSpan } from './stadiumPlan';
 import { deckRadius, deckLandings, deckBounds } from './deckProfile';
 import { tennis, courtLights } from './tennis';
 import { bankPlantings, lakeVerges } from './lakeVerge';
@@ -12,7 +13,7 @@ import { lotFloor } from '../../art/town/surfaces';
 import { trailPath } from './ridgeTrail';
 import { landJoins, ridgeLinks } from './mainland';
 import { airfieldScale, airfieldTop, terminalGate, terminalSpan, runwayShift, terminalY, terminalDepth, taxiways } from './terminalPlan';
-import { eastLimit, seaTerrace, rimGardens, lakeCourts, lakeGardens, lakeHomes, stadiumScale, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails, lakeDecks } from './stadiumPlan';
+import { eastLimit, reservedPromenade, seaTerrace, rimGardens, lakeCourts, lakeGardens, lakeHomes, stadiumScale, headlandNorth, lakeOutline, lakeAxis, lakeGate, stadiumTrails, lakeDecks } from './stadiumPlan';
 import { gardenFence, hedge, grove } from './gardenStreets';
 import { track } from './streetTrack';
 import { mulberry32 } from '../../../../shared/hash';
@@ -154,7 +155,7 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
     const depth=10+random()*5;
     const a=x-nx*depth,b=y-ny*depth;
     if(a>seaTerrace.west-24 && a<seaTerrace.east+24 && b>seaTerrace.level-41)continue;
-    if(!room(a,b+3,17,14))continue;
+    if(reservedPromenade(a,b+3,9,14)||!room(a,b+3,17,14))continue;
     ledges.rect(a-8,b-10,16,13);
     const stone=streetProp('rock',a,b,Math.floor(random()*4));
     const k=.38+random()*.28;
@@ -188,6 +189,7 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
       if(a>4532 && b>270)continue;
       if(rimGardens.some(({walk})=>a>walk[0]-46 && a<walk[4]+56 && b>walk[3]-60))continue;
       if(a>5832 && b>0)continue;
+      if(a>4440 && reservedPromenade(a,b+5,23,58))continue;
       const p=new DOMPoint(a,b).matrixTransform(m);
       if(!c.isPointInPath(shore,p.x,p.y))continue;
       // Mainland is composited last. Keep the underlying tree sprites
@@ -439,6 +441,16 @@ export function stadiumCrossings(c:C){
     for(let i=-6;i<=6;i+=3)c.fillRect(i-.8,1-lane,1.6,2*lane-2);
     c.fillRect(-12,1,1.4,lane-2);
     c.fillRect(10.6,1-lane,1.4,lane-2);
+    // Keep the tactile paving on the stone side of each curb. The same
+    // local crossing basis handles north-south and east-west traffic.
+    for(const dir of [-1,1]){
+      const top=dir*(lane+2.25)-1.5;
+      c.fillStyle='#95623f';c.fillRect(-7,top,14,3);
+      c.fillStyle='#e2a04b';c.fillRect(-6.65,top+.32,13.3,2.25);
+      c.fillStyle='#ffe9a8';
+      for(let j=-6;j<=6;j+=2)c.fillRect(j-.4,top+.8,.8,1);
+    }
+    c.fillStyle=white;
     c.restore();
   }
   // The narrow express lane has its own one-way zebra.
@@ -649,6 +661,7 @@ export function raceDay(c:C,t:number,night:number){
   channelLights(c,t,night);
   stadiumLife(c,t,night);
   courtLights(c,night);
+  if(night>0)for(const [x,y] of capeLookout.lamps)lamp(c,x,y-6,17,night*.78);
   const m=c.getTransform();
   if(m.f+400*m.d>c.canvas.height||m.f+700*m.d<0||m.e+(lakeAxis-180)*m.a>c.canvas.width)return;
   c.save();

@@ -15,6 +15,7 @@ import { coconut } from './palm';
 import { drawStall, beachCounters, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
+import { promenadeLights } from './stadiumPlan';
 import { duneVerge, duneLoop, duneDeck, duneLanterns, marketExits, promenadeY, promenadeEdge, tideLine, northTide, sandEdge, capeTufts, beachSand, pierEnd, pierTop, lookoutPiles, palmFeet, duneAisles, loungerRows, courtLandings, cafeTables, marketHedges, surfBays, surfLanding, volleyCourts as courts, volleyLayout, rescuePosts, sunbeds, lookout, lookoutSeats, lookoutLamps, duneBeds, duneGrassFits, duneShades, marketPalms, parkGardens, surfWest, surfEast, marketAisle, marketSites, pierAxis, sandGates, waveLine, surfY } from './southBeachPlan';
 
 type C=CanvasRenderingContext2D;
@@ -215,7 +216,7 @@ function capeGrass(c:C){
   const rand=mulberry32(1028);
   const {oval,box}=tools(c);
   for(const [i,p] of capeTufts.entries()){
-    if(i%2)continue;
+    if(i%2 || promenadeLights.some(([u,v])=>Math.abs(p.x-u)<10 && p.y>v-15 && p.y<v+10))continue;
     const x=p.x+rand()*2-1,y=p.y;
     oval(x,y,3,2,'#beaf64');
     oval(x-1,y-1,2.4,1.8,'#9dac5a');

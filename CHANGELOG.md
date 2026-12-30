@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O mirante no cabo ganhou dois bancos e lanternas. A iluminação acompanha as bordas do passeio, com jardins nas entradas do lago e piso tátil nas travessias. A seta do visitante sai da frente dos bancos ao se aproximar.
 - As cinco áreas de guarda-sóis na curva leste agora formam um circuito iluminado com acesso ao novo deque de descanso. As cercas vivas acompanham a curva da avenida.
 - As passadeiras de praia agora chegam às duas laterais do deque de surfe. O píer ganhou espaço para cruzamentos, guias luminosas e acesso individual aos assentos do mirante.
 - O mercado da praia ganhou oito saídas iluminadas para o calçadão. Cada lugar nos bancos das quatro quadras de vôlei agora tem acesso por trás do assento.

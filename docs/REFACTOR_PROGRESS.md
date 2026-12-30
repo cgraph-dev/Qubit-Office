@@ -1860,4 +1860,10 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Join all five parasol groups to the paved return and timber deck. Route to ten loungers and four independent bench positions. Separate hedges and fence ends from the walk.
 - [x] Move two lights, join the northern turn and clear the fourth lounger after the first checks. 498 tests passed across 27 suites. Both TypeScript projects passed.
 - [x] Inspect day and night views, motion, weather samples and the chart. Chrome clicks reached both left seats and emulated taps both right seats. Saved 121 captures and logs in ~/Projects/Qubit-City-Review/map-audit/verges/duneFlow.zip.
-- [ ] Continue north at the eastern headland crossing and lake promenade. Physical devices and exhaustive island-wide coverage remain open.
+- [x] Continue north at the eastern headland crossing and lake promenade. See below.
+
+### 2026-12-30 · Headland and lake promenade
+- [x] Join the lookout to the stone walk in the curb pass. Move 17 path lights onto the verges, keep the tide clear, fit eight groves and two fenced beds, and mark campus crossing approaches.
+- [x] Fix the visitor marker intercepting bench clicks. Add independent left and right route cells to the existing lake terrace after the left reservation landed at centre.
+- [x] 519 tests passed across 29 suites. Both TypeScript projects passed after correcting a shadowed apron variable. Chrome selected all four left seats by click and four right seats by emulated touch from directly in front of the benches. Reviewed day, night, weather and seating views. 112 screenshots and logs in ~/Projects/Qubit-City-Review/map-audit/verges/capeFlow.zip.
+- [ ] Continue west along the tennis and stadium approaches. Check pavement edges, crossings and planting beside the stands. Physical devices and exhaustive island-wide verification remain open.

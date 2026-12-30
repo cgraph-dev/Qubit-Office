@@ -139,18 +139,60 @@ export const lakeShore =
 export const seaWalk=[
   4472,-72,4568,-44,4660,-36,4720,32,4784,144,4892,184,
   4992,196,5104,212,5200,204,5304,216,5408,188,5460,176,
-  5512,152,5624,36,5692,8,5756,4,5816,20,5868,60,5904,120,5912,160,5912,192,5812,192,
+  5512,152,5624,36,5692,8,5756,8,5816,20,5868,60,5904,120,5912,160,5912,192,5812,192,
 ];
 // Keep the lookout on the existing coastal loop, with an entrance
 // from each crossing and seating spurs clear of the through path.
 const here=(x:number)=>seaWalk[seaWalk.indexOf(x)+1];
 const west=5104,east=5304,level=172;
+// Include each half of a bench in the walking grid. A single spur to
+// its centre made a valid side reservation end in the middle.
+function benchPaths(seats:readonly (readonly [number,number])[],row:number){
+  return seats.flatMap(([x,y])=>[-4,0,4].map(dx=>[x+dx,row,x+dx,y]));
+}
+const terraceSeats=[-52,52].map(d=>[lakeAxis+d,level-16] as const);
 export const seaTerrace={
   west,east,level,
   walk:[west,here(west),west,level,east,level,east,here(east)],
-  seats:[-52,52].map(d=>[lakeAxis+d,level-16] as const),
+  seats:terraceSeats,paths:benchPaths(terraceSeats,level),
   lights:[lakeAxis-86,lakeAxis,lakeAxis+86].map(x=>[x,level-16] as const),
 };
+
+// A level section of the promenade forms the front of the north lookout.
+// Keep the two outside seat approaches on the straight part of the walk.
+const ledgeWest=5692,ledgeEast=5756,aisle=here(ledgeWest);
+const ledgeSeats=[ledgeWest+8,ledgeEast-8].map(x=>[x,aisle-16] as const);
+export const capeLookout={
+  left:ledgeWest-10,right:ledgeEast+10,back:aisle-28,aisle,
+  seats:ledgeSeats,
+  paths:benchPaths(ledgeSeats,aisle),
+  lamps:[ledgeWest-6,(ledgeWest+ledgeEast)/2,ledgeEast+6].map(x=>[x,aisle-16]),
+};
+// Survey the seaward verge on the broad sections, switching to the
+// landward verge where the coast narrows at the two headlands.
+export const promenadeLights=[
+  [4508,-84],[4592,-62],[4672,-54],[4740,20],[4798,123],
+  [4876,157],[4952,170],[5040,182],[5360,178],[5452,156],
+  [5520,113],[5572,60],[5628,8],
+  [5816,1],[5836,74],[5922,112],[5931,164],
+];
+export const promenadeBeds=lakeCrossings.map(gate=>{
+  const side=Math.sign(gate-lakeAxis);
+  return {x:gate+side*70,y:230,side};
+});
+// Taper the shelter belt to the space between the inner curb and walk.
+export const promenadeGroves=[
+  [5508,178,5544,207],[5544,148,5574,177],[5574,118,5604,148],
+  [5604,88,5634,118],[5634,66,5664,89],[5664,47,5694,72],
+  [5694,36,5756,59],[5756,42,5792,61],
+] as const;
+export function reservedPromenade(x:number,y:number,w:number,h:number){
+  const {left,right,back,aisle}=capeLookout;
+  if(x+w>left-4 && x-w<right+4 && y>back-8 && y-h<aisle+16)return true;
+  if(promenadeGroves.some(([l,t,r,b])=>x+w>l && x-w<r && y>t && y-h<b))return true;
+  if(promenadeBeds.some(p=>Math.abs(p.x-x)<w+46 && y>p.y-17 && y-h<p.y+9))return true;
+  return promenadeLights.some(([u,v])=>Math.abs(u-x)<w+5 && y>v-13 && y-h<v+4);
+}
 
 // Round the long promenade bends inside the pavement. Keep the terrace,
 // zebras and the short final return pinned to their navigation nodes.
@@ -158,7 +200,7 @@ export const seaPaving=seaWalk.reduce((path,x,i)=>{
   if(i%2)return path;
   const y=seaWalk[i+1];
   if(i===0)return 'M'+x+' '+y;
-  if(i>=seaWalk.length-6 || lakeCrossings.includes(x) || x===west || x===east)return path+' L'+x+' '+y;
+  if(i>=seaWalk.length-6 || lakeCrossings.includes(x) || x===west || x===east || x===ledgeWest || x===ledgeEast)return path+' L'+x+' '+y;
   const trim=(j:number)=>{
     const dx=seaWalk[j]-x,dy=seaWalk[j+1]-y;
     const k=Math.min(.38,24/Math.hypot(dx,dy));

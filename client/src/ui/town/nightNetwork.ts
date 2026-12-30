@@ -5,7 +5,7 @@ import { walkLights } from './resortWalk';
 import { nearParking,pickupLights } from './parkingPlan';
 import { marketExits, loungerRows, courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
 import { expressY } from './terminalPlan';
-import { stadiumCentre, ringSouth, gateWalk, lakeCrossings, seaTerrace, rimApproach, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails, lakeRim, lakeDecks } from './stadiumPlan';
+import { stadiumCentre, ringSouth, gateWalk, seaWalk, capeLookout, promenadeLights, lakeCrossings, seaTerrace, rimApproach, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails, lakeRim, lakeDecks } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
 import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
@@ -181,7 +181,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     place(gate+20,238,true);
     place(gate+20,324,true);
   }
-  for(const [x,y] of [...seaTerrace.lights,...rimGardens.flatMap(g=>g.lamps)])place(x,y,true);
+  for(const [x,y] of [...seaTerrace.lights,...promenadeLights,...rimGardens.flatMap(g=>g.lamps)])place(x,y,true);
   for(const {lights} of lakeGardens)for(const [x,y] of lights)place(x,y,true);
   for(const {mid,aisle} of lakeCourts){
     for(const d of [-1,1])place(mid+d*42,aisle-18,true);
@@ -211,6 +211,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   for(const line of [...avenues,...stadiumTrails]) for(let i=2;i<line.length;i+=2){
     const x=line[i-2],y=line[i-1],dx=line[i]-x,dy=line[i+1]-y;
     const length=Math.hypot(dx,dy);
+    if(line===seaWalk || capeLookout.paths.includes(line))continue;
     if(line===rimApproach && (i<=4 || i>=line.length-4))continue;
     for(let d=38;d<length-14;d+=78){
       if(rimGardens.some(g=>g.walk===line) || line===seaTerrace.walk || lakeCourts.some(g=>g.walk===line))continue;
