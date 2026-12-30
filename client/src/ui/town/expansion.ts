@@ -5,7 +5,7 @@ import { duneWalk, eastCape, eastTide, parkTurn, southRoad, southSeats, southSho
 import { inlet, islandSeat, quaySeats } from './marinaPlan';
 import { gardenGateWidth } from '../../art/town/gardenPaths';
 import { boardwalkX, bridgeY, zooDeckRise, annexPitch, picnicOffset, overlooks } from './zooPath';
-import { beachMats, terrace, resortLot, fishingPier, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, shops } from './resortLayout';
+import { shopAxes, beachMats, terrace, resortLot, fishingPier, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, shops } from './resortLayout';
 import { groundPitch } from '../../art/town/projection';
 import type { Lot } from '../../world/town/catalog';
 
@@ -86,9 +86,9 @@ export const resortCrossings = [
 ];
 
 // The entrances and the agent grid use the same snapped foot positions.
-export const beachGates=shops.map(u=>({
-  x:expanded.beach[0]-expanded.beach[2]/2+4*Math.round(u/4),
-  dx:2*(u-4*Math.round(u/4)), // simulation pixels from walk node to door centre
+export const beachGates=shops.map((u,i)=>({
+  x:expanded.beach[0]-expanded.beach[2]/2+shopAxes[i],
+  dx:2*(u-shopAxes[i]), // simulation pixels from walk node to door centre
   y:expanded.beach[1]-expanded.beach[3]+shopEntry.sill+2,
 }));
 const [beachCentre,beachBase,beachWidth,beachHeight]=expanded.beach;
@@ -111,7 +111,13 @@ export const beachWalks=[
     [west-8,promenade+d,west+beachWidth+8,promenade+d],
     ...shopPassages.map(x=>[west+x+d,north-12,west+x+d,promenade]),
   ]),
-  ...beachGates.map(({x,y})=>[x,y,x,promenade]),
+  // Narrow to a single threshold for the door animation's final step.
+  ...beachGates.flatMap(({x,y})=>[
+    [x,y,x,promenade],...[-4,4].map(d=>[x+d,promenade,x+d,y+4,x,y+4]),
+  ]),
+  // Pass waiting passengers on the landward side of the tram roof.
+  [west-8,north+shoreY,west-4,north+shoreY,west-4,beachBase-4,
+    west+pierX,beachBase-4,west+pierX,beachBase],
   [west+pierX,promenade,west+pierX,beachBase],
   ...shoreLoops.map(([x,edge])=>[west+x,promenade,west+x,north+shoreY,
     west+edge+(edge===0?-8:8),north+shoreY]),

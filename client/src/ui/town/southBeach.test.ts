@@ -834,3 +834,33 @@ it('opens the dining gate toward the cove and keeps return lanes on timber',asyn
     for(let i=0;i<path.length-2;i+=2)expect(occupied.has(path.slice(i,i+2).join())).toBe(false);
   }
 });
+
+it('reserves both sides of each promenade bench without blocking the shops or tram',async()=>{
+  const {promenadeBenches}=await import('./resortAccess');
+  const {beachGates,resortDeck}=await import('./expansion');
+  const {throughTramStops}=await import('./throughTram');
+  const {chooseBench,seatApproach}=await import('./map');
+  const {walking,benches}=await import('./harbor');
+  const [stop,y]=throughTramStops[3];
+  const occupied=new Set<string>();
+  expect(promenadeBenches).toHaveLength(20);
+  for(const bench of promenadeBenches){
+    expect(benches).toContain(bench);
+    const a=chooseBench([bench],[],undefined,0)!;
+    const b=chooseBench([bench],[a],undefined,0)!;
+    expect(chooseBench([bench],[a,b],undefined,0)).toBeUndefined();
+    for(const seat of [a,b]){
+      const target=seatApproach(seat,walking);
+      expect(target).toEqual([bench[0]+seat.side*8,bench[1]]);
+      occupied.add(target.join());
+      expect(directions(stop*2,y*2,...target).slice(-2)).toEqual(target);
+    }
+  }
+  expect(occupied.size).toBe(40);
+  for(const gate of beachGates){
+    const path=directions(stop*2,y*2,gate.x*2,gate.y*2);
+    expect(path.slice(-4)).toEqual([gate.x*2,gate.y*2+8,gate.x*2,gate.y*2]);
+    for(let i=0;i<path.length;i+=2)expect(occupied.has(path.slice(i,i+2).join())).toBe(false);
+  }
+  for(let x=resortDeck.left+4;x<=stop;x+=4)expect(walking.walkable(x/4,y/4-1)).toBe(true);
+});

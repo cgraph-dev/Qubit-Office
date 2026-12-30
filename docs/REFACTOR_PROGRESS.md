@@ -1911,4 +1911,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Resort dining and swim pier
 - [x] Open a terrace gate onto the cove walk. Connect both rows with woven paths and give the timber returns and swim pier passing lanes. Add terrace lighting, beds and floating markers.
 - [x] 548 tests across 30 suites and both TypeScript projects passed. The first browser runs timed out at startup. The next screenshots showed four loungers in the selection. Switched to the dining flag and verified four desktop clicks and four emulated taps across all eight chairs. Inspected both returns, the pier and terrace in day, night and sample weather frames. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/terrace.zip.
-- [ ] Check the six resort storefront approaches, promenade seating and western boardwalk connection to the tram. Physical devices, live team data and exhaustive island-wide verification remain open.
+- [x] Check the six resort storefront approaches, promenade seating and western boardwalk connection to the tram. See below.
+
+### Storefronts and the western tram walk
+- [x] Connect 12 storefront benches and eight deck benches to the paired reservation system. Give each side a route from the promenade, widen the six approaches and carry the timber around the western return to the tram passing lane.
+- [x] 549 tests across 30 suites and both TypeScript projects passed. Checked 40 seat routes and reservations, plus paths from the tram to all six doors. Chrome clicks reached ten benches and emulated taps reached the other ten. Inspected occupied seats, the boardwalk corner, platform and storefronts. Recaptured after aligning trim and moving a palm clear of the planter. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/frontWalk.zip (92 screenshots and logs).
+- [ ] Follow the storefront passages north to the pool, school and sports courts. Check clear widths and planting around the entrances. Physical devices, live team data and exhaustive island-wide verification remain open.

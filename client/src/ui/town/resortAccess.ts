@@ -1,4 +1,4 @@
-import { coveSeats, fishingPier, resortLot, shades, shoreLoops } from './resortLayout';
+import { shopBenches, deckBenches, deckY, coveSeats, fishingPier, resortLot, shades, shoreLoops } from './resortLayout';
 
 const [centre,base,width,height]=resortLot;
 const west=centre-width/2, north=base-height;
@@ -43,7 +43,11 @@ export const fishingMats=[
   [4184,884,4240,884],[4184,932,4240,932],[4240,940,4308,940],
 ];
 export const fishingLights=[[4216,901],[4216,918],[4291,901],[4316,960],[4362,920],[4406,920],[4456,960]];
+export const promenadeBenches=[...shopBenches,...deckBenches].map(([x,y])=>
+  [2*(west+x),2*(north+y)] as const);
 export const resortPaths=[
+  ...promenadeBenches.flatMap(([x,y])=>[-4,0,4].map(dx=>
+    [x/2+dx,north+deckY,x/2+dx,y/2])),
   ...resortAisles.flatMap(a=>a.paths),
   coveRunner,coveBranch,...fishingMats,
   ...[-4,4].map(d=>[axis,entry,axis+d,entry,axis+d,tip,axis,tip]),
@@ -58,3 +62,6 @@ for(const {seats,dining} of resortAisles)for(const seat of seats){
     ? {half:8,above:8,below:8,layer:2}
     : {half:10,above:23,below:14,layer:2});
 }
+
+for(const bench of promenadeBenches)
+  resortTargets.set(bench,{half:15,above:16,below:4,layer:2});

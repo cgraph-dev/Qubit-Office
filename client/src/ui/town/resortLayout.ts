@@ -71,6 +71,11 @@ export const shops=seafront.map(site=>site.centre);
 export const shopPassages = [176,352,560,768,948] as const;
 export const deckY = 120;
 export const resortLot: [number,number,number,number]=[3576,1080,1120,384];
+// Local centres use the walking lattice. Each bench has a pair of seats
+// one cell either side, with the same dimensions as the civic benches.
+export const shopAxes=shops.map(u=>4*Math.round(u/4));
+export const shopBenches=shopAxes.flatMap(u=>[-28,28].map(d=>[u+d,96] as const));
+export const deckBenches=[68,176,288,396,748,860,968,1076].map(u=>[u,148] as const);
 export const fishingPier=[4384,872,4384,1076];
 export const coveSeats=[[4192,864],[4192,912],[4272,864],[4272,920],[4340,928],[4428,928],
   [4512,872],[4336,840],[4384,840],[4432,840],[4536,940],[4584,940]] as const;

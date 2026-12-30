@@ -1,6 +1,8 @@
 import { bed } from '../../art/town/horticulture';
 import { tools } from '../../world/render/drawingTools';
 import { avenues, beachWalks, resortDeck, resortSides } from './expansion';
+import { deckThreshold } from './deckThreshold';
+import { shoreY, resortLot } from './resortLayout';
 import { hedge, railing } from './gardenStreets';
 import { throughTramStops, tramSpans } from './throughTram';
 
@@ -70,7 +72,11 @@ export function timberWalk(c:C){
     708*m.d+m.f>c.canvas.height||(track.y+36)*m.d+m.f<0)return;
   const {box}=tools(c);
   c.save();
-  for(const [x,start] of resortSides){
+  // Continue the timber around the western corner while keeping the
+  // lantern posts south of the turn, clear of the incoming return lanes.
+  const turn=resortLot[1]-resortLot[3]+shoreY;
+  for(const [x,entrance] of resortSides){
+    const start=x===left?turn-8:entrance;
     box(x-9,start,18,y-8-start,'#593e39');
     for(let v=start;v<y-8;v+=4){
       box(x-8,v,16,3.55,v%12?'#ce8952':'#bc7546');
@@ -78,6 +84,7 @@ export function timberWalk(c:C){
       for(const d of [-7,6])box(x+d,v+1,1,1,'#77402e');
     }
   }
+  deckThreshold(c,left+8,turn,16,true);
   sideGuards(c);
   // Shade the inner retaining wall without tinting the swimmer or beach.
   const shade=c.createLinearGradient(0,y-23,0,y-8);

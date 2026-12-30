@@ -40,7 +40,7 @@ import { linkApproaches, joinVerges, widenPromenades } from './sidewalks';
 import { garageCrossingY } from './dispatch';
 import { greenhouseWalks, squareWalks } from './publicSquares';
 import {groundPitch} from '../../art/town/projection';
-import { resortSeats, resortPaths } from './resortAccess';
+import { promenadeBenches, resortSeats, resortPaths } from './resortAccess';
 import { cafeSeats, singleFacing, courtSeats, loungerSeats, duneSeats } from './southBeachPlan';
 import { transferGate, lookoutWalk, campusWalks, estateWalks, zooLinks, zooDecks, beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
 import { districtGround, resortBoardwalk } from './districtGround';
@@ -174,6 +174,7 @@ export const benches = [
   ...loungerSeats,
   ...duneSeats,
   ...resortSeats,
+  ...promenadeBenches,
 ] as const;
 export const promenade = [
   [686, 266],

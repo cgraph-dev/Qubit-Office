@@ -1,4 +1,4 @@
-import { resortTargets } from './resortAccess';
+import { promenadeBenches, resortTargets } from './resortAccess';
 import { shoreActivity } from './expansion';
 import { hotelCrossingX } from "./geography";
 import { it, expect } from 'vitest';
@@ -132,9 +132,11 @@ it('keeps greenway and plaza bench fronts outside venue click targets', () => {
     const target=resortTargets.get(bench);
     for (const [site, [u, v, w, h]] of Object.entries(bay.lots)){
       if(site==='beach' && target){
-        // The two banks of interactive loungers are inside the venue.
-        // Leave the entire activity strip free and beat venue hover.
-        expect(Math.abs(x-beach[0])).toBeGreaterThan(beach[2]/2+target.half);
+        // Promenade seating stays north of the court. The lounger
+        // banks on either side must clear its full width.
+        if(promenadeBenches.some(b=>b===bench))
+          expect(y+target.below).toBeLessThan(beach[1]-beach[3]);
+        else expect(Math.abs(x-beach[0])).toBeGreaterThan(beach[2]/2+target.half);
         expect(target.layer).toBe(2);
         for(const [other,rect] of resortTargets)if(other!==bench){
           const dx=Math.abs(x-other[0]);

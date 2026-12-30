@@ -10,14 +10,14 @@ import { streetRoom } from './streetRooms';
 import { streetDoor } from './automaticDoor';
 import { furnish } from './courtyardFurniture';
 import { wovenRunner } from './wovenRunner';
-import { beachMats, terrace, terraceLights, swimMarkers, beachTide, wingLights, suiteBays, roofHalf, suiteRise, seafront, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
+import { shopAxes, shopBenches, deckBenches, beachMats, terrace, terraceLights, swimMarkers, beachTide, wingLights, suiteBays, roofHalf, suiteRise, seafront, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
 import { enamel, displayGlazing, sconce } from './facadeGlass';
 import type { StreetLayer } from './frontage';
 import { finishes } from '../../world/layout/roomStyle';
 import { motif } from '../../world/render/districtArt';
 import { mulberry32 } from '../../../../shared/hash';
 import { tools } from '../../world/render/drawingTools';
-import { bed, seat } from '../../art/town/horticulture';
+import { bed } from '../../art/town/horticulture';
 import { crown, lanternDome, gable, frontLedge, ledge } from '../../art/town/roofForms';
 import { groundFinish, lotFloor } from '../../art/town/surfaces';
 import { expanded, beachGates } from './expansion';
@@ -624,6 +624,27 @@ export function resort(c: C) {
     deckThreshold(c,u,141,18);
     deckThreshold(c,u,shoreY-8,18);
   }
+  // Keep the city paving continuous. Centre the inset on the painted
+  // steps, then meet the snapped walking axis at the timber threshold.
+  for(const [i,u] of shops.entries()){
+    for(const d of [-1,1]){
+      const x=u+d*11;
+      for(let j=0;j<3;j++){
+        box(x-1,86+j*5,2,4,'#bc9466');
+        box(x-.6,86+j*5,.9,3.3,'#fff0bb');
+      }
+    }
+    deckThreshold(c,shopAxes[i],102,20);
+  }
+  for(const [u,v] of shopBenches){
+    oval(u+1,v,9,1.7,'#48353242');
+    for(const side of [-1,1])box(u+side*7-1,v-1,2,2,'#856346');
+  }
+  for(const [u,v] of deckBenches){
+    floor(u-11,deckY+21,22,v-deckY-18,'coast');
+    box(u-11,v+3,22,1.5,'#855035');
+    box(u-11,v+3,22,.55,'#ffce87');
+  }
   floor(547, 101, 26, 79, 'civic');
   for (const u of [530, 590]) {
     for (let v = 22; v < 104; v += 24) bed(c, u - 10, v, 20, 2);
@@ -633,10 +654,12 @@ export function resort(c: C) {
       const left = u + i * 110;
       bed(c, left, 151, 28, i);
       const corner=left+110>w;
-      seat(c, left + (corner?44:49), 150, 'coast');
       if (i !== 1){
         // Keep the last crown compact, clear of the lamp and boardwalk rail.
         const root=left+(corner?74:78);
+        // Lift the last palm bed above the dining terrace planter.
+        c.save();
+        if(corner)c.translate(0,-8);
         oval(root+6,164,18,3,'#653d3144');
         for(const side of [-1,1]){
           const a=root+side*(corner?8:11);
@@ -647,6 +670,7 @@ export function resort(c: C) {
           }
         }
         coconut(c,root,163,corner?24:38,corner?.45:1,0);
+        c.restore();
       }
     }
   }
@@ -720,7 +744,7 @@ function shopSprite(i:number) {
   pavilion(c, u, i);
   for(const d of [-1,1]){
     furnish(c,'plant_tall',u+d*45,96,i%2?'ficus':'palm');
-    furnish(c,'bench',u+d*27,97);
+
   }
   // Each narrow passage gets one canopy. Only the broad central
   // boulevard and the two outside edges have room for a second row.
