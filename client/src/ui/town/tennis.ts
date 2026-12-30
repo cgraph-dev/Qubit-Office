@@ -1,3 +1,6 @@
+import { appearanceFromSeed, characterSprite } from '../../art';
+import { groundPitch } from '../../art/town/projection';
+import { lines, tennisAt, pointText } from './tennisMatch';
 import { lamp } from '../../art/town/lamp';
 import { bed } from '../../art/town/horticulture';
 import { tools } from '../../world/render/drawingTools';
@@ -37,7 +40,7 @@ export function tennis(c:C){
     box(l,north,half*2,south-north,ink);
     box(l+2,north+2,half*2-4,south-north-4,'#378373');
     // Regulation proportions inside a separate run-off zone.
-    const w=half-9,h=w*23.77/10.97,singles=w*8.23/10.97,service=h*6.4/11.885;
+    const {w,h,singles,service}=lines;
     const paint=c.createLinearGradient(x,mid-h,x,mid+h);
     paint.addColorStop(0,'#28618a');paint.addColorStop(.58,'#3885a7');paint.addColorStop(1,'#296e95');
     c.fillStyle=paint;c.fillRect(x-w,mid-h,2*w,2*h);
@@ -127,4 +130,50 @@ export function courtLights(c:C,night:number){
   if(4150*m.a+m.e>c.canvas.width||4520*m.a+m.e<0||
      60*m.d+m.f>c.canvas.height||310*m.d+m.f<0)return;
   for(const [x,y] of tennisLights)lamp(c,x,y-12,22,night*.78,'ice');
+}
+
+// Local competitors share city poses and scale. Never register synthetic
+// office sessions for the public matches.
+export function tennisLife(c:C,t:number){
+  const m=c.getTransform();
+  if(m.f+(north-14)*m.d>c.canvas.height||m.f+(south+4)*m.d<0)return;
+  for(const [index,cx] of tennisCentres.entries()){
+    if(m.e+(cx-half)*m.a>c.canvas.width||m.e+(cx+half)*m.a<0)continue;
+    const match=tennisAt(index,t);
+    c.save();c.translate(cx,mid);
+    const {box,oval}=tools(c);
+    // Mount the board on the rear fence, clear of the service run-up.
+    c.fillStyle=ink;c.fillRect(-21,-103,42,10);
+    c.font='bold 6px monospace';c.textAlign='center';c.textBaseline='middle';
+    for(const [i,p] of match.players.entries()){
+      const color=i?'#ffa369':'#73ecff',d=i?1:-1;
+      box(d*10-9,-103,18,1,color);
+      c.fillStyle=color;c.fillText(match.games[i]+' '+pointText(match.points,i),d*10,-98);
+      if(i===match.server)oval(d*19,-98,1,1,'#edff72');
+      const sprite=characterSprite({appearance:appearanceFromSeed(3791+index*25+i*11),
+        dir:i?'up':'down',pose:p.swing?'use':p.run?'run':'stand',frame:Math.floor(t*9)%4});
+      oval(p.x+1,p.y,5,1.8,'#10273782');
+      c.save();c.translate(p.x,p.y);c.scale(.5,.5/groundPitch);
+      c.imageSmoothingEnabled=false;c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);c.restore();
+      const side=match.x<p.x?-1:1;
+      c.save();c.translate(p.x+side*2.7,p.y-5);
+      const dx=p.swing?match.x-p.x-side*2.7:side*3;
+      const dy=p.swing?match.y-match.z-p.y+5:-4;
+      c.rotate(Math.atan2(dy,dx));
+      const reach=p.swing?Math.min(8,Math.hypot(dx,dy)):5;
+      box(0,-.55,reach,1.1,ink);
+      oval(reach,0,2.7,1.95,ink);oval(reach,0,2.25,1.55,color);
+      oval(reach,0,1.7,1.1,'#275569');
+      for(const u of [-.7,.7])box(reach+u,-.9,.35,1.8,line);
+      c.restore();
+    }
+    if(match.visible){
+      const {x,y,z,bounce}=match;
+      oval(x+1,y,1.8,.85,'#0b21399c');
+      if(bounce>=0&&bounce<.1)oval(x,y,3,.65,'#edffbe');
+      oval(x,y-z,1.55,1.55,ink);oval(x,y-z,1.2,1.2,'#eaff51');
+      oval(x-.35,y-z-.4,.52,.52,'#ffffea');
+    }
+    c.restore();
+  }
 }

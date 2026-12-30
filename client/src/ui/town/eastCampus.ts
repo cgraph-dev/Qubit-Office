@@ -1,7 +1,7 @@
 import { lamp } from '../../art/town/lamp';
 import { capeLookout, channelSpan } from './stadiumPlan';
 import { deckRadius, deckLandings, deckBounds } from './deckProfile';
-import { tennis, courtLights } from './tennis';
+import { tennis, tennisLife, courtLights } from './tennis';
 import { bankPlantings, lakeVerges } from './lakeVerge';
 import { coveSeats } from './resortLayout';
 import { nearParking } from './parkingPlan';
@@ -660,6 +660,7 @@ function lakePark(c:C){
 export function raceDay(c:C,t:number,night:number){
   channelLights(c,t,night);
   stadiumLife(c,t,night);
+  tennisLife(c,t);
   courtLights(c,night);
   if(night>0)for(const [x,y] of capeLookout.lamps)lamp(c,x,y-6,17,night*.78);
   const m=c.getTransform();
