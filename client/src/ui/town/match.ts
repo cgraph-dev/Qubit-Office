@@ -149,8 +149,29 @@ function recoveryFor(football:boolean,plan:Tactics,turn:number,shot:ReturnType<t
   return looseBall(football,plan.team,players,shot.rimX,range,energy,plan.secondChance);
 }
 
+// Cache release and lead positions in court space. A moving passer
+// cannot steer the ball after letting go, even when the camera changes.
+const cutAt=1.45;
+function passingLane(football:boolean,plan:Tactics,turn:number,buildup:number){
+  const release=formation(1,football,plan,turn);
+  const from=release.players[release.passer];
+  const to=formation(1.75,football,plan,turn).players[release.shooter];
+  const guard=2-plan.team*2;
+  const start=formation(.85,football,plan,turn).players[guard];
+  const fraction=(cutAt-1)/.75;
+  const trap={x:mix(from.x+8,to.x-8,fraction)-8,y:mix(from.y,to.y,fraction)};
+  const distance=Math.hypot(trap.x-start.x,trap.y-start.y);
+  // Read a low delivery once both sides have settled. A lofted ball
+  // clears the guard. Short buildups leave less time to close the gap.
+  const available=(cutAt-.85)*buildup/2.6;
+  const reach=(available-.16)*(football?92:105);
+  const intercept=turn>0 && plan.variant===0 && distance<=reach &&
+    trap.x-from.x>19 && to.x-trap.x>19;
+  return {from,to,guard,trap,intercept,cutTime:cutAt*buildup/2.6};
+}
+
 type Possession=Tactics & ReturnType<typeof attempt> & {
-  start:number;end:number;contact:number;recovery?:Recovery;
+  start:number;end:number;contact:number;lane:ReturnType<typeof passingLane>;recovery?:Recovery;
 };
 
 function buildFixture(football:boolean,round:number){
@@ -168,9 +189,7 @@ function buildFixture(football:boolean,round:number){
     const variant:number=turn===0?round%3:secondChance?0:chasing?2:
       restart?1:Math.floor(random()*3);
     const plan:Tactics={team,variant,secondChance,retained:false};
-    const shot=attempt(football,round,turn,plan);
-    const recovery=recoveryFor(football,plan,turn,shot,random());
-    plan.retained=!!recovery && (recovery.pickup.slot>>1)===team;
+    const energy=random();
     const segmentEnd=!football&&start<practice?practice:finalWhistle;
     const remaining=segmentEnd-start;
     const desired=pace*(secondChance ? .88 : chasing ? .93 : restart ? 1.19 : 1.04)+random()*.44;
@@ -180,7 +199,12 @@ function buildFixture(football:boolean,round:number){
     else if(remaining-duration<pace*.88)duration=remaining/2;
     const end=duration===remaining?segmentEnd:start+duration;
     const contact=end-(period-3.45)*pace/period;
-    plays.push({...plan,...shot,start,end,contact,recovery});
+    const lane=passingLane(football,plan,turn,contact-.85*pace/period-start);
+    const shot=lane.intercept ? {scored:false,points:0,rimX:192,keeperX:192}
+      : attempt(football,round,turn,plan);
+    const recovery=lane.intercept ? undefined : recoveryFor(football,plan,turn,shot,energy);
+    plan.retained=!!recovery && (recovery.pickup.slot>>1)===team;
+    plays.push({...plan,...shot,start,end,contact,recovery,lane});
     if(shot.scored)score[team]+=shot.points;
     restart=shot.scored;
     secondChance=plan.retained;
@@ -228,9 +252,33 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
     players[1].x=mix(220,players[1].x,join);
     for(const i of [0,1])players[i].y=mix(287,players[i].y,join);
   }
+  const {lane}=current;
+  const pressing=lane.intercept&&!present;
+  const counter=pressing&&t>=cutAt-1e-8;
+  if(pressing && t>.85){
+    const runner=players[lane.guard];
+    if(!counter){
+      const f=smooth((t-.85)/(cutAt-.85));
+      runner.x=mix(runner.x,lane.trap.x,f);
+      runner.y=mix(runner.y,lane.trap.y,f);
+    }else{
+      // Break wide, with the dispossessed pair falling back. All four
+      // settle on the next play's marks without a shot or goalkeeper dive.
+      const here=formation(cutAt,football,current,turn).players;
+      here[lane.guard]=lane.trap;
+      const next=formation(period,football,current,turn).players;
+      const f=clamp((t-cutAt)/(period-cutAt));
+      for(const [i,p] of players.entries()){
+        const run=smooth(f);
+        const width=(i%2?1:-1)*(i===lane.guard?8:16);
+        p.x=mix(here[i].x,next[i].x,run)+width*Math.sin(Math.PI*f);
+        p.y=mix(here[i].y,next[i].y,run)+(i<2?1:-1)*15*Math.sin(Math.PI*f);
+      }
+    }
+  }
   const hand = ((football ? 4 : 14) * size) / pitch;
   const reach = 8 * size;
-  const jump = football || t < 2.25 || t > 2.95 ? 0 : Math.sin((Math.PI * (t - 2.25)) / 0.7) * 10;
+  const jump = counter || football || t < 2.25 || t > 2.95 ? 0 : Math.sin((Math.PI * (t - 2.25)) / 0.7) * 10;
   // A missed basket comes back above the receiver's hands. Reserve the
   // same lift in the camera bounds, the sprite and the ball contact.
   const recovery=current.recovery;
@@ -250,7 +298,7 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   const ceiling = Math.ceil(31 * size / pitch) + 1;
   let stretch = 1;
   for (let i = 0; i < players.length; i++) {
-    const lift = i === receiver && reboundLift ? reboundLift : i === shooter ? jump : i === defender && !football ? 13 * contest : 0;
+    const lift = i === receiver && reboundLift ? reboundLift : i === shooter ? jump : i === defender && !football && !counter ? 13 * contest : 0;
     if (players[i].y < ceiling + lift)
       stretch = Math.min(stretch, (287 - ceiling - lift) / (287 - players[i].y));
   }
@@ -271,8 +319,8 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   // restart. Keep the pass airborne until the next possession begins.
   const passStart=pickup+(football ? .13 : .08);
   const outletPass=collected && receiver!==outlet && elapsed>passStart;
-  const owner = outletPass ? t>=period ? outlet : -1 : collected ? receiver : t < 2.6 && passer === shooter ? passer : t < 1 ? passer : t < 1.75 ? -1 : t < 2.6 ? shooter : t < period ? -1 : receiver;
-  const phase =
+  const owner = counter ? lane.guard : outletPass ? t>=period ? outlet : -1 : collected ? receiver : t < 2.6 && passer === shooter ? passer : t < 1 ? passer : t < 1.75 ? -1 : t < 2.6 ? shooter : t < period ? -1 : receiver;
+  const phase = counter ? 'counter' :
     t < 1
       ? 'carry'
       : t < 1.75
@@ -284,6 +332,12 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
             : scored
               ? 'score'
               : 'rebound';
+  if(t>=1 && t<1.75 && !present){
+    a.x=lane.from.x+Math.min(reach,17);
+    b.x=lane.to.x-Math.min(reach,17);
+    a.ground=mix(lane.from.y,287,1-stretch);
+    b.ground=mix(lane.to.y,287,1-stretch);
+  }
   let bx = mix(a.x, b.x, pass),
     ground = mix(a.ground, b.ground, pass);
   const loft = play === 'cross' ? 23 : play === 'lob' ? 29 : football ? 2 : 14;
@@ -292,7 +346,22 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   if (football && t < 1) bx += 5 * Math.sin(t * Math.PI * 4);
   if (play === 'stepBack' && t > 1.75 && t < 2.25) by += Math.sin((t - 1.75) * Math.PI * 2) * (hand - 5);
   if (!football && t < 1) by += Math.abs(Math.sin(t * Math.PI * 3)) * Math.max(0, hand - 5);
-  if (t >= 2.6) {
+  if(pressing && t>=1){
+    const trap=contact(lane.guard);
+    // Ease the low bounce into the defender's hand at the cut.
+    const blend=smooth((t-1.24)/(cutAt-1.24));
+    bx=mix(bx,trap.x,blend);
+    ground=mix(ground,trap.ground,blend);
+    // The bounce must reach the floor before a defender catches it.
+    const bounce=clamp((t-1)/(cutAt-1));
+    by=football ? mix(by,trap.y,blend)
+      : ground-hand+(1-Math.abs(2*bounce-1))*(hand-4);
+    if(counter){
+      const cycle=Math.sin(Math.PI*(t-cutAt)/(period-cutAt)*(football?5:8));
+      if(football)bx+=cycle*5;
+      else by+=Math.abs(cycle)*(hand-4);
+    }
+  }else if (t >= 2.6) {
     const goalGround = team ? 261 : 43;
     bx = mix(mix(b.x, rimX, shot), d.x, recover);
     if (football) bx += (play === 'curl' ? -23 : play === 'cross' ? 12 : 0) * Math.sin(Math.PI * shot);
@@ -326,13 +395,13 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
     }
   }
   return {
-    points,keeperX,collected,outletPass,outlet,
+    points,keeperX,pressing,collected,outletPass,outlet,
     reboundLift,
     players,
     tempo,
     play,
     defender,
-    contest,
+    contest:counter?0:contest,
     score,
     phase,
     owner,
@@ -354,7 +423,7 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
 // Keepers shadow the angle of attack, commit after the kick and
 // recover before the next possession. The parry point is the ball target.
 export function keeperAt(play:ReturnType<typeof matchAt>,end:number){
-  const active=play.team===end;
+  const active=!play.pressing&&play.team===end;
   const side=Math.sign(play.keeperX-192);
   const dive=active?smooth((play.t-2.85)/.6)*(1-smooth((play.t-3.52)/.83)):0;
   const track=clamp(play.t/.6)*clamp((period-play.t)/.6);

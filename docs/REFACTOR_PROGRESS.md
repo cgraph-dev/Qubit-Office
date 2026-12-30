@@ -1959,3 +1959,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Allow either teammate to collect on either side. Track all four approaches and return possession through a visible outlet pass when the forward wins. Solo practice retains its existing rules.
 - [x] Both TypeScript projects and 144 tests in 12 suites passed. In 100 seeds per sport, every slot won recoveries. No early pickups or pairwise overlap within the 16 by 22 simulation bounds at 60 Hz during 1,448 football and 1,655 basketball recoveries. Inspected Chrome frames for forward pickup, pass and restart in both games. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/fourWay.zip.
 - [ ] Physical devices and live office sessions remain unverified.
+
+### Defensive reads and turnovers
+- [x] Anchor passes at release and the predicted catch point. Check defensive reach on through balls and bounce passes after kickoff. On interceptions, cancel the shot and keeper dive, transfer control and play through to the next attack.
+- [x] Passed 145 tests across 12 focused suites and both TypeScript projects. Sampled 100 fixtures per sport at 60 Hz. Recorded 424 football and 332 basketball turnovers with no 16 by 22 pairwise overlaps from the defensive approach through possession end. Inspected six approach, steal and transition images from 40 Chrome frames in ~/Projects/Qubit-City-Review/map-audit/verges/passReads.zip.
+- [ ] Physical devices and live office sessions remain unverified. Only the covering guard attempts interceptions on low deliveries.

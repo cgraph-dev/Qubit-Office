@@ -641,9 +641,10 @@ export function sports(
     for (const i of order) {
       const player = i === 0 ? agent : i === 1 ? partner : undefined;
       const { x: u, y: v } = players[i];
-      const shooting = i === shooter && match.t >= 2.25 && match.t < 2.95;
+      const shooting = phase!=='counter' && i === shooter && match.t >= 2.25 && match.t < 2.95;
       const challenge = i === match.defender && match.contest > .08;
       const pose: Pose =
+        phase==='counter' ? i===owner && match.t<1.65 ? 'use' : 'run' :
         challenge ? football ? 'use' : 'stretch' :
         phase === 'rebound' ?
           i===match.receiver&&match.reboundLift>2?'raise_hand':match.collected&&i===match.receiver?'use':'run' :
@@ -657,6 +658,7 @@ export function sports(
                 ? 'run'
                 : 'stand';
       const facing: Dir =
+        phase==='counter' ? i===owner ? team?'up':'down' : by<v?'up':'down' :
         match.outletPass && i===match.receiver ? 'left' :
         phase==='rebound' && (!match.collected || match.outletPass) ?
           Math.abs(bx-u)>Math.abs(ground-v)?bx<u?'left':'right':ground<v?'up':'down':
@@ -697,7 +699,7 @@ export function sports(
       if (
         agent &&
         partner &&
-        team === 0 &&
+        phase!=='counter' && team === 0 &&
         ((i === 0 && match.t < 1.6) || (i === 1 && match.t >= 1.8 && match.t < 3.4))
       )
         say?.(i === 0 ? -1 : 1, u, v - lift);

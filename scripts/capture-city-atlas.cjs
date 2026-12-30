@@ -504,6 +504,13 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
               const phases={};
               for(const attempt of town.possessions(football,town.matchSeed(game))){
                 const contact=game.start+attempt.contact;
+                if(attempt.lane.intercept){
+                  const steal=game.start+attempt.start+attempt.lane.cutTime;
+                  phases.press??=steal-.24;
+                  phases.steal??=steal;
+                  phases.counter??=steal+.72;
+                  continue;
+                }
                 if(attempt.recovery?.pickup.slot%2===1){
                   const pickup=contact+attempt.recovery.seconds;
                   phases.forward??=pickup;

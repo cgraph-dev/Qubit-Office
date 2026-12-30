@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Na escola, a defesa pode interceptar passes rasteiros no futebol e passes quicados no basquete. A equipe que recupera a bola inicia o contra-ataque automaticamente.
 - Todos os quatro jogadores de linha disputam rebotes e sobras na escola. Quem recupera pela direita passa a bola ao companheiro antes da próxima jogada.
 - No futebol e no basquete da escola, dois jogadores disputam a bola solta. A trajetória, a distância e o tempo de reação determinam quem recupera a posse.
 - As equipes da escola agora podem recuperar a bola depois de uma defesa ou de um arremesso perdido. O ritmo das jogadas varia com o placar e a posse.
