@@ -10,7 +10,7 @@ import { campusParking } from './parkingPlan';
 import { dunePaving, duneWalk, marketWalk, deckPaths } from './southBeachPlan';
 import { expressArrows } from './roadMarkings';
 import { terminalY,terminalCrossings,airportStop } from './terminalPlan';
-import { capeLookout, promenadeBeds, promenadeGroves, tennisGates, seaWalk, seaPaving, seaTerrace, lakeCourts, lakeRim, stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate, lakeSpine, lakeDeckPaths } from './stadiumPlan';
+import { plazaGardens, plazaLights, fanSeats, fanPaths, tennisSeatPaths, capeLookout, promenadeBeds, promenadeGroves, tennisGates, seaWalk, seaPaving, seaTerrace, lakeCourts, lakeRim, stadiumScale, lakeHomes, stadiumTrails, headlandNorth, gateWalk, stadiumCentre, stadiumGate, lakeSpine, lakeDeckPaths } from './stadiumPlan';
 import { edgedWalk } from './walkEdges';
 import { railing, campusYards, hedge, gardenFence, grove } from './gardenStreets';
 import { coastalWaves, southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
@@ -24,6 +24,7 @@ import { paintCycleways } from './cycleways';
 import { paintCircle, terminalCircle } from './precinctCircle';
 import { paintSurface, streetSurface } from './sidewalks';
 import { docks, pierCenters, quayFurniture, marinaSpans, islandSeat } from './marinaPlan';
+import { sportsBays } from './tennis';
 import { pierLantern, bridges, jetty, waterFeatures } from './gardenWater';
 import { enamel } from './facadeGlass';
 import { asphalt, sidewalkStone } from './streetMaterials';
@@ -98,6 +99,10 @@ export function districtGround(layers: StreetLayer[]) {
   });
   const shore = new Path2D(districtShore);
   const exposed=new Path2D(saddleBank+" "+districtCoast);
+  const fanAprons=new Path2D();
+  for(const [x,y] of fanSeats){
+    fanAprons.moveTo(x-32,y+4);fanAprons.lineTo(x+32,y+4);
+  }
   const dunePath=new Path2D();
   // Join the stone apron in the curb pass so no return line runs into the walk.
   const lookoutApron=new Path2D();
@@ -107,6 +112,7 @@ export function districtGround(layers: StreetLayer[]) {
   const walks = new Path2D(),porches=new Path2D();
   for (const line of [...avenues,...stadiumTrails]) {
     // The gate has a flush landing instead of a round path cap.
+    if(fanPaths.includes(line)||tennisSeatPaths.includes(line))continue;
     if(line===gateWalk || line===marketWalk || deckPaths.includes(line) || line===fishingPier)continue;
     if(lakeDeckPaths.includes(line) || seaTerrace.paths.includes(line) || capeLookout.paths.includes(line))continue;
     if(line===lakeSpine){
@@ -341,7 +347,7 @@ export function districtGround(layers: StreetLayer[]) {
       for(let i=0;i<rest.length;i+=2)links.lineTo(rest[i],rest[i+1]);
     }
     const paving=sidewalkStone(c);
-    edgedWalk(c,paving,[[walks,roadspec.pedestrian.sidewalk*2],[trailMouths,16],[links,12],[porches,14],[dunePath,16],[lookoutApron,aisle-back]]);
+    edgedWalk(c,paving,[[walks,roadspec.pedestrian.sidewalk*2],[trailMouths,16],[links,12],[porches,14],[dunePath,16],[lookoutApron,aisle-back],[fanAprons,32]]);
     c.strokeStyle=paving;
     const gateSill=stadiumCentre.y+562*stadiumScale;
     c.fillStyle=c.strokeStyle;
@@ -435,10 +441,21 @@ export function districtGround(layers: StreetLayer[]) {
       grove(c,left+3,84,right-3,118);
       railing(c,left+3,right-3,122);
     }
-    for(const [left,right] of [[3016,3260],[3308,3544]]){
-      lotFloor(c,'grass',left,78,right-left,19,4);
-      hedge(c,left+6,91,right-6,91);
-      for(let u=left+7;u<right-25;u+=42)bed(c,u,94,26,1);
+    sportsBays(c);
+    for(const [left,right] of plazaGardens){
+      lotFloor(c,'grass',left,44,right-left,47,5);
+      grove(c,left+10,45,right-10,74);
+      hedge(c,left+5,79,right-5,79);
+      railing(c,left+2,right-2,89);
+      const n=Math.floor((right-left)/30);
+      for(let i=0;i<n;i++){
+        const x=left+(i+.5)*(right-left)/n;
+        bed(c,x-11,89,22,i%2?1:2);
+      }
+    }
+    for(const [x,y] of plazaLights){
+      box(x-1.6,y-5,3.2,6,'#233c4d');
+      pierLantern(c,x,y);
     }
     // Bridge decks sit below the road surface. Their outside rails stop
     // short of both promenades so the pedestrian crossings stay open.

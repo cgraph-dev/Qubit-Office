@@ -14,6 +14,19 @@ export const northConcourse=[
   2888,-416,2900,-488,2940,-556,3008,-596,3080,-608,
 ];
 export const gateWalk=[3280,stadiumGate,3280,-112,3312,-112,3312,stadiumGate];
+// Waiting bays sit outside the ring. The through walk and both marked
+// crossings stay open when spectators occupy all four places.
+export const fanWalk=24;
+export const fanSeats=stadiumCrosswalks.map((x,i)=>[x+(i?-56:56),fanWalk-20] as const);
+export const fanPaths=benchPaths(fanSeats,fanWalk);
+// Continue each zebra across the forecourt to the marina walk. Leave
+// the central transit axis between the two inner gardens.
+export const plazaLinks=stadiumCrosswalks.map(x=>[x,fanWalk,x,108]);
+export const plazaGardens=stadiumCrosswalks.flatMap((x,i)=>{
+  const left=i?3308:3016,right=i?3544:3260;
+  return [[left,x-20],[x+20,right]];
+});
+export const plazaLights=plazaGardens.flatMap(([l,r])=>[l+4,r-4].map(x=>[x,61] as const));
 export const stadiumTrails=[
   northConcourse,
   [2520,-468,2684,-468],
@@ -22,7 +35,7 @@ export const stadiumTrails=[
   [3880,-748,3880,-104,3800,-72,3688,24,3568,24],
   [2872,24,3688,24],
   ...stadiumCrosswalks.map(x=>[x,24,x,stadiumGate]),
-  gateWalk,
+  gateWalk,...fanPaths,
 ];
 
 // Beach promenade and lake retain their own entrance and pier axis.
@@ -32,6 +45,15 @@ export const lakeGate = 352;
 export const tennisCentres=[4220,4316,4440];
 export const tennisGround={half:42,north:88,south:280,aisle:304};
 export const tennisGates=tennisCentres.map(x=>[x,tennisGround.aisle,x,tennisGround.south]);
+export const tennisSeats=[4188,4268,4344,4464].map(x=>[x,320] as const);
+export const tennisSeatPaths=benchPaths(tennisSeats,332);
+export const sportsSeats=[...tennisSeats,...fanSeats];
+// Tuck a lantern nearer the bench at the west passage and east gate.
+export const sportsLanterns=sportsSeats.flatMap(([x,y])=>[-1,1].map(d=>{
+  const edge=x+14*d;
+  const narrow=Math.abs(edge-4160)<18 || tennisCentres.some(u=>Math.abs(u-edge)<13);
+  return [x+(narrow?10:14)*d,y] as const;
+}));
 export const tennisLights=tennisCentres.flatMap(x=>[-1,1].flatMap(d=>
   [126,242].map(y=>[x+d*(tennisGround.half-3),y] as const)));
 

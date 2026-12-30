@@ -1866,4 +1866,11 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Join the lookout to the stone walk in the curb pass. Move 17 path lights onto the verges, keep the tide clear, fit eight groves and two fenced beds, and mark campus crossing approaches.
 - [x] Fix the visitor marker intercepting bench clicks. Add independent left and right route cells to the existing lake terrace after the left reservation landed at centre.
 - [x] 519 tests passed across 29 suites. Both TypeScript projects passed after correcting a shadowed apron variable. Chrome selected all four left seats by click and four right seats by emulated touch from directly in front of the benches. Reviewed day, night, weather and seating views. 112 screenshots and logs in ~/Projects/Qubit-City-Review/map-audit/verges/capeFlow.zip.
-- [ ] Continue west along the tennis and stadium approaches. Check pavement edges, crossings and planting beside the stands. Physical devices and exhaustive island-wide verification remain open.
+- [x] Continue west along the tennis and stadium approaches. See below.
+
+### 2026-12-30 · Tennis gates and stadium forecourt
+- [x] Give the stadium its own recessed doors and sconces and keep the path lamps off the glass. Add two waiting bays and connect both southern zebras through four gardens to the marina walk.
+- [x] Number all three courts. Raise the plaques clear of planters and draw the bench platforms after forecourt paving. Connect both halves of all six outdoor benches to the walking grid.
+- [x] 536 tests across 30 suites, both TypeScript projects and client build passed. Inspected 24 day and night views and weather samples. Chrome clicks reached six left seats and emulated taps reached six right seats.
+- [x] Built client with mock sessions reached 1–0 and followed the clicked player. Static hosting had no /api/city-team endpoint. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/sportFlow.zip (138 screenshots and logs).
+- [ ] Continue along the northern stadium parking entrances and airport pedestrian links. Physical devices, live team data and exhaustive island-wide verification remain open.

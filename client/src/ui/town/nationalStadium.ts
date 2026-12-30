@@ -6,6 +6,10 @@ type C = CanvasRenderingContext2D;
 export const arena = {...stadiumCentre, length:m(105),width:m(68),radius:m(36.5),straight:m(84.39),lane:m(1.22)};
 const {length,width,radius,straight,lane}=arena;
 const half=straight/2;
+// One central entrance occupies six structural bays. Keep the sill on
+// the concourse even when changing the pitch or the arena site scale.
+const portalHalf=straight*3/20;
+const sconces=[-1,1].map(side=>side*(portalHalf-14));
 const white='#fff7dd';
 const navy='#1d3046';
 
@@ -102,6 +106,7 @@ export function nationalStadium(c:C) {
   }
   const span=straight/20;
   for(let i=0;i<20;i++){
+    if(i>=7 && i<13)continue;
     const x=-half+i*span;
     windowFrame(c,'tower',x,532,span,31,(u,v,w,h)=>{
       box(u,v,w,h,'#325272');box(u,v,w,h*.48,'#72b0c5');
@@ -138,9 +143,34 @@ export function nationalStadium(c:C) {
     c.strokeRect(-17,-m(3.66),17,m(7.32));c.restore();
   }
   c.restore();
-  box(-3*span,517,6*span,46,navy);box(-81,519,162,3,'#f1ba67');
-  c.textAlign='center';c.fillStyle=white;c.font='bold 14px sans-serif';c.fillText('QUBIT  STADIUM',0,539);
-  for(let x=-69;x<70;x+=20){box(x,544,16,18,'#76aebd');box(x+7,544,2,18,navy)}
+  // Set the entrance between the last seat row and the gate paving.
+  // Continuous lintel, recessed full-height glass and four paired doors.
+  box(-portalHalf,504,portalHalf*2,60,navy);
+  box(-portalHalf,504,portalHalf*2,3,'#f1ba67');
+  box(-portalHalf,507,portalHalf*2,16,'#304d67');
+  box(-portalHalf,523,portalHalf*2,2,'#8db6ce');
+  c.textAlign='center';c.textBaseline='middle';c.fillStyle=white;
+  c.font='bold 14px sans-serif';c.fillText('QUBIT  STADIUM',0,515);
+  for(let i=0;i<4;i++){
+    const x=-80+i*40;
+    box(x,526,39,36,'#557698');
+    for(let d=0;d<2;d++){
+      const u=x+2+d*18;
+      box(u,528,17,32,navy);
+      box(u+1,529,15,28,'#276589');
+      box(u+1,529,15,9,'#689db2');
+      box(u+2,530,2,25,'#caefff80');
+      box(u+1,538,15,1.5,'#193550');
+      box(u+2,547,13,2,'#e5af60');
+      box(u+(d?2:13),544,2,8,'#ffdea2');
+    }
+    box(x,561,39,2,'#e5c484');
+  }
+  for(const x of sconces){
+    box(x-8,526,16,36,'#36516b');
+    box(x-6,531,12,22,navy);box(x-4,534,8,16,'#e6a658');
+    box(x-2,534,4,14,'#fff2bb');
+  }
   c.restore();
 }
 
@@ -153,6 +183,11 @@ export function stadiumLighting(c:C,night:number){
   c.translate(arena.x,arena.y);c.scale(stadiumScale,stadiumScale);
   c.globalCompositeOperation='screen';
   c.globalAlpha*=night;
+  for(const x of sconces){
+    const glow=c.createRadialGradient(x,542,2,x,542,31);
+    glow.addColorStop(0,'#ffdc8cd9');glow.addColorStop(1,'#ffbb6600');
+    c.fillStyle=glow;c.fillRect(x-31,511,62,62);
+  }
   c.save();
   c.clip(loop(441));
   for(const x of [-390,390])for(const y of [-290,290]){

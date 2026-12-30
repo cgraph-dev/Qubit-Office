@@ -318,3 +318,54 @@ it('links all four lake deck benches to both banks and keeps the landings clear'
     }
   }
 });
+
+it('routes from the sports crossings to either half of all six outdoor benches',async()=>{
+  const {sportsSeats,tennisSeats,stadiumCrosswalks}=await import('./stadiumPlan');
+  const {walking,benches}=await import('./harbor');
+  const {seatApproach}=await import('./map');
+  expect(sportsSeats).toHaveLength(6);
+  for(const [i,[x,y]] of sportsSeats.entries()){
+    const bench=benches.find(([a,b])=>a===2*x&&b===2*y)!;
+    expect(bench).toBeDefined();
+    for(const side of [-1,1] as const){
+      const target=seatApproach({bench,side},walking);
+      expect(target).toEqual([x*2+8*side,y*2]);
+      const court=i<tennisSeats.length;
+      for(const gate of court?[4160,4428]:stadiumCrosswalks){
+        const path=directions(2*gate,court?800:-184,...target);
+        expect(path.slice(-2)).toEqual(target);
+      }
+    }
+  }
+});
+
+it('keeps gate glazing, court paths and stadium crossings clear of lamp posts',async()=>{
+  const {sportsLanterns,tennisCentres,stadiumCrosswalks,stadiumGate}=await import('./stadiumPlan');
+  const {lightSites}=await import('./nightNetwork');
+  expect(sportsLanterns).toHaveLength(12);
+  for(const [x,y] of sportsLanterns){
+    if(y===320){
+      expect(Math.min(...tennisCentres.map(u=>Math.abs(x-u)))).toBeGreaterThan(12);
+      expect(Math.min(...[4160,4376,4508].map(u=>Math.abs(x-u)))).toBeGreaterThan(16);
+    }else{
+      expect(Math.min(...stadiumCrosswalks.map(u=>Math.abs(x-u)))).toBeGreaterThan(35);
+      expect(y-11-ringSouth).toBeGreaterThan(26);
+    }
+  }
+  for(const {x,y} of lightSites()){
+    if(Math.abs(x-arena.x)<180)expect(y<stadiumGate-34||y>stadiumGate+16).toBe(true);
+  }
+});
+
+it('continues the stadium zebras between the planted courts without a detour',async()=>{
+  const {plazaLinks,plazaGardens,plazaLights,stadiumGate}=await import('./stadiumPlan');
+  const {walking}=await import('./harbor');
+  for(const [x,,,end] of plazaLinks){
+    for(let y=stadiumGate;y<=end;y+=4)expect(walking.walkable(x/4,y/4)).toBe(true);
+    for(const [l,r] of plazaGardens)expect(x<=l-20||x>=r+20).toBe(true);
+    const path=directions(x*2,end*2,x*2,stadiumGate*2);
+    expect(path.slice(-2)).toEqual([x*2,stadiumGate*2]);
+    for(let i=0;i<path.length;i+=2)expect(path[i]).toBe(x*2);
+    for(const [u] of plazaLights)expect(Math.abs(x-u)).toBeGreaterThan(20);
+  }
+});

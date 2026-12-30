@@ -1,5 +1,5 @@
 import { terminalSpan, terminalDepth, terminalGate, terminalY, terminalWalks, terminalCrossings, expressY, arrivalsCurve } from './terminalPlan';
-import { capeLookout, channelDeck, airportBank, tennisGates, tennisGround, lakeRim, lakeShore, lakeCrossings, seaTerrace, rimGardens, lakeCourts, lakeGardens, lakeHomes, seaWalk, lakeWalks, stadiumRing, stadiumAccess, lakeDecks } from './stadiumPlan';
+import { plazaLinks, tennisSeats, tennisSeatPaths, fanSeats, capeLookout, channelDeck, airportBank, tennisGates, tennisGround, lakeRim, lakeShore, lakeCrossings, seaTerrace, rimGardens, lakeCourts, lakeGardens, lakeHomes, seaWalk, lakeWalks, stadiumRing, stadiumAccess, lakeDecks } from './stadiumPlan';
 import { homeWalks } from './gardenStreets';
 import { duneWalk, eastCape, eastTide, parkTurn, southRoad, southSeats, southShore, southWalks } from './southBeachPlan';
 import { inlet, islandSeat, quaySeats } from './marinaPlan';
@@ -168,9 +168,10 @@ export const lookoutWalk=[
   channelDeck.west,channelDeck.y,channelDeck.east,channelDeck.y,
   4456,-172,4484,-124,4472,-72,lookoutGates[1],-36,lookoutGates[1],40,
 ];
-const stadiumSeats=[[5072,748],[5328,748],[4188,320],[4268,320],[4344,320],[4464,320]] as const;
+const stadiumSeats=[[5072,748],[5328,748],...tennisSeats] as const;
 export const stadiumWalks = [
-  ...stadiumSeats.map(([x,y])=>[x,y,x,y===748?740:332]),
+  ...stadiumSeats.filter(([,y])=>y===748).map(([x,y])=>[x,y,x,740]),
+  ...tennisSeatPaths,...plazaLinks,
   [4100,332,4508,332,4508,40,4160,40,4160,332],
   [4428,332,4428,400],
   [4160,400,4160,332],
@@ -274,6 +275,7 @@ export const publicSeats = [
   fountainSeat,
   transferSeat,
   ...lakeDecks.flatMap(d=>d.seats),
+  ...fanSeats,
 ] as const;
 // Two low-speed accesses use the vacant stalls. Keep the platform on the
 // south side and turn into the existing bus loop on dry land.

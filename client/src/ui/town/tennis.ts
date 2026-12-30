@@ -1,8 +1,9 @@
 import { lamp } from '../../art/town/lamp';
 import { bed } from '../../art/town/horticulture';
 import { tools } from '../../world/render/drawingTools';
-import { hedge } from './gardenStreets';
-import { tennisCentres, tennisGround, tennisLights } from './stadiumPlan';
+import { pierLantern } from './gardenWater';
+import { gardenFence, hedge } from './gardenStreets';
+import { plazaLights, fanSeats, sportsSeats, sportsLanterns, tennisCentres, tennisGround, tennisLights } from './stadiumPlan';
 
 type C=CanvasRenderingContext2D;
 const ink='#192e43',line='#f6f7df';
@@ -57,7 +58,22 @@ export function tennis(c:C){
     box(l+5,mid-5,2*half-10,1.2,line);
     mesh(c,l+1,x-10,south,8);
     mesh(c,x+10,r-1,south,8);
+    // The landing is framed by the two gateposts, outside the playing lines.
     box(x-9,south-2,18,2,'#edc586');
+    for(const d of [-1,1]){
+      const u=x+d*10;
+      box(u-1.6,south-11,3.2,12,ink);
+      box(u-1,south-10,1,10,'#89bfc0');
+      box(u-2,south-12,4,2,'#f3c878');
+    }
+    // Put the plaque on a post above the planter canopy.
+    const sign=x-26;
+    box(sign-1,south-15,2,12,ink);
+    box(sign-6,south-20,12,9,ink);
+    box(sign-5,south-19,10,7,'#296574');
+    box(sign-5,south-19,10,.7,'#f3c878');
+    c.fillStyle=line;c.font='bold 6px sans-serif';c.textAlign='center';
+    c.textBaseline='middle';c.fillText(String(i+1),sign,south-15);
     for(const d of [-1,1])bed(c,x+d*25-10,south+7,20,(i+2)%4);
   }
   for(const [x,y] of tennisLights){
@@ -69,9 +85,39 @@ export function tennis(c:C){
   c.restore();
 }
 
+// Furniture goes down after the stonework. Keep the bench itself in the
+// normal actor layer so reservations, occlusion and picking share a centre.
+export function sportsBays(c:C){
+  const {box,oval}=tools(c);
+  c.save();
+  for(const [x,y] of fanSeats){
+    hedge(c,x-29,y-15,x+29,y-15);
+    gardenFence(c,x-31,x+31,y-11);
+    for(const d of [-1,1])bed(c,x+d*24-6,y,12,d<0?1:2);
+  }
+  for(const [x,y] of sportsSeats){
+    box(x-12,y-8,24,10,'#35424a42');
+    for(let i=0;i<5;i++){
+      box(x-12,y-8+i*2,24,1.8,'#ae7650');
+      box(x-12,y-8+i*2,24,.5,'#efbb7f');
+    }
+    box(x-12,y+2,24,.8,'#674440');
+  }
+  for(const [x,y] of sportsLanterns){
+    oval(x+1,y+1,3,1,'#24364655');
+    box(x-1.5,y-5,3,6,ink);box(x-.8,y-5,.8,5,'#ebbc76');
+    pierLantern(c,x,y);
+  }
+  c.restore();
+}
+
 export function courtLights(c:C,night:number){
   if(night<=.01)return;
   const m=c.getTransform();
+  for(const [x,y] of [...sportsLanterns,...plazaLights]){
+    if(m.e+(x+20)*m.a<0||m.e+(x-20)*m.a>c.canvas.width)continue;
+    lamp(c,x,y-6,17,night*.78);
+  }
   if(4150*m.a+m.e>c.canvas.width||4520*m.a+m.e<0||
      60*m.d+m.f>c.canvas.height||310*m.d+m.f<0)return;
   for(const [x,y] of tennisLights)lamp(c,x,y-12,22,night*.78,'ice');
