@@ -3417,7 +3417,11 @@ export function cityMap(
         (dx, top, w, h) => !protectedPoints.some(([a, b]) =>
           Math.abs((a - x) * scale - dx) < w / 2 + 2 &&
           Math.abs((b - y) * groundY - top - h / 2) < h / 2 + 2),
-        depthOf(p)>p.y,!!spot?.stadium));
+        // The edit chevron can sit on the bench directly behind a standing
+        // visitor. Use the existing below-player placement in that aisle.
+        depthOf(p)>p.y || (!spot && !classic && benches.some(([u,v])=>
+          Math.abs(u-x)<20 && y>v && (y-v+6)*groundY<31*scale*streetScale+24)),
+        !!spot?.stadium));
       c.restore();
     }
     publishVisitors(idle);
