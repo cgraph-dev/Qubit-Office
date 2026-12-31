@@ -13,7 +13,8 @@ import { finishes } from '../../world/layout/roomStyle';
 import { coconut } from './palm';
 import { ledge } from '../../art/town/roofForms';
 import { dockBuoys, marker } from './seaLife';
-import {crew, seatedResident, skiAt, skiPose, fishingSpot} from './outdoorCrew';
+import {crew, skiAt, fishingSpot} from './outdoorCrew';
+import {paintSki,paintAngler} from './bayVisitors';
 import { ferryDecks, quayWalks, berthSide, freightBays, berthMarkers, quayPassage, quayHeader, quayEnd, cranes, cab, cargoStacks, freightAt, freightEnd, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
 import { streetDoor } from './automaticDoor';
 import { entranceSteps } from '../../art/town/forecourt';
@@ -523,7 +524,7 @@ function quayLife(c: C, t: number) {
     r(x - 1, v - 8, 2, 2, Math.sin(t * 4 + x) > 0 ? sun : pale);
   }
 }
-function bayLife(c: C, t: number, active?:ReadonlySet<string>) {
+function bayLife(c: C, t: number, active:ReadonlySet<string>|undefined,night:number) {
   const view = c.getTransform();
   const r = pen(c);
   const visible = (x: number, y: number, w: number, h: number) =>
@@ -581,85 +582,9 @@ function bayLife(c: C, t: number, active?:ReadonlySet<string>) {
     }
   }
 
-  // The jet ski circles west of the swim boundary. Sample previous positions
-  // so its wake follows the turn instead of swinging through the rider.
-  const {x,y,level,heading:facing,beam,roll,riderX,riderY}=skiPose(t);
-  if ((!active||active.has(crew[6].id))&&visible(x, y, 95, 48)) {
-    for (let j = 0; j < 22; j++) {
-      const f = j / 22;
-      const {x:a,y:b}=skiAt(t-f*1.07);
-      for (const d of [-1, 1]) {
-        const v = b + d * (2 + 6 * f) + Math.sin(t * 9 + j);
-        r(a - 3, v, 7, 2, '#89ece1');
-        r(a - 2, v, 4, 1, j % 3 ? pale : '#51bbce');
-      }
-    }
-    c.save();
-    c.translate(x,level);
-    c.scale(Math.sign(facing||1)*beam,1);
-    c.rotate(roll);
-    // Jets fan aft, then collapse into the wake.
-    for (let i=0;i<10;i++) {
-      const f = (t*2+i*.1)%1;
-      r(-12-f*13, -2-18*f*(1-f)+(i%3),2,1.2,i%2?pale:'#80eafa');
-    }
-    r(-13, 1, 25, 4, '#164663');
-    for (let j = 0; j < 5; j++) {
-      r(-14 + j, -4 + j, 29 - j * 2, 1, ink);
-      r(-13 + j, -4 + j, 27 - j * 2, 1, j === 2 ? pale : '#ec4635');
-    }
-    r(-11, -7, 13, 4, ink);
-    r(4, -10, 3, 6, ink);
-    r(6, -7, 7, 4, sun);
-    for (let i=0;i<6;i++) {
-      r(7+i,-7-i*.5,6,4,ink);
-      r(7+i,-7-i*.5,5,2,i%2?sun:'#ffa234');
-      r(-6+i*1.7,-3,1,2,pale);
-    }
-    r(-12,-7,8,1,'#a4dcec');
-    r(4,-11,6,2,'#67d9f9');
-    c.restore();
-    seatedResident(c,6,riderX,riderY,t,Math.abs(facing)<.26?
-      Math.sin(t*.43)>0?'up':'down':facing>0?'right':'left');
-    c.save();
-    c.translate(x,level);
-    c.scale(Math.sign(facing||1)*beam,1);
-    c.rotate(roll);
-    r(-2,-12,8,2,'#ffb979');
-    r(4,-12,4,2,ink);
-    c.restore();
-  }
-
-  // Seated on the outside edge of the estate boardwalk, facing the bay.
-  if ((!active||active.has(crew[7].id))&&visible(1725, 867, 38, 42)) {
-    c.save();
-    const beat = t % 10;
-    const pull = Math.max(0, 1 - Math.abs(beat - 7) / 1.2);
-    const bob = 883 - 37 * pull + Math.sin(t * 4);
-    seatedResident(c,7,fishingSpot.x,fishingSpot.y,t,'left');
-    c.beginPath();
-    c.moveTo(1745, 860);
-    c.lineTo(1720 + 5 * pull, 844 - 8 * pull);
-    c.lineWidth = 1.6;
-    c.strokeStyle = ink;
-    c.stroke();
-    c.beginPath();
-    c.moveTo(1720 + 5 * pull, 844 - 8 * pull);
-    c.quadraticCurveTo(1716, 852 - 12 * pull, 1714, bob);
-    c.strokeStyle = pale;
-    c.lineWidth = 0.7;
-    c.stroke();
-    r(1712, bob - 2, 4, 4, '#f14d34');
-    r(1706, 885, 16, 1, '#86e7e4');
-    if (pull > 0.25) {
-      r(1711, bob + 3, 6, 9, '#76ebcf');
-      r(1712, bob + 4, 2, 2, ink);
-      r(1710 + Math.sin(t * 14) * 2, bob + 12, 8, 3, sun);
-    }
-    c.restore();
-  }
-
-
+  const ski=skiAt(t);
+  if((!active||active.has(crew[6].id))&&visible(ski.x,ski.y,62,46))paintSki(c,t,night);
+  if((!active||active.has(crew[7].id))&&visible(fishingSpot.x,fishingSpot.y,52,48))paintAngler(c,t,night);
 }
 
 const sprayFrames: HTMLCanvasElement[] = [];
@@ -668,7 +593,7 @@ export function sea(c: C, t: number, active?:ReadonlySet<string>,night=0) {
   const r = pen(c);
   const view = c.getTransform();
   if (view.f + view.d * 630 < c.canvas.height) {
-    bayLife(c, t,active);
+    bayLife(c, t,active,night);
     crossing(c, t,night);
     quayLife(c, t);
     for (const [x,y] of dockBuoys) marker(c,x,y,t);
