@@ -291,7 +291,9 @@ export function districtGround(layers: StreetLayer[]) {
           oval(u, v, 23, 17, '#251f37');
           oval(u, v - 2, 22, 16, '#c29d6c');
           oval(u, v - 2, 20, 14, '#566187');
-          oval(u, v - 4, 17, 11, '#648d99');
+          const water=c.createLinearGradient(u,v-15,u,v+10);
+          water.addColorStop(0,'#1c374f');water.addColorStop(.55,'#26788a');water.addColorStop(1,'#51b7ad');
+          c.fillStyle=water;c.beginPath();c.ellipse(u,v-3,18,12,0,0,Math.PI*2);c.fill();
           for (let i = 0; i < 6; i++)
             oval(u + Math.cos(i) * 12, v - 3 + Math.sin(i) * 7, 2, 1.5, i % 2 ? '#fbabce' : '#a2bf67');
         }
@@ -737,6 +739,16 @@ export function districtLife(c: C, t: number, night: number) {
       oval(u, v, 0.8, 0.8, i % 2 ? '#e7ffd1' : '#c6fbff');
     }
   }
+  // Ripples and reflected light stay within the western pool's stone lip.
+  c.save();
+  c.beginPath();c.ellipse(2558,504,17,11,0,0,Math.PI*2);c.clip();
+  for(let i=0;i<4;i++){
+    const f=(t*.35+i*.25)%1;
+    c.globalAlpha=(1-f)*.7;
+    c.strokeStyle='#acf7ee';c.lineWidth=.5;
+    c.beginPath();c.ellipse(2558+Math.cos(i*4)*7,504+Math.sin(i*3)*4,1+f*10,.5+f*5,0,0,Math.PI*2);c.stroke();
+  }
+  c.restore();
   for(let i=0;i<9;i++){
     const x=3268+(i%2)*54+17*Math.sin(t*.8+i*12);
     const y=633+7*Math.cos(t*1.35+i*2.7);

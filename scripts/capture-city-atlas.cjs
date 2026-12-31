@@ -202,7 +202,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['farmSpan',856,908,1.56],['lagoonSpanWest',432,908,1.56],['crossBay',740,904,.48],
           ['midwayLights',309,-75,1.65],['midwaySign',336,-61,4],['shoreCrew',1743,861,4],['seaRider',614,831,3],
           ['westRun',0,903,1],['vacantBath',868,785,2],['grounds',2712,540,1.05],['portalStands',3296,-124,2.1],
-          ['livePitch',3296,-348,.46],['firepit',526,-174,4],['cityShine',2000,356,1.3],['rider',city.cyclists(1)[0].x/2,city.cyclists(1)[0].y/2,4],
+          ['livePitch',3296,-348,.46],['firepit',526,-174,4],['woodsFire',133,146,4],['lanternWalk',2704,588,3],['moonPool',2558,504,4],['midwayBench',332,-80,4],['cityShine',2000,356,1.3],['rider',city.cyclists(1)[0].x/2,city.cyclists(1)[0].y/2,4],
           ['hillMeadow',496,-935,2.4],['hillDeck',172,-532,2.6],['hillReturn',620,-534,2.6],
           ['railVerge',4,308,2.1],['curveVerge',0,436,2.1],['dockVerge',0,628,2.1],
           ['inletBuoy',2176,694,1.95],['inletHead',2300,732,1.9],['inletBend',2244,768,2.4],['inletTop',2392,822,1.85],

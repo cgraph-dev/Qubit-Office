@@ -1,3 +1,4 @@
+import { campfire } from './campfire';
 import { estateWalk } from './quayPlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
 import { villaGate, villaBeds, valleyApproach } from './reservePlan';
@@ -110,7 +111,7 @@ export function* coast(
   const emergency = new Path2D(hospitalEmergency);
   const water = new Path2D(river);
   const [gateX,gateY]=doors.forest;
-  const clearing=new Path2D(`M${gateX} ${gateY+6} C${gateX} ${gateY-4} 116 196 113 176 Q108 154 133 146`);
+  const clearing=new Path2D(`M${gateX} ${gateY+6} C${gateX} ${gateY-4} 116 196 113 176 Q108 156 125 153`);
   const campEdge=new Path2D();
   campEdge.arc(133,146,19,0,Math.PI*2);
   campEdge.moveTo(78,228);
@@ -1047,16 +1048,9 @@ export function* coast(
         r(u-3,v-12,6,2,'#437478');
         r(u-1,v-13,2,1,'#ffcb71');
       }
-      disc(133, 146, 19, '#707e3f');
-      disc(133, 146, 17, '#dbb476');
       furnish(c,'bench',133,137);
       furnish(c,'stool',121,149);
       furnish(c,'stool',145,149);
-      for (let j = 0; j < 12; j++) {
-        const a = (j * Math.PI) / 6;
-        disc(133 + Math.cos(a) * 7, 146 + Math.sin(a) * 4, 2, '#4d4045');
-        disc(133 + Math.cos(a) * 7, 145 + Math.sin(a) * 4, 1.6, '#a69383');
-      }
       for (let j = 0; j * 13 + 13 < h; j++) {
         for (let i = 0; i * 14 + 10 < w; i++) {
           const u = x - w / 2 + i * 14 + rand(6) + 4,
@@ -1075,20 +1069,10 @@ export function* coast(
           for(const [u,v] of lanterns)lamp(ctx,u*2,(v-7)*2,20,night*.68);
           lamp(ctx,266,286,36,night*(.4+.06*Math.sin(t*7)+.04*Math.cos(t*13)));
         },
-        paint(ctx, t) {
+        paint(ctx, t, _doors, night=0) {
           ctx.save();
           ctx.scale(2, 2);
-          ctx.fillStyle = '#ffb04044';
-          ctx.beginPath();
-          ctx.arc(133, 146, 10 + Math.sin(t * 7), 0, Math.PI * 2);
-          ctx.fill();
-          for (let j = -2; j <= 2; j++) {
-            const flame = Math.round(8 - Math.abs(j) * 2 + 2 * Math.cos(t * 10 + j));
-            ctx.fillStyle = '#d94223';
-            ctx.fillRect(132 + j * 2, 147 - flame, 2, flame);
-            ctx.fillStyle = '#ffdf63';
-            ctx.fillRect(132 + j * 2, 149 - flame, 2, flame - 2);
-          }
+          campfire(ctx,133,146,t,night,.79);
           for (let i = 0; i < 32; i++) {
             const a = x - w / 2 + (i % 2 ? 39 : 109) + Math.sin(i * 3 + t * 0.8) * 17,
               b = y - h + 21 + i * 4 + Math.cos(i + t) * 6;

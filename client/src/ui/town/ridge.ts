@@ -78,26 +78,17 @@ export const ridgeBenches = [
   ...bluffSeats.map(([x,y])=>[2*x,2*y] as const),
 ] as const;
 
-// Two routing lanes share one approach. Stop the gravel cap under the stone.
-// Do not stamp gravel beneath the paved valley grid or timber porches.
-export const ridgeFootpaths=ridgePaths.filter(path=>
-  (!valleyPaths.includes(path)||valleyGravel.includes(path)) &&
-  !cottagePaths.includes(path)
-).map(path=>{
-  if(path.length===4 && fairBays.some(([x,y])=>x===path[2]&&y===path[3])){
-    // Hide the rounded gravel cap under the stone without shortening the route.
-    const [u,v,x,y]=path;
-    return [u,v,x+Math.sign(u-x)*2,y+Math.sign(v-y)*4];
-  }
-  if(lakeSpurs.includes(path)){
-    const [u,v,x,y]=path;
-    return [u,v,x+Math.sign(u-x)*7,y+Math.sign(v-y)*3];
-  }
-  if(orchardSpurs.includes(path)){
-    const [u,v,x,y]=path;
-    return [u,v,x+Math.sign(u-x)*4,y+4];
-  }
-  if(!seatLoops.includes(path))return path;
-  const [x,lane,,seat]=path;
-  return [x,lane,x,seat+4*Math.sign(lane-seat)];
-});
+// Paint one approach per routing loop. The short cross strokes widen the
+// gravel beneath the bench in the same pass as the surrounding trail.
+export const ridgeBays=[...lakeBays,...creekLandings,...orchardBays,...fairBays];
+export const ridgeFootpaths=[
+  ...ridgePaths.filter(path=>
+    (!valleyPaths.includes(path)||valleyGravel.includes(path)) &&
+    !cottagePaths.includes(path)
+  ).map(path=>{
+    if(!seatLoops.includes(path))return path;
+    const [x,lane,,seat]=path;
+    return [x,lane,x,seat];
+  }),
+  ...ridgeBays.map(([x,y])=>[x-5,y,x+5,y]),
+];

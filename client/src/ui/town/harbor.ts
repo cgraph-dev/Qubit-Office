@@ -941,16 +941,6 @@ function* buildHarbor() {
     if (visible(springSite.x-14, springSite.y-18, springSite.x+14, springSite.y+18)) cascade(c, t);
     c.save();
     const [keep,lane]=expanded.castle;
-    const [chapel]=expanded.cemetery;
-    for (const x of [keep+16,keep+36,chapel-36,chapel-16]) {
-      const y = lane+11;
-      c.fillStyle = '#ffae4180';
-      c.beginPath();
-      c.arc(x, y - 5, 3 + Math.sin(t * 5 + x), 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = '#fff9ab';
-      c.fillRect(x - 0.7, y - 7, 1.4, 3);
-    }
     const bx = keep + Math.sin(t * 1.5) * 28,
       by = lane-100 + Math.cos(t * 2) * 6;
     for (const d of [-1, 1])

@@ -381,3 +381,12 @@ it('keeps whole centre dashes off the nineteen crossings and the central junctio
     }
   }
 });
+
+it('joins the gravel of every woodland and midway bay to its actual seat',async()=>{
+  const {ridgeBays,ridgeBenches,ridgeFootpaths}=await import('./ridge');
+  for(const [x,y] of ridgeBays){
+    expect(ridgeBenches.some(([u,v])=>u===2*x&&v===2*y)).toBe(true);
+    expect(ridgeFootpaths.some(line=>line.at(-2)===x&&line.at(-1)===y)).toBe(true);
+    expect(ridgeFootpaths).toContainEqual([x-5,y,x+5,y]);
+  }
+});

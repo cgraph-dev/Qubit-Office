@@ -1,3 +1,4 @@
+import { lamp } from './lamplight';
 import { expanded } from './expansion';
 import { groundFinish } from '../../art/town/surfaces';
 import { tools } from '../../world/render/drawingTools';
@@ -339,21 +340,21 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
 // The two gates face the same east-west processional walk.
 const [keep, lane] = expanded.castle;
 const [chapel] = expanded.cemetery;
-function castleWalk(c: CanvasRenderingContext2D) {
-  const { box, stroke } = tools(c);
-  const walk = `M${keep} ${lane}H${chapel}`;
-  for (const [width, color] of [[11, '#51415e'], [9, '#e1c9a8'], [7, '#978497']] as const)
-    stroke(walk, width, color);
-  for (let x=keep; x<chapel; x+=4) {
-    box(x,lane-3,.6,6,'#675568');
-    box(x,lane,4,.5,'#675568');
-  }
-  for(const x of [keep+16,keep+36,chapel-36,chapel-16]){
-    box(x-1,lane+6,3,7,'#312a42');
-    box(x,lane+6,1,6,'#aea1aa');
-    box(x-2,lane+3,5,5,'#312a42');
-    box(x-1,lane+4,3,3,'#ffb558');
-    box(x,lane+4,1,3,'#fff9c9');
+// The public promenade owns all paving. Fixtures occupy its south verge,
+// leaving the crossing between the keep and chapel unobstructed.
+const lanterns=[keep+16,keep+36,chapel-36,chapel-9];
+function gateLights(c:CanvasRenderingContext2D){
+  const {box,oval}=tools(c);
+  for(const x of lanterns){
+    oval(x-1,lane+12,4,1.3,'#39243e55');
+    box(x-2,lane+10,4,2,'#342738');
+    box(x-1,lane+6,2,5,'#312a42');
+    box(x-.7,lane+6,.6,5,'#cca175');
+    box(x-2.5,lane+1,5,6,'#312a42');
+    box(x-1.5,lane+2,3,4,'#ffb558');
+    box(x-.5,lane+2,1,3,'#fff9c9');
+    box(x-3,lane+1,6,1,'#67484a');
+    box(x-1,lane,2,1,'#dfba72');
   }
 }
 
@@ -362,7 +363,7 @@ function castleWalk(c: CanvasRenderingContext2D) {
 export const memorial = { x: chapel-25, y: lane+16, w: 50, h: 70 };
 export function memorialGarden(c: CanvasRenderingContext2D) {
   c.save();
-  castleWalk(c);
+  gateLights(c);
   c.translate(memorial.x + memorial.w / 2 - 20, memorial.y);
   const { box: r } = tools(c);
   // Side cloisters meet the crosswalk at y=636. The north end of
@@ -437,13 +438,6 @@ export function memorialGarden(c: CanvasRenderingContext2D) {
       }
     }
   }
-  for (let y = -16; y < 60; y += 4) {
-    if (y >= 36 && y < 44) continue;
-    r(15, y, 10, 4, '#695b61');
-    r(15, y, 10, 3.5, '#bda68f');
-    r(15, y, 10, 0.6, '#eed4ac');
-    r(y % 8 ? 18 : 21, y, 0.5, 4, '#695b61');
-  }
   c.translate(0, -14);
   r(10, 79, 20, 4, '#392f42');
   r(11, 78, 18, 3, '#918998');
@@ -457,6 +451,10 @@ export function memorialGarden(c: CanvasRenderingContext2D) {
   c.restore();
   return {
     y: 2 * (memorial.y + 65),
+    glow(ctx:CanvasRenderingContext2D,t:number,night:number){
+      for(const x of lanterns)lamp(ctx,2*x,2*(lane+4),25,night*(.66+.06*Math.sin(t*5+x)));
+      for(const side of [-1,1])lamp(ctx,2*(chapel+side*7.5),2*(memorial.y+59),15,night*.54);
+    },
     paint(ctx: CanvasRenderingContext2D, t: number) {
       ctx.save();
       // Wisps travel between the castle steps and the graveyard gate.

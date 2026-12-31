@@ -1996,3 +1996,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Stadium office matches and solo practice
 - [x] Share exhibition attack, shot, save and score logic with solo and paired visits. Keep support runners and keepers local. Only the participating office strikers own agent identities and follow positions.
 - [x] 30 stadium tests passed including 240 solo and paired shot cases, with both arrival orders. Client and server type checks passed. Desktop Chrome demo at the gate selected and released seats 1, 326, 750 and 1000, then selected both strikers by their field positions. Inspected both agent panels in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/office-match.jpg. No live office session used.
+
+### Ridge seating, fires and memorial paths
+- [x] Paint 16 bench bays in the approach stroke and remove the separate stone pads and midway cutouts. Reuse the valley paving. Render both outdoor fires in one pass per fire. Keep the public promenade visible through both memorial axes, anchor lamps to the verge and clip ripples to the pool.
+- [x] 108 tests across eight focused suites and both TypeScript projects passed. The added test checks all 16 bench anchors against reservations and trail endpoints. Reviewed Chrome day, night and rain samples. Comparison and 24 captures with logs in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/estate.jpg and estate.zip. No live office session or physical device check.

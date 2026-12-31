@@ -1,3 +1,4 @@
+import { campfire } from './campfire';
 import { northTide } from './southBeachPlan';
 import { lowlandBank } from './northernCoast';
 import { sandShoulder } from './airportMeadow';
@@ -33,7 +34,7 @@ import { cottagePaths, residentialPlot, residentialGround } from './residential'
 import { groundFinish } from '../../art/town/surfaces';
 import { bed, wind } from '../../art/town/horticulture';
 import { dryCoast, snowDepth, aridity } from './biomes';
-import { fairBays, creekBays, creekLandings, ridgeFootpaths } from './ridge';
+import { ridgeBays, creekBays, ridgeFootpaths } from './ridge';
 import { cityWidth, roads, riverBridge } from './geography';
 import { bluffGates, parkingTrails, valleyInlet } from './summitPlan';
 import { ridgeLinks } from './mainland';
@@ -117,7 +118,7 @@ export function* headlands() {
   trail.addPath(trunk);
   ridgeTrail(c,trail,[...ridgeFootpaths,...approaches,...parkingTrails],.68,trunk);
   ridgeDecks(c);
-  const landings=[...lakeBays,...creekLandings,...orchardBays,...valleySeats,...fairBays];
+  const landings=[...ridgeBays,...valleySeats];
   // The paths already run below each bench. Keep their gravel grain
   // and kerbs continuous under the feet instead of stamping a sand disc.
   let seed = 937;
@@ -274,30 +275,11 @@ export function* headlands() {
   c.scale(.4,.4);
   bed(c,0,0,25,2);
   c.restore();
-  // The midway planks composite after terrain. Cut out the stone inlays
-  // from that layer so they survive both near and overview rendering.
-  // Reserve the queue beside the ring-toss stall.
-  const padRadius=(x:number,y:number)=>x===fairBays[2][0]&&y===fairBays[2][1]?9:13;
-  pavers.save();
-  pavers.globalCompositeOperation='destination-out';
-  for(const [x,y] of fairBays){
-    const r=padRadius(x,y);
-    pavers.beginPath();pavers.roundRect(x-r,y-7,2*r,13,3);pavers.fill();
-  }
-  pavers.restore();
   c.save();
   c.translate(325,-45);
   c.scale(.48,.48);
   bed(c,0,0,46,3);
   c.restore();
-  // Give the creek benches a level stone landing, open toward the trail.
-  for(const [x,y] of landings){
-    const r=padRadius(x,y);
-    c.fillStyle='#79563c';
-    c.beginPath();c.roundRect(x-r,y-7,2*r,13,3);c.fill();
-    c.fillStyle=sidewalkStone(c);
-    c.beginPath();c.roundRect(x-r+1,y-6,2*r-2,11,2);c.fill();
-  }
   for(const [x,y] of creekBays){
     hedge(c,x-11,y-10,x+11,y-10);
     gardenFence(c,x-12,x+12,y-7);
@@ -471,21 +453,6 @@ export function* headlands() {
   }
   c.globalAlpha = 1;
 
-  c.translate(fireRing.x,fireRing.y);
-  const ash=c.createRadialGradient(0,0,1,0,0,8);
-  ash.addColorStop(0,'#342332');ash.addColorStop(1,'#523d3366');
-  c.fillStyle=ash;
-  c.beginPath();
-  c.ellipse(0,0,8,4,0,0,Math.PI*2);
-  c.fill();
-  for (let i = 0; i < 14; i++) {
-    const x = 8 * Math.cos((i * Math.PI) / 7),
-      y = 4 * Math.sin((i * Math.PI) / 7);
-    c.fillStyle = '#474255';
-    c.fillRect(x - 2, y - 1, 4, 3);
-    c.fillStyle = '#b8ae98';
-    c.fillRect(x - 2, y - 1, 3, 1.5);
-  }
   // The ground can be cached across frames. Draw only the visible rows of
   // canopy, rooted to the same wind field as the trees inside the city.
   forest.sort((a, b) => a.y - b.y);
@@ -600,33 +567,5 @@ export function ridgeLife(c: CanvasRenderingContext2D, t: number, night=0) {
   }
 
   creekLife(c,t,night);
-  c.save();
-  c.translate(fireRing.x,fireRing.y);
-  const light = c.createRadialGradient(0, -3, 1, 0, -3, 17 + Math.sin(t * 7));
-  light.addColorStop(0, '#ffb329aa');
-  light.addColorStop(1, '#ff942400');
-  c.fillStyle = light;
-  c.fillRect(-19, -22, 38, 38);
-  c.lineCap = 'round';
-  for (const side of [-1,1]) {
-    c.beginPath();
-    c.moveTo(-7,side*3); c.lineTo(7,-side*3);
-    c.strokeStyle='#44283a'; c.lineWidth=3.5; c.stroke();
-    c.strokeStyle='#ba6034'; c.lineWidth=1.5; c.stroke();
-  }
-  for (let i=-1;i<=1;i++) {
-    c.save();
-    c.translate(i*3,-1);
-    const h=14-Math.abs(i)*5+2*Math.sin(t*6+i);
-    for(const color of ['#ee5020','#ffb82d','#fff4a8']){
-      c.beginPath(); c.moveTo(0,0);
-      c.bezierCurveTo(-7,-3,1,-h*.6,-2+Math.sin(t*6+i)*2,-h);
-      c.bezierCurveTo(4,-h*.5,5,1,0,0);
-      c.fillStyle=color;c.fill(); c.scale(.72,.74);
-    }
-    c.restore();
-    c.fillStyle='#ffec84';
-    c.fillRect(i*4+Math.sin(i+t*2)*2,-7-((t*8+i*7+14)%15),.75,1.2);
-  }
-  c.restore();
+  campfire(c,fireRing.x,fireRing.y,t,night);
 }
