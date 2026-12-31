@@ -1,3 +1,4 @@
+import {soundFleet,registerSoundResidents} from './soundResidents';
 import {marinaIds,registerMarinaResidents} from './marinaResidents';
 import { registerFairResidents } from './fairResidents';
 import {cyclistFeet} from './cycling';
@@ -1170,6 +1171,7 @@ export function cityMap(
     const pin = recruitPin(person.name);
     pin.dataset.site = site;
     if(marinaIds.has(person.id))pin.dataset.aboard='';
+    if(soundFleet.some(h=>h.id===person.id))pin.dataset.skipper='';
     return [person.id, pin];
   }));
   function occupiedByAgent(site: string) {
@@ -2759,6 +2761,7 @@ export function cityMap(
       const id=follow.value;
       const volley=registerVolleyResidents(clock,regular.outdoor,activeFeet,id);
       const tennis=registerTennisResidents(clock,regular.outdoor,activeFeet,id);
+      registerSoundResidents(clock,regular.outdoor,activeFeet);
       registerMarinaResidents(clock,regular.outdoor,activeFeet);
       const fair=registerFairResidents(clock,regular.outdoor,activeFeet,id);
       const score=volley??tennis??fair;

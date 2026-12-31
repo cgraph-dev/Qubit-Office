@@ -26,13 +26,20 @@ export function soundBoat(index:number,time:number){
     t<39?end-(end-entry)*ease((t-23)/16):entry*(1-ease((t-43)/7));
   const i=Math.min(end-1,Math.floor(distance)),f=distance-i;
   const a=path[i],b=path[i+1];
-  const u=path[Math.max(0,i-5)],v=path[Math.min(end,i+5)];
-  const dir=Math.atan2((v.y-u.y)/.55,v.x-u.x);
+  // Interpolate the tangent as well as the centre. Stepping the heading
+  // at sample boundaries makes the offset helm jump on the tight bends.
+  const lo=Math.max(0,i-8),hi=Math.min(end,i+8);
+  const u=path[lo],v=path[hi],un=path[Math.max(0,i-7)],vn=path[Math.min(end,i+9)];
+  const dx=(v.x-u.x)*(1-f)+(vn.x-un.x)*f;
+  const dy=(v.y-u.y)*(1-f)+(vn.y-un.y)*f;
+  const dir=Math.atan2(dy/.55,dx);
   const rotation=Math.PI*(ease((t-19)/4)+ease((t-39)/4));
   const turn=ease((t-38)/1);
   // Align with the slip before reversing the last straight segment.
   const angle=dir+(Math.PI/2-dir)*turn+rotation;
   return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,angle,
+    // Hoist clear of the finger piers and furl before the docking turn.
+    canvas:ease((t-7)/4)*(1-ease((t-33)/4)),
     tied:t>=50||t===0,reversing:t>=43&&t<50};
 }
 

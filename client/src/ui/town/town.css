@@ -1082,7 +1082,7 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
 }
 
 /* A permanent marker covers the face in a seated cabin. Keep the focus outline. */
-.town .town-map > button.town-resident:is([data-site="fair"],[data-aboard])::before { display:none; }
+.town .town-map > button.town-resident:is([data-site="fair"],[data-aboard],[data-skipper])::before { display:none; }
 
 .town-finder .town-portraits {
   display: flex;

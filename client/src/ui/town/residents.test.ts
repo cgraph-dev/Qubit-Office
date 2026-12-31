@@ -23,10 +23,10 @@ it('gives each destination a distinct recruit with a walkable round trip in both
 
 
 it('keeps regulars out of live matches, replay and the cast after hiring', () => {
-  expect(new Set(recruits.map(([name]) => name.toLowerCase())).size).toBe(185);
+  expect(new Set(recruits.map(([name]) => name.toLowerCase())).size).toBe(193);
   const local = localVisits();
   local.sync(new Set(), false);
-  expect(local.outdoor.size).toBe(91);
+  expect(local.outdoor.size).toBe(99);
   expect(local.players.get('resident/Pia')).toBe(local.visible.get('court')![0]);
   expect(local.players.has('resident/Rhea')).toBe(false);
   const basketball = local.stage('court', 4);

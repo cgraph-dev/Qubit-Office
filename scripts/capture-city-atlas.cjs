@@ -199,7 +199,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['cornerFlag',3476,-467,3],['stadiumWestLamp',3027,-541,2.1],['stadiumPress',3296,-575,1.9],
           ['substitution',3296,-348,.73],['midfield',3296,-348,.81],['finalThird',3400,-348,1.19],
           ['homeFans',3296,-538,2.4],['awayFans',3296,-158,2.4],
-          ['trackFinish',3442,-207,1.65],['soundDeparture',3344,1350,1.8],['soundTurn',3548,1600,1.25],['soundFleet',3592,1420,.59],
+          ['trackFinish',3442,-207,1.65],['soundHelm',3343,1272,3.8],['soundMast',3413,1316,3.8],['soundSea',3629,1624,4],['soundDeparture',3344,1350,1.8],['soundTurn',3548,1600,1.25],['soundFleet',3592,1420,.59],
           ['shuttleRun',1964,716,2.4],['shuttleStop',2112,727,2.6],['clubRental',2676,245,2.2],['paddlePair',2649,272,6],['rescueCrew',3870,272,6],['sailCrew',2932,272,6],
           ['riverLaunch',2396,352,3],['riverTurn',2412,512,3.8],['launchBridge',2468,266,3.8],
           ['launchReturn',2428,332,3],['clubSailing',2920,250,2.2],['clubRescue',3870,244,2.2],['outerRescue',3928,254,2.4],
@@ -534,7 +534,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
               }
             }
             const visitTime={riverLaunch:town.launchTime(2396,352),riverTurn:town.launchTime(2412,512),
-              launchBridge:town.launchTime(2464,266),launchReturn:town.launchTime(2428,332),ringRelease:3,ringWin:1.75,ringMiss:8,netEast:56.68,netWest:20.68,keeperCatch:32.55,cornerFlag:56.86,midfield:4,finalThird:55.5,homeFans:57.2,awayFans:57.2,trackFinish:14,arenaGoal:56.6,arenaShot:20.6,arenaSave:32.6,soundDeparture:4,soundTurn:20,soundFleet:11,shuttleRun:6,shuttleStop:12.4,paddlePair:19,rescueCrew:54.64,sailCrew:31,clubRental:19,clubSailing:30,clubRescue:54,outerRescue:54+3*town.launchPeriod}[name];
+              launchBridge:town.launchTime(2464,266),launchReturn:town.launchTime(2428,332),ringRelease:3,ringWin:1.75,ringMiss:8,netEast:56.68,netWest:20.68,keeperCatch:32.55,cornerFlag:56.86,midfield:4,finalThird:55.5,homeFans:57.2,awayFans:57.2,trackFinish:14,arenaGoal:56.6,arenaShot:20.6,arenaSave:32.6,soundHelm:0,soundMast:0,soundSea:116,soundDeparture:4,soundTurn:20,soundFleet:11,shuttleRun:6,shuttleStop:12.4,paddlePair:19,rescueCrew:54.64,sailCrew:31,clubRental:19,clubSailing:30,clubRescue:54,outerRescue:54+3*town.launchPeriod}[name];
             if(visitTime!==undefined){
               c.reset();paint(x,y,visitTime,'none',hour,z);
               frames[name+'-moving-'+label]=canvas.toDataURL();

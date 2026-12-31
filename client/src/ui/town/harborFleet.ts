@@ -165,7 +165,8 @@ export function vesselWater(c:C,route:Hull,angle:number,t:number,night:number,sc
   c.restore();
 }
 
-export function vessel(c: C, route: Hull, angle: number, t: number,night=0) {
+export function vessel(c: C, route: Hull, angle: number, t: number,night=0,
+    helm?:{canvas:number;paint:()=>void}) {
   const {kind,offset:phase,paint}=route;
   const { at, near, end, face, block, dot } = painter(c, angle);
   const surface = (color: string, z: number) => face(color, ...outline.map(([x, y]) => at(x, y, z)));
@@ -229,16 +230,33 @@ export function vessel(c: C, route: Hull, angle: number, t: number,night=0) {
     block(x - 1, 0, w + 2, b + 0.5, z + 8, 1, ink, '#fffbea');
   }
   if (kind === 'sloop') {
+    // The aft bench goes behind the mast when the bow points toward us.
+    const hoist=helm?.canvas??1;
+    if(helm){
+      block(-20,0,6,6,8,2,ink,cream);
+      if(end>0)helm.paint();
+    }
     block(-1, 0, 2, 0.8, 8, 31, ink, gold);
-    const billow = 3 + Math.sin(t * 2 + phase);
+    const billow = (3 + Math.sin(t * 2 + phase))*hoist;
     for (const sign of [-1, 1]) {
-      const peak = at(0, 0, 38),
+      const peak = at(0, 0, 11+27*hoist),
         foot = at(0, 0, 10),
-        tip = at(sign * 19, sign * 3, 10);
-      const seam = at(sign * 8, billow, 21);
+        tip = at(sign * (helm?13:19), sign * 3 * hoist, 10);
+      const seam = at(sign * (helm?6:8), billow, 11+10*hoist);
       face(sign < 0 ? paint : cream, peak, seam, foot);
       face(sign < 0 ? '#7ccccf' : '#f2bb74', peak, tip, seam);
       face(sign < 0 ? '#287692' : '#ffebbe', foot, seam, tip);
+    }
+    if(helm){
+      block(-13,0,26,.42,9,1,ink,gold);
+      if(hoist<1){
+        const roll=1-hoist;
+        for(const side of [-1,1]){
+          block(side<0?-13:1,0,12,roll,10,1.3*roll,ink,side<0?paint:cream);
+          for(const d of [4,10])block(side*d,0,.7,roll+.1,10,1.45*roll,ink,gold);
+        }
+      }
+      if(end<0)helm.paint();
     }
     dot(cream,0,0,39,2.3);
     lamp(c,0,-39,8,night,'ice');
@@ -249,8 +267,10 @@ export function vessel(c: C, route: Hull, angle: number, t: number,night=0) {
     for(const u of [-18,-11])block(u,0,4,5,10,2,'#986354',cream);
     block(5,0,7,5,8,2,ink,cream);
     block(6,0,4,4,10,1,ink,'#447c98');
-    dot(ink, -5, 0, 14, 6);
-    dot('#f3b582', -4, 0, 14, 4);
+    if(!helm){
+      dot(ink, -5, 0, 14, 6);
+      dot('#f3b582', -4, 0, 14, 4);
+    }
     face(ink,at(5,-6,9),at(5,6,9),at(1,6,15),at(1,-6,15));
     for(const v of [-5.5,.4]){
       face('#65bed4',at(4,v,10),at(4,v+5,10),at(1,v+5,14),at(1,v,14));
@@ -260,6 +280,13 @@ export function vessel(c: C, route: Hull, angle: number, t: number,night=0) {
     block(-15,0,18,6,17,2,ink,cream);
     block(-12,0,10,4,19,1,ink,paint);
     block(-10,0,6,3,20,1,ink,'#467d9a');
+    if(helm){
+      // Open flybridge with a seat and forward instrument console.
+      block(-10,0,4,3,21,2,ink,cream);
+      if(end>0)helm.paint();
+      block(-4,0,2,3,21,3,ink,'#8de1e0');
+      if(end<0)helm.paint();
+    }
     dot(night>.2?'#fffbd9':gold,-14,0,18,2.4);
     const [aftX,aftY]=at(-14,0,18);
     lamp(c,aftX,aftY,9,night);
