@@ -1,3 +1,4 @@
+import { playerShadows } from './sportLighting';
 import { transferPaths, type TransferStep } from './stadiumTransfer';
 import { paintCrowd } from './stadiumCrowd';
 import { footballNames, trackNames } from '../../../../shared/residents';
@@ -24,23 +25,6 @@ const centre={x:arena.x*2,y:arena.y*2};
 export const stadiumLamps=floodlights.map(({x,head})=>({
   x:centre.x+x*2*stadiumScale,y:centre.y+head*2*stadiumScale,
 }));
-function floodShadows(c:CanvasRenderingContext2D,p:Point,night:number){
-  if(night<=.01)return;
-  c.save();
-  const opacity=c.globalAlpha*night;
-  c.fillStyle='#061d34';
-  for(const light of stadiumLamps){
-    const dx=p.x-light.x,dy=p.y-light.y,d=Math.hypot(dx,dy);
-    if(d<1)continue;
-    const length=8+d*.022;
-    c.globalAlpha=opacity*clamp(.24-d*.00017);
-    c.beginPath();
-    c.ellipse(p.x+dx/d*length*.45,p.y+dy/d*length*.45,length*.61,4.2,Math.atan2(dy,dx),0,Math.PI*2);
-    c.fill();
-  }
-  c.restore();
-}
-
 // One timed attack per possession. A lone visitor trains against the goal.
 // Keep each player attached to a stable side even if a colleague is recalled.
 export function stadiumFrame(age:number,sides:readonly number[],seed:number){
@@ -292,8 +276,8 @@ export function stadiumGame(){
     paintCrowd(c,frame,visitorSeat);
     c.save();
     // Complete the ground pass before drawing any kit or runner.
-    for(const p of cast)if(!p.officeId||idle.has(p.officeId))floodShadows(c,p,night);
-    for(const runner of workout)floodShadows(c,runner,night);
+    for(const p of cast)if(!p.officeId||idle.has(p.officeId))playerShadows(c,stadiumLamps,night,p.x,p.y,1,1000);
+    for(const runner of workout)playerShadows(c,stadiumLamps,night,runner.x,runner.y,1,1000);
     // Use the same character proportions as the footballers and keep
     // the foot pivot on the lane, independent of the canvas pitch.
     for(const runner of workout){

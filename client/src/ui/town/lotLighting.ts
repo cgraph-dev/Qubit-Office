@@ -1,6 +1,7 @@
 import { barn, lightBarnGlass } from './barn';
 import { freightLanes, shippingOffice } from './quayPlan';
-import { fieldWidth, fieldHeight, floodColumns, floodFeet, bulbRise } from './sportGeometry';
+import { courtBanks, courtBulbs } from './sportLighting';
+import { fieldWidth, fieldHeight } from './sportGeometry';
 import { shopEntry, pierX, pierLights, shops, shades, tasselOffset } from './resortLayout';
 import { lamp } from '../../art/town/lamp';
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
@@ -95,12 +96,10 @@ export function lotLighting(c:C,lots:Record<string,number[]>,time:number,night:n
       if(id==='zoo')for(const u of [58,70])lens(u,98,'amber',7,1.6);
       else for(const u of [33,48])lens(u,76,'mint',9,1.6);
     } else if(id==='court'||id==='football'){
-      const scale=h/fieldHeight;
-      for(const column of floodColumns)for(const foot of floodFeet){
-        const u=column*w/fieldWidth, v=(foot-bulbRise)*scale;
-        lens(u,v,'ice',34*scale,16*scale);
-        lamp(c,u,v+(v<h/2?36:-36)*scale,58*scale,.24,'ice');
-      }
+      c.scale(w/fieldWidth,h/fieldHeight);
+      for(const {x,y} of courtBanks)lamp(c,x,y,31,.65,'ice');
+      c.fillStyle='#f4ffff';
+      for(const {x,y} of courtBulbs)c.fillRect(x-2,y-2,4,4);
     } else if(id==='pingpong'){
       const radius=14;
       for(const u of [w*.18,w*.82])for(const v of [h*.06,h*.94]){
@@ -124,7 +123,6 @@ export function lotLighting(c:C,lots:Record<string,number[]>,time:number,night:n
           lamp(c,288+21*Math.cos(a),80+13*Math.sin(a),12,.58+.26*Math.cos(time*2-a),'mint');
         }
       } else if(id==='pool'){
-        for(const u of [31,352])for(const v of [72,106,140,174])lens(u,v,'ice',21);
         for(const u of [167,217])lens(u,10,'amber',15,5);
       } else if(id==='beach'){
         for(let j=0;j<9;j++)lens(239+j*13,66,j%2?'rose':'mint',14,4);

@@ -1,0 +1,108 @@
+import { groundPitch } from '../../art/town/projection';
+import { laneCentres } from './swimHeat';
+import { fieldWidth, fieldHeight, floodColumns, floodFeet, bulbRise } from './sportGeometry';
+import { tennisCentres, tennisGround, tennisLights } from './stadiumPlan';
+
+type C=CanvasRenderingContext2D;
+type Light={x:number;y:number};
+export const courtBanks=floodColumns.flatMap(x=>floodFeet.map(y=>({x,y:y-bulbRise})));
+export const courtBulbs=courtBanks.flatMap(p=>[-8,0,8].flatMap(dx=>[-4,4].map(dy=>({x:p.x+dx,y:p.y+dy}))));
+export const basin={x:30,y:59,w:324,h:138};
+export const underwater=[36,346].flatMap(x=>[76,110,144,178].map(y=>({x,y})));
+const {north,south,half}=tennisGround;
+export const tennisBanks=tennisCentres.map(cx=>tennisLights.filter(([x])=>Math.abs(x-cx)<half)
+  .map(([x,y])=>({x:x-cx,y:y-12-(south+north)/2})));
+
+export function playingAreas(lots:Record<string,number[]>){
+  const areas=tennisCentres.map(x=>({x:2*(x-half+2),y:2*(north+2),w:4*(half-2),h:2*(south-north-4)}));
+  for(const id of ['pool','football','court']){
+    if(!lots[id])continue;
+    const [x,y,w,h]=lots[id];
+    const edge=id==='football'?106:83;
+    const r=id==='pool'?basin:{x:edge,y:26,w:fieldWidth-2*edge,h:252};
+    const sx=w/fieldWidth,sy=h/(id==='pool'?224:fieldHeight);
+    areas.push({x:x-w/2+r.x*sx,y:y-h+r.y*sy,w:r.w*sx,h:r.h*sy});
+  }
+  return areas;
+}
+
+export const board={x:29,y:30,scale:.86};
+export const tennisBoard={x:-29,y:(north-south)/2-10,w:58,h:10};
+export function displayAreas(lots:Record<string,number[]>){
+  const areas=tennisCentres.map(x=>({
+    x:2*(x+tennisBoard.x),y:north+south+2*tennisBoard.y,w:2*tennisBoard.w,h:2*tennisBoard.h,
+  }));
+  for(const id of ['court','football']){
+    if(!lots[id])continue;
+    const [x,y,w,h]=lots[id];
+    const scale=w/fieldWidth*board.scale;
+    areas.push({x:x-w/2+w*board.x/fieldWidth-24*scale,y:y-h+h*board.y/fieldHeight-10*scale/groundPitch,
+      w:48*scale,h:20*scale/groundPitch});
+  }
+  if(lots.pool){
+    const [x,y,w,h]=lots.pool;
+    for(const lane of laneCentres)areas.push({x:x-w/2+w/384,y:y-h+h*(lane-7)/224,w:w*29/384,h:h*13/224});
+  }
+  return areas;
+}
+
+// Build masks lazily so loading the map does not require a canvas.
+export function sportExposure(lots:Record<string,number[]>){
+  const areas=[...playingAreas(lots),...displayAreas(lots)];
+  let mask:Path2D|undefined;
+  return (c:C,stadium?:Path2D)=>{
+    const m=c.getTransform();
+    if(!areas.some(({x,y,w,h})=>x*m.a+m.e<c.canvas.width && (x+w)*m.a+m.e>0 &&
+      y*m.d+m.f<c.canvas.height && (y+h)*m.d+m.f>0))return stadium;
+    if(!mask){
+      mask=new Path2D();
+      for(const {x,y,w,h} of areas)mask.rect(x,y,w,h);
+    }
+    if(!stadium)return mask;
+    const combined=new Path2D(stadium);
+    combined.addPath(mask);
+    return combined;
+  };
+}
+
+export function playerShadows(c:C,lights:Light[],night:number,x:number,y:number,size:number,reach=400){
+  if(night<=.01)return;
+  c.save();
+  const opacity=c.globalAlpha;
+  c.fillStyle='#061d34';
+  for(const light of lights){
+    const dx=x-light.x,dy=y-light.y,d=Math.hypot(dx,dy);
+    if(d<1)continue;
+    const length=8*size+d*.022;
+    c.globalAlpha=opacity*night*Math.max(0,.24-.17*d/reach);
+    c.beginPath();
+    c.ellipse(x+dx/d*length*.45,y+dy/d*length*.45,length*.61,4*size,Math.atan2(dy,dx),0,Math.PI*2);
+    c.fill();
+  }
+  c.restore();
+}
+
+// Pool illumination sits under lane markers, ropes, swimmers and timing gear.
+export function poolReflections(c:C,t:number,night:number){
+  c.save();
+  c.beginPath();c.rect(basin.x,basin.y,basin.w,basin.h);c.clip();
+  c.globalCompositeOperation='screen';
+  for(const {x,y} of underwater){
+    const dir=x<192?1:-1;
+    c.save();c.translate(x,y);c.scale(dir,1);
+    c.save();c.scale(4,1);
+    const beam=c.createRadialGradient(0,0,1,0,0,19);
+    beam.addColorStop(0,'#e1ffffda');beam.addColorStop(.24,'#7dfaff80');beam.addColorStop(1,'#26c8fd00');
+    c.globalAlpha=night;c.fillStyle=beam;c.fillRect(-2,-19,21,38);c.restore();
+    c.globalAlpha=night;c.fillStyle='#e2ffff';c.fillRect(-1,-2,2,4);
+    for(let i=0;i<18;i++){
+      const phase=t*1.7+i*2.7+y*.1;
+      const u=4+i*8+3*Math.sin(phase*.6);
+      c.globalAlpha=(.1+night*.22)*(.65+.35*Math.sin(phase));
+      c.fillStyle='#c9fff5';
+      for(let j=0;j<4;j++)c.fillRect(u+j*2,y%3-1+9*Math.sin(phase+j*.2),2.2,1.3);
+    }
+    c.restore();
+  }
+  c.restore();
+}

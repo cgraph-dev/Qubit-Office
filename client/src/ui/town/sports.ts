@@ -1,3 +1,4 @@
+import { board, courtBanks, playerShadows } from './sportLighting';
 import { shopWindow } from './facadeGlass';
 import { floodColumns, floodFeet, bulbRise } from './sportGeometry';
 import { groundFinish } from '../../art/town/surfaces';
@@ -528,6 +529,7 @@ export function sports(
       seated: pose === 'talk' || pose === 'sit',
       frame: Math.floor((t * (football ? 1120 : 1000)) / poseFrameDuration(pose)),
     });
+    if(onMap && pose!=='sit')playerShadows(c,courtBanks,night,x,y,scale);
     c.fillStyle = '#21233b52';
     c.beginPath();
     c.ellipse(x, y, 7 * scale, 2 * scale, 0, 0, Math.PI * 2);
@@ -548,7 +550,7 @@ export function sports(
     if(t>=practice+turn*period+2.8&&attempt.scored)scores[0]+=attempt.points;
   }
   // Keep the entire display left of the north-west floodlight (x=53).
-  if(onMap)scoreBoard(c,29,30,scores,.86,pitch);
+  if(onMap)scoreBoard(c,board.x,board.y,scores,board.scale,pitch);
   else scoreBoard(c,67,21,scores,Math.min(1.7,actorSize),pitch);
   if (agent && solo && t < finalWhistle) {
     const age = t - practice + 2 * period;

@@ -126,7 +126,7 @@ export function paintActivity(
       }),
     game && matchSeed(game),
     sport === 'court' && !!game && !game.partner && !game.soloSide,
-    sport === 'football' ? ambientAt(cityHour).night : 0,
+    ambientAt(cityHour).night,
   );
   c.restore();
 }

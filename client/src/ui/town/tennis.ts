@@ -1,3 +1,4 @@
+import { playerShadows, tennisBanks, tennisBoard } from './sportLighting';
 import { appearanceFromSeed, characterSprite } from '../../art';
 import { groundPitch } from '../../art/town/projection';
 import { lines, tennisAt, pointText } from './tennisMatch';
@@ -134,7 +135,7 @@ export function courtLights(c:C,night:number){
 
 // Local competitors share city poses and scale. Never register synthetic
 // office sessions for the public matches.
-export function tennisLife(c:C,t:number){
+export function tennisLife(c:C,t:number,night=0){
   const m=c.getTransform();
   if(m.f+(north-14)*m.d>c.canvas.height||m.f+(south+4)*m.d<0)return;
   for(const [index,cx] of tennisCentres.entries()){
@@ -142,16 +143,17 @@ export function tennisLife(c:C,t:number){
     const match=tennisAt(index,t);
     c.save();c.translate(cx,mid);
     const {box,oval}=tools(c);
+    for(const p of match.players)playerShadows(c,tennisBanks[index],night,p.x,p.y,.5);
     // Mount the board on the rear fence, clear of the service run-up.
-    c.fillStyle=ink;c.fillRect(-29,-103,58,10);
+    c.fillStyle=ink;c.fillRect(tennisBoard.x,tennisBoard.y,tennisBoard.w,tennisBoard.h);
     c.font='bold 6px monospace';c.textAlign='center';c.textBaseline='middle';
     for(const [i,p] of match.players.entries()){
       const color=i?'#ffa369':'#73ecff',d=i?1:-1;
-      box(d*14-13,-103,26,1,color);
+      box(d*14-13,tennisBoard.y,26,1,color);
       const points=match.breaker?String(match.points[i]):pointText(match.points,i);
       c.fillStyle=color;
-      c.fillText(match.sets[i]+' '+match.games[i]+' '+points,d*13,-98);
-      if(i===match.server)oval(d*26,-98,1,1,'#edff72');
+      c.fillText(match.sets[i]+' '+match.games[i]+' '+points,d*13,tennisBoard.y+tennisBoard.h/2);
+      if(i===match.server)oval(d*26,tennisBoard.y+tennisBoard.h/2,1,1,'#edff72');
       const sprite=characterSprite({appearance:appearanceFromSeed(3791+index*25+i*11),
         dir:p.heading<0?'up':'down',pose:p.swing?'use':p.walking?'walk':p.run?'run':'stand',frame:Math.floor(t*9)%4});
       oval(p.x+1,p.y,5,1.8,'#10273782');
