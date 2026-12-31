@@ -94,8 +94,12 @@ function playAt(now:number,sides:readonly number[],seed:number){
   const endX=centre.x+sign*(half+(result==='save'?-12:result==='goal'?7:result==='post'?0:18));
   // The posts send the ball back onto the turf before the restart.
   const recoil=result==='post'?1-(1-clamp((phase-impact)/.65))**2:0;
+  // A scored ball stretches the mesh and settles inside the line.
+  const contact=phase-impact;
+  const pulse=result==='goal' && contact>0 ? Math.sin(Math.min(1,contact/.36)*Math.PI) : 0;
+  const netFlex=pulse*7;
   const ball={
-    x:mix(mix(carrierX,endX,shot)-sign*recoil*39,next.x+(next.side?-10:10),restart),
+    x:mix(mix(carrierX,endX,shot)+sign*(pulse*(goalMouth.depth*2*stadiumScale-11)+netFlex-recoil*39),next.x+(next.side?-10:10),restart),
     y:mix(mix(carrierY,centre.y+target,shot)-Math.sign(target)*recoil*11,next.y,restart)
   };
   const dive=ease((phase-7.65)/.85)*(1-ease((phase-9)/1.6));
@@ -106,7 +110,7 @@ function playAt(now:number,sides:readonly number[],seed:number){
   }));
   const lift=(pattern===1?17:6)*Math.sin(Math.PI*pass)+
     14*Math.sin(Math.PI*shot)+6*Math.sin(Math.PI*recoil)+22*Math.sin(Math.PI*restart);
-  return {players,keepers,support,passTarget:pass===1?receiver:undefined,playTime:now,score,ball,lift,owner,live:true,
+  return {players,keepers,support,netFlex,passTarget:pass===1?receiver:undefined,playTime:now,score,ball,lift,owner,live:true,
     reactionTime:phase-impact,event:phase>=impact&&phase<10.5?result:'',
     seconds:Math.ceil(rounds*period-now%(rounds*period))};
 }
@@ -201,6 +205,68 @@ export function trackResidents(now:number,active?:ReadonlySet<string>){
   });
 }
 
+// Ground geometry is in walking units. Only upright heights lose the camera pitch.
+function goalFrames(c:CanvasRenderingContext2D,frame:ReturnType<typeof exhibitionAt>){
+  const depth=goalMouth.depth*2*stadiumScale;
+  const rise=goalMouth.height*2*stadiumScale/groundPitch;
+  for(const sign of [-1,1]){
+    c.save();
+    c.translate(centre.x+sign*half,centre.y);
+    c.scale(sign,1);
+    const flex=(frame.owner===0?1:-1)===sign?frame.netFlex:0;
+    const origin=frame.ball.y-centre.y;
+    const bulge=(y:number)=>flex*Math.max(0,1-Math.abs(y-origin)/18)*Math.min(1,(post-Math.abs(y))/5);
+    // Each strand is anchored to the corners. Only the struck pocket yields.
+    c.strokeStyle='#e3ffff99';c.lineWidth=.85;
+    c.beginPath();
+    for(let i=0;i<=12;i++){
+      const y=post*(i/6-1);
+      c.moveTo(0,y-rise);c.lineTo(depth*.76,y-rise);
+      c.lineTo(depth+bulge(y),y);
+    }
+    for(let row=0;row<=7;row++){
+      const height=Math.min(1,row/4);
+      for(let i=0;i<=12;i++){
+        const y=post*(i/6-1);
+        const x=row<4?depth*(1-.24*height)+bulge(y)*(1-height):depth*.76*(8-row)/4;
+        if(!i)c.moveTo(x,y-rise*height);
+        else c.lineTo(x,y-rise*height);
+      }
+    }
+    // The near return closes the gap between the sloping back and the post.
+    for(let i=1;i<4;i++){
+      const t=i/4;
+      c.moveTo(depth*t,post);c.lineTo(depth*.76*t,post-rise);
+      c.moveTo(0,post-rise*t);c.lineTo(depth*(1-.24*t),post-rise*t);
+    }
+    c.stroke();
+    c.beginPath();
+    for(const y of [-post,post]){
+      c.moveTo(0,y);c.lineTo(depth,y);c.lineTo(depth*.76,y-rise);c.lineTo(0,y-rise);
+    }
+    c.strokeStyle='#90b7c8';c.lineWidth=1.6;c.stroke();
+    c.beginPath();c.moveTo(0,-post);c.lineTo(0,-post-rise);
+    c.lineTo(0,post-rise);c.lineTo(0,post);
+    c.strokeStyle='#183d53';c.lineWidth=4;c.stroke();
+    c.strokeStyle='#fffcec';c.lineWidth=2.3;c.stroke();
+    c.restore();
+  }
+}
+
+function cornerFlags(c:CanvasRenderingContext2D,now:number){
+  for(const sx of [-1,1])for(const sy of [-1,1]){
+    c.save();
+    c.translate(centre.x+sx*half,centre.y+sy*width);
+    c.fillStyle='#15364766';c.beginPath();c.ellipse(-4,1,6,1.6,-.2,0,7);c.fill();
+    c.fillStyle='#fff5cf';c.fillRect(-1,-18,2,18);
+    const flutter=Math.sin(now*5+sx+sy*2);
+    c.beginPath();c.moveTo(0,-18);c.lineTo(6,-19+flutter);c.lineTo(12+flutter,-15-flutter);
+    c.lineTo(6,-13+flutter);c.lineTo(0,-11);c.fillStyle='#fa6437';c.fill();
+    c.fillStyle='#ffcf54';c.fillRect(0,-18,3,7);
+    c.restore();
+  }
+}
+
 export function stadiumGame(){
   const seats=new Map<string,number>();
   let start=0,seed=0;
@@ -277,6 +343,7 @@ export function stadiumGame(){
     fieldLighting(c,night);
     paintCrowd(c,frame,visitorSeat);
     c.save();
+    cornerFlags(c,now);
     // Complete the ground pass before drawing any kit or runner.
     for(const p of cast)if(!p.officeId||idle.has(p.officeId))playerShadows(c,stadiumLamps,night,p.x,p.y,1,1000);
     for(const runner of workout)playerShadows(c,stadiumLamps,night,runner.x,runner.y,1,1000);
@@ -300,19 +367,28 @@ export function stadiumGame(){
       const keeper=p.slot===10;
       const look=a?appearanceFromSeed(a.seed,{look:a.look,parts:a.parts,sub:a.kind==='sub'}):p.look;
       const close=Math.hypot(p.x-frame.ball.x,p.y-frame.ball.y)<44;
+      const celebrates=frame.event==='goal' && side===frame.owner && !p.warming && !keeper;
+      const cheerTime=frame.reactionTime-.055*p.slot;
+      const jump=celebrates && cheerTime>0 && cheerTime<.72 ? Math.sin(cheerTime*Math.PI/.72) : 0;
       const pose=p.travel ? (p.travel.speed>walkIn*40?'run':'walk')
         : p.warming ? ((Math.floor(now/3)+p.slot)%3===0?'stretch':'stand')
         : !frame.live ? (a?'walk':'stand')
-        : keeper ? (p.diving>.35?'stretch':'stand') : close?'use':'run';
+        : jump>0 ? 'stretch' : keeper ? (p.diving>.35?'stretch':'stand') : close?'use':'run';
       const dir=p.travel?.dir ?? (p.warming ? (side?'left':'right')
         : frame.live || !a ? (frame.ball.x<p.x?'left':'right')
         : now-start<walkIn?'up':'down');
       const sprite=characterSprite({appearance:look,pose,dir,
         frame:Math.floor(now*10+side+p.slot*1.7)%4});
       c.save();c.translate(p.x,p.y);c.scale(scale,scale/groundPitch);
+      c.imageSmoothingEnabled=false;
       c.fillStyle='#13283877';c.beginPath();c.ellipse(0,0,11,4,0,0,7);c.fill();
-      // Keep the feet pinned during the lunge and lean toward the field.
-      if(p.diving)c.rotate((side?-1:1)*p.diving*.82);
+      c.translate(0,-jump*8);
+      // A save brings the gloves toward the incoming ball, inside the goal line.
+      if(p.diving){
+        const inward=side?-1:1;
+        c.translate(-inward*10*p.diving,3*p.diving);
+        c.rotate(inward*p.diving*1.26);
+      }
       c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);
       if(a){c.fillStyle=teamColors[side];c.fillRect(-6,-34,12,3);}
       c.restore();
@@ -321,12 +397,17 @@ export function stadiumGame(){
       const lift=frame.lift;
       c.save();
       c.fillStyle='#18254177';c.beginPath();c.ellipse(frame.ball.x+2,frame.ball.y+4,6-lift*.09,2,0,0,7);c.fill();
-      c.translate(0,-lift/groundPitch);
-      c.fillStyle='#152a49';c.beginPath();c.arc(frame.ball.x,frame.ball.y,5,0,7);c.fill();
-      c.fillStyle='#fff9de';c.beginPath();c.arc(frame.ball.x,frame.ball.y-1,3.8,0,7);c.fill();
-      c.fillStyle='#152a49';c.fillRect(frame.ball.x-1.5,frame.ball.y-2,3,3);
+      c.translate(frame.ball.x,frame.ball.y-lift/groundPitch);
+      c.scale(1,1/groundPitch);
+      c.rotate((frame.ball.x-centre.x)/5);
+
+      c.fillStyle='#132746';c.beginPath();c.arc(0,0,5,0,7);c.fill();
+      c.fillStyle='#fff9de';c.beginPath();c.arc(0,0,4.1,0,7);c.fill();
+      c.fillStyle='#193053';c.fillRect(-1.3,-1.3,2.6,2.6);
+      for(let i=0;i<5;i++){c.fillRect(-1,-4,2,1.4);c.rotate(Math.PI*2/5);}
       c.restore();
     }
+    goalFrames(c,frame);
     // Mount the display in the reserved central bays. Events replace
     // the clock on the same screen so nothing extends onto seats or lanes.
     c.translate(centre.x,centre.y+(scorePanel.top+scorePanel.bottom)*stadiumScale);

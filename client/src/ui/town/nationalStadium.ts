@@ -6,7 +6,7 @@ type C = CanvasRenderingContext2D;
 export const arena = {...stadiumCentre, length:m(105),width:m(68),radius:m(36.5),straight:m(84.39),lane:m(1.22)};
 const {length,width,radius,straight,lane}=arena;
 const half=straight/2;
-export const goalMouth={halfWidth:m(3.66),depth:17};
+export const goalMouth={halfWidth:m(3.66),height:m(2.44),depth:17};
 export const scorePanel={halfWidth:straight/4,top:-582,bottom:-532};
 // One central entrance occupies six structural bays. Keep the sill on
 // the concourse even when changing the pitch or the arena site scale.
@@ -271,13 +271,9 @@ export function nationalStadium(c:C) {
     }
     const {depth,halfWidth:post}=goalMouth;
     box(-depth-4,-post+4,depth,2*post,'#13344966');
-    box(-depth,-post,depth,2*post,'#43677899');
-    for(let i=1;i<15;i++)box(-depth,post*(i/7.5-1),depth,.7,'#ebffffbb');
-    for(let i=1;i<5;i++)box(-i*depth/5,-post,.7,2*post,'#ebffffbb');
-    c.strokeRect(-depth,-post,depth,2*post);
-    for(const y of [-post,post]){
-      box(-3,y-3,6,6,navy);box(-2,y-2,4,4,white);
-    }
+    // Footings stay in the ground cache. The moving net passes over the ball.
+    box(-depth,-post,depth,2*post,'#13344944');
+    for(const y of [-post,post])box(-2,y-2,4,4,white);
     c.restore();
   }
   c.restore();

@@ -654,3 +654,27 @@ it('resolves every seat in the miniature and restores only gate-bound reservatio
   for(const changes of [{route:[]},{classic:true},{bike:true},{stadiumSeat:1001},{stadiumSeat:1.5}])
     expect(restoredChair({...view,...changes},entrance)).toBeUndefined();
 });
+
+it('stretches only the scoring net and settles the ball before the restart',()=>{
+  const ends=new Set<number>();
+  const depth=goalMouth.depth*2*stadiumScale;
+  const line=arena.length*stadiumScale;
+  expect(goalMouth.height).toBeCloseTo(planMetres(2.44));
+  for(let turn=0;turn<60;turn++){
+    const t=turn*12+8.5;
+    const hit=exhibitionAt(t);
+    const stretch=exhibitionAt(t+.18);
+    expect(hit.netFlex).toBe(0);
+    expect(exhibitionAt(t+.4).netFlex).toBeCloseTo(0);
+    if(hit.event!=='goal'){
+      expect(stretch.netFlex).toBe(0);
+      continue;
+    }
+    ends.add(hit.owner);
+    expect(stretch.netFlex).toBeCloseTo(7);
+    expect(Math.abs(stretch.ball.x-arena.x*2)-line+4).toBeCloseTo(depth+stretch.netFlex);
+    expect(exhibitionAt(t+.45).ball.x).toBeCloseTo(hit.ball.x);
+    expect(stretch.score).toEqual(hit.score);
+  }
+  expect(ends.size).toBe(2);
+});

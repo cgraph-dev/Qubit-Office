@@ -195,7 +195,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       if(campus==='west'){
         // Close views of the arts district and both station approaches.
         const views=[
-          ['stadiumWestLamp',3027,-541,2.1],['stadiumPress',3296,-575,1.9],
+          ['netEast',3476,-348,3],['netWest',3116,-348,3],['keeperCatch',3476,-348,3],
+          ['cornerFlag',3476,-467,3],['stadiumWestLamp',3027,-541,2.1],['stadiumPress',3296,-575,1.9],
           ['substitution',3296,-348,.73],['midfield',3296,-348,.81],['finalThird',3400,-348,1.19],
           ['homeFans',3296,-538,2.4],['awayFans',3296,-158,2.4],
           ['trackFinish',3442,-207,1.65],['soundDeparture',3344,1350,1.8],['soundTurn',3548,1600,1.25],['soundFleet',3592,1420,.59],
@@ -531,7 +532,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
                 frames[name+'-'+second+'-'+label]=canvas.toDataURL();
               }
             }
-            const visitTime={midfield:4,finalThird:55.5,homeFans:57.2,awayFans:57.2,trackFinish:14,arenaGoal:56.6,arenaShot:20.6,arenaSave:32.6,soundDeparture:4,soundTurn:20,soundFleet:11,shuttleRun:6,shuttleStop:12.4,clubRental:19,clubSailing:30,clubRescue:54,outerRescue:54+3*town.launchPeriod}[name];
+            const visitTime={netEast:56.68,netWest:20.68,keeperCatch:32.55,cornerFlag:56.86,midfield:4,finalThird:55.5,homeFans:57.2,awayFans:57.2,trackFinish:14,arenaGoal:56.6,arenaShot:20.6,arenaSave:32.6,soundDeparture:4,soundTurn:20,soundFleet:11,shuttleRun:6,shuttleStop:12.4,clubRental:19,clubSailing:30,clubRescue:54,outerRescue:54+3*town.launchPeriod}[name];
             if(visitTime!==undefined){
               c.reset();paint(x,y,visitTime,'none',hour,z);
               frames[name+'-moving-'+label]=canvas.toDataURL();
