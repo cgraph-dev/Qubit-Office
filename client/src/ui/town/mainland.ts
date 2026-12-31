@@ -10,7 +10,7 @@ import { headlands, harborPlantBuffer, harborTrails } from './soundPlan';
 import { deckMask } from './deckProfile';
 import { alpineDecks, plantWaterMargin } from './alpineCrossings';
 import { alpineRiver, alpineTrails, riverBands, inletContour } from './reservePlan';
-import { ridgeTrail, trailPath } from './ridgeTrail';
+import { joinedTrails, trailPath } from './ridgeTrail';
 import { beachBank, bluffReturn, duneMargins } from './southBeachPlan';
 import { mulberry32 } from '../../../../shared/hash';
 import { meadowMaterial } from './mapTerrainDetails';
@@ -91,11 +91,11 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
     c.scale(2,2);c.translate(-x,-y);
     const land=new Path2D(landJoins[index]),shore=new Path2D(edges.join(' '));
     const approach=[1800,-756,1960,-640,1712,-608];
-    const crossing=[2520,-468,2584,-468];
-    const trail=trailPath(index===0?[...paths,approach,crossing]:paths);
-    if(index===0){
-      trail.addPath(trailPath(alpineTrails));
-    }
+    const saddleWalks=[
+      {paths:[...ridgeLinks.slice(1),...alpineTrails],scale:.68},
+      {paths:[approach,[...highApproach,2584,-468]],scale:1},
+    ];
+    const trail=trailPath(index===0?saddleWalks.flatMap(group=>group.paths):paths);
     const room=canopyClearance(c,[{path:trail,radius:index===0?13:10},
       {path:shore,radius:8},
       ...(index===0?[{path:new Path2D(alpineRiver),radius:19},{path:deckMask(alpineDecks),radius:2,solid:true}]:[]),
@@ -132,8 +132,7 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       // The main walk splits at the high saddle. Only repaint the eastern
       // part of the lake circuit, leaving the river decks on the lower tile.
       c.beginPath();c.rect(x,y,w,-570-y);c.rect(2130,-570,500,340);c.clip();
-      const trunk=trailPath([approach,[...highApproach,...crossing.slice(2)]]);
-      ridgeTrail(c,trail,[...paths,approach,crossing,...alpineTrails],.68,trunk);
+      joinedTrails(c,saddleWalks);
       c.restore();
     }
     if(index===0){

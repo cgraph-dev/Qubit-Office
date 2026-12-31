@@ -16,7 +16,7 @@ import { creekMouth, creekMargins, creekChannel, creekTimber, creekLife, creekDe
 import { bridgeKerb } from './fireflyRiver';
 import { canopyClearance } from './canopyClearance';
 import { hillRoad, hillWalks } from './hillPlan';
-import { ridgeTrail, trailPath } from './ridgeTrail';
+import { joinedTrails, trailPath } from './ridgeTrail';
 import { forestFootprint, forestBounds, forestCacheBounds } from './forestBounds';
 import { gardenFence, hedge, grove as plantGrove } from './gardenStreets';
 import { edgedWalk } from './walkEdges';
@@ -96,7 +96,7 @@ export function* headlands() {
   const shore=new Path2D(lowlandBank);
   sandShoulder(c,shore);
   const river = new Path2D(ridgeRiver);
-  const trail=trailPath(ridgeFootpaths);
+
   stroke(river, 35, '#496749');
   stroke(river, 32, '#88975d');
   stroke(river, 29, '#8bdac8');
@@ -121,10 +121,10 @@ export function* headlands() {
   const alpine=new Path2D(alpineRiver+' '+alpineLake), pool=new Path2D(alpineLake);
   // Both terrain caches must carry the same approaches across their seam.
   const approaches=[...bluffGates,1024].map(x=>[x,-600,x,x===1024?-448:-528]);
-  const trunk=trailPath(approaches);
-  trail.addPath(trailPath(parkingTrails));
-  trail.addPath(trunk);
-  ridgeTrail(c,trail,[...ridgeFootpaths,...approaches,...parkingTrails],.68,trunk);
+  const trail=joinedTrails(c,[
+    {paths:[...ridgeFootpaths,...parkingTrails],scale:.68},
+    {paths:approaches,scale:1},
+  ]);
   ridgeDecks(c);
   const landings=[...ridgeBays,...valleySeats];
   // The paths already run below each bench. Keep their gravel grain

@@ -4,11 +4,11 @@ import { gardenLights } from './valley';
 import { bluffLights } from './hillPlan';
 import { streamBed } from './glacialFlow';
 import { nearParking } from './parkingPlan';
-import { canopyClearance } from './canopyClearance';
+import { canopyClearance, fitsPlant } from './canopyClearance';
 import { ridgeLand } from "./headlands";
-import { saddleOwner } from './saddleForest';
+import { saddleOwner, stemClearance } from './saddleForest';
 import { landJoins, saddleTile, type SaddleTree } from './mainland';
-import { ridgeTrail, trailPath } from './ridgeTrail';
+import { joinedTrails } from './ridgeTrail';
 import { bed } from '../../art/town/horticulture';
 import { snowfield } from './biomes';
 import { mulberry32 } from '../../../../shared/hash';
@@ -85,9 +85,6 @@ export function* buildSummit(layers: StreetLayer[]){
   c.scale(density,density);c.translate(0,-top);
   c.lineJoin=c.lineCap='round';
   const land=new Path2D(summitShore), lake=new Path2D(outletBanks), river=new Path2D(lowerStream);
-  const trail=trailPath(summitTrails.filter(line=>!parkingTrails.includes(line)));
-  // Keep the connection to the saddle free of trees on both tiles.
-  trail.moveTo(1960,-640);trail.lineTo(2112,-720);
   function bands(path:Path2D,colors:[number,string][]){
     for(const [w,color] of colors){c.strokeStyle=color;c.lineWidth=w;c.stroke(path)}
   }
@@ -122,9 +119,10 @@ export function* buildSummit(layers: StreetLayer[]){
   streamBed(c);
   c.save();c.clip(land);
   c.lineCap='round';
-  const feeders=trailPath(parkingTrails);
-  ridgeTrail(c,feeders,summitTrails,.68,trail,1,parkingTrails);
-  trail.addPath(feeders);
+  const trail=joinedTrails(c,[
+    {paths:parkingTrails,scale:.68},
+    {paths:[...summitTrails.filter(line=>!parkingTrails.includes(line)),[1960,-640,2112,-720]],scale:1},
+  ]);
   c.restore();
   // Only terrain paint is shoreline-clipped. Roots are checked against the
   // full exposed bank so the moving wash cannot cross an upright crown.
@@ -136,8 +134,8 @@ export function* buildSummit(layers: StreetLayer[]){
   function fits(x:number,y:number,k:number,tree:SaddleTree['tree']){
     const rise=tree.ay*k,drop=(tree.height-tree.ay)*k,width=tree.width*k;
     return clearsLookouts(x,y,width/2,rise,drop) &&
-      room(x,y+drop,width,rise+drop) &&
-      (y< -620 || clearLowerSlope(x,y+drop,width,rise+drop));
+      fitsPlant(room,tree,x,y,k) &&
+      (y< -620 || fitsPlant(clearLowerSlope,tree,x,y,k));
   }
   const owner=saddleOwner(c,new Path2D(landJoins[0]),saddleTile);
   const saddleTrees:SaddleTree[]=[],foothills:SaddleTree[]=[];
@@ -151,6 +149,7 @@ export function* buildSummit(layers: StreetLayer[]){
     [ice+68,iceGate-29,.78],[vault-48,vaultGate-96,.88],
   ] as const;
   const faces=[...ridges,...spurs];
+  const slopes=faces.map(([cx,base,size])=>({cx,base,size,...peakProfile(cx,base)}));
   // World-space silhouette of the ridge. Reserve the scree at the toe and
   // narrow the exclusion uphill so the forest can occupy the saddles.
   function onRock(x:number,y:number,r:number){
@@ -158,9 +157,11 @@ export function* buildSummit(layers: StreetLayer[]){
       const bank=channelAt(y);
       if(Math.abs(x-bank.x)<bank.r+2*r+16)return true;
     }
-    return faces.some(([cx,base,size])=>{
+    return slopes.some(({cx,base,size,crest,height})=>{
       const rise=(base-y)/size;
-      return rise>=-13 && rise<90 && Math.abs(x-cx)<size*(61-Math.max(0,rise)*.5)+r;
+      if(rise< -13 || rise>height+1)return false;
+      const t=Math.max(0,Math.min(1,rise/height));
+      return Math.abs(x-cx-size*crest*t)<size*(61*(1-t)+6*Math.sin(Math.PI*t))+r;
     });
   }
   const clearings=Object.values(mountainLots);
@@ -293,6 +294,31 @@ export function* buildSummit(layers: StreetLayer[]){
     for(const {x,y,k} of portalPines(cx,gate-(id==='dungeon'?66:0),w)){
       const tree=streetProp('pine',x,y);
       if(!onRock(x,y,tree.ax*k) && fits(x,y,k,tree))foreground.push({tree,x,y,k});
+    }
+  }
+  // Low planting follows the inside bends and terrace aprons. Each
+  // drift has its own seed so moving one bed leaves its neighbours intact.
+  const beds=[
+    [1024,-850,50,-22],[1090,-834,78,8],[1170,-848,36,23],
+    [1382,-862,56,-31],[1448,-891,64,-20],[1532,-730,10,-84],
+    [918,-649,92,-8],[1076,-672,78,-22],[1374,-586,90,18],
+    [1568,-660,100,9],[1756,-660,72,-12],[723,-820,52,-42],
+    [210,-858,52,-32],[272,-914,74,-42],[598,-920,26,-32],
+  ];
+  const freeStem=stemClearance(foreground);
+  for(const [a,b,dx,dy] of beds){
+    const sprout=mulberry32(31*a+b);
+    const count=Math.ceil(Math.hypot(dx,dy)/7);
+    for(let i=0;i<=count;i++){
+      const t=i/count;
+      const x=Math.round(a+dx*t+sprout()*5);
+      const y=Math.round(b+dy*t+6*Math.sin(t*5)+sprout()*7);
+      const kind=i%5===2?'pine':i%3?'bush':'wildflowers';
+      const tree=streetProp(kind,x,y,i%2,true);
+      const k=(kind==='pine'?.52:.74)*(.78+sprout()*.35);
+      if(!freeStem(x,y,tree.width*k)||onRock(x,y,tree.ax*k)||!fits(x,y,k,tree))continue;
+      if(clearings.some(([cx,gate,w,h])=>Math.abs(x-cx)<w/2+18&&y>gate-h-8&&y<gate+30))continue;
+      if(owner({x,y,k,tree})==='summit')foreground.push({x,y,k,tree});
     }
   }
   for(const {tree,x,y,k} of foreground.sort((a,b)=>a.y-b.y || a.x-b.x)){

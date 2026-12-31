@@ -3,7 +3,7 @@ import { shelterOptics } from './streetOptics';
 import { maximumWind } from '../../art/town/wind';
 import { campfire } from './campfire';
 import { estateWalk } from './quayPlan';
-import { ridgeTrail, trailPath } from './ridgeTrail';
+import { joinedTrails } from './ridgeTrail';
 import { villaGate, villaBeds, valleyApproach } from './reservePlan';
 import { cityParking } from './parking';
 import { extraParking, venueCurb, venueParking } from './parkingPlan';
@@ -958,7 +958,7 @@ export function* coast(
   // The headland already carries the northern bend and the bridge.
   // Continue the same curve and paving on the city side of the tile.
   c.beginPath();c.rect(2076,0,54,148);c.clip();
-  ridgeTrail(c,trailPath([valleyApproach]),[valleyApproach],.68);
+  joinedTrails(c,[{paths:[valleyApproach],scale:.68}]);
   c.restore();
   for(let j=0;j<29;j++){
     const x=1392+j*24;

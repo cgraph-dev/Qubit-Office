@@ -1,21 +1,24 @@
 import { mulberry32 } from '../../../../shared/hash';
 
-export function ridgeTrail(c:CanvasRenderingContext2D,trail:Path2D,paths:readonly (readonly number[])[],scale=1,trunk?:Path2D,trunkScale=1,branches?:readonly (readonly number[])[]){
-  paintTrails(c,[{shape:trail,scale},...(trunk?[{shape:trunk,scale:trunkScale}]:[])],
-    paths,path=>branches&&!branches.includes(path)?trunkScale:scale);
-}
-
 type Line=readonly number[];
 type TrailGroup={paths:readonly Line[],scale:number};
 
-export function joinedTrails(c:CanvasRenderingContext2D,groups:TrailGroup[]){
-  const bands=groups.map(({paths,scale})=>({shape:trailPath(paths),scale}));
-  const widths=new Map(groups.flatMap(({paths,scale})=>paths.map(p=>[p,scale] as const)));
-  paintTrails(c,bands,Array.from(widths.keys()),path=>widths.get(path)!);
+// A branch ends at the original vertex. Rounding the through path away
+// from that point would leave the branch cap protruding past its shoulder.
+export function trailEnds(paths:readonly Line[]){
+  const ends=new Set<string>();
+  for(const a of paths){
+    ends.add(a[0]+','+a[1]);
+    ends.add(a[a.length-2]+','+a[a.length-1]);
+  }
+  return ends;
 }
 
-function paintTrails(c:CanvasRenderingContext2D,bands:{shape:Path2D,scale:number}[],
-  paths:readonly Line[],widthFor:(path:Line)=>number){
+export function joinedTrails(c:CanvasRenderingContext2D,groups:TrailGroup[]){
+  const ends=trailEnds(groups.flatMap(g=>g.paths));
+  const bands=groups.map(({paths,scale})=>({shape:trailPath(paths,ends),scale}));
+  const combined=new Path2D();
+  for(const band of bands)combined.addPath(band.shape);
   c.save();
   c.lineJoin=c.lineCap='round';
   // Paint each material across all widths before painting the next band.
@@ -28,10 +31,9 @@ function paintTrails(c:CanvasRenderingContext2D,bands:{shape:Path2D,scale:number
   for(const [width,color] of [[23,'#665234'],[21,'#c89a5f'],[19,'#f1cb85'],[16,'#d5a467'],[11,'#dfb374']] as const){
     band(width,color);
   }
-  for(const path of paths){
+  for(const {paths,scale:grainScale} of groups)for(const path of paths){
     // A shared segment must carry the same texture in either terrain cache.
     const grain=mulberry32(1728+path[0]*137+path[1]*977+path[2]*37+path[3]);
-    const grainScale=widthFor(path);
     let x=path[0],y=path[1],next=0;
     function segment(u:number,v:number){
       const dx=u-x,dy=v-y,length=Math.hypot(dx,dy);
@@ -51,29 +53,35 @@ function paintTrails(c:CanvasRenderingContext2D,bands:{shape:Path2D,scale:number
         const t=j/6,r=1-t;
         segment(r*r*a+2*r*t*cx+t*t*u,r*r*b+2*r*t*cy+t*t*v);
       }
-    });
+    },ends);
   }
   c.restore();
+  return combined;
 }
 
 // Round only the approach to a bend. Keep endpoints and short gate links
 // fixed on the navigation lattice and deviation below the walking half-width.
-export function trailPath(paths:readonly (readonly number[])[]){
+export function trailPath(paths:readonly Line[],ends=trailEnds(paths)){
   const p=new Path2D();
   for(const a of paths){
     p.moveTo(a[0],a[1]);
-    traceBends(a,(x,y)=>p.lineTo(x,y),(cx,cy,x,y)=>p.quadraticCurveTo(cx,cy,x,y));
+    traceBends(a,(x,y)=>p.lineTo(x,y),(cx,cy,x,y)=>p.quadraticCurveTo(cx,cy,x,y),ends);
   }
   return p;
 }
 
-function traceBends(a:readonly number[],line:(x:number,y:number)=>void,
-  curve:(cx:number,cy:number,x:number,y:number)=>void){
+export function traceBends(a:readonly number[],line:(x:number,y:number)=>void,
+  curve:(cx:number,cy:number,x:number,y:number)=>void,ends?:ReadonlySet<string>){
   for(let i=2;i<a.length-2;i+=2){
     const x=a[i],y=a[i+1],dx=x-a[i-2],dy=y-a[i-1],ex=a[i+2]-x,ey=a[i+3]-y;
     const before=Math.hypot(dx,dy),after=Math.hypot(ex,ey);
-    const r=Math.min(11,before*.32,after*.32);
-    if(!r || dx*ex+dy*ey<0){line(x,y);continue;}
+    if(!before||!after||ends?.has(x+','+y)){line(x,y);continue;}
+    const dot=(dx*ex+dy*ey)/(before*after);
+    if(Math.abs(dot)>.99999){line(x,y);continue;}
+    // Quadratic midpoint offset = trim * sin(turn/2) / 2. Bound it
+    // to one navigation cell even at acute switchbacks. Adjacent trims
+    // leave at least 36% of each straight for gates and bridge approaches.
+    const r=Math.min(28,before*.32,after*.32,8/Math.sqrt((1-dot)/2));
     line(x-r*dx/before,y-r*dy/before);
     curve(x,y,x+r*ex/after,y+r*ey/after);
   }
