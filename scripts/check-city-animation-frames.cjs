@@ -7,7 +7,7 @@ async function run(){
   const {outputFiles} = buildSync({bundle:true,write:false,globalName:'framesArt',stdin:{
     resolveDir: process.cwd()+'/client/src',
     contents:`
-      export {fairground,fairNeon} from './art/town/greenway';
+      export {fairground} from './art/town/greenway';
       export {gardenPavilions} from './ui/town/gardenPavilions';
       export {beacon} from './ui/town/beacon';
       export {gondolas} from './ui/town/ridgeWildlife';
@@ -60,7 +60,6 @@ async function run(){
         c.save();c.scale(2,2);
         a.fairground(c,3+t,night);
         c.restore();
-        a.fairNeon(c,3+t,night);
       });
       const [bell]=a.gardenPavilions();
       inspect('Cloister bell',(c,t)=>{

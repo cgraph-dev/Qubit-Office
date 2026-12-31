@@ -98,3 +98,17 @@ it('sorts fair attractions independently and leaves the cottage gates open',asyn
     expect(layer.occluder!.animatedSource).toBeTypeOf('function');
   });
 });
+
+it('draws the complete apron light layer below every fair visitor without blocking hit tests',async()=>{
+  const {fairParts,fairLayers}=await import('./headlands');
+  const {aprons}=await import('../../art/town/fairLights');
+  const {transferLights}=await import('../../art/town/rides');
+  const floor=fairLayers[fairParts.length];
+  expect(floor.occluder).toBeUndefined();
+  for(const [, ,feet] of fairParts)expect(floor.y).toBeLessThan(2*feet);
+  for(const [x,y,w] of aprons){
+    expect(Math.abs(2*x-floor.x!)+2*w).toBeLessThanOrEqual(floor.extent!.halfWidth);
+    expect(y*2+20).toBeLessThanOrEqual(floor.y+floor.extent!.below);
+  }
+  for(const x of transferLights)expect(visibleStreetLayer(floor,-2*x,61,1,1,2,2)).toBe(true);
+});

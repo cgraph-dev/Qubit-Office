@@ -3,7 +3,7 @@ import { beachLights } from './southBeach';
 import { stadiumLighting, stadiumExposure } from './nationalStadium';
 import { lightPublicSigns } from './publicSigns';
 import { illuminate } from '../../art/town/facadeLights';
-import { fairNeon } from '../../art/town/greenway';
+import { fairExposure } from '../../art/town/fairLights';
 import { serviceLights } from './dispatch';
 import { lotLighting } from './lotLighting';
 import type { streetLighting } from './nightNetwork';
@@ -18,7 +18,7 @@ export function cityLighting(lots: Record<string, number[]>, layers: Layer[], st
   const luminous = layers.filter(layer => layer.glow);
   return (c: C, mode: Parameters<typeof cityLight>[1], ambient: NonNullable<Parameters<typeof cityLight>[2]>,
           clock: number, incident: Parameters<typeof serviceLights>[3], bypass: boolean, streetMask?: Path2D, cutouts?: Path2D[]) => {
-    cityLight(c, mode, ambient, ambient.night>.01 ? exposure(c,stadiumExposure(c)) : undefined);
+    cityLight(c, mode, ambient, ambient.night>.01 ? fairExposure(c,clock,exposure(c,stadiumExposure(c))) : undefined);
     const { night } = ambient;
     illuminate(c, clock, night, streetMask);
     if(night>.01){stadiumLighting(c,night);beachLights(c,night);}
@@ -47,7 +47,6 @@ export function cityLighting(lots: Record<string, number[]>, layers: Layer[], st
     streets(c, night, 'glow');
     if (cutouts?.length) c.restore();
     if (night > .01) serviceLights(c, clock, night, incident, bypass);
-    fairNeon(c, clock, night);
     lightPublicSigns(c, clock, night);
     if (streetMask) c.restore();
   };

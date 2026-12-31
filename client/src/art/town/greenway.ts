@@ -1,10 +1,11 @@
+import { bulb, spill } from './fairLights';
 import { groundFinish } from './surfaces';
 import { silhouette } from './silhouette';
 import { midway } from './midway';
 import { groundPitch } from './projection';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
 import { windowFrame } from '../../ui/town/windowFrame';
-import { swingDeck, swingPose, transferLights, fairgroundAt, exposedBulbs, wheelCentre, wheelCars, wheelLights } from './rides';
+import { swingDeck, swingPose, fairgroundAt, exposedBulbs, wheelCentre, wheelCars, wheelLights } from './rides';
 import { joggerAt } from './gardenPaths';
 import { tools } from '../../world/render/drawingTools';
 import { bed, turf } from './horticulture';
@@ -134,6 +135,7 @@ export function fairground(c: C, t: number, exteriorNight?:number,
     c.save();
     c.translate(Math.round(x), Math.round(y));
     c.scale(.5, .5 / groundPitch);
+    if(exteriorNight!==undefined)c.imageSmoothingEnabled=false;
     c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
     c.restore();
   }
@@ -151,6 +153,7 @@ export function fairground(c: C, t: number, exteriorNight?:number,
         box(x - 2, base - 5, 4, 1, brass);
         oval(x, top, 2.5, 2.5, ink);
         oval(x, top, 1.8, 1.8, cream);
+        bulb(c,x,top,x,t,exteriorNight);
       }
       const count = Math.round((right - left) / 6);
       c.beginPath();
@@ -173,15 +176,9 @@ export function fairground(c: C, t: number, exteriorNight?:number,
           c.fill();
         } else {
           const pulse = Math.cos(t * 3 - j) * .5 + .5;
-          if(exteriorNight){
-            c.save();
-            c.globalAlpha*=exteriorNight*(.48+.38*pulse);
-            oval(x,y+1.5,5,5,'#ffb75744');
-            oval(x,y+1.5,2.7,2.7,'#ffcc7488');
-            c.restore();
-          }
           oval(x, y + 1.5, 3 + pulse, 3 + pulse, '#ffe67c44');
           oval(x, y + 1.5, 1.4, 1.6, pulse > .45 ? cream : brass);
+          bulb(c,x,y+1.5,j+left,t,exteriorNight);
         }
       }
     }
@@ -228,13 +225,19 @@ export function fairground(c: C, t: number, exteriorNight?:number,
       c.strokeStyle = cream;
       c.stroke();
     }
-    wheelCars(cabins).forEach(({ x, y, seed }, i) => {
+    const cars=wheelCars(cabins);
+    if(exteriorNight){
+      for(const {x,y,i} of exposedBulbs(cars))bulb(c,x,y,i,t,exteriorNight);
+      spill(c,0,0,20,20,'#49e1ff',exteriorNight*.38);
+    }
+    cars.forEach(({ x, y, seed }, i) => {
       const paint = ['#e24952',brass,'#32a397','#cd5796'][i%4];
       if(exteriorNight!==undefined){
         // A seated rider stays behind a single sheet of glass. Trim and
         // the sill are painted after the passenger, never through the face.
         box(x-1,y-7,2,3,ink);
         oval(x,y-6,1.3,1.3,brass);
+        bulb(c,x,y-6,i,t,exteriorNight,.8);
         box(x-7,y-5,14,13,ink);
         box(x-6.5,y-4.5,13,12,paint);
         box(x-6,y-4,12,1,cream);
@@ -275,6 +278,7 @@ export function fairground(c: C, t: number, exteriorNight?:number,
     oval(0,0,8,8,'#2c8391');
     for(let i=0;i<12;i++){
       const a=i*Math.PI/6;
+      bulb(c,6.6*Math.cos(a),6.6*Math.sin(a),i,t,exteriorNight,.7);
       oval(6.6*Math.cos(a),6.6*Math.sin(a),.9,.9,(i+Math.floor(t*4))%3?brass:cream);
     }
     oval(0, 0, 5, 5, ink);
@@ -303,6 +307,11 @@ export function fairground(c: C, t: number, exteriorNight?:number,
     oval(344,62,2,2,ink);oval(344,62,1.3,1.3,brass);
     box(330, 77, 29, 4, ink);
     box(331, 77, 27, 2, '#ed6450');
+    if(exteriorNight){
+      spill(c,344,86,16,17,'#74f4ff',.58*exteriorNight);
+      for(let j=0;j<8;j++)bulb(c,331+j*3.9,76,j,t,exteriorNight,.78);
+      bulb(c,344,62,2,t,exteriorNight);
+    }
     for (const { x: worldX, angle: a, seed } of swings) {
       const pose=swingPose(worldX,a);
       const x=pose.x-26,y=pose.y-swingDeck.rest+106;
@@ -344,57 +353,4 @@ export function parkRunners(c: C, t: number, size?: readonly [number, number]) {
     c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
     c.restore();
   }
-}
-
-// Relight the moving rides after the daylight wash, using the same clock.
-export function fairNeon(c:C,t:number,night:number){
-  const m=c.getTransform();
-  if(night<=0 || m.f<0 || 348*m.a+m.e>c.canvas.width || 888*m.a+m.e<0)return;
-  c.save();
-  c.scale(2,2);
-  c.globalCompositeOperation='lighter';
-  const {oval}=tools(c);
-  const palette=['#ff4789','#71fbff','#ffd774','#ae89ff'];
-  function bulb(x:number,y:number,i:number){
-    const glow=.62+.38*Math.cos(t*4-i*.64);
-    const color=palette[i%4];
-    c.globalAlpha=night*glow;
-    oval(x,y,5,5,color+'22');oval(x,y,2.6,2.6,color+'55');oval(x,y,1,1,color);
-  }
-  // Pools on the boarding aprons, followed by fixture-sized bulbs.
-  for(const [x,y,w] of [[208,-61,32],[281,-31,30],[336,-43,18],[371,swingDeck.rest,19],[418,-56,24]]){
-    c.save();
-    c.translate(x,y);
-    c.scale(w,8);
-    const pool=c.createRadialGradient(0,0,0,0,0,1);
-    pool.addColorStop(0,'#ffb84c66');pool.addColorStop(1,'#ff804000');
-    c.globalAlpha=night*.8;c.fillStyle=pool;c.fillRect(-1,-1,2,2);
-    c.restore();
-  }
-  for(const [left,right,base] of strings){
-    const count=Math.round((right-left)/6);
-    for(let i=0;i<=count;i+=2){
-      const f=i/count;
-      bulb(left+(right-left)*f,base-34+32*f*(1-f)+(i&&i<count?1.5:0),i+left);
-    }
-  }
-  transferLights.forEach((x,i)=>bulb(x,-30.5,i));
-  for(let i=0;i<10;i++)bulb(181+6*i,-96.5,i);
-  for(let i=0;i<7;i++)bulb(359+4*i,swingDeck.rest-34,i+2);
-  for(let i=0;i<8;i++)bulb(400.5+5*i,-91,i+1);
-  for(let i=0;i<3;i++)bulb(408+10*i,-84,i);
-  for(let i=0;i<7;i++)bulb(323+4.3*i,-69,i+2);
-  c.translate(wheelCentre.x,wheelCentre.y);
-  const cars=wheelCars(fairgroundAt(t).cabins);
-  // Clip the soft halo as well as the lamp core, including at the
-  // loading stop. Cabin silhouettes are disjoint throughout a turn.
-  c.save();
-  c.beginPath();
-  c.rect(-42,-42,84,84);
-  for(const {x,y} of cars)c.rect(x-7,y-5,14,13);
-  c.clip('evenodd');
-  for(const {x,y,i} of exposedBulbs(cars))bulb(x,y,i);
-  c.restore();
-  cars.forEach(({x,y},i)=>bulb(x,y-6,i));
-  c.restore();
 }

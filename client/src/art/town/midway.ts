@@ -1,3 +1,4 @@
+import { bulb, spill } from './fairLights';
 import { tools } from '../../world/render/drawingTools';
 import { carouselAt, tossAt } from './rides';
 import { ledge } from './roofForms';
@@ -57,12 +58,17 @@ function tossStall(outside:boolean){
   return stall;
 }
 
-function carousel(c:C,t:number,visitor:Rider) {
+function carousel(c:C,t:number,visitor:Rider,night=0) {
   const {box,oval,stroke}=tools(c);
   c.save();
   c.translate(208,-72);
   for(const [y,w,h,color] of [[5,30,11,'#23213a66'],[1,28,11,navy],[0,27,10,red],[-2,27,10,gilt],[-3,26,10,'#a25a48']] as const)
     oval(0,y,w,h,color);
+  spill(c,0,-6,27,17,'#ffb150',night*.68);
+  if(night)for(let i=0;i<15;i++){
+    const a=(i+1)*Math.PI/16;
+    bulb(c,27*Math.cos(a),10*Math.sin(a),i,t,night,.71);
+  }
   const horses=carouselAt(t);
   for(const front of [false,true]){
     if(front){
@@ -96,6 +102,7 @@ function carousel(c:C,t:number,visitor:Rider) {
     c.fillStyle=i%2?red:pearl;
     c.beginPath();c.moveTo(0,-41);c.lineTo(x,-27);c.lineTo(x+6,-27);c.fill();
     oval(x+3,-27,3,3,i%2?red:pearl);
+    bulb(c,x+3,-24.5,i,t,night,.88);
     box(x+2,-25,2,1,(i+Math.floor(t*4))%3?gilt:'#fff');
   }
   stroke('M-30 -27L0 -41L30 -27',1.4,navy);
@@ -117,6 +124,10 @@ function toss(c:C,t:number,visitor:Rider,exteriorNight?:number){
     }
     c.restore();
   }
+  if(exteriorNight){
+    spill(c,-2,-10,17,12,'#ffc873',.46*exteriorNight);
+    for(let i=0;i<10;i++)bulb(c,-20+(i+.5)*3.32,-16.5,i,t,exteriorNight,.7);
+  }
   const shot=tossAt(t);
   for(let j=0;j<2;j++)visitor(2981+j,j?10:-10,18,'up',shot.player===j&&!shot.hit?'raise_hand':'stand');
   c.strokeStyle=shot.hit?'#ffffa4':'#ffb434';
@@ -130,6 +141,6 @@ function toss(c:C,t:number,visitor:Rider,exteriorNight?:number){
 }
 
 export function midway(c:C,t:number,visitor:Rider,exteriorNight?:number,part?:'carousel'|'toss'){
-  if(part!=='toss')carousel(c,t,visitor);
+  if(part!=='toss')carousel(c,t,visitor,exteriorNight);
   if(part!=='carousel')toss(c,t,visitor,exteriorNight);
 }

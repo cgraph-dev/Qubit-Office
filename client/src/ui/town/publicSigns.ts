@@ -112,11 +112,6 @@ export function lightPublicSigns(c:CanvasRenderingContext2D,t:number,night:numbe
       c.restore();
     }
   }
-  if(visible(fairSign.x-span/2,fairSign.y,span,fairSign.height)){
-    c.translate(fairSign.x,fairSign.y);
-    c.scale(fairSign.stretch,1);
-    fairLettering(c,t);
-  }
   c.restore();
 }
 

@@ -1,3 +1,4 @@
+import { bulb, fairFloor } from '../../art/town/fairLights';
 import { swingDeck, midway, returnLane, deckLeft, deckRight, transferLights } from '../../art/town/rides';
 import { streetCover } from './trackedWalker';
 import { fixture } from './streetFurniture';
@@ -532,7 +533,7 @@ export function* headlands() {
   return { tile, drawTrees, disposeForest: canopy.dispose };
 }
 
-function marquee(c:CanvasRenderingContext2D,t:number){
+function marquee(c:CanvasRenderingContext2D,t:number,night:number){
   // Paint on the moving layer so the marquee and blooms resolve at camera scale.
   c.save();
   c.fillStyle = '#42243b';
@@ -553,6 +554,7 @@ function marquee(c:CanvasRenderingContext2D,t:number){
   for(let i=1;i<12;i++){
     const a=i*Math.PI/12;
     c.fillStyle=(i+Math.floor(t*4))%3?'#ffd477':'#fff9cf';
+    bulb(c,335-11*Math.cos(a),-68-11*Math.sin(a),i,t,night,.78);
     c.fillRect(334-11*Math.cos(a),-69-11*Math.sin(a),2,2);
   }
   c.fillStyle='#ffcd75';c.fill(new Path2D('M335 -78L337 -75L342 -75L338 -72L339 -68H331L332 -72L328 -75H333Z'));
@@ -570,7 +572,7 @@ function marquee(c:CanvasRenderingContext2D,t:number){
   c.textAlign = 'center';
   c.font = '900 10px sans-serif';
   c.fillStyle = '#4d173c';
-  c.fillText('FAIR',335,-57,26);
+  c.fillText('FAIR',335,fairSign.y+12.6,26);
   c.translate(335,fairSign.y);
   fairLettering(c,t);
   c.restore();
@@ -595,7 +597,7 @@ export const fairParts=[
 export const fairLayers:StreetLayer[]=fairParts.map(([part,x,y,half,rise,drop])=>{
   function draw(c:CanvasRenderingContext2D,t:number,night:number){
     c.save();
-    if(part==='marquee')marquee(c,t);
+    if(part==='marquee')marquee(c,t,night);
     else fairground(c,t,night,part);
     c.restore();
   }
@@ -624,6 +626,17 @@ export const fairLayers:StreetLayer[]=fairParts.map(([part,x,y,half,rise,drop])=
       c.restore();
     },
   };
+});
+// Render the deck before any moving silhouettes. Its bounds extend south
+// beyond the festoon posts, including when only the promenade is visible.
+fairLayers.push({
+  x:618,y:-240,extent:{halfWidth:276,above:0,below:200},
+  paint(c,t,_doors,night=0){
+    if(night<=.01)return;
+    c.save();c.scale(2,2);
+    fairFloor(c,t,night);
+    c.restore();
+  },
 });
 for(const [x,y,w] of borders){
   const size=1.1;
