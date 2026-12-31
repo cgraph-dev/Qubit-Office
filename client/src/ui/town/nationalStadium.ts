@@ -1,5 +1,5 @@
-import { windowFrame } from './windowFrame';
-import { stadiumCentre, stadiumScale } from './stadiumPlan';
+import { windowFrame, paintedLights } from './windowFrame';
+import { stadiumCentre, stadiumScale, northConcourse, stadiumCrosswalks } from './stadiumPlan';
 import { planMetres as m } from '../../art/town/cityScale';
 
 type C = CanvasRenderingContext2D;
@@ -319,10 +319,97 @@ export function nationalStadium(c:C) {
   c.restore();
 }
 
+// Mast heads, pools and cast shadows share the same four sources.
+export const floodlights=[-640,640].flatMap(x=>[-456,550].map(y=>({x,y,head:y-66})));
+function stadiumVisible(c:C){
+  const {a,d,e,f}=c.getTransform();
+  return (arena.x-395)*2*a+e<c.canvas.width && (arena.x+395)*2*a+e>0 &&
+    (arena.y-290)*2*d+f<c.canvas.height && (arena.y+270)*2*d+f>0;
+}
+
+let exposure:Path2D|undefined;
+export function stadiumExposure(c:C){
+  if(!stadiumVisible(c))return;
+  if(!exposure){
+    const mask=loop(400);
+    mask.rect(-scorePanel.halfWidth,scorePanel.top,2*scorePanel.halfWidth,scorePanel.bottom-scorePanel.top);
+    exposure=new Path2D();
+    const scale=2*stadiumScale;
+    exposure.addPath(mask,{a:scale,d:scale,e:2*arena.x,f:2*arena.y});
+  }
+  return exposure;
+}
+
+// The mown pitch and running track receive light before players are painted.
+export function fieldLighting(c:C,night:number){
+  if(night<=.01)return;
+  c.save();c.translate(2*arena.x,2*arena.y);c.scale(2*stadiumScale,2*stadiumScale);
+  c.clip(loop(400));
+  c.globalAlpha*=night;
+  c.globalCompositeOperation='screen';
+  for(const {x,head} of floodlights){
+    const u=x*.58,v=head*.54,r=534;
+    const pool=c.createRadialGradient(u,v,0,u,v,r);
+    pool.addColorStop(0,'#e3ffdc45');
+    pool.addColorStop(.52,'#b7ffe825');
+    pool.addColorStop(1,'#93def400');
+    c.fillStyle=pool;c.fillRect(u-r,v-r,2*r,2*r);
+  }
+  c.restore();
+}
+
+const bayWidth=straight/20;
+const glaze=(x:number,y:number,w:number,h:number,amber:boolean)=>
+  paintedLights('tower',w,h).map(p=>({...p,x:x+p.x,y:y+p.y,amber}));
+const lobbyGlass=Array.from({length:20},(_,i)=>{
+  const x=(i-10)*bayWidth;
+  const top=-562-Math.floor((10-Math.abs(i-9.5))/3)*8;
+  return [
+    ...(i<7||i>=13?glaze(x,532,bayWidth,31,i%3!==0):[]),
+    ...(i<5||i>=15?glaze(x+2,top+9,bayWidth-4,-543-top,i%4===0):[]),
+  ];
+}).flat();
+
+// Keep the recessed guides off the north crossing approaches.
+const guideLights=Array.from({length:Math.floor((northConcourse[2]-northConcourse[0])/36)},(_,i)=>
+  northConcourse[0]+18+i*36).filter(u=>stadiumCrosswalks.every(x=>Math.abs(x-u)>=18))
+  .map(u=>({x:(u-arena.x)/stadiumScale,y:(northConcourse[1]-10-arena.y)/stadiumScale}));
+
+function concourseLighting(c:C){
+  for(const {x,y} of guideLights){
+    const light=c.createRadialGradient(x,y,1,x,y,23);
+    light.addColorStop(0,'#ffdea6b2');light.addColorStop(1,'#ffbd6500');
+    c.fillStyle=light;c.fillRect(x-23,y-23,46,46);
+    c.fillStyle='#fff9c9';c.fillRect(x-5,y-1.5,10,3);
+  }
+  for(const p of lobbyGlass){
+    c.fillStyle=p.amber?'#ffd18e92':'#86eaff83';
+    c.fillRect(p.x,p.y,p.w,p.h);
+    c.fillStyle=p.amber?'#fff5bdaa':'#d7ffff92';
+    c.fillRect(p.x,p.y,p.w,Math.min(2,p.h));
+  }
+  // Light through the two panes of each door stops at the push bars.
+  for(let i=0;i<4;i++)for(const d of [0,1]){
+    const x=-76+i*40+d*18;
+    c.fillStyle='#ffdc9980';c.fillRect(x,530,13,8);
+    c.fillStyle='#a5edff66';c.fillRect(x,540,13,7);c.fillRect(x,550,13,8);
+    const light=c.createLinearGradient(0,563,0,594);
+    light.addColorStop(0,'#ffcb7c80');light.addColorStop(1,'#ffdc8700');
+    c.fillStyle=light;
+    c.beginPath();c.moveTo(x,563);c.lineTo(x+13,563);
+    c.lineTo(x+16,594);c.lineTo(x-3,594);c.closePath();c.fill();
+  }
+  for(let i=0;i<sections;i++)for(const r of [410,452,494]){
+    const p=onOval(i*ovalLength(r)/sections,r);
+    c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.dy,p.dx));
+    c.fillStyle='#ffdb82';c.fillRect(-4,-1,8,2);
+    c.restore();
+  }
+}
+
 // Emissive light belongs above the night wash. Keep the wash off the roads.
 export function stadiumLighting(c:C,night:number){
-  const view=c.getTransform();
-  if(view.a*2*(arena.x-940)+view.e>c.canvas.width||view.a*2*(arena.x+940)+view.e<0)return;
+  if(!stadiumVisible(c))return;
   c.save();
   c.scale(2,2);
   c.translate(arena.x,arena.y);c.scale(stadiumScale,stadiumScale);
@@ -343,16 +430,10 @@ export function stadiumLighting(c:C,night:number){
     glow.addColorStop(0,'#ffdc8cd9');glow.addColorStop(1,'#ffbb6600');
     c.fillStyle=glow;c.fillRect(x-31,511,62,62);
   }
-  c.save();
-  c.clip(loop(441));
-  for(const x of [-390,390])for(const y of [-290,290]){
-    const light=c.createRadialGradient(x,y,0,x,y,608);
-    light.addColorStop(0,'#e3faff4c');light.addColorStop(1,'#93def400');
-    c.fillStyle=light;c.fillRect(x-608,y-608,1216,1216);
-  }
-  c.restore();
-  for(const x of [-640,640])for(const y of [-456,550]){
-    c.fillStyle='#fffee6';c.fillRect(x-32,y-76,64,20);
+  concourseLighting(c);
+  for(const {x,y} of floodlights){
+    c.fillStyle='#fffef1';
+    for(let i=0;i<12;i++)c.fillRect(x-32+i%6*11,y-77+Math.floor(i/6)*12,9,10);
     const halo=c.createRadialGradient(x,y-66,0,x,y-66,94);
     halo.addColorStop(0,'#fffbcdae');halo.addColorStop(1,'#fff9ea00');
     c.fillStyle=halo;c.fillRect(x-94,y-160,188,188);
@@ -364,6 +445,10 @@ export function stadiumLife(c:C,t:number,night:number){
   const view=c.getTransform();
   if(view.a*(arena.x-940)+view.e>c.canvas.width||view.a*(arena.x+940)+view.e<0)return;
   c.save();c.translate(arena.x,arena.y);c.scale(stadiumScale,stadiumScale);
+  for(const {x,y} of guideLights){
+    c.fillStyle='#34415a';c.fillRect(x-7,y-3,14,6);
+    c.fillStyle='#a1b6bb';c.fillRect(x-5,y-1.5,10,3);
+  }
   // Pennants on the press roof share one wind direction with a phase lag.
   for(const i of [-8,-5,-1,1,5,8]){
     const x=i*straight/20,y=Math.abs(i)<=5?scorePanel.top:-562;
@@ -382,14 +467,12 @@ export function stadiumLife(c:C,t:number,night:number){
     c.fillStyle=lit<2?'#fff5b4':lit<5?'#5adadb':'#437997';
     c.fillRect(u,sign*529,straight/40-2,2);
   }
-  for(const x of [-640,640])for(const y of [-456,550]){
-    if(night>0){
-      const pool=c.createRadialGradient(x,y-48,0,x,y-48,186);
-      pool.addColorStop(0,'#fff6d2');pool.addColorStop(1,'#ffecaa00');
-      c.save();c.globalAlpha=night*(.46+.025*Math.sin(t*2+x));
-      c.fillStyle=pool;c.fillRect(x-186,y-234,372,372);c.restore();
-    }
-    c.fillStyle=navy;c.fillRect(x-4,y-56,8,56);c.fillRect(x-34,y-80,68,28);
+  for(const {x,y} of floodlights){
+    c.fillStyle=navy;c.fillRect(x-11,y-4,22,6);
+    c.fillRect(x-5,y-56,10,56);c.fillRect(x-35,y-81,70,30);
+    c.fillStyle='#7792ae';c.fillRect(x-3,y-50,3,46);
+    c.fillRect(x-34,y-80,67,2);
+    c.fillStyle='#d3e2e8';c.fillRect(x-3,y-50,1,44);
     for(let j=0;j<12;j++){
       c.fillStyle=night>.25?'#fffbd9':'#b1cfdb';c.fillRect(x-32+j%6*11,y-77+Math.floor(j/6)*12,9,10);
     }

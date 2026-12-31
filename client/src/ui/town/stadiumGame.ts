@@ -2,7 +2,7 @@ import { transferPaths, type TransferStep } from './stadiumTransfer';
 import { paintCrowd } from './stadiumCrowd';
 import { footballNames, trackNames } from '../../../../shared/residents';
 import { crew } from './outdoorCrew';
-import { arena, goalMouth, scorePanel, trackWorkout } from './nationalStadium';
+import { arena, fieldLighting, floodlights, goalMouth, scorePanel, trackWorkout } from './nationalStadium';
 import { stadiumScale, stadiumGate } from './stadiumPlan';
 import { characterSprite,appearanceFromSeed } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
@@ -18,6 +18,28 @@ const ease=(x:number)=>clamp(x)**2*(3-2*clamp(x));
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
 type Point={x:number;y:number};
 const centre={x:arena.x*2,y:arena.y*2};
+
+// Distances stay in the doubled walking grid until the actor transform.
+// The farther bank casts a longer, fainter projection away from its mast.
+export const stadiumLamps=floodlights.map(({x,head})=>({
+  x:centre.x+x*2*stadiumScale,y:centre.y+head*2*stadiumScale,
+}));
+function floodShadows(c:CanvasRenderingContext2D,p:Point,night:number){
+  if(night<=.01)return;
+  c.save();
+  const opacity=c.globalAlpha*night;
+  c.fillStyle='#061d34';
+  for(const light of stadiumLamps){
+    const dx=p.x-light.x,dy=p.y-light.y,d=Math.hypot(dx,dy);
+    if(d<1)continue;
+    const length=8+d*.022;
+    c.globalAlpha=opacity*clamp(.24-d*.00017);
+    c.beginPath();
+    c.ellipse(p.x+dx/d*length*.45,p.y+dy/d*length*.45,length*.61,4.2,Math.atan2(dy,dx),0,Math.PI*2);
+    c.fill();
+  }
+  c.restore();
+}
 
 // One timed attack per possession. A lone visitor trains against the goal.
 // Keep each player attached to a stable side even if a colleague is recalled.
@@ -256,7 +278,7 @@ export function stadiumGame(){
     const previous=remember(now);
     seats.delete(id);origins.delete(side);change(now,previous);
   }
-  function paint(c:CanvasRenderingContext2D,now:number,idle:Map<string,AgentInfo>,feet:Map<string,Point & {shirt?:string;warming?:boolean}>,scale:number,workout=trackResidents(now),visitorSeat?:number,active?:ReadonlySet<string>){
+  function paint(c:CanvasRenderingContext2D,now:number,idle:Map<string,AgentInfo>,feet:Map<string,Point & {shirt?:string;warming?:boolean}>,scale:number,workout=trackResidents(now),visitorSeat?:number,active?:ReadonlySet<string>,night=0){
     const {frame,cast}=scene(now,active);
     // Offscreen lookup, pin placement and sprite drawing share one frame.
     for(const p of cast){
@@ -266,8 +288,12 @@ export function stadiumGame(){
     const view=c.getTransform();
     if((centre.x-820)*view.a+view.e>c.canvas.width||(centre.x+820)*view.a+view.e<0||
        (centre.y-500)*view.d+view.f>c.canvas.height||(centre.y+520)*view.d+view.f<0)return;
+    fieldLighting(c,night);
     paintCrowd(c,frame,visitorSeat);
     c.save();
+    // Complete the ground pass before drawing any kit or runner.
+    for(const p of cast)if(!p.officeId||idle.has(p.officeId))floodShadows(c,p,night);
+    for(const runner of workout)floodShadows(c,runner,night);
     // Use the same character proportions as the footballers and keep
     // the foot pivot on the lane, independent of the canvas pitch.
     for(const runner of workout){

@@ -1,5 +1,5 @@
 import { beachLights } from './southBeach';
-import { stadiumLighting } from './nationalStadium';
+import { stadiumLighting, stadiumExposure } from './nationalStadium';
 import { lightPublicSigns } from './publicSigns';
 import { illuminate } from '../../art/town/facadeLights';
 import { fairNeon } from '../../art/town/greenway';
@@ -16,7 +16,7 @@ export function cityLighting(lots: Record<string, number[]>, layers: Layer[], st
   const luminous = layers.filter(layer => layer.glow);
   return (c: C, mode: Parameters<typeof cityLight>[1], ambient: NonNullable<Parameters<typeof cityLight>[2]>,
           clock: number, incident: Parameters<typeof serviceLights>[3], bypass: boolean, streetMask?: Path2D, cutouts?: Path2D[]) => {
-    cityLight(c, mode, ambient);
+    cityLight(c, mode, ambient, ambient.night>.01 ? stadiumExposure(c) : undefined);
     const { night } = ambient;
     illuminate(c, clock, night, streetMask);
     if(night>.01){stadiumLighting(c,night);beachLights(c,night);}

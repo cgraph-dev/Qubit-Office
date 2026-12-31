@@ -6,7 +6,7 @@ import { walkLights } from './resortWalk';
 import { nearParking,pickupLights } from './parkingPlan';
 import { outerLamps, southWalks, entrySeats, parkLanterns, marketExits, loungerRows, courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
 import { expressY } from './terminalPlan';
-import { sidePaths, arrivalSeats, sportsSeats, stadiumGate, stadiumCentre, ringSouth, gateWalk, seaWalk, capeLookout, promenadeLights, lakeZebras, shoreSeats, seaTerrace, rimApproach, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails, lakeRim, lakeDecks } from './stadiumPlan';
+import { northConcourse, sidePaths, arrivalSeats, sportsSeats, stadiumGate, stadiumCentre, ringSouth, gateWalk, seaWalk, capeLookout, promenadeLights, lakeZebras, shoreSeats, seaTerrace, rimApproach, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails, lakeRim, lakeDecks } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
 import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
@@ -234,6 +234,9 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
       if(rimGardens.some(g=>g.walk===line) || line===seaTerrace.walk || lakeCourts.some(g=>g.walk===line))continue;
       if(line===gateWalk || line===fishingPier || line===duneWalk || line===marketWalk || deckPaths.includes(line))continue;
       const u=x+dx*d/length, v=y+dy*d/length;
+      // The north concourse uses flush lights. Lamp poles intersect
+      // the press gallery on one side and the road on the other.
+      if(line===northConcourse && i===2)continue;
       // The inner verge carries the garden hedge on both lake approaches.
       if(lakeReturns.includes(line)){
         place(u+18*Math.sign(u-lakeAxis),v,true);

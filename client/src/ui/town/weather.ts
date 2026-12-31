@@ -22,13 +22,23 @@ export function cityLight(
   c: CanvasRenderingContext2D,
   mode: DaylightMode,
   a = cityAmbient(mode),
+  floodlit?: Path2D,
 ) {
   c.save();
   c.globalCompositeOperation = 'multiply';
   c.fillStyle = rgbCss(a.outside);
   c.globalAlpha = .90 - .29 * a.night;
   const view = c.getTransform();
-  c.fillRect(-view.e / view.a, -view.f / view.d, c.canvas.width / view.a, c.canvas.height / view.d);
+  const x=-view.e/view.a,y=-view.f/view.d,w=c.canvas.width/view.a,h=c.canvas.height/view.d;
+  if(floodlit){
+    // Retain surface contrast under artificial light. Applying white on
+    // top of a darkened actor also bleaches its outlines and shadows.
+    const outside=new Path2D(floodlit);
+    outside.rect(x,y,w,h);
+    c.fill(outside,'evenodd');
+    c.globalAlpha*=1-.79*a.night;
+    c.fill(floodlit);
+  }else c.fillRect(x,y,w,h);
   sunlight(c,a.solar);
   c.restore();
 }

@@ -369,6 +369,7 @@ it('keeps gate glazing, court paths and stadium crossings clear of lamp posts',a
   }
   for(const {x,y} of lightSites()){
     if(Math.abs(x-arena.x)<180)expect(y<stadiumGate-34||y>stadiumGate+16).toBe(true);
+    if(Math.abs(x-arena.x)<155 && y<arena.y-200)expect(y).toBeLessThan(arena.y-260);
   }
 });
 
@@ -621,5 +622,20 @@ it('routes substitutes around both nets without jumping across the mesh',()=>{
     }
     expect(maxStep).toBeLessThan(5);
     expect(minGap).toBeGreaterThan(20);
+  }
+});
+
+it('projects four light banks above the running lanes and clear of the press display',async()=>{
+  const {floodlights}=await import('./nationalStadium');
+  const {stadiumLamps}=await import('./stadiumGame');
+  expect(floodlights).toHaveLength(4);
+  expect(new Set(stadiumLamps.map(p=>Math.sign(p.x-2*arena.x)+','+Math.sign(p.y-2*arena.y))).size).toBe(4);
+  for(const [i,p] of floodlights.entries()){
+    const lamp=stadiumLamps[i];
+    expect(lamp.x).toBeCloseTo(2*(arena.x+p.x*stadiumScale));
+    expect(lamp.y).toBeCloseTo(2*(arena.y+p.head*stadiumScale));
+    expect(Math.abs(p.x)-35).toBeGreaterThan(scorePanel.halfWidth);
+    const inner=Math.hypot(Math.abs(p.x)-35-arena.straight/2,Math.abs(p.head)-14);
+    expect(inner).toBeGreaterThan(505);
   }
 });
