@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import { paintedLights } from './windowFrame';
-import { exposedBulbs, wheelCars, fairgroundAt, carouselAt, tossAt } from '../../art/town/rides';
+import { swingDeck, swingPose, exposedBulbs, wheelCars, fairgroundAt, carouselAt, tossAt } from '../../art/town/rides';
 
 it('keeps six distinct local visitors on one continuous loop', () => {
   for (let t = 0; t < 48; t += 0.125) {
@@ -24,7 +24,7 @@ it('boards a stopped cabin, circles, exits, swings and walks back to the same lo
   expect(fairgroundAt(24).swings[0]).toMatchObject({ seed, angle: 0 });
   expect(Math.abs(fairgroundAt(26).swings[0].angle)).toBeGreaterThan(0.6);
   expect(fairgroundAt(37.99).swings[0].angle).toBeCloseTo(0);
-  expect(walker(38)).toMatchObject({ x: 365, y: -41 });
+  expect(walker(38)).toMatchObject({ x: 365, y: swingDeck.rest });
   expect(walker(47.999)?.x).toBeCloseTo(281, 1);
   expect(walker(47.999)?.y).toBeCloseTo(-36, 1);
 });
@@ -67,6 +67,19 @@ it('separates the ride transfers from the public walk and each other for an enti
       }
       for(const other of walkers.slice(i+1)){
         expect(Math.hypot(walker.x-other.x,walker.y-other.y)).toBeGreaterThan(7);
+      }
+    }
+  }
+});
+
+it('keeps arrivals and departures clear of occupied swing seats through both handovers',()=>{
+  for(let frame=0;frame<48*30;frame++){
+    const {swings,walkers}=fairgroundAt(frame/30);
+    for(const seat of swings){
+      if(seat.seed===undefined)continue;
+      const rider=swingPose(seat.x,seat.angle);
+      for(const person of walkers){
+        if(Math.abs(rider.x-person.x)<8)expect(Math.abs(person.y-rider.y)).toBeGreaterThan(17.5);
       }
     }
   }

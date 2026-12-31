@@ -1,4 +1,4 @@
-import { midway, returnLane, deckLeft, deckRight, transferLights } from '../../art/town/rides';
+import { swingDeck, midway, returnLane, deckLeft, deckRight, transferLights } from '../../art/town/rides';
 import { streetCover } from './trackedWalker';
 import { fixture } from './streetFurniture';
 import type { StreetLayer } from './frontage';
@@ -193,8 +193,8 @@ export function* headlands() {
   transfer.lineTo(376,midway.boarding);
   transfer.moveTo(deckLeft,midway.boarding);
   for(let u=deckLeft+1;u<=deckRight;u++)transfer.lineTo(u,returnLane(u));
-  for(const x of [365,deckRight]){
-    transfer.moveTo(x,midway.returning);
+  for(const x of [swingDeck.west,swingDeck.east]){
+    transfer.moveTo(x,swingDeck.rear);
     transfer.lineTo(x,midway.boarding);
   }
   for(const [width,color] of [[15,'#4c3040'],[13,'#e4ad66'],[11,groundFinish(pavers,'hearth')]] as const){
@@ -210,7 +210,7 @@ export function* headlands() {
   }
   // Timber aprons end at the path edge. Side railings leave the centre
   // open for the boarding line and the two return lanes.
-  for (const [x, y, w, h] of [[181,-72,54,10],[258,-43,46,10],[355,-50,30,13],[398,-71,40,17]]) {
+  for (const [x, y, w, h] of [[181,-72,54,10],[258,-43,46,10],[355,swingDeck.rest-9,30,16],[398,-71,40,17]]) {
     pavers.fillStyle='#594044';
     pavers.fillRect(x,y,w,h);
     for(let i=1;i<w-1;i+=3) {
@@ -546,6 +546,18 @@ function marquee(c:CanvasRenderingContext2D,t:number){
     c.fillStyle = '#42243b';
   }
   c.beginPath();
+  // Scalloped double arch and a sunburst over the ticket sign.
+  for(const [color,radius] of [['#39213d',15],['#ffb859',14],['#79284b',13]] as const){
+    c.fillStyle=color;c.beginPath();c.arc(335,-68,radius,Math.PI,2*Math.PI);c.fill();
+  }
+  for(let i=1;i<12;i++){
+    const a=i*Math.PI/12;
+    c.fillStyle=(i+Math.floor(t*4))%3?'#ffd477':'#fff9cf';
+    c.fillRect(334-11*Math.cos(a),-69-11*Math.sin(a),2,2);
+  }
+  c.fillStyle='#ffcd75';c.fill(new Path2D('M335 -78L337 -75L342 -75L338 -72L339 -68H331L332 -72L328 -75H333Z'));
+  c.fillStyle='#42243b';
+  c.beginPath();
   c.roundRect(335-fairSign.width/2,fairSign.y,fairSign.width,fairSign.height,4);
   c.fill();
   c.strokeStyle = '#ffb859';
@@ -573,11 +585,11 @@ export const fairParts=[
   ['festoon',309,-70,138,44,10],
   ['carousel',208,-60,34,64,5],
   ['toss',418,-55,25,52,4],
-  ['marquee',fairSign.x,-45,19,29,2],
-  ['swing',371,-38,19,46,9],
+  ['marquee',fairSign.x,-45,19,45,2],
+  ['swing',371,swingDeck.rest+3,19,56,9],
   ['wheel',281,-34,45,92,9],
-  ['rearWalk',330,-52,55,30,9],
-  ['frontWalk',325,-33,64,35,6],
+  ['rearWalk',330,-64,55,50,20],
+  ['frontWalk',325,-33,64,49,6],
 ] as const;
 
 export const fairLayers:StreetLayer[]=fairParts.map(([part,x,y,half,rise,drop])=>{

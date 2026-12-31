@@ -6,12 +6,17 @@ const ease = (u: number) => u * u * (3 - 2 * u);
 // The public promenade, transfer deck and its lights all use these
 // landscape coordinates. The return lane runs behind the marquee.
 export const midway={west:288,east:392,walk:-16,boarding:-38,returning:-58} as const;
+export const swingDeck={rest:-60,rear:-92,west:365,east:375} as const;
+export function swingPose(x:number,a:number){
+  return {x:x+Math.sin(a)*2,y:swingDeck.rest+(Math.cos(a)-1)*25+Math.sin(a)*10};
+}
 export const transferLights=[296,308,320,332,344,356,376] as const;
-export const deckLeft=282,deckRight=375;
+export const deckLeft=282,deckRight=swingDeck.east;
 export function returnLane(x:number){
   // Round the west end behind the wheel and board from the left.
   const blend=ease(Math.max(0,Math.min(1,(x-deckLeft)/22)));
-  return midway.boarding+(midway.returning-midway.boarding)*blend;
+  const turn=ease(Math.max(0,Math.min(1,(x-330)/24)));
+  return midway.boarding+(midway.returning-midway.boarding)*blend+(swingDeck.rear-midway.returning)*turn;
 }
 
 export function fairgroundAt(t: number) {
@@ -24,7 +29,7 @@ export function fairgroundAt(t: number) {
     const a = angle + i * Math.PI / 4;
     return { x: Math.cos(a) * 32, y: Math.sin(a) * 32, seed: undefined as number | undefined };
   });
-  const swings = [365, 375].map(x => ({ x, angle: 0, seed: undefined as number | undefined }));
+  const swings = [swingDeck.west,swingDeck.east].map(x => ({ x, angle: 0, seed: undefined as number | undefined }));
   const walkers: { x: number; y: number; seed: number; dir: 'left' | 'right' | 'up' | 'down' }[] = [];
   visitors.forEach((seed, i) => {
     const age = ((t + i * 8) % 48 + 48) % 48;
@@ -38,13 +43,13 @@ export function fairgroundAt(t: number) {
       }else if(age<23){
         const x=291+(swing.x-291)*(age-16)/7;
         walkers.push({seed,x,y:midway.boarding,dir:'right'});
-      }else walkers.push({seed,x:swing.x,y:midway.boarding-(age-23)*3,dir:'up'});
+      }else walkers.push({seed,x:swing.x,y:midway.boarding+(swingDeck.rest-midway.boarding)*(age-23),dir:'up'});
     } else if (age < 38) {
       swing.seed = seed;
       const elapsed = age - 24;
       swing.angle = Math.sin(elapsed * 2.4) * 0.7 * ease(Math.min(1, elapsed / 2, (14 - elapsed) / 2));
     } else if (age < 39) {
-      walkers.push({seed,x:swing.x,y:-41+(midway.returning+41)*(age-38),dir:'up'});
+      walkers.push({seed,x:swing.x,y:swingDeck.rest+(swingDeck.rear-swingDeck.rest)*(age-38),dir:'up'});
     } else if(age<47){
       const u=(age-39)/8;
       const x=swing.x+(271-swing.x)*u;

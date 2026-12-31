@@ -4,7 +4,7 @@ import { midway } from './midway';
 import { groundPitch } from './projection';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
 import { windowFrame } from '../../ui/town/windowFrame';
-import { transferLights, fairgroundAt, exposedBulbs, wheelCentre, wheelCars, wheelLights } from './rides';
+import { swingDeck, swingPose, transferLights, fairgroundAt, exposedBulbs, wheelCentre, wheelCars, wheelLights } from './rides';
 import { joggerAt } from './gardenPaths';
 import { tools } from '../../world/render/drawingTools';
 import { bed, turf } from './horticulture';
@@ -197,6 +197,18 @@ export function fairground(c: C, t: number, exteriorNight?:number,
       stroke('M-20 40L0 0L20 40',w,color);
     box(-25,38,50,4,ink);
     for(let j=0;j<12;j++)box(-24+4*j,39,3.7,2,j%2?'#b3684b':'#d99a62');
+    // Rotating triangular trusses join the hub to the cabin pivots.
+    c.save();
+    c.rotate(Math.atan2(cabins[0].y,cabins[0].x));
+    for(let i=0;i<8;i++){
+      c.rotate(Math.PI/4);
+      c.fillStyle=i%2?'#b6366266':'#269caa66';
+      c.fill(new Path2D('M12 -5L28 0L12 5Z'));
+      stroke('M12 -5L28 0L12 5',1.8,ink);
+      stroke('M12 -5L28 0L12 5',.8,i%2?brass:'#89fffb');
+      stroke('M28 0L29.56 12.25L19.8 19.8',1,cream);
+    }
+    c.restore();
     for (const radius of [32,28,13]) {
       c.beginPath();c.arc(0,0,radius,0,Math.PI*2);
       c.lineWidth=3;c.strokeStyle=ink;c.stroke();
@@ -259,6 +271,12 @@ export function fairground(c: C, t: number, exteriorNight?:number,
       box(x-6,y+3,12,4,paint);
       box(x - 3, y + 3, 4, 1, cream);
     });
+    oval(0,0,9,9,ink);
+    oval(0,0,8,8,'#2c8391');
+    for(let i=0;i<12;i++){
+      const a=i*Math.PI/6;
+      oval(6.6*Math.cos(a),6.6*Math.sin(a),.9,.9,(i+Math.floor(t*4))%3?brass:cream);
+    }
     oval(0, 0, 5, 5, ink);
     oval(0, 0, 4, 4, brass);
     oval(0, 0, 2, 2, '#c84442');
@@ -267,19 +285,27 @@ export function fairground(c: C, t: number, exteriorNight?:number,
   }
   if(!part||part==='swing'){
     c.save();
-    c.translate(26, -151);
+    c.translate(26, swingDeck.rest-110);
     // Two swings share a timber frame. Shorten the projected chains at the apex.
     for (const x of [332, 355]) {
       box(x, 78, 3, 35, ink);
       box(x, 78, 1, 34, brass);
     }
     stroke('M330 113L333 78L337 113M353 113L356 78L360 113',1.8,ink);
-    for(let j=0;j<7;j++)box(331+j*4,74,4,4,j%2?cream:'#e5494c');
+    // Fluted pavilion roof with a striped valance and inset lights.
+    c.fillStyle=ink;c.fill(new Path2D('M328 75L344 61L361 75V78H328Z'));
+    for(let j=0;j<8;j++){
+      const x=329+j*3.9;
+      c.beginPath();c.moveTo(344,63);c.lineTo(x,75);c.lineTo(x+4,75);
+      c.fillStyle=j%2?'#318797':'#255074';c.fill();
+      box(x,74,4,4,j%2?cream:'#e5494c');
+    }
+    oval(344,62,2,2,ink);oval(344,62,1.3,1.3,brass);
     box(330, 77, 29, 4, ink);
     box(331, 77, 27, 2, '#ed6450');
     for (const { x: worldX, angle: a, seed } of swings) {
-      const x = worldX - 26 + Math.sin(a)*2;
-      const y = 81 + Math.cos(a) * 25 + Math.sin(a) * 10;
+      const pose=swingPose(worldX,a);
+      const x=pose.x-26,y=pose.y-swingDeck.rest+106;
       oval(x, 111 + Math.sin(a) * 6, 5, 2, '#27364f55');
       for (const side of [-4, 4]) {
         c.beginPath();
@@ -297,7 +323,7 @@ export function fairground(c: C, t: number, exteriorNight?:number,
     c.restore();
   }
   if(!part||part==='walkers'||part==='rearWalk'||part==='frontWalk')for (const { seed, x, y, dir } of walkers.sort((a, b) => a.y - b.y)) {
-    const behind=y< -45;
+    const behind=x>=355 ? y<swingDeck.rest : y< -45;
     if((part==='rearWalk' && !behind) || (part==='frontWalk' && behind))continue;
     oval(x, y, 4, 1.5, '#27364f55');
     visitor(seed, x, y, dir);
@@ -336,7 +362,7 @@ export function fairNeon(c:C,t:number,night:number){
     oval(x,y,5,5,color+'22');oval(x,y,2.6,2.6,color+'55');oval(x,y,1,1,color);
   }
   // Pools on the boarding aprons, followed by fixture-sized bulbs.
-  for(const [x,y,w] of [[208,-61,32],[281,-31,30],[336,-43,18],[371,-34,19],[418,-56,24]]){
+  for(const [x,y,w] of [[208,-61,32],[281,-31,30],[336,-43,18],[371,swingDeck.rest,19],[418,-56,24]]){
     c.save();
     c.translate(x,y);
     c.scale(w,8);
@@ -354,7 +380,7 @@ export function fairNeon(c:C,t:number,night:number){
   }
   transferLights.forEach((x,i)=>bulb(x,-30.5,i));
   for(let i=0;i<10;i++)bulb(181+6*i,-96.5,i);
-  for(let i=0;i<7;i++)bulb(359+4*i,-75,i+2);
+  for(let i=0;i<7;i++)bulb(359+4*i,swingDeck.rest-34,i+2);
   for(let i=0;i<8;i++)bulb(400.5+5*i,-91,i+1);
   for(let i=0;i<3;i++)bulb(408+10*i,-84,i);
   for(let i=0;i<7;i++)bulb(323+4.3*i,-69,i+2);

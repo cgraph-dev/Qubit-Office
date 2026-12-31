@@ -20,7 +20,7 @@ export const creekWalks=[
 ];
 // Same four-unit lattice as the streets. Art is half the simulation scale.
 // Reservation order is stable. Keep viewing bays off the boarding lanes.
-export const fairBays=[[244,-36],[332,-80],[404,-44],[368,-88],[276,-12]] as const;
+export const fairBays=[[244,-36],[332,-80],[404,-44],[416,-112],[276,-12]] as const;
 const fairSeats=fairBays.map(([x,y])=>[2*x,2*y] as const);
 export const ridgePaths = [
   ...cottagePaths,
@@ -47,7 +47,7 @@ export const ridgePaths = [
   // Park extension north of the avenue. Both ends meet the ridge walk
   // and the east spur returns to the existing marked crossing at x=464.
   [192, -40, 200, -24, 276, -24, midway.west, midway.walk, midway.east, midway.walk, 404, -32, 420, -36, 464, -48],
-  [368,-108,368,-88],
+  [392,-112,416,-112],
   [392,-120,392,midway.walk],
   [192,-40,208,-48,208,-60],
   [420,-36,420,-56],
