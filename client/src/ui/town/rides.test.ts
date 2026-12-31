@@ -54,13 +54,20 @@ it('keeps the moving rim lamps outside the observation glass for a full turn',()
   }
 });
 
-it('reserves the public midway between both transfer lanes for a complete circuit',async()=>{
-  const {midwayLane}=await import('../../art/town/rides');
+it('separates the ride transfers from the public walk and each other for an entire circuit',async()=>{
+  const {midway}=await import('../../art/town/rides');
+  const {groundPitch}=await import('../../art/town/projection');
+  const {cityScale}=await import('../../art/town/cityScale');
+  const rise=cityScale.standingHeight/(cityScale.plan*groundPitch);
   for(let frame=0;frame<48*30;frame++){
-    for(const walker of fairgroundAt(frame/30).walkers){
-      if(walker.x<294 || walker.x>=365)continue;
-      const offset=walker.y-midwayLane(walker.x);
-      expect(offset).toBeCloseTo(walker.dir==='right'?-6:6);
+    const {walkers}=fairgroundAt(frame/30);
+    for(const [i,walker] of walkers.entries()){
+      if(walker.x>=midway.west && walker.x<=midway.east){
+        expect(midway.walk-walker.y).toBeGreaterThan(rise);
+      }
+      for(const other of walkers.slice(i+1)){
+        expect(Math.hypot(walker.x-other.x,walker.y-other.y)).toBeGreaterThan(7);
+      }
     }
   }
 });

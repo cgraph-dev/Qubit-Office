@@ -1,3 +1,4 @@
+import { midway } from '../../art/town/rides';
 import { touchesLakeVerge } from './lakeVerge';
 import { tideBridges, gardenLamps } from './reservePlan';
 import { clearOfJoint } from './pierJoints';
@@ -123,6 +124,9 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
       (x-d.gate)*d.dir<=d.end+8))return;
     if(crossesStage(x,y,path))return;
     const cap=y-(path?11:17);
+    // The deck lights serve the fair walk. A street lamp at the curb
+    // would put its head directly across a visitor on the promenade.
+    if(x>=midway.west-4 && x<=midway.east+4 && cap<=midway.walk+5 && y>=midway.walk-4)return;
     if(touchesLakeVerge(x,cap,y+2,4))return;
     if(coveSeats.some(([u,v])=>Math.abs(u-x)<21 && cap<=v+16 && y>=v-29))return;
     if(nearParking(x,y,8,y-cap))return;

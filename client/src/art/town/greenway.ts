@@ -4,7 +4,7 @@ import { midway } from './midway';
 import { groundPitch } from './projection';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
 import { windowFrame } from '../../ui/town/windowFrame';
-import { midwayLane, fairgroundAt, exposedBulbs, wheelCentre, wheelCars, wheelLights } from './rides';
+import { transferLights, fairgroundAt, exposedBulbs, wheelCentre, wheelCars, wheelLights } from './rides';
 import { joggerAt } from './gardenPaths';
 import { tools } from '../../world/render/drawingTools';
 import { bed, turf } from './horticulture';
@@ -297,7 +297,7 @@ export function fairground(c: C, t: number, exteriorNight?:number,
     c.restore();
   }
   if(!part||part==='walkers'||part==='rearWalk'||part==='frontWalk')for (const { seed, x, y, dir } of walkers.sort((a, b) => a.y - b.y)) {
-    const behind=y<midwayLane(x);
+    const behind=y< -45;
     if((part==='rearWalk' && !behind) || (part==='frontWalk' && behind))continue;
     oval(x, y, 4, 1.5, '#27364f55');
     visitor(seed, x, y, dir);
@@ -352,6 +352,7 @@ export function fairNeon(c:C,t:number,night:number){
       bulb(left+(right-left)*f,base-34+32*f*(1-f)+(i&&i<count?1.5:0),i+left);
     }
   }
+  transferLights.forEach((x,i)=>bulb(x,-30.5,i));
   for(let i=0;i<10;i++)bulb(181+6*i,-96.5,i);
   for(let i=0;i<7;i++)bulb(359+4*i,-75,i+2);
   for(let i=0;i<8;i++)bulb(400.5+5*i,-91,i+1);

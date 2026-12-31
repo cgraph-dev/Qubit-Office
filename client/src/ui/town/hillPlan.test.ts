@@ -353,6 +353,15 @@ it('keeps the riverbank route out of the creek and the moving cabins',async()=>{
   expect(walking.walkable(284/4,-72/4)).toBe(false);
 });
 
+it('keeps through traffic on the promenade below the two platforms',async()=>{
+  const {midway:{west,east,walk}}=await import('../../art/town/rides');
+  for(const [a,b] of [[west,east],[east,west]]){
+    const path=directions(a*2,walk*2,b*2,walk*2);
+    expect(path.slice(-2)).toEqual([b*2,walk*2]);
+    expect(path.every((v,i)=>i%2===0||v===walk*2)).toBe(true);
+  }
+});
+
 it('serves every midway seat and ride without routing under the marquee',async()=>{
   const {fairBays,ridgeBenches}=await import('./ridge');
   for(const [x,y] of fairBays)expect(ridgeBenches).toContainEqual([2*x,2*y]);

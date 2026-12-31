@@ -3,11 +3,15 @@
 const visitors = [814, 293, 507, 926, 638, 355];
 const ease = (u: number) => u * u * (3 - 2 * u);
 
-// The public walk bends from (276,-24) to (324,-32), then runs east.
-// Ride transfers use the two edges of the same promenade. Only the short
-// boarding movements at either end cross its centre.
-export function midwayLane(x:number){
-  return -24-8*Math.max(0,Math.min(1,(x-276)/48));
+// The public promenade, transfer deck and its lights all use these
+// landscape coordinates. The return lane runs behind the marquee.
+export const midway={west:288,east:392,walk:-16,boarding:-38,returning:-58} as const;
+export const transferLights=[296,308,320,332,344,356,376] as const;
+export const deckLeft=282,deckRight=375;
+export function returnLane(x:number){
+  // Round the west end behind the wheel and board from the left.
+  const blend=ease(Math.max(0,Math.min(1,(x-deckLeft)/22)));
+  return midway.boarding+(midway.returning-midway.boarding)*blend;
 }
 
 export function fairgroundAt(t: number) {
@@ -29,26 +33,25 @@ export function fairgroundAt(t: number) {
       cabins[i % 2 * 4].seed = seed;
     } else if (age < 24) {
       if(age<16){
-        const u=age-15,x=281+8*u;
-        walkers.push({seed,x,y:-36+(midwayLane(289)-6+36)*u,dir:'right'});
+        const u=age-15;
+        walkers.push({seed,x:281+10*u,y:-36-2*u,dir:'right'});
       }else if(age<23){
-        const x=289+(swing.x-289)*(age-16)/7;
-        walkers.push({seed,x,y:midwayLane(x)-6,dir:'right'});
-      }else walkers.push({seed,x:swing.x,y:-38-(age-23)*3,dir:'up'});
+        const x=291+(swing.x-291)*(age-16)/7;
+        walkers.push({seed,x,y:midway.boarding,dir:'right'});
+      }else walkers.push({seed,x:swing.x,y:midway.boarding-(age-23)*3,dir:'up'});
     } else if (age < 38) {
       swing.seed = seed;
       const elapsed = age - 24;
       swing.angle = Math.sin(elapsed * 2.4) * 0.7 * ease(Math.min(1, elapsed / 2, (14 - elapsed) / 2));
     } else if (age < 39) {
-      walkers.push({ seed, x: swing.x, y: -41 + (age - 38) * 15, dir: 'down' });
-    } else if (age < 47) {
-      const u = (age - 39) / 8;
-      const x=swing.x+(273-swing.x)*u;
-      const approach=ease(Math.max(0,(u-.82)/.18));
-      const edge=midwayLane(x)+6;
-      walkers.push({seed,x,y:edge+(-33-edge)*approach,dir:'left'});
+      walkers.push({seed,x:swing.x,y:-41+(midway.returning+41)*(age-38),dir:'up'});
+    } else if(age<47){
+      const u=(age-39)/8;
+      const x=swing.x+(271-swing.x)*u;
+      walkers.push({seed,x,y:returnLane(x),dir:'left'});
     } else {
-      walkers.push({ seed, x: 273 + 8 * (age - 47), y: -33 - 3 * (age - 47), dir: 'right' });
+      const u=age-47;
+      walkers.push({seed,x:271+10*u,y:midway.boarding+2*u,dir:'right'});
     }
   });
   return { cabins, swings, walkers };

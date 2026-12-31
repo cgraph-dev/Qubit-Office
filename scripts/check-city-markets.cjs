@@ -67,11 +67,15 @@ window.marketCheck??={
           await shot(name+'-'+side);
         }
       }
-      for(const [name,x,y,u] of [['fair',324,-32,404],['cottages',664,-12,712],['terraces',1144,328,1188]]){
+      for(const [name,x,y,u] of [['fair',288,-16,392],['cottages',664,-12,712],['terraces',1144,328,1188]]){
         await aim((x+u)/2,y-8,2.4);
         assert(await p.evaluate(([x,y,u])=>marketCheck.walk(x,y,u),[x,y,u]));
         await p.waitForFunction(mid=>marketCheck.state()[0]>=mid,(x+u)/2);
         await shot('walk-'+name);
+        if(name==='fair'){
+          await p.waitForFunction(()=>marketCheck.state()[0]>=360);
+          await shot('swing-crossing');
+        }
         await p.waitForFunction(()=>!marketCheck.state()[2]);
         const state=await p.evaluate(()=>marketCheck.state());
         console.log(name,state);

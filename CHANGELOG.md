@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Na feira, quem passa em frente aos balanços agora usa uma alameda separada dos visitantes que vão de um brinquedo ao outro. O novo deque de madeira tem luzes e floreiras entre as plataformas.
 - Na feira, os visitantes agora circulam pelos lados da alameda entre a roda-gigante e os balanços. O carrossel e a barraca de argolas respeitam a profundidade de cada plataforma. Cercas, floreiras e árvores ao vento mostram a silhueta do personagem acompanhado.
 - Os bancos do cais e da ilha da marina agora têm o mesmo tamanho da área de assento. Estantes, floreiras, árvores e bancos dos jardins respeitam a passagem dos pedestres, com sombras e reflexos na chuva.
 - Mesas, cadeiras e guarda-sóis dos cafés agora respeitam a posição dos pedestres e projetam sombras e reflexos na chuva. O caminho entre as mesas do campus ficou livre. A silhueta do personagem acompanhado aparece atrás de casas, abrigos, quiosques e do sino em movimento.

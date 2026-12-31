@@ -1,3 +1,4 @@
+import { midway, returnLane, deckLeft, deckRight, transferLights } from '../../art/town/rides';
 import { streetCover } from './trackedWalker';
 import { fixture } from './streetFurniture';
 import type { StreetLayer } from './frontage';
@@ -61,8 +62,11 @@ export const ridgeRiver = creekChannel;
 // between the walking loop and the seats, leaving their fronts open.
 const fireRing={x:526,y:-174};
 const borders = [
-  [216, -35, 28], [309, -44, 24],
-  [402, -13, 30], [236, -8, 48], [292, -12, 42], [344, -12, 42], [426, -14, 36],
+  [216, -35, 28],
+  [402, -13, 30], [236, -8, 48], [426, -14, 36],
+  // Fit one low flower box between successive deck lights. Stop before
+  // the boarding spur and keep the south kerb clear all the way along.
+  ...transferLights.slice(0,-2).map(x=>[x+2,midway.walk-10,14]),
 ];
 
 export function* headlands() {
@@ -182,6 +186,28 @@ export function* headlands() {
     pavers.fillRect(164, -96, 288, 96);
   }
   pavers.restore();
+  // One timber surface under both transfers. Draw the kerb around the
+  // whole path before the boards so the two ends merge without seams.
+  const transfer=new Path2D();
+  transfer.moveTo(271,midway.boarding);
+  transfer.lineTo(376,midway.boarding);
+  transfer.moveTo(deckLeft,midway.boarding);
+  for(let u=deckLeft+1;u<=deckRight;u++)transfer.lineTo(u,returnLane(u));
+  for(const x of [365,deckRight]){
+    transfer.moveTo(x,midway.returning);
+    transfer.lineTo(x,midway.boarding);
+  }
+  for(const [width,color] of [[15,'#4c3040'],[13,'#e4ad66'],[11,groundFinish(pavers,'hearth')]] as const){
+    pavers.lineWidth=width;
+    pavers.strokeStyle=color;
+    pavers.stroke(transfer);
+  }
+  for(const x of transferLights){
+    pavers.fillStyle='#563141';
+    pavers.fillRect(x-1.6,-32,3.2,3);
+    pavers.fillStyle='#ffdc87';
+    pavers.fillRect(x-1,-31.25,2,1.5);
+  }
   // Timber aprons end at the path edge. Side railings leave the centre
   // open for the boarding line and the two return lanes.
   for (const [x, y, w, h] of [[181,-72,54,10],[258,-43,46,10],[355,-50,30,13],[398,-71,40,17]]) {
@@ -278,11 +304,6 @@ export function* headlands() {
   c.scale(.4,.4);
   bed(c,0,0,25,2);
   c.restore();
-  c.save();
-  c.translate(325,-45);
-  c.scale(.48,.48);
-  bed(c,0,0,46,3);
-  c.restore();
   for(const [x,y] of creekBays){
     hedge(c,x-11,y-10,x+11,y-10);
     gardenFence(c,x-12,x+12,y-7);
@@ -345,7 +366,7 @@ export function* headlands() {
   // raised planters and fire circle, against wind at both extremes.
   for(const [x,y,w,h] of attractions)edges.rect(x-1,y-1,w+2,h+2);
   for(const [x,y,w] of borders)edges.rect(x,y-10,w*.55+2,12);
-  edges.rect(321,-69,31,26); // marquee, feet and flower border
+  edges.rect(280,-70,104,42); // transfer deck and marquee
   edges.rect(fireRing.x-15,fireRing.y-18,30,28);
   for(const {lane,doors} of valleyRows){
     const back=valleyRear(lane);
@@ -555,8 +576,8 @@ export const fairParts=[
   ['marquee',fairSign.x,-45,19,29,2],
   ['swing',371,-38,19,46,9],
   ['wheel',281,-34,45,92,9],
-  ['rearWalk',326,-33,66,30,12],
-  ['frontWalk',326,-23,66,30,12],
+  ['rearWalk',330,-52,55,30,9],
+  ['frontWalk',325,-33,64,35,6],
 ] as const;
 
 export const fairLayers:StreetLayer[]=fairParts.map(([part,x,y,half,rise,drop])=>{

@@ -1,3 +1,4 @@
+import { midway } from '../../art/town/rides';
 import { lakeBays, lakeSpurs } from './alpineCrossings';
 import { fairAccess, bluffSeats, fountainSeats } from './hillPlan';
 import { orchardBays, orchardSpurs, valleyGravel, valleyPaths, valleySeats } from './valley';
@@ -45,13 +46,13 @@ export const ridgePaths = [
   [464, 0, 464, -48, 444, -72, 444, -104, 464, -148],
   // Park extension north of the avenue. Both ends meet the ridge walk
   // and the east spur returns to the existing marked crossing at x=464.
-  [192, -40, 200, -24, 276, -24, 324, -32, 404, -32, 420, -36, 464, -48],
+  [192, -40, 200, -24, 276, -24, midway.west, midway.walk, midway.east, midway.walk, 404, -32, 420, -36, 464, -48],
   [368,-108,368,-88],
-  [392,-120,392,-32],
+  [392,-120,392,midway.walk],
   [192,-40,208,-48,208,-60],
   [420,-36,420,-56],
   [276,-24,280,-36],
-  [364,-32,364,-40],
+  [364,midway.walk,364,-40],
   [404, -32, 404, -44],
   [244, -24, 244, -36],
   [340,-96,332,-80],

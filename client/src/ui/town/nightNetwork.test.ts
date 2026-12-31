@@ -238,3 +238,11 @@ it('keeps projected lamp heads and shafts clear of the lake shelterbelts',async(
     }
   }
 });
+
+it('uses recessed lights along the fair walk instead of poles in the sightline',async()=>{
+  const {midway}=await import('../../art/town/rides');
+  for(const {x,y,path} of lightSites()){
+    if(x<midway.west || x>midway.east)continue;
+    expect(y<midway.walk-4 || y-(path?11:17)>midway.walk+5).toBe(true);
+  }
+});
