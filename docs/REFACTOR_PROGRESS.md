@@ -2092,3 +2092,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Outdoor court and swim lighting
 - Shared stadium player shadows with tennis, basketball and football. Lit six playing surfaces and seven score or timing displays separately. Anchored tennis panels above the court edge and moved pool lighting beneath swimmers and lane ropes.
 - Eleven focused suites passed 135 tests. Client type check and production build passed. Inspected selected mock views from scripts/capture-city-atlas.cjs and compared earlier night captures (left) with new ones (right) in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/courtLights.jpg. The served index and all 85 assets on port 4747 matched the staged build.
+
+### Fairground lighting and visitor depth
+- Removed the second blanket bulb pass. The carousel, swings, ring toss, marquee and wheel now draw their fixtures locally. Moving cabin cutouts keep the grass between spokes dark. A separate ground layer keeps the boarding lights beneath visitors.
+- Six focused suites passed 60 tests. Type check and production client build passed. Inspected selected day transfers, rain and night captures from scripts/capture-city-atlas.cjs. Earlier night view above current in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/fairGlow.jpg. Served index and all 85 assets on port 4747 matched the build.
+- The animation check initially sampled the old cable car location. Anchored the sample to liftBase and reran scripts/check-city-animation-frames.cjs. All 33 views changed over time and repeated without drift.

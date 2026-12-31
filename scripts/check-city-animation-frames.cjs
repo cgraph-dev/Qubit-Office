@@ -11,6 +11,7 @@ async function run(){
       export {gardenPavilions} from './ui/town/gardenPavilions';
       export {beacon} from './ui/town/beacon';
       export {gondolas} from './ui/town/ridgeWildlife';
+      export {liftBase} from './ui/town/summitPlan';
       export {dockLights} from './ui/town/waterfront';
       export {pasture,apiary,koi} from './ui/town/meadowLife';
       export {groundPitch} from './art/town/projection';
@@ -80,7 +81,8 @@ async function run(){
       inspect('Cable cars',(c,t)=>{
         c.translate(90,50);
         c.scale(2,2);
-        c.translate(-1120,47);
+        const [x,y]=a.liftBase(1/3);
+        c.translate(-x,12-y);
         a.gondolas(c,t,1);
       });
       const crane=a.dockLights().find(layer=>layer.x===28);
