@@ -2126,3 +2126,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Alpine channel and timber spans
 - 790fd02a shares the cascade profile between water, banks and tree clearance. Summit snow uses the rock seed and crest. Four horizontal spans gained braced supports and three downstream wakes carry moving reflections.
 - 108 tests passed across eight focused suites. Client type check and production build passed. Compared west atlas views in daylight and at night (12 locations). Local evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/summitComparison.jpg shows earlier daylight, new daylight and new night for eight locations. The atlas uses simulated sessions. The served index and all 85 assets on port 4747 matched the staged build.
+
+### Mountain verges and trail junctions
+- Shared the trail width groups between rendering and planting masks, bounded bend offsets and pinned branch endpoints after inspecting the high saddle. Kept navigation coordinates unchanged. Added 15 planting drifts with sprite and deck clearance.
+- 115 focused tests passed in 11 suites, client types and production build passed. West atlas with simulated sessions captured 16 locations by day and night. Local sheets at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/mountainPaths.jpg and mountainNight.jpg. Checked the high fork, terrace, saddle, delta, lift and bridge approach again after the junction correction. Served index and assets on port 4747 matched the staged build.
