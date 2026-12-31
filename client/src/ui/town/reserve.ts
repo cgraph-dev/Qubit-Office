@@ -1,5 +1,5 @@
 import {trailLantern,floweringBack,marker,seatMarkers,seatScale,seatWalk} from './benchVerge';
-import {fairway,paintHighDecks} from './harborChannel';
+import {fairway} from './harborChannel';
 import { gardenShoals, inletSamples } from './gardenCoast';
 import { deckLandings, deckRadius, deckBounds } from './deckProfile';
 import { bridgeBeacons, outletLight } from './alpineCrossings';
@@ -584,7 +584,6 @@ export function* buildDelta(){
   c.rect(398,fairway.north,68,fairway.south-fairway.north);c.clip('evenodd');
   pier(c,...lagoonPier);
   c.restore();
-  paintHighDecks(c);
   paintCycleways(c,'delta');
   const draw=yield* groundTiles(tile);
   return (ctx:C)=>{

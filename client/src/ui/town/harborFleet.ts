@@ -7,20 +7,25 @@ import {windowFrame} from './windowFrame';
 // Every through service shares the same tide cycle. Each departure has a
 // separate slot so a longer quay approach never results in overtaking.
 export const tideCycle=216;
-const inbound=fairway.axis-17,outbound=fairway.axis+21;
+// A loaded ferry projects its wheelhouse above the waterline. Leave room
+// for the full silhouette of an oncoming boat, even alongside the trusses.
+// Both lanes bend around the freight tug before entering the narrow cut.
+const inbound=fairway.north+20,outbound=fairway.south-19;
+const approach=`M-180 941 H231 C292 941 293 ${inbound} 351 ${inbound}`;
+const departure=`H384 C341 ${outbound} 333 1012 267 1012 H-180`;
 const direct='H1010';
-const market='H462 C508 891 466 754 536 754 H625 C717 754 679 891 764 891 H1010';
-const inner='C1120 891 1150 838 1272 838 H1504';
-const north='C1130 891 1180 831 1280 831 C1370 831 1356 718 1445 718 C1530 718 1492 802 1540 825';
-const south='C1160 891 1300 860 1504 860';
+const market=`H462 C508 ${inbound} 466 754 536 754 H625 C717 754 679 ${inbound} 764 ${inbound} H1010`;
+const inner=`C1120 ${inbound} 1150 838 1272 838 H1504`;
+const north=`C1130 ${inbound} 1180 831 1280 831 C1370 831 1356 718 1445 718 C1530 718 1492 802 1540 825`;
+const south=`C1160 ${inbound} 1300 860 1504 860`;
 function circuit(west:string,east:string){
-  return track(`M-180 ${inbound} ${west} ${east} C1684 875 1696 ${outbound} 1570 ${outbound}
-    H-180 C-232 ${outbound} -232 ${inbound} -180 ${inbound} Z`);
+  return track(`${approach} ${west} ${east} C1684 875 1696 ${outbound} 1570 ${outbound}
+    ${departure} C-244 1012 -244 941 -180 941 Z`);
 }
 const basin=circuit(direct,inner),quay=circuit(direct,north);
 const marketRun=circuit(market,south),sound=circuit(direct,south);
-const cargo=track('M-150 853 H214 C237 853 237 870 214 870 H-150 C-173 870 -173 853 -150 853 Z');
-const coast=track('M-100 953 H188 C218 953 218 977 188 977 H-100 C-130 977 -130 953 -100 953 Z');
+const cargo=track('M-150 853 H160 C183 853 183 870 160 870 H-150 C-173 870 -173 853 -150 853 Z');
+const coast=track('M-100 1072 H188 C218 1072 218 1096 188 1096 H-100 C-130 1096 -130 1072 -100 1072 Z');
 
 export const sailings = [
   {kind:'tug',line:cargo,period:tideCycle/3,offset:8,scale:1.18,paint:'#bd3738'},
@@ -347,24 +352,11 @@ export function harborFleet(c: C, t: number,night=0,
     pilot?:(c:C,index:number,p:ReturnType<typeof fleetPose>,time:number,active?:ReadonlySet<string>)=>void,
     active?:ReadonlySet<string>) {
   const view = c.getTransform();
-  const boats=sailings.map((route,index)=>({route,index,...fleetPose(route,t)})).sort((a,b)=>a.y-b.y);
-  let nextMarker=0;
-  function paintMarkers(until:number){
-    while(nextMarker<channelBuoys.length && channelBuoys[nextMarker][1]<=until){
-      const [x,y]=channelBuoys[nextMarker++];
-      marker(c,x,y,t,night);
-    }
-  }
+  const boats=sailings.map((route,index)=>({route,index,...fleetPose(route,t)})).sort((a,b)=>a.y-b.y)
+    .filter(({x,y})=> (x+115)*view.a+view.e>=0 && (x-115)*view.a+view.e<=c.canvas.width &&
+      (y+100)*view.d+view.f>=0 && (y-100)*view.d+view.f<=c.canvas.height);
   for(const p of boats){
-    const {route,index,x,y,angle,speed}=p;
-    paintMarkers(y);
-    if (
-      (x + 115) * view.a + view.e < 0 ||
-      (x - 115) * view.a + view.e > c.canvas.width ||
-      (y + 100) * view.d + view.f < 0 ||
-      (y - 100) * view.d + view.f > c.canvas.height
-    )
-      continue;
+    const {route,x,y,angle,speed}=p;
     const scale = route.scale;
     // Foam follows the actual previous stern positions through each turn.
     for (let i = 0; i < 16; i++) {
@@ -383,23 +375,39 @@ export function harborFleet(c: C, t: number,night=0,
     c.translate(x,y);
     vesselWater(c,route,angle,t,night,scale);
     c.restore();
-    c.save();
-    c.translate(x,p.level);
-    c.scale(scale, scale);
-    vessel(c,route,angle,t,night,pilot?{canvas:1,paint:()=>pilot(c,index,p,t,active)}:undefined);
-    c.restore();
-    if(route.kind==='tug'||route.kind==='ferry'){
-      c.save();
-      for(let i=0;i<7;i++){
-        const age=((t+route.offset)/1.35+i/7)%1;
-        const puff=exhaustAt(route,t,age);
-        const size=(2+4*age)*scale;
-        c.fillStyle=i%2?'#d8edf8':'#a3bccf';
-        c.globalAlpha=(1-age)*.48;
-        c.fillRect(puff.x-size*.5,puff.y-size*.5,size,size);
-      }
-      c.restore();
-    }
   }
-  paintMarkers(Infinity);
+  // The opaque coast covers foam and reflections. Reuse these exact poses
+  // after terrain compositing so roofs can project above the near quay.
+  return function paintHulls(){
+    let nextMarker=0;
+    function paintMarkers(until:number){
+      while(nextMarker<channelBuoys.length && channelBuoys[nextMarker][1]<=until){
+        const [x,y]=channelBuoys[nextMarker++];
+        marker(c,x,y,t,night);
+      }
+    }
+    for(const p of boats){
+      const {route,index,x,y,angle}=p;
+      const scale=route.scale;
+      paintMarkers(y);
+      c.save();
+      c.translate(x,p.level);
+      c.scale(scale, scale);
+      vessel(c,route,angle,t,night,pilot?{canvas:1,paint:()=>pilot(c,index,p,t,active)}:undefined);
+      c.restore();
+      if(route.kind==='tug'||route.kind==='ferry'){
+        c.save();
+        for(let i=0;i<7;i++){
+          const age=((t+route.offset)/1.35+i/7)%1;
+          const puff=exhaustAt(route,t,age);
+          const size=(2+4*age)*scale;
+          c.fillStyle=i%2?'#d8edf8':'#a3bccf';
+          c.globalAlpha=(1-age)*.48;
+          c.fillRect(puff.x-size*.5,puff.y-size*.5,size,size);
+        }
+        c.restore();
+      }
+    }
+    paintMarkers(Infinity);
+  };
 }

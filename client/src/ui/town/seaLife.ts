@@ -75,14 +75,16 @@ export function marker(c: C, x: number, y: number, t: number, night=0) {
 }
 
 // Both passes sample the same orbit. Turning offshore avoids a visible wrap.
-const coastalWater = beachPier + 82;
+// A staggered flock fishes off the west point between the sailing circuit
+// and the orchard shore. Their shadows stay above the shallows.
+const coastalWater = 1142;
 export function coastalFlight(t: number, i: number) {
-  const phase = t * (.13 + i * .008) + i * 2.4;
+  const phase = t * .18 - i * .12;
   const beat = t * (5.6 + i * .17) + i;
-  const height = 22 + 10 * Math.sin(phase * 2 + i);
+  const height = 17 + 5 * Math.sin(phase * 2 + i);
   return {
-    x: 450 + 57 * i + 94 * Math.sin(phase),
-    ground: coastalWater + 21 * Math.cos(phase) + 3 * i,
+    x: 48 + 27 * i + 32 * Math.sin(phase),
+    ground: coastalWater + 7 * Math.cos(phase) + (i%2)*8,
     height, beat,
     direction: Math.cos(phase) < 0 ? -1 : 1,
     bank: -.32 * Math.sin(phase),
@@ -91,10 +93,10 @@ export function coastalFlight(t: number, i: number) {
 
 export function shoreFlock(c: C, t: number, shadows: boolean) {
   const m = c.getTransform();
-  // The seven orbits span x=356..886, with a 53-unit maximum rise
+  // The seven orbits span x=16..242, with a 29-unit maximum rise
   // above the baseline. Include wing and shadow extents at the viewport edge.
   if (m.f + 2*(coastalWater-80)*m.d > c.canvas.height || m.f + 2*(coastalWater+64)*m.d < 0 ||
-      m.e + 660 * m.a > c.canvas.width || m.e + 1830 * m.a < 0) return;
+      m.e + -10 * m.a > c.canvas.width || m.e + 518 * m.a < 0) return;
   for (let i = 0; i < 7; i++) {
     const { x, ground, height, beat, direction, bank } = coastalFlight(t, i);
     c.save();

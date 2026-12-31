@@ -1,7 +1,7 @@
 import {paintFleetResident} from './fleetResidents';
 import {forestGate} from './forestCamp';
 import {seatLighting} from './benchVerge';
-import {channelLights} from './harborChannel';
+import {channelLights,paintHighDecks,highDecks,fairway} from './harborChannel';
 import { gardenBreakers, inletSurf, clubSurf, beaconSurf } from './gardenCoast';
 import { lakeReturns } from './alpineCrossings';
 import { lakeFrontage } from './stadiumPlan';
@@ -873,7 +873,7 @@ function* buildHarbor() {
     c.save();
     c.scale(2, 2);
     water(c, t);
-    harborFleet(c,t,night,paintFleetResident,crew);
+    const paintHulls=harborFleet(c,t,night,paintFleetResident,crew);
 
     c.restore();
     const view = c.getTransform();
@@ -909,7 +909,19 @@ function* buildHarbor() {
     if(visible(2188,622,2540,1518))inletSurf(c,t,night);
     if(visible(2480,1290,3550,1600))clubSurf(c,t,night);
     if(visible(3640,1250,4360,1610))beaconSurf(c,t,night);
-    if(visible(398,832,894,974))channelLights(c,t,night);
+    if(visible(-340,630,1800,1210)){
+      c.save();
+      // The elevated northern approaches continue beyond the trusses.
+      c.beginPath();c.rect(-500,500,2500,900);
+      for(const {x,half} of highDecks)c.rect(x-half,fairway.approach,2*half,fairway.north-fairway.approach);
+      c.clip('evenodd');
+      paintHulls();
+      c.restore();
+    }
+    if(visible(398,832,894,974)){
+      paintHighDecks(c);
+      channelLights(c,t,night);
+    }
     coastalYacht(c,t,night,crew);
     drawTerrainFx(c, t);
     if(visible(1170,-980,1990,-310))riverLight(c,t,night);

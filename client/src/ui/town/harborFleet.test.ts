@@ -132,3 +132,22 @@ it('keeps eight harbor helms registered through turns and under elevated decks',
   registerFleetResidents(0,roster.outdoor,feet);
   expect(feet.size).toBe(0);
 });
+
+it('separates projected helms, masts and hulls through a full tide', async()=>{
+  const {sailings,tideCycle,fleetPose}=await import('./harborFleet');
+  const rise={tug:36,ferry:45,launch:39,sloop:40};
+  for(let tick=0;tick<tideCycle*30;tick++){
+    const t=tick/30;
+    const poses=sailings.map(route=>{
+      const p=fleetPose(route,t),s=route.scale;
+      return {x:p.x,y:p.level,top:p.level-rise[route.kind]*s,bottom:p.level+5*s,
+        radius:27*s};
+    });
+    for(const [i,p] of poses.entries())for(let j=0;j<i;j++){
+      const q=poses[j];
+      if(Math.abs(p.x-q.x)>p.radius+q.radius)continue;
+      if(p.top<=q.bottom && q.top<=p.bottom)
+        throw Error('Projected overlap '+i+'/'+j+' at '+t+' '+JSON.stringify([p,q]));
+    }
+  }
+});

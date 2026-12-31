@@ -46,3 +46,11 @@ it('bench sparrows loop smoothly and stay on opposite sides of the crumbs', () =
     }
   }
 });
+
+it('keeps western shore birds and their shadows between the sailboat circuit and orchard',()=>{
+  for(let i=0;i<7;i++)for(let tick=0;tick<720;tick++){
+    const p=coastalFlight(tick/10,i);
+    if(p.ground-p.height-9<=1103 || p.ground+5>=1170 || p.x<12 || p.x>250)
+      throw Error('Outside west cove '+i+' at '+tick/10);
+  }
+});

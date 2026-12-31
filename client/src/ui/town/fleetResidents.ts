@@ -18,7 +18,7 @@ export function registerFleetResidents(t:number,active:ReadonlySet<string>,feet:
 // Keep the camera following under a span without covering a pedestrian
 // on the deck with an invisible boat button.
 export function underDeck(x:number,y:number){
-  return y/2>=fairway.north-2 && y/2<=fairway.south+14 &&
+  return y/2>=fairway.approach && y/2<=fairway.south+14 &&
     highDecks.some(deck=>Math.abs(deck.x-x/2)<=deck.half+2);
 }
 

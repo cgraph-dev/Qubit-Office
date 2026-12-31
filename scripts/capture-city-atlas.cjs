@@ -45,6 +45,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {choose} from '../../world/climate';
     export {weather} from './weather';
     export {flights} from './ridgeWildlife';
+    export {shoreFlock} from './seaLife';
     export {trailGate} from './regional';
     export {harbor,width,height,lots,benches,directions} from './harbor';
     export {shoreActivity} from './expansion';
@@ -133,7 +134,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         const view=c.getTransform();
         const cars=town.streetTraffic(city.passingCars(),[],undefined,city.cyclists(time));
         const birds=[];
-        town.flights(c,time,night,birds);
+        town.shoreFlock(c,time,true);town.flights(c,time,night,birds);
         for(const [index,j] of trips.entries()){
           const phase=town.journeyPhase(j,time);
           if(phase!=='alighting' && phase!=='boarding')continue;
@@ -167,7 +168,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           const visible=expand && layer.skyline ? layer.skyline() : layer; mask ??= visible.streetMask; if(visible.streetCutout)cutouts.push(visible.streetCutout); visible.paint(c,time,openings,night,undefined,visitors,undefined,theme,town.dispatchAt("fire",time).lift,true,hour);
         }
         while(i<cars.length)town.paintVehicle(c,cars[i++],night,sunlight);
-        while(birds.length) birds.shift().paint(); town.flights(c,time,night);town.trailGate(c,time,night,true);
+        while(birds.length) birds.shift().paint(); town.shoreFlock(c,time,false);town.flights(c,time,night);town.trailGate(c,time,night,true);
         town.dispatch(c,time,true,undefined,true);
         town.flurries(c,time);
         lightCity(c,'auto',ambient,time,null,true,mask,cutouts);
@@ -361,7 +362,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['marketWest',754,738,3],['produceEast',993,751,3],['marketPier',1008,791,3],['marketLoop',872,733,1.31],
           ['marinaWall',738,744,2.52],['marinaExit',740,658,3.8],['marinaLights',522,666,3],['marinaLanding',716,687,2.45],['marinaBay',620,686,1.35],
           ['freightTurn',155,814,2.7],['freightPad',72,788,3],['freightEdge',233,788,3],
-          ['cargoWide',158,743,1.24],['cargoWest',76,785,2.35],['cargoEast',221,784,2.35],['cargoGate',148,761,2.05],['fireBridge',65,24,2.25],['fireTrail',116,168,2.05],['fireBasin',66,207,1.64],['fireWide',78,114,1.15],
+          ['westGulls',128,1128,2.4],['southGulls',357,1605,2],['fleetBend',316,938,1.9],['cargoWide',158,743,1.24],['cargoWest',76,785,2.35],['cargoEast',221,784,2.35],['cargoGate',148,761,2.05],['fireBridge',65,24,2.25],['fireTrail',116,168,2.05],['fireBasin',66,207,1.64],['fireWide',78,114,1.15],
           ['beaconJunction',424,760,1.9],['westLookout',398,775,4.2],['waterPosts',432,855,4.5],['lagoonFoot',432,992,4.6],['farmJunction',870,816,4.5],['lightSpan',432,886,1.24],['lightFork',444,1030,1.4],['lightNorth',278,1216,1.6],['lightSouth',520,1460,1.6],['lightPool',422,1330,.62],
           ['millWest',1020,1186,1.22],['millEast',1352,1364,1.72],['orchardBike',1036,1466,1.49],['orchardCove',820,1450,1.47],['lagoonCove',1640,1450,1.26],['deltaFarm',1156,1330,.55],
           ['lightJetty',424,764,2.65],['lagoonSpan',432,866,2.15],['lagoonJoin',432,988,2.25],['produceGate',868,816,3],['lightLoop',469,749,1.22],

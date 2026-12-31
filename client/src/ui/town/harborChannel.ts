@@ -1,6 +1,6 @@
 // Plan units. Both bridge piers stand outside the two navigation lanes.
 // The crown of the elevated crossing is free of piles and low lamps.
-export const fairway={axis:908,north:848,south:958,clearance:58};
+export const fairway={axis:908,approach:780,north:848,south:958,clearance:58};
 export const highDecks=[
   {x:432,half:10,cycle:false},
   {x:856,half:21,cycle:true},
