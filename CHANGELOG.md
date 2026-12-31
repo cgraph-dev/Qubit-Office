@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Agora dá para seguir onze visitantes no parque de diversões. Na barraca de argolas, os participantes alternam oito lançamentos por partida, com placar iluminado e pontuação ao acompanhar cada jogador.
 - O mapa do estádio agora destaca o assento exato ao clicar ou tocar. A torcida ganhou cachecóis e comemorações variadas, e a entrada recebeu novos vidros e iluminação.
 - No estádio, a rede se estica onde a bola entra. Os goleiros mergulham, o time comemora em sequência e as bandeirinhas se movem ao vento.
 - Agora é possível seguir os jogadores de pingue-pongue e os visitantes da praia do resort. As partidas na orla vão até 11 pontos com dois de vantagem. O vôlei ganhou uniformes, sombras no salto e espaço livre ao lado da cadeira do salva-vidas.
