@@ -2169,3 +2169,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - Linked the northern trail and mill walk to four grid-aligned stall positions. The deck faces a separate through path. Eleven fruit trees use the same crown and fruit artwork as the city orchards. Animated wing shadows stay on the mill walls. The planted cycle divider stops before the walking transfer.
 - The initial 25 focused suites passed 339 tests. The new lamp spacing check caught two more crowded positions near the west mill. Removed the redundant lamps. Final five affected suites passed 68 tests, TypeScript and the client build passed. Local port 4747 matched the index and all 85 assets.
 - Reviewed the west atlas by day and night. Comparison at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/orchComparison.jpg shows earlier day, current day and current night. No release verdict.
+
+### Lagoon crossings and villa approach
+- Added two timber spans and three walking columns per crossing. The minimap shows one deck per span. Adjusted islets, reeds, hedges, lamps and gull flight to clear the paths. Added two reservable benches with paired entrances.
+- Fixed the browser probe that missed the current sprite draw call. Local desktop demo with 20 visitors on ten benches passed seating, release, separation and reverse booking. Each pair kept at least 16 world pixels of separation during measured departure frames. This was a staged demo, not live office activity.
+- 342 focused tests passed across 25 suites, including full-lap duck clearance and direct crossings in both directions. TypeScript and the client build passed. Port 4747 matched the staged index and all 85 assets.
+- Earlier day, current day and night views at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/lagComparison.jpg and seated pairs at lagSeats.jpg in the same folder. No release verdict.
