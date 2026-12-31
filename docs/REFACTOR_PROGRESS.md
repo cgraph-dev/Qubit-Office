@@ -2185,3 +2185,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - Aligned the mooring lines with the rail posts and fitted 24 lanterns and eight rescue rings clear of the walking lanes. Reflections, lines and wakes draw before the eight depth-sorted vessels. Navigation lights follow the shared hull projection.
 - Inspected close-ups by day, night, rain and alternate motion frames. Earlier night, current night and day at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/marComparison.jpg.
 - 357 tests passed across 26 focused suites including a simulated departure cycle and fixture clearance. TypeScript and the client build passed. Port 4747 matched the staged index and all 85 assets. No release verdict.
+
+### Lighthouse gardens and cape
+- Linked the resort promenade and quay directly to the lighthouse through the garden gate. Added a shoreline loop, fourteen lanterns, three fruit beds and a low planted windbreak. Updated the lighthouse roof and moving lens.
+- Adjusted the east junction after the pathfinder cut the corner. Checked routes in both directions through the garden, each loop segment against its centreline, lamp clearance and the sampled shoreline margin.
+- Reviewed daytime and night renders. Earlier day, current day and night at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/capeComparison.jpg.
+- 408 tests passed across 27 focused suites. TypeScript and the client build passed. Port 4747 matched the staged index and all 85 assets. No release verdict.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Uma trilha atravessa o jardim da marina até o farol. O novo passeio à beira-mar tem lanternas, arbustos e duas saídas para a trilha principal.
 - Os quatro píeres da marina ganharam lanternas e boias salva-vidas. As luzes de navegação acompanham os barcos nas curvas, e os reflexos ficam sob os cascos.
 - Agora os visitantes podem atravessar o jardim por duas trilhas iluminadas que contornam o pomar e levam à margem sul. O clube náutico ganhou canteiros, luzes nos degraus e reflexos nos vidros.
 - Duas passarelas iluminadas cruzam as lagoas e aparecem no minimapa. Os novos bancos acomodam mais quatro visitantes. As gaivotas agora voam ao norte da lagoa leste, longe da travessia.
