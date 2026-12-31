@@ -23,7 +23,7 @@ import { masonry } from './materials';
 import { receivingBay, transferAt } from './dispatch';
 import { asphalt, sidewalkStone } from './streetMaterials';
 import { crossing } from './yacht';
-import { estatePier, fishingBay, beachPier, cityHeight, cityWidth } from './geography';
+import { estatePier, fishingBay, eastQuay, beachPier, cityHeight, cityWidth } from './geography';
 import { streetProp } from './streetProps';
 type C = CanvasRenderingContext2D;
 const ink = '#192a49',
@@ -926,7 +926,9 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
   const water=finger?berthSide(x):0;
   // The produce pier is backed by dry land on its west side.
   const produce=y===beachPier && endY===beachPier;
-  const rescueSide=x===endX && x===1008 && endY===beachPier ? 1 : water;
+  // Mount the ring over the pool, opposite the moving pennant.
+  const eastLanding=x===endX && x===eastQuay.x && endY===beachPier;
+  const rescueSide=eastLanding ? -1 : water;
   const ringEdge=produce?-edge:rescueSide?-rescueSide*edge:edge;
   // Rotate into pier coordinates. Across a southbound deck, +k is west.
   if(finger && !cargo)for(const d of [-1,1]){
@@ -970,7 +972,9 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
       r(i - 2, k - 2, 4.2, 4.2, ink);
       r(i - 1.6, k - 1.6, 3.1, 3.1, '#945535');
       r(i - 1.6, k - 1.6, 3.1, 1.3, '#ffd891');
-      if (i % 64 === 32 && k === ringEdge && !(y===quayHeader && y===endY)) {
+
+      const ringPitch=eastLanding ? 16 : 32;
+      if (i % 64 === ringPitch && k === ringEdge && !(y===quayHeader && y===endY)) {
         const hook=k+(finger || rescueSide ?Math.sign(k)*2:0);
         c.beginPath();
         c.arc(i, hook, 2.8, 0, Math.PI * 2);

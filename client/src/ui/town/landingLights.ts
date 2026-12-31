@@ -1,4 +1,4 @@
-import { facesDivider } from './pierJoints';
+import { facesDivider, quayMarkers } from './pierJoints';
 import { poolLights } from './pierLife';
 import { marinaLights, marinaExit, lightDeck } from './geography';
 import { dividerLights, freightAt, ferryDecks, berthSide, quayHeader, quayWalks } from './quayPlan';
@@ -136,6 +136,22 @@ export function landingLights(): StreetLayer[] {
       }
       c.restore();
     }});
+  }
+  for(const {x,y} of quayMarkers){
+    layers.push({x:2*x,y:2*y,
+      paint(c){
+        const {box}=tools(c);
+        const u=x*2,v=y*2;
+        box(u-4,v-1,10,3,'#22274166');
+        box(u-3,v-8,6,9,ink);
+        box(u-2,v-5,4,4,'#a05f3e');
+        box(u-4,v-11,8,7,ink);
+        box(u-3,v-10,6,4,'#ffc075');
+        box(u-2,v-10,3,3,'#fff6ca');
+        box(u-4,v-12,8,1,'#698090');
+      },
+      glow(c,t,n){lamp(c,2*x,2*y-8,17,n*.83,'amber');},
+    });
   }
   for(const {x,y} of poolLights){
     layers.push({x:2*x,y:2*y,paint(){},glow(c,t,n){

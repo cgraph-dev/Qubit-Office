@@ -4,7 +4,7 @@ import { gardenShoals, inletSamples } from './gardenCoast';
 import { deckLandings, deckRadius } from './deckProfile';
 import { bridgeBeacons, outletLight } from './alpineCrossings';
 import { districtShore } from './expansion';
-import { boardwalks, lagoonHalfWidth, lagoonPier, shoreline } from './geography';
+import { beachPier, beachShore, farmLanding, boardwalks, lagoonHalfWidth, lagoonPier, shoreline } from './geography';
 import { hedge, gardenFence } from './gardenStreets';
 import { lamp } from '../../art/town/lamp';
 import { canopyClearance, fitsPlant } from './canopyClearance';
@@ -358,6 +358,16 @@ export function* buildDelta(){
     floweringBack(c,x,y-11,13);
     gardenFence(c,x-14,x+14,y-7);
     for(const [u,v] of seatMarkers(x,y))marker(c,u,v);
+  }
+  // Leave the market ramp and both bends unobstructed. Plant along
+  // the bank rather than scattering shrubs across the transfer lanes.
+  for(const side of [-1,1]){
+    const x=(farmLanding[0]+farmLanding[1])/2+side*17;
+    hedge(c,x,beachShore+11,x,beachPier-12);
+    for(let y=beachShore+8;y<beachPier-13;y+=4){
+      c.fillStyle=side<0?'#ff8b89':'#ffce61';c.fillRect(x-1,y,2,1.8);
+      c.fillStyle='#fff4bc';c.fillRect(x,y-.5,1,1);
+    }
   }
   // Orchard windbreaks line the farm lane between the quay and the mill.
   for(const x of [814,902])for(let y=854;y<1160;y+=22){

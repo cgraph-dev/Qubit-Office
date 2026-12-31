@@ -263,3 +263,21 @@ it('crosses directly between the marina and market in both directions',async()=>
     }
   }
 });
+
+it('keeps the lower market aisle level to the east landing and clear of fittings',async()=>{
+  const {eastQuay}=await import('./geography');
+  const {quayMarkers,freeMarinaEdge}=await import('./pierJoints');
+  const {x,lower,lip}=eastQuay;
+  for(const [a,b] of [[988,x],[x,988]]){
+    const path=directions(a*2,lower*2,b*2,lower*2);
+    expect(path.slice(-2)).toEqual([b*2,lower*2]);
+    for(let i=1;i<path.length;i+=2)expect(path[i]).toBe(lower*2);
+  }
+  for(let y=728;y<=lip+8;y+=4)expect(walking.walkable(x/4,y/4)).toBe(true);
+  for(const side of [-1,1])expect(freeMarinaEdge(x,lip+4,side)).toBe(false);
+  for(const m of quayMarkers){
+    for(const n of quayMarkers)if(n!==m)expect(Math.hypot(n.x-m.x,n.y-m.y)).toBeGreaterThan(12);
+    if(m.x===x-7 || m.x===x+7)expect(m.y).toBeGreaterThan(lower+4);
+    else expect(Math.min(Math.abs(m.x-868),Math.abs(m.x-872))).toBeGreaterThan(7);
+  }
+});

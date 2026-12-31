@@ -1,4 +1,4 @@
-import { marketLink, marinaOpenings, marinaLights, beachPier, boardwalks, farmLanding, lightDeck, lagoonHalfWidth, lagoonPier } from './geography';
+import { eastQuay, beachShore, marketLink, marinaOpenings, marinaLights, beachPier, boardwalks, farmLanding, lightDeck, lagoonHalfWidth, lagoonPier } from './geography';
 
 // A landing can be partway along the other span (fishing jetty, cargo
 // wharf, lighthouse). Count physical spans, not just repeated endpoints.
@@ -16,11 +16,16 @@ export const pierJoints = boardwalks.flatMap(([x,y,u,v])=>[[x,y],[u,v]] as const
       north:spansAt(x,y-1).length>0,south:spansAt(x,y+1).length>0}];
   });
 
+export const farmGate={left:farmLanding[0]-8,right:farmLanding[1]+8,through:true};
+export const quayMarkers=[
+  ...[farmGate.left-1,farmGate.right+1].flatMap(x=>[beachShore+5,beachPier-9].map(y=>({x,y}))),
+  ...[-1,1].map(side=>({x:eastQuay.x+side*eastQuay.half,y:eastQuay.lip+3})),
+];
+
 // A gravel approach is absent from the timber span graph. Reserve its
 // full shoulder, and retain all three walking columns at the wider pier.
 export function deckOpening(x:number,y:number){
-  if(x===farmLanding[1] && y===beachPier)
-    return {left:farmLanding[0]-8,right:farmLanding[1]+8,through:true};
+  if(x===farmLanding[1] && y===beachPier)return farmGate;
   if(x===lagoonPier[0] && y===lagoonPier[1])
     return {left:x-lagoonHalfWidth,right:x+lagoonHalfWidth,through:false};
 }
@@ -59,6 +64,7 @@ function marinaDivider(c:CanvasRenderingContext2D){
 }
 
 export function freeMarinaEdge(x:number,y:number,side:number){
+  if(x===eastQuay.x && y<=eastQuay.lip+8)return false;
   if(facesDivider(x,y,side))return false;
   if(marinaOpenings.some(g=>x===g.x && side===Math.sign(g.end-x) && Math.abs(y-g.y)<=g.half+3))return false;
   return !marinaLights.some(([u,v])=>x===u && y>=v-14 && y<=v+4);
@@ -130,12 +136,38 @@ function lighthouseLookout(c:CanvasRenderingContext2D){
   c.restore();
 }
 
+// A continuous, flush ramp connects the stone lip to the gravel fork.
+// Both agents' walk columns stay between the edging and signal posts.
+function farmApproach(c:CanvasRenderingContext2D){
+  const {left,right}=farmGate;
+  const width=right-left;
+  const bottom=beachPier-6;
+  c.fillStyle='#372932';c.fillRect(left,beachShore,width,bottom-beachShore);
+  for(let y=beachShore,i=0;y<bottom;y+=3,i++){
+    c.fillStyle=i%2?'#bc794c':'#cf925b';c.fillRect(left,y,width,2.65);
+    c.fillStyle='#ffce92';c.fillRect(left,y,width,.6);
+    c.fillStyle='#995335';c.fillRect(left+3+(i*7)%(width-9),y+1.6,4,.45);
+  }
+  for(const x of [left-1,right+1]){
+    c.fillStyle='#482f3b';c.fillRect(x-1.6,beachShore,3.2,bottom-beachShore);
+    c.fillStyle='#daa065';c.fillRect(x-1,beachShore,2,bottom-beachShore);
+    c.fillStyle='#ffe0a6';c.fillRect(x-.8,beachShore,.65,bottom-beachShore);
+    for(let y=beachShore+2;y<bottom;y+=6){
+      c.fillStyle='#684333';c.fillRect(x-.5,y,1,1);
+    }
+  }
+  // The generic pier shadow extends two units beyond the planks.
+  c.fillStyle='#643e32';c.fillRect(left,beachPier+6,width,2);
+  c.fillStyle='#e7ae6d';c.fillRect(left,beachPier+6,width,1.3);
+}
+
 // Finish after all spans, so the end grain and dark outline of a later
 // span never cross a walking lane. Only exposed sides receive a rub rail.
 export function finishPiers(c:CanvasRenderingContext2D) {
   c.save();
   lighthouseLookout(c);
   marinaDivider(c);
+  farmApproach(c);
   for(const j of pierJoints){
     const opening=deckOpening(j.x,j.y);
     if(opening){

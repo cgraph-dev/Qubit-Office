@@ -73,7 +73,7 @@ import {
   verticalCrossings,
   crossingRadius,
   stripeOffset,
-  boardwalks, isLagoonPier,
+  boardwalks, isLagoonPier, eastQuay,
   lighthouseBase,
   riverBridge,
   tunnel,
@@ -954,6 +954,17 @@ export function* coast(
     // beyond the paved promenade, leaving the full landing unobstructed.
     const start = y===632 && x<=736 && x===u && v>y ? 644 : y;
     pier(c,x,start,u,v);
+  }
+  // Carry the same paving pattern around the corner and over the inland
+  // end cap. The lower aisle stays open all the way to the timber.
+  const {x:axisX,inner,upper,lip,half:edge}=eastQuay;
+  c.fillStyle=sidewalkStone(c);
+  c.fillRect(inner,upper-4,axisX+edge-inner,lip-upper+4);
+  // Finish both exposed ends of the produce row in the same stone.
+  for(const x of [746,inner-15])c.fillRect(x,upper-13,7,21);
+  for(const [offset,color] of [[0,'#493538'],[-1,'#edc28a'],[-2,'#ffecbc']] as const){
+    r(axisX+edge+offset,upper,1,lip-upper,color);
+    r(axisX+edge+offset,upper+2+offset,7-offset,1,color);
   }
   finishPiers(c);
   poolLedges(c);

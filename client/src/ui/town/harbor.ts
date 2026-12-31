@@ -71,7 +71,7 @@ import { traffic } from './yielding';
 import { orchard, alpineLife, gondolas } from "./ridgeWildlife";
 import { cascade, springSite } from './highlands';
 import { drivingLine } from './driving';
-import { coveSeats, marinaExit, northAlignment, hotelCrossingX, crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, railLanes, vehicleLanes } from './geography';
+import { coveSeats, marinaExit, northAlignment, hotelCrossingX, crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, eastQuay, fleetSizes, tunnel, portals, railLanes, vehicleLanes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -418,7 +418,7 @@ street(608, 592, 608, 600);
 street(1144, 624, 1144, 728);
 
 // Follow the public edge of the sand to the waterfront promenade.
-street(1008, 740, 1008, 728, 1072, 728);
+street(eastQuay.x, eastQuay.lip, eastQuay.x, 728, 1072, 728);
 // Continue around the depot's west wall after the zoo crossing.
 street(128, 512, 28, 512, 28, 624, 148, 624);
 street(148, 620, 172, 620, 172, 624, 404, 624, 404, 632, 500, 632);

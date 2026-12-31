@@ -1,7 +1,7 @@
 import { midway } from '../../art/town/rides';
 import { touchesLakeVerge } from './lakeVerge';
 import { tideBridges, gardenLamps } from './reservePlan';
-import { clearOfJoint } from './pierJoints';
+import { clearOfJoint, quayMarkers } from './pierJoints';
 import { walkLights } from './resortWalk';
 import { nearParking,pickupLights } from './parkingPlan';
 import { outerLamps, southWalks, entrySeats, parkLanterns, marketExits, loungerRows, courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
@@ -298,7 +298,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     const inset=5;
     for(let d=15;d<length-5;d+=52){
       const u=x+(dx*d-inset*dy)/length,v=y+(dy*d+inset*dx)/length;
-      if(clearOfJoint(u,v))place(u,v,true);
+      if(clearOfJoint(u,v) && quayMarkers.every(m=>Math.hypot(m.x-u,m.y-v)>18))place(u,v,true);
     }
   }
   for(const y of [-298,-248])place(-65,y,false);

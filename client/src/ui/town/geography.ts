@@ -28,17 +28,18 @@ export const quayStops = [
 // The east finger runs parallel to the seawall. A short timber apron
 // carries the existing walk across the wall to the first shelter.
 export const marinaExit={x:736,y:quayStops[0][1],end:quayStops[0][0]-18,half:6} as const;
-// Routes and deck notches use the same coordinates on both sides of the market.
+// The two paved aisles meet before the timber starts on the east shore.
+export const eastQuay={x:1008,inner:992,upper:744,lower:764,lip:768,half:7} as const;
 export const marketWalks=[
-  [marinaExit.x,716,992,716,992,744,1008,744],
+  [marinaExit.x,716,eastQuay.inner,716,eastQuay.inner,eastQuay.upper,eastQuay.x,eastQuay.upper],
   [marinaExit.x,764,756,764],
-  [992,744,992,764,988,764],
+  [eastQuay.inner,eastQuay.upper,eastQuay.inner,eastQuay.lower,988,eastQuay.lower],
+  [eastQuay.inner,eastQuay.lower,eastQuay.x,eastQuay.lower],
 ];
 export const marinaOpenings=[
   marinaExit,
   {...marinaExit,y:marketWalks[0][1]},
   {...marinaExit,y:marketWalks[1][1]},
-  {x:marketWalks[0][6],y:marketWalks[0][7],end:marketWalks[0][4],half:6},
 ];
 export const marinaLights=[
   [508,660,7],[540,660,7],[716,660,7],[marinaExit.x,684,7],[1008,800,7],
@@ -88,7 +89,7 @@ export const boardwalks = [
   [736, 632, 736, beachPier],
   [736, beachPier, farmLanding[1], beachPier],
   [farmLanding[1], beachPier, 1008, beachPier],
-  [1008, 740, 1008, beachPier],
+  [eastQuay.x, eastQuay.lip, eastQuay.x, beachPier],
 ] as const;
 export const riverBridge = [40, 16, 90, 16] as const;
 
