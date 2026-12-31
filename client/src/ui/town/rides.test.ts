@@ -84,3 +84,19 @@ it('keeps arrivals and departures clear of occupied swing seats through both han
     }
   }
 });
+
+it('sorts the return lane behind the support posts and keeps feet clear over 48 seconds',async()=>{
+  const {strings,walkerLayer}=await import('../../art/town/greenway');
+  const {fairParts}=await import('./headlands');
+  const layers=new Map(fairParts.map(([name,,feet])=>[name,feet]));
+  for(let frame=0;frame<48*30;frame++){
+    for(const {x,y} of fairgroundAt(frame/30).walkers){
+      const depth=layers.get(walkerLayer(x,y))!;
+      for(const [left,right,base] of strings)for(const post of [left,right]){
+        if(Math.abs(x-post)>6)continue;
+        expect(Math.hypot(x-post,y-base)).toBeGreaterThan(5);
+        expect(depth<base).toBe(y<base);
+      }
+    }
+  }
+});

@@ -1,9 +1,12 @@
-import { bulb, fairFloor } from '../../art/town/fairLights';
+import { bulb, fairFloor, boardingDecks } from '../../art/town/fairLights';
 import { swingDeck, midway, returnLane, deckLeft, deckRight, transferLights } from '../../art/town/rides';
+import { midwayOptics } from './midwayOptics';
 import { streetCover } from './trackedWalker';
 import { fixture } from './streetFurniture';
 import type { StreetLayer } from './frontage';
-import { campfire } from './campfire';
+import { fireLayer } from './campfire';
+import { orchardPit as fireRing } from './forestCamp';
+import { floweringBack, marker, seatMarkers, seatLighting } from './benchVerge';
 import { northTide } from './southBeachPlan';
 import { lowlandBank } from './northernCoast';
 import { sandShoulder } from './airportMeadow';
@@ -39,7 +42,7 @@ import { cottagePaths, residentialPlot, residentialGround } from './residential'
 import { groundFinish } from '../../art/town/surfaces';
 import { bed, wind } from '../../art/town/horticulture';
 import { dryCoast, snowDepth, aridity } from './biomes';
-import { ridgeBays, creekBays, ridgeFootpaths } from './ridge';
+import { fairBays, ridgeBays, creekBays, ridgeFootpaths } from './ridge';
 import { cityWidth, roads, riverBridge } from './geography';
 import { bluffGates, parkingTrails, valleyInlet } from './summitPlan';
 import { ridgeLinks } from './mainland';
@@ -61,7 +64,6 @@ export const ridgeRiver = creekChannel;
 // Channel irrigation and raised rows on the two terraces beside the farm lane.
 // Raised borders sit in the gaps
 // between the walking loop and the seats, leaving their fronts open.
-const fireRing={x:526,y:-174};
 const borders = [
   [216, -35, 28],
   [402, -13, 30], [236, -8, 48], [426, -14, 36],
@@ -211,12 +213,16 @@ export function* headlands() {
   }
   // Timber aprons end at the path edge. Side railings leave the centre
   // open for the boarding line and the two return lanes.
-  for (const [x, y, w, h] of [[181,-72,54,10],[258,-43,46,10],[355,swingDeck.rest-9,30,16],[398,-71,40,17]]) {
+  for (const [x, y, w, h] of boardingDecks) {
     pavers.fillStyle='#594044';
     pavers.fillRect(x,y,w,h);
-    for(let i=1;i<w-1;i+=3) {
-      pavers.fillStyle=i%2?'#ca925f':'#e2af77';
-      pavers.fillRect(x+i,y+.7,2.7,h-1.6);
+    const boards=Math.round((w-2)/3),pitch=(w-2)/boards;
+    for(let j=0;j<boards;j++){
+      const i=1+j*pitch;
+      pavers.fillStyle=j%2?'#ca925f':'#e2af77';
+      pavers.fillRect(x+i,y+.7,pitch-.25,h-1.6);
+      pavers.fillStyle='#ffdc96';pavers.fillRect(x+i,y+1,.5,h-2);
+      pavers.fillStyle='#814941';pavers.fillRect(x+i+.7,y+h-2.4,.85,.85);
       pavers.fillStyle='#805348';
       pavers.fillRect(x+i+.7,y+1,1,1);
     }
@@ -228,6 +234,9 @@ export function* headlands() {
     }
   }
 
+  for(const [x,y] of fairBays){
+    for(const [u,v] of seatMarkers(x,y))marker(c,u,v);
+  }
   // Reserve the entire frontage, including the back fences, before
   // scattering any forest. The thresholds share the walking grid.
   c.save();
@@ -315,6 +324,7 @@ export function* headlands() {
   plantGrove(c,598,-179,625,-162);
   for(const [x,y] of [...lakeBays,...orchardBays]){
     hedge(c,x-12,y-8,x+12,y-8);
+    floweringBack(c,x,y-8,12);
     gardenFence(c,x-12,x+12,y-6);
   }
   for(const [x,y] of gardenLights){
@@ -584,13 +594,14 @@ function marquee(c:CanvasRenderingContext2D,t:number,night:number){
 // cabins and the raised hands at the ring toss, in landscape units.
 export const fairParts=[
   // part, centre, feet, half span, rise, drop
-  ['festoon',309,-70,138,44,10],
+  ['festoon',309,-70,138,63,10],
   ['carousel',208,-60,34,64,5],
   ['toss',418,-55,25,52,4],
   ['marquee',fairSign.x,-45,19,45,2],
   ['swing',371,swingDeck.rest+3,19,56,9],
   ['wheel',281,-34,45,92,9],
-  ['rearWalk',330,-64,55,50,20],
+  ['upperWalk',358,-86,28,30,19],
+  ['rearWalk',330,-64,55,28,22],
   ['frontWalk',325,-33,64,49,6],
 ] as const;
 
@@ -631,6 +642,7 @@ export const fairLayers:StreetLayer[]=fairParts.map(([part,x,y,half,rise,drop])=
 // beyond the festoon posts, including when only the promenade is visible.
 fairLayers.push({
   x:618,y:-240,extent:{halfWidth:276,above:0,below:200},
+  groundPass:midwayOptics,
   paint(c,t,_doors,night=0){
     if(night<=.01)return;
     c.save();c.scale(2,2);
@@ -638,6 +650,7 @@ fairLayers.push({
     c.restore();
   },
 });
+fairLayers.push(fireLayer(fireRing),...fairBays.map(([x,y])=>seatLighting(2*x,2*y)));
 for(const [x,y,w] of borders){
   const size=1.1;
   fairLayers.push(fixture('fair-bed/'+x%3,2*x/size+w/2,2*y/size,w/2+2,18,
@@ -647,5 +660,5 @@ for(const [x,y,w] of borders){
 export function ridgeLife(c: CanvasRenderingContext2D, t: number, night=0) {
   reserveLife(c,t,true,night);
   creekLife(c,t,night);
-  campfire(c,fireRing.x,fireRing.y,t,night);
+
 }

@@ -112,3 +112,21 @@ it('draws the complete apron light layer below every fair visitor without blocki
   }
   for(const x of transferLights)expect(visibleStreetLayer(floor,-2*x,61,1,1,2,2)).toBe(true);
 });
+
+it('clears the seated visitor beneath the rear fair string and sorts fire at its front stones',async()=>{
+  const {strings}=await import('../../art/town/greenway');
+  const {fairBays}=await import('./ridge');
+  const {fireLayer}=await import('./campfire');
+  const {woodsPit,orchardPit}=await import('./forestCamp');
+  for(const [x,y] of fairBays)for(const [a,b,base,rise] of strings){
+    if(x<a||x>b)continue;
+    const top=base-rise;
+    // Allow a full standing visitor plus the pennant drop and cable sag.
+    expect(top+8+5<y-18 || top-3>y+3).toBe(true);
+  }
+  for(const pit of [woodsPit,orchardPit]){
+    const layer=fireLayer(pit);
+    expect(layer.y/2).toBeCloseTo(pit.y+5*pit.k);
+    expect(layer.glow).toBeTypeOf('function');
+  }
+});

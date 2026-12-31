@@ -121,9 +121,16 @@ export function parkLife(c: C, t: number) {
 // Cabins hang vertically from pivots on the rotating rim.
 // Full-height rides live on the upper promenade, outside the compressed
 // pond canvas. Bases face the southern footpath, leaving its lane clear.
-const strings=[[177,248,-68],[313,354,-70],[400,440,-64]];
+// The central span clears the heads of visitors on the rear bench.
+export const strings=[[177,248,-68,34],[313,354,-70,58],[400,440,-64,34]] as const;
+// A visitor on the return ramp first passes behind the festoon posts,
+// then behind the wheel, before joining the front boarding line.
+export function walkerLayer(x:number,y:number){
+  if(y<strings[1][2])return 'upperWalk';
+  return (x>=355 ? y<swingDeck.rest : y< -45)?'rearWalk':'frontWalk';
+}
 export function fairground(c: C, t: number, exteriorNight?:number,
-  part?:'festoon'|'midway'|'carousel'|'toss'|'swing'|'wheel'|'walkers'|'rearWalk'|'frontWalk') {
+  part?:'festoon'|'midway'|'carousel'|'toss'|'swing'|'wheel'|'walkers'|'upperWalk'|'rearWalk'|'frontWalk') {
   const { box, oval, stroke } = tools(c);
   const ink = '#382844', brass = '#ffc559', cream = '#fff3ce';
   const { cabins, swings, walkers } = fairgroundAt(t);
@@ -143,12 +150,13 @@ export function fairground(c: C, t: number, exteriorNight?:number,
   // behind the attractions so they cannot cover riders or the FAIR sign.
   if(!part||part==='festoon'){
     c.save();
-    for (const [left, right, base] of strings) {
-      const top = base - 34;
+    for (const [left, right, base,rise] of strings) {
+      const height=exteriorNight===undefined?34:rise;
+      const top = base - height;
       for (const x of [left, right]) {
         oval(x, base, 4, 1.5, '#53394a77');
-        box(x - 1.5, top, 3, 34, ink);
-        box(x - .8, top, 1, 33, '#dc9a66');
+        box(x - 1.5, top, 3, height, ink);
+        box(x - .8, top, 1, height-1, '#dc9a66');
         box(x - 2, base - 5, 4, 5, '#604157');
         box(x - 2, base - 5, 4, 1, brass);
         oval(x, top, 2.5, 2.5, ink);
@@ -331,9 +339,8 @@ export function fairground(c: C, t: number, exteriorNight?:number,
     }
     c.restore();
   }
-  if(!part||part==='walkers'||part==='rearWalk'||part==='frontWalk')for (const { seed, x, y, dir } of walkers.sort((a, b) => a.y - b.y)) {
-    const behind=x>=355 ? y<swingDeck.rest : y< -45;
-    if((part==='rearWalk' && !behind) || (part==='frontWalk' && behind))continue;
+  if(!part||part==='walkers'||part==='upperWalk'||part==='rearWalk'||part==='frontWalk')for (const { seed, x, y, dir } of walkers.sort((a, b) => a.y - b.y)) {
+    if(part&&part!=='walkers'&&part!==walkerLayer(x,y))continue;
     oval(x, y, 4, 1.5, '#27364f55');
     visitor(seed, x, y, dir);
   }

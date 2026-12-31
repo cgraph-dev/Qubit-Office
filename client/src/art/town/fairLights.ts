@@ -32,6 +32,10 @@ export function spill(c:C,x:number,y:number,w:number,h:number,color:string,stren
   c.restore();
 }
 
+export const boardingDecks=[
+  [181,-72,54,10],[258,-43,46,10],[355,swingDeck.rest-9,30,16],[398,-71,40,17],
+] as const;
+
 export const aprons=[
   [208,-61,32,'#ffb04e'],[wheelCentre.x,-34,29,'#57d6ff'],
   [336,-43,18,'#ff648a'],[370,swingDeck.rest,19,'#64ddfc'],[418,-56,24,'#ffc056'],
@@ -40,6 +44,12 @@ export const aprons=[
 export function fairFloor(c:C,t:number,night:number){
   if(night<=.01)return;
   for(const [x,y,w,color] of aprons)spill(c,x,y,w,10,color,night*.54);
+  for(const [x,y,w] of boardingDecks){
+    for(const u of [x+1,x+w-1]){
+      spill(c,u,y+1,6,9,'#ffb243',night*.56);
+      bulb(c,u,y-3,1,t,night,.83);
+    }
+  }
   transferLights.forEach((x,i)=>bulb(c,x,-30.5,i,t,night,.86));
 }
 
