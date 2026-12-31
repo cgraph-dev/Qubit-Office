@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- À noite, as quadras de tênis e basquete e o campo de futebol ganharam sombras dos refletores e placares iluminados. Na piscina, luzes submersas acompanham as raias sem cobrir os blocos de partida.
 - À noite, os refletores iluminam o gramado e projetam as sombras dos atletas. Luzes embutidas na calçada deixam o placar livre, e a entrada e os corredores das arquibancadas ganharam iluminação própria.
 - No estádio, os jogadores contornam as balizas a caminho do aquecimento. Quando o último agente sai, as equipes voltam à formação inicial e a partida recomeça do meio de campo.
 - Agora dá para buscar e seguir os 22 jogadores do Harbor e do Summit. O mapa mostra o time, o número da camisa e o placar. Quando um agente entra em campo, o jogador substituído se aquece atrás do gol.
