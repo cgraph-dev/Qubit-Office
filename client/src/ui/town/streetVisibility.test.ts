@@ -87,6 +87,7 @@ it('sorts fair attractions independently and leaves the cottage gates open',asyn
   for(const {x,lane} of cottages){
     const panels=grounds.filter(l=>l.y===2*(lane-7)&&Math.abs(l.x!/2-x)<25);
     expect(panels).toHaveLength(2);
+    for(const panel of panels)expect(panel.glow).toBeTypeOf('function');
     for(const panel of panels)expect(Math.abs(panel.x!-2*x)-panel.extent!.halfWidth).toBeGreaterThanOrEqual(12);
   }
   expect(fairParts.find(([part])=>part==='carousel')![2]).toBe(-60);

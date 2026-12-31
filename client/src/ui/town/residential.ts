@@ -1,3 +1,4 @@
+import { lamp } from '../../art/town/lamp';
 import { fixture, streetBed, streetBench } from './streetFurniture';
 import { streetCover } from './trackedWalker';
 import { streetOptics } from './streetOptics';
@@ -137,8 +138,23 @@ export function residentialGardens():StreetLayer[]{
   }
   for(const {x,lane} of cottages){
     for(const side of [-1,1]){
-      layers.push(fixture('cottage-fence',x+side*16.5,lane-7,10,7,
-        g=>gardenFence(g,-7.5,7.5,0)));
+      // The two panels face each other. Include handedness in the
+      // sprite key so the cached lantern always sits at the opening.
+      const centre=x+side*16.5,foot=lane-7;
+      const post=-side*7.5;
+      const panel=fixture('cottage-fence/'+side,centre,foot,10,10,g=>{
+        gardenFence(g,-7.5,7.5,0);
+        g.fillStyle='#353349';g.fillRect(post-1.6,-7.5,3.2,7.5);
+        g.fillStyle='#b46942';g.fillRect(post-1,-5,2,4.6);
+        g.fillStyle='#efaa66';g.fillRect(post-1,-5,.6,4.6);
+        g.fillStyle='#293047';g.fillRect(post-1.9,-9,3.8,4.3);
+        g.fillStyle='#ffda85';g.fillRect(post-1.2,-8,2.4,2.5);
+        g.fillStyle='#fff5cb';g.fillRect(post-.8,-8,1,2);
+        g.fillStyle='#38535b';g.fillRect(post-2.2,-9,4.4,.8);
+        g.fillStyle='#c48c52';g.fillRect(post-1.2,-9.6,2.4,.6);
+      });
+      panel.glow=(c,_t,night)=>lamp(c,2*(centre+post),2*(foot-6.75),14,night*.78);
+      layers.push(panel);
     }
   }
   return layers;
