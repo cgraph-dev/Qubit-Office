@@ -6,6 +6,7 @@ import {mulberry32} from '../../../../shared/hash';
 import {gable} from '../../art/town/roofForms';
 import {lamp} from '../../art/town/lamp';
 import {tools} from '../../world/render/drawingTools';
+import {glazing} from './facadeGlass';
 import {windowFrame} from './windowFrame';
 import {meadowMaterial} from './mapTerrainDetails';
 import {joinedTrails,trailPath} from './ridgeTrail';
@@ -25,6 +26,18 @@ import type {StreetLayer} from './frontage';
 type C=CanvasRenderingContext2D;
 const ink='#1a2c45',cream='#ffedbe';
 
+// The horizon continues through the whole wing. Paint the moving
+// glint inside each opening before the frame and handles are fitted.
+function clubGlass(c:C,x:number,y:number,w:number,h:number,t:number,night:number){
+  const {box}=tools(c);
+  box(x,y,w,h,'#214363');
+  box(x,y,w,h*.66,'#437fa0');
+  box(x,y,w,h*.32,'#97d2dc');
+  box(x,y+h*.54,w,.7,'#c9f8eb');
+  for(let i=0;i<3;i++)box(x+w*(.1+.28*i),y+h*(.69+.08*i),w*.2,.6,'#6fb9c8');
+  glazing(c,x,y,w,h,t+4-x*.025,night);
+}
+
 function club(c:C,t:number,night:number){
   const {box,oval}=tools(c);
   c.save();
@@ -37,8 +50,7 @@ function club(c:C,t:number,night:number){
     for(let i=0;i<8;i++)box(x+2,-37+4*i,40,1,'#e68954');
     gable(c,x-3,-60,50,21,'#397e83','#204362','#bd6743',cream);
     for(const a of [x+5,x+23])windowFrame(c,'hotel',a,-32,16,22,(u,v,w,h)=>{
-      box(u,v,w,h,'#387699');box(u,v,w,h*.3,'#a4e1df');
-      c.save();c.globalAlpha*=night*.86;box(u,v,w,h,'#ffb450');c.restore();
+      clubGlass(c,u,v,w,h,t,night);
     });
     for(const u of [x+2,x+39])box(u,-38,3,36,cream);
     box(x-1,-9,46,3,ink);
@@ -46,6 +58,15 @@ function club(c:C,t:number,night:number){
   }
   box(-25,-53,50,55,ink);
   box(-23,-53,46,51,'#e2ab6b');
+  box(-23,-48,46,3,'#804032');
+  for(const s of [-1,1]){
+    const x=s*17-2;
+    box(x+4,-44,1.5,42,'#884535');
+    box(x-1,-45,6,3,ink);
+    box(x-1,-44,6,1,cream);
+    box(x-1,-5,6,5,ink);
+    box(x-1,-5,6,1,cream);
+  }
   box(-1,-93,2,27,ink);
   c.fillStyle='#d9463a';c.beginPath();c.moveTo(1,-93);c.lineTo(15,-89+Math.sin(4*t));c.lineTo(1,-84);c.fill();
   gable(c,-30,-76,60,28,'#35898f','#19516a','#cf7048',cream);
@@ -57,11 +78,25 @@ function club(c:C,t:number,night:number){
     box(s*15-2,-21,4,7,ink);box(s*15-1,-20,2,5,'#ffbf57');
     lamp(c,s*15,-18,12,night);
     const x=s<0?-11:0;
-    box(x,-25,11,25,ink);box(x+1,-24,9,21,'#205471');box(x+1,-24,9,5,'#8bd2d3');
-    box(x+5-3*s,-13,1,5,cream);
+    box(x,-26,11,26,ink);
+    box(x+1,-25,9,23,'#296476');
+    clubGlass(c,x+1.5,-24,8,18,t,night);
+    box(x+1,-24,.6,18,'#b4e8e7');
+    box(x+1,-5,9,1,'#da9f55');
+    box(x+5-3*s,-14,1.6,6,ink);
+    box(x+5-3*s,-14,1,5,cream);
   }
+  box(-13,-28,26,2,'#814533');
   box(-19,-32,38,5,ink);box(-18,-31,36,2,cream);
   for(let i=0;i<4;i++){box(-14-i,2*i,28+2*i,2,'#674841');box(-14-i,2*i,28+2*i,.8,cream);}
+  // The planters sit in front of the veranda and its cast shadow.
+  for(const side of [-1,1]){
+    const mid=side*46;
+    hedge(c,mid-20,5,mid+20,5);
+    floweringBack(c,mid,5,20);
+    gardenFence(c,mid-21,mid+21,9);
+    bed(c,mid-9,10,18,side<0?1:0);
+  }
   c.restore();
 }
 
@@ -271,11 +306,11 @@ export function* buildSailHarbor(layers:StreetLayer[]){
   for(const x of [3058,3120])bed(c,x,1255,30,1);
   // Paired recessed lamps mark the step without occupying either
   // approach cell. Render the glow at the same origin as the lens.
-  for(const x of [4020,4044]){
-    c.fillStyle=ink;c.fillRect(x-2,1475,4,3);
-    c.fillStyle=cream;c.fillRect(x-1.5,1475.5,3,1.3);
-    layers.push({x:2*x,y:2952,paint(){},glow(ctx,_t,n){
-      lamp(ctx,2*x,2952,14,n*.8);
+  for(const [x,y] of [[4020,1476],[4044,1476],[3082,1339],[3126,1339]]){
+    c.fillStyle=ink;c.fillRect(x-2,y-1,4,3);
+    c.fillStyle=cream;c.fillRect(x-1.5,y-.5,3,1.3);
+    layers.push({x:2*x,y:2*y,paint(){},glow(ctx,_t,n){
+      lamp(ctx,2*x,2*y,14,n*.8);
     }});
   }
   const tower=beacon(4032,1464,false);

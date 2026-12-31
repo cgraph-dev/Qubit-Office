@@ -21,7 +21,7 @@ import { datePalm } from './regional';
 import { gull } from './seaLife';
 import { windowFrame } from './windowFrame';
 import { tools } from '../../world/render/drawingTools';
-import { marshGull, marshSpans, marshRoutes, harvestAisle, harvestWalks, farmStalls, orchardRows, orchardTrees, farmSections } from "./reservePlan";
+import { gardenWalks, gardenCourt, marshGull, marshSpans, marshRoutes, harvestAisle, harvestWalks, farmStalls, orchardRows, orchardTrees, farmSections } from "./reservePlan";
 import { riverBands,produceWalk,millWalks,millFields,millRotor,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,tideBridges,bayPalms,bayPalmBounds,lagoonLights,deltaFences,villaBeds,villaGate,farmLights,deltaBays,bayStems,bayRoutes,bayLights,wakePoint,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
@@ -344,7 +344,7 @@ export function* buildDelta(){
   // Stop both ends inside the through path at the bend.
   // Only the orchard approach needs a new gravel stroke. The parallel
   // counter lane and its short connections share the timber apron.
-  const paths=deltaTrails.filter(p=>!bayRoutes.includes(p) && !marshRoutes.includes(p) && !harvestWalks.includes(p)).map(p=>{
+  const paths=deltaTrails.filter(p=>!gardenWalks.includes(p) && !bayRoutes.includes(p) && !marshRoutes.includes(p) && !harvestWalks.includes(p)).map(p=>{
     // Let the shoulder narrow inside the main trail before the turn.
     // The second walking column stays inside the gravel throughout.
     if(p===produceWalk)return [...p.slice(0,-4),p.at(-4)!,p[1]];
@@ -356,12 +356,14 @@ export function* buildDelta(){
   // Sample the established woodland independently of the new approach.
   // The final crown clearance below still checks every new segment.
   const scatter=trailPath([...paths,...bayStems,...seats]);
-  paths.push(harvestWalks[0]);
+  paths.push(harvestWalks[0],...gardenWalks);
   for(const {x,from,to} of marshSpans)paths.push([x,from,x,to]);
   const walk=trailPath([...paths,...bayStems,...seats]);
   // These decks are painted after the delta canopy. Reserve the actual
   // span plus the piles and the outer shadow, including the farm crossing.
   const borders=new Path2D();
+  const court=gardenCourt;
+  borders.rect(court.x-court.half-6,court.y-25,2*court.half+12,49);
   for(const {x,top,bottom} of marshSpans)borders.rect(...deckBounds([x,top,x,bottom],3));
   for(const {x,y} of deltaBays)borders.rect(x-21,y-19,42,28);
   for(const [left,y,right] of tideBridges){
@@ -470,6 +472,14 @@ export function* buildDelta(){
     hedge(c,left,y-4,right,y-4);
     gardenFence(c,left,right,y);
   }
+  // Reserve the entire crown row above. Draw the low rail in front
+  // of the trunks so its posts never cut through the fruit.
+  for(const offset of [-28,0,28]){
+    orchardTree(c,court.x+offset,court.y+6,.73,offset===0?'#ffe075':'#ff8250');
+  }
+  hedge(c,court.x-court.half,court.y+15,court.x+court.half,court.y+15);
+  for(const offset of [-30,0,30])floweringBack(c,court.x+offset,court.y+15,13);
+  gardenFence(c,court.x-court.half,court.x+court.half,court.y+19);
   const random=mulberry32(793);
   for(let y=828;y<1640;y+=10){
     if(y%50===0)yield;
@@ -516,6 +526,11 @@ export function* buildDelta(){
       if(trees.some(tree=>Math.hypot(u-tree.x,v-tree.y)<12))continue;
       plant(u,v,.63+.1*Math.sin(i),i%12===0);
     }
+  }
+  // Small groups fit below the terrace rails. Use the same clearance
+  // checks as the surrounding grove, including the two fork lanterns.
+  for(const start of [2512,2592,2672]){
+    for(let i=0;i<4;i++)plant(start+i*21,1103+(i%2)*2,.36+.025*(i%2),false);
   }
   // Orchard windbreaks flank the grain rows. Keep both mills and the
   // approaches to the bridges free of branches.

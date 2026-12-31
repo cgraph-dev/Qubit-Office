@@ -116,7 +116,19 @@ export const gardenLamps=gardenLandings.flatMap(x=>[x-14,x+14].map(u=>[u,gardenE
 export const gardenBorders=[
   [2504,2560,1074],[2576,2620,1074],[2636,2692,1074],[2708,2744,1074],
 ] as const;
-export const lagoonLights=[...gardenLamps,[2664,1286],[2696,1286],[418,1008],[446,1008],[320,1211],[484,1458],[404,1458],[2056,1158],[2104,1158],[1956,1212],[1988,1212],[1956,1436],[1988,1436]];
+// Both sides of the fruit garden share the same two forks. The south
+// spur meets the sloping bank trail exactly halfway along its last leg.
+export const gardenWalks=[
+  [gardenLandings[0],1160,2544,1160,2580,1124,2668,1124,2704,1160,gardenLandings[1],1160],
+  [2544,1160,2580,1196,2668,1196,2704,1160],
+  [2580,1196,2580,1296],
+];
+export const gardenCourt={x:2624,y:1160,half:44};
+export const courtLights=[
+  [2512,1146],[2512,1174],[2736,1146],[2736,1174],
+  [2600,1110],[2648,1110],[2566,1252],[2594,1252],
+];
+export const lagoonLights=[...gardenLamps,...courtLights,[2664,1286],[2696,1286],[418,1008],[446,1008],[320,1211],[484,1458],[404,1458],[2056,1158],[2104,1158],[1956,1212],[1988,1212],[1956,1436],[1988,1436]];
 // Keep the lookout off the through lane. The return column shares its pad.
 export const channelSeat=[2296,1168] as const;
 // Keep the reservation order stable when moving a seat off the trail.
@@ -156,6 +168,7 @@ export const farmSections=[
 ];
 export const produceWalk=[farmAxis,landing,farmAxis,768,756,768,756,764,988,764,988,768,farmLanding[1],768,farmLanding[1],farmRide[1],farmAxis,farmRide[1]];
 export const deltaTrails=[
+  ...gardenWalks,
   farmRide,
   ...millWalks,
   ...harvestWalks,

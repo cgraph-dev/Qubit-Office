@@ -435,3 +435,20 @@ it('flies the gulls clear of the east bridge, walking lane and palm crowns',asyn
       if(Math.abs(p.x-a)<28)expect(b-p.y).toBeGreaterThan(55);
   }
 });
+
+it('crosses the fruit garden without routing around the bank or through the planting',async()=>{
+  const {gardenLandings,gardenCourt,gardenWalks}=await import('./reservePlan');
+  const [west,east]=gardenLandings;
+  const {x,y}=gardenCourt;
+  const route=directions(2*west,2*y,2*east,2*y);
+  expect(route.slice(-2)).toEqual([2*east,2*y]);
+  for(let i=1;i<route.length;i+=2)expect(Math.abs(route[i]/2-y)).toBeLessThanOrEqual(40);
+  expect(walking.walkable(x/4,y/4)).toBe(false);
+  for(const path of gardenWalks)for(let i=2;i<path.length;i+=2){
+    const dx=path[i]-path[i-2],dy=path[i+1]-path[i-1];
+    const steps=Math.max(Math.abs(dx),Math.abs(dy))/4;
+    for(let j=0;j<=steps;j++){
+      expect(walking.walkable((path[i-2]+dx*j/steps)/4,(path[i-1]+dy*j/steps)/4)).toBe(true);
+    }
+  }
+});
