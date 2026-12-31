@@ -1,4 +1,4 @@
-import { arena, goalMouth, scorePanel } from './nationalStadium';
+import { arena, goalMouth, scorePanel, trackWorkout } from './nationalStadium';
 import { stadiumScale, stadiumGate } from './stadiumPlan';
 import { characterSprite,appearanceFromSeed } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
@@ -144,6 +144,19 @@ export function stadiumGame(){
        (centre.y-500)*view.d+view.f>c.canvas.height||(centre.y+520)*view.d+view.f<0)return;
     const frame=seats.size?current(now):exhibitionAt(now);
     c.save();
+    // Use the same character proportions as the footballers and keep
+    // the foot pivot on the lane, independent of the canvas pitch.
+    for(const runner of trackWorkout(now)){
+      const look={...appearanceFromSeed(7430+runner.index),
+        top:['#fff1c6','#42d1cb','#8261dc','#fc8855'][runner.index/2]};
+      const sprite=characterSprite({appearance:look,dir:runner.dir,pose:'run',frame:runner.stride});
+      c.save();
+      c.translate(centre.x+runner.x*2*stadiumScale,centre.y+runner.y*2*stadiumScale);
+      c.scale(scale,scale/groundPitch);
+      c.fillStyle='#19233e77';c.beginPath();c.ellipse(-2,1,8,3,0,0,Math.PI*2);c.fill();
+      c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);
+      c.restore();
+    }
     const names=seats.size?['Keeper','Keeper']:['Harbor','Summit'];
     const roster=new Map([...seats].map(([id,side])=>[side,id]));
     const teamColors=['#7aedff','#ffbf57'];

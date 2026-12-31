@@ -26,6 +26,29 @@ export function onOval(distance:number,r:number) {
 
 export const ovalLength=(r:number)=>2*(straight+Math.PI*r);
 
+// Run counterclockwise, measured along each lane centre. A signed
+// distance lets the warm-up and the last stride share the same seam.
+export function trackPoint(index:number,metres:number){
+  const r=radius+(index+.5)*lane;
+  const lap=ovalLength(r);
+  const d=((lap/2+m(400-metres))%lap+lap)%lap;
+  const p=onOval(d,r);
+  return {...p,dx:-p.dx,dy:-p.dy};
+}
+
+export function trackWorkout(t:number){
+  // Independent interval runs. Each acceleration is integrated into
+  // distance, so a change of pace never jumps a runner around the bend.
+  return [0,2,4,6].map((index,i)=>{
+    const phase=t*(.14+i*.017)+i;
+    const metres=91*i+t*(4.7+i*.37)+1.4*Math.sin(phase)/(.14+i*.017);
+    const p=trackPoint(index,metres);
+    const dir:'left'|'right'|'up'|'down'=Math.abs(p.dx)>Math.abs(p.dy)
+      ? p.dx>0?'right':'left' : p.dy>0?'down':'up';
+    return {...p,index,dir,stride:Math.floor(metres*2.7)%4};
+  }).sort((a,b)=>a.y-b.y);
+}
+
 // A single plan drives painting and visitor placement. Bench coordinates
 // use the doubled walking grid, independent of the camera pitch.
 const sections=40;
@@ -203,11 +226,18 @@ export function nationalStadium(c:C) {
   }
   fill(400,'#344b58');fill(radius+8*lane+6,'#a44b41');
   for(let i=0;i<=8;i++)border(radius+i*lane,white,i%8===0?2:1);
+  // The home straight runs to the right. Stagger each start on the
+  // bend so its distance to the common finish is exactly 400 metres.
+  box(half-1,radius,2,8*lane,white);
+  c.textAlign='center';c.textBaseline='middle';c.font='bold 8px monospace';
   for(let i=0;i<8;i++){
-    const x=half-i*lane*2*Math.PI;
-    box(x,radius+i*lane,2,lane,white);
+    const p=trackPoint(i,0);
+    c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.dy,p.dx));
+    box(-1,-lane/2,2,lane,white);
+    c.restore();
+    c.fillStyle=white;c.fillText(String(i+1),half-10,radius+(i+.5)*lane);
+    for(const x of [-half,half])box(x,-radius-(i+1)*lane,1.4,lane,white);
   }
-  box(-half,-radius-8*lane,2,8*lane,white);
   fill(radius-1,'#29794e');
   c.save();c.clip(loop(radius-1));
   for(let i=0;i<20;i++)box(-length/2+i*length/20,-width/2,length/20+.2,width,i%2?'#57a95d':'#62b665');

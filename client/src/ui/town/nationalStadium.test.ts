@@ -2,7 +2,7 @@ import {expect,it} from 'vitest';
 import {planMetres} from '../../art/town/cityScale';
 import {airfieldTop,terminalSpan,terminalGate} from './terminalPlan';
 import {stadiumScale,ringSouth} from './stadiumPlan';
-import {arena,goalMouth,scorePanel,onOval,grandstand,stadiumSeatAt} from './nationalStadium';
+import {arena,goalMouth,scorePanel,trackPoint,trackWorkout,onOval,grandstand,stadiumSeatAt} from './nationalStadium';
 import {directions,lots} from './harbor';
 
 it('retains the school sports lots and provides a separate full-size pitch',()=>{
@@ -458,4 +458,26 @@ it('rebounds post strikes toward midfield on both ends',()=>{
     expect(rebound.score).toEqual(hit.score);
   }
   expect(ends.size).toBe(2);
+});
+
+it('measures all eight staggered starts to the same finish line',()=>{
+  for(let i=0;i<8;i++){
+    let p=trackPoint(i,0),distance=0;
+    for(let n=1;n<=1600;n++){
+      const next=trackPoint(i,n/4);
+      distance+=Math.hypot(next.x-p.x,next.y-p.y);
+      p=next;
+    }
+    expect(distance).toBeCloseTo(planMetres(400),1);
+    expect(p.x).toBeCloseTo(arena.straight/2);
+    expect(p.y).toBeCloseTo(arena.radius+(i+.5)*arena.lane);
+  }
+});
+it('keeps runners on dedicated lanes across repeated laps',()=>{
+  for(let t=0;t<270;t+=.25){
+    for(const p of trackWorkout(t)){
+      const x=Math.max(0,Math.abs(p.x)-arena.straight/2);
+      expect(Math.hypot(x,p.y)).toBeCloseTo(arena.radius+(p.index+.5)*arena.lane);
+    }
+  }
 });
