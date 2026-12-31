@@ -1,5 +1,6 @@
 import { model, sailings, vessel, vesselWater } from './harborFleet';
-import {clubPose,clubCraft} from './marinaTraffic';
+import {deckhand,rentalPair,rescueFlash} from './marinaCrew';
+import {clubPose,clubCraft,kayakPose} from './marinaTraffic';
 import { launchMarks, marinaSpans, fairway, marinaLaunch } from './marinaPlan';
 import { tools } from '../../world/render/drawingTools';
 import { silhouette } from '../../art/town/silhouette';
@@ -56,19 +57,10 @@ export function jetty(c:C,x:number,top:number,bottom:number,width:number,gate?:n
   }
 }
 
-function moored(c:C,club:number,j:number,t:number){
+function clubHull(c:C,club:number,j:number,t:number,boat:ReturnType<typeof clubPose>){
   const {box,oval}=tools(c);
   const colors=['#d24843','#116d84','#c88534','#795391'];
-  if(club===2620){
-    for(const d of [-4,4]){
-      c.save();c.translate(d,0);
-      silhouette(c,'M0 -21Q6 -4 0 20Q-6 -4 0 -21Z',d<0?'#ffcd54':'#f97941','#563644');
-      oval(0,0,1.8,6,'#232e48');box(-1,-1,2,3,'#9b6152');
-      box(-.5,-15,1,6,'#fff5ce');box(-.5,8,1,4,'#ffe4b2');
-      c.restore();
-    }
-    return;
-  }
+  if(club===2620)return rentalPair(c,boat,j,t);
   silhouette(c,'M-7 16Q-10 -12 0 -22Q10 -12 7 16Q0 19 -7 16Z','#fff2c7','#142f45',1);
   silhouette(c,'M-6 14Q-8 -10 0 -19Q8 -10 6 14Z',colors[j%4],'#de934c');
   for(const d of [-1,1])for(const v of [-4,7])oval(d*7,v,1.1,2.1,'#e1faf4');
@@ -77,9 +69,12 @@ function moored(c:C,club:number,j:number,t:number){
     box(-5,-5,10,8,'#fff9d9');box(-3,-4,6,3,'#3b5f72');
     for(const side of [-1,1]){
       box(side*4-1,-9,2,3,'#ccffff');
-      box(side*3-1,-4,2,2,side<0?'#ff5257':'#4c94ff');
+      const flash=!boat.tied&&rescueFlash(t,j,side);
+      box(side*3-1,-4,2,2,flash?'#fffbd9':side<0?'#ff5257':'#4c94ff');
+      if(flash)oval(side*3,-3,4,3,side<0?'#ff61488a':'#4baaff99');
       box(side*4-1,4,2,3,'#b06938');
     }
+    if(!boat.tied)deckhand(c,0,7,j,'#ed4f30');
     box(-1,-9,1,3,'#28415a');
     box(-5,9,10,3,'#d59b57');box(-3,16,6,4,'#364357');
   }else{
@@ -93,6 +88,7 @@ function moored(c:C,club:number,j:number,t:number){
     }
     box(-2.5,6,5,2,'#6094a7');
     box(-2.5,6,2,1,'#b5f2fb');
+    if(!boat.tied)deckhand(c,1,10,j,'#f3a322');
   }
 }
 
@@ -139,13 +135,22 @@ export function waterFeatures():StreetLayer[]{
       // Trail the actual path during turns, including when backing off the pier.
       if(!boat.tied){
         for(let k=1;k<=10;k++){
-          const prev=clubPose(craft,t-k*.07);
+          const past=t-k*.07;
+          const prev=clubPose(craft,past);
           const dx=prev.x-boat.x,dy=prev.y-boat.y;
           const speed=Math.hypot(dx,dy);
           if(speed<.1)continue;
           g.globalAlpha=Math.min(.85,speed/k)*(1-k/11);
           g.fillStyle='#cafaff';
           for(const d of [-1,1]){
+            if(club===2620){
+              const p=kayakPose(prev,d,j,past);
+              const stern=p.y+(dx*Math.sin(prev.angle)-dy*Math.cos(prev.angle)>0?-14:14);
+              const lateral=p.x+d*k*.16;
+              g.fillRect(dx+lateral*Math.cos(prev.angle)-stern*Math.sin(prev.angle),
+                dy+lateral*Math.sin(prev.angle)+stern*Math.cos(prev.angle),1.4,.85);
+              continue;
+            }
             const spread=d*(6+k*.32);
             g.fillRect(dx+(dx*12-dy*spread)/speed,dy+(dy*12+dx*spread)/speed,2.2,1);
           }
@@ -158,7 +163,7 @@ export function waterFeatures():StreetLayer[]{
         oval(d*10,12+Math.sin(roll+d)*3,.6,3,'#b4efffcc');
       }
       oval(1,2,9,21,'#123b5552');
-      moored(g,club,j,t);
+      clubHull(g,club,j,t,boat);
       if(club!==2620)for(const d of [-1,1]){
         oval(d*5,-10,1.3,1.3,'#19324b');
         oval(d*5,-10,.85,.85,d<0?'#ff6458':'#5affc9');
@@ -169,6 +174,9 @@ export function waterFeatures():StreetLayer[]{
       if(club===2620)return;
       g.save();g.translate(boat.x*2,boat.y*2);g.rotate(boat.angle);
       for(const d of [-1,1])lamp(g,d*10,-20,11,n*.74,d<0?'rose':'mint');
+      if(club===3800&&!boat.tied)for(const d of [-1,1]){
+        if(rescueFlash(t,j,d))lamp(g,d*6,-6,19,n*.95,d<0?'rose':'ice');
+      }
       g.restore();
     }});
   }

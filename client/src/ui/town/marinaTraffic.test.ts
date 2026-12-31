@@ -72,3 +72,26 @@ it('passes the strait marks on separate lanes and turns clear of the pedestrian 
   }
   expect(marinaLaunch(launchTime(2412,512)).y).toBeGreaterThan(510);
 });
+
+it('keeps independently stroked rentals within their shared clearance envelope',async()=>{
+  const {kayakPose,clubPose}=await import('./marinaTraffic');
+  const {launchPeriod}=await import('./marinaPlan');
+  let lead=0,beam=0,length=0,gap=Infinity;
+  for(const craft of clubCraft.filter(c=>c.club===2620)){
+    for(let frame=-1;frame<=18*60;frame++){
+      const time=12+craft.j*launchPeriod+frame/60;
+      const boat=clubPose(craft,time);
+      const pair=[-1,1].map(side=>kayakPose(boat,side,craft.j,time));
+      lead=Math.max(lead,pair[1].y-pair[0].y);
+      gap=Math.min(gap,pair[1].x-pair[0].x);
+      for(const p of pair){
+        beam=Math.max(beam,Math.abs(p.x)+3+16*Math.abs(Math.sin(p.yaw)));
+        length=Math.max(length,Math.abs(p.y)+16+3*Math.abs(Math.sin(p.yaw)));
+      }
+    }
+  }
+  expect(lead).toBeGreaterThan(7);
+  expect(gap).toBeGreaterThanOrEqual(8);
+  expect(beam).toBeLessThan(9);
+  expect(length).toBeLessThan(22);
+});

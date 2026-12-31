@@ -60,3 +60,14 @@ export function clubPose(boat:typeof clubCraft[number],time:number){
   const roll=time*1.7+boat.x;
   return {...p,x:p.x+.6*Math.sin(roll),y:p.y+Math.cos(roll),angle:p.angle+.034*Math.sin(roll)};
 }
+
+// Keep both boats inside the reserved 18 x 44 slip envelope. The outside
+// paddler leads on the crossing and the pair close ranks at the mooring.
+export function kayakPose(boat:ReturnType<typeof clubPose>,side:number,j:number,time:number){
+  const phase=time*(side<0?4.7:5.1)+j*1.9+side;
+  const underway=ease((boat.y-227)/23);
+  const x=side*(4+underway*(1+.35*Math.sin(phase*.5)));
+  const y=underway*(side*3.5+1.3*Math.sin(phase));
+  const yaw=underway*.035*Math.cos(phase);
+  return {x,y,yaw,phase,underway};
+}
