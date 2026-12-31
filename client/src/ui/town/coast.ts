@@ -1,7 +1,9 @@
 import { streetCover } from './trackedWalker';
 import { shelterOptics } from './streetOptics';
 import { maximumWind } from '../../art/town/wind';
-import { campfire } from './campfire';
+import { fireLayer } from './campfire';
+import {campPath,woodsPit,stools,campSeat} from './forestCamp';
+import {trailPath} from './ridgeTrail';
 import { estateWalk } from './quayPlan';
 import { joinedTrails } from './ridgeTrail';
 import { villaGate, villaBeds, valleyApproach } from './reservePlan';
@@ -113,10 +115,11 @@ export function* coast(
   const driveways = accessLanes();
   const emergency = new Path2D(hospitalEmergency);
   const water = new Path2D(river);
-  const [gateX,gateY]=doors.forest;
-  const clearing=new Path2D(`M${gateX} ${gateY+6} C${gateX} ${gateY-4} 116 196 113 176 Q108 156 125 153`);
+  const clearing=trailPath([campPath.flat()]);
+  clearing.moveTo(campPath[0][0],campPath[0][1]+6);clearing.lineTo(...campPath[0]);
   const campEdge=new Path2D();
-  campEdge.arc(133,146,19,0,Math.PI*2);
+  campEdge.arc(woodsPit.x,woodsPit.y,19,0,Math.PI*2);
+  campEdge.rect(campSeat[0]-11,campSeat[1]-13,22,16);
   campEdge.moveTo(78,228);
   campEdge.arc(51,228,27,0,Math.PI*2);
   campEdge.rect(86,170,10,16);
@@ -206,7 +209,7 @@ export function* coast(
       if (residentialPlot(x, y)) return;
       if (pondFootprint(x,y)) return;
       // The trunk may be outside the fire ring while the crown hides a seat.
-      if (Math.abs(x-133)<18+k*s.width/2 && y>126 && y-s.ay*k/groundPitch<162) return;
+      if (Math.abs(x-woodsPit.x)<18+k*s.width/2 && y>campSeat[1]-12 && y-s.ay*k/groundPitch<woodsPit.y+16) return;
       if (Math.abs(x-1464)<106+s.width*k/2 && y>215 && y-s.ay*k/groundPitch<354) return;
       if (coversCrane(x,bottom,width,height)) return;
       if (coversTramDeck(x,bottom,width,height)) return;
@@ -1052,14 +1055,14 @@ export function* coast(
         r(u-3,v-12,6,2,'#437478');
         r(u-1,v-13,2,1,'#ffcb71');
       }
-      furnish(c,'bench',133,137);
-      furnish(c,'stool',121,149);
-      furnish(c,'stool',145,149);
+      furnish(c,'bench',...campSeat);
+      for(const [u,v] of stools)furnish(c,'stool',u,v);
+      layers.push(fireLayer(woodsPit));
       for (let j = 0; j * 13 + 13 < h; j++) {
         for (let i = 0; i * 14 + 10 < w; i++) {
           const u = x - w / 2 + i * 14 + rand(6) + 4,
             v = y - h + j * 13 + rand(7) + 8;
-          if (near(clearing, u, v, 26) || Math.hypot(u - 133, v - 146) < 20) continue;
+          if (near(clearing, u, v, 26) || Math.hypot(u-woodsPit.x,v-woodsPit.y) < 20) continue;
           if (near(water, u, v, 42) || network.nearestWalkable(Math.round(u / 4), Math.round(v / 4), 2))
             continue;
           prop((i + j) % 4 ? 'pine' : 'tree', u, v, 0.48 + rand(25) / 100);
@@ -1071,12 +1074,10 @@ export function* coast(
         y: 2 * y,
         glow(ctx,t,night){
           for(const [u,v] of lanterns)lamp(ctx,u*2,(v-7)*2,20,night*.68);
-          lamp(ctx,266,286,36,night*(.4+.06*Math.sin(t*7)+.04*Math.cos(t*13)));
         },
-        paint(ctx, t, _doors, night=0) {
+        paint(ctx, t) {
           ctx.save();
           ctx.scale(2, 2);
-          campfire(ctx,133,146,t,night,.79);
           for (let i = 0; i < 32; i++) {
             const a = x - w / 2 + (i % 2 ? 39 : 109) + Math.sin(i * 3 + t * 0.8) * 17,
               b = y - h + 21 + i * 4 + Math.cos(i + t) * 6;

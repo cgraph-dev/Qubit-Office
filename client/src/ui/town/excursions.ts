@@ -1,3 +1,4 @@
+import {campApproach,campAisle,gateOffset} from './forestCamp';
 import { shippingOffice } from './quayPlan';
 import { annexPitch } from './expansion';
 import { benchProp } from './yardBreak';
@@ -22,13 +23,7 @@ const trails: Record<string, [number, number][]> = {
     [0, -2*zooDeckRise],
     [106, -2*zooDeckRise],
   ],
-  forest: [
-    [0, 0],
-    [29, -12],
-    [42, -43],
-    [43, -73],
-    [65, -89],
-  ],
+  forest: campApproach.map(gateOffset),
   airport: [
     [0, 0],
     [0, -12],
@@ -351,12 +346,8 @@ const yards: Record<string, Pause> = {
   },
   zoo: { via: [[-124, -2*zooDeckRise]], pose: 'raise_hand', held: 'none', seconds: 4 },
   forest: {
-    via: [
-      [43, -73],
-      [42, -43],
-      [29, -12],
-    ],
-    pose: 'wait',
+    via: campAisle.map(gateOffset),
+    pose: 'sit',
     held: 'popcorn',
     seconds: 5,
   },

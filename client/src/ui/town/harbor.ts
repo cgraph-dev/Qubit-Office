@@ -1,3 +1,4 @@
+import {forestGate} from './forestCamp';
 import {seatLighting} from './benchVerge';
 import {channelLights} from './harborChannel';
 import { gardenBreakers, inletSurf, clubSurf, beaconSurf } from './gardenCoast';
@@ -112,7 +113,7 @@ const inland: Record<string, Lot> = {
   park: [304, 136, 288, 104],
   pool: [236, 400, 104, 54],
   zoo: [120, 460, 124, 96],
-  forest: [92, 196, 136, 158],
+  forest: [...forestGate, 136, 158],
 
 };
 const waterfrontLots: Record<string, Lot> = {
@@ -274,7 +275,7 @@ street(
 );
 street(152, 200, 164, 200);
 street(356, 144, 448, 144, 456, 120, 468, 120, 468, 276);
-street(92, 196, 92, 208, 144, 208, 152, 200);
+street(...forestGate, 92, 208, 144, 208, 152, 200);
 // Both sides of the theatre lead to the park. The west walk also serves
 // the station forecourt without cutting through its platform.
 street(304, 136, 304, 144, 356, 144, 356, 276);
