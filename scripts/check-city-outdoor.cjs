@@ -37,11 +37,20 @@ const out=process.env.CITY_FRAMES||'/tmp/city-outdoor';
       await p.locator('.town-portraits button:visible[aria-label="Follow · Visitor · '+name+'"]').click();
       const pin=p.locator('.town-resident[title$=" · '+name+'"]');
       await pin.waitFor({state:'visible',timeout:5000});
-      await p.waitForTimeout(700);
-      const delta=await pin.evaluate(el=>{
-        const a=el.getBoundingClientRect(),m=el.closest('.town-map').getBoundingClientRect();
-        const right=document.querySelector('.crew-sheet:not([hidden])')?.getBoundingClientRect().left??m.right;
-        return Math.hypot(a.x+a.width/2-(m.left+Math.min(right,m.right))/2,a.y+a.height/2-m.y-m.height/2);
+      // A previous profile can still be sliding when the next Follow starts.
+      // Require two centred frames in the uncovered map before testing the hit.
+      const delta=await pin.evaluate(async el=>{
+        const until=performance.now()+3000;
+        let error=Infinity,centred=0;
+        do {
+          await new Promise(resolve=>requestAnimationFrame(resolve));
+          const a=el.getBoundingClientRect(),m=el.closest('.town-map').getBoundingClientRect();
+          const right=document.querySelector('.crew-sheet:not([hidden])')?.getBoundingClientRect().left??m.right;
+          error=Math.hypot(a.x+a.width/2-(m.left+Math.min(right,m.right))/2,a.y+a.height/2-m.y-m.height/2);
+          centred=a.width && error<90 ? centred+1 : 0;
+          if(centred===2)return error;
+        } while(performance.now()<until);
+        throw Error('Follow did not settle on '+el.title+' (last error '+error+')');
       });
       console.log(name,Math.round(delta));
       assert(delta<90);
