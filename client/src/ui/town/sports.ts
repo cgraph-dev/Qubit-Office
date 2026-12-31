@@ -483,6 +483,7 @@ export function sports(
   round = 0,
   unpaired = false,
   night = 0,
+  reportScore?: (scores:readonly number[])=>void,
 ) {
   if (!onMap) c.clearRect(0, 0, 384, 304);
   c.save();
@@ -515,15 +516,17 @@ export function sports(
   const match = matchAt(t, football, round, actorSize, pitch);
   if (football) terraces(c, t, !rest && match.phase === 'score' ? match.team : -1);
   const { bx, by } = match;
-  function actor(a: AgentInfo | number | undefined, x: number, y: number, pose: Pose, dir: Dir, j = 0, lean = 0, scale = actorSize) {
+  function actor(a: AgentInfo | number | undefined, x: number, y: number, pose: Pose, dir: Dir, j = 0, lean = 0, scale = actorSize, team = 0) {
     if (!a) return;
     if (typeof a !== 'number') mark?.(a.id, Math.round(x), Math.round(y - j), !!rest && (pose === 'sit' || pose === 'talk'));
-    const s = characterSprite({
-      appearance: typeof a === 'number' ? appearanceFromSeed(a) : appearanceFromSeed(a.seed, {
+    const appearance = typeof a === 'number' ? appearanceFromSeed(a) : appearanceFromSeed(a.seed, {
         look: a?.look,
         parts: a?.parts,
         sub: a?.kind === 'sub',
-      }),
+      });
+    const s = characterSprite({
+      appearance: onMap ? {...appearance,top:teamColors[team],topAccent:team?'#183475':'#963924',
+        topStyle:'tshirt',bottomStyle:'shorts',bottom:team?'#1e3662':'#572339',lanyard:null} : appearance,
       pose,
       dir,
       seated: pose === 'talk' || pose === 'sit',
@@ -549,6 +552,7 @@ export function sports(
     const attempt=practiceAttempt(round,turn);
     if(t>=practice+turn*period+2.8&&attempt.scored)scores[0]+=attempt.points;
   }
+  reportScore?.(scores);
   // Keep the entire display left of the north-west floodlight (x=53).
   if(onMap)scoreBoard(c,board.x,board.y,scores,board.scale,pitch);
   else scoreBoard(c,67,21,scores,Math.min(1.7,actorSize),pitch);
@@ -624,7 +628,7 @@ export function sports(
       const k=keeperAt(match,end);
       const shirt=teamColors[1-end];
       // Keep both heads below the back rail even in the close-up view.
-      actor(7420+end,k.x,k.y,k.dive>.1?'stretch':'stand',end?'up':'down',0,k.direction*k.dive*.23,Math.min(actorSize,pitch*1.6));
+      actor(7420+end,k.x,k.y,k.dive>.1?'stretch':'stand',end?'up':'down',0,k.direction*k.dive*.23,Math.min(actorSize,pitch*1.6),1-end);
       r(k.x-7,k.y-2,14,2,shirt);
       if(k.dive>.05){
         const x=blend(k.x,k.gloveX,k.dive),y=blend(k.y-10,k.gloveY,k.dive);
@@ -691,7 +695,7 @@ export function sports(
       // Lean into a kick around the support foot. Use the same feet for hit
       // testing, the elliptical ground mark, and the boot's follow-through.
       actor(player ?? (football ? 7320 : 7050) + i, u, v, pose,
-        challenge ? team ? 'up' : 'down' : facing, lift, side * kick * .26);
+        challenge ? team ? 'up' : 'down' : facing, lift, side * kick * .26,actorSize,i>>1);
       if (kick > 0) {
         const boot = u + side * actorSize * (4 + 5 * kick);
         const toe = v - 4 * actorSize * kick;

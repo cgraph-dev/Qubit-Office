@@ -1,5 +1,5 @@
 import { poolReflections } from './sportLighting';
-import { heatDuration, swimAt } from './swimHeat';
+import { heatDuration, swimAt, raceTime } from './swimHeat';
 import { lamp } from '../../art/town/lamp';
 import { shopWindow } from './facadeGlass';
 import { ambientAt } from '../../world/render/daylight';
@@ -814,7 +814,7 @@ export function outdoorsScene(
         c.save();
         c.font='bold 8px monospace';c.textAlign='center';c.textBaseline='middle';
         c.fillStyle=first?'#ffda68':cream;
-        c.fillText(Math.max(0,Math.min(elapsed,racer.finish)-1.5).toFixed(2),15,y+1);
+        c.fillText(raceTime(elapsed,racer.finish),15,y+1);
         c.restore();
         c.save();
         c.beginPath();c.rect(30,y-15,324,30);c.clip();
@@ -828,10 +828,10 @@ export function outdoorsScene(
             r(x-dir*(8+drift),y+side*(2+drift*.18)+Math.sin(t*9+j),4,1,'#c7ffffba');
           }
         }
-        // Render the actual visitor above the waterline. The pace swimmer
-        // has no office ID, no selection target and no reservation.
+        // A solo visitor races an anonymous pace swimmer. In a paired heat
+        // both hit targets use the same head position as the waterline clip.
         c.save();c.beginPath();c.rect(30,y-15,324,16);c.clip();
-        actor(x,y+15*(size?.[1]??1)+bob,'stand',dir>0?'right':'left',lane?a:9174);
+        actor(x,y+15*(size?.[1]??1)+bob,'stand',dir>0?'right':'left',lane?a:partner??9174);
         c.restore();
         if(moving){
           c.lineJoin='round';c.lineCap='round';
@@ -844,6 +844,12 @@ export function outdoorsScene(
         }
         r(x-9,y,18,2,'#83ecf0');
         r(x-6+wave*2,y,9,1,cream);
+        const touch=elapsed-(finished?racer.finish:racer.split);
+        if(touch>=0&&touch<.65){
+          c.save();c.globalAlpha*=1-touch/.65;
+          c.beginPath();c.ellipse(finished?44:340,y,5+touch*34,3+touch*13,0,0,Math.PI*2);
+          c.lineWidth=1.5;c.strokeStyle='#e3ffff';c.stroke();c.restore();
+        }
         if(turning)for(let j=0;j<8;j++)oval(x-8+j*2,y-4+4*Math.sin(t*13+j),2,1.3,cream);
         c.restore();
       }

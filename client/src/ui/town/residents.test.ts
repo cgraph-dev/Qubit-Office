@@ -23,7 +23,7 @@ it('gives each destination a distinct recruit with a walkable round trip in both
 
 
 it('keeps regulars out of live matches, replay and the cast after hiring', () => {
-  expect(new Set(recruits.map(([name]) => name.toLowerCase())).size).toBe(144);
+  expect(new Set(recruits.map(([name]) => name.toLowerCase())).size).toBe(145);
   const local = localVisits();
   local.sync(new Set(), false);
   expect(local.outdoor.size).toBe(60);
@@ -386,4 +386,30 @@ it('keeps tennis profiles on the same player through changes of ends, hires and 
   feet.clear();
   registerTennisResidents(900,local.outdoor,feet);
   expect(feet.size).toBe(0);
+});
+
+it('offers only the active school teams and pool visitors in Follow',()=>{
+  const roster=localVisits();
+  const choices=new Map<string,string>();
+  roster.sync(new Set(),false);
+  roster.schoolRoster(0,()=>false,choices);
+  expect(choices.size).toBe(11);
+  for(const name of ['Nia','Selma','Rio','Leo','Skye','Luna','Nova'])
+    expect(choices.get('resident/'+name)).toBe('pool');
+  expect(choices.has('resident/Belle')).toBe(false);
+  roster.schoolRoster(146,()=>false,choices);
+  expect(choices.has('resident/Pia')).toBe(true);
+  roster.schoolRoster(152,()=>false,choices);
+  expect(choices.has('resident/Pia')).toBe(false);
+  roster.schoolRoster(159,site=>site==='football'||site==='pool',choices);
+  expect(choices.has('resident/Belle')).toBe(true);
+  expect(choices.has('resident/Nia')).toBe(false);
+  expect(choices.has('resident/Rio')).toBe(true);
+  expect([...choices.values()]).not.toContain('football');
+  roster.sync(new Set(['Pia','Leo','Nia']),false);
+  roster.schoolRoster(0,()=>false,choices);
+  expect(choices.size).toBe(9);
+  roster.sync(new Set(),true);
+  roster.schoolRoster(0,()=>false,choices);
+  expect(choices.size).toBe(0);
 });

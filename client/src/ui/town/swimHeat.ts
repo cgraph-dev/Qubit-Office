@@ -3,6 +3,9 @@
 export const heatDuration=30;
 export const laneCentres=[76,110] as const;
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
+export function raceTime(elapsed:number,finish:number){
+  return Math.max(0,Math.min(elapsed,finish)-1.5).toFixed(2);
+}
 export function swimAt(elapsed:number,lane:0|1,heat:number){
   const phase=heat*2.39+lane*Math.PI;
   const start=1.65+.13*Math.cos(phase);

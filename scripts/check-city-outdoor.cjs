@@ -14,14 +14,20 @@ const out=process.env.CITY_FRAMES||'/tmp/city-outdoor';
     const errors=[];
     p.on('pageerror',e=>errors.push(e.message));
     await p.route('**/api/**',r=>r.abort());
-    await p.goto(server.resolvedUrls.local[0]+'?mock=1&city=demo&speed=0.001&sessions=24&lang=en&seed=2&hora=13');
+    await p.goto(server.resolvedUrls.local[0]+'?mock=1&city=demo&speed=0.001&sessions='+Number(process.env.CITY_SESSIONS||24)+'&lang=en&seed=2&hora=13');
     await p.locator('.ui-splash').waitFor({state:'detached',timeout:90000});
     if(!await p.locator('.town-map:visible').count())await p.getByRole('button',{name:'Map',exact:true}).click();
     const follow=p.locator('.town-follow');
-    await p.waitForFunction(()=>document.querySelectorAll('.town-follow option[value^="resident/"]').length===60);
+    await p.waitForFunction(()=>document.querySelectorAll('.town-follow option[value^="resident/"]').length>=65);
     const names=await follow.locator('option[value^="resident/"]').evaluateAll(list=>list.map(o=>o.value.slice(9)));
-    assert.equal(new Set(names).size,60);
-    for(const name of names.slice(Number(process.env.CITY_START_INDEX||0))){
+    assert.equal(new Set(names).size,names.length);
+    for(const name of ["Luna","Nova","Rio","Leo","Skye"])assert(names.includes(name));
+    const requested=process.env.CITY_NAMES?.split(',');
+    // School teams rotate while the permanent roster is being inspected.
+    // Read each optional match slot from the current directory before selection.
+    for(const name of requested??names.slice(Number(process.env.CITY_START_INDEX||0))){
+      if(requested)await follow.locator('option[value="resident/'+name+'"]').waitFor({state:'attached'});
+      else if(names.indexOf(name)>=60&&!await follow.locator('option[value="resident/'+name+'"]').count())continue;
       await p.evaluate(()=>{
         const tools=document.querySelector('.town-portraits').closest('[popover]');
         if(!tools.matches(':popover-open'))tools.showPopover();

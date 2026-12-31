@@ -1,3 +1,4 @@
+import { lockerAt } from './match';
 import { leafletSites } from './eastLots';
 import { cityScale } from '../../art/town/cityScale';
 import { freightAt, freightLanes, shippingOffice } from './quayPlan';
@@ -77,7 +78,20 @@ export function localVisits() {
     games.set(site, match);
     return match;
   }
-  return { cast, outdoor, sync, stage, games, visible, extras, players };
+  // The directory must work even when a venue is outside the viewport.
+  // Never advertise a benched reserve, a locker-room sprite or a replaced side.
+  function schoolRoster(clock:number, occupied:(site:string)=>boolean, result:Map<string,string>){
+    result.clear();
+    for(const site of ['court','football','pool']){
+      if(occupied(site))continue;
+      const game=stage(site,clock);
+      if(!game || (site!=='pool' && clock-game.start>=lockerAt))continue;
+      result.set(game.id,site);
+      if(game.partner)result.set(game.partner,site);
+    }
+    for(const guest of extras.get('pool')??[])result.set(guest.id,'pool');
+  }
+  return { cast, outdoor, sync, stage, games, visible, extras, players, schoolRoster };
 }
 
 // Fictional visitors only. The same clock drives approach, speech and exit.

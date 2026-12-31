@@ -1151,7 +1151,7 @@ export function cityMap(
     hidePin(pin, true);
     pin.onclick=()=>{
       const id='resident/'+name;
-      if(!classic&&regular.outdoor.has(id))locateVisitor(id,true);
+      if(trackable(id))locateVisitor(id,true);
       parent.dispatchEvent(new CustomEvent('team-member',{detail:id}));
     };
     map.append(pin);
@@ -1160,6 +1160,8 @@ export function cityMap(
   const regular = localVisits();
   // Local residents share Follow and search, never the office work roster.
   const outdoorProfiles=new Map(regular.cast.map(({person})=>[person.id,person]));
+  const schoolPlayers=new Map<string,string>();
+  const trackable=(id:string)=>!classic&&(regular.outdoor.has(id)||schoolPlayers.has(id));
   const outdoorChoices:{id:string;name:string}[]=[];
   const hostPins = new Map(regular.cast.map(({ person, site }) => {
     const pin = recruitPin(person.name);
@@ -1285,6 +1287,7 @@ export function cityMap(
     const hired = new Set(ctx.store.snapshot?.agents.map(a => a.cityResident));
     for(const name of localStaff.keys())hired.add(name);
     regular.sync(hired, ctx.store.replaying);
+    schoolPlayers.clear();
     outdoorChoices.length=0;
     if(!classic)for(const id of regular.outdoor){
       outdoorChoices.push({id,name:tr('Visitante')+' · '+outdoorProfiles.get(id)!.name});
@@ -1303,11 +1306,16 @@ export function cityMap(
     touring = false;
     tour?.setAttribute('aria-pressed', 'false');
     follow.value = '';
-    if(!classic&&regular.outdoor.has(id)){
+    if(trackable(id)){
       const feet=activeFeet.get(id);
-      if(!feet)return;
+      const site=schoolPlayers.get(id);
+      if(!feet&&!site)return;
       dismissTower();
-      focusAt(feet.x,feet.y-16);
+      if(feet)focusAt(feet.x,feet.y-16);
+      else if(site){
+        const [x,y,,h]=lots[site];
+        focusAt(x,y-h/2);
+      }
       if(track)follow.value=id;
       return;
     }
@@ -1869,7 +1877,7 @@ export function cityMap(
     frameDestination(area, 48, 3.8);
   }
   const finder = classic ? undefined : wayfinder(
-    tools, { x: -left, y: -top, w: extentW, h: extentH }, lots, namesBySite, follow, id => regular.outdoor.has(id)?outdoorProfiles.get(id):ctx.agent(id),
+    tools, { x: -left, y: -top, w: extentW, h: extentH }, lots, namesBySite, follow, id => trackable(id)?outdoorProfiles.get(id):ctx.agent(id),
     (id,focus) => {
       touring = false;
       tour?.setAttribute('aria-pressed', 'false');
@@ -2117,7 +2125,7 @@ export function cityMap(
     }
     recall.refresh();
     if (before === crowd.size) return;
-    const available=(id:string)=>crowd.has(id)||(!classic&&regular.outdoor.has(id));
+    const available=(id:string)=>crowd.has(id)||(trackable(id));
     if (!available(follow.value)) follow.value = '';
     for (const option of Array.from(follow.options))
       if (option.value && !available(option.value)) option.remove();
@@ -2410,6 +2418,12 @@ export function cityMap(
       nextSave = now + 10000;
     }
     const idle = new Map(agents.map((a) => [a.id, a]));
+    if(!classic){
+      regular.schoolRoster(clock,site=>playing.has(site)||occupiedByAgent(site),schoolPlayers);
+      outdoorChoices.length=regular.outdoor.size;
+      for(const id of schoolPlayers.keys())
+        outdoorChoices.push({id,name:tr('Visitante')+' · '+outdoorProfiles.get(id)!.name});
+    }
     const rosterChanged =
       follow.options.length !== agents.length + outdoorChoices.length + 1 ||
       outdoorChoices.some((a,i)=>follow.options[agents.length+i+1].value!==a.id) ||
@@ -2421,7 +2435,7 @@ export function cityMap(
       follow.options.length = 1;
       for (const a of agents) follow.add(new Option(a.name, a.id));
       for(const a of outdoorChoices)follow.add(new Option(a.name,a.id));
-      follow.value = idle.has(selected)||(!classic&&regular.outdoor.has(selected)) ? selected : '';
+      follow.value = idle.has(selected)||(trackable(selected)) ? selected : '';
       follow.hidden = !agents.length && !outdoorChoices.length;
     }
     for (const [id, p] of crowd) {
@@ -2631,7 +2645,7 @@ export function cityMap(
       // paintActivity only looks up the current match's two IDs.
       const players = liveGame ? idle : game && !occupiedByAgent(sport) ? regular.players : nobody;
       const stage = !classic && sport === 'beach' ? shoreActivity(lots[sport]) : lots[sport];
-      paintActivity(c, sport, stage, clock, game, players, activeFeet, say, pitch, streetScale, classic, ambient.hour);
+      const result=paintActivity(c, sport, stage, clock, game, players, activeFeet, say, pitch, streetScale, classic, ambient.hour);
       if (sport === 'pool' || sport === 'beach') {
         const [x,y,w,h]=stage;
         c.save();
@@ -2653,7 +2667,8 @@ export function cityMap(
           : sport === 'football' ? tr('Jogando futebol')
           : sport === 'pingpong' ? tr('Jogando pingue-pongue')
           : tr('Visitando {0}', [namesBySite.get(sport) ?? sport]);
-        describe(id, activity, feet.x, feet.y - 31 / pitch);
+        const stats=follow.value===id ? result?.(id) : undefined;
+        describe(id, stats ? activity+' · '+stats : activity, feet.x, feet.y - 31 / pitch);
       }
     }
     if (draw && !classic && ox + 320 * scale > 0 && oy + 308 * groundY > 0 &&
@@ -2881,7 +2896,7 @@ export function cityMap(
       const pin = hostPins.get(person.id)!;
       const feet = activeFeet.get(person.id);
       if (feet) {
-        positionPin(pin, feet.x, feet.y, regular.outdoor.has(person.id) || site === 'pool' || site === 'park' || site === 'stadium');
+        positionPin(pin, feet.x, feet.y, trackable(person.id) || site === 'pool' || site === 'park' || site === 'stadium');
         continue;
       }
       const group = activities.includes(site) ? undefined : localGuests(site);
@@ -3652,7 +3667,7 @@ export function cityMap(
       ambient.hour, visible, origin, rosterChanged,
     );
     const approachingStop = seat && stopBenches.includes(seat.bench) && me.route.length;
-    const outdoor=regular.outdoor.has(follow.value)?activeFeet.get(follow.value):undefined;
+    const outdoor=trackable(follow.value)?activeFeet.get(follow.value):undefined;
     const tracked = crowd.get(follow.value) ?? (rides.passengers.has('') || approachingStop ? me : undefined);
     if ((outdoor || tracked) && zoom > 1 && !touring) {
       const field=stadium.seats.has(follow.value)?activeFeet.get(follow.value):undefined;

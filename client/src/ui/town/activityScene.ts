@@ -1,3 +1,4 @@
+import { heatDuration, raceTime, swimAt } from './swimHeat';
 import { ambientAt } from '../../world/render/daylight';
 import { fieldHeight, fieldWidth } from './sportGeometry';
 import {activityScale} from '../../art/town/cityScale';
@@ -89,6 +90,13 @@ export function paintActivity(
       classic ? undefined : [(x-w/2)/2,(y-h)/2,w/2,h/2],
     );
     c.restore();
+    if(sport==='pool' && !classic && game){
+      return (id:string)=>{
+        const age=clock-game.start;
+        const racer=swimAt(age,id===game.id?1:0,Math.round(game.start/heatDuration));
+        return raceTime(age,racer.finish)+' s';
+      };
+    }
     return;
   }
   // Project directly into the viewport. An intermediate field texture
@@ -101,6 +109,7 @@ export function paintActivity(
   const scaleY=h/fieldHeight, scaleX=classic?scaleY:w/fieldWidth;
   c.scale(scaleX,scaleY);
   c.translate(-(fieldWidth/2), 0);
+  let score:readonly number[]|undefined;
   sports(
     c,
     sport === 'football',
@@ -127,6 +136,8 @@ export function paintActivity(
     game && matchSeed(game),
     sport === 'court' && !!game && !game.partner && !game.soloSide,
     ambientAt(cityHour).night,
+    current=>{score=current;},
   );
   c.restore();
+  if(!classic)return (_id:string)=>score?.join(' – ');
 }

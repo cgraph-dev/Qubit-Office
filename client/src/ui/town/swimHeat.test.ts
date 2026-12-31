@@ -32,6 +32,8 @@ it('gives the pool to live visitors and respects replay and hiring',()=>{
   const visit={id:'guest',start:24};
   expect(roster.stage('pool',24,visit)).toBe(visit);
   roster.sync(new Set(['Nia']),false);
+  expect(roster.stage('pool',26)?.id).toBe('resident/Selma');
+  roster.sync(new Set(['Nia','Selma']),false);
   expect(roster.stage('pool',26)).toBeUndefined();
   roster.sync(new Set(),true);
   expect(roster.stage('pool',28)).toBeUndefined();

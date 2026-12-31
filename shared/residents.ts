@@ -82,5 +82,6 @@ export const regulars = [
   ...[...trackNames,...footballNames.flat()].map(name=>[name,'stadium'] as const),
   ...volleyNames.flat().map(name=>[name,'beach'] as const),
   ...tennisNames.flat().map(name=>[name,'stadium'] as const),
+  ['Selma','pool'],
 ] as const;
 export const recruits = [...residents, ...regulars];
