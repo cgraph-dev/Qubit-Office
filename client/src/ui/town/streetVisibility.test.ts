@@ -1,3 +1,6 @@
+import { streetCover } from "./trackedWalker";
+import { campusTables } from './expansion';
+import { courtyardLayers } from './courtyardFurniture';
 import { expect,it } from 'vitest';
 import { groundPitch } from '../../art/town/projection';
 import { campusBuildings } from './campusBuildings';
@@ -38,4 +41,27 @@ it('culls distant activity sprites while retaining both edges of an outdoor stag
   expect(visible(8840,1200)).toBe(true);
   expect(visible(8841,1200)).toBe(false);
   expect(visible(8800,1201)).toBe(false);
+});
+
+it('projects pitched furniture and upright walls without requesting pixels',()=>{
+  const shell=():HTMLCanvasElement=>{throw Error('premature sprite request');};
+  for(const upright of [true,false]){
+    const {extent,occluder}=streetCover(82,210,56,60,8,shell,upright);
+    expect(occluder.left).toBe(54);
+    expect(occluder.top).toBeCloseTo((210-extent.above)*groundPitch);
+    expect(occluder.height).toBeCloseTo(68*(upright?1:groundPitch));
+    expect(occluder.top+occluder.height).toBeCloseTo((210+extent.below)*groundPitch);
+  }
+});
+
+it('keeps table feet and both chairs off the campus routes',()=>{
+  const tables=courtyardLayers();
+  expect(tables).toHaveLength(17);
+  for(const [x,y] of campusTables){
+    for(const lane of [3696,3756,3816])expect(Math.abs(x-lane)-10).toBeGreaterThanOrEqual(7);
+    for(const lane of [460,504,532])expect(Math.abs(y-lane)).toBeGreaterThanOrEqual(14);
+    const table=tables.find(l=>l.x===x*2 && l.y===(y+1)*2)!;
+    expect(table.occluder!.top).toBeCloseTo((y-24)*2*groundPitch);
+    expect(table.groundPass).toBeTypeOf('function');
+  }
 });

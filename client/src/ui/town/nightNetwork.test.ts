@@ -9,7 +9,7 @@ import { it, expect } from 'vitest';
 import { lightSites } from './nightNetwork';
 import { railLanes, vehicleLanes } from './geography';
 import { track } from './streetTrack';
-import { footbridges, expanded, beachRescue, terminalParking, farmRoad, shuttleRoad } from './expansion';
+import { campusTables, footbridges, expanded, beachRescue, terminalParking, farmRoad, shuttleRoad } from './expansion';
 
 it('keeps poles out of traffic and serves the campus and central streets',()=>{
   const sites=lightSites();
@@ -18,6 +18,7 @@ it('keeps poles out of traffic and serves the campus and central streets',()=>{
   expect(sites.some(s=>s.x<900&&!s.path)).toBe(true);
   for(const [i,s] of sites.entries()){
     expect(sites.slice(i+1).every(p=>Math.hypot(s.x-p.x,s.y-p.y)>=44)).toBe(true);
+    for(const [x,y] of campusTables)expect(Math.abs(s.x-x)>=18 || s.y+2<y-12 || s.y-(s.path?11:17)>y+2).toBe(true);
     expect(lanes.every(p=>(p.x-s.x)**2+(p.y-s.y)**2>64)).toBe(true);
   }
 });

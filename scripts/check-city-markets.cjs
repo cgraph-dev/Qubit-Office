@@ -53,6 +53,29 @@ window.marketCheck??={
       await p.waitForTimeout(300);
       return scale;
     };
+    if(process.argv.includes('--courts')){
+      for(const [name,x,y] of [
+        ['table',3713,480],['cafe',3756,452],['bell',2871,524],['shelter',206,283],
+        ['cottage',692,-28],['club',3048,232],['greenhouse',1480,484],['kiosk',1410,277],
+      ]){
+        await aim(x,y,2.4);
+        for(const [side,v] of [['behind',y-7],['front',y+5]]){
+          await p.evaluate(([x,v])=>marketCheck.pose(x,v),[x,v]);
+          await p.waitForTimeout(500);
+          await shot(name+'-'+side);
+        }
+      }
+      await aim(3756,490,2.4);
+      assert(await p.evaluate(()=>marketCheck.walk(3728,504,3784)));
+      await p.waitForFunction(()=>marketCheck.state()[0]>=3754);
+      await shot('campus-crossing');
+      await p.waitForFunction(()=>!marketCheck.state()[2]);
+      const state=await p.evaluate(()=>marketCheck.state());
+      console.log('Courtyard arrival',state);
+      assert(Math.hypot(state[0]-3784,state[1]-504)<2);
+      assert.deepEqual(errors,[]);
+      return;
+    }
     assert.equal(await p.locator('[data-counter]').count(),28);
     // Controlled depth fixture. These points straddle the sill and are
     // deliberately independent of the public routes exercised below.

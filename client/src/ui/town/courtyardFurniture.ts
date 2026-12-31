@@ -1,3 +1,4 @@
+import { streetCover } from './trackedWalker';
 import { shelterOptics } from './streetOptics';
 import { gardenFence, hedge, grove } from './gardenStreets';
 import { returnWall } from './blockDepth';
@@ -13,7 +14,7 @@ import { bed, seat } from '../../art/town/horticulture';
 import { lotFloor } from '../../art/town/surfaces';
 import { lamp } from './lamplight';
 import type { StreetLayer } from './frontage';
-import { readingSeats, studySeats, cafeSeats } from './expansion';
+import { campusTables, readingSeats, studySeats, cafeSeats } from './expansion';
 import { gable, ledge } from '../../art/town/roofForms';
 import { basin } from './fountain';
 import { sidewalkStone } from './streetMaterials';
@@ -36,12 +37,61 @@ function contact(c:C,x:number,y:number,half:number){
   oval(x+.7,y,half,1.35,'#31253c33');
   oval(x,y,half*.74,.72,'#211d384d');
 }
-function cafe(c:C,x:number,y:number) {
-  for(const dx of [-10,10])contact(c,x+dx,y,3.8);
-  contact(c,x,y+1,3.5);
-  furnish(c,'cafe_chair',x-10,y,'right');
-  furnish(c,'cafe_chair',x+10,y,'left');
-  furnish(c,'cafe_table',x,y+1);
+type TableStyle='plain'|'coffee'|'red'|'blue';
+
+
+function tableSprite(style:TableStyle){
+  const image=document.createElement('canvas');
+  image.width=36*3;
+  image.height=28*3;
+  const c=image.getContext('2d')!;
+  c.scale(3,3);
+  c.translate(18,24);
+  furnish(c,'cafe_chair',-10,0,'right');
+  furnish(c,'cafe_chair',10,0,'left');
+  furnish(c,'cafe_table',0,1);
+  const {box}=tools(c);
+  if(style!=='plain'){
+    box(-1,-6,2,1.6,'#fff3c6');
+    box(-.7,-6,1.4,.6,'#704530');
+  }
+  if(style==='red'||style==='blue'){
+    box(-.6,-14,1.2,9,'#69423a');
+    const dye=style==='blue'?'#227b80':'#b95142';
+    for(let i=0;i<6;i++){
+      const u=-12+4*i;
+      c.fillStyle=i%2?'#ffebbb':dye;
+      c.beginPath();c.moveTo(0,-20);c.lineTo(u,-12);c.lineTo(u+4.2,-12);c.fill();
+      box(u,-12,4,1.7,i%2?'#d8aa70':'#603748');
+    }
+    box(-1,-21,2,2,'#5e3a37');
+  }
+  return image;
+}
+
+// The southern table foot is one unit below the chair feet. Keep the
+// projection, painted image and pedestrian mask on this same baseline.
+export function courtyardLayers():StreetLayer[]{
+  const sprites=new Map<TableStyle,HTMLCanvasElement>();
+  const layers:StreetLayer[]=[];
+  function table(mid:number,row:number,style:TableStyle){
+    const x=2*mid,y=2*(row+1);
+    const shell=()=>{
+      if(!sprites.has(style))sprites.set(style,tableSprite(style));
+      return sprites.get(style)!;
+    };
+    layers.push({x,y,...streetCover(x,y,72,50,6,shell),
+      groundPass:shelterOptics(x,y,72,50,10,shell,6),
+      paint(c){c.drawImage(shell(),x-36,y-50,72,56);},
+    });
+  }
+  for(const [x,y] of campusTables)table(x,y,'plain');
+  table(3092,607,'plain');
+  for(const x of [1410,1518])for(const dx of [-21,21]){
+    table(x+dx,305,x===1518?'blue':'red');
+    table(x+dx,323,'coffee');
+  }
+  return layers;
 }
 // Paint a still copy only for the projected silhouette. Live highlights,
 // steam and lamps stay in the depth-sorted street layer.
@@ -60,7 +110,7 @@ function shelter(x:number,y:number,width:number,height:number,scale:number,
     }
     return mask;
   };
-  return {x,y,extent:{halfWidth:width*scale/2,above:height*scale,below:4},
+  return {x,y,...streetCover(x,y,width*scale,height*scale,0,shell),
     groundPass:shelterOptics(x,y,width*scale,height*scale,22,shell),
     paint(c,t,_doors,n=0){
       c.save();
@@ -166,13 +216,7 @@ export function courtyardFurniture(c:C) {
     const tree=streetProp('tree',x,480);
     c.drawImage(tree.canvas,x-tree.ax,482-tree.ay,tree.width,tree.height);
   }
-  // Keep the 3756 approach clear between the outdoor tables. Two tables per
-  // lot give each café a lived-in terrace without narrowing the footpath.
-  for(const x of [3731,3781]) {
-    for(const dx of [-13,13]) cafe(c,x+dx,479);
-    for(const dx of [-13,13]) cafe(c,x+dx,511);
-    bed(c,x-22,496,44,x<3756?2:1);
-  }
+  for(const x of [3726,3786])bed(c,x-20,496,40,x<3756?2:1);
   for(const [x,y] of cafeSeats){
     const tree=streetProp('tree',x,y);
     c.drawImage(tree.canvas,x-tree.ax,y-14-tree.ay,tree.width,tree.height);
@@ -193,7 +237,6 @@ export function courtyardFurniture(c:C) {
     bed(c,x-14,672,28,2);
     for(const dx of [-9,9]) furnish(c,'plant_tall',x+dx,595,'bonsai');
   }
-  cafe(c,3092,607);
   bed(c,3062,603,12,2);
   bed(c,3110,602,14,1);
   for(const x of [3140,3179])seat(c,x,615,'grove');
@@ -213,26 +256,6 @@ export function neighborhoodSquare(c:C) {
     bed(c,x-27,241,54,1);
     for(const dx of [-35,11])bed(c,x+dx,344,24,1);
     if(x===1518) basin(c,x,272);
-    const {box,oval}=tools(c);
-    for(const dx of [-21,21]){
-      const mid=x+dx;
-      // Keep the centre aisle open and shade only the rear row.
-      for(const row of [305,323]){
-        cafe(c,mid,row);
-        box(mid-1,row-6,2,1.6,'#fff3c6');
-        box(mid-.7,row-6,1.4,.6,'#704530');
-      }
-      oval(mid+1,303,11,2,'#38254133');
-      box(mid-.6,291,1.2,9,'#69423a');
-      const dye=x===1518?'#227b80':'#b95142';
-      for(let i=0;i<6;i++){
-        const u=mid-12+4*i;
-        c.fillStyle=i%2?'#ffebbb':dye;
-        c.beginPath();c.moveTo(mid,285);c.lineTo(u,293);c.lineTo(u+4.2,293);c.fill();
-        box(u,293,4,1.7,i%2?'#d8aa70':'#603748');
-      }
-      box(mid-1,284,2,2,'#5e3a37');
-    }
     grove(c,x-45,218,x+45,239);
     for(const dx of [-38,38]){
       hedge(c,x+dx,247,x+dx,278);

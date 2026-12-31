@@ -1,3 +1,4 @@
+import { streetCover } from './trackedWalker';
 import { streetOptics } from './streetOptics';
 import { lakeHomes } from './stadiumPlan';
 import { valleyHomes } from './valley';
@@ -532,10 +533,14 @@ export function residentialLayers(): StreetLayer[] {
       left:2*6,sill:sprite.height-8*6,width:36*6,height:30*36*6/(2*height),
       apron:Math.max(10,Math.min(40,2*(house.lane-y))),
     });
+    const cover=streetCover(x*2,y*2,40*width/18,(spriteHeight-8)*height/18,8*height/18,()=>sprite,true);
+    // Smoke can rise above the roof but must never hide a walker.
+    if(outlet && i%3!==0)cover.extent.above+=28*height/(50*groundPitch);
     return {
       x: x * 2,
       y: y * 2,
       groundPass,
+      ...cover,
       paint(c, t, openings, night = 0) {
         c.save();
         c.translate(x * 2, y * 2);

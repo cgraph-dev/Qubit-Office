@@ -125,6 +125,7 @@ export const beachWalks=[
 // Keep the teaching garden and café at the HQ corridor scale. The broad
 // promenades around them use a different width and get passing lanes.
 export const studySeats = [[3388,628],[3440,628]] as const;
+export const campusTables=[479,518].flatMap(y=>[3713,3739,3773,3799].map(x=>[x,y] as const));
 export const cafeSeats = [[3676,448],[3832,448]] as const;
 // South-facing service counters in the blocks between the existing paths.
 export const campusFronts = [

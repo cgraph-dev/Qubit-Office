@@ -12,7 +12,7 @@ const prop:StreetExtent={halfWidth:60,above:128,below:20};
 export function visibleStreetLayer(layer:StreetLayer,ox:number,oy:number,
   scale:number,groundY:number,width:number,height:number){
   const bounds=layer.occluder;
-  if(bounds){
+  if(bounds&&!layer.extent){
     return ox+(bounds.left+bounds.width)*scale>=0 && ox+bounds.left*scale<=width &&
       oy+(bounds.top+bounds.height)*scale>=0 && oy+bounds.top*scale<=height;
   }

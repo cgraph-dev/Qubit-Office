@@ -33,7 +33,7 @@ import { silhouette } from '../../art/town/silhouette';
 import { streetProp } from './streetProps';
 import {basin,fountainLayer} from './fountain';
 import { resort, resortLights } from './resort';
-import { courtyardFurniture, furnish, readingLights, readingTerrace } from './courtyardFurniture';
+import { courtyardLayers, courtyardFurniture, furnish, readingLights, readingTerrace } from './courtyardFurniture';
 import { groundFinish, lotFloor } from '../../art/town/surfaces';
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat } from '../../art/town/horticulture';
@@ -74,7 +74,7 @@ export function resortBoardwalk(c:C){
 export function districtGround(layers: StreetLayer[]) {
   // The awning, trays and feet share one sort point with passing agents.
   for(const counter of marketCounters)layers.push(stallLayer(counter));
-  layers.push(...gardenPavilions(), ...campusBuildings(), ...readingLights(), fountainLayer(402,-288), fountainLayer(2992,416), ...resortLights(), ...waterFeatures(), ...marinaFronts());
+  layers.push(...courtyardLayers(), ...gardenPavilions(), ...campusBuildings(), ...readingLights(), fountainLayer(402,-288), fountainLayer(2992,416), ...resortLights(), ...waterFeatures(), ...marinaFronts());
   // Bake just the shrine and its paths. The coast and boulevards stay vector.
   const tile = document.createElement('canvas');
   tile.width = estate[2] * 3;

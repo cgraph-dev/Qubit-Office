@@ -1,3 +1,4 @@
+import { streetCover } from './trackedWalker';
 import { shelterOptics } from './streetOptics';
 import { marketWalks } from './geography';
 import { gatedFront, railing, grove, hedge, gardenFence } from './gardenStreets';
@@ -9,7 +10,6 @@ import { coffeeStand, patioTable, koiBridge, koiRail, koi } from './courtDetails
 import { fountain, basin } from './fountain';
 import { shopWindow, displayGlazing } from './facadeGlass';
 import { lamp } from './lamplight';
-import type { StreetExtent } from './streetVisibility';
 import type { StreetLayer } from './frontage';
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat } from '../../art/town/horticulture';
@@ -59,8 +59,8 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   const layers:StreetLayer[]=[];
   // Art is in landscape units. The sorted street layer and actors use double units.
   type Bulb = [dx:number,dy:number,radius:number,power:number,hue?:Parameters<typeof lamp>[5]];
-  function live(x:number,y:number,bulbs:Bulb[],draw:(g:CanvasRenderingContext2D,t:number,n:number,doors:Map<string,number>)=>void,extent?:StreetExtent,groundPass?:StreetLayer['groundPass']){
-    layers.push({x:x*2,y:y*2,extent,groundPass,paint(g,t,_doors,n=0){
+  function live(x:number,y:number,bulbs:Bulb[],draw:(g:CanvasRenderingContext2D,t:number,n:number,doors:Map<string,number>)=>void,cover?:Pick<StreetLayer,'extent'|'occluder'>,groundPass?:StreetLayer['groundPass']){
+    layers.push({x:x*2,y:y*2,...cover,groundPass,paint(g,t,_doors,n=0){
       g.save();
       g.translate(x*2,y*2);
       g.scale(2,2);
@@ -144,7 +144,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       g.drawImage(image,-half,-height,half*2,height+6);
       for(const shine of lights)shine(g,t,n);
       detail?.(g,t,n,doors);
-    },{halfWidth:half*2,above:height*2,below:12},
+    },streetCover(x*2,y*2,4*half,2*height,12,()=>image),
       shelterOptics(x*2,y*2,4*half,2*height,22,()=>image,12));
   }
   // Two equal pairs flank the sign pier. Both the painted frames and
@@ -324,10 +324,10 @@ export function publicSquares(c: CanvasRenderingContext2D) {
         g.beginPath();g.ellipse(i*10-35,3*Math.sin(i*9),1+p*4,.5+p*1.6,0,0,Math.PI*2);
         g.strokeStyle='rgba(196,255,255,'+.45*(1-p)+')';g.lineWidth=.4;g.stroke();
       }
-    },{halfWidth:112,above:22,below:22});
+    },{extent:{halfWidth:112,above:22,below:22}});
     live(cx,cy+d*rail,[[-72,-10,14,.86],[72,-10,14,.86]],g=>{
       koiRail(g,0);
-    },{halfWidth:156,above:32,below:6});
+    },{extent:{halfWidth:156,above:32,below:6}});
   }
   // The glasshouses face the same pedestrian street. Each rear hedge
   // stops before the next lane and each front fence opens at the door.
@@ -425,15 +425,14 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     coffeeStand(g,120,405);
   });
   for(const x of [91,149]){
-    patioTable(c,x,420);
+    elevation(x,429,18,22,[],g=>patioTable(g,x,420),(g,t)=>{
+      const {oval}=tools(g);
+      for(const u of [-4,4])for(let i=0;i<3;i++){
+        const p=(t*.65+i/3+u+40)%1;
+        oval(u+Math.sin(p*5+u),-12-7*p,.55+p,.9+p,'rgba(255,255,255,'+(.88*(1-p))+')');
+      }
+    });
     bed(c,x-13,446,26,2);
   }
-  live(120,420,[],(g,t)=>{
-    const {oval}=tools(g);
-    for(const x of [-33,-25,25,33])for(let i=0;i<3;i++){
-      const p=(t*.65+i/3+x+40)%1;
-      oval(x+Math.sin(p*5+x),-3-7*p,.55+p,.9+p,'rgba(255,255,255,'+(.88*(1-p))+')');
-    }
-  });
   return layers;
 }

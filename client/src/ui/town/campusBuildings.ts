@@ -1,3 +1,4 @@
+import { streetCover } from './trackedWalker';
 import { elevationCrop, streetOptics } from './streetOptics';
 import { streetDoor } from './automaticDoor';
 import { cityScale } from '../../art/town/cityScale';
@@ -143,7 +144,7 @@ export function campusBuildings():StreetLayer[]{
       x:x*cityScale.plan,y:y*cityScale.plan,
       groundPass:streetOptics(x*2,y*2,half*2,height,[[0,100,0]],shell,0,
         elevationCrop(half*2,width/2,height+pad,2*(site.walk-y))),
-      extent:{halfWidth:width,above:2*(height+pad)/groundPitch,below:2*pad/groundPitch},
+      ...streetCover(x*2,y*2,2*width,2*(height+pad),2*pad,shell,true),
       signBounds:room==='cafe'?[{x:x*2-14,y:y*2*groundPitch-56,width:28,height:28}]:[],
       paint(c,t,doors,n=0){
         const sprite=shell();

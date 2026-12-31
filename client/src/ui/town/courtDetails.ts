@@ -51,7 +51,6 @@ export function coffeeStand(c:C,x:number,y:number){
 
 export function patioTable(c:C,x:number,y:number){
   const {box,oval}=tools(c);
-  oval(x,y+5,16,5,'#40233944');
   for(const dx of [-13,13]){
     box(x+dx-4,y-4,8,10,'#4b3540');
     box(x+dx-3,y-3,6,7,'#297679');

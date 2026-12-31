@@ -17,7 +17,7 @@ import { ferryDecks, quayHeader, quayEnd } from './quayPlan';
 import { marinaLights, marinaExit, riverBridge, isLagoonPier, lagoonPier, lagoonHalfWidth, boardwalks, roads, railLanes, vehicleLanes } from './geography';
 import { roadClearance, track } from './streetTrack';
 import { zebras } from './yielding';
-import { resortDeck, resortSides, footbridges, stadiumCircuit, expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, terminalParking, avenues, shuttleRoad, terminalAccess } from './expansion';
+import { campusTables, resortDeck, resortSides, footbridges, stadiumCircuit, expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, terminalParking, avenues, shuttleRoad, terminalAccess } from './expansion';
 import { lamp } from './lamplight';
 import { lampPool } from './lampPool';
 import { shelters, stopBounds } from './transit';
@@ -153,6 +153,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     if(bikes.some(b=>x>=b.left-4 && x<=b.right+4 && cap<=b.y+3 && y+2>=b.y-3))return;
     if(wings.some(b=>x>=b.left && x<=b.right && y+2>=b.top && cap<=b.bottom))return;
     if(stops.some(b=>x+4>=b.left && x-4<=b.right && y+2>=b.top && cap<=b.bottom))return;
+    if(campusTables.some(([u,v])=>Math.abs(x-u)<18 && y+2>=v-12 && cap<=v+2))return;
     if(benches.some(([u,v])=>Math.abs(x-u/2)<12 && y+2>=v/2-10 && cap<=v/2+2))return;
     const head=y-(path?9:15);
     if(venues.some(area=>x>=area.left-5 && x<=area.right+5 &&

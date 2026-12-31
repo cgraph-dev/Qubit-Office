@@ -1,5 +1,5 @@
+import { streetCover } from './trackedWalker';
 import { farmStalls } from './reservePlan';
-import { groundPitch } from '../../art/town/projection';
 import { shelterOptics } from './streetOptics';
 import { lamp } from './lamplight';
 import { marketAisle, marketSites } from './southBeachPlan';
@@ -129,11 +129,7 @@ function stallImage(stall:Stall){
 export function stallLayer(stall:typeof marketCounters[number]):import('./frontage').StreetLayer {
   const {scale}=stall;
   const x=2*stall.x,y=2*stall.y,s=2*scale;
-  return {x,y,extent:{halfWidth:18*s,above:36*s,below:4*s},
-    occluder:{
-      get source(){return stallImage(stall);},
-      left:x-18*s,top:(y-36*s)*groundPitch,width:36*s,height:40*s*groundPitch,
-    },
+  return {x,y,...streetCover(x,y,36*s,36*s,4*s,()=>stallImage(stall)),
     groundPass:shelterOptics(x,y,36*s,36*s,24,()=>stallImage(stall),4*s),
     paint(c,t,_doors,n=0){
       c.save();

@@ -6,11 +6,28 @@ import { cityScale } from '../../art/town/cityScale';
 // World X and projected world Y, before camera translation and zoom.
 export type Occluder = {
   source: HTMLCanvasElement;
+  animatedSource?:(time:number)=>HTMLCanvasElement;
   left: number;
   top: number;
   width: number;
   height: number;
 };
+
+// Use the very same extent for camera culling and the followed pose.
+// Extents are unprojected world units, measured from the sorting point.
+// Upright sprites cancel pitch in their renderer, so convert their heights
+// back to ground units once here. Keep lazy canvases lazy until overlap.
+export function streetCover(x:number,y:number,width:number,above:number,below:number,
+  source:()=>HTMLCanvasElement,upright=false){
+  const pitch=upright?1:groundPitch;
+  return {
+    extent:{halfWidth:width/2,above:above*pitch/groundPitch,below:below*pitch/groundPitch},
+    occluder:{
+      get source(){return source();},
+      left:x-width/2,top:y*groundPitch-above*pitch,width,height:(above+below)*pitch,
+    },
+  };
+}
 
 // Keep a building at its actual height as the followed walker passes behind.
 // Only the intersection of solid facade pixels and the current pose gets ink.
@@ -30,7 +47,7 @@ export function walkerTrace() {
     alpha = opacity;
     covered = false;
   }
-  function behind(wall: Occluder){
+  function behind(wall: Occluder,time=0){
     if (!pose || alpha <= 0) return;
     const { width, height } = pose.canvas;
     const dx = wall.left-left, dy = wall.top-top;
@@ -43,15 +60,16 @@ export function walkerTrace() {
       g.imageSmoothingEnabled = false;
       covered = true;
     }
-    const glass = paneMask(wall.source);
+    const source=wall.animatedSource?.(time)??wall.source;
+    const glass = paneMask(source);
     if (glass) {
       g.save();
       g.translate(dx/size,dy/size);
-      g.scale(wall.width/(size*wall.source.width),wall.height/(size*wall.source.height));
+      g.scale(wall.width/(size*source.width),wall.height/(size*source.height));
       g.fill(glass);
       g.restore();
     }
-    g.drawImage(wall.source,dx/size,dy/size,wall.width/size,wall.height/size);
+    g.drawImage(source,dx/size,dy/size,wall.width/size,wall.height/size);
   }
   function paint(c: CanvasRenderingContext2D){
     if (!covered || !mask || !pose) return;

@@ -2758,7 +2758,7 @@ export function cityMap(
         const layer = layers[depth++];
         if(!visibleStreetLayer(layer,ox,oy,scale,groundY,canvas.width,canvas.height))continue;
         const visibleLayer = (approachPoint && layer.reveal?.(approachPoint)) ?? layer;
-        if (visibleLayer.occluder) trace.behind(visibleLayer.occluder);
+        if (visibleLayer.occluder) trace.behind(visibleLayer.occluder,clock);
         if(visibleLayer.patrolPadHidden)patrolPadHidden=true;
         streetMask ??= visibleLayer.streetMask;
         if (ambient.night > .01 && visibleLayer.streetCutout) cutouts.push(visibleLayer.streetCutout);

@@ -1,3 +1,4 @@
+import { streetCover } from './trackedWalker';
 import { elevationCrop, streetOptics } from './streetOptics';
 import { groundPitch } from '../../art/town/projection';
 import { commercialLots, passages, tradingRow } from "./commercialPlan";
@@ -111,7 +112,8 @@ export function passageLayers(): StreetLayer[] {
       }
     }
     return {
-      y: y * 2,
+      x:x*2, y:y*2,
+      ...streetCover(x*2,y*2,2*(w+12),2*height,4,()=>sprite,true),
       groundPass:streetOptics(x*2,y*2,w,height,[[0,100,0]],sprite,0,
         elevationCrop(w,w/2+6,height,28)),
       paint(ctx, t, _open, night = 0) {

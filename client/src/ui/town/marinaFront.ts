@@ -1,3 +1,4 @@
+import { streetCover } from './trackedWalker';
 import { elevationCrop, streetOptics } from './streetOptics';
 import { streetDoor } from './automaticDoor';
 import { roofGallery } from './blockDepth';
@@ -150,29 +151,34 @@ function clubhouse(c:C,{kind,half}:Club,time:number,night:number,open:number){
   for(let i=0;i<8;i++)box(-half+i*half/4,-22,half/4,3,i%2?cream:color);
 }
 
-// Sample the counter, door and striped valance once. The live door and
-// glass animation continue to render independently above the timber deck.
-function deckLight(site:Club){
-  const width=2*site.half;
-  const crop=elevationCrop(width,site.half,30,34);
-  const lower=()=>{
-    const tile=document.createElement('canvas');
-    tile.width=crop.width;
-    tile.height=crop.height;
-    const c=tile.getContext('2d')!;
-    c.scale(4,4);
-    c.translate(site.half,30);
-    clubhouse(c,site,0,0,0);
+// A single still of the entire clubhouse supplies both the silhouette
+// and the sill crop. Leave room for the watch gallery and pennant.
+function clubCover(site:Club){
+  const x=site.x*2,y=site.face*2;
+  const half=site.half+4, above=site.kind==='sailing'?74:42;
+  let tile:HTMLCanvasElement|undefined;
+  const shell=()=>{
+    if(!tile){
+      tile=document.createElement('canvas');
+      tile.width=half*8;
+      tile.height=(above+6)*4;
+      const c=tile.getContext('2d')!;
+      c.scale(4,4);
+      c.translate(half,above);
+      clubhouse(c,site,0,0,0);
+    }
     return tile;
   };
-  return streetOptics(site.x*2,site.face*2,width,site.kind==='sailing'?63:34,
-    [[0,100,0]],lower,0,{...crop,deckHalf:site.aisle*2});
+  const width=2*site.half;
+  const crop=elevationCrop(width,half,above,34);
+  return {x,y,...streetCover(x,y,half*4,2*above,12,shell),
+    groundPass:streetOptics(x,y,width,site.kind==='sailing'?63:34,
+      [[0,100,0]],shell,0,{...crop,deckHalf:site.aisle*2})};
 }
 
 export function marinaFronts():StreetLayer[]{
   return clubDecks.map(site=>({
-    x:site.x*2,y:site.face*2,groundPass:deckLight(site),
-    extent:{halfWidth:2*(site.half+4),above:site.kind==='sailing'?148:84,below:12},
+    ...clubCover(site),
     paint(c,t,doors,n=0){
       c.save();
       c.translate(site.x*2,site.face*2);
