@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O estádio ganhou coberturas curvas, tribuna de imprensa e bandeiras ao vento. O castelo e a capela têm novas torres. Na feira, a roda-gigante ganhou treliças e os balanços têm um pavilhão com acessos separados.
 - Na feira, quem passa em frente aos balanços agora usa uma alameda separada dos visitantes que vão de um brinquedo ao outro. O novo deque de madeira tem luzes e floreiras entre as plataformas.
 - Na feira, os visitantes agora circulam pelos lados da alameda entre a roda-gigante e os balanços. O carrossel e a barraca de argolas respeitam a profundidade de cada plataforma. Cercas, floreiras e árvores ao vento mostram a silhueta do personagem acompanhado.
 - Os bancos do cais e da ilha da marina agora têm o mesmo tamanho da área de assento. Estantes, floreiras, árvores e bancos dos jardins respeitam a passagem dos pedestres, com sombras e reflexos na chuva.
