@@ -2134,3 +2134,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Farm, lagoon and marina seating
 - Eight delta and six marina bench approaches now share gravel with their trails. The paired marker lights use the street glow pass after the night wash. Navigation and seat reservations are unchanged.
 - 144 focused tests passed across 10 suites. Client types, atlas syntax and production build passed. Local comparison at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/seatComparison.jpg (previous day, current day, current night) covers all 14 sites with simulated sessions. The served index and all 85 assets on port 4747 matched the staged build.
+
+### Firefly Woods and fairground
+- The outdoor forest excursion and its stone path now share gate, aisle and bench anchors. Fire layers sort at the front stones and share pulsing light. The fair return splits behind the central posts. Five benches have guide lights, and boarding decks share geometry with rain highlights. The projected wheel uses actual cabin positions.
+- Client types and production build passed. 168 tests in 12 focused suites passed, including a 48 s fair circuit at 30 Hz, forest visit and sampled redirects. Captured 14 locations in simulated sessions. Reviewed day/night and selected motion and rain frames. Local comparison in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/fairComparison.jpg shows earlier day, new day and new night. Index and all 85 assets on port 4747 matched the staged output.
