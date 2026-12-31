@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os jardins do castelo e do cemitério ganharam uma esfera armilar, velas, um relógio de sol e mosaico. Carpas nadam entre as flores do lago e as fogueiras têm brasas animadas.
 - O mapa de assentos do Qubit Stadium mostra a partida e o placar ao vivo. Escolha um setor pelo mapa, navegue pelos lugares com o teclado ou toque na arquibancada. A reserva continua ao recarregar a cidade.
 - O visitante mantém a bicicleta ao recarregar a cidade, desce para atravessar trechos a pé e volta a pedalar na próxima ciclovia. Os pedais param quando o personagem espera.
 - Bicicletas agora mostram as rodas na direção do trajeto, com pedais animados, sombras e faróis. Na chuva, os reflexos acompanham as rodas, as setas e os passageiros dos ônibus.
