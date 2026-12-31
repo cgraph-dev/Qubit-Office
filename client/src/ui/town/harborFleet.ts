@@ -1,10 +1,11 @@
+import {fairway} from './harborChannel';
 import { windowFrame } from './windowFrame';
 
 // Centres and horizontal limits use the same half-scale chart as the piers.
 export const sailings = [
-  ['tug', 45, 219, 884, 0.054, 1, 1.18, '#bd3738'],
+  ['tug', 45, 219, 864, 0.054, 1, 1.18, '#bd3738'],
   ['sloop', 1296, 208, 956, 0.062, 0, 1.38, '#f4b655'],
-  ['ferry', 1352, 306, 891, 0.073, 2, 1.39, '#218b96'],
+  ['ferry', 746, 912, fairway.axis, 0.032, 2, 1.39, '#218b96'],
   ['tug', 596, 97, 751, 0.102, 0.6, 0.96, '#e95839'],
   ['sloop', 54, 180, 959, 0.047, 3.8, 0.96, '#135b79'],
   ['ferry', 1472, 65, 726, 0.083, -1, 1.14, '#218b96'],

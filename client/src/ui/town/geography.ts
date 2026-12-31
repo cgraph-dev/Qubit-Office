@@ -1,3 +1,4 @@
+import {fairway} from './harborChannel';
 import { venueCurb } from "./parkingPlan";
 import { ferryDecks, quayEnd, quayHeader, quayWalks, quayPassage, shippingOffice } from './quayPlan';
 import { financeLink, marketBend } from './commercialPlan';
@@ -57,7 +58,7 @@ export const lightDeck={
 export const lagoonPosts=Array.from({length:Math.floor((lagoonPier[3]-lagoonPier[1])/16)},
   (_,i)=>lagoonPier[1]+16*(i+1));
 // The last two pairs are on the sand and grass of the southern bank.
-export const wetPosts=lagoonPosts.filter(y=>y<lagoonPier[3]-32);
+export const wetPosts=lagoonPosts.filter(y=>y<fairway.north-5);
 export function isLagoonPier(x:number,y:number,u:number,v:number){
   return x===lagoonPier[0] && y===lagoonPier[1] && u===lagoonPier[2] && v===lagoonPier[3];
 }

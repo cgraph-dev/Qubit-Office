@@ -9,7 +9,10 @@ export { estateBank, resortBank, tideBridges } from './gardenCoast';
 export const deltaShore=[
   // The farm is the inland neck of the western peninsula. Keep the
   // lighthouse inlet open and leave the central ferry basin clear.
-  'M100 1336 C62 1198 160 1164 248 1176 C304 1181 321 1154 312 1100 C296 1004 364 981 412 970 C472 956 516 960 554 1004 C628 1090 752 1012 764 906 Q776 844 750 816 H812 Q844 816 844 788 V764 H892 V788 Q892 816 924 816 H984 Q944 900 1016 982 C1136 1072 1328 974 1444 1044 Q1600 1072 1740 1016 Q1780 980 1832 958 L2032 888 Q2172 928 2192 838 L2216 780 '+estateBank+gardenBank+'Z',
+  'M100 1336 C62 1198 160 1164 248 1176 C304 1181 321 1154 312 1100 C296 1004 364 981 412 970 C472 956 516 960 554 1004 C628 1090 726 1010 798 976 C854 949 934 955 1016 982 C1136 1072 1328 974 1444 1044 Q1600 1072 1740 1016 Q1780 980 1832 958 L2032 888 Q2172 928 2192 838 L2216 780 '+estateBank+gardenBank+'Z',
+  // The market quay remains tied to the north bank. Its old land
+  // connection to the farm now ends in two elevated approaches.
+  'M750 816 H812 Q844 816 844 788 V764 H892 V788 Q892 816 924 816 H984 C983 845 915 849 870 849 C810 849 770 846 750 816Z',
   resortBank+' L2496 626 V856 L2744 970 Q2872 1048 2856 1164 Q2912 1260 2784 1340 L2692 1378 '+saltReturn+'Z',
 ];
 export const reedIslets=[[360,1348],[508,1284],[1936,1316],[2136,1292],[2192,1384]] as const;
@@ -63,7 +66,7 @@ export const millWalks=[
 export const orchardLane={from:936,to:1064,y:1488};
 export const farmLights=[
   [888,836],
-  ...[872,916,960,1004,1048,1120,1164].map(y=>[880,y]),
+  ...[976,1004,1048,1120,1164].map(y=>[880,y]),
   ...[992,1024,1072,1116,1160].map(y=>[2028,y]),
   [896,1206],[956,1206],[1268,1380],[1436,1380],[936,1502],[1064,1502],
 ];

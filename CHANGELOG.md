@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A balsa atravessa a baía até o mar aberto. Duas pontes iluminadas preservam o caminho do farol e as faixas de caminhada e bicicleta da fazenda.
 - O estádio recebe partidas de exibição entre visitas. A entrada envidraçada leva aos mil assentos numerados. O castelo e o cemitério ganharam novas proporções, iluminação e calçadas.
 - A feira ganhou luzes em outras atrações. Ciclistas, piloto de moto aquática e pescador usam moradores locais. Ajustamos as sombras, os reflexos, as rotas no porto, o voo das águias e o piso sob bancos e fogueira.
 - Na escola, a defesa pode interceptar passes rasteiros no futebol e passes quicados no basquete. A equipe que recupera a bola inicia o contra-ataque automaticamente.

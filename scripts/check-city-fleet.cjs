@@ -10,6 +10,7 @@ const path = require('node:path');
       stdin: {
         resolveDir: path.resolve(__dirname, '../client/src/ui/town'),
         contents: `
+ import {fairway,highDecks} from './harborChannel';
  import {track} from './streetTrack';
  import {freightHalfWidth,freightLanes,quayHeader,quayEnd} from './quayPlan';
  import {coastalPose,coastalLeg,project,hull,shuttle} from './yacht';
@@ -53,19 +54,28 @@ const path = require('node:path');
  dock.rect(lightDeck.left-2,lightDeck.top-4,lightDeck.right-lightDeck.left+4,lightDeck.bottom-lightDeck.top+6);
  for(const x of freightLanes)dock.rect(x-freightHalfWidth-2,quayHeader-6,2*freightHalfWidth+4,quayEnd-quayHeader+12);
  for(const [x,y,a,b] of boardwalks) {
-   const w=isLagoonPier(x,y,a,b)?lagoonHalfWidth+2:6;
+   if(isLagoonPier(x,y,a,b)){
+     dock.rect(x-lagoonHalfWidth-2,y-6,2*lagoonHalfWidth+4,fairway.north-y+6);
+     dock.rect(x-lagoonHalfWidth-2,fairway.south,2*lagoonHalfWidth+4,b-fairway.south+6);
+     continue;
+   }
+   const w=6;
    dock.rect(Math.min(x,a)-w,Math.min(y,b)-6,Math.abs(x-a)+2*w,Math.abs(y-b)+12);
  }
  for(const [x,y] of buoys) {
    dock.moveTo(x+10,y);
    dock.arc(x,y,10,0,Math.PI*2);
  }
+ // Both abutments must be solid. A hull can only pass under the clear span.
+ for(const {x,half} of highDecks)for(const y of [fairway.north,fairway.south])
+   dock.rect(x-half-5,y-5,2*half+10,12);
  const hits=new Set();
  let frames=0;
  for(const [i,r] of sailings.entries()){
    let prev=sailingAt(r,0);
-   for(let j=1;j<=1440;j++){
-     const now=sailingAt(r,j*Math.PI/720/r[4]),at=model(now.angle);
+   const samples=Math.max(1440,Math.ceil(4*r[2]+120));
+   for(let j=1;j<=samples;j++){
+     const now=sailingAt(r,j*2*Math.PI/samples/r[4]),at=model(now.angle);
      if(Math.cos(now.angle-prev.angle)<.98||Math.hypot(now.x-prev.x,now.y-prev.y)>2) hits.add('jump '+i);
      for(const [u,v] of outline){
        const [a,b]=at(u,v);

@@ -1,3 +1,4 @@
+import {fairway,paintHighDecks} from './harborChannel';
 import { gardenShoals, inletSamples } from './gardenCoast';
 import { deckLandings, deckRadius } from './deckProfile';
 import { bridgeBeacons, outletLight } from './alpineCrossings';
@@ -325,6 +326,7 @@ export function* buildDelta(){
   c.save();c.beginPath();c.rect(0,600,700,1100);c.rect(700,773,360,925);c.rect(1060,600,1820,1100);c.clip();
   const openings=new Path2D();openings.rect(0,600,2880,1084);
   for(const [left,y,right] of tideBridges)openings.rect((left+right)/2-38,y-17,76,34);
+  openings.rect(826,fairway.north,60,fairway.south-fairway.north);
   c.clip(openings,"evenodd");
   c.beginPath();c.rect(0,600,marinaSeam,1084);c.clip();
   // Weld the three travel widths one material at a time. Both terrain
@@ -345,7 +347,6 @@ export function* buildDelta(){
     hedge(c,x-13,y-11,x+13,y-11);
     gardenFence(c,x-14,x+14,y-7);
   }
-  paintCycleways(c,'delta');
   // Orchard windbreaks line the farm lane between the quay and the mill.
   for(const x of [814,902])for(let y=854;y<1160;y+=22){
     if(Math.abs(y-1088)>26)plant(x,y,.81+Math.sin(y)*.1,false);
@@ -439,7 +440,13 @@ export function* buildDelta(){
     c.fillStyle='#ebc38d';c.fillRect(1-half,4+2*j,2*half-2,1.6);
   }
   c.restore();
+  c.save();
+  c.beginPath();c.rect(380,760,100,260);
+  c.rect(398,fairway.north,68,fairway.south-fairway.north);c.clip('evenodd');
   pier(c,...lagoonPier);
+  c.restore();
+  paintHighDecks(c);
+  paintCycleways(c,'delta');
   const draw=yield* groundTiles(tile);
   return (ctx:C)=>{
     ctx.save();ctx.translate(0,1200);draw(ctx);ctx.restore();

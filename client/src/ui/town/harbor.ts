@@ -1,3 +1,4 @@
+import {channelLights} from './harborChannel';
 import { gardenBreakers, inletSurf, clubSurf, beaconSurf } from './gardenCoast';
 import { lakeReturns } from './alpineCrossings';
 import { lakeFrontage } from './stadiumPlan';
@@ -869,6 +870,7 @@ function* buildHarbor() {
     c.save();
     c.scale(2, 2);
     water(c, t);
+    harborFleet(c,t);
 
     c.restore();
     const view = c.getTransform();
@@ -904,7 +906,7 @@ function* buildHarbor() {
     if(visible(2188,622,2540,1518))inletSurf(c,t,night);
     if(visible(2480,1290,3550,1600))clubSurf(c,t,night);
     if(visible(3640,1250,4360,1610))beaconSurf(c,t,night);
-    harborFleet(c,t);
+    if(visible(398,832,894,974))channelLights(c,t,night);
     coastalYacht(c,t);
     drawTerrainFx(c, t);
     if(visible(1170,-980,1990,-310))riverLight(c,t,night);

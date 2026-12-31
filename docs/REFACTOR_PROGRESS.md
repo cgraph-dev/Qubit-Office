@@ -1971,3 +1971,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Use eight recruitable residents on bike and waterfront routes. Clear market swimmers, move eagle flights to the ridge and take two western vessels beyond the old clip. Add vehicle and facade lighting and reflections.
 - [x] Both TypeScript projects and 268 tests in 20 suites passed, including 1,000 seat centres and gate approaches. Browser hull checks found no contacts in 11,520 fleet and 2,760 coastal samples. Inspected selected Chrome day, night, rain and motion frames. Local evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor.jpg and outdoor.zip.
 - [ ] Physical touch input, live office handoffs and exhaustive overlap coverage remain unverified. Inner basin routes remain local loops.
+
+### Western ferry channel and spectator controls
+- [x] Open a continuous channel from the inner basin to western waters. Carry the lighthouse walk and farm cycleway across two raised decks. Keep bridge supports outside the ferry lanes and draw hulls and wakes under the decks.
+- [x] Both TypeScript projects and 149 tests in eight focused suites passed. Chrome checked 13,848 fleet and 2,760 coastal samples without groundings. Inspected approach, transit and night views. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/channel.zip and channel.jpg.
+- [x] Chrome demo desktop and emulated touch selected seats 1, 326, 750 and 1000 and cleared the reservation. Staged at the stadium entrance with two demo players.
+- [ ] Physical phones and live office sessions remain unverified. Only the through ferry uses the new channel. Other local boats retain local routes.

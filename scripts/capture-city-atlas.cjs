@@ -195,6 +195,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       if(campus==='west'){
         // Close views of the arts district and both station approaches.
         const views=[
+          ['farmSpan',856,908,1.56],['lagoonSpanWest',432,908,1.56],['crossBay',740,904,.48],
           ['midwayLights',309,-75,1.65],['midwaySign',336,-61,4],['shoreCrew',1743,861,4],['seaRider',634,868,3],
           ['westRun',0,903,1],['vacantBath',868,785,2],['grounds',2712,540,1.05],['portalStands',3296,-124,2.1],
           ['livePitch',3296,-348,.46],['firepit',526,-174,4],['cityShine',2000,356,1.3],['rider',city.cyclists(1)[0].x/2,city.cyclists(1)[0].y/2,4],
@@ -487,6 +488,15 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
             if(name.endsWith('Parking')||name==='airportWest'||name==='cityCourt')city.parking.advance(3,[]);
             c.reset();paint(x,y,t,'none',hour,z);
             frames[name+'-'+label]=canvas.toDataURL();
+            if((name==='farmSpan'||name==='lagoonSpanWest')&&label==='day'){
+              const route=town.sailings[2];
+              for(const dx of [-70,0,70]){
+                let t=0;
+                while(t<2*Math.PI/route[4] && Math.abs(town.sailingAt(route,t).x-x-dx)>1)t+=.05;
+                c.reset();paint(x,y,t,'none',hour,z);
+                frames[name+'-transit'+dx]=canvas.toDataURL();
+              }
+            }
             if((name==='ferryMain'||name==='ferryVilla')&&label==='day'){
               const start=name==='ferryMain'?28:12;
               for(const dt of [.5,2,3.5]){

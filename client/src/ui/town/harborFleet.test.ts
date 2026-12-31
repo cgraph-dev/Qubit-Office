@@ -23,3 +23,26 @@ it.each([8,12,15,20,34])('keeps projected cabin frames inside the %i unit wall',
     }
   }
 });
+
+it('takes the through ferry to open sea and back under both elevated decks',async()=>{
+  const {sailingAt,sailings}=await import('./harborFleet');
+  const {fairway,highDecks}=await import('./harborChannel');
+  const ferry=sailings[2];
+  const crossed=new Set<string>();
+  let ocean=false,basin=false,margin=Infinity;
+  for(let i=0;i<4096;i++){
+    const t=i*Math.PI*2/4096/ferry[4];
+    const p=sailingAt(ferry,t);
+    ocean ||= p.x < -100;
+    basin ||= p.x > 1500;
+    for(const {x,half} of highDecks){
+      if(Math.abs(p.x-x)>half+27*ferry[6])continue;
+      crossed.add(x+'/'+Math.sign(Math.cos(p.angle)));
+      margin=Math.min(margin,p.y-fairway.north,fairway.south-p.y);
+    }
+  }
+  expect(ocean&&basin).toBe(true);
+  expect(crossed.size).toBe(2*highDecks.length);
+  expect(margin).toBeGreaterThan(8*ferry[6]+7);
+  expect(fairway.clearance).toBeGreaterThan(33*ferry[6]);
+});
