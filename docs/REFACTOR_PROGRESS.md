@@ -2067,3 +2067,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - Linked Liora, Nils, Petra and Dax to the local resident roster. Search, follow, click targets and rendering use the same track positions even when the stadium starts outside the viewport. The follow caption reports lane, lap and speed.
 - Eight focused suites passed 133 checks, including lap crossings and removal during replay or after hiring. Both TypeScript projects, locale checks and client and server builds passed. Chrome demo via scripts/check-city-outdoor.cjs verified search and follow for 12 outdoor residents and profile clicks for all four runners. See ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/runners.jpg.
 - The local client served the staged index and all 85 bundle files byte for byte. Browser checks used mocked data with API requests blocked. No live hire or service restart was performed.
+
+### Stadium supporters
+- Home and away groups use the same seat positions and facing directions as the visitor. Groups react in sequence after goals and saves, with a clear area around the chosen seat. They are ambient characters and do not hold reservations or office identities.
+- The stadium and resident suites passed 52 tests including visitor clearance across all 1,000 seats. Client TypeScript and production build passed. Inspected selected day and night renders from scripts/capture-city-atlas.cjs at the bowl and both stands. See ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/crowd.jpg. Verified the staged index and all 85 assets against port 4747.

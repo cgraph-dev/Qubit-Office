@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O estádio ganhou torcidas que comemoram gols e defesas. Os torcedores deixam espaço ao redor do assento que você escolher.
 - Agora dá para buscar e seguir Liora, Nils, Petra e Dax na pista do estádio. Selecione um corredor para abrir seu perfil e acompanhar a raia, a volta e a velocidade.
 - Quatro atletas treinam na pista do estádio, com ritmos diferentes e largadas escalonadas. Na marina, os barcos ganharam novas cores, cabines, luzes de navegação e reflexos que acompanham as manobras.
 - O placar do estádio agora fica na tribuna, sem cobrir a pista. O gramado ganhou faixas cruzadas e sombras. As bolas rebatem nas traves e os chutes usam a mesma largura de gol que aparece em campo.
