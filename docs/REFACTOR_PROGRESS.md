@@ -2175,3 +2175,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - Fixed the browser probe that missed the current sprite draw call. Local desktop demo with 20 visitors on ten benches passed seating, release, separation and reverse booking. Each pair kept at least 16 world pixels of separation during measured departure frames. This was a staged demo, not live office activity.
 - 342 focused tests passed across 25 suites, including full-lap duck clearance and direct crossings in both directions. TypeScript and the client build passed. Port 4747 matched the staged index and all 85 assets.
 - Earlier day, current day and night views at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/lagComparison.jpg and seated pairs at lagSeats.jpg in the same folder. No release verdict.
+
+### Garden crossing and yacht club
+- Connected the two garden paths around a planted court, with a south spur to the bank. Checked every new walking segment and the eastbound shortcut. Added framed glass reflections, planting and threshold lighting at the club.
+- Reviewed day and night renders and moved the planters ahead of the veranda shadow. Earlier day, current day and night at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/gardComparison.jpg. Full frontage in gardNew/clubSteps-day.png alongside the comparison.
+- 356 tests passed across 26 focused suites. Client type check and production build passed. Port 4747 served the staged index and all 85 assets byte for byte. No release verdict.
