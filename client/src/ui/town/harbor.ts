@@ -1,3 +1,4 @@
+import {seatLighting} from './benchVerge';
 import {channelLights} from './harborChannel';
 import { gardenBreakers, inletSurf, clubSurf, beaconSurf } from './gardenCoast';
 import { lakeReturns } from './alpineCrossings';
@@ -828,6 +829,7 @@ function* buildHarbor() {
     const {half}=benchGeometry(bench);
     layers.push(streetBench(x,y,finish,half,1));
   }
+  for(const [x,y] of [...deltaBenches,...marinaBenches])layers.push(seatLighting(x,y));
   const paintSound=yield* buildSailHarbor(layers);
   const {paintSummit,saddleTrees}=yield* buildSummit(layers);
   layers.sort((a, b) => elevationSortKey((a.x ?? 0) / 2, (a.y ?? 0) / 2, a.y ?? 0) - elevationSortKey((b.x ?? 0) / 2, (b.y ?? 0) / 2, b.y ?? 0));

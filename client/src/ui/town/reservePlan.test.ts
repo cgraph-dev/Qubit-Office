@@ -338,3 +338,16 @@ it('keeps the inlet surf on the channel side of both banks and follows the orcha
   expect(Math.hypot(a.x-b.x,a.y-b.y)).toBeLessThan(3.1);
   expect(a.nx*b.nx+a.ny*b.ny).toBeGreaterThan(.99);
 });
+
+it('fits the delta and marina seat lights inside the gravel and outside the seating positions',async()=>{
+  const {seatMarkers,seatScale,seatWalk}=await import('./benchVerge');
+  const {harborSeats}=await import('./soundPlan');
+  for(const [x,y] of [...deltaSeats,...harborSeats]){
+    const [left,,right]=seatWalk(x,y);
+    for(const [u,v] of seatMarkers(x,y)){
+      expect(Math.abs(u-x)-1.6).toBeGreaterThan(7);
+      const end=u<x?left:right;
+      expect(Math.hypot(Math.abs(u-end)+1.6,Math.abs(v-y)+1)).toBeLessThan(23*seatScale/2);
+    }
+  }
+});

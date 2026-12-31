@@ -1,3 +1,4 @@
+import {floweringBack,marker,seatMarkers,seatScale,seatWalk} from './benchVerge';
 import { beaconShoals, clubShoals } from './gardenCoast';
 import { canopyClearance, fitsPlant } from './canopyClearance';
 import {bed} from '../../art/town/horticulture';
@@ -65,21 +66,11 @@ function club(c:C,t:number,night:number){
 }
 
 
-function harborGardens(c:C,layers:StreetLayer[]){
-  const stone=sidewalkStone(c);
+function harborGardens(c:C){
   c.save();
   for(const [x,y,,v] of harborBays){
-    c.beginPath();c.roundRect(x-12,y-6,24,12,2);
-    c.strokeStyle='#836343';c.lineWidth=1.5;c.stroke();
-    c.fillStyle=stone;c.fill();
-    // Flush amber guide lights sit outside the two seat positions.
-    for(const side of [-1,1]){
-      const u=x+side*10,v=y+4;
-      c.fillStyle=ink;c.fillRect(u-1.45,v-1,2.9,1.8);
-      c.fillStyle=cream;c.fillRect(u-1,v-.75,2,1);
-      layers.push({x:2*u,y:2*v,paint(){},glow(ctx,_t,night){
-        lamp(ctx,2*u,2*v,16,.86*night);
-      }});
+    for(const [u,v] of seatMarkers(x,y)){
+      marker(c,u,v);
     }
     // The two lookout loops narrow behind the bench. Keep flowers
     // inside the paving instead of extending a hedge onto the upper trail.
@@ -100,6 +91,7 @@ function harborGardens(c:C,layers:StreetLayer[]){
       }
     }else{
       hedge(c,x-9,y-9,x+9,y-9);
+      floweringBack(c,x,y-9,9);
       gardenFence(c,x-11,x+11,y-6);
     }
   }
@@ -177,11 +169,12 @@ export function* buildSailHarbor(layers:StreetLayer[]){
   // The north/south approaches are already part of harborApproaches.
   // Only the link from the garden and the cross-town trail need adding.
   const connectors=southLinks.filter(path=>path[0]!==path[2]);
-  const paths=[...harborTrails,...connectors];
+  const seats=harborBays.map(([x,y])=>seatWalk(x,y));
+  const paths=[...harborTrails,...connectors,...seats];
   const trail=trailPath(paths);
   joinedTrails(c,[
     {paths:[...harborApproaches,...connectors],scale:marinaScale},
-    {paths:harborSpurs,scale:.61},
+    {paths:harborSpurs,scale:.61},{paths:seats,scale:seatScale},
   ]);
   const room=canopyClearance(c,[
     {path:trail,radius:11},{path:harborPlantBuffer(),radius:1,solid:true},
@@ -242,7 +235,7 @@ export function* buildSailHarbor(layers:StreetLayer[]){
     bed(c,x-16,1170,32,x<3600?1:0);
     gardenFence(c,x-58,x+58,1175);
   }
-  harborGardens(c,layers);
+  harborGardens(c);
   boardwalk(c);
   // The garden rails stop outside both door approaches and the seat lane.
   for(const [left,right] of [[3026,3084],[3124,3182]]){

@@ -416,6 +416,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['upperJoin',1240,-948,1.7],['saddleWest',2000,-540,.84],['windbreak',2560,-870,1],
           ['ridgeGates',448,-699,1.29],['ridgePorch',322,-711,3.8],['ridgeOrchard',568,-662,2.4],
           ['deerWatch',488,-931,2.95],['deerWest',416,-945,2.4],['deerEast',566,-949,2.4],
+          ['lagoonNorth',272,1204,2.4],['lagoonSouth',536,1452,2.4],['millSeat',900,1440,2.4],['fieldSeat',1344,1188,2.4],['orchardSeat',1392,1492,2.4],['palmSeat',1920,1452,2.4],['channelLanding',2296,1168,2.4],['westClubBench',2952,1420,2.4],['northSeat',3160,1380,2.4],['westLoop',3376,1488,2.4],['eastSeatLoop',3784,1492,2.4],['beaconSeat',4104,1364,2.4],['capeSeat',4236,1272,2.4],
           ['fallsHead',1125,-1290,2.1],['fallsFoot',1112,-1164,2.2],['iceBowl',1214,-1064,.88],['icePeak',1108,-1604,.87],['icePines',932,-1220,1.52],['iceTrail',1210,-866,1.5],
           ['iceSpan',1300,-804,2.6],['lowerSpan',1264,-640,2.6],['dungeonToe',1712,-906,1.22],['caveToe',816,-968,1.2],
           ['summitLookout',1124,-920,2.2],

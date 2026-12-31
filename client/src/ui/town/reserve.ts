@@ -1,3 +1,4 @@
+import {floweringBack,marker,seatMarkers,seatScale,seatWalk} from './benchVerge';
 import {fairway,paintHighDecks} from './harborChannel';
 import { gardenShoals, inletSamples } from './gardenCoast';
 import { deckLandings, deckRadius } from './deckProfile';
@@ -270,7 +271,8 @@ export function* buildDelta(){
     if(p===millWalks[2]||p===millWalks[3])return p.slice(0,4);
     return p;
   });
-  const walk=trailPath([...paths,...bayStems]);
+  const seats=deltaBays.map(({x,y})=>seatWalk(x,y));
+  const walk=trailPath([...paths,...bayStems,...seats]);
   // These decks are painted after the delta canopy. Reserve the actual
   // span plus the piles and the outer shadow, including the farm crossing.
   const borders=new Path2D();
@@ -348,20 +350,14 @@ export function* buildDelta(){
   // Weld the three travel widths one material at a time. Both terrain
   // caches now use the same grain seed and spacing on the shared link.
   joinedTrails(c,[
-    {paths,scale:.74},{paths:bayStems,scale:.74},{paths:[gardenLink],scale:marinaScale},
+    {paths,scale:.74},{paths:bayStems,scale:.74},{paths:seats,scale:seatScale},{paths:[gardenLink],scale:marinaScale},
   ]);
   c.restore();
-  for(const {x,y,offset} of deltaBays){
-    c.fillStyle='#50423342';
-    c.beginPath();c.roundRect(x-13,y-5,28,14,4);c.fill();
-    for(const [inset,tone] of [[0,'#70513c'],[1,'#f8deb0'],[2,'#d7ad79']] as const){
-      c.fillStyle=tone;c.beginPath();
-      c.roundRect(x-14+inset,y-7+inset,28-2*inset,14-2*inset,4-inset);c.fill();
-    }
-    // An open threshold to the paired walking cells.
-    c.fillStyle='#d7ad79';c.fillRect(x-offset-2,y+4,2*offset+4,3);
+  for(const {x,y} of deltaBays){
     hedge(c,x-13,y-11,x+13,y-11);
+    floweringBack(c,x,y-11,13);
     gardenFence(c,x-14,x+14,y-7);
+    for(const [u,v] of seatMarkers(x,y))marker(c,u,v);
   }
   // Orchard windbreaks line the farm lane between the quay and the mill.
   for(const x of [814,902])for(let y=854;y<1160;y+=22){
