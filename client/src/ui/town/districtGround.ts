@@ -98,7 +98,7 @@ export function districtGround(layers: StreetLayer[]) {
   layers.push(memorialGarden(g));
   layers.push({
     y: 704,
-    paint(c, t, _doors, night) {
+    paint(c, t, _doors, night, _drill, _visitors, _zoo, _theme, _lift, _bypass, _hour, outdoor) {
       const m = c.getTransform();
       c.save();
       c.scale(2, 2);
@@ -106,7 +106,7 @@ export function districtGround(layers: StreetLayer[]) {
       if (2320 * m.a + m.e <= c.canvas.width) {
         districtLife(c, t, night ?? 0);
         raceDay(c,t,night??0);
-        southBeachLife(c,t,night??0);
+        southBeachLife(c,t,night??0,outdoor);
       }
       c.restore();
     },

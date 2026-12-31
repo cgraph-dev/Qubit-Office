@@ -58,7 +58,14 @@ export const footballNames = [
   ['Lara','Timo','Ines','Enzo','Faye','Bram','Zara','Ivo','Nora','Rafa','Mira'],
   ['Kian','Cora','Haris','Yara','Dion','Fern','Otto','Yuki','Malik','Suri','Glen'],
 ] as const;
-export const outdoorNames = [...streetNames,...trackNames,...footballNames.flat()] as const;
+// Four doubles matches. The fifth visitor watches from the sideline.
+export const volleyNames = [
+  ['Isla','Tariq','Noemi','Pablo','Cass'],
+  ['Andre','Asha','Oscar','Inez','Ruben'],
+  ['Sofia','Hector','Yasmin','Jasper','Mabel'],
+  ['Dario','Freya','Joel','Keiko','Soren'],
+] as const;
+export const outdoorNames = [...streetNames,...trackNames,...footballNames.flat(),...volleyNames.flat()] as const;
 export const regulars = [
   ['Pia', 'court'], ['Kai', 'court'], ['Jo', 'football'], ['Luis', 'football'],
   ['Bea', 'pingpong'], ['Sam', 'pingpong'], ['Nia', 'pool'], ['Tara', 'beach'],
@@ -72,5 +79,6 @@ export const regulars = [
   ['Belle', 'court'], ['Alexis', 'football'],
   ...streetNames.map((name,i)=>[name,i<6?'park':i===6?'marina':'port'] as const),
   ...[...trackNames,...footballNames.flat()].map(name=>[name,'stadium'] as const),
+  ...volleyNames.flat().map(name=>[name,'beach'] as const),
 ] as const;
 export const recruits = [...residents, ...regulars];

@@ -6,7 +6,8 @@ import { deckThreshold } from './deckThreshold';
 import {channelSpan} from './stadiumPlan';
 import {deckBounds} from './deckProfile';
 import { streetProp } from './streetProps';
-import { appearanceFromSeed, characterSprite } from '../../art';
+import { beachSquads, beachPlayerScale } from './beachSquads';
+import { characterSprite } from '../../art';
 import { groundPitch } from '../../art/town/projection';
 import { lamp } from '../../art/town/lamp';
 import { volleyball } from './volleyball';
@@ -801,7 +802,7 @@ export function coastalWaves(c:C,t:number){
   c.restore();
 }
 
-export function southBeachLife(c:C,t:number,night:number){
+export function southBeachLife(c:C,t:number,night:number,outdoor?:ReadonlySet<string>){
   const view=c.getTransform();
   if(!visible(c,0))return;
   if(visible(c,1200)){
@@ -837,9 +838,10 @@ export function southBeachLife(c:C,t:number,night:number){
       c.restore();
     }
     c.scale(scaleX,1);c.translate(-originX,-originY);
-    volleyball(c,age,.83,(u,v,pose,dir,player,lean,groundY)=>{
-      const seed=typeof player==='number'?player:player.seed;
-      const s=characterSprite({appearance:appearanceFromSeed(seed+17*i),pose,dir,frame:Math.floor(age*8)%4});
+    volleyball(c,age,beachPlayerScale,(u,v,pose,dir,_player,lean,groundY,slot)=>{
+      const member=beachSquads[i][slot];
+      const appearance=outdoor && !outdoor.has(member.id) ? member.reserve : member.look;
+      const s=characterSprite({appearance,pose,dir,frame:Math.floor(age*8)%4});
       c.save();
       c.translate(originX,originY);c.scale(1/scaleX,1);
       const px=(u-originX)*scaleX,py=groundY-originY;

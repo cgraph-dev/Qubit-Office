@@ -46,9 +46,37 @@ export function volleyAt(seconds: number, size: number, long = false, pattern = 
   return { x, y, x0, y0, leg, u };
 }
 
+// Render and hit testing use the same positions, even for offscreen courts.
+export function volleyActors(age:number,height:number,fanX:number,
+  actor:(x:number,y:number,pose:Pose,dir:Dir,slot:number,lean:number,groundY:number)=>void){
+  const {elapsed,pattern,long}=setAt(age);
+  const {touches}=rallies[pattern];
+  const {x,leg,u}=volleyAt(elapsed,height,long,pattern);
+  const scored=elapsed>=5;
+  // A courtside fan stays outside the west boundary and the landing zone.
+  actor(fanX, 134, scored ? 'cheer' : 'stand', 'right', 4, 0, 134);
+  for (const slot of [1, 2, 3, 0]) {
+    const [px, py] = lanes[slot];
+    const front = slot === 0 || slot === 3;
+    const move = Math.sin(Math.PI * u);
+    const dig = !scored && (touches[1] === slot || touches[3] === slot)
+      ? Math.max(0, 1 - Math.abs(elapsed - (touches[1] === slot ? 1 : 3)) / .36) : 0;
+    const spike = touches[4] === slot && elapsed > 3;
+    const contact = touches[leg] === slot ? 1 - u : touches[leg + 1] === slot && leg < 4 ? u : 0;
+    const lift = (spike ? 12 : 5) * Math.max(0, (contact - .72) / .28) * (1 - dig);
+    const chaser = leg === 4 && !front && (slot === (long || pattern === 0 ? 2 : 1));
+    const chase = chaser ? Math.sin(Math.PI * Math.min(1, (elapsed - 4) / 2)) : 0;
+    const pxNow = px + (x - px) * move * .25 + chase * (long || pattern === 0 ? -13 : 11);
+    const pyNow = py - lift + (front ? -9 : 6) * move + chase * 10;
+    const pose = scored ? front !== long ? 'cheer' : 'stand' : lift ? 'raise_hand' : 'run';
+    const lean = (slot % 2 ? -1 : 1) * (.5 * dig + .32 * chase);
+    actor(pxNow, pyNow, dig ? 'use' : pose, front ? 'up' : 'down', slot, lean, pyNow + lift);
+  }
+}
+
 export function volleyball(
   c: CanvasRenderingContext2D, age: number, height: number,
-  actor: (x: number, y: number, pose: Pose, dir: Dir, player: AgentInfo | number, lean: number, groundY: number) => void,
+  actor: (x: number, y: number, pose: Pose, dir: Dir, player: AgentInfo | number, lean: number, groundY: number, slot: number) => void,
   near?: AgentInfo, far?: AgentInfo, projection?: {pitch:number;boardX:number;boardY:number;fanX:number},
 ) {
   const pitch=projection?.pitch??1;
@@ -65,26 +93,10 @@ export function volleyball(
     c.fillStyle='rgba(75,42,45,'+(.35-.2*spread)+')';
     c.beginPath();c.ellipse(x,ground,5+2*spread,1.8,0,0,Math.PI*2);c.fill();
   }
-  // A courtside fan stays outside the west boundary and the landing zone.
-  actor(projection?.fanX ?? 17, 134, scored ? 'cheer' : 'stand', 'right', 9120, 0, 134);
-  for (const slot of [1, 2, 3, 0]) {
-    const [px, py] = lanes[slot];
-    const front = slot === 0 || slot === 3;
+  volleyActors(age,height,projection?.fanX ?? 17,(px,py,pose,dir,slot,lean,ground)=>{
     const guest = slot === 0 ? near : slot === 1 ? far : undefined;
-    const move = Math.sin(Math.PI * u);
-    const dig = !scored && (touches[1] === slot || touches[3] === slot)
-      ? Math.max(0, 1 - Math.abs(elapsed - (touches[1] === slot ? 1 : 3)) / .36) : 0;
-    const spike = touches[4] === slot && elapsed > 3;
-    const contact = touches[leg] === slot ? 1 - u : touches[leg + 1] === slot && leg < 4 ? u : 0;
-    const lift = (spike ? 12 : 5) * Math.max(0, (contact - .72) / .28) * (1 - dig);
-    const chaser = leg === 4 && !front && (slot === (long || pattern === 0 ? 2 : 1));
-    const chase = chaser ? Math.sin(Math.PI * Math.min(1, (elapsed - 4) / 2)) : 0;
-    const pxNow = px + (x - px) * move * .25 + chase * (long || pattern === 0 ? -13 : 11);
-    const pyNow = py - lift + (front ? -9 : 6) * move + chase * 10;
-    const pose = scored ? front !== long ? 'cheer' : 'stand' : lift ? 'raise_hand' : 'run';
-    const lean = (slot % 2 ? -1 : 1) * (.5 * dig + .32 * chase);
-    actor(pxNow, pyNow, dig ? 'use' : pose, front ? 'up' : 'down', guest ?? 9100 + slot, lean, pyNow + lift);
-  }
+    actor(px,py,pose,dir,guest ?? (slot===4?9120:9100+slot),lean,ground,slot);
+  });
   // Keep the original court coordinates for the actors. Undo the
   // ground projection for upright digits, circular effects and the ball.
   c.save();

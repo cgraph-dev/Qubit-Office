@@ -23,10 +23,10 @@ it('gives each destination a distinct recruit with a walkable round trip in both
 
 
 it('keeps regulars out of live matches, replay and the cast after hiring', () => {
-  expect(new Set(recruits.map(([name]) => name.toLowerCase())).size).toBe(118);
+  expect(new Set(recruits.map(([name]) => name.toLowerCase())).size).toBe(138);
   const local = localVisits();
   local.sync(new Set(), false);
-  expect(local.outdoor.size).toBe(34);
+  expect(local.outdoor.size).toBe(54);
   expect(local.players.get('resident/Pia')).toBe(local.visible.get('court')![0]);
   expect(local.players.has('resident/Rhea')).toBe(false);
   const basketball = local.stage('court', 4);
@@ -311,4 +311,44 @@ it('registers offscreen football positions even if the stadium paint pass is cul
   expect(feet.size).toBe(22);
   expect(feet.get('resident/Lara')).toMatchObject(exhibitionAt(45).players[0]);
   expect(feet.get('resident/Glen')).toMatchObject(exhibitionAt(45).keepers[1]);
+});
+
+it('tracks both teams and the sideline visitor per beach match without duplicate resort guests',async()=>{
+  const {beachSquads,registerVolleyResidents}=await import('./beachSquads');
+  const {volleyLayout,volleySessions}=await import('./southBeachPlan');
+  const local=localVisits();
+  local.sync(new Set(),false);
+  const feet=new Map<string,{x:number;y:number}>();
+  expect(beachSquads).toHaveLength(volleySessions.length);
+  for(const squad of beachSquads){
+    expect(squad).toHaveLength(5);
+    expect(squad[0].look.top).toBe(squad[3].look.top);
+    expect(squad[1].look.top).toBe(squad[2].look.top);
+    expect(squad[0].look.top).not.toBe(squad[1].look.top);
+    for(const {id} of squad)expect(local.players.has(id)).toBe(false);
+  }
+  for(const t of [0,.5,1,2.4,4,5,6,149.99,150,630]){
+    feet.clear();
+    registerVolleyResidents(t,local.outdoor,feet);
+    expect(feet.size).toBe(20);
+    for(const [i,squad] of beachSquads.entries()){
+      for(const {id} of squad){
+        const {x,y}=feet.get(id)!;
+        expect(Math.abs(x/2-volleySessions[i].x)).toBeLessThan(50);
+        expect(Math.abs(y/2-volleyLayout.y)).toBeLessThan(70);
+      }
+    }
+  }
+  const last=feet.get('resident/Soren');
+  feet.clear();
+  local.sync(new Set(['Isla','Cass']),false);
+  registerVolleyResidents(630,local.outdoor,feet);
+  expect(feet.size).toBe(18);
+  expect(feet.get('resident/Soren')).toEqual(last);
+  expect(feet.has('resident/Isla')).toBe(false);
+  expect(feet.has('resident/Cass')).toBe(false);
+  feet.clear();
+  local.sync(new Set(),true);
+  registerVolleyResidents(630,local.outdoor,feet);
+  expect(feet.size).toBe(0);
 });

@@ -37,7 +37,7 @@ export type StreetLayer = {
   x?: number;
   y: number;
   paint: (c: C, time: number, openings: Map<string, number>, night?: number, drill?: number,
-    visitors?: ReadonlyMap<string, WindowVisit>, zooAge?: number, theme?: SeasonalTheme, fireLift?: number, bypass?: boolean, hour?: number) => void;
+    visitors?: ReadonlyMap<string, WindowVisit>, zooAge?: number, theme?: SeasonalTheme, fireLift?: number, bypass?: boolean, hour?: number, outdoor?: ReadonlySet<string>) => void;
 };
 
 // Authored coordinates are half world units. Cache each silhouette separately so

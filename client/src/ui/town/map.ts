@@ -1,5 +1,6 @@
 import {cyclistFeet} from './cycling';
 import {fleetLight} from './vehicles';
+import { registerVolleyResidents } from './beachSquads';
 import {crew, waterCrew} from './outdoorCrew';
 import { pickStadiumSeat } from './stadiumPicker';
 import { tideTraffic } from "./tideGates";
@@ -2732,6 +2733,7 @@ export function cityMap(
     if (draw && classic) for (const [x, y] of classicPlaza) plazaSeat(c, x, y);
     const riders=draw&&cyclists?cyclists(clock).filter(p=>regular.outdoor.has(crew[p.rider].id)):[];
     for(const rider of riders)activeFeet.set(crew[rider.rider].id,cyclistFeet(rider));
+    if(draw&&!classic)registerVolleyResidents(clock,regular.outdoor,activeFeet);
     if(draw&&!classic)for(const p of waterCrew(clock))if(regular.outdoor.has(p.id))activeFeet.set(p.id,p);
     const vehicleLight=fleetLight(ambient.solar);
     const traffic = draw && passingCars ? streetTraffic(passingCars(), scheduled, {
@@ -2791,7 +2793,7 @@ export function cityMap(
         if(visibleLayer.patrolPadHidden)patrolPadHidden=true;
         streetMask ??= visibleLayer.streetMask;
         if (ambient.night > .01 && visibleLayer.streetCutout) cutouts.push(visibleLayer.streetCutout);
-        visibleLayer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge, streetTheme, fireLift, bypass, ambient.hour);
+        visibleLayer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge, streetTheme, fireLift, bypass, ambient.hour, regular.outdoor);
       }
     }
     const pendingCaptions: StreetCaption[] = [];
@@ -2871,7 +2873,7 @@ export function cityMap(
       const pin = hostPins.get(person.id)!;
       const feet = activeFeet.get(person.id);
       if (feet) {
-        positionPin(pin, feet.x, feet.y, site === 'pool' || site === 'park' || site === 'stadium');
+        positionPin(pin, feet.x, feet.y, regular.outdoor.has(person.id) || site === 'pool' || site === 'park' || site === 'stadium');
         continue;
       }
       const group = activities.includes(site) ? undefined : localGuests(site);
