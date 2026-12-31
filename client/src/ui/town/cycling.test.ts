@@ -94,3 +94,25 @@ it('projects both tire contacts and the tracked saddle on the same axis in four 
     if(!ride)expect(seat.y).toBe(0);
   }
 });
+
+it('charges ride and walk time separately on either side of a dismount, including slow frames',async()=>{
+  const {advanceBikeTrip,travelDistance}=await import('./yielding');
+  const lane=(x:number,y:number,u:number)=>u<=16?0:undefined;
+  for(const fps of [4,20,60,120]){
+    const p={x:0,y:0,route:[8,0,16,0,24,0,32,0,40,0]};
+    for(let i=0;i<fps/4;i++)advanceBikeTrip(p,1/fps,lane);
+    expect(p.x).toBeCloseTo(30);
+    expect(travelDistance(p)).toBeCloseTo(30);
+    advanceBikeTrip(p,0,lane);
+    expect(travelDistance(p)).toBeCloseTo(30);
+  }
+});
+
+it('stops at a newly held edge without spending leftover riding time',async()=>{
+  const {advanceBikeTrip,travelDistance}=await import('./yielding');
+  const p={x:0,y:0,route:[0,8,0,16,0,24,0,32]};
+  expect(advanceBikeTrip(p,.25,()=>0,q=>q.route[1]===16)).toBe('down');
+  expect(p.y).toBe(8);
+  expect(travelDistance(p)).toBe(8);
+  expect(p.route).toEqual([0,16,0,24,0,32]);
+});

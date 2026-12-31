@@ -10,7 +10,28 @@ type Pedestrian = Point & { route: number[] };
 // Move at most one cell per substep so each crossing and gate is checked.
 // Footfall phase belongs to distance travelled, including short steps at a turn.
 const strides = new WeakMap<Pedestrian, number>();
-export const strideFrame = (p:Pedestrian) => Math.floor((strides.get(p) ?? 0) / 4.4);
+export const travelDistance = (p:Pedestrian) => strides.get(p) ?? 0;
+export const strideFrame = (p:Pedestrian) => Math.floor(travelDistance(p) / 4.4);
+
+// Charge elapsed time to each edge separately. A slow frame can leave a
+// protected lane, walk across a junction and reach another lane.
+export function advanceBikeTrip(p:Pedestrian,dt:number,
+  lane:(x:number,y:number,u:number,v:number)=>number|undefined,hold?:(p:Pedestrian)=>boolean){
+  let remaining=Math.min(.25,Math.max(0,dt));
+  let facing:ReturnType<typeof walkStep>='down';
+  while(p.route.length){
+    const [u,v]=p.route;
+    const distance=Math.hypot(u-p.x,v-p.y);
+    const speed=lane(p.x,p.y,u,v)===undefined?96:96*1.6;
+    const step=Math.min(distance,speed*remaining);
+    const before=p.route.length;
+    facing=walkStep(p,step,hold);
+    if(p.route.length===before)break;
+    remaining-=step/speed;
+    if(remaining<=1e-8||!p.route.length||hold?.(p)||entersCrossing(p))break;
+  }
+  return facing;
+}
 export function advanceWalker(p: Pedestrian, dt: number, controlled = false, hold?: (p: Pedestrian) => boolean) {
   // Match the city clock's 250 ms ceiling. A slow display can span several
   // cells, but traffic granted permission only for the original next cell.

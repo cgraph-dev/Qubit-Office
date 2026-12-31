@@ -91,7 +91,7 @@ import { rescue } from './rescue';
 import { birdSeat, birdWalks, sparrows } from './courtyards';
 import { activityDuration, admitVisitors, benchRotation, canJoin, releaseVisitor, type Activity } from './activities';
 import { stationWarning } from './railSchedule';
-import { crossingDepth, crossingOffset, strideFrame, advanceWalker, queueEntrances, queuePlatforms, queueWalkers } from './yielding';
+import { crossingDepth, crossingOffset, strideFrame, advanceWalker, advanceBikeTrip, travelDistance, queueEntrances, queuePlatforms, queueWalkers } from './yielding';
 import { gateQueue, throughDoor, stairPose, thresholdSeconds, turnOnSteps } from './gateQueue';
 import { ridgeBenches } from './ridge';
 import { flights } from './ridgeWildlife';
@@ -1341,7 +1341,7 @@ export function cityMap(
   // Keep the current stride and reservation intact on an unreachable click.
   // The route array belongs to one trip. A click, bus reservation or
   // replacement itinerary changes its identity and ends cycling immediately.
-  let bikeTrip: number[] | undefined;
+  let bikeTrip = restore?.bike && !classic ? me.route : undefined;
   function walkTo(p: ReturnType<typeof walker>, x: number, y: number, radius: number, bike=false) {
     const stop = network.nearestWalkable(Math.round(x / 8), Math.round(y / 8), radius);
     if (!stop) return;
@@ -1654,7 +1654,7 @@ export function cityMap(
     life.flush();
     if(parent.open) saveCity({classic,zoom,cx,cy,clock,labels:world.classList.contains('labels'),
       walkers:locals.map(({name,target,person:p,recent})=>({name,target,recent,x:p.x,y:p.y,route:p.route,entered:p.entered,pause:p.pause,outside:p.outside,visits:p.visits})),
-      x:safePosition()[0],y:safePosition()[1],route:me.route.slice(2),dir:me.dir,venue:map.dataset.visiting});
+      x:safePosition()[0],y:safePosition()[1],route:me.route.slice(2),bike:me.route===bikeTrip && me.route.length>2,dir:me.dir,venue:map.dataset.visiting});
   }
   window.addEventListener('pagehide',persist);
 
@@ -3251,8 +3251,9 @@ export function cityMap(
           p.y = p.route.at(-1)!;
           p.route = [];
         } else {
-          const riding=p===me && p.route===bikeTrip && bay.bikeNetwork.lane(p.x,p.y,p.route[0],p.route[1])!==undefined;
-          p.dir = advanceWalker(p, riding ? dt*1.6 : dt, p === me, hold);
+          p.dir = p===me && p.route===bikeTrip
+            ? advanceBikeTrip(p,dt,bay.bikeNetwork.lane,hold)
+            : advanceWalker(p,dt,p===me,hold);
           p.walk = true;
         }
       }
@@ -3303,19 +3304,27 @@ export function cityMap(
       const carrying = received || delivery === 2 ? 'papers' : delivery === 1 ? 'box' : undefined;
       const stairs = doorstep && !quiet.checked ? stairPose(entry) : undefined;
       const opacity = crossingDoor ? p.doorAlpha : stairs?.alpha ?? 1 - entry;
-      const lane=p===me && p.route===bikeTrip && p.route.length
+      const cycling=p===me && p.route===bikeTrip && p.route.length>0;
+      const lane=cycling
         ? bay.bikeNetwork.lane(p.x,p.y,p.route[0],p.route[1]) : undefined;
+      const verticalRide=cycling && p.x===p.route[0];
+      const ride=cycling?{vertical:verticalRide,dir:(verticalRide?p.route[1]-p.y:p.route[0]-p.x)<0?-1:1,
+        ride:lane!==undefined,pedal:travelDistance(p)/9}:undefined;
+      const riderOffset=ride && bikePose(ride).seat;
+      if(p===me){
+        const mode=ride ? ride.ride ? "cycling" : "pushing" : p.walk ? "walking" : "idle";
+        if(map.dataset.travel!==mode)map.dataset.travel=mode;
+      }
       const sprite = characterSprite({
         appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
         held: errand ? errand.held : carrying ?? outing?.held,
-        dir: spot?.stadium ? grandstand[spot.stadium-1].dir : swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? singleFacing.get(resting) ?? 'down' : p.dir),
+        dir: ride ? (ride.vertical ? ride.dir<0?'up':'down' : ride.dir<0?'left':'right') : spot?.stadium ? grandstand[spot.stadium-1].dir : swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? singleFacing.get(resting) ?? 'down' : p.dir),
         seated: lane!==undefined || !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait',
         pose: lane!==undefined ? 'sit' : swing || react || (hello && !quiet.checked) ? 'raise_hand' : errand ? errand.pose : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
         frame: stairs?.frame ?? (p.walk ? strideFrame(p) : Math.floor(clock * (outing?.pose === 'walk' ? 9 : 2))),
       });
-      const verticalRide=lane!==undefined && p.x===p.route[0];
       const exitOffset = resting ? 0 : marinaExit.offset(p);
-      const x = verticalRide ? lane : resting
+      const x = verticalRide && lane!==undefined ? lane : resting
           ? resting[0] + (spot?.side ?? 0) * benchGeometry(resting).offset
           : Math.round(p.x + exitOffset + (classic ? 0 : crossingOffset(p)) + (outing?.x ?? doorstep?.x ?? 0) + (phase === 'waiting' && !yacht ? p.curbOffset : 0)),
         y = (verticalRide ? undefined : lane) ?? resting?.[1] ?? Math.round(depthOf(p) + (phase === 'waiting' && yacht ? pierOffset(trip, p.curbOffset) : 0) + (outing?.y ?? doorstep?.y ?? 0) - (stairs ? stairs.rise / pitch : entry * 10));
@@ -3330,7 +3339,7 @@ export function cityMap(
         c.translate(-x, -y);
         c.imageSmoothingEnabled = scale < 1;
       }
-      if(lane===undefined)contact(c, x, y);
+      if(!ride)contact(c, x, y);
       if (outing?.pose === 'wait' && p.outside === 'forest') {
         c.fillStyle = '#ffdeaa';
         c.fillRect(x - 15, y - 4, 30, 9);
@@ -3352,9 +3361,8 @@ export function cityMap(
           c.fillRect(x + 6 + i, y - 4 - (i % 3) * 1.5, 2, 2);
         }
       }
-      if(lane!==undefined){
-        const ride={vertical:verticalRide,dir:(verticalRide?p.route[1]-p.y:p.route[0]-p.x)<0?-1:1,ride:true,pedal:clock*7};
-        const {seat}=bikePose(ride);
+      if(ride && riderOffset){
+        const seat=riderOffset;
         c.save();c.translate(x,y);
         drawBicycle(c,ride,ambient.night,vehicleLight,()=>c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay));
         c.restore();
@@ -3471,15 +3479,19 @@ export function cityMap(
       if (a && (exitOffset || phase === 'waiting' || crossingDoor)) activeFeet.set(id, { x, y });
       if ((a || local) && !p.inside && !trip) visible.set(id,{x,y});
       if (p === me) origin = {x,y};
-      if (p === me) exclusions.push(visitor.place(ox + x * scale, oy + y * groundY, scale * streetScale, quiet.checked,
+      if (p === me) {
+        const pinX=x+(riderOffset?.x??0)*streetScale;
+        const pinY=y+(riderOffset?.y??0)*streetScale/pitch;
+        exclusions.push(visitor.place(ox + pinX * scale, oy + pinY * groundY, scale * streetScale, quiet.checked,
         (dx, top, w, h) => !protectedPoints.some(([a, b]) =>
-          Math.abs((a - x) * scale - dx) < w / 2 + 2 &&
-          Math.abs((b - y) * groundY - top - h / 2) < h / 2 + 2),
+          Math.abs((a - pinX) * scale - dx) < w / 2 + 2 &&
+          Math.abs((b - pinY) * groundY - top - h / 2) < h / 2 + 2),
         // The edit chevron can sit on the bench directly behind a standing
         // visitor. Use the existing below-player placement in that aisle.
         depthOf(p)>p.y || (!spot && !classic && benches.some(([u,v])=>
           Math.abs(u-x)<20 && y>v && (y-v+6)*groundY<31*scale*streetScale+24)),
         !!spot?.stadium));
+      }
       c.restore();
     }
     publishVisitors(idle);
