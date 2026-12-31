@@ -4,7 +4,7 @@ import { floodColumns, floodFeet, bulbRise } from './sportGeometry';
 import { groundFinish } from '../../art/town/surfaces';
 import { cityEffect } from './cityEffect';
 import { scoreBoard, streak, strike, teamColors } from './sportEffects';
-import { practiceAttempt, keeperAt, matchAt, lockerAt, period, finalWhistle } from './match';
+import { practiceAttempt, keeperAt, matchAt, practiceStart, lockerAt, period, finalWhistle } from './match';
 import { speaker } from './conversation';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
@@ -484,6 +484,7 @@ export function sports(
   unpaired = false,
   night = 0,
   reportScore?: (scores:readonly number[])=>void,
+  schoolSide:readonly (AgentInfo|undefined)[] = [],
 ) {
   if (!onMap) c.clearRect(0, 0, 384, 304);
   c.save();
@@ -511,12 +512,12 @@ export function sports(
     hoop(c, 1, football);
     return;
   }
-  // Anonymous opponents are scenery. Only actual visitors enter the hit map.
+  // An empty roster slot gets a stand-in without a clickable identity.
   actorSize = Math.min(actorSize, 2.375);
   const match = matchAt(t, football, round, actorSize, pitch);
   if (football) terraces(c, t, !rest && match.phase === 'score' ? match.team : -1);
   const { bx, by } = match;
-  function actor(a: AgentInfo | number | undefined, x: number, y: number, pose: Pose, dir: Dir, j = 0, lean = 0, scale = actorSize, team = 0) {
+  function actor(a: AgentInfo | number | undefined, x: number, y: number, pose: Pose, dir: Dir, j = 0, lean = 0, scale = actorSize, team = 0, goalie = false) {
     if (!a) return;
     if (typeof a !== 'number') mark?.(a.id, Math.round(x), Math.round(y - j), !!rest && (pose === 'sit' || pose === 'talk'));
     const appearance = typeof a === 'number' ? appearanceFromSeed(a) : appearanceFromSeed(a.seed, {
@@ -525,7 +526,8 @@ export function sports(
         sub: a?.kind === 'sub',
       });
     const s = characterSprite({
-      appearance: onMap ? {...appearance,top:teamColors[team],topAccent:team?'#183475':'#963924',
+      appearance: onMap ? {...appearance,top:goalie?(team?'#bc89ff':'#fa735d'):teamColors[team],
+        topAccent:goalie?teamColors[team]:team?'#183475':'#963924',
         topStyle:'tshirt',bottomStyle:'shorts',bottom:team?'#1e3662':'#572339',lanyard:null} : appearance,
       pose,
       dir,
@@ -545,7 +547,7 @@ export function sports(
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
   }
-  const practice = finalWhistle - 2 * period;
+  const practice = practiceStart;
   const solo = !football && unpaired && t >= practice;
   const scores = solo ? matchAt(practice, false, round).score : match.score;
   if(solo)for(const turn of [0,1]){
@@ -628,7 +630,7 @@ export function sports(
       const k=keeperAt(match,end);
       const shirt=teamColors[1-end];
       // Keep both heads below the back rail even in the close-up view.
-      actor(7420+end,k.x,k.y,k.dive>.1?'stretch':'stand',end?'up':'down',0,k.direction*k.dive*.23,Math.min(actorSize,pitch*1.6),1-end);
+      actor(schoolSide[2+end]??7420+end,k.x,k.y,k.dive>.1?'stretch':'stand',end?'up':'down',0,k.direction*k.dive*.23,Math.min(actorSize,pitch*1.6),1-end,true);
       r(k.x-7,k.y-2,14,2,shirt);
       if(k.dive>.05){
         const x=blend(k.x,k.gloveX,k.dive),y=blend(k.y-10,k.gloveY,k.dive);
@@ -645,7 +647,7 @@ export function sports(
     if(football&&onMap)keeper(0);
     const order = [0, 1, 2, 3].sort((a, b) => players[a].y - players[b].y);
     for (const i of order) {
-      const player = i === 0 ? agent : i === 1 ? partner : undefined;
+      const player = i === 0 ? agent : i === 1 ? partner : schoolSide[i-2];
       const { x: u, y: v } = players[i];
       const shooting = phase!=='counter' && i === shooter && match.t >= 2.25 && match.t < 2.95;
       const challenge = i === match.defender && match.contest > .08;

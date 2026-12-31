@@ -122,7 +122,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           if(!town.visibleActivity(lots[id],m.e,m.f,m.a,m.d,canvas.width,canvas.height))continue;
           const stage=id==='beach'?town.shoreActivity(lots.beach):lots[id];
           const game=games&&['court','football','pool'].includes(id)?roster.stage(id,time):undefined;
-          town.paintActivity(c,id,stage,time,game,roster.players,new Map(),()=>{},town.groundPitch,1,false,hour);
+          town.paintActivity(c,id,stage,time,game,roster.players,new Map(),()=>{},town.groundPitch,1,false,hour,roster.schoolSide(id,time,game));
           if(games&&id==='pool'){
             const [px,py,w,h]=stage;
             c.save();c.translate(px-w/2,py-h);c.scale(w/384,h/224);

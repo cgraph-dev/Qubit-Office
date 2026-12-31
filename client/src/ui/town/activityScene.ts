@@ -26,6 +26,7 @@ export function paintActivity(
   streetScale: number,
   classic: boolean,
   cityHour = 13,
+  schoolSide:readonly (AgentInfo|undefined)[] = [],
 ) {
   const rest =
     game && game.bench !== undefined && clock - game.start >= breakAt(sport)
@@ -137,6 +138,7 @@ export function paintActivity(
     sport === 'court' && !!game && !game.partner && !game.soloSide,
     ambientAt(cityHour).night,
     current=>{score=current;},
+    schoolSide,
   );
   c.restore();
   if(!classic)return (_id:string)=>score?.join(' – ');

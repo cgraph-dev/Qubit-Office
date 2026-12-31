@@ -47,7 +47,7 @@ const out=process.env.CITY_FRAMES||'/tmp/city-outdoor';
       assert(delta<90);
       assert.equal(await follow.inputValue(),'resident/'+name);
       await p.screenshot({path:out+'/'+name+'.png'});
-      if(names.indexOf(name)>=12||['Liora','Nils','Petra','Dax'].includes(name)||name==='Bruno'||name==='Tess'||name===names[0]){
+      if(requested||names.indexOf(name)>=12||['Liora','Nils','Petra','Dax'].includes(name)||name==='Bruno'||name==='Tess'||name===names[0]){
         await pin.evaluate(el=>{
           const r=el.getBoundingClientRect();
           if(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)!==el)throw Error('covered '+el.title);

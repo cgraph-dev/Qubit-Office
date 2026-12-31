@@ -4,6 +4,7 @@ import { mulberry32 } from '../../../../shared/hash';
 // Slots 0/1 are the visitors' side. Vacant slots and the opposition are locals.
 export const period = 4.5;
 export const finalWhistle = 144;
+export const practiceStart = finalWhistle - 2 * period;
 // Reference pace for the opening play and shot flight.
 export const possessionSeconds = (football:boolean) => football ? 6 : period;
 export const lockerAt = finalWhistle + 6;

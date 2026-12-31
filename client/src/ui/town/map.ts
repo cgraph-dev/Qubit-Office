@@ -2419,7 +2419,7 @@ export function cityMap(
     }
     const idle = new Map(agents.map((a) => [a.id, a]));
     if(!classic){
-      regular.schoolRoster(clock,site=>playing.has(site)||occupiedByAgent(site),schoolPlayers);
+      regular.schoolRoster(clock,occupiedByAgent,schoolPlayers,playing);
       outdoorChoices.length=regular.outdoor.size;
       for(const id of schoolPlayers.keys())
         outdoorChoices.push({id,name:tr('Visitante')+' · '+outdoorProfiles.get(id)!.name});
@@ -2642,10 +2642,11 @@ export function cityMap(
         const actor = side < 0 ? game?.id : game?.partner;
         dialogue.say(site, side, x, y, !!actor && actor === follow.value, programs.get(game?.id ?? "") ?? Math.floor((game?.start ?? 0) / activityDuration(sport)));
       };
-      // paintActivity only looks up the current match's two IDs.
+      // Visitors and resident opponents use independent rosters.
       const players = liveGame ? idle : game && !occupiedByAgent(sport) ? regular.players : nobody;
       const stage = !classic && sport === 'beach' ? shoreActivity(lots[sport]) : lots[sport];
-      const result=paintActivity(c, sport, stage, clock, game, players, activeFeet, say, pitch, streetScale, classic, ambient.hour);
+      const side=classic||players===nobody?[]:regular.schoolSide(sport,clock,game);
+      const result=paintActivity(c, sport, stage, clock, game, players, activeFeet, say, pitch, streetScale, classic, ambient.hour,side);
       if (sport === 'pool' || sport === 'beach') {
         const [x,y,w,h]=stage;
         c.save();
@@ -2656,7 +2657,8 @@ export function cityMap(
         }, ctx.prefs.bubbles !== 'none' && !quiet.checked && scale*w >= 280,activityScale(w,h,pitch),!classic);
         c.restore();
       }
-      if (game) for (const id of [game.id, game.partner]) {
+      const opponent=side.find(p=>p?.id===follow.value);
+      if (game) for (const id of [game.id, game.partner, opponent?.id]) {
         if (!id) continue;
         const feet = activeFeet.get(id);
         if (!feet) continue;
@@ -2827,6 +2829,9 @@ export function cityMap(
       if (left < canvas.width && left + 20 * size > 0 && top < canvas.height && top + 33 * size > 0)
         exclusions.push(new DOMRect(left, top, 20 * size, 33 * size));
     }
+    // Players painted by the earlier activity pass also occupy screen space.
+    // Keep passing pedestrians’ labels off their faces and jerseys.
+    for(const {x,y} of activeFeet.values())reserveWalker(x,y);
     const labelScale = Math.min(1, 1.25 / (streetScale * scale));
     // Keep boarding labels in the same screen-space layout as the people
     // at the stop. Zooming should never enlarge a rider's name over the road.
