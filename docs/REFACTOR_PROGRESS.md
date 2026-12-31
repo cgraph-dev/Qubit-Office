@@ -1988,3 +1988,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Staggered eight southern departures to open water and back, and sixteen local trips inside the sheltered airport basins between launch passes. Adjusted the eastern bank, reverse wakes and docking lines. Retained passenger schedules and gangway endpoints on the curved shuttle trips.
 - [x] 101 focused tests across eight suites and client/server type checks passed. Browser fleet check reported zero contacts across 68,079 sampled poses. Two demo passengers boarded and landed in each direction. Inspected day and night captures including the outer rescue turn. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/marina.jpg and marina.zip.
 - [ ] Physical devices and live office sessions remain unverified.
+
+### Stadium exhibition play
+- [x] Vary automatic attacks and keeper movement on the city clock. Resolve goal, save, post and wide relative to the painted goal. Show possession and shot result on the scoreboard. Office-agent sessions retain their own match rules.
+- [x] 29 stadium tests passed including 60 exhibition attacks, possession boundaries and score changes. Client and server type checks passed. Inspected Chrome day and night frames for goal, post and save in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/matchplay.jpg.

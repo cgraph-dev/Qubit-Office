@@ -396,3 +396,26 @@ it('keeps exhibition play live across repeat kickoffs',()=>{
     expect(Number.isFinite(frame.ball.x+frame.ball.y)).toBe(true);
   }
 });
+
+it('resolves shots at the painted posts and only scores after an unsaved finish',()=>{
+  const results=new Set<string>();
+  const post=arena.width*stadiumScale*3.66/68;
+  for(let i=0;i<60;i++){
+    const t=i*12+8.5;
+    const before=exhibitionAt(t-.001);
+    const f=exhibitionAt(t);
+    const keeper=f.keepers[1-f.owner];
+    const offset=Math.abs(f.ball.y-arena.y*2);
+    const caught=Math.hypot(f.ball.x-keeper.x,f.ball.y-keeper.y)<=7;
+    expect(f.event).toBe(offset>post+4?'wide':caught?'save':offset>=post-4?'post':'goal');
+    results.add(f.event);
+    expect(f.score[f.owner]-before.score[f.owner]).toBe(Number(f.event==='goal'));
+    expect(f.score[keeper.side]).toEqual(before.score[keeper.side]);
+    expect(f.lift).toBeCloseTo(0);
+    const a=exhibitionAt(t+3.499),b=exhibitionAt(t+3.5);
+    expect(Math.hypot(a.ball.x-b.ball.x,a.ball.y-b.ball.y)).toBeLessThan(.1);
+    for(const [j,p] of b.players.entries())
+      expect(Math.hypot(p.x-a.players[j].x,p.y-a.players[j].y)).toBeLessThan(.1);
+  }
+  expect(results).toEqual(new Set(['goal','save','wide','post']));
+});

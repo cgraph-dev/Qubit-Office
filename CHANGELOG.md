@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os amistosos automáticos no estádio ganharam jogadas pelas pontas, chutes com altura, defesas e um placar que distingue gols, bolas na trave e chutes para fora.
 - Os barcos da marina e do porto sul saem e retornam às vagas em horários alternados. O iate de passageiros ganhou trajetos curvos de ida e volta, janelas e reflexos noturnos.
 - Os oito barcos do porto chegam ao mar aberto. As partidas são espaçadas, com curvas junto ao mercado e aos cais, luzes refletidas na água e uma área livre para a moto aquática.
 - A balsa atravessa a baía até o mar aberto. Duas pontes iluminadas preservam o caminho do farol e as faixas de caminhada e bicicleta da fazenda.
