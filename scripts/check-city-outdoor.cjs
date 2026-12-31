@@ -21,14 +21,14 @@ const out=process.env.CITY_FRAMES||'/tmp/city-outdoor';
     await p.waitForFunction(()=>document.querySelectorAll('.town-follow option[value^="resident/"]').length===34);
     const names=await follow.locator('option[value^="resident/"]').evaluateAll(list=>list.map(o=>o.value.slice(9)));
     assert.equal(new Set(names).size,34);
-    for(const name of names){
+    for(const name of names.slice(Number(process.env.CITY_START_INDEX||0))){
       await p.evaluate(()=>{
         const tools=document.querySelector('.town-portraits').closest('[popover]');
         if(!tools.matches(':popover-open'))tools.showPopover();
       });
       const search=p.locator('.town-portraits').locator('..').locator('input[type=search]');
       await search.fill(name);
-      await p.locator('.town-portraits button:visible').filter({hasText:name}).click();
+      await p.locator('.town-portraits button:visible[title="Visitor · '+name+'"]').click();
       const pin=p.locator('.town-resident[title$=" · '+name+'"]');
       await pin.waitFor({state:'visible',timeout:5000});
       await p.waitForTimeout(700);
