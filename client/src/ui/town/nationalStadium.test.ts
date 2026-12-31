@@ -514,3 +514,46 @@ it('cues just the scoring or defending stand after impact, then returns everyone
   expect(results).toContain('goal');
   expect(results).toContain('save');
 });
+
+it('fields two elevens and delivers passes to the moving midfielder or winger',()=>{
+  const targets=new Set<number>();
+  let clearance=Infinity;
+  for(let tick=0;tick<12*24*10;tick++){
+    const f=exhibitionAt(tick/10);
+    const all=[...f.players,...f.keepers,...f.support];
+    if(!tick)for(const side of [0,1])expect(all.filter(p=>p.side===side)).toHaveLength(11);
+    for(const [i,p] of all.entries()){
+      if(Math.abs(p.x-2*arena.x)>arena.length*stadiumScale ||
+         Math.abs(p.y-2*arena.y)>arena.width*stadiumScale)throw Error('Outside field');
+      for(let j=0;j<i;j++){
+        const q=all[j];
+        clearance=Math.min(clearance,Math.hypot(p.x-q.x,p.y-q.y));
+      }
+    }
+    const target=f.passTarget;
+    if(target){
+      targets.add(target.slot);
+      expect(target.side).toBe(f.owner);
+      expect(Math.abs(f.ball.x-target.x)).toBeCloseTo(9);
+      expect(f.ball.y).toBeCloseTo(target.y);
+      expect(f.lift).toBeCloseTo(0);
+    }
+  }
+  expect(targets).toEqual(new Set([5,7,8,9]));
+  expect(clearance).toBeGreaterThan(20);
+});
+
+it('maintains supporting runs across kickoffs and limits solo drills to two wide receivers',()=>{
+  for(let turn=1;turn<=12;turn++){
+    const before=exhibitionAt(turn*12-.001),after=exhibitionAt(turn*12);
+    for(const [i,p] of before.support.entries()){
+      const q=after.support[i];
+      expect(Math.hypot(p.x-q.x,p.y-q.y)).toBeLessThan(.1);
+    }
+  }
+  for(const side of [0,1]){
+    const f=stadiumFrame(12,[side],0);
+    expect(f.support.map(p=>p.slot)).toEqual([8,9]);
+    expect(f.support.every(p=>p.side===side)).toBe(true);
+  }
+});

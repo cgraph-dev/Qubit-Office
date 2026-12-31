@@ -68,18 +68,22 @@ function playAt(now:number,sides:readonly number[],seed:number){
   const players=sides.map(side=>{
     const lead=side===owner;
     const lane=side?1:-1;
-    return {side,x:centre.x+half*lane*(.10+(lead?-.71:.65)*advance),
+    return {side,x:centre.x+half*lane*(.10+(lead?-.71:.20)*advance),
       y:centre.y+lane*width*(.16+advance*(.05+.09*Math.sin(phase*1.3+pattern)))};
   });
   const kick=players[index%sides.length],next=players[(index+1)%sides.length];
-  const wing=wingAt(now,owner,flank);
+  const support=formation(now,owner,flank,advance,sides.length===1);
+  // A short combination plays through midfield. The high cross goes
+  // to the touchline. A third pattern keeps the striker on the ball.
+  const receiver=support.find(p=>p.side===owner && p.slot===(
+    pattern===0 && sides.length===2 ? (flank<0?5:7) : (flank<0?8:9)))!;
   const release=1.1+pattern*.6;
   const send=ease((phase-release)/1.5);
   const back=ease((phase-4.1-pattern*.5)/1.5);
   const pass=pattern===2?0:send*(1-back);
   const shot=ease((phase-7.5)/(impact-7.5));
-  const carrierX=mix(kick.x+sign*(10+3*Math.sin(phase*8)),wing.x+sign*9,pass);
-  const carrierY=mix(kick.y,wing.y,pass);
+  const carrierX=mix(kick.x+sign*(10+3*Math.sin(phase*8)),receiver.x+sign*9,pass);
+  const carrierY=mix(kick.y,receiver.y,pass);
   const endX=centre.x+sign*(half+(result==='save'?-12:result==='goal'?7:result==='post'?0:18));
   // The posts send the ball back onto the turf before the restart.
   const recoil=result==='post'?1-(1-clamp((phase-impact)/.65))**2:0;
@@ -95,19 +99,51 @@ function playAt(now:number,sides:readonly number[],seed:number){
   }));
   const lift=(pattern===1?17:6)*Math.sin(Math.PI*pass)+
     14*Math.sin(Math.PI*shot)+6*Math.sin(Math.PI*recoil)+22*Math.sin(Math.PI*restart);
-  return {players,keepers,playTime:now,score,ball,lift,owner,live:true,
+  return {players,keepers,support,passTarget:pass===1?receiver:undefined,playTime:now,score,ball,lift,owner,live:true,
     reactionTime:phase-impact,event:phase>=impact&&phase<10.5?result:'',
     seconds:Math.ceil(rounds*period-now%(rounds*period))};
 }
 
-function wingAt(now:number,side:number,wing:number){
-  const phase=now%period;
-  const advance=ease(phase/7)*(1-ease((phase-8)/4));
-  return {
-    x:centre.x+half*(side?-1:1)*(.13+.46*advance+wing*.09+.06*Math.sin(now*1.7+side+wing)),
-    y:centre.y+wing*width*(.63+.09*Math.sin(now*.81+wing+side))
-  };
+// Four backs, three midfielders and two wide forwards per side. The
+// tracked striker completes the front three. Coordinates are fractions
+// of pitch half-extents, measured toward the opposition goal.
+const lines=[
+  // starting depth, attacking depth, defending depth, lateral lane
+  [-.63,-.18,-.89,-.77],[-.72,-.34,-.85,-.23],
+  [-.72,-.34,-.85,.23],[-.63,-.18,-.89,.77],
+  [-.35,.24,-.47,-.51],[-.42,.09,-.46,0],[-.35,.24,-.47,.51],
+  [-.12,.66,-.28,-.72],[-.12,.66,-.28,.72],
+] as const;
+
+function formation(now:number,owner:number,flank:number,advance:number,drill:boolean){
+  return (drill?[owner]:[0,1]).flatMap(side=>{
+    const sign=side?-1:1,attacking=side===owner;
+    return lines.flatMap(([start,push,drop,lane],index)=>{
+      const slot=index+1;
+      if(drill && slot<8)return [];
+      const near=Math.sign(lane)===flank;
+      const surge=attacking && near && slot>=5 ? .065 : 0;
+      const depth=mix(start,(attacking?push:drop)+surge,advance);
+      // Off-ball players shade across as a unit, then reset at kickoff.
+      const wide=slot>=8;
+      const shift=advance*flank*(wide ? .015 : attacking ? .034 : .044);
+      const spread=wide ? (attacking ? .14 : -.035) : (attacking && slot>=5 ? -.09 : 0);
+      const channel=lane+Math.sign(lane)*ease(advance*4)*spread;
+      const stride=now*(.89+slot*.025)+side+slot*2;
+      return [{side,slot,x:centre.x+sign*half*(depth+.023*Math.sin(stride)),
+        y:centre.y+width*(channel+shift+.03*Math.cos(stride))}];
+    });
+  });
 }
+
+const teamColors=['#7aedff','#ffbf57'];
+const kits=teamColors.map((top,side)=>Array.from({length:11},(_,slot)=>({
+  ...appearanceFromSeed(8800+side*11+slot),
+  top:slot===10?(side?'#ea4764':'#ab79ec'):top,
+  topAccent:side?'#a43331':'#15569e',bottom:side?'#8a3044':'#203f79',
+  bottomStyle:'shorts' as const,topStyle:'tshirt' as const,
+  accessory:'none' as const,lanyard:null,
+})));
 
 // Keep identity tied to the lane, even when the draw order flips.
 const runners=trackNames.map(name=>crew.find(person=>person.id==='resident/'+name)!);
@@ -171,34 +207,31 @@ export function stadiumGame(){
     }
     const names=seats.size?['Keeper','Keeper']:['Harbor','Summit'];
     const roster=new Map([...seats].map(([id,side])=>[side,id]));
-    const teamColors=['#7aedff','#ffbf57'];
-    const cast=frame.players.map(p=>({...p,role:'striker',diving:0}));
+    const cast=frame.players.map(p=>({...p,slot:0,diving:0}));
     if(frame.live){
-      for(const side of [0,1]){
-        if(seats.size!==1||side!==frame.owner)cast.push({...frame.keepers[side],role:'keeper'});
-        if(seats.size===1&&side!==frame.owner)continue;
-        for(const wing of [-1,1])cast.push({side,diving:0,role:wing<0?'north':'south',
-          ...wingAt(frame.playTime,side,wing)});
+      for(const keeper of frame.keepers){
+        if(seats.size!==1||keeper.side!==frame.owner)cast.push({...keeper,slot:10});
       }
+      for(const p of frame.support)cast.push({...p,diving:0});
     }
     for(const p of cast.sort((a,b)=>a.y-b.y)){
       const {side}=p;
       // Supporting players never own an office identity or a follow target.
-      const id=p.role==='striker'?roster.get(side):undefined;
+      const id=p.slot===0?roster.get(side):undefined;
       const a=id?idle.get(id):undefined;
       if(id&&!a)continue;
       if(a){
         names[side]=a.name;
         feet.set(a.id,{x:p.x,y:p.y});
       }
-      const keeper=p.role==='keeper';
+      const keeper=p.slot===10;
       const look=a?appearanceFromSeed(a.seed,{look:a.look,parts:a.parts,sub:a.kind==='sub'}):
-        {...appearanceFromSeed(8800+side*7+p.role.charCodeAt(1)),top:keeper?'#f65e62':teamColors[side]};
+        kits[side][p.slot];
       const close=Math.hypot(p.x-frame.ball.x,p.y-frame.ball.y)<44;
       const sprite=characterSprite({appearance:look,
         pose:!frame.live?'walk':keeper?p.diving>.35?'stretch':'stand':close?'use':'run',
         dir:frame.live?(frame.ball.x<p.x?'left':'right'):now-start<walkIn?'up':'down',
-        frame:Math.floor(now*10+side)%4});
+        frame:Math.floor(now*10+side+p.slot*1.7)%4});
       c.save();c.translate(p.x,p.y);c.scale(scale,scale/groundPitch);
       c.fillStyle='#13283877';c.beginPath();c.ellipse(0,0,11,4,0,0,7);c.fill();
       // Keep the feet pinned during the lunge and lean toward the field.
