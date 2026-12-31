@@ -72,6 +72,27 @@ export function model(angle: number) {
   return (u: number, v: number, z = 0): Point => [u * dx - v * dy, 0.55 * (u * dy + v * dx) - z];
 }
 
+// A route owns its seat even when another boat passes in front.
+const seats={
+  tug:[6,-2,19], ferry:[3,-2,28], launch:[-8,0,23], sloop:[-17,-5,10],
+} as const;
+export function fleetPose(route:Route,t:number){
+  const p=sailingAt(route,t);
+  const [a,b,z]=seats[route.kind];
+  const [u,v]=model(p.angle)(a,b,z);
+  return {...p,u,v,level:p.y+Math.sin(t*2.4+route.offset)*.85};
+}
+
+// Sample the funnel at emission time. Airborne smoke drifts independently
+// of the ship's subsequent heading and the pixel scale of the viewport.
+export function exhaustAt(route:Route,t:number,age:number){
+  const release=t-age*1.35;
+  const {x,level,angle}=fleetPose(route,release);
+  const [u,v]=model(angle)(-15,0,route.kind==='tug'?23:32);
+  return {x:x+route.scale*(u+age*(5+Math.sin(release*3)*2)),
+    y:level+route.scale*(v-15*age)};
+}
+
 // Each wall has its own horizontal axis. Leave a full corner post on
 // both ends, including the short return on the ferry's upper bridge.
 export function cabinGrid(span: number) {
@@ -299,15 +320,18 @@ export function vessel(c: C, route: Hull, angle: number, t: number,night=0,
     if (!tug && end > 0) funnel();
     if (!tug) cabin(-8, 15, 4, 17);
     const height = tug ? 17 : 26;
-    block(-1, 0, 2, 1, height, 6, ink, cream);
-    dot(gold, 0, 0, height + 7);
-    if (end < 0) funnel();
-    for (let i = 0; i < 5; i++) {
-      const f = (t * 0.65 + i * 0.2) % 1;
-      c.globalAlpha = (1 - f) * 0.45;
-      dot('#edffff', -15 - f * 11, 0, height + 8 + f * 10, 3 + f * 3);
+    if(helm){
+      const [a,b]=seats[kind];
+      block(a-2,b,4,2,height,2,ink,cream);
+      if(end>0)helm.paint();
+      block(a+2,b,1.3,2,height,3,ink,'#77cdda');
+      if(end<0)helm.paint();
     }
-    c.globalAlpha = 1;
+    const mast=helm?-4:0;
+    block(mast-1, 0, 2, 1, height, 6, ink, cream);
+    dot(gold,mast,0,height+7);
+    lamp(c,...at(mast,0,height+7),7,night*.78);
+    if (end < 0) funnel();
     // Keep the fenders on the flat part of the hull. Project their
     // faces with the side so they vanish edge-on instead of stacking.
     const v = near * 8, half = tug ? 2 : 1;
@@ -319,9 +343,11 @@ export function vessel(c: C, route: Hull, angle: number, t: number,night=0,
   if (end > 0) bowRail();
 }
 
-export function harborFleet(c: C, t: number,night=0) {
+export function harborFleet(c: C, t: number,night=0,
+    pilot?:(c:C,index:number,p:ReturnType<typeof fleetPose>,time:number,active?:ReadonlySet<string>)=>void,
+    active?:ReadonlySet<string>) {
   const view = c.getTransform();
-  const boats=sailings.map(route=>({route,...sailingAt(route,t)})).sort((a,b)=>a.y-b.y);
+  const boats=sailings.map((route,index)=>({route,index,...fleetPose(route,t)})).sort((a,b)=>a.y-b.y);
   let nextMarker=0;
   function paintMarkers(until:number){
     while(nextMarker<channelBuoys.length && channelBuoys[nextMarker][1]<=until){
@@ -329,7 +355,8 @@ export function harborFleet(c: C, t: number,night=0) {
       marker(c,x,y,t,night);
     }
   }
-  for(const {route,x,y,angle,speed} of boats){
+  for(const p of boats){
+    const {route,index,x,y,angle,speed}=p;
     paintMarkers(y);
     if (
       (x + 115) * view.a + view.e < 0 ||
@@ -357,10 +384,22 @@ export function harborFleet(c: C, t: number,night=0) {
     vesselWater(c,route,angle,t,night,scale);
     c.restore();
     c.save();
-    c.translate(x, y + Math.sin(t * 2.4 + route.offset) * 0.85);
+    c.translate(x,p.level);
     c.scale(scale, scale);
-    vessel(c, route, angle, t,night);
+    vessel(c,route,angle,t,night,pilot?{canvas:1,paint:()=>pilot(c,index,p,t,active)}:undefined);
     c.restore();
+    if(route.kind==='tug'||route.kind==='ferry'){
+      c.save();
+      for(let i=0;i<7;i++){
+        const age=((t+route.offset)/1.35+i/7)%1;
+        const puff=exhaustAt(route,t,age);
+        const size=(2+4*age)*scale;
+        c.fillStyle=i%2?'#d8edf8':'#a3bccf';
+        c.globalAlpha=(1-age)*.48;
+        c.fillRect(puff.x-size*.5,puff.y-size*.5,size,size);
+      }
+      c.restore();
+    }
   }
   paintMarkers(Infinity);
 }

@@ -1,3 +1,4 @@
+import {paintFleetResident} from './fleetResidents';
 import {forestGate} from './forestCamp';
 import {seatLighting} from './benchVerge';
 import {channelLights} from './harborChannel';
@@ -872,7 +873,7 @@ function* buildHarbor() {
     c.save();
     c.scale(2, 2);
     water(c, t);
-    harborFleet(c,t,night);
+    harborFleet(c,t,night,paintFleetResident,crew);
 
     c.restore();
     const view = c.getTransform();

@@ -200,7 +200,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['substitution',3296,-348,.73],['midfield',3296,-348,.81],['finalThird',3400,-348,1.19],
           ['homeFans',3296,-538,2.4],['awayFans',3296,-158,2.4],
           ['trackFinish',3442,-207,1.65],['soundHelm',3343,1272,3.8],['soundMast',3413,1316,3.8],['soundSea',3629,1624,4],['soundDeparture',3344,1350,1.8],['soundTurn',3548,1600,1.25],['soundFleet',3592,1420,.59],
-          ['yachtNorth',2400,712,2.7],['yachtSouth',2412,1252,2.7],['shuttleCabin',1964,692,3.9],['shuttleRun',1964,716,2.4],['shuttleStop',2112,727,2.6],['clubRental',2676,245,2.2],['paddlePair',2649,272,6],['rescueCrew',3870,272,6],['sailCrew',2932,272,6],
+          ['yachtNorth',2400,712,2.7],['yachtSouth',2412,1252,2.7],['trussWalk',432,903,2.4],['trussCycle',856,903,2.4],['shuttleCabin',1964,692,3.9],['shuttleRun',1964,716,2.4],['shuttleStop',2112,727,2.6],['clubRental',2676,245,2.2],['paddlePair',2649,272,6],['rescueCrew',3870,272,6],['sailCrew',2932,272,6],
           ['riverLaunch',2396,352,3],['riverTurn',2412,512,3.8],['launchBridge',2468,266,3.8],
           ['launchReturn',2428,332,3],['clubSailing',2920,250,2.2],['clubRescue',3870,244,2.2],['outerRescue',3928,254,2.4],
           ['marketRun',585,774,1.35],['quayRun',1438,750,1.3],['basinRun',1272,812,1.44],
@@ -515,6 +515,16 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
             for(const [name,x,y,z] of pickups){
               c.reset();paint(x,y,second,'none',second===44?22:12,z);
               frames[name+'-drive'+second]=canvas.toDataURL();
+            }
+          }
+        }
+        if(selectedViews.includes('harborHelms')){
+          for(const [i,route] of town.sailings.entries()){
+            const t=route.period*.24-route.offset+route.period;
+            const {x,y}=town.sailingAt(route,t);
+            for(const [label,hour] of [['day',12],['night',22]]){
+              c.reset();paint(x,y-17,t,'none',hour,4.2);
+              frames['helm-'+i+'-'+label]=canvas.toDataURL();
             }
           }
         }

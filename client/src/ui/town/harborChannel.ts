@@ -6,12 +6,16 @@ export const highDecks=[
   {x:856,half:21,cycle:true},
 ] as const;
 
+const length=fairway.south-fairway.north;
+function bow(v:number){
+  return 7*4*v*(length-v)/(length*length);
+}
 export function paintHighDecks(c:CanvasRenderingContext2D){
-  const {north,south}=fairway;
+  const {north}=fairway;
   for(const {x,half,cycle} of highDecks){
     c.save();
     c.translate(x,north);
-    const length=south-north;
+
     const rect=(u:number,v:number,w:number,h:number,color:string)=>{
       c.fillStyle=color;c.fillRect(u,v,w,h);
     };
@@ -36,7 +40,7 @@ export function paintHighDecks(c:CanvasRenderingContext2D){
       }
       // A steel bowstring truss on each outside edge. Hangers follow
       // the same parabola as the rail, and leave the traffic deck clear.
-      const offset=(v:number)=>u+side*7*4*v*(length-v)/(length*length);
+      const offset=(v:number)=>u+side*bow(v);
       rect(u-1.6,0,3.2,length,'#183452');
       rect(u-.6,0,1.2,length,'#f8cea1');
       for(let i=1;i<8;i++){
@@ -47,6 +51,11 @@ export function paintHighDecks(c:CanvasRenderingContext2D){
       c.beginPath();c.moveTo(u,0);c.quadraticCurveTo(u+14*side,length/2,u,length);
       c.strokeStyle='#122943';c.lineWidth=3.6;c.stroke();
       c.strokeStyle='#6ebcce';c.lineWidth=1.6;c.stroke();
+      for(const i of [1,3,5,7]){
+        const v=length*i/8;
+        rect(offset(v)-1.5,v-1.6,3,3.2,'#152c49');
+        rect(offset(v)-.85,v-1,1.7,2,'#ffe09b');
+      }
       for(const v of [0,length]){
         rect(u-2,v-3,4,5,'#162a47');
         rect(u-1,v-2,2,3,v?'#ff785f':'#65ffda');
@@ -63,6 +72,18 @@ export function channelLights(c:CanvasRenderingContext2D,t:number,night:number){
   c.save();
   c.globalCompositeOperation='screen';
   for(const {x,half} of highDecks)for(const side of [-1,1]){
+    for(const i of [1,3,5,7]){
+      const v=length*i/8,u=x+side*(half+bow(v)),y=fairway.north+v;
+      const light=c.createRadialGradient(u,y,0,u,y,9);
+      light.addColorStop(0,'#ffeac5');light.addColorStop(1,'#ffb55400');
+      c.globalAlpha=night*.8;c.fillStyle=light;c.fillRect(u-9,y-9,18,18);
+      c.fillStyle='#ffdc96';
+      for(let j=0;j<5;j++){
+        const wave=Math.sin(t*3+i+u+j*1.6);
+        c.globalAlpha=night*(5-j)*.08;
+        c.fillRect(u+side*(5+wave)-1.4,y+2*j+2,2.8+wave,.8);
+      }
+    }
     for(const y of [fairway.north,fairway.south]){
       const u=x+side*half;
       const tint=y===fairway.north?'#56ffdf':'#ff7450';

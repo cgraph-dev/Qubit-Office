@@ -92,3 +92,43 @@ it('separates all eight hulls for a full timetable, including passing and turns'
   }
   expect(sea.size).toBe(sailings.length);
 });
+
+it('keeps eight harbor helms registered through turns and under elevated decks',async()=>{
+  const {fleetPose,sailings,tideCycle,exhaustAt}=await import('./harborFleet');
+  const {fleetIds,registerFleetResidents,underDeck}=await import('./fleetResidents');
+  const {localVisits}=await import('./localVisits');
+  const roster=localVisits();
+  roster.sync(new Set(),false);
+  const feet=new Map<string,{x:number;y:number}>();
+  const ids=[...fleetIds];
+  expect(ids.length).toBe(sailings.length);
+  let covered=0,largest=0,error=0;
+  for(let n=0;n<=tideCycle*30;n++){
+    const t=n/30;
+    registerFleetResidents(t,roster.outdoor,feet);
+    for(const [i,route] of sailings.entries()){
+      const point=feet.get(ids[i])!;
+      const p=fleetPose(route,t);
+      const old=fleetPose(route,t-1/30);
+      if(underDeck(point.x,point.y))covered++;
+      largest=Math.max(largest,Math.hypot(point.x-2*(old.x+old.u*route.scale),point.y-2*(old.level+old.v*route.scale)));
+      if(route.kind==='tug'||route.kind==='ferry'){
+        const source=exhaustAt(route,t,0);
+        const [u,v]=model(p.angle)(-15,0,route.kind==='tug'?23:32);
+        error=Math.max(error,Math.hypot(source.x-p.x-u*route.scale,source.y-p.level-v*route.scale));
+      }
+    }
+  }
+  expect(largest).toBeLessThan(5);
+  expect(error).toBeLessThan(.001);
+  expect(covered).toBeGreaterThan(0);
+  roster.sync(new Set(['Ludo']),false);
+  feet.clear();
+  registerFleetResidents(0,roster.outdoor,feet);
+  expect(feet.size).toBe(7);
+  expect(feet.has('resident/Ludo')).toBe(false);
+  roster.sync(new Set(),true);
+  feet.clear();
+  registerFleetResidents(0,roster.outdoor,feet);
+  expect(feet.size).toBe(0);
+});

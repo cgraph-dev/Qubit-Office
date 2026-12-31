@@ -1,3 +1,4 @@
+import {fleetIds,registerFleetResidents,underDeck} from './fleetResidents';
 import {yachtCrew,registerYachtResidents} from './yacht';
 import {soundFleet,registerSoundResidents} from './soundResidents';
 import {marinaIds,registerMarinaResidents} from './marinaResidents';
@@ -1172,6 +1173,7 @@ export function cityMap(
     const pin = recruitPin(person.name);
     pin.dataset.site = site;
     if(marinaIds.has(person.id))pin.dataset.aboard='';
+    if(fleetIds.has(person.id))pin.dataset.skipper='fleet';
     if(soundFleet.some(h=>h.id===person.id)||yachtCrew.some(h=>h.id===person.id))pin.dataset.skipper='';
     return [person.id, pin];
   }));
@@ -2763,6 +2765,7 @@ export function cityMap(
       const volley=registerVolleyResidents(clock,regular.outdoor,activeFeet,id);
       const tennis=registerTennisResidents(clock,regular.outdoor,activeFeet,id);
       registerYachtResidents(clock,regular.outdoor,activeFeet);
+      registerFleetResidents(clock,regular.outdoor,activeFeet);
       registerSoundResidents(clock,regular.outdoor,activeFeet);
       registerMarinaResidents(clock,regular.outdoor,activeFeet);
       const fair=registerFairResidents(clock,regular.outdoor,activeFeet,id);
@@ -2882,7 +2885,8 @@ export function cityMap(
     function positionPin(pin: HTMLButtonElement, x: number, y: number, compactLabel = false) {
         const aboard=pin.dataset.aboard!==undefined;
         const left = ox + x * scale, bottom = oy + y * groundY;
-        if (left < 0 || bottom < 0 || left > canvas.width || bottom > canvas.height) {
+        if ((pin.dataset.skipper==='fleet' && underDeck(x,y)) ||
+            left < 0 || bottom < 0 || left > canvas.width || bottom > canvas.height) {
           hidePin(pin, true);
           return false;
         }
