@@ -15,6 +15,7 @@ import type { StreetLayer } from './frontage';
 import { readingSeats, studySeats, cafeSeats } from './expansion';
 import { gable, ledge } from '../../art/town/roofForms';
 import { basin } from './fountain';
+import { sidewalkStone } from './streetMaterials';
 import { streetProp } from './streetProps';
 
 type C = CanvasRenderingContext2D;
@@ -27,7 +28,16 @@ export function furnish(c:C,kind:FurnitureKind,x:number,y:number,variant?:string
   const w=canvas.width*scale,h=canvas.height*scale;
   c.drawImage(canvas,x-w/2,y-h,w,h);
 }
+// Ground furniture shares the paving bond. Only the feet touch the ground,
+// so the shade must not fill the empty space between chairs or planters.
+function contact(c:C,x:number,y:number,half:number){
+  const {oval}=tools(c);
+  oval(x+.7,y,half,1.35,'#31253c33');
+  oval(x,y,half*.74,.72,'#211d384d');
+}
 function cafe(c:C,x:number,y:number) {
+  for(const dx of [-10,10])contact(c,x+dx,y,3.8);
+  contact(c,x,y+1,3.5);
   furnish(c,'cafe_chair',x-10,y,'right');
   furnish(c,'cafe_chair',x+10,y,'left');
   furnish(c,'cafe_table',x,y+1);
@@ -114,7 +124,7 @@ export function courtyardFurniture(c:C) {
     const foot=y+h-7;
     const size=Math.min(1,(foot-646)/tree.height);
     c.drawImage(tree.canvas,x-tree.ax*size,foot-tree.ay*size,tree.width*size,tree.height*size);
-    lotFloor(c,'grove',x-17,583,34,14,5);
+    for(const dx of [-9,9])contact(c,x+dx,595,4.2);
   }
   for(const [x] of cafeSeats){
     // Each café lot has two seating bays. The shared HQ-scale tables keep a
@@ -140,7 +150,7 @@ export function courtyardFurniture(c:C) {
     // Separate the shelves, seated visitors and planters from all three aisles.
     // Weatherproof reading bays. The seat and lamp remain on the
     // south edge and the clear aisle at y=604 runs behind the shelves.
-    lotFloor(c,'hearth',x-15,y-16,30,22,2);
+    contact(c,x,y-9,11);
     for(const d of [-11,9]){
       const {box}=tools(c);
       box(x+d,y-24,2,18,'#4e3241');
@@ -162,17 +172,20 @@ export function courtyardFurniture(c:C) {
 export function neighborhoodSquare(c:C) {
   for(const x of [1410,1518]){
     lotFloor(c,'grass',x-48,222,96,132,11);
-    lotFloor(c,'grove',x-38,245,76,86,9);
-    for(const y of [241,344])bed(c,x-27,y,54,1);
+    // One connected stone court from the counter to the public walk.
+    c.fillStyle=sidewalkStone(c);
+    c.beginPath();
+    c.roundRect(x-38,245,76,86,9);
+    c.rect(x-6,329,12,25);
+    c.fill();
+    bed(c,x-27,241,54,1);
+    for(const dx of [-35,11])bed(c,x+dx,344,24,1);
     if(x===1518) basin(c,x,272);
     const {box,oval}=tools(c);
     for(const dx of [-21,21]){
       const mid=x+dx;
-      // Two timber terraces face the fountain and espresso bar. Keep
-      // the centre aisle open to the square and shade only the rear row.
-      lotFloor(c,'hearth',mid-16,293,32,34,2);
+      // Keep the centre aisle open and shade only the rear row.
       for(const row of [305,323]){
-        oval(mid,row,13,2.1,'#36233d44');
         cafe(c,mid,row);
         box(mid-1,row-6,2,1.6,'#fff3c6');
         box(mid-.7,row-6,1.4,.6,'#704530');

@@ -2012,3 +2012,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Waterfront and campus lighting
 - Replaced fixed ground shading at three commercial wings, three campus fronts, six beach shops and three marina buildings. Sample only above the sill and clip the marina pass to each deck. Allocate the mirror on first visible use.
 - 170 tests passed across eight focused suites. Both TypeScript checks passed. Captured 81 frames and inspected selected views of all nine locations. Local comparisons and PNG archive under ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/frontlight.{jpg,zip}.
+
+### Reading court and café paving
+- Removed individual floor patches under shelves, pots and café seating. Kept the central approach between the flower beds. Included the reading court in the paving union after the first capture exposed internal curb lines.
+- 68 focused checks passed before the final curb adjustment. Both TypeScript projects passed after the adjustment. Compared rendered shelf outlines before and after the union and reviewed both café squares. Local evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/courtyard.jpg.

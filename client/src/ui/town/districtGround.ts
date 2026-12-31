@@ -347,7 +347,10 @@ export function districtGround(layers: StreetLayer[]) {
       for(let i=0;i<rest.length;i+=2)links.lineTo(rest[i],rest[i+1]);
     }
     const paving=sidewalkStone(c);
-    edgedWalk(c,paving,[[walks,roadspec.pedestrian.sidewalk*2],[trailMouths,16],[links,12],[porches,14],[dunePath,16],[lookoutApron,aisle-back],[fanAprons,32]]);
+    // The three east-west library walks form one paved reading court.
+    // Include it in the same union so curbs only trace the outside edge.
+    const readingCourt=new Path2D('M3360 610H3464');
+    edgedWalk(c,paving,[[readingCourt,80],[walks,roadspec.pedestrian.sidewalk*2],[trailMouths,16],[links,12],[porches,14],[dunePath,16],[lookoutApron,aisle-back],[fanAprons,32]]);
     for(const id of ['court','football','pool'] as const){
       const [x,y,w]=expanded[id];
       for(const d of [-1,1])hedge(c,x+d*16,y+2,x+d*(w/2-9),y+2);
