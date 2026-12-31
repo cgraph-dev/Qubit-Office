@@ -64,25 +64,39 @@ export function gangway(t: number) {
   // The deck is above the waterline. The visible edge changes side
   // after the turn, and follows the same heave as the hull and riders.
   const end = project(shuttle(t),0,leaving ? -7 : 7,7)[1] + Math.sin(t*2.7)*.55;
-  return { x, y, end };
+  return { x, y, end, leaving };
 }
 
 function paintRamp(c:CanvasRenderingContext2D,ramp:NonNullable<ReturnType<typeof gangway>>){
-    const top = Math.min(ramp.y, ramp.end);
-    const length = Math.abs(ramp.end - ramp.y);
-    c.fillStyle = '#283347';
-    c.fillRect(ramp.x - 6, top, 12, length);
-    c.fillStyle = '#d7b183';
-    for (let step = 0; step < length; step += 3)
-      c.fillRect(ramp.x - 5, top + step, 10, Math.min(2,length-step));
-    c.fillStyle = '#fff3ba';
-    for (const side of [-6, 5]) c.fillRect(ramp.x + side, top, 1, length);
-    for(const side of [-1,1]){
-      c.fillStyle='#21334e';
-      c.fillRect(ramp.x+side*5-1,ramp.end-2,2,4);
-      c.fillStyle='#89f3da';
-      c.fillRect(ramp.x+side*5-1,ramp.end-2,2,1.5);
+  // The hinge stays fixed to shore. Distribute whole panels along the
+  // heaving span, keeping the outer shoes on the projected hull lip.
+  const length=Math.abs(ramp.end-ramp.y);
+  const bays=Math.max(1,Math.round(length/9));
+  const pitch=length/bays;
+  c.save();
+  c.translate(ramp.x,ramp.y);
+  c.scale(1,Math.sign(ramp.end-ramp.y));
+  c.fillStyle='#0c345678';c.fillRect(-5,0,13,length);
+  c.fillStyle='#192e43';c.fillRect(-6,0,12,length);
+  c.fillStyle='#b98155';c.fillRect(-5,0,10,length);
+  for(let i=0;i<bays;i++){
+    const v=i*pitch;
+    c.fillStyle=i%2?'#daab73':'#e5b97f';c.fillRect(-4.5,v,9,pitch-.65);
+    c.fillStyle='#ffe1a3';c.fillRect(-4.5,v,9,.5);
+    c.fillStyle='#a36845';c.fillRect(-2,v+.8,.4,pitch-1.6);c.fillRect(2,v+.8,.4,pitch-1.6);
+  }
+  for(const d of [-1,1]){
+    const x=d*5.5;
+    c.fillStyle='#f8cc77';c.fillRect(x-.55,0,1.1,length);
+    for(let i=0;i<=bays;i++){
+      const v=i*pitch;
+      c.fillStyle='#14283b';c.fillRect(x-1.2,v-1.3,2.4,2.6);
+      c.fillStyle=i===bays?'#70ffd4':'#e9f5ff';c.fillRect(x-.7,v-.7,1.4,1.4);
     }
+  }
+  c.fillStyle='#526580';c.fillRect(-5,0,10,1.6);
+  c.fillStyle='#c2dae8';c.fillRect(-5,.2,10,.5);
+  c.restore();
 }
 
 // A separate coastal sailing leaves the passenger timetable and its

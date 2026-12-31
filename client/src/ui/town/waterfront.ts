@@ -192,16 +192,23 @@ function pennant(c:C,x:number,t:number){
 
 function cart(c:C,t:number,{x,y,loaded}:{x:number;y:number;loaded:boolean}) {
   const r=pen(c);
-  r(x - 6, y, 13, 2, '#20233960');
+  r(x-6,y-.5,14,2.5,'#20233960');
+  for(const u of [-5,3]){
+    r(x+u,y-2,3,3,ink);
+    r(x+u+1,y-.8,1,1,'#93a8c0');
+  }
   r(x - 5, y - 3, 11, 4, ink);
   r(x - 6, y - 5, 13, 4, ink);
   r(x - 5, y - 4, 11, 2, sun);
-  r(x + 3, y - 4, 2, 1, Math.sin(t * 5 + x) > 0 ? '#99ffe7' : '#247875');
+  r(x-5,y-4,2,1.3,'#ff7548');
+  r(x-2,y-3.8,4,.65,'#805237');
+  r(x+3,y-4,2,1.3,Math.sin(t*5+x)>0?'#99ffe7':'#247875');
   if (!loaded) return;
   r(x - 4, y - 11, 9, 7, ink);
   r(x - 3, y - 10, 7, 5, '#ba7953');
   r(x - 3, y - 10, 7, 2, '#ffcb88');
-  r(x, y - 10, 1, 5, pale);
+  r(x-3,y-8,7,.6,'#824738');
+  for(const u of [-2,2])r(x+u,y-10,1,5,pale);
 }
 
 function loadingBay(c:C,lane:number,t:number){
@@ -551,8 +558,12 @@ function bayLife(c: C, t: number, active:ReadonlySet<string>|undefined,night:num
     }
     for(let i=0;i<6;i++){
       const drift=Math.sin(t*2.7+i*2.36);
-      r(lightDeck.left+2+drift,lightDeck.bottom+4+i*1.6,lightDeck.right-lightDeck.left-4+drift,1,
-        i%2?'#1a39546b':'#dfa36655');
+      // Break up the cast reflection at the piling shadows.
+      for(const post of [lightDeck.left,(lightDeck.left+lightDeck.right)/2,lightDeck.right]){
+        const wave=Math.cos(post+t*2-i);
+        r(post-3+drift+wave,lightDeck.bottom+4+i*1.6,6+wave*3,1,
+          i%2?'#1a39546b':'#dfa36655');
+      }
     }
     c.restore();
   }
@@ -867,18 +878,26 @@ function ferryPier(c: C, deck: typeof ferryDecks[number]) {
     r(u, 0, 5.6, 3.4, '#ead3ad');
     r(u, 0, 5.6, .7, '#fff1cc');
   }
+  for(let i=8;i<length-5;i+=5){
+    r(-.45,i,.9,2.5,'#6e4135');
+    r(-.45,i,.9,1.8,pale);
+  }
   r(-7, length-3, 14, 3, '#684638');
   for (let u = -6; u <= 6; u += 2) r(u-.65, length-2.5, 1.3, 1.6, sun);
   for (const d of [-1,1]) {
     const edge = d*(half-1);
+    // A flush fender runs to the signal mast. The hinge remains open
+    // for the moving gangway and the two passenger columns.
     r(edge-1, 6, 2, length-12, ink);
     r(edge-.6, 6, 1.2, length-12, '#ffc57c');
-    for (const v of [6, length-1]) {
-      r(edge-2, v-1, 4, 3, ink);
-      r(edge-1, v-.5, 2, 1, pale);
+    r(edge-2,5,4,3,ink);
+    r(edge-1,5.5,2,1,pale);
+    r(edge-1,length-6,2,6,ink);
+    r(edge-.6,length-4,1.2,3,'#829fb8');
+    for(let i=10;i<length-9;i+=6){
+      r(edge-1.2,i,2.4,1.5,ink);
+      r(edge-.6,i,1.2,.65,'#f3d9aa');
     }
-    r(edge-2, length-1, 4, 3, '#192338');
-    r(edge-1, length-1, 2, 1, '#8eacc3');
     r(d*8-1, length-1, 2, 1, sun);
   }
   c.restore();

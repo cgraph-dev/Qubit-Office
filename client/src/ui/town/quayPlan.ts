@@ -37,6 +37,11 @@ export const freightBays=freightLanes.map(lane=>{
     stripe:lane+inward*3.75,divider:lane+inward*(freightHalfWidth+1)};
 });
 
+// The outer fingers share their inboard rail with a working lane.
+// Inset lenses replace projecting lanterns on that side of the walk.
+export const dividerLights=freightBays.flatMap(({lane,divider})=>
+  [12,28,44,60].map(offset=>({lane,x:divider,y:quayHeader+offset})));
+
 const freightStart=734, freightDistance=72;
 export const freightEnd=freightStart+freightDistance;
 
@@ -81,8 +86,11 @@ export const ferryDecks = landings.map(([x, y], i) => {
   const dir = Math.sign(y - shore);
   const length = Math.abs(y - shore);
   const turn = y - dir * 16;
+  // Flush guides between the apron and the lanterns. Index from the
+  // shore so the sequence reverses correctly on the opposite bank.
+  const guides=Array.from({length:Math.floor((length-14)/4)},(_,i)=>shore+dir*(8+4*i));
   return {
-    x, y, shore, dir, length, half: 12, lightY: y - dir * 6,
+    x, y, shore, dir, length, guides, half: 12, lightY: y - dir * 6,
     span: [x, Math.min(y, shore), x, Math.max(y, shore)] as const,
     approaches: [-4, 4].map(dx => [x, y, x + dx, y, x + dx, shore, x, shore]),
     cross: [x - 4, turn, x + 4, turn] as const,

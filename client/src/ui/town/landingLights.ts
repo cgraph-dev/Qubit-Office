@@ -1,5 +1,5 @@
-import { marinaLights, marinaExit } from './geography';
-import { ferryDecks, berthSide, quayHeader, quayWalks } from './quayPlan';
+import { marinaLights, marinaExit, lightDeck } from './geography';
+import { dividerLights, freightAt, ferryDecks, berthSide, quayHeader, quayWalks } from './quayPlan';
 import { tools } from '../../world/render/drawingTools';
 import { lamp } from './lamplight';
 import { gangway } from './yacht';
@@ -22,11 +22,20 @@ export const pierEntrances: Landing[] = [
   ...ferryDecks.map(({x,lightY,half}) => [x,lightY,half] as const),
 ];
 
+// An arriving service releases people towards the shore. Only the
+// final boarding interval leads out to the vessel.
+export function ferrySignal(x:number,t:number){
+  const ramp=gangway(t);
+  return ramp?.x===x ? (ramp.leaving ? 1 : -1) : 0;
+}
+
 export function landingLights(): StreetLayer[] {
-  return pierEntrances.map(([x,y,span]) => {
+  const layers:StreetLayer[]=pierEntrances.map(([x,y,span]) => {
     const dryEntrance=resortSides.some(([cx,start])=>cx===x && y===start+8);
     const ferry = ferryDecks.find(deck => deck.x===x && deck.lightY===y);
-    const open = (t:number) => ferry && gangway(t)?.x===x;
+    const water=y===quayHeader+28 ? berthSide(x) : 0;
+    const sides=water?[water]:[-1,1];
+    const open = (t:number) => ferry && ferrySignal(x,t)!==0;
     const accent = ferry ? '#d9513e' : x<300 ? '#dc8539' : '#1d857e';
     return {
       x:x*2, y:y*2,
@@ -37,7 +46,18 @@ export function landingLights(): StreetLayer[] {
         const { box } = tools(c);
         const boarding=open(t);
         const lens=ferry ? boarding?'#6affc0':'#ff995d' : '#ffdf86';
-        for(const side of [-1,1]){
+        if(ferry){
+          const direction=ferrySignal(x,t);
+          for(const [i,v] of ferry.guides.entries()){
+            const active=direction && (Math.floor(t*9)-direction*i)%4===0;
+            for(const sign of [-1,1]){
+              const u=sign*(span-3);
+              box(u-1.25,v-y-1.4,2.5,2.8,ink);
+              box(u-.65,v-y-.8,1.3,1.6,active?'#eafff8':direction?'#43d9ac':'#df9753');
+            }
+          }
+        }
+        for(const side of sides){
           const u=side*span;
           box(u-2,0,6,2,'#19233c70');
           box(u-2,-6,4,7,ink);
@@ -49,7 +69,7 @@ export function landingLights(): StreetLayer[] {
           box(u-1,-10,1,3,'#fffada');
           box(u-3,-12,6,1.3,ink);
           box(u-2,-13,4,1,accent);
-          const water=y===quayHeader+28 ? berthSide(x) : 0;
+
           // The two eastern fingers share a narrow slot. Fly a single
           // pennant on the open side, clear of the shore and the other mast.
           if(x!==marinaExit.x && side===(x===716?-1:water||1)){
@@ -71,7 +91,7 @@ export function landingLights(): StreetLayer[] {
           }
           // The lantern reflects in the channel beside each piling.
           const slot=(x===716 && side===1) || (x===marinaExit.x && side===-1);
-          if(night>0 && !(x===marinaExit.x && side===1) && (!water || side===water) && !dryEntrance) for(let j=0;j<4;j++){
+          if(night>0 && x!==400 && !(x===marinaExit.x && side===1) && (!water || side===water) && !dryEntrance) for(let j=0;j<4;j++){
             const ripple=Math.sin(t*2.7+x+j*1.6);
             c.globalAlpha=night*(.32+.16*ripple);
             const centre=u+side*(water || ferry || x===1008 ? 7 : 3);
@@ -83,8 +103,37 @@ export function landingLights(): StreetLayer[] {
       },
       glow(c,t,n) {
         const hue=ferry ? open(t)?'mint':'amber' : 'amber';
-        for(const side of [-1,1]) lamp(c,2*(x+side*span),2*(y-8),18,n*(.76+.06*Math.sin(t*2+x)),hue);
+        for(const side of sides) lamp(c,2*(x+side*span),2*(y-8),18,n*(.76+.06*Math.sin(t*2+x)),hue);
       },
     };
   });
+  for(const {lane,x,y} of dividerLights){
+    // Use the same trolley position for the warning and its light pool.
+    const near=(t:number)=>Math.abs(freightAt(lane,t).y-y)<14;
+    layers.push({x:2*x,y:2*y,
+      paint(c,t){
+        c.fillStyle=ink;c.fillRect(2*x-2,2*y-4,4,8);
+        c.fillStyle=near(t)?'#ff8437':'#9febff';c.fillRect(2*x-1,2*y-2,2,4);
+      },
+      glow(c,t,n){
+        const warn=near(t);
+        lamp(c,2*x,2*y,11,n*(warn?.82:.48),warn?'amber':'ice');
+      },
+    });
+  }
+  for(const x of [lightDeck.left,lightDeck.right]){
+    const y=lightDeck.bottom-3.35;
+    layers.push({x:2*x,y:2*y,paint(){},glow(c,t,n){
+      lamp(c,2*x,2*y,18,n*.85);
+      c.save();
+      for(let i=0;i<7;i++){
+        const wave=Math.sin(t*3+i*1.7+x);
+        c.globalAlpha=n*(7-i)*(.064+.024*wave);
+        c.fillStyle='#ffce7e';
+        c.fillRect(2*x-4+wave*2,2*(lightDeck.bottom+4)+i*3,8+wave*3,1.5);
+      }
+      c.restore();
+    }});
+  }
+  return layers;
 }

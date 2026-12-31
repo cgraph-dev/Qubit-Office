@@ -76,6 +76,15 @@ function lighthouseLookout(c:CanvasRenderingContext2D){
   c.save();
   c.translate(left,top);
   const h=bottom-top;
+  // Continue the south rail up to the lagoon turn. Keep the north
+  // face open at the lighthouse steps and the full east approach clear.
+  const run=lagoonPier[0]-lagoonHalfWidth-right;
+  c.fillStyle='#372938';c.fillRect(w,h-7,run,2);
+  c.fillStyle='#efb579';c.fillRect(w,h-6.75,run,.75);
+  for(const u of [w+1,w+run-1]){
+    c.fillStyle='#2c2739';c.fillRect(u-1.2,h-8,2.4,3);
+    c.fillStyle='#f9cd85';c.fillRect(u-.7,h-7.5,1.4,1);
+  }
   for(const [u,v,a,b] of [[w,6,w,0],[w,0,0,0],[0,0,0,h],[0,h,w,h],[w,h,w,h-6]]){
     c.beginPath();c.moveTo(u,v);c.lineTo(a,b);
     c.strokeStyle='#35283a';c.lineWidth=2.4;c.stroke();
@@ -85,6 +94,12 @@ function lighthouseLookout(c:CanvasRenderingContext2D){
     c.fillStyle='#252a40';c.fillRect(x-1.6,y-4,3.2,6);
     c.fillStyle='#b87342';c.fillRect(x-1,y-3,2,4);
     c.fillStyle='#ffe0a2';c.fillRect(x-1.4,y-4,2.8,1.3);
+    if(y===h&&x!==w/2){
+      c.fillStyle='#172c42';c.fillRect(x-1.75,y-5.5,3.5,4);
+      c.fillStyle='#ffbb58';c.fillRect(x-1.1,y-4.8,2.2,2.6);
+      c.fillStyle='#fff4c0';c.fillRect(x-.8,y-4.6,1,2.2);
+      c.fillStyle='#567681';c.fillRect(x-2,y-6,4,.7);
+    }
   }
   c.restore();
 }
