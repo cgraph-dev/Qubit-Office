@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Uma passarela liga a marina ao corredor do mercado sem desvio pela rua. O canteiro entre os píeres deixa a passagem livre. As quatro luminárias dos tanques ficam presas ao cais e refletem na água à noite.
 - As passarelas da balsa acompanham o movimento do barco. As luzes indicam o sentido do embarque e do desembarque. No cais, luzes embutidas avisam quando o carrinho se aproxima. O mirante do farol ganhou iluminação e guarda-corpo.
 - As duas passarelas do riacho ganharam luzes nos postes, reflexos na correnteza e sombras nos corrimãos. Há luzes ao lado dos três bancos. Na cachoeira, as pedras e a espuma acompanham a curva do rio.
 - Quem chega à feira agora para no passeio, deixando livre o banco da roda-gigante. O deque da barraca de argolas ganhou mais espaço e as luzes de orientação ficam visíveis sobre as tábuas. Os portões das oito casas do pomar ganharam lanternas.
