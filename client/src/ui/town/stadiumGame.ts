@@ -1,4 +1,4 @@
-import { arena } from './nationalStadium';
+import { arena, goalMouth, scorePanel } from './nationalStadium';
 import { stadiumScale, stadiumGate } from './stadiumPlan';
 import { characterSprite,appearanceFromSeed } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
@@ -31,7 +31,8 @@ export function stadiumFrame(age:number,sides:readonly number[],seed:number){
 
 // Reconstruct each play from the city clock, even after panning away.
 // Target and keeper read are independent. Both use the painted goal mouth.
-const post=width*3.66/68;
+// Stadium art uses plan units. Match positions use the doubled walking grid.
+const post=goalMouth.halfWidth*2*stadiumScale;
 function attempt(n:number){
   const sample=(offset:number)=>{
     const x=Math.sin(n*17.134+offset)*43758.5453;
@@ -77,9 +78,11 @@ function playAt(now:number,sides:readonly number[],seed:number){
   const carrierX=mix(kick.x+sign*(10+3*Math.sin(phase*8)),wing.x+sign*9,pass);
   const carrierY=mix(kick.y,wing.y,pass);
   const endX=centre.x+sign*(half+(result==='save'?-12:result==='goal'?7:result==='post'?0:18));
+  // The posts send the ball back onto the turf before the restart.
+  const recoil=result==='post'?1-(1-clamp((phase-impact)/.65))**2:0;
   const ball={
-    x:mix(mix(carrierX,endX,shot),next.x+(next.side?-10:10),restart),
-    y:mix(mix(carrierY,centre.y+target,shot),next.y,restart)
+    x:mix(mix(carrierX,endX,shot)-sign*recoil*39,next.x+(next.side?-10:10),restart),
+    y:mix(mix(carrierY,centre.y+target,shot)-Math.sign(target)*recoil*11,next.y,restart)
   };
   const dive=ease((phase-7.65)/.85)*(1-ease((phase-9)/1.6));
   const keepers=[0,1].map(side=>({
@@ -88,7 +91,7 @@ function playAt(now:number,sides:readonly number[],seed:number){
     diving:side!==owner?dive:0
   }));
   const lift=(pattern===1?17:6)*Math.sin(Math.PI*pass)+
-    14*Math.sin(Math.PI*shot)+22*Math.sin(Math.PI*restart);
+    14*Math.sin(Math.PI*shot)+6*Math.sin(Math.PI*recoil)+22*Math.sin(Math.PI*restart);
   return {players,keepers,playTime:now,score,ball,lift,owner,live:true,
     event:phase>=impact&&phase<10.5?result:'',
     seconds:Math.ceil(rounds*period-now%(rounds*period))};
@@ -189,25 +192,25 @@ export function stadiumGame(){
       c.fillStyle='#152a49';c.fillRect(frame.ball.x-1.5,frame.ball.y-2,3,3);
       c.restore();
     }
-    c.translate(centre.x,centre.y-width-58);c.scale(1,1/groundPitch);
-    c.fillStyle='#0a1934';c.fillRect(-222,-23,444,46);
-    c.fillStyle='#495f78';c.fillRect(-220,-22,440,2);
-    c.fillStyle='#213551';c.fillRect(-68,-18,136,35);
+    // Mount the display in the reserved central bays. Events replace
+    // the clock on the same screen so nothing extends onto seats or lanes.
+    c.translate(centre.x,centre.y+(scorePanel.top+scorePanel.bottom)*stadiumScale);
+    c.scale(2*stadiumScale,2*stadiumScale/groundPitch);
+    const edge=scorePanel.halfWidth-5;
+    c.fillStyle='#08152c';c.fillRect(-edge,-17,edge*2,34);
+    c.textAlign='center';c.textBaseline='middle';
     for(const i of [0,1]){
+      const side=i?1:-1;
       c.fillStyle=teamColors[i];
-      c.fillRect(i?213:-218,-18,5,36);
-      if(frame.live&&frame.owner===i)c.fillRect(i?78:-202,14,124,2);
+      c.fillRect(side*(edge-4)-2,-15,4,30);
+      if(frame.live&&frame.owner===i)c.fillRect(side*111-48,12,96,2);
+      c.font='bold 17px sans-serif';c.fillText(names[i],side*110,0,103);
+      c.fillStyle='#233853';c.fillRect(side*40-14,-15,28,30);
+      c.fillStyle='#fff4ce';c.font='bold 23px monospace';c.fillText(String(frame.score[i]),side*40,1);
     }
-    c.font='bold 17px sans-serif';c.textAlign='center';c.textBaseline='middle';
-    for(const i of [0,1]){
-      c.fillStyle=i?'#ffbf57':'#7aedff';c.fillText(names[i],i?143:-143,0,135);
-    }
-    c.fillStyle='#fff4ce';c.fillText(frame.score.join(' – ')+'    '+frame.seconds+'s',0,0,120);
-    if(frame.event){
-      c.fillStyle='#101e36';c.fillRect(-46,-45,92,22);
-      c.fillStyle=frame.event==='goal'?'#ffcd76':'#bdf4ff';
-      c.fillText(frame.event.toUpperCase(),0,-34);
-    }
+    c.font='bold 14px monospace';c.fillStyle=frame.event?'#ffcd76':'#bdf4ff';
+    const clock=Math.floor(frame.seconds/60)+':'+String(frame.seconds%60).padStart(2,'0');
+    c.fillText(frame.event.toUpperCase()||clock,0,0,46);
     c.restore();
     return frame.score.join(" – ");
   }

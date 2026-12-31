@@ -2,7 +2,7 @@ import {expect,it} from 'vitest';
 import {planMetres} from '../../art/town/cityScale';
 import {airfieldTop,terminalSpan,terminalGate} from './terminalPlan';
 import {stadiumScale,ringSouth} from './stadiumPlan';
-import {arena,onOval,grandstand,stadiumSeatAt} from './nationalStadium';
+import {arena,goalMouth,scorePanel,onOval,grandstand,stadiumSeatAt} from './nationalStadium';
 import {directions,lots} from './harbor';
 
 it('retains the school sports lots and provides a separate full-size pitch',()=>{
@@ -404,7 +404,7 @@ it('keeps exhibition play live across repeat kickoffs',()=>{
 
 it('resolves shots at the painted posts and only scores after an unsaved finish',()=>{
   const results=new Set<string>();
-  const post=arena.width*stadiumScale*3.66/68;
+  const post=planMetres(7.32)*stadiumScale;
   for(let i=0;i<60;i++){
     const t=i*12+8.5;
     const before=exhibitionAt(t-.001);
@@ -440,4 +440,22 @@ it('uses the same shot geometry in training and paired matches, including revers
     expect(shot.score[shot.owner]-before.score[shot.owner]).toBe(Number(shot.event==='goal'));
     expect(stadiumFrame(age-.5,sides,seed).lift).toBeGreaterThan(10);
   }
+});
+
+it('mounts the display behind all seats and uses a full 7.32 m goal',()=>{
+  expect(scorePanel.bottom).toBeLessThan(Math.min(...grandstand.map(p=>p.y))-8);
+  expect(goalMouth.halfWidth*2).toBeCloseTo(planMetres(7.32));
+});
+it('rebounds post strikes toward midfield on both ends',()=>{
+  const ends=new Set<number>();
+  for(let i=0;i<100;i++){
+    const t=i*12+8.5,hit=exhibitionAt(t);
+    if(hit.event!=='post')continue;
+    ends.add(hit.owner);
+    const rebound=exhibitionAt(t+.3);
+    expect(rebound.lift).toBeGreaterThan(0);
+    expect(Math.abs(rebound.ball.x-2*arena.x)).toBeLessThan(Math.abs(hit.ball.x-2*arena.x));
+    expect(rebound.score).toEqual(hit.score);
+  }
+  expect(ends.size).toBe(2);
 });

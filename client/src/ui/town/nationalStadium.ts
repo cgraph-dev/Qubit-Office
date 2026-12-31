@@ -6,6 +6,8 @@ type C = CanvasRenderingContext2D;
 export const arena = {...stadiumCentre, length:m(105),width:m(68),radius:m(36.5),straight:m(84.39),lane:m(1.22)};
 const {length,width,radius,straight,lane}=arena;
 const half=straight/2;
+export const goalMouth={halfWidth:m(3.66),depth:17};
+export const scorePanel={halfWidth:straight/4,top:-582,bottom:-532};
 // One central entrance occupies six structural bays. Keep the sill on
 // the concourse even when changing the pitch or the arena site scale.
 const portalHalf=straight*3/20;
@@ -88,6 +90,7 @@ function pressGallery(c:C){
     c.fillStyle=color;c.fillRect(x,y,w,h);
   };
   for(let i=-10;i<10;i++){
+    if(i>=-5 && i<5)continue;
     const x=i*bay,level=Math.floor((10-Math.abs(i+.5))/3);
     const top=-562-level*8;
     box(x,top,bay+.4,-532-top,navy);
@@ -103,6 +106,12 @@ function pressGallery(c:C){
     box(x,top+6,bay,1.6,'#ffcb7d');
     box(x+1,-535,bay-2,2,'#c1ede7');
   }
+  const {halfWidth:w,top,bottom}=scorePanel;
+  box(-w,top,w*2,bottom-top,navy);
+  box(-w,top,w*2,3,'#9bced9');
+  box(-w,top+3,w*2,1,white);
+  box(-w,bottom-4,w*2,2,'#d79856');
+  for(const x of [-w,w-4])box(x,top+4,4,bottom-top-8,'#637e94');
 }
 
 export function nationalStadium(c:C) {
@@ -202,9 +211,19 @@ export function nationalStadium(c:C) {
   fill(radius-1,'#29794e');
   c.save();c.clip(loop(radius-1));
   for(let i=0;i<20;i++)box(-length/2+i*length/20,-width/2,length/20+.2,width,i%2?'#57a95d':'#62b665');
-  c.strokeStyle=white;c.lineWidth=m(.12);
+  // Cross-cut grass catches light in alternating directions. Restrict
+  // the mowing pattern to the playing rectangle, inside the runoff strip.
+  for(let j=0;j<12;j++){
+    box(-length/2,-width/2+j*width/12,length,width/12,j%2?'#19454116':'#deffbb0e');
+  }
+  const shade=c.createLinearGradient(0,-radius,0,radius);
+  shade.addColorStop(0,'#0f383da1');shade.addColorStop(.24,'#0f383d00');
+  shade.addColorStop(.74,'#0f383d00');shade.addColorStop(1,'#0a384968');
+  c.fillStyle=shade;c.fillRect(-half-radius,-radius,straight+2*radius,radius*2);
+  c.strokeStyle=white;c.lineWidth=1.8;
   c.strokeRect(-length/2,-width/2,length,width);
-  box(-.5,-width/2,1,width,white);
+  box(-.9,-width/2,1.8,width,white);
+  box(-2,-2,4,4,white);
   c.beginPath();c.arc(0,0,m(9.15),0,2*Math.PI);c.stroke();
   for(const side of [-1,1]){
     c.save();c.scale(side,1);c.translate(-length/2,0);
@@ -215,10 +234,16 @@ export function nationalStadium(c:C) {
     for(const d of [-1,1]){
       c.beginPath();c.arc(0,d*width/2,m(1),d===1?-Math.PI/2:0,d===1?0:Math.PI/2);c.stroke();
     }
-    box(-17,-31,17,62,'#153e4166');
-    for(let y=-30;y<=30;y+=3)box(-17,y,17,.6,'#ffffffaa');
-    for(let x=-16;x<=0;x+=3)box(x,-30,.6,60,'#ffffffaa');
-    c.strokeRect(-17,-m(3.66),17,m(7.32));c.restore();
+    const {depth,halfWidth:post}=goalMouth;
+    box(-depth-4,-post+4,depth,2*post,'#13344966');
+    box(-depth,-post,depth,2*post,'#43677899');
+    for(let i=1;i<15;i++)box(-depth,post*(i/7.5-1),depth,.7,'#ebffffbb');
+    for(let i=1;i<5;i++)box(-i*depth/5,-post,.7,2*post,'#ebffffbb');
+    c.strokeRect(-depth,-post,depth,2*post);
+    for(const y of [-post,post]){
+      box(-3,y-3,6,6,navy);box(-2,y-2,4,4,white);
+    }
+    c.restore();
   }
   c.restore();
   // Set the entrance between the last seat row and the gate paving.
@@ -305,8 +330,8 @@ export function stadiumLife(c:C,t:number,night:number){
   if(view.a*(arena.x-940)+view.e>c.canvas.width||view.a*(arena.x+940)+view.e<0)return;
   c.save();c.translate(arena.x,arena.y);c.scale(stadiumScale,stadiumScale);
   // Pennants on the press roof share one wind direction with a phase lag.
-  for(const i of [-8,-5,-2,2,5,8]){
-    const x=i*straight/20,y=-562-Math.floor((10-Math.abs(i))/3)*8;
+  for(const i of [-8,-5,-1,1,5,8]){
+    const x=i*straight/20,y=Math.abs(i)<=5?scorePanel.top:-562;
     c.fillStyle=navy;c.fillRect(x-1.6,y-29,3.2,30);
     c.fillStyle=white;c.fillRect(x-1,y-29,1,29);
     for(let j=0;j<21;j++){
