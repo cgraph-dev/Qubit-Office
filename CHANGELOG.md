@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- No estádio, a rede se estica onde a bola entra. Os goleiros mergulham, o time comemora em sequência e as bandeirinhas se movem ao vento.
 - Agora é possível seguir os jogadores de pingue-pongue e os visitantes da praia do resort. As partidas na orla vão até 11 pontos com dois de vantagem. O vôlei ganhou uniformes, sombras no salto e espaço livre ao lado da cadeira do salva-vidas.
 - Agora é possível seguir os adversários nas quadras da escola e os dois goleiros, que usam uniformes próprios. As etiquetas dos pedestres evitam os jogadores em campo.
 - Agora é possível acompanhar os jogadores em atividade nas quadras da escola e os visitantes da piscina. Selma disputa as provas com Nia. O acompanhamento mostra o tempo da raia ou o placar da partida, e os uniformes combinam com as cores do placar.
