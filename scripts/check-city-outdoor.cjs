@@ -18,9 +18,9 @@ const out=process.env.CITY_FRAMES||'/tmp/city-outdoor';
     await p.locator('.ui-splash').waitFor({state:'detached',timeout:90000});
     if(!await p.locator('.town-map:visible').count())await p.getByRole('button',{name:'Map',exact:true}).click();
     const follow=p.locator('.town-follow');
-    await p.waitForFunction(()=>document.querySelectorAll('.town-follow option[value^="resident/"]').length===8);
+    await p.waitForFunction(()=>document.querySelectorAll('.town-follow option[value^="resident/"]').length===12);
     const names=await follow.locator('option[value^="resident/"]').evaluateAll(list=>list.map(o=>o.value.slice(9)));
-    assert.equal(new Set(names).size,8);
+    assert.equal(new Set(names).size,12);
     for(const name of names){
       await p.evaluate(()=>{
         const tools=document.querySelector('.town-portraits').closest('[popover]');
@@ -41,7 +41,7 @@ const out=process.env.CITY_FRAMES||'/tmp/city-outdoor';
       assert(delta<90);
       assert.equal(await follow.inputValue(),'resident/'+name);
       await p.screenshot({path:out+'/'+name+'.png'});
-      if(name==='Bruno'||name==='Tess'||name===names[0]){
+      if(['Liora','Nils','Petra','Dax'].includes(name)||name==='Bruno'||name==='Tess'||name===names[0]){
         await pin.evaluate(el=>{
           const r=el.getBoundingClientRect();
           if(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)!==el)throw Error('covered '+el.title);

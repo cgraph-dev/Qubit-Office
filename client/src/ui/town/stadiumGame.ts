@@ -1,3 +1,5 @@
+import { trackNames } from '../../../../shared/residents';
+import { crew } from './outdoorCrew';
 import { arena, goalMouth, scorePanel, trackWorkout } from './nationalStadium';
 import { stadiumScale, stadiumGate } from './stadiumPlan';
 import { characterSprite,appearanceFromSeed } from '../../art';
@@ -106,6 +108,16 @@ function wingAt(now:number,side:number,wing:number){
   };
 }
 
+// Keep identity tied to the lane, even when the draw order flips.
+const runners=trackNames.map(name=>crew.find(person=>person.id==='resident/'+name)!);
+export function trackResidents(now:number,active?:ReadonlySet<string>){
+  return trackWorkout(now).flatMap(p=>{
+    const person=runners[p.index/2];
+    if(active && !active.has(person.id))return [];
+    return [{...person,...p,x:centre.x+p.x*2*stadiumScale,y:centre.y+p.y*2*stadiumScale}];
+  });
+}
+
 export function stadiumGame(){
   const seats=new Map<string,number>();
   let start=0,seed=0;
@@ -138,7 +150,7 @@ export function stadiumGame(){
     remember(now);
     seats.delete(id);origins.delete(side);start=now;seed=Math.floor(now);
   }
-  function paint(c:CanvasRenderingContext2D,now:number,idle:Map<string,AgentInfo>,feet:Map<string,Point>,scale:number){
+  function paint(c:CanvasRenderingContext2D,now:number,idle:Map<string,AgentInfo>,feet:Map<string,Point>,scale:number,workout=trackResidents(now)){
     const view=c.getTransform();
     if((centre.x-820)*view.a+view.e>c.canvas.width||(centre.x+820)*view.a+view.e<0||
        (centre.y-500)*view.d+view.f>c.canvas.height||(centre.y+520)*view.d+view.f<0)return;
@@ -146,12 +158,10 @@ export function stadiumGame(){
     c.save();
     // Use the same character proportions as the footballers and keep
     // the foot pivot on the lane, independent of the canvas pitch.
-    for(const runner of trackWorkout(now)){
-      const look={...appearanceFromSeed(7430+runner.index),
-        top:['#fff1c6','#42d1cb','#8261dc','#fc8855'][runner.index/2]};
-      const sprite=characterSprite({appearance:look,dir:runner.dir,pose:'run',frame:runner.stride});
+    for(const runner of workout){
+      const sprite=characterSprite({appearance:runner.appearance,dir:runner.dir,pose:'run',frame:runner.stride});
       c.save();
-      c.translate(centre.x+runner.x*2*stadiumScale,centre.y+runner.y*2*stadiumScale);
+      c.translate(runner.x,runner.y);
       c.scale(scale,scale/groundPitch);
       c.fillStyle='#19233e77';c.beginPath();c.ellipse(-2,1,8,3,0,0,Math.PI*2);c.fill();
       c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);

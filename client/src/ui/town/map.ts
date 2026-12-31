@@ -115,7 +115,7 @@ import { seat as plazaSeat } from '../../art/town/horticulture';
 import { cityPulse } from '../feedback';
 import { outskirts } from './waterfront';
 import { outdoors } from './outdoors';
-import { entrance as stadiumEntrance, stadiumGame } from './stadiumGame';
+import { trackResidents, entrance as stadiumEntrance, stadiumGame } from './stadiumGame';
 import { arena, grandstand, stadiumSeatAt } from './nationalStadium';
 import { bankAndPuddles, cityAmbient, cityLight, weather } from './weather';
 import { idleSitMs } from '../../world/sim/behavior';
@@ -2558,8 +2558,19 @@ export function cityMap(
     let matchScore='';
     if(!seat?.stadium)viewedSeat=undefined;
     if(draw && !classic){
-      matchScore=stadium.paint(c,clock,idle,activeFeet,streetScale) ?? '';
+      const workout=trackResidents(clock,regular.outdoor);
+      matchScore=stadium.paint(c,clock,idle,activeFeet,streetScale,workout) ?? '';
       for(const [id,p] of activeFeet)describe(id,tr('Jogando futebol')+' · '+matchScore,p.x,p.y-36/pitch);
+      // Register off-camera positions as well, so portrait search can
+      // start tracking a runner from anywhere in the city.
+      for(const runner of workout){
+        activeFeet.set(runner.id,runner);
+        if(follow.value===runner.id){
+          const pace=tr('Raia {0} · Volta {1} · {2} km/h',[
+            String(runner.index+1),String(runner.lap),String(Math.round(runner.speed*3.6))]);
+          describe(runner.id,pace,runner.x,runner.y-36/pitch);
+        }
+      }
     }
     if (draw && !classic) bankAndPuddles(c,stopBenches,currentWeather() === 'rain',quiet.checked ? 0 : clock,ambient.night,sparse.getAttribute('aria-pressed') === 'true');
     if (draw && chapelPath) duskTrail(c, chapelPath.path, ambient.night, clock);
@@ -2842,7 +2853,7 @@ export function cityMap(
       const pin = hostPins.get(person.id)!;
       const feet = activeFeet.get(person.id);
       if (feet) {
-        positionPin(pin, feet.x, feet.y, site === 'pool' || site === 'park');
+        positionPin(pin, feet.x, feet.y, site === 'pool' || site === 'park' || site === 'stadium');
         continue;
       }
       const group = activities.includes(site) ? undefined : localGuests(site);

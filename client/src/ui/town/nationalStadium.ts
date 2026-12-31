@@ -45,7 +45,12 @@ export function trackWorkout(t:number){
     const p=trackPoint(index,metres);
     const dir:'left'|'right'|'up'|'down'=Math.abs(p.dx)>Math.abs(p.dy)
       ? p.dx>0?'right':'left' : p.dy>0?'down':'up';
-    return {...p,index,dir,stride:Math.floor(metres*2.7)%4};
+    const lapMetres=ovalLength(radius+(index+.5)*lane)/m(1);
+    // The first finish is 400 m from the stagger. Subsequent laps
+    // use the actual lane circumference, including the longer outer bends.
+    const lap=metres<400?1:2+Math.floor((metres-400)/lapMetres);
+    const speed=4.7+i*.37+1.4*Math.cos(phase);
+    return {...p,index,dir,lap,speed,stride:Math.floor(metres*2.7)%4};
   }).sort((a,b)=>a.y-b.y);
 }
 

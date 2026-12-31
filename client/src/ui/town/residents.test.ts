@@ -23,10 +23,10 @@ it('gives each destination a distinct recruit with a walkable round trip in both
 
 
 it('keeps regulars out of live matches, replay and the cast after hiring', () => {
-  expect(new Set(recruits.map(([name]) => name.toLowerCase())).size).toBe(92);
+  expect(new Set(recruits.map(([name]) => name.toLowerCase())).size).toBe(96);
   const local = localVisits();
   local.sync(new Set(), false);
-  expect(local.outdoor.size).toBe(8);
+  expect(local.outdoor.size).toBe(12);
   expect(local.players.get('resident/Pia')).toBe(local.visible.get('court')![0]);
   expect(local.players.has('resident/Rhea')).toBe(false);
   const basketball = local.stage('court', 4);
@@ -235,4 +235,31 @@ it('keeps the ski target on its moving saddle through both turns and the fisher 
     expect(Math.hypot(previous.x-rider.x,previous.y-rider.y)).toBeLessThan(2);
     previous=rider;
   }
+});
+
+it('matches track profiles through turns, hiring and replay',async()=>{
+  const {trackResidents}=await import('./stadiumGame');
+  const {arena}=await import('./nationalStadium');
+  const {stadiumScale}=await import('./stadiumPlan');
+  const finish=2*arena.x+arena.straight*stadiumScale;
+  const {trackNames}=await import('../../../../shared/residents');
+  const local=localVisits();
+  local.sync(new Set(),false);
+  const runners=trackResidents(0,local.outdoor);
+  expect(runners.map(r=>r.id).sort()).toEqual(trackNames.map(n=>'resident/'+n).sort());
+  const previous=new Map(runners.map(r=>[r.id,r]));
+  for(let tick=1;tick<=1800;tick++){
+    for(const r of trackResidents(tick/10,local.outdoor)){
+      const p=previous.get(r.id)!;
+      expect(r.index===p.index && r.appearance===p.appearance).toBe(true);
+      expect(Math.hypot(p.x-r.x,p.y-r.y)).toBeLessThan(5.2);
+      expect(r.lap-p.lap).toBe(Number(r.x>=finish && p.x<finish && r.y>2*arena.y));
+      previous.set(r.id,r);
+    }
+  }
+  expect([...previous.values()].every(r=>r.lap>=3)).toBe(true);
+  local.sync(new Set([trackNames[0]]),false);
+  expect(trackResidents(30,local.outdoor).map(r=>r.id).sort()).toEqual(trackNames.slice(1).map(n=>'resident/'+n).sort());
+  local.sync(new Set(),true);
+  expect(trackResidents(30,local.outdoor)).toHaveLength(0);
 });
