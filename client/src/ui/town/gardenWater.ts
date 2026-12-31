@@ -1,6 +1,6 @@
-import { model, sailings, vessel } from './harborFleet';
+import { model, sailings, vessel, vesselWater } from './harborFleet';
 import {clubPose,clubCraft} from './marinaTraffic';
-import { marinaSpans, fairway, marinaLaunch } from './marinaPlan';
+import { launchMarks, marinaSpans, fairway, marinaLaunch } from './marinaPlan';
 import { tools } from '../../world/render/drawingTools';
 import { silhouette } from '../../art/town/silhouette';
 import { lamp } from './lamplight';
@@ -173,43 +173,77 @@ export function waterFeatures():StreetLayer[]{
     }});
   }
   const launch = sailings.find(({kind})=>kind==='launch')!;
-  function drawLaunch(g:C,t:number,spill?:number){
+  const launchScale=.38;
+  function drawLaunch(g:C,t:number,night:number,lightPass=false){
     const {x,y,heading}=marinaLaunch(t);
     const m=g.getTransform();
-    if ((x+24)*2*m.a+m.e<0 || (x-24)*2*m.a+m.e>g.canvas.width) return;
+    if ((x+52)*2*m.a+m.e<0 || (x-52)*2*m.a+m.e>g.canvas.width ||
+        (y+52)*2*m.d+m.f<0 || (y-52)*2*m.d+m.f>g.canvas.height) return;
     g.save();
     g.scale(2,2);
     // Occlude the hull progressively at the two edges of each span.
     g.beginPath();
-    g.rect(2408,242,1570,60);
+    g.moveTo(2378,242);g.lineTo(3978,242);g.lineTo(3978,302);
+    g.lineTo(2456,302);g.lineTo(2456,532);g.lineTo(2378,532);g.closePath();
     for(const {left,right} of marinaSpans) g.rect(left-1,242,right-left+2,60);
     g.clip('evenodd');
+    if(!lightPass){
+      // Drop spray at the stern's old world coordinates, not in the
+      // current heading. Clip the wake and light together under each deck.
+      for(let i=0;i<20;i++){
+        const age=(t*1.35+i/20)%1;
+        const old=marinaLaunch(t-age*.8);
+        const project=model(old.heading);
+        g.fillStyle=i%3?'#aaf4ff':'#fffce2';
+        g.globalAlpha=.85*(1-age);
+        for(const sign of [-1,1]){
+          const [u,v]=project(-24,sign*(5+age*11+Math.sin(t*5+i)));
+          g.fillRect(old.x+u*launchScale,old.y+v*launchScale,1.8,.72);
+        }
+      }
+      g.globalAlpha=1;
+    }
     g.translate(x,y);
-    g.scale(.38,.38);
-    if(spill===undefined)vessel(g,launch,heading,t);
-    else{
+    g.scale(launchScale,launchScale);
+    if(!lightPass){
+      vesselWater(g,launch,heading,t,night,1);
+      vessel(g,launch,heading,t,night);
+    }else{
       const at=model(heading);
       for(const side of [-1,1]){
-        const [u,v]=at(11,side*7,11);
-        lamp(g,u,v,10,spill*.78,side<0?'rose':'mint');
+        const [u,v]=at(19,side*5,11);
+        lamp(g,u,v,10,night*.78,side<0?'rose':'mint');
       }
     }
     g.restore();
   }
-  layers.push({y:fairway[1]*2,paint:(g,t)=>drawLaunch(g,t),
-    glow:(g,t,n)=>{if(n>0)drawLaunch(g,t,n);}});
+  layers.push({y:fairway[1]*2,paint:(g,t,_doors,night=0)=>drawLaunch(g,t,night),
+    glow:(g,t,n)=>{if(n>0)drawLaunch(g,t,n,true);}});
 
   // Small lateral marks pick out the passage under the bridges.
-  for(const {right} of marinaSpans) for(const [i,y] of fairway.entries()){
-    at(right+7,y,(g,t)=>{
+  for(const {x,y,red} of launchMarks){
+    const bob=(t:number)=>Math.sin(t*2+y+x)*.65;
+    const pulse=(t:number)=>.3+.7*Math.max(0,Math.cos(t*3+y))**6;
+    layers.push({x:2*x,y:2*y,paint(g,t,_doors,night=0){
       const {box,oval}=tools(g);
-      const bob=Math.sin(t*2+y+right)*.65;
+      g.save();g.translate(2*x,2*y);g.scale(2,2);
+      const v=bob(t),light=pulse(t);
+      const tint=red?'#ff785f':'#65ffde';
+      for(let j=0;j<6;j++){
+        g.globalAlpha=(1-j/6)*(.35+night*.6*light);
+        box(-2+j*.25+Math.sin(j+t*4),2+j,4-j*.4,.65,j%2?tint:'#cffffa');
+      }
+      g.globalAlpha=1;
       oval(0,1,4,1.3,'#c8ffffae');
-      oval(0,bob,2.4,1.4,'#1d3349');
-      box(-1.5,bob-4,3,4,i?'#df523c':'#168471');
-      box(-1.5,bob-3,3,1,'#fff7cd');
-      oval(0,bob-5,1.1,1.1,'#fff7ab');
-    },i?'amber':'mint');
+      oval(0,v,2.4,1.4,'#1d3349');
+      box(-1.5,v-4,3,4,red?'#df523c':'#168471');
+      box(-1.5,v-3,3,1,'#fff7cd');
+      oval(0,v-5,1.3,1.2,tint);
+      oval(0,v-5,light,.8,'#fff7ab');
+      g.restore();
+    },glow(g,t,n){
+      lamp(g,2*x,2*(y+bob(t)-5),18,n*pulse(t),red?'rose':'mint');
+    }});
   }
   for(const x of bridges)for(const y of [26,108]){
     at(x,y,(g,t)=>{

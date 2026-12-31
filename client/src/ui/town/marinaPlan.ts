@@ -1,3 +1,5 @@
+import {track} from './streetTrack';
+
 // Plan units. Ferry-sized traffic stays offshore. Small craft pass below
 // the four spans in a common fairway south of the berths and tea garden.
 export const marinaSpans = [
@@ -39,6 +41,10 @@ export const quayWalks = [
 export const dockWalks = docks.flatMap(({piers,end}) => piers.map(x =>
   [x-4,164,x-4,end,x+4,end,x+4,164]));
 export const fairway = [260,288] as const;
+export const launchMarks=[
+  ...marinaSpans.flatMap(({right})=>fairway.map((y,i)=>({x:right+7,y,red:i===1}))),
+  ...[352,464].flatMap(y=>[{x:2382,y,red:true},{x:2442,y,red:false}]),
+];
 export const islandSeat = [3476,232] as const;
 
 // Continue the western coastline into the inlet and back out again.
@@ -51,22 +57,47 @@ export const inlet =
   'Q3300 184 3170 184 H2910 C2820 184 2820 204 2730 192 ' +
   'Q2560 166 2560 232 H2476 Q2456 232 2456 226 ';
 
-// Constant speed along the straights, with half-circle turns in the
-// wider pools at the head and mouth. The bow follows the tangent.
-const west = 2440, east = 3928, radius = 8;
-const straight = east - west, turn = Math.PI * radius;
-export const launchPeriod = 2 * (straight + turn) / 40;
-export function marinaLaunch(t: number) {
-  const d = (t % launchPeriod) * 40;
-  const half = straight + turn;
-  const outbound = d >= half;
-  const along = outbound ? d - half : d;
-  const sign = outbound ? -1 : 1;
-  const angle = Math.max(0,along-straight)/radius;
-  const mid = (fairway[0]+fairway[1])/2;
-  return {
-    x:(outbound ? east : west) + sign*(Math.min(straight,along)+radius*Math.sin(angle)),
-    y:mid-sign*radius*Math.cos(angle),
-    heading:angle+(outbound ? Math.PI : 0),
+// The launch leaves the four bridges, circles the strait above the public
+// footbridge and re-enters on its own lane. Tangent handles prevent a snap
+// at the mouth. The first and last samples meet along the eastbound lane.
+export const marinaMouth=2440;
+const course=track(`M${marinaMouth} 266 H3928 C3939 266 3939 282 3928 282
+  H2440 C2416 282 2396 302 2396 326 V496
+  C2396 517 2428 517 2428 496 V278 Q2428 266 2440 266 Z`);
+// Ease off the throttle before each tight turn. The club departure slots
+// use the same integrated timetable, including the trip down the strait.
+const passage=[0];
+for(const [i,p] of course.entries()){
+  const approach=Math.min(3928-p.x,496-p.y,Math.hypot(p.x-2440,p.y-266));
+  const f=Math.max(0,Math.min(1,approach/32));
+  const speed=16+24*f*f*(3-2*f);
+  const next=course[(i+1)%course.length];
+  passage.push(passage[i]+Math.hypot(next.x-p.x,next.y-p.y)/speed);
+}
+export const launchPeriod=passage[course.length];
+export function marinaLaunch(t:number){
+  const time=(t%launchPeriod+launchPeriod)%launchPeriod;
+  let i=0,end=course.length;
+  while(end-i>1){
+    const mid=(i+end)>>1;
+    if(passage[mid]<=time)i=mid;else end=mid;
+  }
+  const f=(time-passage[i])/(passage[i+1]-passage[i]);
+  const sample=(offset:number)=>{
+    const a=course[(i+offset+course.length)%course.length];
+    const b=course[(i+offset+1+course.length)%course.length];
+    return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};
   };
+  const p=sample(0),a=sample(-3),b=sample(3);
+  return {...p,heading:Math.atan2((b.y-a.y)/.55,b.x-a.x)};
+}
+
+// A named point along a sailing is also useful to the atlas and bridge probes.
+export function launchTime(x:number,y:number){
+  let nearest=0,best=Infinity;
+  for(const [i,p] of course.entries()){
+    const d=(p.x-x)**2+(p.y-y)**2;
+    if(d<best){nearest=i;best=d;}
+  }
+  return passage[nearest];
 }

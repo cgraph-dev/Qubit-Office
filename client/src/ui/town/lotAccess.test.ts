@@ -1,5 +1,5 @@
 import { wingLights, suiteBays, wingBays, seafront, shopPassages, deckY } from './resortLayout';
-import { clubDecks, quaySeats, docks, marinaSpans, fairway, marinaLaunch, launchPeriod } from './marinaPlan';
+import { clubDecks, quaySeats, docks, marinaSpans, fairway, marinaLaunch, marinaMouth, launchPeriod } from './marinaPlan';
 import { traceStreet } from './pavement';
 import { zooWest } from './zooPath';
 import { expect, it } from 'vitest';
@@ -289,6 +289,12 @@ it('takes the launch through all four bridges in both directions inside the clea
   const crossed = new Set<string>();
   for(let n=0;n<2000;n++){
     const {x,y,heading}=marinaLaunch(launchPeriod*n/2000);
+    if(x<marinaMouth){
+      expect(x).toBeGreaterThanOrEqual(2396);
+      expect(y).toBeGreaterThanOrEqual(266);
+      expect(y).toBeLessThan(520);
+      continue;
+    }
     expect(y-5).toBeGreaterThan(fairway[0]);
     expect(y+5).toBeLessThan(fairway[1]);
     for(const {left,right} of marinaSpans){

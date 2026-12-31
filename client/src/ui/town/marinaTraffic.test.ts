@@ -51,3 +51,24 @@ it('gives every marina slip a clear window between scheduled launch passes',()=>
   expect(closest).toBeGreaterThan(35);
   expect(away.size).toBe(clubCraft.length);
 });
+
+it('passes the strait marks on separate lanes and turns clear of the pedestrian bridge',async()=>{
+  const {launchMarks,launchPeriod,launchTime}=await import('./marinaPlan');
+  let nearest=Infinity,turn=1,step=0;
+  for(let n=0;n<launchPeriod*60;n++){
+    const t=n/60,p=marinaLaunch(t),before=marinaLaunch(t-1/60);
+    turn=Math.min(turn,Math.cos(p.heading-before.heading));
+    step=Math.max(step,Math.hypot(p.x-before.x,p.y-before.y));
+    for(const mark of launchMarks)nearest=Math.min(nearest,Math.hypot(mark.x-p.x,mark.y-p.y));
+  }
+  expect(turn).toBeGreaterThan(.99);
+  expect(step).toBeLessThan(.68);
+  expect(nearest).toBeGreaterThan(5.9);
+  for(const x of [2396,2428]){
+    const p=marinaLaunch(launchTime(x,464));
+    expect(p.x).toBeCloseTo(x);
+    expect(Math.abs(p.y-464)).toBeLessThan(1);
+    expect(Math.sign(Math.sin(p.heading))).toBe(x===2396?1:-1);
+  }
+  expect(marinaLaunch(launchTime(2412,512)).y).toBeGreaterThan(510);
+});
