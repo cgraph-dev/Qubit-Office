@@ -2075,3 +2075,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Stadium exhibition formations
 - Two 4-3-3 sides play during exhibitions and paired games. Supporting players are simulated, leaving the two office striker slots intact. Solo drills retain two wide outlets and an opposing keeper. Short passes and crosses now arrive at the visible receiver.
 - Both focused suites passed 54 tests. Sampled one hour of exhibition positions at 50 ms intervals with no pair of foot anchors closer than 20 world units. Client TypeScript and production build passed. Inspected selected day and night frames from scripts/capture-city-atlas.cjs. Local before/after and play comparison at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/teams.jpg. The served index and all 85 assets matched the staging build on port 4747.
+
+### Stadium football profiles
+- Appended two local resident elevens after the track roster. Offscreen lookup, profile clicks, follow captions and kit rendering use the same positions and identities. Office players keep their striker roles. Replaced residents warm up behind the goals. Hired residents leave the local cast and anonymous players fill their slots.
+- Four suites passed 70 tests including substitution, replay, recruitment and offscreen anchors. Client and server type checks and builds passed, along with 4,960 strings per locale. Port 4747 served the staged index and all 85 assets. No live hiring or server restart.
+- Chrome demo checks in scripts/check-city-outdoor.cjs exercised search, follow and profile clicks across 22 players in resumed runs, with API requests blocked. Local comparison in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/squads.jpg.

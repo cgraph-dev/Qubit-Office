@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Agora dá para buscar e seguir os 22 jogadores do Harbor e do Summit. O mapa mostra o time, o número da camisa e o placar. Quando um agente entra em campo, o jogador substituído se aquece atrás do gol.
 - O estádio agora tem partidas automáticas com 11 jogadores de cada lado. Os times avançam e recuam em formação 4-3-3, trocam passes pelo meio e cruzam pelas pontas.
 - O estádio ganhou torcidas que comemoram gols e defesas. Os torcedores deixam espaço ao redor do assento que você escolher.
 - Agora dá para buscar e seguir Liora, Nils, Petra e Dax na pista do estádio. Selecione um corredor para abrir seu perfil e acompanhar a raia, a volta e a velocidade.
