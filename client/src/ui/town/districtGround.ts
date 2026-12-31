@@ -30,7 +30,6 @@ import { enamel } from './facadeGlass';
 import { asphalt, sidewalkStone } from './streetMaterials';
 import { silhouette } from '../../art/town/silhouette';
 import { streetProp } from './streetProps';
-import { roadVehicle } from './vehicles';
 import {basin,fountainLayer} from './fountain';
 import { resort, resortLights } from './resort';
 import { courtyardFurniture, furnish, readingLights, readingTerrace } from './courtyardFurniture';
@@ -512,17 +511,12 @@ export function districtGround(layers: StreetLayer[]) {
     // Guide the one-way return across the head of the bays. The turn
     // leads back to the aisle, never through the walking strip.
     stroke('M4055 61L4060 64L4055 67 M4063 89L4058 92L4063 95',1.3,'#fff0cc');
-    for(const [i,y] of parkingRows.entries()){
+    for(const y of parkingRows){
       // Two full-size bays on the south side. Keep a continuous turning
       // aisle and a separate strip for the foot exit at the east edge.
       for(let j=0;j<=2;j++)box(4048+j*18,y+10,1,33,'#feebbc');
       for(let j=0;j<2;j++){
         box(4052+j*18,y+41,10,2,'#e5af54');
-        if(i===j)continue;
-        c.save();
-        c.translate(4057+j*18,y+30);
-        roadVehicle(c,[1,2,4,0][(i+j)%4],Math.PI/2,0,false,true);
-        c.restore();
       }
       for(let j=0;j<5;j++)box(4080,y-6+2.6*j,6,1.3,'#ffecbb');
     }

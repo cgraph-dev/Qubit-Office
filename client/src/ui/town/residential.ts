@@ -1,3 +1,4 @@
+import { streetOptics } from './streetOptics';
 import { lakeHomes } from './stadiumPlan';
 import { valleyHomes } from './valley';
 import { summitHomes } from './summitPlan';
@@ -244,13 +245,6 @@ function elevation(house: House, variant: number) {
   c.save();
   c.scale(0.36, 0.36);
   c.translate(-50, -100);
-  c.fillStyle = '#211c363f';
-  c.beginPath();
-  c.moveTo(6, 94);
-  c.lineTo(92, 83);
-  c.lineTo(99, 98);
-  c.lineTo(18, 101);
-  c.fill();
   // Single-storey cottages with an attic. Reserve a full-height entry
   // even on the narrow terraces instead of miniaturising two stories.
   const entrance = houseEntry(house);
@@ -532,9 +526,16 @@ export function residentialLayers(): StreetLayer[] {
     const sprite = elevation(house, i);
     const outlet = flueOutlet(house, i);
     const spriteHeight=sprite.height/6;
+    // The elevation cache has two units of side bleed and eight units
+    // below the threshold. Exclude both from the mirrored street face.
+    const groundPass=streetOptics(x*2,y*2,width,height+house.upper,[[4,96,0]],sprite,0,{
+      left:2*6,sill:sprite.height-8*6,width:36*6,height:30*36*6/(2*height),
+      apron:Math.max(10,Math.min(40,2*(house.lane-y))),
+    });
     return {
       x: x * 2,
       y: y * 2,
+      groundPass,
       paint(c, t, openings, night = 0) {
         c.save();
         c.translate(x * 2, y * 2);

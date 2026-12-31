@@ -44,7 +44,8 @@ import { greenhouseWalks, squareWalks } from './publicSquares';
 import {groundPitch} from '../../art/town/projection';
 import { promenadeBenches, resortSeats, resortPaths } from './resortAccess';
 import { cafeSeats, singleFacing, courtSeats, loungerSeats, duneSeats } from './southBeachPlan';
-import { transferGate, lookoutWalk, campusWalks, estateWalks, zooLinks, zooDecks, beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
+import { parkedFleet } from './parkedFleet';
+import { parkingRows, transferGate, lookoutWalk, campusWalks, estateWalks, zooLinks, zooDecks, beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
 import { districtGround, resortBoardwalk } from './districtGround';
 import { exteriorDistrict } from '../../art/town/exteriorPlans';
 import {track} from './streetTrack';
@@ -1023,6 +1024,7 @@ function* buildHarbor() {
   function cyclists(t:number) {
     return Array.from({length:6}, (_, i) => cyclistAt(tour, t + duration * i / 6,i));
   }
+  const stationary = parkedFleet(parkingRows);
   function passingCars() {
     const cars: StreetVehicle[] = parking.fleet();
     for (const [i, fleet] of vehicles.fleets.entries()) {
@@ -1040,6 +1042,7 @@ function* buildHarbor() {
         });
       }
     }
+    cars.push(...stationary);
     return cars;
   }
   return { ground, layers, arrows, vehicles, parking, passingCars, cyclists, disposeForest };

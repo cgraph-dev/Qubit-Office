@@ -451,6 +451,7 @@ export type StreetVehicle = {
   index: number;
   stationHold?: boolean;
   parked?:boolean;
+  scale?:number;
   bus?: { line: number; seats: number; countOnboard: number; stop: string };
   north?: boolean;
   signal?: number;
@@ -508,20 +509,25 @@ export function paintVehicle(c: C, v: StreetVehicle|Rider, night=0, light?:Retur
     c.clip();
   }
   c.translate(v.x, v.y);
-  c.scale(2, 2);
+  const scale=2*(v.scale??1);
+  c.scale(scale,scale);
   const vehicle=fleetDimensions(v.model);
   const reach=vehicle.length/2,beam=vehicle.width/2;
   c.save();
-  c.translate(light?.dx??2,2);
+  const power=light?.power??1-night;
+  c.translate((light?.dx??2)*power,1+power);
   c.scale(1,.86);c.rotate(v.angle);
   c.fillStyle='#111730';
-  c.globalAlpha=.16+.29*(light?.power??1-night);
+  c.globalAlpha=.19+.26*power;
   c.beginPath();c.roundRect(-reach-1,-beam-1,2*reach+2,2*beam+2,3);c.fill();
   c.restore();
   if(light?.wet){
     c.save();
     const depth=.86*(Math.abs(Math.sin(v.angle))*reach+Math.abs(Math.cos(v.angle))*beam);
-    c.translate(0,depth*1.35);c.scale(1,-.35);c.globalAlpha=.23;
+    // Anchor the inverted body at the nearest tyre. Compress the image
+    // inside parking bays so the reflection stops before the next aisle.
+    const stretch=v.parked ? .19 : .35;
+    c.translate(0,depth*(1+stretch));c.scale(1,-stretch);c.globalAlpha=.23;
     roadVehicle(c,v.model,v.angle,0,v.braking,true);
     c.restore();
   }

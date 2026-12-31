@@ -1,9 +1,8 @@
-import { parkingSection,venueCurb,venueParking,exitBay,terminalBay,avenueBay,pickupStops,pickupLights } from './parkingPlan';
+import { parkingSection,venueCurb,venueParking,exitBay,pickupStops,pickupLights } from './parkingPlan';
 import { northPassage,terminalHead,terminalRows,avenueRows,terminalParkingWalk,avenueParkingWalk } from './parkingPlan';
 import type { CarPark } from './parkingPlan';
 import { asphalt,sidewalkStone } from './streetMaterials';
 import { streetProp } from './streetProps';
-import { roadVehicle } from './vehicles';
 
 type C=CanvasRenderingContext2D;
 export function paintParking(c:C,lot:CarPark){
@@ -66,12 +65,6 @@ export function paintParking(c:C,lot:CarPark){
     const x=left+10+i*20;
     box(x-6,end-3,12,2,'#262738');
     box(x-6,end-4,12,1.6,'#efb756');
-    if(x===exitBay(lot))continue;
-    const seed=left/4+side*11+Math.abs(road);
-    if((i*3+seed)%7<2)continue;
-    c.save();c.translate(x,road+side*(aisle+16));
-    roadVehicle(c,[1,3,7,2,4,0][(i+seed)%6],side*Math.PI/2,0,false,true);
-    c.restore();
   }
   // Low planted refuge between driveways, behind the public sidewalk.
   if(lip>30){
@@ -119,12 +112,6 @@ function row(c:C,{x,y,n,side}:{x:number;y:number;n:number;side:number}){
     if(i===n)continue;
     c.fillStyle='#28283a';c.fillRect(u+4,y+2*side,12,2*side);
     c.fillStyle='#ffbe56';c.fillRect(u+4,y+3*side,12,1.5*side);
-    if([terminalBay,avenueBay].some(b=>b.x===u+10&&b.y===y+side*18))continue;
-    const seed=Math.abs(x+y)+i*3;
-    if(seed%7<2)continue;
-    c.save();c.translate(u+10,y+side*18);
-    roadVehicle(c,[0,1,2,3,4,7][(seed+i*2)%6],-side*Math.PI/2,0,false,true);
-    c.restore();
   }
 }
 function plant(c:C,x:number,y:number){
@@ -222,18 +209,13 @@ function venueSpaces(c:C){
   for(const {top,bottom,stalls} of venueParking){
     c.fillStyle='#ffefcb';
     for(let y=top+6;y<bottom-5;y+=8)c.fillRect(edge,y,1,4);
-    for(const {x,y,model} of stalls){
+    for(const {y} of stalls){
       for(const side of [-1,1]){
         c.fillStyle='#fff0d4';
         c.fillRect(edge+1,y+side*16-.5,outer-edge-4,1);
         c.fillStyle='#ffbe56';
         c.fillRect(outer-3,y+side*13-2,1.5,4);
       }
-      if(model<0)continue;
-      c.save();
-      c.translate(x,y);
-      roadVehicle(c,model,-Math.PI/2,0,false,true);
-      c.restore();
     }
     marker(c,edge+8,bottom<venueCurb.north?venueCurb.north+32:bottom+24);
     for(const x of [edge+6,edge+13])plant(c,x,top-3);

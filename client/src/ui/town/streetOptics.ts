@@ -13,7 +13,8 @@ export function castVector(light:Pick<Light,'progress'|'elevation'>,height:numbe
 }
 
 export function streetOptics(x:number,y:number,width:number,h:number,tiers:readonly number[][],
-  sprite:HTMLCanvasElement,pad:number):GroundPass {
+  sprite:HTMLCanvasElement,pad:number,
+  source?:{left:number; sill:number; width:number; height:number; apron:number}):GroundPass {
   // Reverse the actual lower elevation once. Ripples sample horizontal
   // strips of this image, with the brightest reflection against the sill.
   const mirror=document.createElement('canvas');
@@ -22,7 +23,9 @@ export function streetOptics(x:number,y:number,width:number,h:number,tiers:reado
   const g=mirror.getContext('2d')!;
   g.translate(0,30);
   g.scale(1,-1);
-  g.drawImage(sprite,pad,sprite.height-pad-30,width,30,0,0,width,30);
+  if(source)g.drawImage(sprite,source.left,source.sill-source.height,source.width,source.height,0,0,width,30);
+  else g.drawImage(sprite,pad,sprite.height-pad-30,width,30,0,0,width,30);
+  const apron=source?.apron??40;
   // Keep the outside corners transparent. A continuous opaque backing
   // would leave a rectangular patch under stepped or recessed elevations.
   return (c,light,rain,t)=>{
@@ -55,18 +58,19 @@ export function streetOptics(x:number,y:number,width:number,h:number,tiers:reado
     c.globalAlpha=1;
     c.fillStyle=contact;
     c.fillRect(-width*.94,-2,width*1.88,12);
-    const dusk=1-light.power;
+    const dusk=1-Math.min(1,light.elevation*6);
     if(m.a>.23){
+      const stretch=Math.min(1.26,(apron-2)/30);
       const spill=c.createRadialGradient(0,4,0,0,4,24);
       spill.addColorStop(0,'#ffb551');spill.addColorStop(1,'#ffcd7000');
       c.globalCompositeOperation='screen';
       c.globalAlpha=.35*dusk;
-      c.fillStyle=spill;c.fillRect(-24,0,48,28);
+      c.fillStyle=spill;c.fillRect(-24,0,48,Math.min(28,apron));
       c.globalCompositeOperation='source-over';
       for(let j=0;j<(rain?30:10);j+=2){
         c.globalAlpha=rain ? .58*(1-j/30)**1.15:(.11+.08*dusk)*(1-j/10);
         const shift=Math.sin(j*4+x+t*2.7)*(.3+j*.08);
-        c.drawImage(mirror,0,j,width,2,-width+shift,2+j*1.26,width*2,2.6);
+        c.drawImage(mirror,0,j,width,2,-width+shift,2+j*stretch,width*2,2*stretch+.08);
       }
     }
     c.restore();

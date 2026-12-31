@@ -2004,3 +2004,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Following outdoor residents
 - [x] Add the eight recruitable outdoor residents to the map search and Follow control. Keep them out of the office roster and outing commands. Use the seated and walking rider anchors for pins. Preserve the bike clock through pause and leave room for the open city profile while following.
 - [x] 80 tests across six suites and client/server type checks passed. Desktop Chrome demo searched and followed all eight residents. Verified exposed click targets and profile names for Ayla, Tess and Bruno after the initial run found the profile blocking Tess. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/crew.jpg and crew.zip. Hiring and physical phones were not exercised in this check.
+
+### Residential and parked vehicle lighting
+- [x] Use the residential sprite threshold for the mirror crop and constrain reflection length to the approach. Derive doorway spill from solar elevation. Draw stationary parking rows with the traffic renderer while reserving the active bays.
+- [x] Seven focused suites passed 112 tests. After removing a duplicate test import, parkingPlan passed 23 tests and client/server type checks passed. Captured 54 frames across six views. Inspected selected morning and afternoon shadow pairs, rain, night and mixed traffic frames. Local evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/sunlight.jpg and sunlight.zip.

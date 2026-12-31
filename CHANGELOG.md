@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As casas e os carros estacionados agora projetam sombras conforme a posição do sol e refletem no piso molhado. A luz das entradas acompanha o anoitecer mesmo em dias nublados.
 - Agora dá para buscar e seguir os seis ciclistas, a piloto da moto aquática e o pescador. A câmera mantém a pessoa à vista ao abrir o perfil, e pausar a cidade preserva a posição das bicicletas.
 - Os caminhos chegam aos bancos da serra e da feira sem remendos. As fogueiras compartilham pedras e brasas animadas. O castelo e o cemitério ganharam piso contínuo, lanternas e reflexos no lago.
 - Os agentes agora jogam no estádio com goleiros, passes pelas pontas e finalizações que dependem da posição da bola e do alcance do goleiro. Clique em um agente em campo para acompanhá-lo.

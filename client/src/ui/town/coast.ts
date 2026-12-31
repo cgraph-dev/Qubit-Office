@@ -43,7 +43,7 @@ import { trailGate } from './regional';
 import { dryCoast } from './biomes';
 import { facadeHeight, groundPitch } from '../../art/town/projection';
 import { courtyards } from './courtyards';
-import { sideCar, roadVehicle } from './vehicles';
+import { sideCar } from './vehicles';
 import { plaza } from './plaza';
 import { memorial, sanctuary } from './sanctuary';
 import { eastSignBounds, eastStreetCutout, eastYards, eastBacks } from './eastLots';
@@ -563,11 +563,6 @@ export function* coast(
     r(x+1,270,26,1,'#ffd987');
   }
   c.restore();
-  for(const [x,model] of [[615,1],[688,2]]){
-    c.save();c.translate(x,277);c.scale(.48,.48);
-    roadVehicle(c,model,-Math.PI/2,0,false,true);
-    c.restore();
-  }
   // One final asphalt pass trims every forecourt to the actual curved curb.
   paintSurface(c,carriageway,pavement,true);
   // The shared curb already follows the asphalt union.

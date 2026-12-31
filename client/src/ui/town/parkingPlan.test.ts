@@ -1,3 +1,6 @@
+import { parkedFleet } from './parkedFleet';
+import { parkingRows } from './expansion';
+import { parkingSection } from './parkingPlan';
 import { fairAccess } from './hillPlan';
 import { lightSites } from './nightNetwork';
 import { expect,it } from 'vitest';
@@ -396,4 +399,25 @@ it('holds the lake circuit before the central pedestrian crossing then resumes',
     return;
   }
   throw Error('Lake traffic did not stop');
+});
+
+it('lights each stationary car once and keeps the live arrival bays clear',()=>{
+  const fleet=parkedFleet(parkingRows);
+  const positions=new Set(fleet.map(v=>[v.x/2,v.y/2].join(',')));
+  expect(positions.size).toBe(fleet.length);
+  expect(new Set(fleet.map(v=>v.index)).size).toBe(fleet.length);
+  for(const v of fleet){
+    expect(v.parked).toBe(true);
+    expect([0,1,2,3,4,7]).toContain(v.model);
+  }
+  for(const lot of carParks){
+    const y=lot.road+lot.side*(parkingSection(lot).stalls+16);
+    expect(positions.has([exitBay(lot),y].join(','))).toBe(false);
+    expect(fleet.some(v=>v.y===2*y&&v.x>lot.left*2&&v.x<lot.right*2)).toBe(true);
+  }
+  for(const {x,y} of [terminalBay,avenueBay,...venueStops]){
+    expect(positions.has([x,y].join(','))).toBe(false);
+  }
+  expect(positions.has('615,277')).toBe(true);
+  expect(positions.has('688,277')).toBe(true);
 });
