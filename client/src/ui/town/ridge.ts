@@ -20,8 +20,12 @@ export const creekWalks=[
 ];
 // Same four-unit lattice as the streets. Art is half the simulation scale.
 // Reservation order is stable. Keep viewing bays off the boarding lanes.
-export const fairBays=[[244,-36],[328,-96],[404,-44],[416,-112],[276,-12]] as const;
+export const fairBays=[[244,-36],[328,-96],[404,-40],[416,-112],[276,-12]] as const;
 const fairSeats=fairBays.map(([x,y])=>[2*x,2*y] as const);
+// Visitors meet on the through walk. The short south spur belongs to
+// the bench and must stay free when another visitor follows a fair link.
+const wheelJunction=[276,-24] as const;
+export const fairGate:[number,number]=[2*wheelJunction[0],2*wheelJunction[1]];
 export const ridgePaths = [
   ...cottagePaths,
   ...alpineTrails,
@@ -36,7 +40,7 @@ export const ridgePaths = [
   // seats are short spurs, clear of through traffic and the moving rides.
   [464, -12, 492, -12],
   [484, -12, 484, -4],
-  [276, -24, 276, -12],
+  [...wheelJunction,...fairBays[4]],
   [
     20, -44, 112, -44, 164, -48, 192, -40,
   ],
@@ -46,14 +50,14 @@ export const ridgePaths = [
   [464, 0, 464, -48, 444, -72, 444, -104, 464, -148],
   // Park extension north of the avenue. Both ends meet the ridge walk
   // and the east spur returns to the existing marked crossing at x=464.
-  [192, -40, 200, -24, 276, -24, midway.west, midway.walk, midway.east, midway.walk, 404, -32, 420, -36, 464, -48],
+  [192, -40, 200, -24, ...wheelJunction, midway.west, midway.walk, midway.east, midway.walk, 404, -32, 420, -36, 464, -48],
   [392,-112,416,-112],
   [392,-120,392,midway.walk],
   [192,-40,208,-48,208,-60],
   [420,-36,420,-56],
-  [276,-24,280,-36],
+  [...wheelJunction,280,-36],
   [364,midway.walk,364,-40],
-  [404, -32, 404, -44],
+  [404, -32, ...fairBays[2]],
   [244, -24, 244, -36],
   [340,-96,328,-96],
   [664, 0, 664, -12, 652, -12, 652, -80, 684, -96],

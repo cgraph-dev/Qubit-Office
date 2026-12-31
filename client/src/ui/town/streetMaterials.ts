@@ -17,8 +17,10 @@ export function ridgePaving(c: C, trail: Path2D) {
   // The woodland path has a soft gravel shoulder, with timber decking where it widens into the midway.
   // Keep the continuous gravel kerb underneath. The caller fades the
   // timber infill at every exit, including the diagonals near the rides.
-  c.strokeStyle = groundFinish(c,'hearth');
-  c.lineWidth = 9;
-  c.stroke(trail);
+  for(const [width,finish] of [[15,'#654034'],[13.5,'#ffcb86'],[12,groundFinish(c,'hearth')]] as const){
+    c.strokeStyle=finish;
+    c.lineWidth=width;
+    c.stroke(trail);
+  }
   c.restore();
 }

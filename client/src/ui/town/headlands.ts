@@ -173,7 +173,21 @@ export function* headlands() {
   pavers.scale(3, 3);
   pavers.translate(-164, 96);
   pavers.lineJoin = pavers.lineCap = 'round';
+  // The ring toss queue and bench share a single landing. Close the
+  // narrow void between the two spurs before laying the plank courses.
+  const court=new Path2D();
+  const [,top,,height]=boardingDecks[3];
+  const [seatX,seatY]=fairBays[2];
+  const sill=top+height;
+  court.moveTo(midway.east-6,sill);
+  court.lineTo(426,sill);
+  court.lineTo(426,-36);
+  court.lineTo(seatX,seatY+12);
+  court.lineTo(midway.east-6,seatY+12);
+  court.closePath();
   ridgePaving(pavers, trail);
+  pavers.fillStyle=groundFinish(pavers,'hearth');
+  pavers.fill(court);
   // Fade the last few courses into gravel at each trail junction.
   pavers.save();
   pavers.globalCompositeOperation = 'destination-in';
@@ -235,7 +249,11 @@ export function* headlands() {
   }
 
   for(const [x,y] of fairBays){
-    for(const [u,v] of seatMarkers(x,y))marker(c,u,v);
+    for(const [u,v] of seatMarkers(x,y)){
+      // The pavement cache is composited after the ground. Keep each
+      // marker in the same layer as its planks, including the rear bays.
+      marker(v>=-94?pavers:c,u,v);
+    }
   }
   // Reserve the entire frontage, including the back fences, before
   // scattering any forest. The thresholds share the walking grid.

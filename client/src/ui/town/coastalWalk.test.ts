@@ -235,3 +235,13 @@ it('carries all three passing lanes past the last planks to the gravel fork',asy
     expect((v-y)%16).toBe(0);
   }
 });
+
+it('lands fair visitors on the promenade clear of the wheel bench',async()=>{
+  const {fairGate}=await import('./ridge');
+  expect(benches).not.toContainEqual(fairGate);
+  expect(Math.hypot(wheel[0]-fairGate[0],wheel[1]-fairGate[1])).toBeGreaterThanOrEqual(24);
+  for(const stop of [village,wheel]){
+    expect(directions(stop[0],stop[1],...fairGate).slice(-2)).toEqual(fairGate);
+    expect(directions(...fairGate,stop[0],stop[1]).slice(-2)).toEqual(stop);
+  }
+});

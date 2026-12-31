@@ -93,7 +93,7 @@ import { activityDuration, admitVisitors, benchRotation, canJoin, releaseVisitor
 import { stationWarning } from './railSchedule';
 import { crossingDepth, crossingOffset, strideFrame, advanceWalker, advanceBikeTrip, travelDistance, queueEntrances, queuePlatforms, queueWalkers } from './yielding';
 import { gateQueue, throughDoor, stairPose, thresholdSeconds, turnOnSteps } from './gateQueue';
-import { ridgeBenches } from './ridge';
+import { fairGate, ridgeBenches } from './ridge';
 import { flights } from './ridgeWildlife';
 import { flurries } from './highlands';
 import { margin } from './headlands';
@@ -269,7 +269,7 @@ export function cityMap(
 ) {
   const { width, height, lots, directions } = classic ? old : bay;
   // The midway is drawn outside the rectangular lots. Use the connected wheel gate.
-  const gate=(site:string)=>site==='fair'?[552,-24]:lots[site];
+  const gate=(site:string)=>site==='fair'?fairGate:lots[site];
   const streetView=classic?undefined:streetWindow(gate);
   if(streetView)streets.set(ctx,streetView.paint);
   const network = classic ? old.network : bay.walking;
