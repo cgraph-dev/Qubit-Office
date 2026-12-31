@@ -909,7 +909,7 @@ function* buildHarbor() {
     if(visible(2480,1290,3550,1600))clubSurf(c,t,night);
     if(visible(3640,1250,4360,1610))beaconSurf(c,t,night);
     if(visible(398,832,894,974))channelLights(c,t,night);
-    coastalYacht(c,t,night);
+    coastalYacht(c,t,night,crew);
     drawTerrainFx(c, t);
     if(visible(1170,-980,1990,-310))riverLight(c,t,night);
     if(visible(1800,-350,2450,0))valleyReflections(c,t,night,true);

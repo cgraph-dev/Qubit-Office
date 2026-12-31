@@ -1,3 +1,6 @@
+import {yachtNames} from '../../../../shared/residents';
+import {lamp} from '../../art/town/lamp';
+import {skipper,paintSkipper} from './skipper';
 import {windowFrame} from './windowFrame';
 import { landings } from './quayPlan';
 import { shoreline } from './geography';
@@ -63,7 +66,7 @@ export function gangway(t: number) {
   const [x,y] = landings[dock];
   // The deck is above the waterline. The visible edge changes side
   // after the turn, and follows the same heave as the hull and riders.
-  const end = project(shuttle(t),0,leaving ? -7 : 7,7)[1] + Math.sin(t*2.7)*.55;
+  const end = project(shuttle(t),0,leaving ? -7 : 7,7)[1] + heave(t);
   return { x, y, end, leaving };
 }
 
@@ -111,14 +114,32 @@ export function coastalPose(t:number){
   const progress=(1-Math.cos(u*Math.PI))/2;
   const at=(back?1-progress:progress)*(channel.length-1);
   const i=Math.min(channel.length-2,Math.floor(at)),p=channel[i],q=channel[i+1];
-  const a=channel[Math.max(0,i-5)],b=channel[Math.min(channel.length-1,i+5)];
+  const sample=(offset:number)=>{
+    const a=channel[Math.max(0,Math.min(channel.length-1,i+offset))];
+    const b=channel[Math.max(0,Math.min(channel.length-1,i+offset+1))];
+    return {x:a.x+(b.x-a.x)*(at-i),y:a.y+(b.y-a.y)*(at-i)};
+  };
+  const a=sample(-5),b=sample(5);
   const turn=Math.max(0,(age-coastalLeg+4)/4);
-  const angle=Math.atan2((b.y-a.y)/.55,b.x-a.x)+(back?Math.PI:0)+turn*Math.PI;
+  const angle=Math.atan2((b.y-a.y)/.55,b.x-a.x)+(back?Math.PI:0)+turn*turn*(3-2*turn)*Math.PI;
   return {x:p.x+(q.x-p.x)*(at-i),y:p.y+(q.y-p.y)*(at-i),angle,speed:Math.sin(u*Math.PI)};
 }
 // Each ripple was shed from the stern at an earlier pose. The two
 // vessels turn on different schedules and stop producing foam at berth.
 type Course=typeof shuttle;
+const helm=[-1,0,22] as const;
+const heave=(t:number)=>Math.sin(t*2.7)*.55;
+export const yachtCrew=yachtNames.map((name,i)=>({
+  ...skipper(name,9140+i),course:i===0?shuttle:coastalPose,
+}));
+export function registerYachtResidents(t:number,active:ReadonlySet<string>,feet:Map<string,{x:number;y:number}>){
+  for(const {id,course} of yachtCrew){
+    if(!active.has(id))continue;
+    const [x,y]=project(course(t),...helm);
+    feet.set(id,{x:2*x,y:2*(y+heave(t))});
+  }
+}
+
 export function trailingWake(course:Course,t:number,f:number){
   const origin=course(t-1.6*f);
   const spread=6+10*f+Math.sin(29*f+t)*.65;
@@ -157,35 +178,36 @@ function wake(c:CanvasRenderingContext2D,course:Course,t:number,night:number){
       c.fillRect(x-3+drift*1.6,y+2+j*1.95,6+drift,1.25);
     }
   }
-  c.restore();
-}
-export function crossing(c:CanvasRenderingContext2D,t:number,night=0){
-  drawYacht(c,t,shuttle,night,gangway(t));
-}
-export function coastalYacht(c:CanvasRenderingContext2D,t:number,night=0){
-  drawYacht(c,t,coastalPose,night);
-}
-function drawYacht(c:CanvasRenderingContext2D,t:number,course:Course,night:number,ramp?:ReturnType<typeof gangway>){
-  const p=course(t);
-  const view=c.getTransform();
-  if((p.x+132)*view.a+view.e<0||(p.x-132)*view.a+view.e>c.canvas.width||
-     (p.y+100)*view.d+view.f<0||(p.y-110)*view.d+view.f>c.canvas.height)return;
-  wake(c,course,t,night);
   if(night>.01){
     c.save();c.globalCompositeOperation='screen';
     for(const d of [-1,1]){
       const [x,y]=project(p,18,d*5);
       c.fillStyle=d>0?'#62fdd3':'#ff8457';
       for(let j=0;j<7;j++){
-        c.globalAlpha=night*.8*(1-j/7);
+        c.globalAlpha=opacity*night*.8*(1-j/7);
         c.fillRect(x+Math.sin(j*2+t*4)*2-2,y+5+j*1.8,5,1.3);
       }
     }
     c.restore();
   }
+  c.restore();
+}
+export function crossing(c:CanvasRenderingContext2D,t:number,night=0,active?:ReadonlySet<string>){
+  drawYacht(c,t,yachtCrew[0],night,active,gangway(t));
+}
+export function coastalYacht(c:CanvasRenderingContext2D,t:number,night=0,active?:ReadonlySet<string>){
+  drawYacht(c,t,yachtCrew[1],night,active);
+}
+function drawYacht(c:CanvasRenderingContext2D,t:number,captain:typeof yachtCrew[number],night:number,active:ReadonlySet<string>|undefined,ramp?:ReturnType<typeof gangway>){
+  const {course}=captain;
+  const p=course(t);
+  const view=c.getTransform();
+  if((p.x+132)*view.a+view.e<0||(p.x-132)*view.a+view.e>c.canvas.width||
+     (p.y+100)*view.d+view.f<0||(p.y-110)*view.d+view.f>c.canvas.height)return;
+  wake(c,course,t,night);
   if (ramp && ramp.y < p.y) paintRamp(c,ramp);
   c.save();
-  c.translate(0, Math.sin(t * 2.7) * 0.55);
+  c.translate(0, heave(t));
   c.translate(p.x, p.y);
   c.scale(scale, scale);
   const at = (u: number, v: number, z = 0) => offset(p, u, v, z);
@@ -207,7 +229,7 @@ function drawYacht(c:CanvasRenderingContext2D,t:number,course:Course,night:numbe
   // far one is naturally occluded behind the cabin.
   if(ramp && ramp.y > p.y){
     c.save();
-    c.translate(0,-Math.sin(t*2.7)*.55/scale);
+    c.translate(0,-heave(t)/scale);
     c.scale(1/scale,1/scale);
     c.translate(-p.x,-p.y);
     paintRamp(c,ramp);
@@ -225,6 +247,8 @@ function drawYacht(c:CanvasRenderingContext2D,t:number,course:Course,night:numbe
     for (let i = 0; i < h; i++) face(side, z + i, deck);
     face(top, z + h, deck);
   }
+  for(let u=-25;u<=-19;u+=2)
+    face('#966044',7.05,[[u,-7],[u+.35,-7],[u+.35,7],[u,7]]);
   // Teak sun pads and wraparound bow rail.
   for (const d of [-1, 1]) {
     const edge = [[15, d * 6], [21, d * 4], [28, 0]];
@@ -273,12 +297,19 @@ function drawYacht(c:CanvasRenderingContext2D,t:number,course:Course,night:numbe
       c.restore();
     }
     glass(u,side*b,w-3,0,bays);
+    // The chamfers face the camera independently of the long wall.
+    // Cull with each facet normal, so the far one never cuts across glass.
+    for(const d of [-1,1]){
+      if(.45*b*Math.sin(p.angle)+3*d*Math.cos(p.angle)>0)
+        glass(u+w-3,d*b,3,-d*b*.45,1);
+    }
     const half=forward?b*.55:b;
     glass(forward?u+w:u,-half,0,half*2,forward?1:2);
   }
   glazing(-15,26,6,15,5,4);
   for(const d of [-1,1]){
     const [u,v]=at(18,d*5,10);
+    lamp(c,u,v,6,night*.88,d>0?'mint':'rose');
     c.fillStyle=d>0?'#53ffd4':'#ff624e';c.fillRect(u-1,v-1,2,2);
   }
   tier(-17, 29, 7, 16, 1, '#768290', '#fff9df');
@@ -293,12 +324,25 @@ function drawYacht(c:CanvasRenderingContext2D,t:number,course:Course,night:numbe
     c.fillStyle = '#fff6db';
     c.fillRect(u-1,v+1,2,2);
   }
-  const [x, y] = at(-6, 0, 29);
+  // The aft mast sits behind the pilot when the bow points toward us.
+  // Draw the near console
+  // after the pilot when the vessel is coming towards the camera.
+  const [hx,hy]=at(...helm);
+  const forward=Math.sin(p.angle)>0;
+  const pilot=()=>paintSkipper(c,captain,active,p.angle,hx,hy,t,.42);
+  const consolePanel=()=>{
+    for(let i=0;i<3;i++)
+      face('#203954',21+i*.65,[[.5,-2.8],[2,-2.8],[2,2.8],[.5,2.8]]);
+    face('#7cd6e3',22.4,[[.8,-2],[1.7,-2],[1.7,2],[.8,2]]);
+    lamp(c,...at(1,0,23),4,night*.55,'ice');
+  };
+  if(!forward){consolePanel();pilot();}
+  const [x, y] = at(-7, 0, 29);
   c.fillStyle = '#253456';
   c.fillRect(x, y, 1.2, 10);
   c.fillStyle = '#ff6148';
   for(let i=0;i<7;i++){
-    const [u,v] = at(-6-i,0,29);
+    const [u,v] = at(-7-i,0,29);
     c.fillRect(u-.55,v+Math.sin(t*6-i*.65)*i*.18,1.3,3);
   }
   if(night>.01){
@@ -310,5 +354,6 @@ function drawYacht(c:CanvasRenderingContext2D,t:number,course:Course,night:numbe
   c.fillStyle = '#fff';
   const reach=1+3*Math.abs(Math.sin(t*3));
   c.fillRect(x-reach,y+5,reach*2,1.4);
+  if(forward){pilot();consolePanel();}
   c.restore();
 }

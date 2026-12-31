@@ -158,6 +158,21 @@ export function paintLifts(c:Brush,t:number,night:number){
         }
       }
       c.restore();
+      // Riveted end caps and channel lights travel with the free end.
+      // Keep their lenses round even when the raised boards are edge-on.
+      if(lift>.01){
+        c.save();
+        c.globalAlpha*=lift;
+        const tip=hinge-reach;
+        for(const row of [-9,7]){
+          const v=row-rise;
+          c.fillStyle='#192940';c.fillRect(tip-1.6,v-1.6,3.2,3.4);
+          c.fillStyle=side<0?'#ff7856':'#5cffc5';c.fillRect(tip-1,v-1,2,2);
+          c.fillStyle='#fff7da';c.fillRect(tip-.7,v-.8,1,.65);
+          lamp(c,tip,v,8,night*.92,side<0?'rose':'mint');
+        }
+        c.restore();
+      }
       // The axle stays horizontal in screen space as the leaf rises.
       for(const row of [-10,10]){
         c.fillStyle='#18273b';c.fillRect(hinge-3,row-2,6,5);

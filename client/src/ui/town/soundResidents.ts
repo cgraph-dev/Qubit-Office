@@ -1,16 +1,13 @@
 import {soundNames} from '../../../../shared/residents';
 import {model,sailings} from './harborFleet';
 import {soundBoat} from './marinaTraffic';
-import {crew} from './outdoorCrew';
-import {appearanceFromSeed,characterSprite} from '../../art';
-import {groundPitch} from '../../art/town/projection';
+import {skipper,paintSkipper} from './skipper';
 import {berths} from './soundPlan';
 
 const scale=1.13;
 export const soundFleet=berths.map(({i,side},index)=>{
   const route=sailings[(i+(side>0?1:0))%2?1:6];
-  const id='resident/'+soundNames[index];
-  return {id,standIn:appearanceFromSeed(8356+index),rider:crew.findIndex(person=>person.id===id),route:{
+  return {...skipper(soundNames[index],8356+index),route:{
     ...route,paint:['#d65043','#28a897','#efa338','#245f99','#45a7be','#bf4265','#715199','#eb8b38'][index],
   }};
 });
@@ -36,17 +33,7 @@ export function registerSoundResidents(t:number,active:ReadonlySet<string>,feet:
 
 export function soundHelm(c:CanvasRenderingContext2D,p:ReturnType<typeof soundPose>,t:number,
     active?:ReadonlySet<string>){
-  const {rider,id,standIn}=soundFleet[p.index];
-  const x=Math.cos(p.angle),y=Math.sin(p.angle);
-  const dir=Math.abs(x)<.55?(y>0?'down':'up'):(x>0?'right':'left');
   return {canvas:p.boat.canvas,paint(){
-    const appearance=!active||active.has(id)?crew[rider].appearance:standIn;
-    const sprite=characterSprite({appearance,pose:'sit',dir,seated:true,held:'none',frame:Math.floor(t*8)});
-    c.save();
-    c.translate(p.u,p.v);
-    c.scale(.55,.55/groundPitch);
-    c.imageSmoothingEnabled=false;
-    c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);
-    c.restore();
+    paintSkipper(c,soundFleet[p.index],active,p.angle,p.u,p.v,t);
   }};
 }

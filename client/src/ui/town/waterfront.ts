@@ -608,7 +608,7 @@ export function sea(c: C, t: number, active?:ReadonlySet<string>,night=0) {
   const view = c.getTransform();
   if (view.f + view.d * 630 < c.canvas.height) {
     bayLife(c, t,active,night);
-    crossing(c, t,night);
+    crossing(c, t,night,active);
     quayLife(c, t);
     for (const [x,y] of dockBuoys) marker(c,x,y,t,night);
   }

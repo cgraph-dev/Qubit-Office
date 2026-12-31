@@ -197,3 +197,37 @@ it('keeps the channel buoy outside the turning envelope of both yachts', async()
     expect(margin).toBeGreaterThan(1);
   }
 });
+
+it('tracks both flybridges through turns, heave and bridge passages without taking a passenger seat',async()=>{
+  const {yachtCrew,registerYachtResidents,coastalLeg}=await import('./yacht');
+  const {localVisits}=await import('./localVisits');
+  const roster=localVisits();
+  roster.sync(new Set(),false);
+  const feet=new Map<string,{x:number;y:number}>();
+  expect(yachtCrew).toHaveLength(2);
+  let largest=0;
+  for(const person of yachtCrew){
+    expect(person.rider).toBeGreaterThanOrEqual(0);
+    let last;
+    for(let n=0;n<=2*coastalLeg*30;n++){
+      const time=n/30;
+      registerYachtResidents(time,roster.outdoor,feet);
+      const target=feet.get(person.id)!;
+      const boat=person.course(time);
+      const [x,y]=project(boat,-1,0,22);
+      if(Math.abs(target.x/2-x)>.001||Math.abs(target.y/2-y)>.551)throw Error(person.id);
+      if(last)largest=Math.max(largest,Math.hypot(target.x-last.x,target.y-last.y));
+      last=target;
+    }
+  }
+  expect(largest).toBeLessThan(4);
+  expect(feet.size).toBe(2);
+  roster.sync(new Set(['Nela']),false);
+  feet.clear();
+  registerYachtResidents(12,roster.outdoor,feet);
+  expect([...feet.keys()]).toEqual(['resident/Boris']);
+  roster.sync(new Set(),true);
+  feet.clear();
+  registerYachtResidents(12,roster.outdoor,feet);
+  expect(feet.size).toBe(0);
+});

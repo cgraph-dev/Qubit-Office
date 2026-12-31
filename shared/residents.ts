@@ -75,7 +75,8 @@ export const marinaNames = {
 } as const;
 export const marinaRoster=[...marinaNames.rental,...marinaNames.sailing,...marinaNames.rescue] as const;
 export const soundNames=['Iona','Remi','Talia','Aris','Lyra','Silas','Veda','Luan'] as const;
-export const outdoorNames = [...streetNames,...trackNames,...footballNames.flat(),...volleyNames.flat(),...tennisNames.flat(),...fairNames,...marinaRoster,...soundNames] as const;
+export const yachtNames=['Nela','Boris'] as const;
+export const outdoorNames = [...streetNames,...trackNames,...footballNames.flat(),...volleyNames.flat(),...tennisNames.flat(),...fairNames,...marinaRoster,...soundNames,...yachtNames] as const;
 // Two opposing outfield players, then the north and south keepers.
 // Keep these after the existing cast so recruitment seeds stay stable.
 export const schoolNames = {
@@ -106,5 +107,6 @@ export const regulars = [
   ...fairNames.map(name=>[name,'fair'] as const),
   ...marinaRoster.map(name=>[name,'marina'] as const),
   ...soundNames.map(name=>[name,'marina'] as const),
+  ...yachtNames.map(name=>[name,'marina'] as const),
 ] as const;
 export const recruits = [...residents, ...regulars];
