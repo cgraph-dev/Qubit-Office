@@ -183,7 +183,14 @@ export function nationalStadium(c:C) {
     box(-8,-8,16,16,'#192942');
     box(-6,-4,12,10,amber?'#d27846':light?'#5199ae':'#326094');
     box(-7,-8,14,5,amber?'#ffcd76':light?'#9ee3e6':'#6aaeda');
-    box(-6,4,12,2,amber?'#ffc078':'#89c6d6');c.restore();
+    box(-6,4,12,2,amber?'#ffc078':'#89c6d6');
+    box(-6,-3,12,2,'#0e22466e');
+    box(-6,-8,12,1,'#ffffff8c');
+    for(const x of [-8,6]){
+      box(x,-2,2,8,'#253953');
+      box(x,-2,2,4,'#819aad');
+    }
+    c.restore();
   }
   endRoofs(c);
   pressGallery(c);
@@ -282,12 +289,24 @@ export function nationalStadium(c:C) {
   box(-portalHalf,504,portalHalf*2,60,navy);
   box(-portalHalf,504,portalHalf*2,3,'#f1ba67');
   box(-portalHalf,507,portalHalf*2,16,'#304d67');
+  // Folded metal cheeks flank the recessed sign. Keep the centre clear of the type.
+  box(-portalHalf,507,portalHalf*2,2,'#172a43');
   for(const s of [-1,1]){
-    for(let j=0;j<3;j++)box(s*(82+j*6)-1,508,3,14,j%2?'#7fe4df':'#ffce87');
+    c.save();c.scale(s,1);
+    box(73,508,30,15,'#14283e');
+    for(let j=0;j<3;j++){
+      const left=76+j*8;
+      c.beginPath();c.moveTo(left,521);c.lineTo(left+4,510);
+      c.lineTo(left+9,510);c.lineTo(left+5,521);c.closePath();
+      c.fillStyle=j===1?'#fff5ce':s<0?'#62dce8':'#ffaf58';c.fill();
+    }
+    c.restore();
     box(s*portalHalf-2,504,4,60,'#192636');
     box(s*portalHalf-1,504,1,58,'#9ccdd3');
   }
   box(-portalHalf,523,portalHalf*2,2,'#8db6ce');
+  box(-portalHalf,525,portalHalf*2,3,'#101d34');
+  box(-portalHalf+3,564,2*portalHalf-6,5,'#18203940');
   c.textAlign='center';c.textBaseline='middle';c.fillStyle=white;
   c.font='bold 14px sans-serif';c.fillText('QUBIT  STADIUM',0,515);
   for(let i=0;i<4;i++){
@@ -297,11 +316,19 @@ export function nationalStadium(c:C) {
       const u=x+2+d*18;
       box(u,528,17,32,navy);
       windowFrame(c,'tower',u,528,17,31,(x,y,w,h)=>{
-        box(x,y,w,h,'#276589');box(x,y,w,h*.36,'#689db2');
-        box(x+w*.16,y,2,h,'#c7fdff66');
+        box(x,y,w,h,'#234765');box(x,y,w,h*.3,'#689db2');
+        box(x+1,y+1,w-2,1.5,'#ffecb7');
+        box(x,y+h-5,w,5,'#326780');
+        box(x+(d?2:w-5),y+9,3,11,'#56839b');
+        // Offset continuous reflections within the glass before the frame and bars.
+        c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+        c.translate(x+(d?0:8),y);c.transform(1,0,-.45,1,0,0);
+        box(0,0,4,h,'#bdf9ff69');box(6,0,1,h,'#f1ffff8c');
+        c.restore();
       });
       box(u+2,530,2,25,'#caefff80');
       box(u+1,538,15,1.5,'#193550');
+      box(u+2,549,13,1,'#0f2239');
       box(u+2,547,13,2,'#e5af60');
       box(u+(d?2:13),544,2,8,'#ffdea2');
     }
@@ -310,6 +337,10 @@ export function nationalStadium(c:C) {
   for(const x of sconces){
     box(x-8,526,16,36,'#36516b');
     box(x-6,531,12,22,navy);box(x-4,534,8,16,'#e6a658');
+    for(const y of [531,551]){
+      box(x-6,y,12,2,'#112439');box(x-5,y,10,1,'#b9d1da');
+    }
+    box(x-3,556,6,2,'#68eacb');
     box(x-2,534,4,14,'#fff2bb');
   }
   c.restore();
@@ -328,6 +359,7 @@ export function stadiumExposure(c:C){
   if(!stadiumVisible(c))return;
   if(!exposure){
     const mask=loop(400);
+    mask.rect(-portalHalf,507,portalHalf*2,16);
     mask.rect(-scorePanel.halfWidth,scorePanel.top,2*scorePanel.halfWidth,scorePanel.bottom-scorePanel.top);
     exposure=new Path2D();
     const scale=2*stadiumScale;
@@ -425,6 +457,12 @@ export function stadiumLighting(c:C,night:number){
     const glow=c.createRadialGradient(x,542,2,x,542,31);
     glow.addColorStop(0,'#ffdc8cd9');glow.addColorStop(1,'#ffbb6600');
     c.fillStyle=glow;c.fillRect(x-31,511,62,62);
+  }
+  // Reflected light from the inner fascia falls off toward the back row.
+  c.lineWidth=20;
+  for(let row=0;row<5;row++){
+    c.strokeStyle='rgba(113,181,214,'+(.145-row*.021)+')';
+    c.stroke(loop(411+20*row));
   }
   concourseLighting(c);
   for(const {x,y} of floodlights){

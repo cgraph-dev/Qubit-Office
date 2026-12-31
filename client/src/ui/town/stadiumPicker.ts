@@ -1,18 +1,22 @@
 import { tr } from '../../../../shared/i18n';
-import { arena, grandstand } from './nationalStadium';
+import { arena, grandstand, goalMouth } from './nationalStadium';
 import { stadiumScale } from './stadiumPlan';
 import { teamColors, type stadiumGame } from './stadiumGame';
 
 type Scene=ReturnType<ReturnType<typeof stadiumGame>['scene']>;
 const zoom=.165;
 const cx=150,cy=91;
-export function sectionAt(x:number,y:number){
-  let nearest=14**2,hit:number|undefined;
+export function miniatureSeat(x:number,y:number){
+  let nearest=14**2,hit:typeof grandstand[number]|undefined;
   for(const s of grandstand){
     const d=(cx+zoom*s.x-x)**2+(cy+zoom*s.y-y)**2;
-    if(d<nearest){nearest=d;hit=s.section;}
+    if(d<nearest){nearest=d;hit=s;}
   }
   return hit;
+}
+
+export function sectionAt(x:number,y:number){
+  return miniatureSeat(x,y)?.section;
 }
 
 // Project the actual seat plan and match frame into a north-up miniature.
@@ -21,6 +25,13 @@ function plan(c:CanvasRenderingContext2D,section:number,focus:number,current?:nu
   c.fillStyle='#09192c';c.fillRect(0,0,300,182);
   c.translate(cx,cy);
   const w=arena.length*zoom,h=arena.width*zoom;
+  const straight=arena.straight*zoom;
+  for(let lane=8;lane>=0;lane--){
+    const r=(arena.radius+lane*arena.lane)*zoom;
+    c.beginPath();c.roundRect(-straight/2-r,-r,straight+2*r,2*r,r);
+    c.fillStyle=lane?'#a24e41':'#174e3c';c.fill();
+    c.strokeStyle='#ffddb888';c.lineWidth=.35;c.stroke();
+  }
   for(let i=0;i<10;i++){
     c.fillStyle=i%2?'#246451':'#2b7157';
     c.fillRect(-w/2+i*w/10,-h/2,w/10+.25,h);
@@ -30,7 +41,8 @@ function plan(c:CanvasRenderingContext2D,section:number,focus:number,current?:nu
   c.beginPath();c.arc(0,0,w*.087,0,Math.PI*2);c.moveTo(0,-h/2);c.lineTo(0,h/2);c.stroke();
   for(const side of [-1,1]){
     c.strokeRect(side*w/2,-h*.29,-side*w*.156,h*.58);
-    c.strokeRect(side*w/2,-h*.08,side*4,h*.16);
+    const post=goalMouth.halfWidth*zoom;
+    c.strokeRect(side*w/2,-post,side*goalMouth.depth*zoom,2*post);
   }
   for(const s of grandstand){
     c.fillStyle=s.section===section?'#ffcd72':s.row%2?'#628fac':'#436586';
@@ -86,8 +98,11 @@ export function pickStadiumSeat(parent:HTMLElement, first:number, current:number
   function paint(){plan(c,section,focus,current,latest);}
   canvas.onclick=e=>{
     const rect=canvas.getBoundingClientRect();
-    const target=sectionAt(300*(e.clientX-rect.left)/rect.width,182*(e.clientY-rect.top)/rect.height);
-    if(target!==undefined)show(target);
+    const target=miniatureSeat(300*(e.clientX-rect.left)/rect.width,182*(e.clientY-rect.top)/rect.height);
+    if(!target)return;
+    focus=target.number;
+    show(target.section);
+    (grid.children[(focus-1)%25] as HTMLElement).focus({preventScroll:true});
   };
   function show(index:number){
     const count=grandstand.length/25;

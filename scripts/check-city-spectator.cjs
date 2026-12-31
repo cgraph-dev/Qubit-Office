@@ -22,6 +22,11 @@ const fixture=`
       }
       dirty=true;
     },
+    miniature(n){
+      const r=document.querySelector('.stadium-picker canvas').getBoundingClientRect();
+      const {x,y}=grandstand[n-1];
+      return [r.left+(150+.165*x)*r.width/300,r.top+(91+.165*y)*r.height/182];
+    },
     target(n){
       const r=world.getBoundingClientRect();
       const [x,y]=grandstand[n-1].bench;
@@ -79,6 +84,10 @@ const fixture=`
       assert.equal(await picker.locator('button:focus').textContent(),'1000');
       await p.keyboard.press('PageDown');
       assert.equal(await picker.locator('button:focus').textContent(),'25');
+      for(const n of [782,119,25]){
+        await p.mouse.click(...await p.evaluate(n=>window.bowl.miniature(n),n));
+        assert.equal(await picker.locator('button:focus').textContent(),String(n));
+      }
       await p.screenshot({path:out+'/keyboard.png'});
       await p.keyboard.press('Escape');
     }
@@ -89,6 +98,10 @@ const fixture=`
         const picker=p.locator('.stadium-picker');
         await picker.waitFor({timeout:5000});
         if(n===1){
+          await p.touchscreen.tap(...await p.evaluate(()=>window.bowl.miniature(782)));
+          assert.equal(await picker.locator('button.aim').textContent(),'782');
+          await p.touchscreen.tap(...await p.evaluate(()=>window.bowl.miniature(1)));
+          assert.equal(await picker.locator('button.aim').textContent(),'1');
           await picker.locator('button').first().tap();
           await picker.getByText('1000',{exact:true}).waitFor();
           await picker.locator('button').nth(1).tap();

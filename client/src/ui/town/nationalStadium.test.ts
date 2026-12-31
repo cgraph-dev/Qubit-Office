@@ -1,3 +1,4 @@
+import {groundPitch} from '../../art/town/projection';
 import {expect,it} from 'vitest';
 import {planMetres} from '../../art/town/cityScale';
 import {airfieldTop,terminalSpan,terminalGate} from './terminalPlan';
@@ -490,6 +491,10 @@ it('keeps the visitor visible in every seat among depth-sorted home and away fan
   expect(new Set(supporters.map(f=>f.number)).size).toBe(supporters.length);
   for(const [i,fan] of supporters.entries()){
     expect([fan.x,fan.y]).toEqual(grandstand[fan.number-1].bench);
+    for(const other of supporters.slice(0,i)){
+      if(Math.abs(other.x-fan.x)<14 && Math.abs(other.y-fan.y)*groundPitch<24)
+        throw Error('Crowd overlap '+fan.number+' and '+other.number);
+    }
     if(i)expect(fan.y).toBeGreaterThanOrEqual(supporters[i-1].y);
     expect(clearsVisitor(fan,undefined)).toBe(true);
     expect(clearsVisitor(fan,fan.number)).toBe(false);
@@ -641,10 +646,11 @@ it('projects four light banks above the running lanes and clear of the press dis
 });
 
 it('resolves every seat in the miniature and restores only gate-bound reservations',async()=>{
-  const {sectionAt}=await import('./stadiumPicker');
+  const {sectionAt,miniatureSeat}=await import('./stadiumPicker');
   const {restoredChair}=await import('./nationalStadium');
   const gate={x:entrance[0],y:entrance[1],classic:false};
   for(const s of grandstand){
+    expect(miniatureSeat(150+.165*s.x,91+.165*s.y)).toBe(s);
     expect(sectionAt(150+.165*s.x,91+.165*s.y)).toBe(s.section);
     expect(restoredChair({...gate,stadiumSeat:s.number},entrance)).toBe(s);
   }
