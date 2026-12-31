@@ -43,22 +43,25 @@ export function cascadeBanks(c:C){
     for(const [i,{centre,y,width}] of shelfEdges.entries()){
       // Tuck the top courses against the masonry and narrow the toe
       // into the bend instead of ending in a horizontal slab.
-      const taper=Math.max(0,i-27);
-      const ledge=Math.max(2,8+Math.round(1.6*Math.sin(i*.55+side)+1.2*Math.cos(i*.83)-taper*.78));
-      const lip=centre+side*(width-1);
+      const taper=Math.max(0,i-24)/11;
+      // Keep neighbouring courses tied to the same contour. The
+      // downhill toe narrows into the pool rather than cutting it off.
+      const ledge=Math.round((8+1.6*Math.sin(i*.27+side))*(1-.82*taper));
+      const lip=centre+side*width+(side>0?1:0);
       const run=(offset:number,w:number,color:string)=>{
+        if(w<=0)return;
         c.fillStyle=color;
         c.fillRect(lip+side*offset,y,side*w,1);
       };
-      const layer=(i+(side>0?2:0))%6;
-      run(0,ledge+1,'#243d48');
-      run(1,ledge-1,layer===5?'#344858':layer<2?'#899598':'#596779');
-      run(0,2,layer===0?'#abedf0':'#29677b');
-      if(layer===1 && ledge>3)run(2,ledge-3,'#c8d3c4');
-      if(layer>2 && ledge>4)run(3,2,'#445166');
-      if(i<30){
-        run(ledge-2,3,layer<3?'#547440':'#364e39');
-        if(layer===0)run(ledge-3,4,'#afb95e');
+      const layer=(i+(side>0?3:0))%9;
+      run(0,ledge,'#243b50');
+      run(1,ledge-2,layer===8?'#344759':layer<3?'#8799a6':'#56677d');
+      run(0,1,layer<3?'#84cbd6':'#275e73');
+      if(layer===1)run(2,ledge-4,'#c6d9d3');
+      if(layer>=3&&layer<7&&ledge>=6)run(2,layer-2,'#405369');
+      if(ledge>=5){
+        run(ledge-2,2,layer<4?'#60864b':'#364e39');
+        if(layer===1)run(ledge-3,2,'#b4c868');
       }
     }
   }

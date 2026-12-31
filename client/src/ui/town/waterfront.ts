@@ -638,8 +638,11 @@ export function sea(c: C, t: number, active?:ReadonlySet<string>,night=0) {
     for(let i=0;i<15;i++){
       const d=i-7;
       const phase=t*4+i*2.7+index*3;
-      const u=x+d*1.35+Math.sin(phase)*.7;
-      const v=y+Math.sin(phase*.6)*1.1;
+      // Spread foam inside the actual lip. The lower impact bends
+      // downstream, following the pool rather than a straight white bar.
+      const lip=shelfEdges[y-shelves[0].y];
+      const u=x+d*(lip.width-1.6)/7+Math.sin(phase)*.6;
+      const v=y+Math.sin(phase*.6)*1.1+index*(d*.28+1);
       r(u-1,v,2.4,1.6,i%2?'#eeffff':'#9ae6ea');
       const f=(t*1.65+i*.37+index*.5)%1;
       if(i%2)r(u+d*f*.28,v-11*f*(1-f),1,1,'#ddffffbf');
@@ -657,12 +660,15 @@ function headrace(c: C, t: number) {
   const r=pen(c);
   // Paint each scanline once, including the step shared by the two falls.
   for(const [i,{centre:x,y,width:w}] of shelfEdges.entries()){
-    r(x-w,y,w*2+1,1,'#197ba3');
-    r(x-w+2,y,w*2-3,1,'#39bbd1');
-    for(let j=0;j<6;j++){
+    const drop=i%17;
+    r(x-w,y,w*2+1,1,'#13628d');
+    r(x-w+1,y,w*2-1,1,drop<4?'#2688ac':'#31b5cb');
+    r(x-w+3,y,w*2-5,1,drop<3?'#42bed1':'#64d6e0');
+    for(let j=0;j<7;j++){
       const phase=(i-(t*25)%19+j*13+19)%19;
-      const u=x+Math.round((j-2.5)*(w-2)/2.8);
-      r(u-1,y,2,1,i<2||Math.abs(i-17)<2||phase<4?'#d8fcff':'#76dcee');
+      const u=x+Math.round((j-3)*(w-2)/3+.55*Math.sin(i*.39+j));
+      const crest=drop<2||phase<3;
+      r(u-1,y,crest?2:1,1,crest?'#d8fcff':phase<8?'#9aeff4':'#48bfd8');
     }
   }
 }
