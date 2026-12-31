@@ -6,7 +6,6 @@ import { greenhouseGates, conservatory, houseLights } from './conservatory';
 export { greenhouseGates } from './conservatory';
 import { sidewalkStone } from './streetMaterials';
 import { coffeeStand, patioTable, koiBridge, koiRail, koi } from './courtDetails';
-import { quayStalls, stallLayer } from './quayMarket';
 import { fountain, basin } from './fountain';
 import { shopWindow, displayGlazing } from './facadeGlass';
 import { lamp } from './lamplight';
@@ -330,7 +329,6 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       koiRail(g,0);
     },{halfWidth:156,above:32,below:6});
   }
-  for(const stall of quayStalls)layers.push(stallLayer(stall));
   // The glasshouses face the same pedestrian street. Each rear hedge
   // stops before the next lane and each front fence opens at the door.
   for(const {x,y} of greenhouseGates){

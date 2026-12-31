@@ -1,3 +1,5 @@
+import { farmStalls } from './reservePlan';
+import { groundPitch } from '../../art/town/projection';
 import { shelterOptics } from './streetOptics';
 import { lamp } from './lamplight';
 import { marketAisle, marketSites } from './southBeachPlan';
@@ -32,6 +34,13 @@ export const quayStalls = [
 export const beachCounters=marketSites.map((centre,i)=>[-1,0,1].map((offset,j)=>({
   ...quayStalls[3*i+j],x:centre+46*offset,y:marketAisle-16,scale:1.13,
 })));
+// The sprite, pedestrian mask, pendant lights and interactive trays all
+// originate at the centre of the sill. Keep venue-specific pick IDs stable.
+export const marketCounters=[
+  ...quayStalls.map(s=>({...s,scale:1,market:'quay'})),
+  ...beachCounters.flat().map(s=>({...s,market:'beach'})),
+  ...farmStalls.map(([x,y],i)=>({...quayStalls[i+6],x,y,scale:1,market:'farm'})),
+];
 type Stall = typeof quayStalls[number];
 const ink='#292037',cream='#fff0c1';
 
@@ -117,9 +126,14 @@ function stallImage(stall:Stall){
   return image;
 }
 
-export function stallLayer(stall:Stall,scale=1):import('./frontage').StreetLayer {
+export function stallLayer(stall:typeof marketCounters[number]):import('./frontage').StreetLayer {
+  const {scale}=stall;
   const x=2*stall.x,y=2*stall.y,s=2*scale;
   return {x,y,extent:{halfWidth:18*s,above:36*s,below:4*s},
+    occluder:{
+      get source(){return stallImage(stall);},
+      left:x-18*s,top:(y-36*s)*groundPitch,width:36*s,height:40*s*groundPitch,
+    },
     groundPass:shelterOptics(x,y,36*s,36*s,24,()=>stallImage(stall),4*s),
     paint(c,t,_doors,n=0){
       c.save();
@@ -246,15 +260,12 @@ export function toggleTray(mask:number,index:number){
   return mask ^ (1 << index);
 }
 
-export function mountQuayCounters(world:HTMLElement,width:number,height:number){
-  const counters=[
-    ...quayStalls.map(s=>({...s,scale:1,market:'quay'})),
-    ...beachCounters.flat().map(s=>({...s,market:'beach'})),
-  ];
-  for(const {x,y,goods,scale,market} of counters){
+export function mountQuayCounters(world:HTMLElement,width:number,height:number,
+  focus?:(x:number,y:number)=>void){
+  for(const {x,y,goods,scale,market} of marketCounters){
     const button=document.createElement('button');
     button.type='button';
-    button.dataset.counter=market==='quay'?goods:'beach-'+goods;
+    button.dataset.counter=market==='quay'?goods:market+'-'+goods;
     button.dataset.market=market;
     const basket=document.createElement('canvas');
     basket.width=240;basket.height=96;
@@ -286,13 +297,23 @@ export function mountQuayCounters(world:HTMLElement,width:number,height:number){
         for(const dx of [-3,0,3])box(mid+dx,8.5,.45,1.5,'#f1bc72');
       }
     };
+    button.onfocus=()=>{
+      if(button.matches(':focus-visible'))focus?.(2*x,2*(y-12*scale));
+    };
     button.onclick=e=>{
       const rect=button.getBoundingClientRect();
       const tray=e.detail?Math.max(0,Math.min(2,Math.floor(3*(e.clientX-rect.left)/rect.width))):0;
       mask=e.detail?toggleTray(mask,tray):mask===7?0:mask|(mask+1);
       refresh();
     };
-    button.onkeydown=e=>{if(e.key==='Escape'){mask=0;refresh();}};
+    button.onkeydown=e=>{
+      if(e.key==='Escape'&&mask){
+        e.preventDefault();
+        e.stopPropagation();
+        mask=0;
+        refresh();
+      }
+    };
     refresh();
     button.append(basket);
     world.append(button);

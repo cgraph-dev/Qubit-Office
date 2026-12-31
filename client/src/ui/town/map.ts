@@ -516,7 +516,13 @@ export function cityMap(
       ride.onclick = () => enter('fair', tr('Parque de diversões'));
       world.append(ride);
     }
-    mountQuayCounters(world,width,height);
+    mountQuayCounters(world,width,height,(x,y)=>{
+      cancelWheel();
+      follow.value='';
+      touring=false;
+      browsing=true;
+      frameDestination({x,y,w:220,h:140},48,3.8);
+    });
     // Each address opens its own district. Avoid repeating district labels and
     // tab stops, since both destinations already have keyboard-accessible gates.
     for (const { x, y, width: span, height: elevation, upper, district } of residences) {
@@ -1528,6 +1534,8 @@ export function cityMap(
   world.addEventListener(
     'click',
     (e) => {
+      // The counter owns its trays even when a passing agent shares the hit area.
+      if ((e.target as Element).closest('[data-counter]')) return;
       if (e.target !== canvas && (!e.detail || (scale < 1.5 && !(e.target as Element).closest('[data-bench]')))) return;
       const bounds = world.getBoundingClientRect();
       const x = (e.clientX - bounds.left) / scale,

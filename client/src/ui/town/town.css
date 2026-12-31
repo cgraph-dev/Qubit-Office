@@ -1354,9 +1354,12 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
 }
 .town-terrain button[data-counter] canvas {
   position: absolute;
-  width: 110%;
-  height: auto;
-  top: 103%;
+  /* Fit the basket between the emblem and the produce, above the aisle.
+     Width and height follow the same projected coordinates as the trays. */
+  left: 5%;
+  width: 90%;
+  height: 69%;
+  bottom: 92%;
   pointer-events: none;
   image-rendering: pixelated;
 }

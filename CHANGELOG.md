@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Agora as quatro bancas da fazenda também permitem selecionar produtos. A cesta fica na banca, sem cobrir a passagem. O teclado enquadra a banca e Esc limpa a seleção antes de fechar o mapa.
 - As 28 bancas do cais, da praia e da fazenda agora aparecem à frente ou atrás dos pedestres conforme a posição. Quiosques, abrigos e pavilhões projetam sombras e reflexos na chuva. O calçamento continua entre as bancas e no terraço de leitura.
 - O pátio de leitura e as praças dos cafés ganharam piso contínuo, sombras sob os móveis e entradas livres entre as jardineiras.
 - As lojas da praia, os clubes da marina, os prédios do campus e as galerias comerciais agora acompanham o sol e refletem no piso molhado. As sombras do cais ficam sobre a madeira.

@@ -1,3 +1,4 @@
+import { groundPitch } from '../../art/town/projection';
 import { expect,it } from 'vitest';
 import { campusBuildings } from './campusBuildings';
 import { marinaFronts } from './marinaFront';
@@ -25,16 +26,15 @@ it('culls distant reflections without constructing the building canvases',()=>{
 });
 
 it('sorts market roofs, lamps, shade and trays from the same world anchor',async()=>{
-  const {quayStalls,beachCounters,stallLayer}=await import('./quayMarket');
-  const {farmStalls}=await import('./reservePlan');
-  const sites=[
-    ...quayStalls.map(s=>({...s,scale:1})),
-    ...beachCounters.flat(),
-    ...farmStalls.map(([x,y],i)=>({...quayStalls[i+6],x,y,scale:1})),
-  ];
+  const {marketCounters:sites,stallLayer}=await import('./quayMarket');
+  expect(sites).toHaveLength(28);
+  expect(new Set(sites.map(s=>s.market+'/'+s.goods)).size).toBe(28);
   expect(new Set(sites.map(s=>s.x+','+s.y)).size).toBe(28);
   for(const s of sites){
-    const layer=stallLayer(s,s.scale);
+    const layer=stallLayer(s);
+    const mask=layer.occluder!;
+    expect(mask.left+mask.width/2).toBeCloseTo(layer.x!);
+    expect(mask.top+mask.height*36/40).toBeCloseTo(layer.y*groundPitch);
     expect([layer.x,layer.y]).toEqual([2*s.x,2*s.y]);
     expect(layer.extent?.halfWidth).toBeCloseTo(36*s.scale);
     expect(layer.extent?.above).toBeCloseTo(72*s.scale);
