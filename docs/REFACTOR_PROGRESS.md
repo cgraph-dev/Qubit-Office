@@ -2084,3 +2084,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Stadium substitutions and kickoff
 - Player paths now start at the current position when the roster changes, even mid-transfer. Net clearance uses the painted goal geometry. Sprite rendering and follow anchors share positions. A countdown precedes the exhibition restart after the last office player leaves.
 - Two focused suites passed 59 tests including four transfers sampled at 60 Hz, interrupted arrivals and offscreen anchors. Client type check and production build passed. Inspected selected mock day and night frames from scripts/capture-city-atlas.cjs in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/switches.jpg. Verified the served index and all 85 assets on port 4747. No live agent reassignment.
+
+### Stadium floodlights and concourse
+- Reduced the night tint inside the oval and on the display. Moved floodlight pools below the players and derived their shadows from the four mast positions. Added glazed lobby and press lighting, aisle markers and recessed walkway lights clear of the scoreboard.
+- Client type check, production build and 92 focused tests across five suites passed. Inspected selected night views from scripts/capture-city-atlas.cjs. Local comparison at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/floodlit.jpg with earlier and current midfield shots on the lower row. The local index and 85 assets at port 4747 matched the staged build.

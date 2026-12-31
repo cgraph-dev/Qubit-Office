@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- À noite, os refletores iluminam o gramado e projetam as sombras dos atletas. Luzes embutidas na calçada deixam o placar livre, e a entrada e os corredores das arquibancadas ganharam iluminação própria.
 - No estádio, os jogadores contornam as balizas a caminho do aquecimento. Quando o último agente sai, as equipes voltam à formação inicial e a partida recomeça do meio de campo.
 - Agora dá para buscar e seguir os 22 jogadores do Harbor e do Summit. O mapa mostra o time, o número da camisa e o placar. Quando um agente entra em campo, o jogador substituído se aquece atrás do gol.
 - O estádio agora tem partidas automáticas com 11 jogadores de cada lado. Os times avançam e recuam em formação 4-3-3, trocam passes pelo meio e cruzam pelas pontas.
