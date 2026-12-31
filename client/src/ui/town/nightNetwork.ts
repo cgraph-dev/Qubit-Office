@@ -4,7 +4,7 @@ import { tideBridges, gardenLamps } from './reservePlan';
 import { clearOfJoint, quayMarkers } from './pierJoints';
 import { walkLights } from './resortWalk';
 import { nearParking,pickupLights } from './parkingPlan';
-import { outerLamps, southWalks, entrySeats, parkLanterns, marketExits, loungerRows, courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, marketAisle, parkGardens, parkWalks, sandGates } from './southBeachPlan';
+import { marketLanding, outerLamps, southWalks, entrySeats, parkLanterns, marketExits, loungerRows, courtLandings, pierAxis, pierEnd, duneWalk, duneLights, marketWalk, deckPaths, parkGardens, parkWalks, sandGates } from './southBeachPlan';
 import { expressY } from './terminalPlan';
 import { northConcourse, sidePaths, arrivalSeats, sportsSeats, stadiumGate, stadiumCentre, ringSouth, gateWalk, seaWalk, capeLookout, promenadeLights, lakeZebras, shoreSeats, seaTerrace, rimApproach, rimGardens, lakeCourts, lakeGardens, lakeReturns, lakeAxis, lakeGate, stadiumTrails, lakeRim, lakeDecks } from './stadiumPlan';
 import { garageCrossingY, receivingBay } from './dispatch';
@@ -140,7 +140,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     // No ground for verge lamps on the airport viaduct over the sound.
     if(x>=2350 && x<=2460 && y>=50 && cap<=120)return;
     if(path && x>=marketWalk[0]-15 && x<=marketWalk[2]+15){
-      if(Math.abs(y-marketAisle)<18)return;
+      if(y>=marketLanding.top-10 && cap<=marketLanding.bottom+2)return;
       if(marketExits.some(row=>row.some(g=>Math.abs(x-g.x)<g.width/2+5 &&
         y>=g.start-4 && cap<=g.end+3)))return;
       if(sandGates.some(g=>Math.abs(x-g)<16) &&

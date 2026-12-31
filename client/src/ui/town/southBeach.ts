@@ -1,3 +1,4 @@
+import {marker} from './benchVerge';
 import { wovenRunner } from './wovenRunner';
 import { sidewalkStone } from './streetMaterials';
 import { fishingMats, coveRunner, coveBranch } from './resortAccess';
@@ -12,7 +13,7 @@ import { volleyball } from './volleyball';
 import { mulberry32 } from '../../../../shared/hash';
 import { bed } from '../../art/town/horticulture';
 import { playerShadows } from './sportLighting';
-import { volleyBanks, volleySize, volleySessions } from './southBeachPlan';
+import { cafeAisle, marketLanding, volleyBanks, volleySize, volleySessions } from './southBeachPlan';
 import { tools } from '../../world/render/drawingTools';
 import { jetty, jettyBoards, jettyPosts, pierLantern } from './gardenWater';
 import { coconut } from './palm';
@@ -351,7 +352,7 @@ export function southBeachGround(c:C){
   }
   for(const {x,start,end} of marketHedges){
     hedge(c,x,start,x,end);
-    gardenFence(c,x-4,x+4,end+4);
+    gardenFence(c,x-3,x+3,end+4);
   }
   for(const [i,x] of marketSites.entries()){
     // Match the pier timber. Leave a flush threshold at each end of the aisle.
@@ -362,7 +363,7 @@ export function southBeachGround(c:C){
       const y=1052+j*4;
       // Extend the same boards across both ramps. A single run keeps
       // the joints and board highlights continuous at fractional zoom.
-      const ramp=y>=marketAisle-8 && y<marketAisle+8;
+      const ramp=y>=marketLanding.top && y<marketLanding.bottom;
       const start=ramp?sandGates[i]:x-75,end=ramp?sandGates[i+1]:x+75;
       if(ramp)box(start,y,end-start,4,'#633741');
       box(start,y+.3,end-start,3.7,j%3?'#d6965c':'#e5a56b');
@@ -373,8 +374,8 @@ export function southBeachGround(c:C){
       }
     }
     for(const side of [-1,1]){
-      deckThreshold(c,x+side*75,marketAisle,16,true);
-      for(const [a,b] of [[1058,marketAisle-10],[marketAisle+10,1162]]){
+      landingSill(c,x+side*75);
+      for(const [a,b] of [[1058,marketLanding.top-2],[marketLanding.bottom+2,1162]]){
         const edge=x+side*75;
         box(edge-1,a,2,b-a,'#754a37');
         for(const y of [a,b]){
@@ -382,6 +383,14 @@ export function southBeachGround(c:C){
           box(edge-1.5,y-3,3,2,'#ffdc90');
         }
       }
+    }
+    // Pair low gardens behind the stalls without covering the bench
+    // platforms, the goods or either end of the trading aisle.
+    for(const side of [-1,1]){
+      const mid=x+side*52;
+      hedge(c,mid-15,1044,mid+15,1044);
+      gardenFence(c,mid-16,mid+16,1049);
+      bed(c,mid-8,1046,16,(i+(side>0?1:0))%3);
     }
     for(const [j,table] of cafeTables[i].entries()){
       parasol(c,table.x,table.y,24+(i+j)%4);
@@ -462,6 +471,15 @@ function surfStand(c:C){
 }
 
 // Paint after the paving pass to keep the sill continuous at cache seams.
+function landingSill(c:C,x:number){
+  const {top,bottom}=marketLanding;
+  deckThreshold(c,x,(top+bottom)/2,bottom-top,true);
+  // Two sets of brass studs indicate the two through lanes at night.
+  for(const y of [marketAisle,cafeAisle])for(const dy of [-3,0,3]){
+    marker(c,x,y+dy);
+  }
+}
+
 function marketRamps(c:C){
   const {box}=tools(c);
   for(const row of marketExits)for(const {x,width,start,end} of row){
@@ -508,11 +526,12 @@ function marketApproach(c:C){
   // width open to walkers arriving from either beach entrance.
   for(const x of [sandGates[0],sandGates.at(-1)!]){
     const side=Math.sign(x-pierAxis);
-    deckThreshold(c,x-side*15,marketAisle,16,true);
+    landingSill(c,x-side*15);
     for(const d of [-1,1]){
       const u=x+side*22;
-      gardenFence(c,u-6,u+6,marketAisle+d*27+3);
-      bed(c,u-6,marketAisle+d*27,12,d<0?1:2);
+      const v=d<0?marketLanding.top-22:marketLanding.bottom+14;
+      gardenFence(c,u-6,u+6,v+3);
+      bed(c,u-6,v,12,d<0?1:2);
     }
   }
   for(const [x,y] of [...parkLanterns,...entryLanterns,...outerLamps]){
@@ -627,6 +646,8 @@ export function beachLights(c:C,night:number){
       lamp(c,u,v,19,night*.78,'ice');
       for(const dx of [-3,0,3])lamp(c,u+dx,v,4,night*.88,'ice');
     }
+    for(const centre of marketSites)for(const d of [-1,1])
+      for(const y of [marketAisle,cafeAisle])lamp(c,centre+d*75,y,8,night*.55);
     for(const tables of cafeTables)for(const {x,y} of tables){
       for(const d of [-1,1])lamp(c,x+d*6,y-9,9,night*.72);
     }

@@ -293,6 +293,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['westLink',4550,934,1.22],['westStep',4464,896,3],['westTurn',4644,960,2.7],
           ['westSill',4760,1112,3],['eastSill',5640,1112,3],['eastLink',5660,965,1.7],
           ['eastStep',5696,952,3.8],['eastTurn',5660,1016,3],['westAisle',4704,1016,2.6],
+          ['cafeFork',4992,1132,3.8],['cafeWest',4790,1124,3.2],['cafeDeck',4876,1106,2.4],['cafeEast',5610,1124,3.2],
           ['marketEntry',5200,1020,.69],['marketBench',5096,1032,3.3],['parkSpine',5200,927,.94],
           ['parkNW',4992,784,2.6],['parkN',5200,784,2.6],['parkNE',5408,784,2.6],
           ['parkSW',4992,968,2.6],['parkS',5200,968,2.6],['parkSE',5408,968,2.6],

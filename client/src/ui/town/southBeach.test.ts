@@ -865,3 +865,28 @@ it('reserves both sides of each promenade bench without blocking the shops or tr
   }
   for(let x=resortDeck.left+4;x<=stop;x+=4)expect(walking.walkable(x/4,y/4-1)).toBe(true);
 });
+
+it('enters each outside café chair from its side street without crossing a hedge or another seat',async()=>{
+  const {cafeAisle,cafeTables,marketHedges,marketLanding}=await import('./southBeachPlan');
+  const {lightSites}=await import('./nightNetwork');
+  const lamps=lightSites();
+  for(const {start,end} of marketHedges)
+    expect(end+5<marketLanding.top||start-8>marketLanding.bottom).toBe(true);
+  for(const [i,x] of marketSites.entries())for(const side of [-1,1]){
+    const gate=sandGates[side<0?i:i+1];
+    const outer=x+side*68;
+    const table=cafeTables[i][side<0?0:2];
+    for(const dy of [-4,0,4])for(let u=gate;u!==outer;u-=side*4)
+      expect(network.walkable(u/4,(cafeAisle+dy)/4)).toBe(true);
+    expect(lamps.some(p=>Math.abs(p.x-gate)<16&&p.y>=marketLanding.top&&p.y-10<=marketLanding.bottom)).toBe(false);
+    const chair=[2*(table.x+side*12),2*table.y];
+    const back=directions(chair[0],chair[1],2*gate,2*cafeAisle);
+    expect(back.slice(-2)).toEqual([2*gate,2*cafeAisle]);
+    const path=directions(2*gate,2*cafeAisle,chair[0],chair[1]);
+    expect(path.slice(-2)).toEqual(chair);
+    for(let k=0;k<path.length;k+=2){
+      expect(path[k+1]/2).toBeGreaterThanOrEqual(cafeAisle-4);
+      expect(side*(path[k]/2-x)).toBeGreaterThanOrEqual(60);
+    }
+  }
+});

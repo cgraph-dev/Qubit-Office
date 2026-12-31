@@ -230,15 +230,21 @@ export const promenadeEdge=14;
 export const marketExits=marketSites.map(x=>[-1,1].map(side=>({
   x:x+side*24, width:14, start:1164, end:promenadeY-promenadeEdge,
 })));
+// The trading aisle and café share a flush timber landing. Turn at
+// the outer chair approach before entering the parasol footprint.
+export const cafeAisle=cafeTables[0][0].y-12;
+export const marketLanding={top:marketAisle-8,bottom:cafeAisle+8};
 export const cafePaths=marketSites.flatMap((x,i)=>[-1,1].flatMap((d,j)=>{
   const y=cafeTables[i][0].y,inner=marketExits[i][j].x,outer=x+d*68;
-  return [[inner,marketAisle,inner,promenadeY],[x+d*12,y,x+d*36,y],
+  const gate=sandGates[i+j];
+  const landing=[-4,0,4].map(dy=>[gate,cafeAisle+dy,outer,cafeAisle+dy]);
+  return [...landing,[inner,marketAisle,inner,promenadeY],[x+d*12,y,x+d*36,y],
     [outer,marketAisle,outer,y,x+d*60,y]];
 }));
 export const marketHedges=marketSites.flatMap((centre,i)=>[-1,1].flatMap(d=>{
   const gate=sandGates[d<0?i:i+1];
   const x=(gate-d*15+centre+d*76)/2;
-  return [[1058,marketAisle-17],[marketAisle+20,1160]].map(([start,end])=>({x,start,end,gate,centre}));
+  return [[1058,marketLanding.top-9],[marketLanding.bottom+10,1160]].map(([start,end])=>({x,start,end,gate,centre}));
 }));
 // A flush landing at the north baseline keeps guests off the playing
 // surface. Enter between the benches, then turn behind the seat backs.
@@ -265,7 +271,7 @@ export const outerLamps=[
   [4477,880],[4491,930],[4504,948],[4560,975],[4624,975],
   [5708,978],[5686,1007],
   ...[sandGates[0],sandGates.at(-1)!].flatMap(x=>
-    [-1,1].map(d=>[x+Math.sign(x-pierAxis)*18,marketAisle+d*16])),
+    [-1,1].map(d=>[x+Math.sign(x-pierAxis)*18,marketAisle+d*14])),
 ];
 export const marketPassing=[-4,4].flatMap(d=>[
   // Keep the outside lanes inside the painted width of all six zebras.
