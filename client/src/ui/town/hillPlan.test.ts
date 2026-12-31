@@ -399,3 +399,22 @@ it('joins the gravel of every woodland and midway bay to its actual seat',async(
     expect(ridgeFootpaths).toContainEqual([x-5,y,x+5,y]);
   }
 });
+
+it('anchors creek lights to both rails and confines their reflections to open water',async()=>{
+  const {creekDecks,creekLamps,creekReflections,underDeck,creekSample}=await import('./creek');
+  const course=Array.from({length:500},(_,i)=>creekSample(i/500,0));
+  for(const [index,d] of creekDecks.entries()){
+    const lights=creekLamps.filter(p=>p.deck===index);
+    expect(lights).toHaveLength(8);
+    for(const p of lights){
+      expect(Math.abs(d.vertical?p.x-d.x:p.y-d.y)).toBe(deckRadius(d.vertical));
+      expect(d.vertical?p.y-d.y:p.x-d.x).toBe(Math.round(d.length*p.j/5));
+    }
+    const ripples=creekReflections.filter(p=>p.deck===index);
+    expect(ripples.length).toBeGreaterThan(0);
+    for(const p of ripples){
+      expect(underDeck(p.x,p.y,4)).toBe(false);
+      expect(course.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<11)).toBe(true);
+    }
+  }
+});

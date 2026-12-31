@@ -15,7 +15,7 @@ import { streamBed } from './glacialFlow';
 import { paintParking } from './parking';
 import { ridgeParking,nearParking,venueCurb } from './parkingPlan';
 import { deckBounds } from './deckProfile';
-import { creekMouth, creekMargins, creekChannel, creekTimber, creekLife, creekDecks } from './creek';
+import { creekMouth, creekMargins, creekChannel, creekTimber, creekLife, creekGlow, creekDecks } from './creek';
 import { bridgeKerb } from './fireflyRiver';
 import { canopyClearance } from './canopyClearance';
 import { hillRoad, hillWalks } from './hillPlan';
@@ -42,7 +42,7 @@ import { cottagePaths, residentialPlot, residentialGround } from './residential'
 import { groundFinish } from '../../art/town/surfaces';
 import { bed, wind } from '../../art/town/horticulture';
 import { dryCoast, snowDepth, aridity } from './biomes';
-import { fairBays, ridgeBays, creekBays, ridgeFootpaths } from './ridge';
+import { fairBays, ridgeBays, creekBays, creekLandings, ridgeFootpaths } from './ridge';
 import { cityWidth, roads, riverBridge } from './geography';
 import { bluffGates, parkingTrails, valleyInlet } from './summitPlan';
 import { ridgeLinks } from './mainland';
@@ -329,8 +329,12 @@ export function* headlands() {
   c.scale(.4,.4);
   bed(c,0,0,25,2);
   c.restore();
+  for(const [x,y] of creekLandings){
+    for(const [u,v] of seatMarkers(x,y))marker(c,u,v);
+  }
   for(const [x,y] of creekBays){
     hedge(c,x-11,y-10,x+11,y-10);
+    floweringBack(c,x,y-10,11);
     gardenFence(c,x-12,x+12,y-7);
   }
   // Leave the diagonal sight line open from the hill to the orchard.
@@ -684,7 +688,12 @@ fairLayers.push({
     c.restore();
   },
 });
-fairLayers.push(fireLayer(fireRing),...fairBays.map(([x,y])=>seatLighting(2*x,2*y)));
+fairLayers.push(fireLayer(fireRing),...[...fairBays,...creekLandings].map(([x,y])=>seatLighting(2*x,2*y)));
+// The crossings are too far apart for a single point-culling anchor.
+for(const [index,{x,y,length,vertical}] of creekDecks.entries()){
+  fairLayers.push({x:2*x+(vertical?0:length),y:2*y+(vertical?length:0),paint(){},
+    glow:(c,t,night)=>creekGlow(c,t,night,index)});
+}
 for(const [x,y,w] of borders){
   const size=1.1;
   fairLayers.push(fixture('fair-bed/'+x%3,2*x/size+w/2,2*y/size,w/2+2,18,
@@ -693,6 +702,6 @@ for(const [x,y,w] of borders){
 
 export function ridgeLife(c: CanvasRenderingContext2D, t: number, night=0) {
   reserveLife(c,t,true,night);
-  creekLife(c,t,night);
+  creekLife(c,t);
 
 }

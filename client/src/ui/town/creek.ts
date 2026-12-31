@@ -61,6 +61,52 @@ export const creekOutflows=creekDecks.map(({x,y,vertical,length})=>{
   return (a.distance+(b.distance-a.distance)*(edge-across(a))/(across(b)-across(a)))/channelLength;
 });
 
+// Hardware, glow and reflections share the same six post positions.
+const postRun=(length:number,j:number)=>Math.round(j*length/5);
+const litPost=(j:number)=>j===0||j===2||j===3||j===5;
+export const creekLamps=creekDecks.flatMap(({x,y,length,vertical},deck)=>{
+  const w=deckRadius(vertical);
+  return [-w,w].flatMap(d=>[0,2,3,5].map(j=>{
+    const a=postRun(length,j);
+    return {x:x+(vertical?-d:a),y:y+(vertical?a:d),deck,j,d};
+  }));
+});
+
+// Only downstream lamps above water make broken trails. Compute the
+// lateral offset at the rail and follow that streamline around the bend.
+export const creekReflections=creekLamps.flatMap(({x,y,j,d,deck})=>{
+  if(d<0||j===0||j===5)return [];
+  const start=creekOutflows[deck],p=creekSample(start,0);
+  const offset=(y-p.y)*p.dx-(x-p.x)*p.dy;
+  if(Math.abs(offset)>10)return [];
+  return Array.from({length:9},(_,i)=>{
+    const point=creekSample(start+i*1.25/channelLength,offset);
+    return {...point,deck,i,phase:j*2+i*.85};
+  }).filter(p=>!underDeck(p.x,p.y,4));
+});
+
+export function creekGlow(c:C,t:number,night:number,index:number){
+  c.save();
+  c.scale(2,2);
+  for(const {x,y,j,deck} of creekLamps){
+    if(index!==deck)continue;
+    lamp(c,x,y,10,night*.78,j===2||j===3?'ice':'amber');
+    c.fillStyle=j===2||j===3?'#d1ffff':'#fff0bb';
+    c.globalAlpha=night;
+    c.fillRect(x-1,y-.75,2,1.5);
+    c.globalAlpha=1;
+  }
+  c.globalCompositeOperation='screen';
+  for(const {x,y,i,phase,deck} of creekReflections){
+    if(index!==deck)continue;
+    const wave=Math.sin(t*4-phase);
+    c.globalAlpha=night*(1-i/9)*(.48+.25*wave);
+    c.fillStyle=i%3?'#51dcff':'#caffff';
+    c.fillRect(x-1.3+.5*wave,y,2.6+wave,.65);
+  }
+  c.restore();
+}
+
 export function wakePoint(start:number,i:number,t:number){
   const cycle=(t*.54+i/6)%1;
   const drift=Math.sin(t*2.7+i*1.6);
@@ -159,27 +205,40 @@ export function creekTimber(c:C){
     for(let i=0;i<length;i+=4){
       c.fillStyle=i%8?'#b97443':'#c38755';c.fillRect(i+.25,1-w,3.55,2*w-2);
       c.fillStyle='#ffce87';c.fillRect(i+.4,1-w,.6,2*w-2);
+      // Recesses between the joists and split grain on the longer boards.
+      for(let j=0;j<3;j++){
+        const b=(i*17+j*13)%(2*w-9);
+        c.fillStyle=j===1?'#ffe3aa60':'#75383060';
+        c.fillRect(i+1+((i+j)%3)*.65,b-w+3,.35,2+(i+j)%4);
+      }
       for(const d of [-1,1]){
         c.fillStyle='#653a32';c.fillRect(i+1.6,d*(w-3),.85,.85);
       }
     }
     for(const d of [-1,1]){
       const v=d*w;
+      c.fillStyle='#45203855';c.fillRect(0,v-d*3,length,d*2);
       c.fillStyle='#372c3b';c.fillRect(0,v-1.6,length,3.2);
       c.fillStyle='#a35637';c.fillRect(0,v-1,length,2);
       c.fillStyle='#ffe0a2';c.fillRect(0,v-1,length,.7);
       for(let j=0;j<=5;j++){
-        const a=Math.round(j*length/5);
+        const a=postRun(length,j);
         c.fillStyle='#392d3b';c.fillRect(a-1.8,v-2,3.6,4);
         c.fillStyle='#ad6746';c.fillRect(a-1.15,v-1.5,2.3,3);
-        c.fillStyle=j%5?'#f2b66e':'#ffedab';c.fillRect(a-1.15,v-1.5,2.3,1.4);
+        c.fillStyle='#f2b66e';c.fillRect(a-1.15,v-1.5,2.3,1.4);
+        if(litPost(j)){
+          c.fillStyle='#243043';c.fillRect(a-1.65,v-1.7,3.3,3.4);
+          c.fillStyle=j===2||j===3?'#a2e3ed':'#ffde94';
+          c.fillRect(a-1,v-1,2,2);
+          c.fillStyle='#fff9dc';c.fillRect(a-1,v-1,1,.75);
+        }
       }
     }
     c.restore();
   }
 }
 
-export function creekLife(c:C,t:number,night:number){
+export function creekLife(c:C,t:number){
   c.save();
   for(let i=0;i<76;i++){
     const phase=i/76+t*17/channelLength;
@@ -205,10 +264,6 @@ export function creekLife(c:C,t:number,night:number){
     c.fillRect(-width/2,0,width,.75);
     if(i%2)c.fillRect(-width*.3,1.3,width*.44,.5);
     c.restore();
-  }
-  if(night>.01)for(const {x,y,length,vertical} of creekDecks){
-    for(const a of [0,length])for(const d of [-deckRadius(vertical),deckRadius(vertical)])
-      lamp(c,x+(vertical?-d:a),y+(vertical?a:d),11,night*.78);
   }
   c.restore();
 }
