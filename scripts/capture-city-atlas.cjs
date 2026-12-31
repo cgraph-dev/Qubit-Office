@@ -525,6 +525,12 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
               c.reset();paint(x,y,visitTime,'none',hour,z);
               frames[name+'-moving-'+label]=canvas.toDataURL();
             }
+            if(name==='shuttleStop'){
+              for(const second of [13.5,14,14.5]){
+                c.reset();paint(x,y,second,'none',hour,z);
+                frames[name+'-turn-'+second+'-'+label]=canvas.toDataURL();
+              }
+            }
             if(name==='seaRider'||name==='shoreCrew'){
               const moments=name==='seaRider'?[0,3.65,7.3,10.96]:[.7,6.6,8.7,10];
               for(const second of moments){

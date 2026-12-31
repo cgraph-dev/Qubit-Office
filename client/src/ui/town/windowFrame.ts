@@ -18,7 +18,7 @@ export function frameGrid(profile:Profile,w:number,h:number) {
 function openingGrid(id:string,w:number,h:number){
   const grid=frameGrid(frameProfile(id),w,h);
   // The cabin and barred cells have a single pane. Security bars sit outside the frame.
-  if(id==='wheelCabin' || id==='barredCell')return {...grid,columns:1,rail:0};
+  if(id==='wheelCabin' || id==='yachtCabin' || id==='barredCell')return {...grid,columns:1,rail:0};
   return grid;
 }
 

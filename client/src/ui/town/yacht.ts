@@ -113,7 +113,7 @@ export function trailingWake(course:Course,t:number,f:number){
 }
 
 let banks:Path2D[]|undefined;
-function wake(c:CanvasRenderingContext2D,course:Course,t:number){
+function wake(c:CanvasRenderingContext2D,course:Course,t:number,night:number){
   // Separate exclusions keep the overlap of the villa and delta dry.
   banks??=[shoreline,...deltaShore].map(edge=>{
     const open=new Path2D(edge);
@@ -130,6 +130,19 @@ function wake(c:CanvasRenderingContext2D,course:Course,t:number){
     c.fillStyle=i%3?'#98f8ec':'#fff';
     for(const [x,y] of [left,right])c.fillRect(x-2,y-1,4+i%3,1.3);
   }
+  // Keep the broken cabin reflection inside the same wet mask as
+  // the foam, even when the shuttle is stationary beside the gangway.
+  const p=course(t);
+  const side=Math.cos(p.angle)>=0?1:-1;
+  for(let i=0;i<10;i++){
+    const [x,y]=project(p,-15+i*2.7,side*8);
+    for(let j=0;j<6;j++){
+      const drift=Math.sin(t*3+i*.6+j*2);
+      c.globalAlpha=opacity*(1-j/6)*(.58+.18*drift);
+      c.fillStyle=j%3===0?'#142d52':night>.35&&i%3?'#ffc372':'#97e6f4';
+      c.fillRect(x-3+drift*1.6,y+2+j*1.95,6+drift,1.25);
+    }
+  }
   c.restore();
 }
 export function crossing(c:CanvasRenderingContext2D,t:number,night=0){
@@ -143,7 +156,7 @@ function drawYacht(c:CanvasRenderingContext2D,t:number,course:Course,night:numbe
   const view=c.getTransform();
   if((p.x+132)*view.a+view.e<0||(p.x-132)*view.a+view.e>c.canvas.width||
      (p.y+100)*view.d+view.f<0||(p.y-110)*view.d+view.f>c.canvas.height)return;
-  wake(c,course,t);
+  wake(c,course,t,night);
   if(night>.01){
     c.save();c.globalCompositeOperation='screen';
     for(const d of [-1,1]){
@@ -215,28 +228,48 @@ function drawYacht(c:CanvasRenderingContext2D,t:number,course:Course,night:numbe
   }
   tier(-18, 33, 7, 8, 2, '#777889', '#fff2ce');
   tier(-15, 26, 6, 10, 5, '#183959', '#6ebdd0');
-  // Fit the glazing to the visible side of the cabin. The far wall
-  // must never project a second row over the near side during a turn.
-  const side=Math.cos(p.angle)>=0?1:-1;
-  const [left,top]=at(-15,side*6,15),[right,bottom]=at(8,side*6,15);
-  if(Math.abs(right-left)>.2){
-    c.save();c.transform((right-left)/23,(bottom-top)/23,0,1,left,top);
-    for(let i=0;i<4;i++){
-      windowFrame(c,'port',.5+i*5.6,.15,5.15,4.7,(x,y,w,h)=>{
-        c.fillStyle='#78cbdc';c.fillRect(x,y,w,h);
-        c.save();c.globalAlpha=night;c.fillStyle=i%3?'#ffe5a1':'#93e4ff';
-        c.fillRect(x,y,w,h);c.restore();
-        c.fillStyle='#ffffff88';c.fillRect(x+.2,y,.6,h);
-      });
+  // Each tier has two long faces, a flat stern and a narrower forward
+  // windscreen. Use the same setbacks as the roof. Hidden faces must
+  // never paint across the front of the cabin during a turn.
+  function glazing(u:number,w:number,b:number,z:number,h:number,bays:number){
+    const side=Math.cos(p.angle)>=0?1:-1;
+    const forward=Math.sin(p.angle)>=0;
+    function glass(a:number,v:number,du:number,dv:number,count:number){
+      const span=Math.hypot(du,dv);
+      const [x,y]=at(a,v,z),[end,base]=at(a+du,v+dv,z);
+      if(Math.abs(end-x)<.6)return;
+      c.save();
+      c.transform((end-x)/span,(base-y)/span,0,1,x,y);
+      const pitch=span/count;
+      for(let i=0;i<count;i++){
+        windowFrame(c,'yachtCabin',.28+i*pitch,.12,pitch-.56,h-.24,(l,top,width,height)=>{
+          const glass=c.createLinearGradient(0,top,0,top+height);
+          glass.addColorStop(0,'#b3edff');glass.addColorStop(1,'#27668c');
+          c.fillStyle=glass;c.fillRect(l,top,width,height);
+          c.save();
+          c.globalAlpha*=night;
+          c.fillStyle=bays===4&&i%3?'#ffcd70':'#75e4ff';
+          c.fillRect(l,top,width,height);
+          c.fillStyle='#fff5ca';c.fillRect(l,top,width,height*.26);
+          c.restore();
+          const f=.24+.18*Math.sin(t*.8+i+p.angle);
+          c.fillStyle='#ffffff88';c.fillRect(l+width*f,top,width*.15,height);
+        });
+      }
+      c.restore();
     }
-    c.restore();
+    glass(u,side*b,w-3,0,bays);
+    const half=forward?b*.55:b;
+    glass(forward?u+w:u,-half,0,half*2,forward?1:2);
   }
+  glazing(-15,26,6,15,5,4);
   for(const d of [-1,1]){
     const [u,v]=at(18,d*5,10);
     c.fillStyle=d>0?'#53ffd4':'#ff624e';c.fillRect(u-1,v-1,2,2);
   }
   tier(-17, 29, 7, 16, 1, '#768290', '#fff9df');
   tier(-11, 14, 4, 17, 3, '#2d5477', '#fff');
+  glazing(-11,14,4,20,3,2);
   // Flybridge rail and rotating radar. The pennant trails the mast through turns.
   tier(-10, 12, 3, 20, 1, '#1b5878', '#e4fbff');
   for(const d of [-1,1]) {
@@ -253,6 +286,12 @@ function drawYacht(c:CanvasRenderingContext2D,t:number,course:Course,night:numbe
   for(let i=0;i<7;i++){
     const [u,v] = at(-6-i,0,29);
     c.fillRect(u-.55,v+Math.sin(t*6-i*.65)*i*.18,1.3,3);
+  }
+  if(night>.01){
+    c.save();c.globalAlpha*=night;
+    c.fillStyle='#fff3c9';c.fillRect(x-.55,y-1.6,2.2,1.6);
+    c.fillStyle='#ffcb6555';c.beginPath();c.arc(x+.55,y-.8,2.5,0,Math.PI*2);c.fill();
+    c.restore();
   }
   c.fillStyle = '#fff';
   const reach=1+3*Math.abs(Math.sin(t*3));
