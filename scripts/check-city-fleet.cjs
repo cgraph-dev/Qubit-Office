@@ -11,6 +11,9 @@ const path = require('node:path');
         resolveDir: path.resolve(__dirname, '../client/src/ui/town'),
         contents: `
  import {fairway,highDecks} from './harborChannel';
+ import {headlands,fingers,fingerEnd,deckEdge,berths} from './soundPlan';
+ import {soundBoat,clubCraft,clubPose,clubPeriod,soundDeparture} from './marinaTraffic';
+ import {docks} from './marinaPlan';
  import {track} from './streetTrack';
  import {freightHalfWidth,freightLanes,quayHeader,quayEnd} from './quayPlan';
  import {coastalPose,coastalLeg,project,hull,shuttle} from './yacht';
@@ -108,6 +111,40 @@ const path = require('node:path');
    }
    coastalFrames++;
  }
+ const soundLand=headlands.map(d=>new Path2D(d));
+ const soundDeck=new Path2D();
+ for(const {left,right} of fingers)soundDeck.rect(left-2,deckEdge,right-left+4,fingerEnd-deckEdge+3);
+ const slips=new Path2D();
+ for(const {piers,end} of docks)for(const pier of piers)slips.rect(pier-8,164,16,end-161);
+ let soundFrames=0,clubFrames=0;
+ for(const [index,berth] of berths.entries())for(let j=0;j<=1500;j++){
+   const t=soundDeparture(index)+j/30;
+   const pose=soundBoat(index,t),at=model(pose.angle+.028*Math.sin(t+berth.i));
+   for(const [u,v] of outline){
+     const [a,b]=at(u,v);
+     const x=pose.x+a*1.13,y=pose.y+b*1.13+Math.sin(t*1.6+berth.i+berth.side);
+     if([soundDeck,...soundLand].some(mask=>c.isPointInPath(mask,x,y))){
+       const key='slip grounding '+index;
+       if(!hits.has(key))console.warn(key,t,x,y);
+       hits.add(key);
+     }
+   }
+   soundFrames++;
+ }
+ for(const boat of clubCraft)for(let tick=0;tick<clubPeriod*10;tick++){
+   const p=clubPose(boat,tick/10);
+   if(p.tied && tick>63)continue;
+   for(const [u,v] of [[0,-22],[-7,-10],[7,-10],[0,20],[-7,16],[7,16]]){
+     const x=p.x+u*Math.cos(p.angle)-v*Math.sin(p.angle);
+     const y=p.y+u*Math.sin(p.angle)+v*Math.cos(p.angle);
+     if(c.isPointInPath(slips,x,y)||c.isPointInPath(resort,x,y)){
+       const key='club grounding '+boat.x;
+       if(!hits.has(key))console.warn(key,tick/10,x,y);
+       hits.add(key);
+     }
+   }
+   clubFrames++;
+ }
  const missing=[];
  for(let row=0; row<18;row++) for(let col=0;col<8;col++){
    const x=col*120,y=row*100,angle=col*Math.PI/4;
@@ -135,7 +172,7 @@ const path = require('node:path');
  c.globalCompositeOperation='destination-over';
  c.fillStyle='#267795';c.fillRect(0,1200,960,400);
  c.fillStyle='#56586b';c.fillRect(0,0,960,1800);
- return {frames, coastalFrames, maxError, hits:[...hits], missing};
+ return {frames, coastalFrames,soundFrames,clubFrames, maxError, hits:[...hits], missing};
  };`,
       },
       bundle: true,

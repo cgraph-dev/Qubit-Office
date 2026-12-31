@@ -50,7 +50,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {shoreActivity} from './expansion';
     export {paintActivity} from './activityScene';
     export {greenhouseGates} from './conservatory';
-    export {clubDecks} from './marinaPlan';
+    export {clubDecks,launchPeriod} from './marinaPlan';
     export {seafront} from './resortLayout';
     export {prepareLights} from '../../art/town/facadeLights';
     export {groundPitch} from '../../art/town/projection';
@@ -195,6 +195,9 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       if(campus==='west'){
         // Close views of the arts district and both station approaches.
         const views=[
+          ['soundDeparture',3344,1350,1.8],['soundTurn',3548,1600,1.25],['soundFleet',3592,1420,.59],
+          ['shuttleRun',1964,716,2.4],['shuttleStop',2112,727,2.6],['clubRental',2676,245,2.2],
+          ['clubSailing',2920,250,2.2],['clubRescue',3870,244,2.2],['outerRescue',3928,254,2.4],
           ['marketRun',585,774,1.35],['quayRun',1438,750,1.3],['basinRun',1272,812,1.44],
           ['farmSpan',856,908,1.56],['lagoonSpanWest',432,908,1.56],['crossBay',740,904,.48],
           ['midwayLights',309,-75,1.65],['midwaySign',336,-61,4],['shoreCrew',1743,861,4],['seaRider',614,831,3],
@@ -489,6 +492,11 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
             if(name.endsWith('Parking')||name==='airportWest'||name==='cityCourt')city.parking.advance(3,[]);
             c.reset();paint(x,y,t,'none',hour,z);
             frames[name+'-'+label]=canvas.toDataURL();
+            const visitTime={soundDeparture:4,soundTurn:20,soundFleet:11,shuttleRun:6,shuttleStop:12.4,clubRental:19,clubSailing:30,clubRescue:54,outerRescue:54+3*town.launchPeriod}[name];
+            if(visitTime!==undefined){
+              c.reset();paint(x,y,visitTime,'none',hour,z);
+              frames[name+'-moving-'+label]=canvas.toDataURL();
+            }
             const ship={marketRun:3,quayRun:5,basinRun:2}[name];
             if(ship!==undefined){
               const route=town.sailings[ship];

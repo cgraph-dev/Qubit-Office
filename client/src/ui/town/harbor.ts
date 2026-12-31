@@ -907,7 +907,7 @@ function* buildHarbor() {
     if(visible(2480,1290,3550,1600))clubSurf(c,t,night);
     if(visible(3640,1250,4360,1610))beaconSurf(c,t,night);
     if(visible(398,832,894,974))channelLights(c,t,night);
-    coastalYacht(c,t);
+    coastalYacht(c,t,night);
     drawTerrainFx(c, t);
     if(visible(1170,-980,1990,-310))riverLight(c,t,night);
     if(visible(1800,-350,2450,0))valleyReflections(c,t,night,true);
@@ -934,9 +934,9 @@ function* buildHarbor() {
     c.clip();
     c.scale(2, 2);
 
-    sea(c, t,crew);
+    sea(c, t,crew,night);
     if(visible(2330,660,2490,1310))paintLifts(c,t,night);
-    if(visible(3220,1200,3964,1420))sailHarborLife(c,t,night);
+    if(visible(3220,1200,3964,1690))sailHarborLife(c,t,night);
     if(visible(170,812,2840,1650))reserveLife(c,t,false,night);
     if (visible(springSite.x-14, springSite.y-18, springSite.x+14, springSite.y+18)) cascade(c, t);
     c.save();

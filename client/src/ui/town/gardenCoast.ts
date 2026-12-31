@@ -63,7 +63,8 @@ const beaconCurve=[
   [4288,1352,4240,1400,4328,1484,4168,1548],
   [4168,1548,4072,1586.4,3968,1518.8,3824,1544],
   [3824,1544,3717+1/3,1562+2/3,3674+2/3,1525+1/3,3696,1488],
-  [3696,1488,3736,1418,3892,1452,3896,1344],
+  // Recess the inside bank around the outer berth's turning basin.
+  [3696,1488,3736,1418,3892,1492,3896,1344],
 ];
 export const beaconBank='Q4336 1248 '+beaconJoin.join(' ')+' '+commands(beaconCurve);
 export const beaconSamples=samples(beaconCurve);

@@ -1,5 +1,6 @@
 import { model, sailings, vessel } from './harborFleet';
-import { docks, marinaSpans, fairway, marinaLaunch } from './marinaPlan';
+import {clubPose,clubCraft} from './marinaTraffic';
+import { marinaSpans, fairway, marinaLaunch } from './marinaPlan';
 import { tools } from '../../world/render/drawingTools';
 import { silhouette } from '../../art/town/silhouette';
 import { lamp } from './lamplight';
@@ -94,30 +95,36 @@ export function waterFeatures():StreetLayer[]{
       lamp(g,2*x,2*y,24,n*(.53+.1*Math.sin(t*1.6+x)),hue);
     }});
   }
-  for (const {club,piers,end} of docks) for (const [index,x] of piers.entries()) for (const side of [-1,1]) {
-    const u = x + side * 19;
-    const j = index * 2 + (side > 0 ? 1 : 0);
-    at(u,end-16,(g,t)=>{
+  for(const craft of clubCraft){
+    const {club,x:u,y,side,j}=craft;
+    layers.push({x:2*u,y:y*2,extent:{halfWidth:224,above:56,below:180},
+      paint(g,t){
+      const boat=clubPose(craft,t);
+      g.save();g.scale(2,2);
       const roll=t*1.7+u;
       const {oval}=tools(g);
+      // Lines run from the fixed deck edge to the bobbing hull.
+      g.strokeStyle='#675144';
+      g.lineWidth=.85;
+      if(boat.tied)for(const d of [-1,1]){
+        g.beginPath();
+        g.moveTo(u-side*12,y+d*13);
+        g.lineTo(boat.x-side*5,boat.y+d*8);
+        g.stroke();
+      }
+      g.translate(boat.x,boat.y);
+      g.rotate(boat.angle);
       for(const d of [-1,1]){
         oval(d*9,Math.sin(roll+d)*6,1,9,'#beffffa8');
         oval(d*10,12+Math.sin(roll+d)*3,.6,3,'#b4efffcc');
       }
-      // Lines run from the fixed deck edge to the bobbing hull.
-      g.strokeStyle='#675144';
-      g.lineWidth=.85;
-      for(const d of [-1,1]){
-        g.beginPath();
-        g.moveTo(-side*12,d*13);
-        g.lineTo(-side*5+.6*Math.sin(roll),d*8+Math.cos(roll));
-        g.stroke();
-      }
-      g.translate(.6*Math.sin(roll),Math.cos(roll));
-      g.rotate(.034*Math.sin(roll));
       oval(1,2,9,21,'#123b5552');
       moored(g,club,j);
-    },'ice');
+      g.restore();
+    },glow(g,t,n){
+      const boat=clubPose(craft,t);
+      lamp(g,2*boat.x,2*boat.y,24,n*(.53+.1*Math.sin(t*1.6+u)),'ice');
+    }});
   }
   const launch = sailings.find(({kind})=>kind==='launch')!;
   function drawLaunch(g:C,t:number,spill?:number){

@@ -662,12 +662,12 @@ function bayLife(c: C, t: number, active?:ReadonlySet<string>) {
 
 const sprayFrames: HTMLCanvasElement[] = [];
 
-export function sea(c: C, t: number, active?:ReadonlySet<string>) {
+export function sea(c: C, t: number, active?:ReadonlySet<string>,night=0) {
   const r = pen(c);
   const view = c.getTransform();
   if (view.f + view.d * 630 < c.canvas.height) {
     bayLife(c, t,active);
-    crossing(c, t);
+    crossing(c, t,night);
     quayLife(c, t);
     for (const [x,y] of dockBuoys) marker(c,x,y,t);
   }

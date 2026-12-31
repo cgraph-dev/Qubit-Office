@@ -1983,3 +1983,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Both TypeScript projects and 164 tests across nine focused suites passed. Compared projected hulls at 30 Hz for the full timetable against each other and the entire ski envelope. Chrome sampled 49,410 harbor and 2,760 coastal positions without groundings. Inspected crossings, market, basin and quay by day and night.
 - [x] Accelerated desktop Chrome demo followed the pedestrian route from HQ (1488,800) to the stadium gate (6592,-184). Selected seats 1, 326, 750 and 1000 and exited. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/voyages.jpg and voyages.zip.
 - [ ] Physical phones and live office sessions remain unverified. Marina display craft and the separate passenger shuttle are outside the eight-vessel harbor schedule.
+
+### Marina departures and island boarding
+- [x] Staggered eight southern departures to open water and back, and sixteen local trips inside the sheltered airport basins between launch passes. Adjusted the eastern bank, reverse wakes and docking lines. Retained passenger schedules and gangway endpoints on the curved shuttle trips.
+- [x] 101 focused tests across eight suites and client/server type checks passed. Browser fleet check reported zero contacts across 68,079 sampled poses. Two demo passengers boarded and landed in each direction. Inspected day and night captures including the outer rescue turn. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/marina.jpg and marina.zip.
+- [ ] Physical devices and live office sessions remain unverified.

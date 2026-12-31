@@ -12,7 +12,8 @@ import {gardenFence, hedge} from './gardenStreets';
 import {jetty} from './gardenWater';
 import {streetProp} from './streetProps';
 import {coconut} from './palm';
-import {vessel,sailings} from './harborFleet';
+import {soundBoat} from './marinaTraffic';
+import {vessel,sailings,model} from './harborFleet';
 import {landJoins,marinaScale,marinaSeam,southLinks} from './mainland';
 import {sidewalkStone} from "./streetMaterials";
 import {beaconCourt,clubBorders,harborPlantBuffer,berths,deckEdge,deckHalf,quayBeds,beaconWings,headlands,harborBays,harborSpurs,harborDecks,harborTrails,harborApproaches,fingerWidth,fingerEnd,fingers} from './soundPlan';
@@ -375,15 +376,16 @@ export function sailHarborLife(c:C,t:number,night:number){
       box(u,v,4+Math.sin(t+j)*2,1,'#a2f6ec9c');
     }
   }
-  for(const {i,side,x:a,y,rail:post,posts} of berths){
+  for(const [index,{i,side,x:a,y,rail:post,posts}] of berths.entries()){
+    const boat=soundBoat(index,t);
     const b=y+Math.sin(t*1.6+i+side);
     const edgeX=post+side;
     const shade=c.createLinearGradient(edgeX,0,edgeX+side*9,0);
     shade.addColorStop(0,'#0b25467a');shade.addColorStop(1,'#0b254600');
     c.fillStyle=shade;c.fillRect(edgeX,edge,side*9,fingerEnd-edge);
-    oval(a,b+3,18,24,'#07376055');
+
     c.save();
-    for(const [j,v] of posts.entries()){
+    if(boat.tied)for(const [j,v] of posts.entries()){
       const end=b+(j?1:-1)*15;
       const mid=(a+post)/2;
       c.beginPath();c.moveTo(post,v-4);
@@ -395,8 +397,23 @@ export function sailHarborLife(c:C,t:number,night:number){
       c.ellipse(edgeX,v+2,2+6*f,1+2*f,0,side>0?-1.35:1.79,side>0?1.35:4.49);
       c.strokeStyle='rgba(186,255,255,'+(.65*(1-f))+')';c.lineWidth=.9;c.stroke();
     }
-    c.translate(a,b);c.scale(1.13,1.13);
-    vessel(c,sailings[(i+(side+1))%2?1:6],Math.PI/2+.028*Math.sin(t+i),t);
+    const angle=boat.angle+.028*Math.sin(t+i);
+    const level=boat.y+b-y;
+    for(let j=1;j<=12;j++){
+      const prev=soundBoat(index,t-j*.1);
+      const drift=Math.min(1,Math.hypot(prev.x-boat.x,prev.y-boat.y)/j);
+      if(!drift)continue;
+      c.globalAlpha=drift*(1-j/13);
+      const project=model(prev.angle);
+      for(const d of [-1,1]){
+        const [u,v]=project(prev.reversing?26:-26,d*(6+j*.56));
+        box(prev.x+u,prev.y+v,3,1.2,'#b4ffff');
+      }
+    }
+    c.globalAlpha=1;
+    oval(boat.x,level+3,10+18*Math.abs(Math.cos(angle)),7+9*Math.abs(Math.sin(angle)),'#07376066');
+    c.translate(boat.x,level);c.scale(1.13,1.13);
+    vessel(c,sailings[i%2?1:6],angle,t,night);
     c.restore();
     box(post-1,fingerEnd-8,2,7,ink);box(post-1,fingerEnd-9,2,2,cream);
     lamp(c,post,fingerEnd-8,12,night,'amber');

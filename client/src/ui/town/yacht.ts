@@ -1,3 +1,4 @@
+import {windowFrame} from './windowFrame';
 import { landings } from './quayPlan';
 import { shoreline } from './geography';
 import { deltaShore } from './reservePlan';
@@ -28,11 +29,16 @@ export function shuttle(t: number) {
   const u = (1 - Math.cos(Math.PI * s)) / 2;
   const f = back ? 1 - u : u;
   const [[x, y], [a, b]] = berths;
+  // Reciprocal lanes separate the two approaches. The lateral offset
+  // and its slope both vanish at each landing, keeping the ramp aligned.
+  const bow=back?8:-8;
+  const bend=bow*Math.sin(Math.PI*f)**2;
+  const slope=b-y+bow*Math.PI*Math.sin(2*Math.PI*f);
   const angle =
-    Math.atan2((b - y) / 0.55, a - x) +
+    Math.atan2(slope / 0.55, a - x) +
     (back ? Math.PI : 0) +
     Math.PI * Math.min(1, Math.max(0, (leg - sailing - 1) / 2));
-  return { x: x + (a - x) * f, y: y + (b - y) * f, angle, speed: Math.sin(Math.PI * s) };
+  return { x: x + (a - x) * f, y: y + (b - y) * f+bend, angle, speed: Math.sin(Math.PI * s) };
 }
 // Include the full turning radius in the route audit, even at the quays.
 const scale = 1.65;
@@ -126,18 +132,30 @@ function wake(c:CanvasRenderingContext2D,course:Course,t:number){
   }
   c.restore();
 }
-export function crossing(c:CanvasRenderingContext2D,t:number){
-  drawYacht(c,t,shuttle,gangway(t));
+export function crossing(c:CanvasRenderingContext2D,t:number,night=0){
+  drawYacht(c,t,shuttle,night,gangway(t));
 }
-export function coastalYacht(c:CanvasRenderingContext2D,t:number){
-  drawYacht(c,t,coastalPose);
+export function coastalYacht(c:CanvasRenderingContext2D,t:number,night=0){
+  drawYacht(c,t,coastalPose,night);
 }
-function drawYacht(c:CanvasRenderingContext2D,t:number,course:Course,ramp?:ReturnType<typeof gangway>){
+function drawYacht(c:CanvasRenderingContext2D,t:number,course:Course,night:number,ramp?:ReturnType<typeof gangway>){
   const p=course(t);
   const view=c.getTransform();
   if((p.x+132)*view.a+view.e<0||(p.x-132)*view.a+view.e>c.canvas.width||
      (p.y+100)*view.d+view.f<0||(p.y-110)*view.d+view.f>c.canvas.height)return;
   wake(c,course,t);
+  if(night>.01){
+    c.save();c.globalCompositeOperation='screen';
+    for(const d of [-1,1]){
+      const [x,y]=project(p,18,d*5);
+      c.fillStyle=d>0?'#62fdd3':'#ff8457';
+      for(let j=0;j<7;j++){
+        c.globalAlpha=night*.8*(1-j/7);
+        c.fillRect(x+Math.sin(j*2+t*4)*2-2,y+5+j*1.8,5,1.3);
+      }
+    }
+    c.restore();
+  }
   if (ramp && ramp.y < p.y) paintRamp(c,ramp);
   c.save();
   c.translate(0, Math.sin(t * 2.7) * 0.55);
@@ -197,14 +215,26 @@ function drawYacht(c:CanvasRenderingContext2D,t:number,course:Course,ramp?:Retur
   }
   tier(-18, 33, 7, 8, 2, '#777889', '#fff2ce');
   tier(-15, 26, 6, 10, 5, '#183959', '#6ebdd0');
-  for (const d of [-1, 1])
-    for (const u of [-14, -8, -2, 4]) {
-      const [x, y] = at(u, d * 6, 15);
-      c.fillStyle = '#fffbec';
-      c.fillRect(x, y, 1, 6);
-      c.fillStyle = '#72cbdf';
-      c.fillRect(x + 1, y + 1, 1, 3);
+  // Fit the glazing to the visible side of the cabin. The far wall
+  // must never project a second row over the near side during a turn.
+  const side=Math.cos(p.angle)>=0?1:-1;
+  const [left,top]=at(-15,side*6,15),[right,bottom]=at(8,side*6,15);
+  if(Math.abs(right-left)>.2){
+    c.save();c.transform((right-left)/23,(bottom-top)/23,0,1,left,top);
+    for(let i=0;i<4;i++){
+      windowFrame(c,'port',.5+i*5.6,.15,5.15,4.7,(x,y,w,h)=>{
+        c.fillStyle='#78cbdc';c.fillRect(x,y,w,h);
+        c.save();c.globalAlpha=night;c.fillStyle=i%3?'#ffe5a1':'#93e4ff';
+        c.fillRect(x,y,w,h);c.restore();
+        c.fillStyle='#ffffff88';c.fillRect(x+.2,y,.6,h);
+      });
     }
+    c.restore();
+  }
+  for(const d of [-1,1]){
+    const [u,v]=at(18,d*5,10);
+    c.fillStyle=d>0?'#53ffd4':'#ff624e';c.fillRect(u-1,v-1,2,2);
+  }
   tier(-17, 29, 7, 16, 1, '#768290', '#fff9df');
   tier(-11, 14, 4, 17, 3, '#2d5477', '#fff');
   // Flybridge rail and rotating radar. The pennant trails the mast through turns.
