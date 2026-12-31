@@ -1,3 +1,4 @@
+import {marinaIds,registerMarinaResidents} from './marinaResidents';
 import { registerFairResidents } from './fairResidents';
 import {cyclistFeet} from './cycling';
 import {fleetLight} from './vehicles';
@@ -1168,6 +1169,7 @@ export function cityMap(
   const hostPins = new Map(regular.cast.map(({ person, site }) => {
     const pin = recruitPin(person.name);
     pin.dataset.site = site;
+    if(marinaIds.has(person.id))pin.dataset.aboard='';
     return [person.id, pin];
   }));
   function occupiedByAgent(site: string) {
@@ -2757,6 +2759,7 @@ export function cityMap(
       const id=follow.value;
       const volley=registerVolleyResidents(clock,regular.outdoor,activeFeet,id);
       const tennis=registerTennisResidents(clock,regular.outdoor,activeFeet,id);
+      registerMarinaResidents(clock,regular.outdoor,activeFeet);
       const fair=registerFairResidents(clock,regular.outdoor,activeFeet,id);
       const score=volley??tennis??fair;
       const feet=activeFeet.get(id);
@@ -2872,6 +2875,7 @@ export function cityMap(
     const booked = new Set(busy);
     for (const w of crowd.values()) if (w.destination || w.inside) booked.add(w.destination || w.inside);
     function positionPin(pin: HTMLButtonElement, x: number, y: number, compactLabel = false) {
+        const aboard=pin.dataset.aboard!==undefined;
         const left = ox + x * scale, bottom = oy + y * groundY;
         if (left < 0 || bottom < 0 || left > canvas.width || bottom > canvas.height) {
           hidePin(pin, true);
@@ -2879,18 +2883,18 @@ export function cityMap(
         }
         // The small cabins, swings and horses sit much closer than street pedestrians.
         const fair=pin.dataset.site==='fair';
-        const w = Math.max(12, (fair?15:20) * scale), h = Math.max(14, (fair?24:34) * scale);
-        if(fair)pin.style.zIndex=pin===hostPins.get(follow.value)?'4':'';
+        const w = Math.max(12, (aboard?13:fair?15:20) * scale), h = Math.max(14, (aboard?13:fair?24:34) * scale);
+        if(fair||aboard)pin.style.zIndex=pin===hostPins.get(follow.value)?'4':'';
         // A passing resident must not steal a door click. Keep keyboard
         // access and the portrait even when its transparent target overlaps.
         const blocked = (scale < .78 ? protectedPoints : doors).some(([a, b]) =>
-          Math.abs(a-x)*scale < w/2 + 2 && Math.abs((b-y)*groundY + h/2) < h/2 + 2);
+          Math.abs(a-x)*scale < w/2 + 2 && Math.abs((b-y)*groundY + (aboard?0:h/2)) < h/2 + 2);
         pin.style.pointerEvents = blocked ? 'none' : '';
         hidePin(pin, false);
         // Only the invisible hit target is snapped. Keep the actor and
         // speech anchors on the continuous simulation coordinates.
         const px = Math.round((left - w / 2) * 2) / 2;
-        const py = Math.round((bottom - h) * 2) / 2;
+        const py = Math.round((bottom - (aboard?h/2:h)) * 2) / 2;
         const old = pinBounds.get(pin);
         if (old?.w !== w) pin.style.width = w + 'px';
         if (old?.h !== h) pin.style.height = h + 'px';

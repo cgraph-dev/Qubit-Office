@@ -1,3 +1,4 @@
+import {marinaSeats,seatPose,type MarinaSeat} from './marinaResidents';
 import { model, sailings, vessel, vesselWater } from './harborFleet';
 import {deckhand,rentalPair,rescueFlash} from './marinaCrew';
 import {clubPose,clubCraft,kayakPose} from './marinaTraffic';
@@ -57,10 +58,11 @@ export function jetty(c:C,x:number,top:number,bottom:number,width:number,gate?:n
   }
 }
 
-function clubHull(c:C,club:number,j:number,t:number,boat:ReturnType<typeof clubPose>){
+function clubHull(c:C,club:number,j:number,t:number,boat:ReturnType<typeof clubPose>,seats:MarinaSeat[],active?:ReadonlySet<string>){
   const {box,oval}=tools(c);
   const colors=['#d24843','#116d84','#c88534','#795391'];
-  if(club===2620)return rentalPair(c,boat,j,t);
+  if(club===2620)return rentalPair(c,boat,seats,t,active);
+  const helm=seatPose(seats[0],boat,t);
   silhouette(c,'M-7 16Q-10 -12 0 -22Q10 -12 7 16Q0 19 -7 16Z','#fff2c7','#142f45',1);
   silhouette(c,'M-6 14Q-8 -10 0 -19Q8 -10 6 14Z',colors[j%4],'#de934c');
   for(const d of [-1,1])for(const v of [-4,7])oval(d*7,v,1.1,2.1,'#e1faf4');
@@ -74,7 +76,7 @@ function clubHull(c:C,club:number,j:number,t:number,boat:ReturnType<typeof clubP
       if(flash)oval(side*3,-3,4,3,side<0?'#ff61488a':'#4baaff99');
       box(side*4-1,4,2,3,'#b06938');
     }
-    if(!boat.tied)deckhand(c,0,7,j,'#ed4f30');
+    deckhand(c,helm.x,helm.y,seats[0],'#ed4f30',active);
     box(-1,-9,1,3,'#28415a');
     box(-5,9,10,3,'#d59b57');box(-3,16,6,4,'#364357');
   }else{
@@ -88,7 +90,7 @@ function clubHull(c:C,club:number,j:number,t:number,boat:ReturnType<typeof clubP
     }
     box(-2.5,6,5,2,'#6094a7');
     box(-2.5,6,2,1,'#b5f2fb');
-    if(!boat.tied)deckhand(c,1,10,j,'#f3a322');
+    deckhand(c,helm.x,helm.y,seats[0],'#f3a322',active);
   }
 }
 
@@ -104,8 +106,9 @@ export function waterFeatures():StreetLayer[]{
   }
   for(const craft of clubCraft){
     const {club,x:u,y,side,j}=craft;
+    const seats=marinaSeats.filter(s=>s.craft===craft);
     layers.push({x:2*u,y:y*2,extent:{halfWidth:224,above:56,below:180},
-      paint(g,t,_openings,night=0){
+      paint(g,t,_openings,night=0,_drill,_visitors,_zoo,_theme,_lift,_bypass,_hour,active){
       const boat=clubPose(craft,t);
       g.save();g.scale(2,2);
       const roll=t*1.7+u;
@@ -163,7 +166,7 @@ export function waterFeatures():StreetLayer[]{
         oval(d*10,12+Math.sin(roll+d)*3,.6,3,'#b4efffcc');
       }
       oval(1,2,9,21,'#123b5552');
-      clubHull(g,club,j,t,boat);
+      clubHull(g,club,j,t,boat,seats,active);
       if(club!==2620)for(const d of [-1,1]){
         oval(d*5,-10,1.3,1.3,'#19324b');
         oval(d*5,-10,.85,.85,d<0?'#ff6458':'#5affc9');
