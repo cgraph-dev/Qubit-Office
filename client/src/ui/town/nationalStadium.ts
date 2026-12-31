@@ -53,6 +53,58 @@ function loop(r:number){
   return path;
 }
 
+// End roofs span the circulation ring only. Radial trusses converge
+// on the same semicircle centres as the track and the aisles.
+function endRoofs(c:C){
+  for(const side of [-1,1]){
+    c.save();c.scale(side,1);c.translate(half,0);
+    const panels=48, step=Math.PI/panels;
+    for(let i=0;i<panels;i++){
+      const a=i*step-Math.PI/2;
+      const sector=(inner:number,outer:number,paint:string)=>{
+        c.beginPath();c.arc(0,0,outer,a,a+step+.0007);
+        c.arc(0,0,inner,a+step+.0007,a,true);c.closePath();
+        c.fillStyle=paint;c.fill();
+      };
+      const fold=i%2===0;
+      sector(503,533,navy);
+      sector(506,530,fold?'#a7d6df':'#6393ac');
+      sector(508,523,fold?'#447694':'#2e526f');
+      sector(525,528,i%6===0?'#ffbf6a':'#e0faf6');
+      c.save();c.rotate(a);
+      c.fillStyle=navy;c.fillRect(503,-2,30,4);
+      c.fillStyle=white;c.fillRect(504,-1,28,1.5);
+      c.restore();
+    }
+    c.restore();
+  }
+}
+
+// A stepped press gallery above the north concourse. The glass front
+// meets the back of the canopy, leaving every outer seat exposed.
+function pressGallery(c:C){
+  const bay=straight/20;
+  const box=(x:number,y:number,w:number,h:number,color:string)=>{
+    c.fillStyle=color;c.fillRect(x,y,w,h);
+  };
+  for(let i=-10;i<10;i++){
+    const x=i*bay,level=Math.floor((10-Math.abs(i+.5))/3);
+    const top=-562-level*8;
+    box(x,top,bay+.4,-532-top,navy);
+    windowFrame(c,'tower',x+2,top+9,bay-4,-543-top,(u,v,w,h)=>{
+      box(u,v,w,h,'#274361');box(u,v,w,h*.46,'#68abc1');
+      box(u+w*.16,v,3,h,'#c7ffff66');
+      box(u+1,v+h-5,w-2,3,i%3?'#e7ab65':'#96dce5');
+    });
+    box(x,top,3,-532-top,'#8ab2bd');
+    box(x,top,1,-532-top,white);
+    box(x,top,bay+.4,7,'#40627d');
+    box(x,top,bay+.4,2,'#b3dce4');
+    box(x,top+6,bay,1.6,'#ffcb7d');
+    box(x+1,-535,bay-2,2,'#c1ede7');
+  }
+}
+
 export function nationalStadium(c:C) {
   c.save();
   c.translate(arena.x,arena.y);c.scale(stadiumScale,stadiumScale);
@@ -87,17 +139,22 @@ export function nationalStadium(c:C) {
   }
   for(const p of grandstand){
     c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.dy,p.dx));
-    const amber=p.section%5===0,light=(p.section+p.row)%3===0;
+    // Chevron blocks read across the full bowl, even at map zoom.
+    const aisle=p.section%10;
+    const amber=aisle===0 || aisle===9;
+    const light=Math.abs(aisle-4.5)===p.row+.5 || p.row===4;
     box(-8,-8,16,16,'#192942');
     box(-6,-4,12,10,amber?'#d27846':light?'#5199ae':'#326094');
     box(-7,-8,14,5,amber?'#ffcd76':light?'#9ee3e6':'#6aaeda');
     box(-6,4,12,2,amber?'#ffc078':'#89c6d6');c.restore();
   }
+  endRoofs(c);
+  pressGallery(c);
   // Narrow roof over the circulation ring, clear of the last row.
   for(const s of [-1,1]){
     c.save();c.scale(1,s);
-    for(let i=0;i<22;i++){
-      const x=-half+i*straight/22,w=straight/22;
+    for(let i=0;i<20;i++){
+      const x=-half+i*straight/20,w=straight/20;
       box(x,504,w,28,navy);box(x+1,506,w-2,23,'#466885');
       box(x+3,508,w-6,9,'#94bfcc');box(x+3,518,w-6,9,'#6896aa');
       box(x,505,2,25,'#fff7dd');
@@ -127,6 +184,13 @@ export function nationalStadium(c:C) {
       box(u+w*.12,v,w*.16,h,'#d7faff66');
       box(u+2,v+h-5,w-4,3,'#f3bf79');
     });
+  }
+  // Section piers continue down to the plinth between the glass bays.
+  for(let j=0;j<=20;j++){
+    if(j>7 && j<13)continue;
+    const x=j*span-half;
+    box(x-2,531,5,35,navy);box(x-1,531,2,33,'#bad7d9');
+    box(x-2,562,5,3,'#cf955e');
   }
   fill(400,'#344b58');fill(radius+8*lane+6,'#a44b41');
   for(let i=0;i<=8;i++)border(radius+i*lane,white,i%8===0?2:1);
@@ -204,6 +268,16 @@ export function stadiumLighting(c:C,night:number){
   c.translate(arena.x,arena.y);c.scale(stadiumScale,stadiumScale);
   c.globalCompositeOperation='screen';
   c.globalAlpha*=night;
+  for(const side of [-1,1]){
+    c.save();c.translate(side*half,0);c.scale(side,1);
+    c.lineWidth=4;
+    for(let i=0;i<48;i++){
+      const a=i*Math.PI/48-Math.PI/2;
+      c.beginPath();c.arc(0,0,526,a+.003,a+Math.PI/48-.003);
+      c.strokeStyle=i%6?'#76f7fe':'#ffd072';c.stroke();
+    }
+    c.restore();
+  }
   for(const x of sconces){
     const glow=c.createRadialGradient(x,542,2,x,542,31);
     glow.addColorStop(0,'#ffdc8cd9');glow.addColorStop(1,'#ffbb6600');
@@ -230,6 +304,17 @@ export function stadiumLife(c:C,t:number,night:number){
   const view=c.getTransform();
   if(view.a*(arena.x-940)+view.e>c.canvas.width||view.a*(arena.x+940)+view.e<0)return;
   c.save();c.translate(arena.x,arena.y);c.scale(stadiumScale,stadiumScale);
+  // Pennants on the press roof share one wind direction with a phase lag.
+  for(const i of [-8,-5,-2,2,5,8]){
+    const x=i*straight/20,y=-562-Math.floor((10-Math.abs(i))/3)*8;
+    c.fillStyle=navy;c.fillRect(x-1.6,y-29,3.2,30);
+    c.fillStyle=white;c.fillRect(x-1,y-29,1,29);
+    for(let j=0;j<21;j++){
+      const v=y-28+Math.sin(j*.29-t*4+i)*j*.12;
+      c.fillStyle=i<0?'#177f98':'#d85245';c.fillRect(x+j,v,1.25,12);
+      c.fillStyle=white;c.fillRect(x+j,v+4,1.25,3);
+    }
+  }
   for(const sign of [-1,1])for(let i=0;i<40;i++){
     const u=-half+straight*i/40;
     const lit=(i+Math.floor(t*5))%10;
