@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os caminhos de cascalho agora chegam aos 14 bancos da região da fazenda e da marina sem remendos no piso. As luzes de chão marcam as laterais dos assentos à noite e há flores nas cercas vivas.
 - As trilhas ganharam curvas mais suaves e encontros sem bordas duplicadas. Novos grupos de flores, arbustos e pinheiros acompanham os caminhos da serra e o mirante do lago.
 - A cachoeira da serra acompanha o relevo até o lago. A neve segue os picos e as pontes ganharam vigas e reflexos na água.
 - O pescador ganhou uma plataforma lateral com espaço para lançar a linha. Os postes ficam do outro lado da passarela. Há cardumes nas duas piscinas do mercado e reflexos nas boias e na moto aquática.

@@ -2130,3 +2130,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Mountain verges and trail junctions
 - Shared the trail width groups between rendering and planting masks, bounded bend offsets and pinned branch endpoints after inspecting the high saddle. Kept navigation coordinates unchanged. Added 15 planting drifts with sprite and deck clearance.
 - 115 focused tests passed in 11 suites, client types and production build passed. West atlas with simulated sessions captured 16 locations by day and night. Local sheets at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/mountainPaths.jpg and mountainNight.jpg. Checked the high fork, terrace, saddle, delta, lift and bridge approach again after the junction correction. Served index and assets on port 4747 matched the staged build.
+
+### Farm, lagoon and marina seating
+- Eight delta and six marina bench approaches now share gravel with their trails. The paired marker lights use the street glow pass after the night wash. Navigation and seat reservations are unchanged.
+- 144 focused tests passed across 10 suites. Client types, atlas syntax and production build passed. Local comparison at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/seatComparison.jpg (previous day, current day, current night) covers all 14 sites with simulated sessions. The served index and all 85 assets on port 4747 matched the staged build.
