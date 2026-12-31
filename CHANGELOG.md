@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A lancha da marina do aeroporto percorre o estreito e volta por outra faixa. Ela reduz a velocidade nas curvas e deixa um rastro de espuma entre boias iluminadas. Os quatro pontos do cais ganharam coberturas distintas.
 - Agora dá para seguir onze visitantes no parque de diversões. Na barraca de argolas, os participantes alternam oito lançamentos por partida, com placar iluminado e pontuação ao acompanhar cada jogador.
 - O mapa do estádio agora destaca o assento exato ao clicar ou tocar. A torcida ganhou cachecóis e comemorações variadas, e a entrada recebeu novos vidros e iluminação.
 - No estádio, a rede se estica onde a bola entra. Os goleiros mergulham, o time comemora em sequência e as bandeirinhas se movem ao vento.
