@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Agora é possível seguir os adversários nas quadras da escola e os dois goleiros, que usam uniformes próprios. As etiquetas dos pedestres evitam os jogadores em campo.
 - Agora é possível acompanhar os jogadores em atividade nas quadras da escola e os visitantes da piscina. Selma disputa as provas com Nia. O acompanhamento mostra o tempo da raia ou o placar da partida, e os uniformes combinam com as cores do placar.
 - Os seis tenistas agora podem ser seguidos e selecionados nas três quadras. Os uniformes combinam com o placar, a bola deixa um rastro curto e a rede respeita a posição dos jogadores. Acompanhar um participante do tênis ou do vôlei de praia mostra o placar ao vivo.
 - Agora é possível buscar, seguir e selecionar os 16 jogadores e os quatro torcedores das quadras da Praia Sul. Cada dupla usa um uniforme próprio e os reservas entram automaticamente quando um morador é contratado.
