@@ -50,3 +50,31 @@ it('alternates volleyball placement while keeping all 25 rallies continuous', ()
   }
   expect(finishes.size).toBe(6);
 });
+
+it('runs continuous club games to eleven, changes service at deuce and keeps the score through the pause',async()=>{
+  const {clubRallyAt}=await import('./rally');
+  let prev=clubRallyAt(0),finals=0;
+  const winners=new Set<number>(),speeds=new Set<number>();
+  for(let t=10;t<=600000;t+=10){
+    const frame=clubRallyAt(t);
+    const total=frame.score[0]+frame.score[1];
+    if(!frame.ended&&!prev.ended&&Math.abs(frame.x-prev.x)>2)throw Error('jump during rally');
+    if(frame.ended&&!prev.ended){
+      const winner=frame.direction>0?0:1;
+      if(frame.score[winner]!==prev.score[winner]+1)throw Error('wrong point');
+    }
+    if(!frame.ended&&prev.ended){
+      if(!total){
+        expect(Math.max(...prev.score)).toBeGreaterThanOrEqual(11);
+        expect(Math.abs(prev.score[0]-prev.score[1])).toBeGreaterThanOrEqual(2);
+        winners.add(prev.score[0]>prev.score[1]?0:1);
+        finals++;
+      }else expect(frame.server).toBe(total>=20||total%2===0?1-prev.server:prev.server);
+    }
+    speeds.add(frame.duration);
+    prev=frame;
+  }
+  expect(finals).toBeGreaterThanOrEqual(4);
+  expect(winners.size).toBe(2);
+  expect(speeds.size).toBeGreaterThan(3);
+});

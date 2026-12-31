@@ -77,7 +77,7 @@ export function volleyActors(age:number,height:number,fanX:number,
 export function volleyball(
   c: CanvasRenderingContext2D, age: number, height: number,
   actor: (x: number, y: number, pose: Pose, dir: Dir, player: AgentInfo | number, lean: number, groundY: number, slot: number) => void,
-  near?: AgentInfo, far?: AgentInfo, projection?: {pitch:number;boardX:number;boardY:number;fanX:number},
+  near?: AgentInfo, far?: AgentInfo, projection?: {pitch:number;boardX:number;boardY:number;fanX:number;boardScale?:number},
 ) {
   const pitch=projection?.pitch??1;
   const { elapsed, pattern, long, score } = setAt(age);
@@ -101,7 +101,7 @@ export function volleyball(
   // ground projection for upright digits, circular effects and the ball.
   c.save();
   c.scale(1,1/pitch);
-  if(projection)scoreBoard(c,projection.boardX,projection.boardY*pitch,score,.9);
+  if(projection)scoreBoard(c,projection.boardX,projection.boardY*pitch,score,projection.boardScale??.9);
   else scoreBoard(c,35,14,score,.6);
   if (scored) {
     impact(c, x, y*pitch, elapsed - 5, .82);

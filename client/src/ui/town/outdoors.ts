@@ -468,6 +468,7 @@ export function outdoorsScene(
   soloSide?: -1 | 1,
   cityHour = 13,
   ground?:GroundSpace,
+  side:readonly (AgentInfo|undefined)[] = [],
 ) {
   const ink = '#393246',
     cream = '#fff0c8';
@@ -483,15 +484,16 @@ export function outdoorsScene(
     c.drawImage(s.canvas,-s.ax,-s.ay,s.width,s.height);
     c.restore();
   }
-  function actor(x: number, y: number, pose: Pose, dir: Dir, who: AgentInfo | number | null | undefined = a, lean = 0) {
+  function actor(x: number, y: number, pose: Pose, dir: Dir, who: AgentInfo | number | null | undefined = a, lean = 0, kit?:string, groundY=y) {
     if (!who) return;
     if (typeof who !== 'number') mark?.(who.id, Math.round(x), Math.round(y), !!rest && (pose === 'sit' || pose === 'talk'));
-    const s = characterSprite({
-      appearance: typeof who === 'number' ? appearanceFromSeed(who) : appearanceFromSeed(who.seed, {
+    const appearance = typeof who === 'number' ? appearanceFromSeed(who) : appearanceFromSeed(who.seed, {
         look: who?.look,
         parts: who?.parts,
         sub: who?.kind === 'sub',
-      }),
+      });
+    const s = characterSprite({
+      appearance:kit?{...appearance,top:kit,topStyle:'tshirt',bottomStyle:'shorts',bottom:'#263654',lanyard:null}:appearance,
       pose,
       dir,
       held: pose === 'drink' ? 'water' : 'none',
@@ -507,7 +509,7 @@ export function outdoorsScene(
     if (id !== 'pool' && !(id === 'beach' && y > 167)) {
       c.fillStyle = '#2223414d';
       c.beginPath();
-      c.ellipse(0, 0, 7, 2, 0, 0, 2 * Math.PI);
+      c.ellipse(0, (groundY-y)/(size?.[1]??1), 7, 2, 0, 0, 2 * Math.PI);
       c.fill();
     }
     if (lean) c.rotate(lean);
@@ -572,11 +574,20 @@ export function outdoorsScene(
     beachSignals(c, t);
     lastFerry(c, cityHour, t, true);
     const receiver = soloSide === 1 ? a : partner;
+    // Keep the west fan in the aisle between the chair and the sideline.
+    // The scoreboard hangs on the rear rail above the palm crown.
+    const projection=onMap?{pitch:1,boardX:35,boardY:8,boardScale:.56,fanX:36}:undefined;
+    const play=(age:number,near?:AgentInfo,far?:AgentInfo)=>volleyball(c,age,size?.[1]??1,
+      (x,y,pose,dir,player,lean,ground,slot)=>{
+        const member=slot>=2?side[slot-2]:undefined;
+        const kit=onMap&&slot!==4?(slot===0||slot===3?'#ffc654':'#49daf1'):undefined;
+        actor(x,y,pose,dir,member??player,lean,kit,onMap?ground:y);
+      },near,far,projection);
     if (a && elapsed >= volleyDuration && Number.isFinite(elapsed)) {
       const shift = beachClock(elapsed);
       // Beach visitors leave for the bar or the water. Substitutes finish
       // the set without inheriting their identities or recruitment targets.
-      volleyball(c, elapsed - volleyDuration, size?.[1] ?? 1, actor);
+      play(elapsed-volleyDuration);
       if (receiver) {
         // The second player gets a separate stool and walks around the net
         // to watch from shore. Keep this route independent of the swimmer.
@@ -625,7 +636,7 @@ export function outdoorsScene(
       const turn = speaker(rallyAge);
       if (turn) say?.(turn, turn < 0 ? 99 : 141, turn < 0 ? 138 : 49);
     }
-    volleyball(c, rallyAge, size?.[1] ?? 1, actor, soloSide === 1 ? undefined : a, receiver);
+    play(rallyAge,soloSide===1?undefined:a,receiver);
   } else if (id === 'pool') {
     c.save();
     c.beginPath();

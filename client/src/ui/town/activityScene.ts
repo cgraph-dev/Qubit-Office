@@ -8,7 +8,9 @@ import type { AgentInfo } from '../../../../shared/types';
 import type { Activity } from './activities';
 import { speaker } from './conversation';
 import { rallyCourt } from './rallyCourt';
-import { rally } from './rally';
+import { rally, clubRallyAt } from './rally';
+import { setAt } from './volleyball';
+import { volleyDuration } from './idle';
 import { outdoorsScene } from './outdoors';
 import { sports } from './sports';
 
@@ -26,7 +28,7 @@ export function paintActivity(
   streetScale: number,
   classic: boolean,
   cityHour = 13,
-  schoolSide:readonly (AgentInfo|undefined)[] = [],
+  activitySide:readonly (AgentInfo|undefined)[] = [],
 ) {
   const rest =
     game && game.bench !== undefined && clock - game.start >= breakAt(sport)
@@ -56,9 +58,10 @@ export function paintActivity(
       activeFeet.set(id, {
         x: x + u * streetScale,
         y: y - h / 2 + (v * streetScale) / pitch,
-      }),
+      }),!classic,
     );
     c.restore();
+    if(!classic)return ()=>clubRallyAt(clock*1000).score.join(' – ');
     return;
   }
   if (sport !== 'football' && sport !== 'court') {
@@ -89,8 +92,14 @@ export function paintActivity(
       game?.soloSide,
       cityHour,
       classic ? undefined : [(x-w/2)/2,(y-h)/2,w/2,h/2],
+      activitySide,
     );
     c.restore();
+    if(sport==='beach' && !classic){
+      const age=game?clock-game.start:(clock+x)%activityDuration(sport);
+      return (id:string)=>age>=volleyDuration && (id===game?.id||id===game?.partner)
+        ? undefined : setAt(age).score.join(' – ');
+    }
     if(sport==='pool' && !classic && game){
       return (id:string)=>{
         const age=clock-game.start;
@@ -138,7 +147,7 @@ export function paintActivity(
     sport === 'court' && !!game && !game.partner && !game.soloSide,
     ambientAt(cityHour).night,
     current=>{score=current;},
-    schoolSide,
+    activitySide,
   );
   c.restore();
   if(!classic)return (_id:string)=>score?.join(' – ');

@@ -73,6 +73,8 @@ export const schoolNames = {
   court:['Aiko','Dean'],
   football:['Rina','Erik','Lars','Esra'],
 } as const;
+// Resort doubles partners and sideline spectator.
+export const resortNames=['Orla','Cruz','Nami'] as const;
 export const regulars = [
   ['Pia', 'court'], ['Kai', 'court'], ['Jo', 'football'], ['Luis', 'football'],
   ['Bea', 'pingpong'], ['Sam', 'pingpong'], ['Nia', 'pool'], ['Tara', 'beach'],
@@ -91,5 +93,6 @@ export const regulars = [
   ['Selma','pool'],
   ...schoolNames.court.map(name=>[name,'court'] as const),
   ...schoolNames.football.map(name=>[name,'football'] as const),
+  ...resortNames.map(name=>[name,'beach'] as const),
 ] as const;
 export const recruits = [...residents, ...regulars];

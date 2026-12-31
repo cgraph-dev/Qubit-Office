@@ -23,7 +23,7 @@ it('gives each destination a distinct recruit with a walkable round trip in both
 
 
 it('keeps regulars out of live matches, replay and the cast after hiring', () => {
-  expect(new Set(recruits.map(([name]) => name.toLowerCase())).size).toBe(151);
+  expect(new Set(recruits.map(([name]) => name.toLowerCase())).size).toBe(154);
   const local = localVisits();
   local.sync(new Set(), false);
   expect(local.outdoor.size).toBe(60);
@@ -392,25 +392,25 @@ it('offers only the active school teams and pool visitors in Follow',()=>{
   const roster=localVisits();
   const choices=new Map<string,string>();
   roster.sync(new Set(),false);
-  roster.schoolRoster(0,()=>false,choices);
-  expect(choices.size).toBe(17);
+  roster.activityRoster(0,()=>false,choices);
+  expect(choices.size).toBe(27);
   for(const name of ['Nia','Selma','Rio','Leo','Skye','Luna','Nova'])
     expect(choices.get('resident/'+name)).toBe('pool');
   expect(choices.has('resident/Belle')).toBe(false);
-  roster.schoolRoster(146,()=>false,choices);
+  roster.activityRoster(146,()=>false,choices);
   expect(choices.has('resident/Pia')).toBe(true);
-  roster.schoolRoster(152,()=>false,choices);
+  roster.activityRoster(152,()=>false,choices);
   expect(choices.has('resident/Pia')).toBe(false);
-  roster.schoolRoster(159,site=>site==='football'||site==='pool',choices);
+  roster.activityRoster(159,site=>site==='football'||site==='pool',choices);
   expect(choices.has('resident/Belle')).toBe(true);
   expect(choices.has('resident/Nia')).toBe(false);
   expect(choices.has('resident/Rio')).toBe(true);
   expect([...choices.values()]).not.toContain('football');
   roster.sync(new Set(['Pia','Leo','Nia']),false);
-  roster.schoolRoster(0,()=>false,choices);
-  expect(choices.size).toBe(15);
+  roster.activityRoster(0,()=>false,choices);
+  expect(choices.size).toBe(25);
   roster.sync(new Set(),true);
-  roster.schoolRoster(0,()=>false,choices);
+  roster.activityRoster(0,()=>false,choices);
   expect(choices.size).toBe(0);
 });
 
@@ -418,20 +418,20 @@ it('keeps school rivals and keepers in fixed slots when a visitor replaces the h
   const roster=localVisits(),choices=new Map<string,string>();
   const live=new Map([['football',{id:'guest',start:10}]]);
   roster.sync(new Set(),false);
-  roster.schoolRoster(12,()=>true,choices,live);
-  const squad=()=>roster.schoolSide('football',12,live.get('football')).map(p=>p?.name);
+  roster.activityRoster(12,()=>true,choices,live);
+  const squad=()=>roster.activitySide('football',12,live.get('football')).map(p=>p?.name);
   expect(squad()).toEqual(['Rina','Erik','Lars','Esra']);
   expect([...choices.values()].filter(s=>s==='football')).toHaveLength(4);
   expect(choices.has('resident/Jo')).toBe(false);
   roster.sync(new Set(['Rina','Esra']),false);
   expect(squad()).toEqual([undefined,'Erik','Lars',undefined]);
-  roster.schoolRoster(12,()=>true,choices,live);
+  roster.activityRoster(12,()=>true,choices,live);
   expect(choices.has('resident/Lars')).toBe(true);
   expect(choices.has('resident/Esra')).toBe(false);
-  roster.schoolRoster(154,()=>true,choices,live);
+  roster.activityRoster(154,()=>true,choices,live);
   expect([...choices.values()]).not.toContain('football');
   roster.sync(new Set(),true);
-  roster.schoolRoster(12,()=>true,choices,live);
+  roster.activityRoster(12,()=>true,choices,live);
   expect(choices.size).toBe(0);
 });
 
@@ -439,9 +439,26 @@ it('withdraws basketball opponents exactly when solo practice or a bench break s
   const roster=localVisits();
   roster.sync(new Set(),false);
   const solo={id:'guest',start:10},pair={...solo,partner:'guest2'};
-  expect(roster.schoolSide('court',144.99,solo).map(p=>p?.name)).toEqual(['Aiko','Dean']);
-  expect(roster.schoolSide('court',145,solo)).toEqual([]);
-  expect(roster.schoolSide('court',145,pair)).toHaveLength(2);
-  expect(roster.schoolSide('court',154,pair)).toEqual([]);
+  expect(roster.activitySide('court',144.99,solo).map(p=>p?.name)).toEqual(['Aiko','Dean']);
+  expect(roster.activitySide('court',145,solo)).toEqual([]);
+  expect(roster.activitySide('court',145,pair)).toHaveLength(2);
+  expect(roster.activitySide('court',154,pair)).toEqual([]);
   expect(roster.visible.get('court')?.map(p=>p.name)).toEqual(['Pia','Kai','Belle']);
+});
+
+it('keeps resort doubles, spectators and table players separate from the bar visitors',()=>{
+  const local=localVisits(),choices=new Map<string,string>();
+  local.sync(new Set(),false);
+  for(const time of [0,149,150,162,173,174]){
+    local.activityRoster(time,()=>false,choices);
+    expect([...choices.values()].filter(s=>s==='beach')).toHaveLength(8);
+    expect(choices.get('resident/Bea')).toBe('pingpong');
+    expect(choices.get('resident/Sam')).toBe('pingpong');
+    expect(local.activitySide('beach',time).map(a=>a?.name)).toEqual(['Orla','Cruz','Nami']);
+  }
+  local.sync(new Set(['Cruz','Tara','Sam']),false);
+  local.activityRoster(162,()=>false,choices,new Map([['beach',{id:'guest',start:0}]]));
+  expect(choices.has('resident/Marc')).toBe(false);
+  expect(choices.has('resident/Sam')).toBe(false);
+  expect(local.activitySide('beach',162).map(a=>a?.name)).toEqual(['Orla',undefined,'Nami']);
 });

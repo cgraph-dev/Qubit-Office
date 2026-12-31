@@ -1160,8 +1160,8 @@ export function cityMap(
   const regular = localVisits();
   // Local residents share Follow and search, never the office work roster.
   const outdoorProfiles=new Map(regular.cast.map(({person})=>[person.id,person]));
-  const schoolPlayers=new Map<string,string>();
-  const trackable=(id:string)=>!classic&&(regular.outdoor.has(id)||schoolPlayers.has(id));
+  const activityPlayers=new Map<string,string>();
+  const trackable=(id:string)=>!classic&&(regular.outdoor.has(id)||activityPlayers.has(id));
   const outdoorChoices:{id:string;name:string}[]=[];
   const hostPins = new Map(regular.cast.map(({ person, site }) => {
     const pin = recruitPin(person.name);
@@ -1287,7 +1287,7 @@ export function cityMap(
     const hired = new Set(ctx.store.snapshot?.agents.map(a => a.cityResident));
     for(const name of localStaff.keys())hired.add(name);
     regular.sync(hired, ctx.store.replaying);
-    schoolPlayers.clear();
+    activityPlayers.clear();
     outdoorChoices.length=0;
     if(!classic)for(const id of regular.outdoor){
       outdoorChoices.push({id,name:tr('Visitante')+' · '+outdoorProfiles.get(id)!.name});
@@ -1308,12 +1308,12 @@ export function cityMap(
     follow.value = '';
     if(trackable(id)){
       const feet=activeFeet.get(id);
-      const site=schoolPlayers.get(id);
+      const site=activityPlayers.get(id);
       if(!feet&&!site)return;
       dismissTower();
       if(feet)focusAt(feet.x,feet.y-16);
       else if(site){
-        const [x,y,,h]=lots[site];
+        const [x,y,,h]=site==='beach'?shoreActivity(lots[site]):lots[site];
         focusAt(x,y-h/2);
       }
       if(track)follow.value=id;
@@ -2419,9 +2419,9 @@ export function cityMap(
     }
     const idle = new Map(agents.map((a) => [a.id, a]));
     if(!classic){
-      regular.schoolRoster(clock,occupiedByAgent,schoolPlayers,playing);
+      regular.activityRoster(clock,occupiedByAgent,activityPlayers,playing);
       outdoorChoices.length=regular.outdoor.size;
-      for(const id of schoolPlayers.keys())
+      for(const id of activityPlayers.keys())
         outdoorChoices.push({id,name:tr('Visitante')+' · '+outdoorProfiles.get(id)!.name});
     }
     const rosterChanged =
@@ -2645,7 +2645,7 @@ export function cityMap(
       // Visitors and resident opponents use independent rosters.
       const players = liveGame ? idle : game && !occupiedByAgent(sport) ? regular.players : nobody;
       const stage = !classic && sport === 'beach' ? shoreActivity(lots[sport]) : lots[sport];
-      const side=classic||players===nobody?[]:regular.schoolSide(sport,clock,game);
+      const side=classic||(!liveGame&&occupiedByAgent(sport))?[]:regular.activitySide(sport,clock,game);
       const result=paintActivity(c, sport, stage, clock, game, players, activeFeet, say, pitch, streetScale, classic, ambient.hour,side);
       if (sport === 'pool' || sport === 'beach') {
         const [x,y,w,h]=stage;
@@ -2658,12 +2658,12 @@ export function cityMap(
         c.restore();
       }
       const opponent=side.find(p=>p?.id===follow.value);
-      if (game) for (const id of [game.id, game.partner, opponent?.id]) {
+      for (const id of [game?.id, game?.partner, opponent?.id]) {
         if (!id) continue;
         const feet = activeFeet.get(id);
         if (!feet) continue;
         const activity = feet.onBench ? tr('Pausa no banco')
-          : game.bench !== undefined && clock - game.start >= breakAt(sport)
+          : game?.bench !== undefined && clock - game.start >= breakAt(sport)
             ? tr('Visitando {0}', [namesBySite.get(sport) ?? sport])
           : sport === 'court' ? tr('Jogando basquete')
           : sport === 'football' ? tr('Jogando futebol')

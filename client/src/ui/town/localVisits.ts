@@ -2,7 +2,7 @@ import { finalWhistle, lockerAt, practiceStart } from './match';
 import { leafletSites } from './eastLots';
 import { cityScale } from '../../art/town/cityScale';
 import { freightAt, freightLanes, shippingOffice } from './quayPlan';
-import { residents, regulars, residentLook, outdoorNames, schoolNames } from '../../../../shared/residents';
+import { residents, regulars, residentLook, outdoorNames, schoolNames, resortNames } from '../../../../shared/residents';
 import type { AgentInfo } from '../../../../shared/types';
 import { activityDuration, hasBench, type Activity } from './activities';
 
@@ -30,7 +30,7 @@ export function localVisits() {
     return { site, person };
   });
   const opponents=new Map<string,AgentInfo>();
-  const schoolSlots=new Set<string>([...schoolNames.court,...schoolNames.football]);
+  const activitySlots=new Set<string>([...schoolNames.court,...schoolNames.football,...resortNames]);
   const outdoor=new Set<string>();
   const players = new Map<string, AgentInfo>();
   const extras = new Map<string, AgentInfo[]>();
@@ -46,7 +46,7 @@ export function localVisits() {
     if (replay) return;
     for (const {site, person} of cast) {
       if (hired.has(person.name)) continue;
-      if(schoolSlots.has(person.name)){opponents.set(person.name,person);continue;}
+      if(activitySlots.has(person.name)){opponents.set(person.name,person);continue;}
       if(outdoorNames.some(name=>name===person.name)){outdoor.add(person.id);continue;}
       const target = ['Rhea','Alba','Max','Luna','Nova','Rio','Leo','Skye'].includes(person.name) ? extras : visible;
       if (target === visible) players.set(person.id, person);
@@ -84,7 +84,8 @@ export function localVisits() {
   }
   // The renderer and directory share sparse slots. Hiring an outfielder
   // must never move a keeper into that player's position.
-  function schoolSide(site:string,clock:number,game?:Activity){
+  function activitySide(site:string,clock:number,game?:Activity){
+    if(site==='beach')return resortNames.map(name=>opponents.get(name));
     if(!game || (site!=='court' && site!=='football'))return [];
     const practice=site==='court' && !game.partner && !game.soloSide;
     if(clock-game.start>=(practice?practiceStart:finalWhistle))return [];
@@ -92,21 +93,21 @@ export function localVisits() {
   }
   // The directory must work even when a venue is outside the viewport.
   // Never advertise a benched reserve, a locker-room sprite or a replaced side.
-  function schoolRoster(clock:number, occupied:(site:string)=>boolean, result:Map<string,string>,live?:ReadonlyMap<string,Activity>){
+  function activityRoster(clock:number, occupied:(site:string)=>boolean, result:Map<string,string>,live?:ReadonlyMap<string,Activity>){
     result.clear();
-    for(const site of ['court','football','pool']){
+    for(const site of ['court','football','pool','beach','pingpong']){
       const visit=live?.get(site);
       if(!visit && occupied(site))continue;
       const game=visit??stage(site,clock);
-      for(const player of schoolSide(site,clock,game))if(player)result.set(player.id,site);
+      for(const player of activitySide(site,clock,game))if(player)result.set(player.id,site);
       if(visit)continue;
-      if(!game || (site!=='pool' && clock-game.start>=lockerAt))continue;
+      if(!game || ((site==='court'||site==='football') && clock-game.start>=lockerAt))continue;
       result.set(game.id,site);
       if(game.partner)result.set(game.partner,site);
     }
-    for(const guest of extras.get('pool')??[])result.set(guest.id,'pool');
+    for(const [site,guests] of extras)for(const guest of guests)result.set(guest.id,site);
   }
-  return { cast, outdoor, sync, stage, games, visible, extras, players, schoolRoster, schoolSide };
+  return { cast, outdoor, sync, stage, games, visible, extras, players, activityRoster, activitySide };
 }
 
 // Fictional visitors only. The same clock drives approach, speech and exit.

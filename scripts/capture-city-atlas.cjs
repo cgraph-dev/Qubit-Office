@@ -121,9 +121,9 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           const m=c.getTransform();
           if(!town.visibleActivity(lots[id],m.e,m.f,m.a,m.d,canvas.width,canvas.height))continue;
           const stage=id==='beach'?town.shoreActivity(lots.beach):lots[id];
-          const game=games&&['court','football','pool'].includes(id)?roster.stage(id,time):undefined;
-          town.paintActivity(c,id,stage,time,game,roster.players,new Map(),()=>{},town.groundPitch,1,false,hour,roster.schoolSide(id,time,game));
-          if(games&&id==='pool'){
+          const game=games&&['court','football','pool','beach','pingpong'].includes(id)?roster.stage(id,time):undefined;
+          town.paintActivity(c,id,stage,time,game,roster.players,new Map(),()=>{},town.groundPitch,1,false,hour,roster.activitySide(id,time,game));
+          if(games&&(id==='pool'||id==='beach')){
             const [px,py,w,h]=stage;
             c.save();c.translate(px-w/2,py-h);c.scale(w/384,h/224);
             town.aquatics(c,id,time,roster.extras.get(id),()=>{},false,town.activityScale(w,h,town.groundPitch),true);
@@ -284,6 +284,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['capeGateW',4936,226,1.74],['capeGateE',5460,226,1.74],['capeLoop',5200,110,.4],
           ['eastLoop',5800,192,1.56],['eastSeats',5778,142,3.8],['eastRamp',5744,245,3],['eastDune',5912,190,3.4],
           ['gateLoop',4616,170,1.8],['gateSeats',4616,126,3.8],['gateBend',4656,244,3],['gateGreen',4616,180,4],
+          ['resortMatch',lots.beach[0]/2-48,(lots.beach[1]-lots.beach[3]/4)/2-54,2.1],
+          ['tableMatch',lots.pingpong[0]/2,(lots.pingpong[1]-lots.pingpong[3]/2)/2,4],
           ['schoolRun',3416,610,1.8],['poolClub',3980,608,1.65],['pitchClub',3764,606,1.6],['hoopClub',3556,606,1.67],
           ['campusStrip',3736,610,.5],['netPlay',4316,184,1.32],['tennisRow',4330,184,.91],['courtEntry',3556,680,2],
           ['shopA',3104,796,2],['shopB',3280,796,2],['shopC',3460,796,2],['shopD',3696,796,2],['shopE',3872,796,2],['shopF',4052,796,2],
@@ -626,6 +628,12 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
               for(const [phase,sec] of Object.entries(phases)){
                 c.reset();paint(x,y,sec,'none',hour,z);
                 frames[name+'-'+phase]=canvas.toDataURL();
+              }
+            }
+            if(games&&label==='day'&&(name==='resortMatch'||name==='tableMatch')){
+              for(const sec of [1.5,4.4,151,162]){
+                c.reset();paint(x,y,sec,'none',hour,z);
+                frames[name+'-play'+sec]=canvas.toDataURL();
               }
             }
             if(games&&label==='day'&&name==='poolClub'){
