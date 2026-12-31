@@ -2247,3 +2247,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Airport club crews
 - Paired rentals keep their shared departure schedule and slip. Independent stroke phases, lateral motion and individual stern trails separate them underway. Sailing and rescue crews appear during trips. Alternating rescue lamps and their night glow share the same phase. These are ambient sprites without visitor profiles.
 - Inspected close-ups, corrected paddle shafts crossing caps, and shortened the inner blades. Day and night evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/clubCrew/comparison.jpg. Chromium street-art checks, 139 focused tests in nine suites, TypeScript and the client build passed. Port 4747 matched the index and 85 staged assets. No release verdict.
+
+### Airport marina visitor tracking
+- Eight paddlers, eight sailors and four rescue skippers now share local visitor profiles with the outdoor directory. Boat and seat transforms anchor the click targets even while docked. Replay and hired visitors use anonymous replacements.
+- 165 tests in eleven focused suites passed, including sampling each trip at 30 Hz. TypeScript, both builds and street-art checks passed. Chromium demo recorded Follow and profile frames for all 20 names. Reviewed day/night close-ups and sample profile captures at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/clubVisitors/{comparison,profiles}.jpg. Local port 4747 matched the staged index and 86 bundle files.
+- Running backend left intact. New recruitment entries need a server restart. Live hiring and release verification remain open.

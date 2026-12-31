@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Agora dá para buscar, seguir e selecionar os 20 visitantes da marina do aeroporto, inclusive durante as curvas e enquanto os barcos estão atracados.
 - Na marina do aeroporto, cada caiaque tem seu próprio ritmo de remada e rastro. Os veleiros e as lanchas de resgate saem com tripulantes, e as luzes de resgate piscam durante o percurso.
 - A lancha da marina do aeroporto percorre o estreito e volta por outra faixa. Ela reduz a velocidade nas curvas e deixa um rastro de espuma entre boias iluminadas. Os quatro pontos do cais ganharam coberturas distintas.
 - Agora dá para seguir onze visitantes no parque de diversões. Na barraca de argolas, os participantes alternam oito lançamentos por partida, com placar iluminado e pontuação ao acompanhar cada jogador.
