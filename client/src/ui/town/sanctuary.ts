@@ -11,6 +11,8 @@ import { wildlife } from './wildlife';
 // Keep the little masonry courses and animal silhouettes aligned at every map zoom.
 const plots = new Map<string, { canvas: HTMLCanvasElement; frame: number }>();
 
+// Reserve skyline space independently of the graves and visitor paths.
+export const chapelRise=24;
 export function sanctuary(
   c: CanvasRenderingContext2D,
   id: string,
@@ -23,12 +25,13 @@ export function sanctuary(
   const zoo = id === 'zoo',
     width = zoo ? 128 : 81,
     height = zoo ? 108 : 80;
+  const sky=zoo?0:chapelRise;
   let plot = plots.get(id);
   if (!plot) {
     const canvas = document.createElement('canvas');
     canvas.width = width * 3;
-    canvas.height = height * 3;
-    canvas.getContext('2d')!.scale(3, 3);
+    canvas.height = (height+sky) * 3;
+    canvas.getContext('2d')!.setTransform(3,0,0,3,0,3*sky);
     plot = { canvas, frame: -1 };
     plots.set(id, plot);
   }
@@ -40,7 +43,8 @@ export function sanctuary(
   }
   c.save();
   c.imageSmoothingEnabled = false;
-  c.drawImage(plot.canvas, x - w / 2, y - h, w, h);
+  const elevation=h*(height+sky)/height;
+  c.drawImage(plot.canvas, x - w / 2, y - elevation, w, elevation);
   c.restore();
 }
 
@@ -70,7 +74,7 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
       r(x + k, top, 1, 1, '#fff0d6');
     }
   }
-  c.clearRect(0, 0, w, h);
+  c.clearRect(0,zoo?0:-chapelRise,w,zoo?h:h+chapelRise);
   if (zoo) {
     c.save();
     c.translate(2, 16);
@@ -221,6 +225,20 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
       }
     }
     cypress(mid + s * 36, 72, 10);
+    // Stone grave beds, with a low bronze rail and votive lights.
+    for(const u of [14,25]){
+      const x=mid+s*u;
+      r(x-4,69,9,5,'#342f45');
+      r(x-3,69,7,4,'#a8a2a3');
+      r(x-2,70,5,2,'#746984');
+      r(x-1,70,3,.8,'#e5bf81');
+    }
+    const arch=mid+s*19;
+    for(let i=-9;i<=9;i++){
+      const y=76-Math.round(3*Math.cos(i*.17));
+      r(arch+i,y,1,1,'#c79864');
+      if(i%3===0){r(arch+i,y-1,1,78-y,ink);r(arch+i,y-2,1,1,sun);}
+    }
     const x = mid + s * 7;
     r(x - 2, 68, 5, 11, ink);
     r(x - 1, 70, 3, 7, stone);
@@ -251,6 +269,14 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
   c.save();
   c.translate(40.5,44);c.scale(1.48,1);c.translate(-40.5,-44);
   oval(40, 39, 20, 3, '#29494c');
+  // Raised nave with a leaded clerestory. Its sill meets the high gable.
+  r(28,1,25,20,ink);
+  for(let i=0;i<5;i++){
+    const x=29+i*4.6;
+    lancet(x+2,2,4.2,15);
+  }
+  gable(c,27,-10,27,12,'#517893','#343759','#8c869d',trim,3);
+  ledge(c,28,1,25,1.5,slate,trim);
   for (const x of [26,54]) {
     const centre=x+.5;
     r(x-4,19,9,21,ink);
@@ -264,7 +290,17 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     lancet(centre,22,4.5,9);
     lancet(centre,32,4.5,4.5);
     ledge(c,x-5,37,11,1,slate,trim);
-    spire(x,18,5);
+    // Paired belfries rise from the same piers as the lower windows.
+    r(x-4,-3,9,23,ink);
+    r(x-3,-2,7,21,'#514668');
+    for(const dx of [-3,3]){
+      r(x+dx,-2,1.2,21,trim);
+      r(x+dx,-1,1,4,'#ffdea3');
+    }
+    lancet(centre,5,4.6,11);
+    for(const y of [-3,3,17])ledge(c,x-5,y,11,1.7,slate,trim);
+    spire(x,-3,6);
+
   }
   // The nave sits in front of both towers. Its gable meets the wall
   // directly, without a second side return across the right tower.
@@ -281,7 +317,7 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
   }
   for(const x of [33,48])lancet(x,25,3,10);
   gable(c,29,4,23,16,'#68548c','#362e55',stone,trim,4);
-  crossAt(40,0,'#ffd57b');
+  crossAt(40,-1,'#ffd57b');
   // Radial tracery leaves a full course of stone above the entry arch.
   const {oval:disc}=tools(c);
   disc(40.5,24,3.8,3.8,ink);

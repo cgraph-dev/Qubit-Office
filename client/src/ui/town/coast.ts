@@ -48,7 +48,7 @@ import { facadeHeight, groundPitch } from '../../art/town/projection';
 import { courtyards } from './courtyards';
 import { sideCar } from './vehicles';
 import { plaza } from './plaza';
-import { memorial, sanctuary } from './sanctuary';
+import { chapelRise, memorial, sanctuary } from './sanctuary';
 import { eastSignBounds, eastStreetCutout, eastYards, eastBacks } from './eastLots';
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from '../../art/town/greenway';
@@ -997,7 +997,7 @@ export function* coast(
             (2 * x + w) * m.a + m.e < 0 ||
             (2 * x - w) * m.a + m.e > ctx.canvas.width ||
             2 * y * m.d + m.f < 0 ||
-            2 * (y - h) * m.d + m.f > ctx.canvas.height
+            2 * (y - h*(id==='cemetery'?1+chapelRise/80:1)) * m.d + m.f > ctx.canvas.height
           )
             return;
           ctx.save();

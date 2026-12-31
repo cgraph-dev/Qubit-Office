@@ -405,11 +405,14 @@ export function building(
     gable(c,2,16,96,26,'#71558f','#412d65','#493253',gold,12);
     returns(c,4,42,92,54,4);
     ledge(c,4,42,92,3,'#493253',gold);
-    for (const x of [6, 17, 78, 89]) {
-      box(x, 23, 5, 14, '#897987');
-      box(x - 1, 21, 7, 5, '#b3a5a2');
-      r(x + 2, 14, 1, 7, ink);
-      disc(x + 2.5, 14, 1.5, gold);
+    // Two copper lanterns form the shoulders of the central keep.
+    for(const x of [31,69]){
+      box(x-7,17,14,26,'#664c72');
+      crown(c,x-8,4,16,15,'#386884','#efbc7c');
+      ledge(c,x-8,18,16,2,'#303a58',gold);
+      for(const u of [-4,1])glass(x+u,21,3.5,8,true);
+      r(x-.65,1,1.3,5,gold);
+      disc(x,1.6,1.25,cream);
     }
     for (const d of [5, 71, 38]) {
       const v = d === 38 ? 0 : 15;
@@ -421,7 +424,7 @@ export function building(
       }
       returns(c, d, v + 32, 24, 61 - v, 4);
       crown(c, d - 3, v, 30, 32, '#734597', '#fac587');
-      for (const y of d === 38 ? [57] : [v + 36, v + 53]) glass(d + 8, y, 8, 12, true);
+      if(d===38)glass(d+8,57,8,12,true);
     }
     // Deep copper string courses separate the tower storeys. The mullions
     // sit inside the recess rather than across the spire or the rose window.
@@ -432,6 +435,13 @@ export function building(
       }
       for(const u of [x+2,x+20]){
         r(u,49,1,35,'#c7ab9d');box(u-1,85,4,6,'#998698');
+      }
+    }
+    for(const x of [5,71]){
+      // Paired bays are recessed between the stone corner shafts.
+      for(const y of [51,68]){
+        for(const u of [x+4,x+13])glass(u,y,7,12,true);
+        r(x+11.5,y,1,12,'#ffd7a3');
       }
     }
     disc(50, 45, 11, ink);
@@ -446,6 +456,13 @@ export function building(
       box(x, 43, 9, 47, '#473356');
       crown(c, x - 1, 28, 11, 16, '#603979', '#e1ae79');
       for (const y of [51, 65]) glass(x + 2, y, 5, 10, true);
+      r(x,46,9,1,gold);
+      r(x+1,77,7,1,gold);
+      for(let j=0;j<7;j++){
+        r(x+1+j,78,1,10-Math.abs(j-3),j===0||j===6?'#ebaf6a':'#96395e');
+      }
+      disc(x+4.5,81,1.6,gold);
+      disc(x+5,80.5,1.2,'#95385e');
     }
     door();
   } else if (id === 'suburb' || id === 'homes') {
