@@ -100,3 +100,52 @@ it('sorts the return lane behind the support posts and keeps feet clear over 48 
     }
   }
 });
+
+it('keeps the ride cast attached through every handoff and substitutes after hiring',async()=>{
+  const {fairNames}=await import('../../../../shared/residents');
+  const {fairSlots,fairPositions}=await import('../../art/town/rides');
+  const {fairLook,registerFairResidents}=await import('./fairResidents');
+  const {localVisits}=await import('./localVisits');
+  const roster=localVisits();
+  roster.sync(new Set(),false);
+  const feet=new Map<string,{x:number;y:number}>();
+  const ids=fairNames.map(name=>'resident/'+name);
+  for(let n=0;n<=48*30;n++){
+    const t=n/30;
+    const prev=new Map(feet);
+    feet.clear();
+    registerFairResidents(t,roster.outdoor,feet,ids[0]);
+    if(feet.size!==11)throw Error('missing fair visitor at '+t);
+    for(const id of ids){
+      const p=feet.get(id)!,last=prev.get(id);
+      if(last && Math.hypot(p.x-last.x,p.y-last.y)>5)throw Error(id+' jumped at '+t);
+    }
+  }
+  expect(fairPositions(0)).toEqual(fairPositions(48));
+  expect(registerFairResidents(2,roster.outdoor,feet,ids[9])).toBe('1 – 0');
+  roster.sync(new Set([fairNames[0]]),false);
+  feet.clear();
+  registerFairResidents(0,roster.outdoor,feet,'');
+  expect(feet.has(ids[0])).toBe(false);
+  expect(fairLook(fairSlots[0],roster.outdoor)).toBeUndefined();
+  expect(fairLook(fairSlots[1],roster.outdoor)).toBeDefined();
+  roster.sync(new Set(),true);
+  feet.clear();
+  registerFairResidents(0,roster.outdoor,feet,'');
+  expect(feet.size).toBe(0);
+});
+
+it('counts only landed rings and starts the next eight throws level',async()=>{
+  const {midwayGame}=await import('../../art/town/rides');
+  const results=new Set<string>();
+  for(let n=0;n<64;n++){
+    const before=midwayGame(3*n+1),after=midwayGame(3*n+2);
+    if(n%8===0)expect(before.score).toEqual([0,0]);
+    const score=[...before.score];
+    if(after.hit)score[n%2]++;
+    expect(after.score).toEqual(score);
+    expect(after.settled).toBe(true);
+    results.add(after.player+'-'+after.hit);
+  }
+  expect(results.size).toBe(4);
+});

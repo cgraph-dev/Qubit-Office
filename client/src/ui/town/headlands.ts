@@ -1,3 +1,4 @@
+import { fairLook } from './fairResidents';
 import { bulb, fairFloor, boardingDecks } from '../../art/town/fairLights';
 import { swingDeck, midway, returnLane, deckLeft, deckRight, transferLights } from '../../art/town/rides';
 import { midwayOptics } from './midwayOptics';
@@ -644,10 +645,10 @@ export const fairParts=[
 ] as const;
 
 export const fairLayers:StreetLayer[]=fairParts.map(([part,x,y,half,rise,drop])=>{
-  function draw(c:CanvasRenderingContext2D,t:number,night:number){
+  function draw(c:CanvasRenderingContext2D,t:number,night:number,active?:ReadonlySet<string>){
     c.save();
     if(part==='marquee')marquee(c,t,night);
-    else fairground(c,t,night,part);
+    else fairground(c,t,night,part,seed=>fairLook(seed,active));
     c.restore();
   }
   // Rasterize only on overlap. Use the same ride phase as the visible
@@ -668,10 +669,10 @@ export const fairLayers:StreetLayer[]=fairParts.map(([part,x,y,half,rise,drop])=
   const cover=streetCover(2*x,2*y,4*half,2*rise,2*drop,silhouette);
   const occluder=Object.assign(cover.occluder,{animatedSource:silhouette});
   return {x:x*2,y:y*2,extent:cover.extent,occluder,
-    paint(c,t,_doors,night=0){
+    paint(c,t,_doors,night=0,_drill,_visitors,_age,_theme,_lift,_bypass,_hour,active){
       c.save();
       c.scale(2,2);
-      draw(c,t,night);
+      draw(c,t,night,active);
       c.restore();
     },
   };

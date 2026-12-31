@@ -1,6 +1,16 @@
 // Local scenery like the park runners. Each visitor keeps their appearance
 // through a full circuit. Clock-based motion also survives camera culling.
 const visitors = [814, 293, 507, 926, 638, 355];
+const horses=[1901,1903,1905];
+export const contestants=[2981,2982];
+export const fairSlots=[...visitors,...horses,...contestants];
+export const carouselBase={x:208,y:-72};
+export const tossBase={x:418,y:-73};
+export const tossFeet=[{x:-10,y:18},{x:10,y:18}];
+export const cabinSeat=8;
+export function saddle(x:number,y:number){
+  return {x:Math.round(x),y:Math.round(y)-4};
+}
 const ease = (u: number) => u * u * (3 - 2 * u);
 
 // The public promenade, transfer deck and its lights all use these
@@ -71,7 +81,7 @@ export function carouselAt(t: number) {
     const a = i * Math.PI / 3 + Math.PI / 2 + spin * Math.PI * 2;
     const z = Math.sin(a);
     return { x: 19*Math.cos(a), z, y: 7*z - 2*Math.sin(3*a)*Math.sin(Math.PI*spin),
-      seed: i % 2 === 0 ? 1901 + i : undefined, reverse: z > 0 };
+      seed: i % 2 === 0 ? horses[i/2] : undefined, reverse: z > 0 };
   }).sort((a,b) => a.z-b.z);
 }
 
@@ -97,4 +107,38 @@ export function wheelCars(cabins:ReturnType<typeof fairgroundAt>['cabins']){
 export function exposedBulbs(cars:readonly {x:number;y:number}[]){
   return wheelLights.filter(light=>!cars.some(car=>
     Math.abs(light.x-car.x)<8 && light.y>car.y-6 && light.y<car.y+9));
+}
+
+// Eight alternating attempts per outdoor match. Compute the current score
+// from completed throws so offscreen games never depend on frame rate.
+export function midwayGame(t:number){
+  const turn=Math.floor(t/3),elapsed=t-turn*3;
+  const start=Math.floor(turn/8)*8;
+  const lands=(n:number)=>((n*17+Math.floor(n/8)*3)%13+13)%13<8;
+  const shot=tossAt(t);
+  const score=[0,0];
+  for(let n=start;n<turn+Number(shot.hit);n++)if(lands(n))score[n%2]++;
+  const miss=!lands(turn);
+  const drop=miss?ease(Math.max(0,Math.min(1,(elapsed-1.35)/.48))):0;
+  const drift=miss?(shot.x>0?-5:5)*ease(Math.min(1,elapsed/1.35)):0;
+  // Release from the raised hand and clear the head before crossing the pegs.
+  const hand=1-ease(Math.min(1,elapsed/.38));
+  return {...shot,score,settled:shot.hit,hit:shot.hit&&!miss,x:shot.x+drift+5*hand,y:shot.y+drop*7-4*hand};
+}
+
+export function fairPositions(t:number){
+  const {cabins,swings,walkers}=fairgroundAt(t);
+  const points=walkers.map(({seed,x,y})=>({seed,x:Math.round(x),y:Math.round(y)}));
+  for(const car of wheelCars(cabins))if(car.seed!==undefined)
+    points.push({seed:car.seed,x:wheelCentre.x+car.x,y:wheelCentre.y+car.y+cabinSeat});
+  for(const seat of swings)if(seat.seed!==undefined){
+    const p=swingPose(seat.x,seat.angle);
+    points.push({seed:seat.seed,x:Math.round(p.x),y:Math.round(p.y)});
+  }
+  for(const seat of carouselAt(t))if(seat.seed!==undefined){
+    const p=saddle(seat.x,seat.y);
+    points.push({seed:seat.seed,x:carouselBase.x+p.x,y:carouselBase.y+p.y});
+  }
+  tossFeet.forEach(({x,y},i)=>points.push({seed:contestants[i],x:tossBase.x+x,y:tossBase.y+y}));
+  return points;
 }

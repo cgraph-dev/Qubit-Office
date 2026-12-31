@@ -1,4 +1,4 @@
-import { fairgroundAt, wheelCars, exposedBulbs, swingDeck, transferLights, wheelCentre } from './rides';
+import { tossBase, fairgroundAt, wheelCars, exposedBulbs, swingDeck, transferLights, wheelCentre } from './rides';
 
 type C=CanvasRenderingContext2D;
 const palette=['#ff648a','#68f5ff','#ffd26b','#c694ff'];
@@ -65,6 +65,7 @@ export function fairExposure(c:C,t:number,other?:Path2D){
     shapes.roundRect(320,-70,32,16,3);
     shapes.rect(398,-91,33,3);
     shapes.rect(402,-88,29,15);
+    shapes.rect(tossBase.x-6,tossBase.y+2,12,5);
     mask=new Path2D();
     mask.addPath(shapes,{a:2,d:2});
   }

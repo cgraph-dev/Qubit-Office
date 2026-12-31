@@ -1,3 +1,4 @@
+import { registerFairResidents } from './fairResidents';
 import {cyclistFeet} from './cycling';
 import {fleetLight} from './vehicles';
 import { registerTennisResidents } from './tennisSquads';
@@ -43,6 +44,7 @@ import { frameGate } from '../../world/pacing';
 import { currentWeather } from '../../world/climate';
 import type { HeldItem as StreetItem } from '../../art';
 import { contact } from './airEffects';
+import { tossBase } from '../../art/town/rides';
 import { attractions } from '../../art/town/midway';
 import { duskTrail, linkPaths } from './trailLinks';
 import { windowCall, windowLine } from './prisonWindows';
@@ -2755,9 +2757,13 @@ export function cityMap(
       const id=follow.value;
       const volley=registerVolleyResidents(clock,regular.outdoor,activeFeet,id);
       const tennis=registerTennisResidents(clock,regular.outdoor,activeFeet,id);
-      const score=volley??tennis;
+      const fair=registerFairResidents(clock,regular.outdoor,activeFeet,id);
+      const score=volley??tennis??fair;
       const feet=activeFeet.get(id);
-      if(score && feet)describe(id,outdoorProfiles.get(id)!.name+' · '+score,feet.x,feet.y-36/pitch);
+      if(score && feet){
+        const head=fair?2*(tossBase.y-28):feet.y-36/pitch;
+        describe(id,outdoorProfiles.get(id)!.name+' · '+score,feet.x,head);
+      }
     }
     if(draw&&!classic)for(const p of waterCrew(clock))if(regular.outdoor.has(p.id))activeFeet.set(p.id,p);
     const vehicleLight=fleetLight(ambient.solar);
@@ -2871,7 +2877,10 @@ export function cityMap(
           hidePin(pin, true);
           return false;
         }
-        const w = Math.max(12, 20 * scale), h = Math.max(14, 34 * scale);
+        // The small cabins, swings and horses sit much closer than street pedestrians.
+        const fair=pin.dataset.site==='fair';
+        const w = Math.max(12, (fair?15:20) * scale), h = Math.max(14, (fair?24:34) * scale);
+        if(fair)pin.style.zIndex=pin===hostPins.get(follow.value)?'4':'';
         // A passing resident must not steal a door click. Keep keyboard
         // access and the portrait even when its transparent target overlaps.
         const blocked = (scale < .78 ? protectedPoints : doors).some(([a, b]) =>

@@ -204,7 +204,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['clubSailing',2920,250,2.2],['clubRescue',3870,244,2.2],['outerRescue',3928,254,2.4],
           ['marketRun',585,774,1.35],['quayRun',1438,750,1.3],['basinRun',1272,812,1.44],
           ['farmSpan',856,908,1.56],['lagoonSpanWest',432,908,1.56],['crossBay',740,904,.48],
-          ['midwayLights',309,-75,1.65],['midwaySign',336,-61,4],['shoreCrew',1743,861,4],['seaRider',614,831,3],
+          ['ringRelease',418,-74,4],['ringWin',418,-74,4],['ringMiss',418,-74,4],['midwayLights',309,-75,1.65],['midwaySign',336,-61,4],['shoreCrew',1743,861,4],['seaRider',614,831,3],
           ['westRun',0,903,1],['marketWestPool',790,795,4],['marketEastPool',938,795,4],['vacantBath',868,785,2],['grounds',2712,540,1.05],['portalStands',3296,-124,2.1],
           ['swingGate',370,-68,4],['boardingLight',338,-38,3],['fairLight',309,-60,1.8],['terraceGardenLight',1192,325,2.5],
           ['cottageGardenLight',709,-36,2.6],['fairWest',222,-72,3],
@@ -532,7 +532,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
                 frames[name+'-'+second+'-'+label]=canvas.toDataURL();
               }
             }
-            const visitTime={netEast:56.68,netWest:20.68,keeperCatch:32.55,cornerFlag:56.86,midfield:4,finalThird:55.5,homeFans:57.2,awayFans:57.2,trackFinish:14,arenaGoal:56.6,arenaShot:20.6,arenaSave:32.6,soundDeparture:4,soundTurn:20,soundFleet:11,shuttleRun:6,shuttleStop:12.4,clubRental:19,clubSailing:30,clubRescue:54,outerRescue:54+3*town.launchPeriod}[name];
+            const visitTime={ringRelease:3,ringWin:1.75,ringMiss:8,netEast:56.68,netWest:20.68,keeperCatch:32.55,cornerFlag:56.86,midfield:4,finalThird:55.5,homeFans:57.2,awayFans:57.2,trackFinish:14,arenaGoal:56.6,arenaShot:20.6,arenaSave:32.6,soundDeparture:4,soundTurn:20,soundFleet:11,shuttleRun:6,shuttleStop:12.4,clubRental:19,clubSailing:30,clubRescue:54,outerRescue:54+3*town.launchPeriod}[name];
             if(visitTime!==undefined){
               c.reset();paint(x,y,visitTime,'none',hour,z);
               frames[name+'-moving-'+label]=canvas.toDataURL();

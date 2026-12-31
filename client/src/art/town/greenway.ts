@@ -5,7 +5,7 @@ import { midway } from './midway';
 import { groundPitch } from './projection';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
 import { windowFrame } from '../../ui/town/windowFrame';
-import { swingDeck, swingPose, fairgroundAt, exposedBulbs, wheelCentre, wheelCars, wheelLights } from './rides';
+import { cabinSeat, swingDeck, swingPose, fairgroundAt, exposedBulbs, wheelCentre, wheelCars, wheelLights } from './rides';
 import { joggerAt } from './gardenPaths';
 import { tools } from '../../world/render/drawingTools';
 import { bed, turf } from './horticulture';
@@ -130,13 +130,14 @@ export function walkerLayer(x:number,y:number){
   return (x>=355 ? y<swingDeck.rest : y< -45)?'rearWalk':'frontWalk';
 }
 export function fairground(c: C, t: number, exteriorNight?:number,
-  part?:'festoon'|'midway'|'carousel'|'toss'|'swing'|'wheel'|'walkers'|'upperWalk'|'rearWalk'|'frontWalk') {
+  part?:'festoon'|'midway'|'carousel'|'toss'|'swing'|'wheel'|'walkers'|'upperWalk'|'rearWalk'|'frontWalk',
+  look?:(seed:number)=>ReturnType<typeof appearanceFromSeed>|undefined) {
   const { box, oval, stroke } = tools(c);
   const ink = '#382844', brass = '#ffc559', cream = '#fff3ce';
   const { cabins, swings, walkers } = fairgroundAt(t);
   function visitor(seed: number, x: number, y: number, dir?: 'left' | 'right' | 'up' | 'down', action?: 'stand' | 'raise_hand') {
     const sprite = characterSprite({
-      appearance: appearanceFromSeed(seed), dir: dir ?? 'down', pose: action ?? (dir ? 'walk' : 'sit'),
+      appearance: look?.(seed)??appearanceFromSeed(seed), dir: dir ?? 'down', pose: action ?? (dir ? 'walk' : 'sit'),
       held: 'none', seated: !dir, frame: Math.floor(t * (dir ? 9 : 2)),
     });
     c.save();
@@ -262,7 +263,7 @@ export function fairground(c: C, t: number, exteriorNight?:number,
           if(seed!==undefined){
             c.save();
             c.beginPath();c.rect(u,v,w,h);c.clip();
-            visitor(seed,x,y+8);
+            visitor(seed,x,y+cabinSeat);
             c.restore();
           }
           box(u+w*.08,v,w*.12,h,'#eeffff66');

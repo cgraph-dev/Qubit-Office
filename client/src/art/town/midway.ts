@@ -1,6 +1,6 @@
 import { bulb, spill } from './fairLights';
 import { tools } from '../../world/render/drawingTools';
-import { carouselAt, tossAt } from './rides';
+import { carouselAt, tossAt, midwayGame, carouselBase, tossBase, contestants, tossFeet, saddle } from './rides';
 import { ledge } from './roofForms';
 
 type C = CanvasRenderingContext2D;
@@ -61,7 +61,7 @@ function tossStall(outside:boolean){
 function carousel(c:C,t:number,visitor:Rider,night=0) {
   const {box,oval,stroke}=tools(c);
   c.save();
-  c.translate(208,-72);
+  c.translate(carouselBase.x,carouselBase.y);
   for(const [y,w,h,color] of [[5,30,11,'#23213a66'],[1,28,11,navy],[0,27,10,red],[-2,27,10,gilt],[-3,26,10,'#a25a48']] as const)
     oval(0,y,w,h,color);
   spill(c,0,-6,27,17,'#ffb150',night*.68);
@@ -79,7 +79,8 @@ function carousel(c:C,t:number,visitor:Rider,night=0) {
     for(const seat of horses){
       if((seat.z>=0)!==front) continue;
       c.save();
-      c.translate(Math.round(seat.x),Math.round(seat.y)-5);
+      const anchor=saddle(seat.x,seat.y);
+      c.translate(anchor.x,anchor.y-1);
       if(seat.reverse)c.scale(-1,1);
       box(-1,-30,2,34,navy);
       box(-1,-30,1,33,gilt);
@@ -113,7 +114,7 @@ function carousel(c:C,t:number,visitor:Rider,night=0) {
 function toss(c:C,t:number,visitor:Rider,exteriorNight?:number){
   const {box,oval}=tools(c);
   c.save();
-  c.translate(418,-73);
+  c.translate(tossBase.x,tossBase.y);
   c.drawImage(tossStall(exteriorNight!==undefined),-22,-28,44,38);
   if(exteriorNight){
     c.save();
@@ -128,11 +129,35 @@ function toss(c:C,t:number,visitor:Rider,exteriorNight?:number){
     spill(c,-2,-10,17,12,'#ffc873',.46*exteriorNight);
     for(let i=0;i<10;i++)bulb(c,-20+(i+.5)*3.32,-16.5,i,t,exteriorNight,.7);
   }
-  const shot=tossAt(t);
-  for(let j=0;j<2;j++)visitor(2981+j,j?10:-10,18,'up',shot.player===j&&!shot.hit?'raise_hand':'stand');
+  const game=exteriorNight===undefined?undefined:midwayGame(t);
+  const shot=game??tossAt(t);
+  if(game){
+    // Four score lamps per player on the wooden counter, between heads.
+    box(-6,2,12,5,navy);
+    for(let i=0;i<2;i++)for(let n=0;n<4;n++){
+      box(-5+n*2.6,2.6+i*2,2,1.4,n<game.score[i]?(i?'#ffb651':'#76f4ff'):'#425470');
+    }
+  }
+  function players(){
+    tossFeet.forEach(({x,y},j)=>{
+      if(game){
+        oval(x,y,5,1.5,'#29193466');
+        box(x-4,y+1,8,1,j?'#ffb651':'#76f4ff');
+      }
+      visitor(contestants[j],x,y,'up',shot.player===j&&!(game?.settled??shot.hit)?'raise_hand':'stand');
+    });
+  }
+  if(!game)players();
+  c.save();
+  if(game?.settled&&!game.hit){
+    // Misses fall into the tray behind the counter, clear of the score lamps.
+    c.beginPath();c.rect(-18,-20,36,20);c.clip();
+  }
   c.strokeStyle=shot.hit?'#ffffa4':'#ffb434';
   c.lineWidth=1.5;
   c.beginPath();c.ellipse(shot.x,shot.y,4,1.8,0,0,Math.PI*2);c.stroke();
+  c.restore();
+  if(game)players();
   if(shot.hit)for(let i=0;i<5;i++){
     const f=(t%3-1.35)/1.65;
     box(shot.x+(i-2)*6*f,-5-18*f+9*f*f+i%2*4,1.4,2,i%2?gilt:pearl);

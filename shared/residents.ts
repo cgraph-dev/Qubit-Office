@@ -66,7 +66,8 @@ export const volleyNames = [
   ['Dario','Freya','Joel','Keiko','Soren'],
 ] as const;
 export const tennisNames = [['Demi','Rui'],['Kaia','Hank'],['Nell','Ezio']] as const;
-export const outdoorNames = [...streetNames,...trackNames,...footballNames.flat(),...volleyNames.flat(),...tennisNames.flat()] as const;
+export const fairNames = ['Suki','Jude','Kofi','Alix','Hiro','Yumi','Zeno','Lumi','Raul','Oona','Zia'] as const;
+export const outdoorNames = [...streetNames,...trackNames,...footballNames.flat(),...volleyNames.flat(),...tennisNames.flat(),...fairNames] as const;
 // Two opposing outfield players, then the north and south keepers.
 // Keep these after the existing cast so recruitment seeds stay stable.
 export const schoolNames = {
@@ -94,5 +95,6 @@ export const regulars = [
   ...schoolNames.court.map(name=>[name,'court'] as const),
   ...schoolNames.football.map(name=>[name,'football'] as const),
   ...resortNames.map(name=>[name,'beach'] as const),
+  ...fairNames.map(name=>[name,'fair'] as const),
 ] as const;
 export const recruits = [...residents, ...regulars];
