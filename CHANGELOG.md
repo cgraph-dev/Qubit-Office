@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- No parque, as hastes do carrossel agora terminam na cobertura. Os balanços e a entrada ganharam iluminação noturna, com reflexos na chuva. No jogo de argolas, o alvo pisca quando alguém acerta.
 - A moto aquática ganhou um percurso separado dos barcos, farol e respingos que acompanham as curvas. No píer, a vara de pesca não cobre mais o rosto de Bruno e uma lanterna ilumina o assento.
 - No porto oeste, os barcos passam com mais espaço entre si. A margem deixou de cobrir as cabines, e as gaivotas agora voam sobre as enseadas.
 - Agora dá para seguir oito tripulantes nas rotas do porto oeste. A fumaça acompanha a saída das chaminés, e as duas pontes ganharam luzes com reflexos na água.
