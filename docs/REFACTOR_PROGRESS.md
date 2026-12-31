@@ -2180,3 +2180,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - Connected the two garden paths around a planted court, with a south spur to the bank. Checked every new walking segment and the eastbound shortcut. Added framed glass reflections, planting and threshold lighting at the club.
 - Reviewed day and night renders and moved the planters ahead of the veranda shadow. Earlier day, current day and night at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/gardComparison.jpg. Full frontage in gardNew/clubSteps-day.png alongside the comparison.
 - 356 tests passed across 26 focused suites. Client type check and production build passed. Port 4747 served the staged index and all 85 assets byte for byte. No release verdict.
+
+### Marina pier lighting and fleet depth
+- Aligned the mooring lines with the rail posts and fitted 24 lanterns and eight rescue rings clear of the walking lanes. Reflections, lines and wakes draw before the eight depth-sorted vessels. Navigation lights follow the shared hull projection.
+- Inspected close-ups by day, night, rain and alternate motion frames. Earlier night, current night and day at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/marComparison.jpg.
+- 357 tests passed across 26 focused suites including a simulated departure cycle and fixture clearance. TypeScript and the client build passed. Port 4747 matched the staged index and all 85 assets. No release verdict.
