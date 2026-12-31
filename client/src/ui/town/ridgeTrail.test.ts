@@ -1,5 +1,5 @@
 import { expect,it } from 'vitest';
-import { traceBends,trailEnds } from './ridgeTrail';
+import { stoneMouths,traceBends,trailEnds } from './ridgeTrail';
 import { summitTrails } from './summitPlan';
 import { alpineTrails,deltaTrails } from './reservePlan';
 
@@ -29,4 +29,13 @@ it('keeps the high saddle junction centred on the arriving branch',()=>{
   const points:number[][]=[];
   traceBends(through,(...p)=>points.push(p),()=>{throw Error('missed branch')},trailEnds([through,branch]));
   expect(points[0]).toEqual(branch.slice(0,2));
+});
+
+it('carries paving through both legs of a bend and a mid-block junction',()=>{
+  const mouths=stoneMouths([[0,0,100,0]],[[20,-30,20,0,50,40],[100,0,120,0],[120,0,120,50]]);
+  expect(mouths).toHaveLength(3);
+  expect(mouths[0]).toEqual([20,0,20,-11]);
+  expect(mouths[1][2]).toBeCloseTo(26.6);
+  expect(mouths[1][3]).toBeCloseTo(8.8);
+  expect(mouths[2]).toEqual([100,0,111,0]);
 });

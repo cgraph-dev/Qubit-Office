@@ -87,3 +87,29 @@ export function traceBends(a:readonly number[],line:(x:number,y:number)=>void,
   }
   line(a[a.length-2],a[a.length-1]);
 }
+
+// A stone threshold follows each outgoing gravel tangent. Use vertices on
+// the whole stone segment, including T junctions halfway down a frontage.
+// Keep the cut perpendicular to travel and inside the first straight.
+export function stoneMouths(stone:readonly Line[],gravel:readonly Line[]){
+  const mouths:number[][]=[];
+  for(const path of gravel)for(let i=0;i<path.length;i+=2){
+    const x=path[i],y=path[i+1];
+    if(!stone.some(line=>{
+      for(let j=2;j<line.length;j+=2){
+        const ax=line[j-2],ay=line[j-1],bx=line[j],by=line[j+1];
+        if((x-ax)*(by-ay)===(y-ay)*(bx-ax) &&
+          (x-ax)*(x-bx)+(y-ay)*(y-by)<=0)return true;
+      }
+      return false;
+    }))continue;
+    for(const j of [i-2,i+2]){
+      if(j<0||j>=path.length)continue;
+      const dx=path[j]-x,dy=path[j+1]-y,d=Math.hypot(dx,dy);
+      if(d<9)continue;
+      const t=Math.min(11/d,.85);
+      mouths.push([x,y,x+t*dx,y+t*dy]);
+    }
+  }
+  return mouths;
+}

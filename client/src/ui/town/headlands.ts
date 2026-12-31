@@ -6,7 +6,7 @@ import { fixture } from './streetFurniture';
 import type { StreetLayer } from './frontage';
 import { fireLayer } from './campfire';
 import { orchardPit as fireRing } from './forestCamp';
-import { floweringBack, marker, seatMarkers, seatLighting } from './benchVerge';
+import { floweringBack, seatWalk, marker, seatMarkers, seatLighting } from './benchVerge';
 import { northTide } from './southBeachPlan';
 import { lowlandBank } from './northernCoast';
 import { sandShoulder } from './airportMeadow';
@@ -19,7 +19,7 @@ import { creekMouth, creekMargins, creekChannel, creekTimber, creekLife, creekDe
 import { bridgeKerb } from './fireflyRiver';
 import { canopyClearance } from './canopyClearance';
 import { hillRoad, hillWalks } from './hillPlan';
-import { joinedTrails, trailPath } from './ridgeTrail';
+import { joinedTrails, stoneMouths, trailEnds, trailPath } from './ridgeTrail';
 import { forestFootprint, forestBounds, forestCacheBounds } from './forestBounds';
 import { gardenFence, hedge, grove as plantGrove } from './gardenStreets';
 import { edgedWalk } from './walkEdges';
@@ -265,18 +265,15 @@ export function* headlands() {
   }
   // The valley grid and orchard frontage share the city stone origin.
   // Routing loops at the benches serve a single paved approach.
-  const paving=trailPath([...valleyLanes,...valleySeats.map(([x,y])=>[x,-144,x,y])]);
+  const seatPaths=valleySeats.flatMap(([x,y])=>[[x,-144,x,y],seatWalk(x,y)]);
+  const streets=[...valleyLanes,cottagePaths[0]];
+  const thresholds=stoneMouths(streets,ridgeFootpaths);
+  // A rounded corner would pull away from the gravel at the outer gates.
+  const paving=trailPath([...valleyLanes,...seatPaths],trailEnds([...valleyLanes,...seatPaths,...thresholds]));
   const frontage=trailPath([cottagePaths[0]]);
+  const mouths=trailPath(thresholds);
   c.lineCap=c.lineJoin='round';
-  edgedWalk(c,sidewalkStone(c),[[paving,14],[frontage,11]]);
-  // Carry the paving through the kerb where a gravel path meets the grid.
-  c.fillStyle=sidewalkStone(c);
-  for(const [x,y] of [[956,-208],[956,-80],[1232,-208],[1636,-208]]){
-    c.beginPath();c.roundRect(x-9,y-9,18,18,4);c.fill();
-  }
-  for(const x of [492,652,808]){
-    c.beginPath();c.roundRect(x-7,-19,14,14,3);c.fill();
-  }
+  edgedWalk(c,sidewalkStone(c),[[paving,14],[frontage,11],[mouths,12.6,'butt']]);
   // Narrow mixed borders between the long western walk and the first gardens.
   for(const [top,bottom] of [[-312,-225],[-188,-96]]){
     // Alternate disjoint planting slots instead of covering the stems
@@ -319,9 +316,12 @@ export function* headlands() {
     gardenFence(c,x-12,x+12,y-7);
   }
   // Leave the diagonal sight line open from the hill to the orchard.
-  plantGrove(c,739,-118,778,-94);
+  plantGrove(c,731,-112,761,-95);
+  plantGrove(c,760,-120,783,-94);
   // Stay below the inside edge of the bend, clear of the lower lane.
-  plantGrove(c,598,-179,625,-162);
+  plantGrove(c,577,-175,601,-162);
+  plantGrove(c,601,-180,627,-162);
+  plantGrove(c,627,-175,647,-162);
   for(const [x,y] of [...lakeBays,...orchardBays]){
     hedge(c,x-12,y-8,x+12,y-8);
     floweringBack(c,x,y-8,12);
@@ -385,7 +385,7 @@ export function* headlands() {
   }
   for(const span of valleyDecks)edges.rect(...deckBounds(span,2));
   for(const x of bluffGates)edges.rect(x-12,-584,24,56);
-  trail.addPath(paving);trail.addPath(frontage);
+  trail.addPath(paving);trail.addPath(frontage);trail.addPath(mouths);
   for(const [x,y] of landings)edges.rect(x-14,y-17,28,26);
   for(const {x,y,length,vertical} of creekDecks){
     edges.rect(...deckBounds([x,y,x+(vertical?0:length),y+(vertical?length:0)],2));
@@ -427,6 +427,22 @@ export function* headlands() {
   }
   const clearLedges=canopyClearance(c,[{path:ledges,radius:1,solid:true}]);
   const forest: { x: number; y: number; k: number; ax: number; ay: number; canvas: HTMLCanvasElement }[] = [];
+  // Cluster trees along the south side of the valley walk. Keep the
+  // gaps at the cross streets and the view towards the city open.
+  for(const [left,right] of [[968,1080],[1114,1202],[1258,1374],[1412,1492],[1532,1624]]){
+    for(let i=0;left+i*11<right;i++){
+      const x=left+i*11,y=-39+4*Math.sin(i+left);
+      const s=streetProp(i%4===0?'pine':'tree',x,y,i%2,true);
+      if(!probe(land,x+margin.side,y+rimNorth,true))continue;
+      for(const scale of [.49+.07*Math.sin(x*.13),.39,.31]){
+        const {width,rise,drop}=forestFootprint(s.width,s.height,s.ay,scale,groundPitch);
+        if(!room(x,y+drop,width,rise+drop))continue;
+        const density=s.canvas.width/s.width;
+        forest.push({x,y,k:scale/density,ax:s.ax*density,ay:s.ay*density,canvas:s.canvas});
+        break;
+      }
+    }
+  }
   yield;
   for (let y = -556; y < 770; y += 9) {
     yield;
