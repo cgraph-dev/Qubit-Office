@@ -18,7 +18,7 @@ export function crewSprite(c:CanvasRenderingContext2D,index:number,pose:Pose,dir
 
 export function skiAt(t:number){
   const phase=t*.43;
-  return {x:589+108*Math.sin(phase),y:848+12*Math.cos(phase),heading:Math.cos(phase)};
+  return {x:592+50*Math.sin(phase),y:831+10*Math.cos(phase),heading:Math.cos(phase)};
 }
 export const fishingSpot={x:1746,y:866};
 export function waterCrew(t:number){

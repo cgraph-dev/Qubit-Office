@@ -12,7 +12,7 @@ import type { StreetLayer } from './frontage';
 import { finishes } from '../../world/layout/roomStyle';
 import { coconut } from './palm';
 import { ledge } from '../../art/town/roofForms';
-import { buoys, marker } from './seaLife';
+import { dockBuoys, marker } from './seaLife';
 import {crew, seatedResident, skiAt, fishingSpot} from './outdoorCrew';
 import { ferryDecks, quayWalks, berthSide, freightBays, berthMarkers, quayPassage, quayHeader, quayEnd, cranes, cab, cargoStacks, freightAt, freightEnd, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
 import { streetDoor } from './automaticDoor';
@@ -669,7 +669,7 @@ export function sea(c: C, t: number, active?:ReadonlySet<string>) {
     bayLife(c, t,active);
     crossing(c, t);
     quayLife(c, t);
-    for (const [x,y] of buoys) marker(c,x,y,t);
+    for (const [x,y] of dockBuoys) marker(c,x,y,t);
   }
   for (let i = 0; i < 15; i++) {
     const x = 532 + Math.cos(i * 2.1) * 12,

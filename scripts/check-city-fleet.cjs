@@ -73,15 +73,18 @@ const path = require('node:path');
  let frames=0;
  for(const [i,r] of sailings.entries()){
    let prev=sailingAt(r,0);
-   const samples=Math.max(1440,Math.ceil(4*r[2]+120));
+   const samples=Math.max(1440,Math.ceil(r.line.length*2));
    for(let j=1;j<=samples;j++){
-     const now=sailingAt(r,j*2*Math.PI/samples/r[4]),at=model(now.angle);
+     const now=sailingAt(r,j*r.period/samples),at=model(now.angle);
      if(Math.cos(now.angle-prev.angle)<.98||Math.hypot(now.x-prev.x,now.y-prev.y)>2) hits.add('jump '+i);
      for(const [u,v] of outline){
        const [a,b]=at(u,v);
        for(const bob of [-1,1]){
-         const x=now.x+a*r[6], y=now.y+b*r[6]+bob;
-         if(c.isPointInPath(land,x,y)||c.isPointInPath(lowland,x,y)||c.isPointInPath(dock,x,y)) hits.add('grounding '+i);
+         const x=now.x+a*r.scale, y=now.y+b*r.scale+bob;
+         if(c.isPointInPath(land,x,y)||c.isPointInPath(lowland,x,y)||c.isPointInPath(dock,x,y)) {
+           if(!hits.has('grounding '+i))console.warn('First grounding',i,x,y);
+           hits.add('grounding '+i);
+         }
        }
      }
      prev=now;
@@ -139,6 +142,7 @@ const path = require('node:path');
       write: false,
     });
     await p.addScriptTag({ content: code.outputFiles[0].text });
+    p.on('console',message=>console.log(message.text()));
     const result = await p.evaluate(() => window.audit());
     if (process.env.CITY_SHEET)
       await p.locator('canvas').screenshot({ path: process.env.CITY_SHEET + '-fleet.png' });

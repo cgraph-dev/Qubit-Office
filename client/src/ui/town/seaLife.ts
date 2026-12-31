@@ -14,13 +14,16 @@ export function gull(c: C, x: number, y: number, phase: number, scale = 1) {
   c.restore();
 }
 
-export const buoys = [
+// Open channel markers share the boat depth queue. The other markers
+// belong above the cached docks and the estate passenger crossing.
+export const channelBuoys = [[1565,763],[1268,773]] as const;
+export const dockBuoys = [
   [438, 750],
   [983, beachPier - 15],
-  [1268, 773],
-  [1565, 763],
   [2160, 684],
 ] as const;
+
+export const buoys=[...channelBuoys,...dockBuoys] as const;
 
 export function marker(c: C, x: number, y: number, t: number) {
   const phase = 2 * t + x;

@@ -870,7 +870,7 @@ function* buildHarbor() {
     c.save();
     c.scale(2, 2);
     water(c, t);
-    harborFleet(c,t);
+    harborFleet(c,t,night);
 
     c.restore();
     const view = c.getTransform();

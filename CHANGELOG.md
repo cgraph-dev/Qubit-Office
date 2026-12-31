@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os oito barcos do porto chegam ao mar aberto. As partidas são espaçadas, com curvas junto ao mercado e aos cais, luzes refletidas na água e uma área livre para a moto aquática.
 - A balsa atravessa a baía até o mar aberto. Duas pontes iluminadas preservam o caminho do farol e as faixas de caminhada e bicicleta da fazenda.
 - O estádio recebe partidas de exibição entre visitas. A entrada envidraçada leva aos mil assentos numerados. O castelo e o cemitério ganharam novas proporções, iluminação e calçadas.
 - A feira ganhou luzes em outras atrações. Ciclistas, piloto de moto aquática e pescador usam moradores locais. Ajustamos as sombras, os reflexos, as rotas no porto, o voo das águias e o piso sob bancos e fogueira.

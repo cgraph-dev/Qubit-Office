@@ -195,8 +195,9 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       if(campus==='west'){
         // Close views of the arts district and both station approaches.
         const views=[
+          ['marketRun',585,774,1.35],['quayRun',1438,750,1.3],['basinRun',1272,812,1.44],
           ['farmSpan',856,908,1.56],['lagoonSpanWest',432,908,1.56],['crossBay',740,904,.48],
-          ['midwayLights',309,-75,1.65],['midwaySign',336,-61,4],['shoreCrew',1743,861,4],['seaRider',634,868,3],
+          ['midwayLights',309,-75,1.65],['midwaySign',336,-61,4],['shoreCrew',1743,861,4],['seaRider',614,831,3],
           ['westRun',0,903,1],['vacantBath',868,785,2],['grounds',2712,540,1.05],['portalStands',3296,-124,2.1],
           ['livePitch',3296,-348,.46],['firepit',526,-174,4],['cityShine',2000,356,1.3],['rider',city.cyclists(1)[0].x/2,city.cyclists(1)[0].y/2,4],
           ['hillMeadow',496,-935,2.4],['hillDeck',172,-532,2.6],['hillReturn',620,-534,2.6],
@@ -488,11 +489,24 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
             if(name.endsWith('Parking')||name==='airportWest'||name==='cityCourt')city.parking.advance(3,[]);
             c.reset();paint(x,y,t,'none',hour,z);
             frames[name+'-'+label]=canvas.toDataURL();
+            const ship={marketRun:3,quayRun:5,basinRun:2}[name];
+            if(ship!==undefined){
+              const route=town.sailings[ship];
+              let sec=0;
+              while(sec<route.period){
+                const p=town.sailingAt(route,sec);
+                if(Math.abs(p.x-x)<1 && p.y<870)break;
+                sec+=.04;
+              }
+              if(sec>=route.period)throw Error('Unreached quay '+name);
+              c.reset();paint(x,y,sec,'none',hour,z);
+              frames[name+'-pass-'+label]=canvas.toDataURL();
+            }
             if((name==='farmSpan'||name==='lagoonSpanWest')&&label==='day'){
               const route=town.sailings[2];
               for(const dx of [-70,0,70]){
                 let t=0;
-                while(t<2*Math.PI/route[4] && Math.abs(town.sailingAt(route,t).x-x-dx)>1)t+=.05;
+                while(t<route.period && Math.abs(town.sailingAt(route,t).x-x-dx)>1)t+=.05;
                 c.reset();paint(x,y,t,'none',hour,z);
                 frames[name+'-transit'+dx]=canvas.toDataURL();
               }
@@ -643,11 +657,11 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           }
           for(const id of ['bend','enter','below','exit','clear'])if(!frames[id])throw Error('Missing tunnel capture '+id);
         }
-        // Follow the ferry in the enclosed harbor east of the farm lane.
+        // Follow the ferry in the inner harbor east of the farm lane.
         const ferry=town.sailings[2];
         let time=0;
-        while(time<100 && Math.abs(town.sailingAt(ferry,time).x-1120)>1)time+=.04;
-        if(time>=100)throw Error('Missing western ferry crossing');
+        while(time<ferry.period && Math.abs(town.sailingAt(ferry,time).x-1120)>1)time+=.04;
+        if(time>=ferry.period)throw Error('Missing western ferry crossing');
         for(const dt of [-2,0,2]){
           c.reset();paint(1120,900,time+dt,'none',12,1.58);
           frames['span'+dt]=canvas.toDataURL();
@@ -958,12 +972,14 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       }
       if(fleet){
         for(const route of [town.sailings[0],town.sailings[2]]){
-          const [kind,,reach,,rate,phase]=route;
-          const half=2*(reach-19)+Math.PI*19;
+          const {kind,period}=route;
           for(let index=0;index<8;index++){
             const angle=index*Math.PI/4;
-            const lap=Math.floor(index/4)+(index%4===0 ? .4 : 1-19*(Math.PI-angle%Math.PI)/half);
-            const t=((lap+1.5)*Math.PI-phase)/rate;
+            let t=0,best=-Infinity;
+            for(let at=0;at<period;at+=.025){
+              const alignment=Math.cos(town.sailingAt(route,at).angle-angle);
+              if(alignment>best){best=alignment;t=at;}
+            }
             const {x,y}=town.sailingAt(route,t);
             c.reset();
             paint(x,y-13,t,'none',13,5,false);

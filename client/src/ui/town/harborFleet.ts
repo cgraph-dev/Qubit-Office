@@ -1,16 +1,35 @@
+import {channelBuoys,marker} from './seaLife';
 import {fairway} from './harborChannel';
-import { windowFrame } from './windowFrame';
+import {track} from './streetTrack';
+import {windowFrame} from './windowFrame';
 
-// Centres and horizontal limits use the same half-scale chart as the piers.
+// Every through service shares the same tide cycle. Each departure has a
+// separate slot so a longer quay approach never results in overtaking.
+export const tideCycle=216;
+const inbound=fairway.axis-17,outbound=fairway.axis+21;
+const direct='H1010';
+const market='H462 C508 891 466 754 536 754 H625 C717 754 679 891 764 891 H1010';
+const inner='C1120 891 1150 838 1272 838 H1504';
+const north='C1130 891 1180 831 1280 831 C1370 831 1356 718 1445 718 C1530 718 1492 802 1540 825';
+const south='C1160 891 1300 860 1504 860';
+function circuit(west:string,east:string){
+  return track(`M-180 ${inbound} ${west} ${east} C1684 875 1696 ${outbound} 1570 ${outbound}
+    H-180 C-232 ${outbound} -232 ${inbound} -180 ${inbound} Z`);
+}
+const basin=circuit(direct,inner),quay=circuit(direct,north);
+const marketRun=circuit(market,south),sound=circuit(direct,south);
+const cargo=track('M-150 853 H214 C237 853 237 870 214 870 H-150 C-173 870 -173 853 -150 853 Z');
+const coast=track('M-100 953 H188 C218 953 218 977 188 977 H-100 C-130 977 -130 953 -100 953 Z');
+
 export const sailings = [
-  ['tug', 45, 219, 864, 0.054, 1, 1.18, '#bd3738'],
-  ['sloop', 1296, 208, 956, 0.062, 0, 1.38, '#f4b655'],
-  ['ferry', 746, 912, fairway.axis, 0.032, 2, 1.39, '#218b96'],
-  ['tug', 596, 97, 751, 0.102, 0.6, 0.96, '#e95839'],
-  ['sloop', 54, 180, 959, 0.047, 3.8, 0.96, '#135b79'],
-  ['ferry', 1472, 65, 726, 0.083, -1, 1.14, '#218b96'],
-  ['launch', 1425, 111, 800, 0.24, 1.8, 1.03, '#f1882b'],
-  ['sloop', 1130, 100, 787, 0.095, 0.2, 0.68, '#a5364b'],
+  {kind:'tug',line:cargo,period:tideCycle/3,offset:8,scale:1.18,paint:'#bd3738'},
+  {kind:'sloop',line:sound,period:tideCycle,offset:30,scale:1.38,paint:'#f4b655'},
+  {kind:'ferry',line:basin,period:tideCycle,offset:66,scale:1.39,paint:'#218b96'},
+  {kind:'tug',line:marketRun,period:tideCycle,offset:102,scale:.96,paint:'#e95839'},
+  {kind:'sloop',line:coast,period:tideCycle/2,offset:62,scale:.96,paint:'#135b79'},
+  {kind:'ferry',line:quay,period:tideCycle,offset:138,scale:1.14,paint:'#218b96'},
+  {kind:'launch',line:basin,period:tideCycle,offset:174,scale:1.03,paint:'#f1882b'},
+  {kind:'sloop',line:quay,period:tideCycle,offset:210,scale:.68,paint:'#a5364b'},
 ] as const;
 type Route = (typeof sailings)[number];
 type C = CanvasRenderingContext2D;
@@ -28,24 +47,19 @@ export const outline = [
   [-24, 8],
 ] as const;
 
-// A straight channel joined by two half circles. Constant speed, continuous
-// tangent and the original timetable, including at the wrap to the next lap.
-export function sailingAt(route: Route, t: number) {
-  const [, cx, reach, y, rate, phase] = route;
-  const radius = 19,
-    leg = 2 * (reach - radius);
-  const half = leg + Math.PI * radius;
-  const turn = (t * rate + phase) / Math.PI + 0.5;
-  const lap = turn - 2 * Math.floor(turn / 2);
-  const sign = lap < 1 ? 1 : -1;
-  const d = (lap % 1) * half;
-  const bend = Math.max(0, d - leg) / radius;
-  return {
-    x: cx + sign * (Math.min(d, leg) - leg / 2 + radius * Math.sin(bend)),
-    y: y - sign * radius * Math.cos(bend) * 0.55,
-    angle: bend + (sign < 0 ? Math.PI : 0),
-    speed: (half * rate) / Math.PI,
-  };
+// Interpolate the arc-length samples, including the last-to-first segment.
+// Heading follows the keel rather than the bow. Undo vertical foreshortening
+// before projecting the hull so the stern follows the same bend as the bow.
+export function sailingAt({line,period,offset}:Route,t:number){
+  const n=line.length,speed=n/period;
+  const d=(((t+offset)%period+period)%period)*speed;
+  const i=Math.floor(d)%n,f=d-Math.floor(d);
+  const a=line[i],b=line[(i+1)%n];
+  const before=line[(i+n-5)%n],after=line[(i+5)%n];
+  const prev=line[(i+n-4)%n],next=line[(i+6)%n];
+  const dx=(after.x-before.x)*(1-f)+(next.x-prev.x)*f;
+  const dy=(after.y-before.y)*(1-f)+(next.y-prev.y)*f;
+  return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,angle:Math.atan2(dy/.55,dx),speed};
 }
 
 // Project the deck and height separately. Masts, smoke and window frames
@@ -102,8 +116,8 @@ function painter(c: C, angle: number) {
   return { at, near, end, face, block, dot };
 }
 
-export function vessel(c: C, route: Route, angle: number, t: number) {
-  const [kind, , , , , phase, , paint] = route;
+export function vessel(c: C, route: Route, angle: number, t: number,night=0) {
+  const {kind,offset:phase,paint}=route;
   const { at, near, end, face, block, dot } = painter(c, angle);
   const surface = (color: string, z: number) => face(color, ...outline.map(([x, y]) => at(x, y, z)));
   surface('#07375888', -2);
@@ -135,13 +149,17 @@ export function vessel(c: C, route: Route, angle: number, t: number) {
       const bays = cabinGrids.get(span) ?? cabinGrid(span);
       for (const { left, width } of bays) {
         windowFrame(c, 'port', left, 1, width, 5, (u, v, gw, gh) => {
-          const warm = Math.cos(phase + left + z) > .6;
+          const warm = Math.cos(phase + left + z) > .6-night*.85;
           c.fillStyle = warm ? '#ffce80' : '#67bfce';
           c.fillRect(u, v, gw, gh);
           c.fillStyle = warm ? '#b76541' : '#246487';
           c.fillRect(u, v + gh * .55, gw, gh * .45);
           c.fillStyle = '#fff8de99';
           c.fillRect(u + gw * .14, v, gw * .17, gh * .55);
+          if(night>0 && warm){
+            c.fillStyle='rgba(255,230,158,'+night*.78+')';
+            c.fillRect(u,v,gw,gh*.72);
+          }
         });
       }
       c.restore();
@@ -199,10 +217,18 @@ export function vessel(c: C, route: Route, angle: number, t: number) {
   if (end > 0) bowRail();
 }
 
-export function harborFleet(c: C, t: number) {
+export function harborFleet(c: C, t: number,night=0) {
   const view = c.getTransform();
-  for (const route of sailings) {
-    const { x, y, angle, speed } = sailingAt(route, t);
+  const boats=sailings.map(route=>({route,...sailingAt(route,t)})).sort((a,b)=>a.y-b.y);
+  let nextMarker=0;
+  function paintMarkers(until:number){
+    while(nextMarker<channelBuoys.length && channelBuoys[nextMarker][1]<=until){
+      const [x,y]=channelBuoys[nextMarker++];
+      marker(c,x,y,t);
+    }
+  }
+  for(const {route,x,y,angle,speed} of boats){
+    paintMarkers(y);
     if (
       (x + 115) * view.a + view.e < 0 ||
       (x - 115) * view.a + view.e > c.canvas.width ||
@@ -210,7 +236,7 @@ export function harborFleet(c: C, t: number) {
       (y - 100) * view.d + view.f > c.canvas.height
     )
       continue;
-    const scale = route[6];
+    const scale = route.scale;
     // Foam follows the actual previous stern positions through each turn.
     for (let i = 0; i < 16; i++) {
       const age = ((t * speed) / (50 * scale) + i / 16) % 1;
@@ -225,9 +251,44 @@ export function harborFleet(c: C, t: number) {
     }
     c.globalAlpha = 1;
     c.save();
-    c.translate(x, y + Math.sin(t * 2.4 + route[5]) * 0.85);
+    c.translate(x,y);
+    const at=model(angle);
+    // Broken reflections stay below the waterline. Navigation lights turn
+    // with the hull and the central wake follows the previous stern samples.
+    c.globalAlpha=.27;
+    c.fillStyle='#0c243d';
+    c.beginPath();
+    for(const [u,v] of outline){
+      const [a,b]=at(u,v);
+      c.lineTo(a*scale+2,b*scale+3);
+    }
+    c.closePath();c.fill();
+    c.globalCompositeOperation='screen';
+    if(night>0 && (route.kind==='ferry'||route.kind==='tug')){
+      const beam=route.kind==='ferry'?16:9;
+      for(let u=-beam;u<beam;u+=5){
+        const [a,b]=at(u,Math.cos(angle)>0?8:-8);
+        c.fillStyle=Math.cos(u+route.offset)>.2?'#ffcd79':'#7fc5e4';
+        for(let j=0;j<7;j++){
+          c.globalAlpha=night*.42*(1-j/7);
+          c.fillRect(a*scale+Math.sin(t*3+u+j)*1.6,b*scale+3+j*2,3,1.1);
+        }
+      }
+    }
+    for(const side of [-1,1]){
+      const [a,b]=at(19,side*5);
+      c.fillStyle=side>0?'#64ffd0':'#ff6953';
+      for(let j=0;j<6;j++){
+        c.globalAlpha=night*.7*(1-j/6);
+        c.fillRect(a*scale-2+Math.sin(j*2+t*5),b*scale+4+j*2,4,1);
+      }
+    }
+    c.restore();
+    c.save();
+    c.translate(x, y + Math.sin(t * 2.4 + route.offset) * 0.85);
     c.scale(scale, scale);
-    vessel(c, route, angle, t);
+    vessel(c, route, angle, t,night);
     c.restore();
   }
+  paintMarkers(Infinity);
 }

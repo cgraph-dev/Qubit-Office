@@ -119,7 +119,7 @@ export function waterFeatures():StreetLayer[]{
       moored(g,club,j);
     },'ice');
   }
-  const launch = sailings.find(([kind])=>kind==='launch')!;
+  const launch = sailings.find(({kind})=>kind==='launch')!;
   function drawLaunch(g:C,t:number,spill?:number){
     const {x,y,heading}=marinaLaunch(t);
     const m=g.getTransform();

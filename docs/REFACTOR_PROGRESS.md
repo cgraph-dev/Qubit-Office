@@ -1977,3 +1977,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Both TypeScript projects and 149 tests in eight focused suites passed. Chrome checked 13,848 fleet and 2,760 coastal samples without groundings. Inspected approach, transit and night views. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/channel.zip and channel.jpg.
 - [x] Chrome demo desktop and emulated touch selected seats 1, 326, 750 and 1000 and cleared the reservation. Staged at the stadium entrance with two demo players.
 - [ ] Physical phones and live office sessions remain unverified. Only the through ferry uses the new channel. Other local boats retain local routes.
+
+### Harbor departures and the walk from HQ
+- [x] Give all eight harbor vessels sea access. Stagger the six through departures on a 216-second timetable. Separate the market tug from the jet ski, order channel markers and vessels by water contact, and reflect cabin and navigation lights.
+- [x] Both TypeScript projects and 164 tests across nine focused suites passed. Compared projected hulls at 30 Hz for the full timetable against each other and the entire ski envelope. Chrome sampled 49,410 harbor and 2,760 coastal positions without groundings. Inspected crossings, market, basin and quay by day and night.
+- [x] Accelerated desktop Chrome demo followed the pedestrian route from HQ (1488,800) to the stadium gate (6592,-184). Selected seats 1, 326, 750 and 1000 and exited. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/voyages.jpg and voyages.zip.
+- [ ] Physical phones and live office sessions remain unverified. Marina display craft and the separate passenger shuttle are outside the eight-vessel harbor schedule.
