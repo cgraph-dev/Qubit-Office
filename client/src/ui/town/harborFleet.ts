@@ -1,3 +1,4 @@
+import {lamp} from '../../art/town/lamp';
 import {channelBuoys,marker} from './seaLife';
 import {fairway} from './harborChannel';
 import {track} from './streetTrack';
@@ -190,8 +191,11 @@ export function vessel(c: C, route: Hull, angle: number, t: number,night=0) {
       c.lineTo(...at(x, y, 11));
     }
     c.stroke();
-    dot('#ff615a', 19, -5, 11);
-    dot('#78ffce', 19, 5, 11);
+    for(const side of [-1,1]){
+      const [x,y]=at(19,5*side,11);
+      dot(side<0?'#ff615a':'#78ffce',19,side*5,11);
+      lamp(c,x,y,6,night*.9,side<0?'rose':'mint');
+    }
   }
   if (end < 0) bowRail();
   function cabin(x: number, w: number, b: number, z: number) {
@@ -237,6 +241,7 @@ export function vessel(c: C, route: Hull, angle: number, t: number,night=0) {
       face(sign < 0 ? '#287692' : '#ffebbe', foot, seam, tip);
     }
     dot(cream,0,0,39,2.3);
+    lamp(c,0,-39,8,night,'ice');
     face(gold, at(0, 0, 39), at(0, 0, 35), at(-9, 2, 37 + Math.sin(t * 4)));
   } else if (kind === 'launch') {
     block(-26, 0, 5, 3, 3, 9, ink, '#9bacc6');
@@ -256,6 +261,8 @@ export function vessel(c: C, route: Hull, angle: number, t: number,night=0) {
     block(-12,0,10,4,19,1,ink,paint);
     block(-10,0,6,3,20,1,ink,'#467d9a');
     dot(night>.2?'#fffbd9':gold,-14,0,18,2.4);
+    const [aftX,aftY]=at(-14,0,18);
+    lamp(c,aftX,aftY,9,night);
   } else {
     const tug = kind === 'tug';
     // Seen from the bow, the stack is behind both levels of glazing.

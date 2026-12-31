@@ -93,7 +93,7 @@ it('moors each vessel to two real uprights outside the walking columns',async()=
   const uprights=jettyPosts(deckEdge,fingerEnd);
   expect(berths).toHaveLength(8);
   for(const {i,side,rail,posts,x,y} of berths){
-    expect(rail).toBe(side<0?fingers[i].left+1:fingers[i].right-1);
+    expect(rail).toBe(side<0?fingers[i].left:fingers[i].right);
     expect((x-rail)*side).toBeGreaterThan(20);
     expect(posts[0]).toBeLessThan(y-1);
     expect(posts[1]).toBeGreaterThan(y+1);
@@ -186,5 +186,21 @@ it('turns gradually around both lookout benches without reversing on a single ce
       corners++;
     }
     expect(corners).toBeGreaterThan(5);
+  }
+});
+
+it('mounts lights and rescue rings on separate piles clear of mooring lines and walkers',async()=>{
+  const {berths,pierFixtures,deckEdge}=await import('./soundPlan');
+  const {jettyPosts}=await import('./gardenWater');
+  const piles=jettyPosts(deckEdge,fingerEnd);
+  expect(pierFixtures).toHaveLength(berths.length);
+  for(const [index,{x,side,ringY,lamps}] of pierFixtures.entries()){
+    const {posts,rail,i}=berths[index];
+    expect(x).toBe(rail);
+    expect((x-fingers[i].x)*side).toBeGreaterThan(8);
+    const used=[...posts,...lamps,ringY];
+    expect(new Set(used).size).toBe(used.length);
+    for(const y of used)expect(piles).toContain(y);
+    for(const col of [slipways[i],slipways[i]+4])expect(Math.abs(x-col)-2.6).toBeGreaterThan(5);
   }
 });

@@ -11,14 +11,14 @@ import {windowFrame} from './windowFrame';
 import {meadowMaterial} from './mapTerrainDetails';
 import {joinedTrails,trailPath} from './ridgeTrail';
 import {gardenFence, hedge} from './gardenStreets';
-import {jetty} from './gardenWater';
+import {jetty,pierLantern} from './gardenWater';
 import {streetProp} from './streetProps';
 import {coconut} from './palm';
 import {soundBoat} from './marinaTraffic';
 import {vessel,vesselWater,sailings,model} from './harborFleet';
 import {landJoins,marinaScale,marinaSeam,southLinks} from './mainland';
 import {sidewalkStone} from "./streetMaterials";
-import {beaconCourt,clubBorders,harborPlantBuffer,berths,deckEdge,deckHalf,quayBeds,beaconWings,headlands,harborBays,harborSpurs,harborDecks,harborTrails,harborApproaches,fingerWidth,fingerEnd,fingers} from './soundPlan';
+import {pierFixtures,beaconCourt,clubBorders,harborPlantBuffer,berths,deckEdge,deckHalf,quayBeds,beaconWings,headlands,harborBays,harborSpurs,harborDecks,harborTrails,harborApproaches,fingerWidth,fingerEnd,fingers} from './soundPlan';
 import {groundTiles} from './groundTiles';
 import {beacon} from './beacon';
 import type {StreetLayer} from './frontage';
@@ -189,6 +189,20 @@ function boardwalk(c:C){
     start=pier.right;
   }
   rail(start,right,y+half);
+  for(const {x,lamps,side,ringY} of pierFixtures){
+    for(const v of lamps)pierLantern(c,x,v);
+    // Hang the ring outboard. Its centre stays open onto the water.
+    const u=x+side*3;
+    box(Math.min(x,u)-1,ringY-5,5,2,ink);
+    c.save();
+    c.lineCap='butt';
+    for(let k=0;k<8;k++){
+      c.beginPath();c.arc(u,ringY-2,3.4,k*Math.PI/4,(k+1)*Math.PI/4+.03);
+      c.strokeStyle=ink;c.lineWidth=3.4;c.stroke();
+      c.strokeStyle=k%2?cream:'#f85c32';c.lineWidth=2.2;c.stroke();
+    }
+    c.restore();
+  }
 }
 
 export function* buildSailHarbor(layers:StreetLayer[]){
@@ -410,17 +424,34 @@ export function sailHarborLife(c:C,t:number,night:number){
       box(u,v,4+Math.sin(t+j)*2,1,'#a2f6ec9c');
     }
   }
-  for(const [index,{i,side,x:a,y,rail:post,posts}] of berths.entries()){
-    const boat=soundBoat(index,t);
-    const b=y+Math.sin(t*1.6+i+side);
-    const edgeX=post+side;
-    const shade=c.createLinearGradient(edgeX,0,edgeX+side*9,0);
+  // Paint all reflections before any hull. A returning boat can pass
+  // several other slips, irrespective of its index in the fleet.
+  for(const {x,side,lamps} of pierFixtures){
+    const shade=c.createLinearGradient(x,0,x+side*9,0);
     shade.addColorStop(0,'#0b25467a');shade.addColorStop(1,'#0b254600');
-    c.fillStyle=shade;c.fillRect(edgeX,edge,side*9,fingerEnd-edge);
-
+    c.fillStyle=shade;c.fillRect(x,edge,side*9,fingerEnd-edge);
+    for(const v of lamps){
+      lamp(c,x,v-6,16,night,'amber');
+      if(night<=0)continue;
+      c.save();
+      for(let j=0;j<7;j++){
+        const drift=Math.sin(t*2.6+x+v+j*1.6);
+        c.globalAlpha=night*(1-j/7)*.8;
+        box(x+side*(4+drift),v+2+2*j,side*(4+drift),1,'#ffd582');
+      }
+      c.restore();
+    }
+  }
+  const fleet=berths.map(({i,side},index)=>{
+    const boat=soundBoat(index,t);
+    const level=boat.y+Math.sin(t*1.6+i+side);
+    return {index,boat,level,angle:boat.angle+.028*Math.sin(t+i)};
+  });
+  for(const {index,boat,level,angle} of fleet){
+    const {i,side,x:a,posts,rail:post}=berths[index];
     c.save();
     if(boat.tied)for(const [j,v] of posts.entries()){
-      const end=b+(j?1:-1)*15;
+      const end=level+(j?1:-1)*15;
       const mid=(a+post)/2;
       c.beginPath();c.moveTo(post,v-4);
       c.quadraticCurveTo(mid,(v+end)/2+4,a,end);
@@ -428,11 +459,10 @@ export function sailHarborLife(c:C,t:number,night:number){
       c.strokeStyle='#ffe2a3';c.lineWidth=.72;c.stroke();
       const f=(t*.63+i*.23+j*.5+side*.14+1)%1;
       c.beginPath();
-      c.ellipse(edgeX,v+2,2+6*f,1+2*f,0,side>0?-1.35:1.79,side>0?1.35:4.49);
+      c.ellipse(post,v+2,2+6*f,1+2*f,0,side>0?-1.35:1.79,side>0?1.35:4.49);
       c.strokeStyle='rgba(186,255,255,'+(.65*(1-f))+')';c.lineWidth=.9;c.stroke();
     }
-    const angle=boat.angle+.028*Math.sin(t+i);
-    const level=boat.y+b-y;
+
     for(let j=1;j<=12;j++){
       const prev=soundBoat(index,t-j*.1);
       const drift=Math.min(1,Math.hypot(prev.x-boat.x,prev.y-boat.y)/j);
@@ -447,20 +477,14 @@ export function sailHarborLife(c:C,t:number,night:number){
     c.globalAlpha=1;
     c.translate(boat.x,level);
     vesselWater(c,clubFleet[index],angle,t,night,1.13);
+    c.restore();
+  }
+  fleet.sort((a,b)=>a.level-b.level);
+  for(const {index,boat,level,angle} of fleet){
+    c.save();
+    c.translate(boat.x,level);
     c.scale(1.13,1.13);
     vessel(c,clubFleet[index],angle,t,night);
-    c.restore();
-    box(post-1,fingerEnd-8,2,7,ink);box(post-1,fingerEnd-9,2,2,cream);
-    lamp(c,post,fingerEnd-8,12,night,'amber');
-    c.save();
-    const alpha=c.globalAlpha;
-    for(let j=0;j<7;j++){
-      const drift=Math.sin(t*2.6+i+side+j*1.6);
-      c.globalAlpha=alpha*(1-j/8);
-      box(post-3+2*drift,fingerEnd+2+2*j,6+drift,1.3,'#102d50ad');
-      c.globalAlpha*=night;
-      box(post-2-drift,fingerEnd+2+2*j,4+drift,1,'#ffd582');
-    }
     c.restore();
   }
 }

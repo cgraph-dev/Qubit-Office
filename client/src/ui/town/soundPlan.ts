@@ -76,5 +76,14 @@ export const berths=fingers.flatMap(({x},i)=>[-1,1].map(side=>{
   const y=1314+side*21;
   // Tie the bow and stern to existing rail uprights, away from the footway.
   const posts=[-1,1].map(end=>deckEdge+4+16*Math.round((y+end*17-deckEdge-4)/16));
-  return {i,side,x:x+side*35,y,rail:x+side*(fingerWidth/2-1),posts};
+  return {i,side,x:x+side*35,y,rail:x+side*fingerWidth/2,posts};
 }));
+
+// Fixtures share the pile pitch with jettyPosts. Keep one pitch
+// between a rescue ring and the next line, even at a full marina.
+export const pierFixtures=berths.map(({rail:x,side,posts})=>{
+  const first=deckEdge+4;
+  const last=first+16*Math.floor((fingerEnd-first)/16);
+  const lampY=side<0?posts[1]+16:posts[0]-16;
+  return {x,side,lamps:[first+16,lampY,last],ringY:side<0?last-16:first+48};
+});
