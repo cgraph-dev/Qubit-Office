@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- No vale e no pomar, o calçamento acompanha a direção das trilhas de cascalho e cobre os pés dos bancos do jardim. Novos grupos de árvores acompanham a alameda sul e as curvas do pomar.
 - Na floresta, os visitantes contornam os bancos baixos e sentam diante da fogueira. As duas fogueiras iluminam o chão à noite. Na feira, a passagem de volta fica atrás dos postes, as plataformas ganharam luzes e reflexos de chuva e a sombra da roda-gigante acompanha as cabines.
 - Os caminhos de cascalho agora chegam aos 14 bancos da região da fazenda e da marina sem remendos no piso. As luzes de chão marcam as laterais dos assentos à noite e há flores nas cercas vivas.
 - As trilhas ganharam curvas mais suaves e encontros sem bordas duplicadas. Novos grupos de flores, arbustos e pinheiros acompanham os caminhos da serra e o mirante do lago.
