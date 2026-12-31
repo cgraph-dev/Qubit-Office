@@ -2008,3 +2008,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Residential and parked vehicle lighting
 - [x] Use the residential sprite threshold for the mirror crop and constrain reflection length to the approach. Derive doorway spill from solar elevation. Draw stationary parking rows with the traffic renderer while reserving the active bays.
 - [x] Seven focused suites passed 112 tests. After removing a duplicate test import, parkingPlan passed 23 tests and client/server type checks passed. Captured 54 frames across six views. Inspected selected morning and afternoon shadow pairs, rain, night and mixed traffic frames. Local evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/sunlight.jpg and sunlight.zip.
+
+### Waterfront and campus lighting
+- Replaced fixed ground shading at three commercial wings, three campus fronts, six beach shops and three marina buildings. Sample only above the sill and clip the marina pass to each deck. Allocate the mirror on first visible use.
+- 170 tests passed across eight focused suites. Both TypeScript checks passed. Captured 81 frames and inspected selected views of all nine locations. Local comparisons and PNG archive under ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/frontlight.{jpg,zip}.

@@ -1,3 +1,4 @@
+import { elevationCrop, streetOptics } from './streetOptics';
 import { deckThreshold } from './deckThreshold';
 import { windowFrame } from './windowFrame';
 import { groundPitch } from '../../art/town/projection';
@@ -173,7 +174,6 @@ export function pavilion(c: C, x: number, style:number) {
   const wall = ['#71bdbd','#e09057','#e0e5d7','#9bab76','#efa269','#c18475'][style];
   // Recessed glass end bays behind the shopfront. The same window mask
   // lights the low rental hall, conservatory and occupied upper floors.
-  box(x-extent+3,60,extent*2+3,27,'#33264047');
   for(const left of [x-extent,x+50]){
     const span=extent-50;
     box(left,wingTop,span,77-wingTop,frame);
@@ -764,7 +764,20 @@ export function resortLights():StreetLayer[] {
       left:x-216, top:(y-2*(shopEntry.sill+rise))*groundPitch,
       width:432, height:2*(104+rise)*groundPitch,
     };
-    layers.push({x,y,occluder,paint(c,t,_doors,night=0){
+    // Project the stepped suites and lower wings separately. Palms and
+    // furniture extend beyond the masonry on the same cached sheet.
+    let groundPass:StreetLayer['groundPass'];
+    if(shop!==undefined){
+      const {half,floors,wingTop}=seafront[shop];
+      const tiers=[[0,100,v-wingTop]];
+      for(const [floor,span] of [52,...floors].entries()){
+        const edge=50*span/half;
+        tiers.push([50-edge,50+edge,v+floor*29]);
+      }
+      groundPass=streetOptics(x,y,half*2,0,tiers,()=>spriteFor(shop),0,
+        elevationCrop(half*2,108,v+rise,36));
+    }
+    layers.push({x,y,occluder,groundPass,paint(c,t,_doors,night=0){
       c.save();
       c.translate(x,y);
       c.scale(2,2);

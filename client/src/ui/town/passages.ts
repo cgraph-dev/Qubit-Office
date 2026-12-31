@@ -1,9 +1,8 @@
-import { streetOptics } from './streetOptics';
+import { elevationCrop, streetOptics } from './streetOptics';
 import { groundPitch } from '../../art/town/projection';
 import { commercialLots, passages, tradingRow } from "./commercialPlan";
 import { frontageWidth } from "../../art/town/projection";
 import { ledge } from "../../art/town/roofForms";
-import { grid } from "../../art/town/worldStyle";
 import { roofPlane, returnWall, streetJoin } from './blockDepth';
 import { frontagePalette } from './metropolitan';
 import { tools } from "../../world/render/drawingTools";
@@ -113,6 +112,8 @@ export function passageLayers(): StreetLayer[] {
     }
     return {
       y: y * 2,
+      groundPass:streetOptics(x*2,y*2,w,height,[[0,100,0]],sprite,0,
+        elevationCrop(w,w/2+6,height,28)),
       paint(ctx, t, _open, night = 0) {
         const m = ctx.getTransform(),
           px = x * 2 * m.a + m.e,
@@ -127,8 +128,6 @@ export function passageLayers(): StreetLayer[] {
         ctx.save();
         ctx.translate(x * 2, y * 2);
         ctx.scale(1, m.a / m.d);
-        ctx.fillStyle = grid.shadow;
-        ctx.fillRect(-w + 1, -4, 2 * w + 4, 7);
         const left = -w - 12,
           top = -height * 2;
         ctx.imageSmoothingEnabled = m.a < 2;
@@ -254,8 +253,6 @@ export function tradingGallery(): StreetLayer {
     ctx.save();
     ctx.translate(x,y);
     ctx.scale(1,m.a/m.d);
-    ctx.fillStyle=grid.shadow;
-    ctx.fillRect(1,0,w*2,5);
     ctx.imageSmoothingEnabled=m.a<2;
     paintWindows(ctx,sprite,0,-2*h,w*2,h*2,t,night,undefined,false);
     drawElevation(ctx,sprite,0,-2*h,w*2,h*2);

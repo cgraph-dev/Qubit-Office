@@ -1,3 +1,4 @@
+import { elevationCrop, streetOptics } from './streetOptics';
 import { streetDoor } from './automaticDoor';
 import { cityScale } from '../../art/town/cityScale';
 import { groundPitch } from '../../art/town/projection';
@@ -36,7 +37,6 @@ function elevation({room,half,height}:Site){
   const [ink,trim,brass]=finishes[districtStyle(room)];
   const garden=room==='nursery', dining=room==='cafe';
   const face=garden?'#276462':dining?'#b56548':'#cfa56b';
-  box(2-half,-14,half*2,17,'#16213352');
   function wall(left:number,w:number,rise:number){
     box(left,-rise,w,rise,ink);
     box(left+1,-rise+1,w-2,rise-3,face);
@@ -137,13 +137,16 @@ export function campusBuildings():StreetLayer[]{
     const {x,y,half,height,room}=site;
     const span=counterHalf(room),lamps=span+2;
     const width=2*(half+pad), h=height+2*pad;
-    let sprite:HTMLCanvasElement|undefined;
+    let cached:HTMLCanvasElement|undefined;
+    const shell=()=>cached??=elevation(site);
     return {
       x:x*cityScale.plan,y:y*cityScale.plan,
+      groundPass:streetOptics(x*2,y*2,half*2,height,[[0,100,0]],shell,0,
+        elevationCrop(half*2,width/2,height+pad,2*(site.walk-y))),
       extent:{halfWidth:width,above:2*(height+pad)/groundPitch,below:2*pad/groundPitch},
       signBounds:room==='cafe'?[{x:x*2-14,y:y*2*groundPitch-56,width:28,height:28}]:[],
       paint(c,t,doors,n=0){
-        sprite??=elevation(site);
+        const sprite=shell();
         c.save();
         c.translate(x*2,y*2);
         c.scale(2,2/groundPitch);

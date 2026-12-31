@@ -12,19 +12,36 @@ export function castVector(light:Pick<Light,'progress'|'elevation'>,height:numbe
   return [reach*Math.cos(Math.PI*light.progress),reach*(.42+.28*light.elevation)];
 }
 
-export function streetOptics(x:number,y:number,width:number,h:number,tiers:readonly number[][],
-  sprite:HTMLCanvasElement,pad:number,
-  source?:{left:number; sill:number; width:number; height:number; apron:number}):GroundPass {
-  // Reverse the actual lower elevation once. Ripples sample horizontal
-  // strips of this image, with the brightest reflection against the sill.
+type ElevationCrop = {
+  // Source pixels are independent of plan units and the camera scale.
+  left:number; sill:number; width:number; height:number;
+  apron:number; deckHalf?:number;
+};
+type Sprite = HTMLCanvasElement | (()=>HTMLCanvasElement);
+
+// For 4x elevation caches with a centred facade. Only sample above the
+// threshold, never the padded margins, projected steps or foreground art.
+export function elevationCrop(width:number,origin:number,sill:number,apron:number):ElevationCrop {
+  return {left:4*(origin-width/2),sill:4*sill,width:4*width,height:4*Math.min(30,sill),apron};
+}
+
+function reflectedFace(sprite:Sprite,width:number,pad:number,source?:ElevationCrop){
+  const image=typeof sprite==='function' ? sprite() : sprite;
   const mirror=document.createElement('canvas');
   mirror.width=width;
   mirror.height=30;
   const g=mirror.getContext('2d')!;
   g.translate(0,30);
   g.scale(1,-1);
-  if(source)g.drawImage(sprite,source.left,source.sill-source.height,source.width,source.height,0,0,width,30);
-  else g.drawImage(sprite,pad,sprite.height-pad-30,width,30,0,0,width,30);
+  if(source)g.drawImage(image,source.left,source.sill-source.height,source.width,source.height,0,0,width,30);
+  else g.drawImage(image,pad,image.height-pad-30,width,30,0,0,width,30);
+  return mirror;
+}
+
+export function streetOptics(x:number,y:number,width:number,h:number,tiers:readonly number[][],
+  sprite:Sprite,pad:number,source?:ElevationCrop):GroundPass {
+  // Avoid allocating off-screen shop elevations during map construction.
+  let mirror:HTMLCanvasElement|undefined;
   const apron=source?.apron??40;
   // Keep the outside corners transparent. A continuous opaque backing
   // would leave a rectangular patch under stepped or recessed elevations.
@@ -34,6 +51,11 @@ export function streetOptics(x:number,y:number,width:number,h:number,tiers:reado
        py+62*m.d<0||py-64*m.d>c.canvas.height)return;
     c.save();
     c.translate(x,y);
+    if(source?.deckHalf!==undefined){
+      c.beginPath();
+      c.rect(-source.deckHalf,-18,source.deckHalf*2,18+apron);
+      c.clip();
+    }
     if(light.power>.01){
       c.beginPath();
       for(const [a,b,rise] of tiers){
@@ -60,12 +82,14 @@ export function streetOptics(x:number,y:number,width:number,h:number,tiers:reado
     c.fillRect(-width*.94,-2,width*1.88,12);
     const dusk=1-Math.min(1,light.elevation*6);
     if(m.a>.23){
+      mirror??=reflectedFace(sprite,width,pad,source);
       const stretch=Math.min(1.26,(apron-2)/30);
-      const spill=c.createRadialGradient(0,4,0,0,4,24);
+      const radius=Math.min(24,width*.75,apron-4);
+      const spill=c.createRadialGradient(0,4,0,0,4,radius);
       spill.addColorStop(0,'#ffb551');spill.addColorStop(1,'#ffcd7000');
       c.globalCompositeOperation='screen';
       c.globalAlpha=.35*dusk;
-      c.fillStyle=spill;c.fillRect(-24,0,48,Math.min(28,apron));
+      c.fillStyle=spill;c.fillRect(-radius,0,2*radius,radius+4);
       c.globalCompositeOperation='source-over';
       for(let j=0;j<(rain?30:10);j+=2){
         c.globalAlpha=rain ? .58*(1-j/30)**1.15:(.11+.08*dusk)*(1-j/10);

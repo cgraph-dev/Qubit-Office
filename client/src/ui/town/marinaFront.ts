@@ -1,3 +1,4 @@
+import { elevationCrop, streetOptics } from './streetOptics';
 import { streetDoor } from './automaticDoor';
 import { roofGallery } from './blockDepth';
 import { tools } from '../../world/render/drawingTools';
@@ -62,7 +63,6 @@ function clubhouse(c:C,{kind,half}:Club,time:number,night:number,open:number){
   const color=trim[kind];
   const high=kind==='sailing';
   const roof=high?-40:-23;
-  box(-half+2,-17,2*half+2,22,'#1c203c59');
   box(-half,roof,half*2,-roof,ink);
   for(let y=roof+1;y<-2;y+=3){
     box(1-half,y,half*2-2,2.8,high?'#d9b786':'#dd945f');
@@ -150,9 +150,28 @@ function clubhouse(c:C,{kind,half}:Club,time:number,night:number,open:number){
   for(let i=0;i<8;i++)box(-half+i*half/4,-22,half/4,3,i%2?cream:color);
 }
 
+// Sample the counter, door and striped valance once. The live door and
+// glass animation continue to render independently above the timber deck.
+function deckLight(site:Club){
+  const width=2*site.half;
+  const crop=elevationCrop(width,site.half,30,34);
+  const lower=()=>{
+    const tile=document.createElement('canvas');
+    tile.width=crop.width;
+    tile.height=crop.height;
+    const c=tile.getContext('2d')!;
+    c.scale(4,4);
+    c.translate(site.half,30);
+    clubhouse(c,site,0,0,0);
+    return tile;
+  };
+  return streetOptics(site.x*2,site.face*2,width,site.kind==='sailing'?63:34,
+    [[0,100,0]],lower,0,{...crop,deckHalf:site.aisle*2});
+}
+
 export function marinaFronts():StreetLayer[]{
   return clubDecks.map(site=>({
-    x:site.x*2,y:site.face*2,
+    x:site.x*2,y:site.face*2,groundPass:deckLight(site),
     extent:{halfWidth:2*(site.half+4),above:site.kind==='sailing'?148:84,below:12},
     paint(c,t,doors,n=0){
       c.save();
