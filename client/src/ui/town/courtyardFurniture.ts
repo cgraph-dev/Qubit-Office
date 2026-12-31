@@ -10,7 +10,6 @@ import { groundPitch } from '../../art/town/projection';
 import { furnitureSprites } from '../../art';
 import type { FurnitureKind } from '../../art/api';
 import { tools } from '../../world/render/drawingTools';
-import { bed, seat } from '../../art/town/horticulture';
 import { lotFloor } from '../../art/town/surfaces';
 import { lamp } from './lamplight';
 import type { StreetLayer } from './frontage';
@@ -18,7 +17,7 @@ import { campusTables, readingSeats, studySeats, cafeSeats } from './expansion';
 import { gable, ledge } from '../../art/town/roofForms';
 import { basin } from './fountain';
 import { sidewalkStone } from './streetMaterials';
-import { streetProp } from './streetProps';
+import { fixture, streetBed, streetBench, streetTree } from './streetFurniture';
 
 type C = CanvasRenderingContext2D;
 
@@ -29,13 +28,6 @@ export function furnish(c:C,kind:FurnitureKind,x:number,y:number,variant?:string
   const scale=Math.min(.5,maxHeight/canvas.height);
   const w=canvas.width*scale,h=canvas.height*scale;
   c.drawImage(canvas,x-w/2,y-h,w,h);
-}
-// Ground furniture shares the paving bond. Only the feet touch the ground,
-// so the shade must not fill the empty space between chairs or planters.
-function contact(c:C,x:number,y:number,half:number){
-  const {oval}=tools(c);
-  oval(x+.7,y,half,1.35,'#31253c33');
-  oval(x,y,half*.74,.72,'#211d384d');
 }
 type TableStyle='plain'|'coffee'|'red'|'blue';
 
@@ -197,49 +189,47 @@ function kiosk(cx:number,base:number,trim:string,scale=2):StreetLayer {
   },[-13,12],-19.35);
 }
 export function courtyardFurniture(c:C) {
-  // Planted quadrangles stop six units short of the through walks.
-  // The school steps and the reading seats share one central promenade.
-  for(const [x] of studySeats) {
-    const y=652,h=25;
-    lotFloor(c,'grass',x-17,y,34,h,7);
-    const tree=streetProp('tree',x,y);
-    const foot=y+h-7;
-    const size=Math.min(1,(foot-646)/tree.height);
-    c.drawImage(tree.canvas,x-tree.ax*size,foot-tree.ay*size,tree.width*size,tree.height*size);
-    for(const dx of [-9,9])contact(c,x+dx,595,4.2);
-  }
+  for(const [x] of studySeats)lotFloor(c,'grass',x-17,652,34,25,7);
   for(const [x] of cafeSeats){
-    // Each café lot has two seating bays. The shared HQ-scale tables keep a
-    // readable walking aisle while removing the previous one-table void.
     lotFloor(c,'grass',x-27,399,54,40,7);
     lotFloor(c,'grass',x-27,470,54,44,6);
-    const tree=streetProp('tree',x,480);
-    c.drawImage(tree.canvas,x-tree.ax,482-tree.ay,tree.width,tree.height);
   }
-  for(const x of [3726,3786])bed(c,x-20,496,40,x<3756?2:1);
+}
+
+// Only the turf belongs to the ground cache. A visitor on the crosswalk
+// behind a reading bay must pass behind its shelves and both supports.
+export function gardenFurniture():StreetLayer[]{
+  const layers:StreetLayer[]=[];
+  for(const x of [3726,3786])layers.push(streetBed(x-20,496,40,x<3756?2:1));
   for(const [x,y] of cafeSeats){
-    const tree=streetProp('tree',x,y);
-    c.drawImage(tree.canvas,x-tree.ax,y-14-tree.ay,tree.width,tree.height);
-    bed(c,x-10,490,20,1);
+    layers.push(streetTree(x,y-14,1,y),streetTree(x,493,.72,480),streetBed(x-10,511,20,1));
   }
   for(const [x,y] of studySeats){
-    // Separate the shelves, seated visitors and planters from all three aisles.
-    // Weatherproof reading bays. The seat and lamp remain on the
-    // south edge and the clear aisle at y=604 runs behind the shelves.
-    contact(c,x,y-9,11);
-    for(const d of [-11,9]){
-      const {box}=tools(c);
-      box(x+d,y-24,2,18,'#4e3241');
-      box(x+d,y-24,.7,17,'#e6a759');
-    }
-    furnish(c,'bookshelf',x,y-9);
-    ledge(c,x-12,y-22,24,6,'#176077','#ffd486');
-    bed(c,x-14,672,28,2);
-    for(const dx of [-9,9]) furnish(c,'plant_tall',x+dx,595,'bonsai');
+    layers.push(streetTree(x,667,.52,652),
+      streetBed(x-16,675,9,2),streetBed(x+7,675,9,2),
+      fixture('shelved',x,y-6,16,30,g=>{
+        const {box}=tools(g);
+        for(const d of [-11,9]){
+          box(d,-21,2,21,'#4e3241');
+          box(d,-21,.7,20,'#e6a759');
+        }
+        furnish(g,'bookshelf',0,-3);
+        ledge(g,-12,-20,26,6,'#176077','#ffd486');
+      }));
+    for(const dx of [-9,9])layers.push(fixture('bonsai',x+dx,595,12,30,
+      g=>furnish(g,'plant_tall',0,0,'bonsai')));
   }
-  bed(c,3062,603,12,2);
-  bed(c,3110,602,14,1);
-  for(const x of [3140,3179])seat(c,x,615,'grove');
+  for(const [x,y] of readingSeats){
+    layers.push(fixture('books',x,y-14,16,30,g=>furnish(g,'bookshelf',0,0)),
+      streetBed(x-14,y+30,28,1));
+  }
+  layers.push(streetBed(3062,603,12,2),streetBed(3110,602,14,1),
+    streetBench(3140,615),streetBench(3179,615));
+  for(const x of [1410,1518]){
+    layers.push(streetBed(x-27,241,54,1));
+    for(const dx of [-35,11])layers.push(streetBed(x+dx,344,24,1));
+  }
+  return layers;
 }
 
 // Quiet gardens on the old farm block. The central arcade and both ends
@@ -253,8 +243,6 @@ export function neighborhoodSquare(c:C) {
     c.roundRect(x-38,245,76,86,9);
     c.rect(x-6,329,12,25);
     c.fill();
-    bed(c,x-27,241,54,1);
-    for(const dx of [-35,11])bed(c,x+dx,344,24,1);
     if(x===1518) basin(c,x,272);
     grove(c,x-45,218,x+45,239);
     for(const dx of [-38,38]){
@@ -272,23 +260,21 @@ export function readingLights(): StreetLayer[] {
   const bulb = sprite.rects?.glow;
   const rows = [...readingSeats,...studySeats,...cafeSeats];
   return rows.map(([seat,y],i)=>{
-    const x = 2*(seat+(i%2 ? 12 : -12)), feet = y*2;
+    const offset=i>=readingSeats.length && i<readingSeats.length+studySeats.length?16:12;
+    const x = 2*(seat+(i%2 ? offset : -offset)), feet = y*2;
     const left = x-sprite.ax, top = feet-sprite.ay;
     return {
       x, y:feet,
+      ...streetCover(left+sprite.canvas.width/2,feet,sprite.canvas.width,sprite.ay,
+        sprite.canvas.height-sprite.ay,()=>sprite.canvas),
+      groundPass:shelterOptics(left+sprite.canvas.width/2,feet,sprite.canvas.width,
+        sprite.ay,8,()=>sprite.canvas,sprite.canvas.height-sprite.ay),
       paint(c){ c.drawImage(sprite.canvas,left,top); },
       glow(c,_time,night){
         if(bulb) lamp(c,left+bulb.x+bulb.w/2,top+bulb.y+bulb.h/2,32,night);
       },
     };
   });
-}
-
-export function readingTerrace(c:C) {
-  for(const [x,y] of readingSeats){
-    furnish(c,'bookshelf',x,y-14);
-    bed(c,x-14,y+30,28,1);
-  }
 }
 
 // Leave the theatre's east promenade and the police zebra landing unobstructed.
@@ -301,7 +287,7 @@ export function civicPockets(c:C):StreetLayer[] {
   lotFloor(c,'grass',366,156,37,33,6);
   hedge(c,400,171,400,187);
   gardenFence(c,368,401,160);
-  bed(c,375,186,22,1);
+  layers.push(streetBed(375,186,22,1));
   // Keep the ticket counter on axis with the gate. The two paths past
   // the garden meet again on the north side of the tunnel mouth.
   for(const x of [365,395]){
@@ -309,14 +295,14 @@ export function civicPockets(c:C):StreetLayer[] {
     hedge(c,x+1,251,x+12,251);
     gardenFence(c,x+1,x+12,257);
   }
-  seat(c,386,170);
+  layers.push(streetBench(386,170));
   layers.push(
     kiosk(387,214,'#a43548',1.24),
     kiosk(1410,277,'#386f79'),
     kiosk(3092,585,'#c45544'),
   );
 
-  bed(c,1050,239,9,2);
+  layers.push(streetBed(1050,239,9,2));
   const {box,oval}=tools(c);
   for(const y of [261,272]){
     oval(1054,y,4,1.6,'#28263555');

@@ -65,3 +65,17 @@ it('keeps table feet and both chairs off the campus routes',()=>{
     expect(table.groundPass).toBeTypeOf('function');
   }
 });
+
+it('matches street seats and flowers to their actual world footprints',async()=>{
+  const {streetBench,streetBed}=await import('./streetFurniture');
+  for(const half of [15,19]){
+    const seat=streetBench(5392,616,'coast',half,1);
+    expect(seat.extent).toEqual({halfWidth:half+1,above:17,below:3});
+    expect(seat.occluder!.top).toBeCloseTo((616-17)*groundPitch);
+    expect(seat.groundPass).toBeTypeOf('function');
+  }
+  const planter=streetBed(3706,496,40,2);
+  expect([planter.x,planter.y]).toEqual([7452,992]);
+  expect(planter.occluder!.width).toBe(88);
+  expect(planter.occluder!.top).toBeCloseTo((496-18)*2*groundPitch);
+});

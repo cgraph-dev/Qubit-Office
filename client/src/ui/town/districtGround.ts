@@ -24,7 +24,7 @@ import { roadspec, markings } from './roadProfiles';
 import { paintCycleways } from './cycleways';
 import { paintCircle, terminalCircle } from './precinctCircle';
 import { paintSurface, streetSurface } from './sidewalks';
-import { docks, pierCenters, quayFurniture, marinaSpans, islandSeat } from './marinaPlan';
+import { docks, pierCenters, quayFurniture, marinaSpans, quaySeats } from './marinaPlan';
 import { sportsBays } from './tennis';
 import { pierLantern, bridges, jetty, waterFeatures } from './gardenWater';
 import { enamel } from './facadeGlass';
@@ -33,10 +33,11 @@ import { silhouette } from '../../art/town/silhouette';
 import { streetProp } from './streetProps';
 import {basin,fountainLayer} from './fountain';
 import { resort, resortLights } from './resort';
-import { courtyardLayers, courtyardFurniture, furnish, readingLights, readingTerrace } from './courtyardFurniture';
+import { courtyardLayers, courtyardFurniture, furnish, readingLights, gardenFurniture } from './courtyardFurniture';
 import { groundFinish, lotFloor } from '../../art/town/surfaces';
 import { tools } from '../../world/render/drawingTools';
-import { bed, seat } from '../../art/town/horticulture';
+import { streetTree, streetBench, streetBed } from './streetFurniture';
+import { bed } from '../../art/town/horticulture';
 import { gardenPavilions } from './gardenPavilions';
 import { strokeStadiumRoads, parkingRows, gardenEntries, campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, districtCoast, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
@@ -74,6 +75,18 @@ export function resortBoardwalk(c:C){
 export function districtGround(layers: StreetLayer[]) {
   // The awning, trays and feet share one sort point with passing agents.
   for(const counter of marketCounters)layers.push(stallLayer(counter));
+  // The interactive seats on the island and four decks are drawn once
+  // by harbor. Keep trees and planters in that same sorted street queue.
+  layers.push(...gardenFurniture());
+  for(const [x] of quaySeats)for(const d of [-1,1])layers.push(streetBed(x+d*23-6,312,12,2));
+  for(const x of [3429,3450,3590])layers.push(streetTree(x,232,x===3450?.72:.93));
+  for(const {x,index,left,right} of quayFurniture){
+    layers.push(index%3===1?streetBench(x,316):index%3===2?
+      streetBed(x-11,316,22,index%2):streetTree(x,316,.68));
+    if(x+22<right && left===3328 && Math.abs(x+11-3500)>20 &&
+       !pierCenters.some(u=>Math.abs(u-x-11)<21))
+      layers.push(streetBed(x,183,22,x%3));
+  }
   layers.push(...courtyardLayers(), ...gardenPavilions(), ...campusBuildings(), ...readingLights(), fountainLayer(402,-288), fountainLayer(2992,416), ...resortLights(), ...waterFeatures(), ...marinaFronts());
   // Bake just the shrine and its paths. The coast and boulevards stay vector.
   const tile = document.createElement('canvas');
@@ -310,7 +323,6 @@ export function districtGround(layers: StreetLayer[]) {
       hedge(c,x,y+h-4,x+w,y+h-4);
       grove(c,x,y,x+w,y+h-6);
     }
-    readingTerrace(c);
     // A continuous stone bond through the gates. The narrow centre aisle
     // passes between the castle and cemetery without covering their facades.
     c.save();
@@ -609,18 +621,6 @@ export function districtGround(layers: StreetLayer[]) {
       box(2501+side*9,y-side*10,16,1,'#fff2cd');
       box(2509+side*20,y-7,2,14,'#efb651');
     }
-    // Keep the entire y=328 walking axis free of furniture.
-    for(const {x,index,left,right} of quayFurniture){
-      if(index%3===1) seat(c,x,316);
-      else if(index%3===2) bed(c,x-11,316,22,index%2);
-      else {
-        const {canvas,width,height,ax,ay}=streetProp('tree',x,316);
-        c.drawImage(canvas,x-ax*.68,316-ay*.68,width*.68,height*.68);
-      }
-      if(x+22<right && left===3328 && Math.abs(x+11-3500)>20 &&
-         !pierCenters.some(u=>Math.abs(u-x-11)<21))
-        bed(c,x,183,22,x%3);
-    }
     // Timber quay ties the floating fingers into a single landing per
     // basin. The shore walk stays on stone, above the waterline.
     for(const {piers,club} of docks){
@@ -656,14 +656,8 @@ export function districtGround(layers: StreetLayer[]) {
     oval(3512,229,102,26,'#dca969');
     oval(3512,228,99,24,'#ffde99');
     oval(3512,227,96,23,'#759553');
-    for(const x of [3429,3450,3590]){
-      const {canvas,width,height,ax,ay}=streetProp('tree',x,232);
-      const scale=x===3450 ? .72 : .93;
-      c.drawImage(canvas,x-ax*scale,232-ay*scale,width*scale,height*scale);
-    }
     jetty(c,3500,173,221,18);
     lotFloor(c,'hearth',3460,219,104,30,4);
-    seat(c,...islandSeat,'coast');
     oval(3538,243,25,4,'#221b3955');
     // Lower the kerb through each crossing. The landing spans the same
     // envelope as the pedestrian reservation, including the airport ramps.

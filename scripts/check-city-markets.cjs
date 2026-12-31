@@ -22,6 +22,8 @@ window.marketCheck??={
     Object.assign(me,walker(2*x,2*y,me.seed));
     dirty=true;
   },
+  bench(x,y){return benches.findIndex(([u,v])=>u===2*x&&v===2*y);},
+  sitting(i){return seat?.bench===benches[i]&&!me.route.length;},
   state(){ return [me.x/2,me.y/2,me.route.length]; }
 };
 `;
@@ -53,6 +55,42 @@ window.marketCheck??={
       await p.waitForTimeout(300);
       return scale;
     };
+    if(process.argv.includes('--gardens')){
+      for(const [name,x,y] of [['shelf',3388,622],['flower',3726,496],['tree',3676,493],['deck',2696,308]]){
+        await aim(x,y,2.4);
+        for(const [side,v] of [['behind',y-4],['front',y+6]]){
+          await p.evaluate(([x,v])=>marketCheck.pose(x,v),[x,v]);
+          await p.waitForTimeout(500);
+          await shot(name+'-'+side);
+        }
+      }
+      await aim(3388,611,2.4);
+      assert(await p.evaluate(()=>marketCheck.walk(3368,604,3408)));
+      await p.waitForFunction(()=>marketCheck.state()[0]>=3385);
+      await shot('shelf-crossing');
+      await p.waitForFunction(()=>!marketCheck.state()[2]);
+      const state=await p.evaluate(()=>marketCheck.state());
+      assert(Math.hypot(state[0]-3408,state[1]-604)<2);
+      console.log('Reading walk',state);
+      for(const [name,x,y,approach] of [['school',3388,628,644],['marina',2696,308,320],['island',3476,232,244]]){
+        await aim(x,y,2.4);
+        const i=await p.evaluate(([x,y,v])=>{
+          marketCheck.pose(x,v);
+          return marketCheck.bench(x,y);
+        },[x,y,approach]);
+        assert(i>=0);
+        const button=p.locator('[data-bench="'+i+'"]');
+        await button.click({timeout:5000});
+        await p.waitForFunction(i=>marketCheck.sitting(i),i,{timeout:10000});
+        const arrival=await p.evaluate(()=>marketCheck.state());
+        assert(Math.hypot(arrival[0]-x,arrival[1]-y)<2);
+        console.log(name,i,arrival);
+        await p.waitForTimeout(1000);
+        await shot('seated-'+name);
+      }
+      assert.deepEqual(errors,[]);
+      return;
+    }
     if(process.argv.includes('--courts')){
       for(const [name,x,y] of [
         ['table',3713,480],['cafe',3756,452],['bell',2871,524],['shelter',206,283],

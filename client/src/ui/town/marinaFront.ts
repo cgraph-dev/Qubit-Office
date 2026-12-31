@@ -3,7 +3,6 @@ import { elevationCrop, streetOptics } from './streetOptics';
 import { streetDoor } from './automaticDoor';
 import { roofGallery } from './blockDepth';
 import { tools } from '../../world/render/drawingTools';
-import { bed, seat } from '../../art/town/horticulture';
 import { gable, ledge } from '../../art/town/roofForms';
 import { shopWindow, sconce } from './facadeGlass';
 import { lamp } from './lamplight';
@@ -54,8 +53,6 @@ export function marinaDecks(c:C){
   }
   for(const [x,y] of quaySeats){
     deck(x,y-15,33,325);
-    seat(c,x,y,'coast');
-    for(const d of [-1,1]) bed(c,x+d*23-6,312,12,2);
   }
 }
 

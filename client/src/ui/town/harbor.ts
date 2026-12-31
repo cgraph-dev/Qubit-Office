@@ -49,7 +49,7 @@ import { parkingRows, transferGate, lookoutWalk, campusWalks, estateWalks, zooLi
 import { districtGround, resortBoardwalk } from './districtGround';
 import { exteriorDistrict } from '../../art/town/exteriorPlans';
 import {track} from './streetTrack';
-import { settledPaint } from './settledPaint';
+import { streetBench } from './streetFurniture';
 import { facadeHeight } from '../../art/town/projection';
 import type { Lane, Lot } from '../../world/town/catalog';
 import { cottages, residences, terracePaths } from './residential';
@@ -65,7 +65,6 @@ import { fairBays, ridgeBenches, ridgePaths } from './ridge';
 import { excludeTraffic } from './pavement';
 import { rimNorth, headlands, margin, fairLayers, ridgeLife } from './headlands';
 import { turnSignal, type StreetVehicle } from './vehicles';
-import { seat } from '../../art/town/horticulture';
 import { traffic } from './yielding';
 import { orchard, alpineLife, gondolas } from "./ridgeWildlife";
 import { cascade, springSite } from './highlands';
@@ -827,8 +826,7 @@ function* buildHarbor() {
     const [x,y]=bench;
     const finish = district(x / 2, y / 2);
     const {half}=benchGeometry(bench);
-    const stamp = settledPaint(x-half-1, y-17, 2*half+3, 20, c => seat(c, x, y, finish, half));
-    layers.push({ x, y, paint: (c) => stamp(c) });
+    layers.push(streetBench(x,y,finish,half,1));
   }
   const paintSound=yield* buildSailHarbor(layers);
   const {paintSummit,saddleTrees}=yield* buildSummit(layers);

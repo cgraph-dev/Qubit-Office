@@ -12,7 +12,8 @@ import { shopWindow, displayGlazing } from './facadeGlass';
 import { lamp } from './lamplight';
 import type { StreetLayer } from './frontage';
 import { tools } from '../../world/render/drawingTools';
-import { bed, seat } from '../../art/town/horticulture';
+import { streetBed, streetBench } from './streetFurniture';
+import { bed } from '../../art/town/horticulture';
 import { lotFloor } from '../../art/town/surfaces';
 import { ledge, cupola } from '../../art/town/roofForms';
 import { roofFixture, roofPlane, returnWall, streetJoin } from './blockDepth';
@@ -198,8 +199,8 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   hedge(c,194,419,194,446);
   hedge(c,254,419,254,446);
   gatedFront(c,192,256,466,224,13);
-  seat(c,224,459,'hearth');
-  for(const u of [195,242])bed(c,u,460,11,1);
+  layers.push(streetBench(224,459,'hearth'));
+  for(const u of [195,242])layers.push(streetBed(u,460,11,1));
   butterflies(247,456);
   // Old campus grounds, a clock pavilion and a stepped reading terrace.
   c.save();
@@ -272,7 +273,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     }
     ledge(c,u,61,23,2,'#996142','#ffcd88');
   }
-  for(const x of [621,657])seat(c,x,99,'coast');
+  for(const x of [621,657])layers.push(streetBench(x,99,'coast'));
   for(const x of [621,657])live(x,77,[[0,-3,15,.72]],(g,t)=>{
     const {box,oval}=tools(g);
     oval(0,2,7,2,'#39243255');
@@ -304,10 +305,10 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   gatedFront(c,1041,1107,416,1074,9);
   for(const x of [1058,1090]){
 
-    bed(c,x-8,409,16,x===1058?2:1);
+    layers.push(streetBed(x-8,409,16,x===1058?2:1));
     butterflies(x,410);
   }
-  seat(c,1074,397,'hearth');
+  layers.push(streetBench(1074,397,'hearth'));
   koiBridge(c);
   const {x:cx,y:cy,rail}=pond;
   for(const d of [-1,1]){
@@ -336,7 +337,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     for(const side of [-1,1]){
       const left=x+(side<0?-24:10);
       gardenFence(c,left,left+14,y+8);
-      bed(c,left,y+5,14,side===1?2:3);
+      layers.push(streetBed(left,y+5,14,side===1?2:3));
     }
   }
   for(const {left,gate,right} of orchardCourts){
@@ -374,7 +375,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       }
       hedge(c,a+4,572,b-4,572);
       gardenFence(c,a,b,581);
-      bed(c,a+5,579,b-a-10,a<gate?2:1);
+      layers.push(streetBed(a+5,579,b-a-10,a<gate?2:1));
       butterflies(x,575);
     }
   }
@@ -398,12 +399,12 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     for(const fraction of [.17,.5,.83]){
       const u=Math.round(x+w*fraction);
 
-      bed(c,u-11,91,22,fraction===.5?1:2);
+      layers.push(streetBed(u-11,91,22,fraction===.5?1:2));
     }
     butterflies(x+w/2,80);
   }
   for(const x of theatreSeats){
-    seat(c,x,131);
+    layers.push(streetBench(x,131));
   }
   // Bollards sit in the planting strip on the promenade side of each turn.
   for(const x of [258,350]){
@@ -432,7 +433,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
         oval(u+Math.sin(p*5+u),-12-7*p,.55+p,.9+p,'rgba(255,255,255,'+(.88*(1-p))+')');
       }
     });
-    bed(c,x-13,446,26,2);
+    layers.push(streetBed(x-13,446,26,2));
   }
   return layers;
 }
