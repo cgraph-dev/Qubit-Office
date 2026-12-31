@@ -2164,3 +2164,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - The east quay now meets both paved aisles. Timber starts at the bank. The farm ramp spans both walking columns, with hedges outside the edging and six light posts across the two entrances. The life ring faces the pool clear of the flag.
 - 305 tests in 23 focused suites passed. After trim and ring adjustments, 90 tests in five affected suites, TypeScript and the client build passed. Local port 4747 matched the staged index and all 85 assets.
 - Reviewed close-ups of the east pier and farm approach by day and night. Earlier day, current day and current night at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/farmComparison.jpg. Local evidence only.
+
+### Farm market and mill orchards
+- Linked the northern trail and mill walk to four grid-aligned stall positions. The deck faces a separate through path. Eleven fruit trees use the same crown and fruit artwork as the city orchards. Animated wing shadows stay on the mill walls. The planted cycle divider stops before the walking transfer.
+- The initial 25 focused suites passed 339 tests. The new lamp spacing check caught two more crowded positions near the west mill. Removed the redundant lamps. Final five affected suites passed 68 tests, TypeScript and the client build passed. Local port 4747 matched the index and all 85 assets.
+- Reviewed the west atlas by day and night. Comparison at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/orchComparison.jpg shows earlier day, current day and current night. No release verdict.

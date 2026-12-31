@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Uma nova trilha liga o norte da fazenda às quatro bancas, agora com um piso de madeira e passagem livre. Os moinhos ganharam pomares cercados, insetos animados, janelas iluminadas e sombras das pás. Um canteiro separa a ciclovia da trilha sem fechar o cruzamento.
 - Os dois corredores do mercado agora dão acesso direto ao píer leste. A passagem para a fazenda ganhou uma rampa de madeira, cercas vivas e luzes de orientação. A boia salva-vidas fica do lado oposto à bandeira.
 - Uma passarela liga a marina ao corredor do mercado sem desvio pela rua. O canteiro entre os píeres deixa a passagem livre. As quatro luminárias dos tanques ficam presas ao cais e refletem na água à noite.
 - As passarelas da balsa acompanham o movimento do barco. As luzes indicam o sentido do embarque e do desembarque. No cais, luzes embutidas avisam quando o carrinho se aproxima. O mirante do farol ganhou iluminação e guarda-corpo.
