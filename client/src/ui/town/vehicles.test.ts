@@ -28,3 +28,22 @@ it('culls distant vehicles without losing partial sprites or changing the runnin
   expect(streetTraffic(cars,buses)).toHaveLength(8);
   expect([...cars,...buses]).toEqual(vehicles);
 });
+
+it('retains the headlight cone and wet reflection when the body has left the viewport',()=>{
+  const view={left:0,right:100,top:0,bottom:100};
+  const bus={x:-80,y:50,index:1,angle:0,model:5,braking:false};
+  const passing={...bus,x:50,y:-63};
+  expect(streetTraffic([bus,passing],[],view)).toEqual([]);
+  expect(streetTraffic([bus],[],{...view,lit:true})).toEqual([bus]);
+  expect(streetTraffic([passing],[],{...view,wet:true})).toEqual([passing]);
+});
+
+it('keeps projected headlights on the cached vehicle axis through both mirrored turns',async()=>{
+  const {vehicleBearing,fleetArt}=await import('./vehicles');
+  for(let i=-720;i<=720;i++){
+    const a=i*Math.PI/360;
+    const b=vehicleBearing(a);
+    expect(Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))).toBeLessThanOrEqual(Math.PI/fleetArt.headings+1e-8);
+    expect(Math.sin(b*fleetArt.headings)).toBeCloseTo(0);
+  }
+});

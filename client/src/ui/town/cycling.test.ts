@@ -77,3 +77,20 @@ it('rides north and south beside the farm but walks through the orchard junction
   expect(route.slice(-2)).toEqual([1736,2336]);
   expect(route.some((x,i)=>i%2===0&&x===1688&&route[i+1]===1912)).toBe(true);
 });
+
+it('projects both tire contacts and the tracked saddle on the same axis in four directions',async()=>{
+  const {bikePose}=await import('./bicycleArt');
+  const {cyclistFeet}=await import('./cycling');
+  const {groundPitch}=await import('../../art/town/projection');
+  for(const vertical of [false,true])for(const dir of [-1,1])for(const ride of [true,false]){
+    const p={x:125,y:188,rider:2,vertical,dir,ride,pedal:1};
+    const {front,rear,seat}=bikePose(p);
+    expect(front.x-rear.x).toBeCloseTo(vertical?0:18*dir);
+    expect((front.y-rear.y)/groundPitch).toBeCloseTo(vertical?18*dir:0);
+    const target=cyclistFeet(p);
+    expect(target.x-p.x).toBeCloseTo(seat.x);
+    expect((target.y-p.y)*groundPitch).toBeCloseTo(seat.y);
+    if(ride && vertical)expect(seat.x).toBeCloseTo(0);
+    if(!ride)expect(seat.y).toBe(0);
+  }
+});

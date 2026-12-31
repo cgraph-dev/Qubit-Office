@@ -683,6 +683,19 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
                 frames[name+'-'+(sky||'motion')]=canvas.toDataURL();
               }
             }
+            if(name==='rider'){
+              const seen=new Set();
+              for(let sec=1;sec<2400 && seen.size<6;sec+=.25){
+                for(const r of city.cyclists(sec)){
+                  const key=r.ride?(r.vertical?r.dir>0?'south':'north':r.dir>0?'east':'west'):r.vertical?'walkNS':'walkEW';
+                  if(seen.has(key))continue;
+                  seen.add(key);
+                  c.reset();paint(r.x/2,r.y/2,sec,'none',hour,6,false,label==='night'?'rain':'');
+                  frames[name+'-'+key+'-'+label]=canvas.toDataURL();
+                }
+              }
+              if(seen.size!==6)throw Error('Missing bike views '+[...seen]);
+            }
             if(name==='farmRide' && label==='day'){
               for(let sec=0;sec<1200;sec+=.25){
                 if(!city.cyclists(sec).some(r=>r.ride && r.vertical && r.x===1688 && Math.abs(r.y-1912)<12))continue;

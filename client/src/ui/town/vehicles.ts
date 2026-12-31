@@ -397,8 +397,18 @@ function modelScale(model: number) {
   return model === 5 ? .32 : model === 8 ? .36 : model === 9 ? .31 : .29;
 }
 
+// Sprite caching snaps the bearing before mirroring. Use the same axis
+// for tyre shadows, waterline and beams, especially on tight curves.
+function spriteStep(angle:number){
+  return Math.round(Math.asin(Math.sin(angle)) * ((2 * bearings) / Math.PI));
+}
+export function vehicleBearing(angle:number){
+  const theta=spriteStep(angle)*Math.PI/(2*bearings);
+  return Math.cos(angle)<0?Math.PI-theta:theta;
+}
+
 export function roadVehicle(c: C, k: number, angle: number, phase: number, braking: boolean, city = false, signal = 0, seats = 0) {
-  const step = Math.round(Math.asin(Math.sin(angle)) * ((2 * bearings) / Math.PI));
+  const step = spriteStep(angle);
   const key = (k * 4 + Number(city) * 2 + Number(braking)) * (2 * bearings + 1) + step + bearings;
   let sprite = sprites.get(key);
   if (!sprite) {
@@ -458,7 +468,7 @@ export type StreetVehicle = {
   distance?: number;
 };
 
-type View = { left: number; top: number; right: number; bottom: number };
+type View = { left: number; top: number; right: number; bottom: number; lit?:boolean; wet?:boolean };
 
 type Rider = {x:number; y:number; cyclist:Cyclist};
 export function streetTraffic(cars:StreetVehicle[], scheduled:StreetVehicle[], view?:View): StreetVehicle[];
@@ -469,10 +479,13 @@ export function streetTraffic(cars: StreetVehicle[], scheduled: StreetVehicle[],
   // Never cull the simulation or the fleet published to venue windows.
   const fleet: (StreetVehicle|Rider)[] = cars.concat(scheduled);
   for(const cyclist of cyclists ?? []) fleet.push({x:cyclist.x,y:cyclist.y,cyclist});
-  const visible = view ? fleet.filter(v =>
-    v.x + 58 >= view.left && v.x - 58 <= view.right &&
-    v.y + 55 >= view.top && v.y - 75 <= view.bottom
-  ) : fleet;
+  const visible = view ? fleet.filter(v => {
+    const beam=view.lit && !('cyclist' in v) && !v.parked;
+    const horizontal=beam?94:58;
+    const south=beam?82:view.wet?76:55;
+    return v.x+horizontal>=view.left && v.x-horizontal<=view.right &&
+      v.y+south>=view.top && v.y-(beam?82:75)<=view.bottom;
+  }) : fleet;
   return visible.sort((a, b) => a.y - b.y);
 }
 
@@ -500,7 +513,7 @@ export function fleetLight(hour:number,wet=currentWeather()==='rain'){
 }
 
 export function paintVehicle(c: C, v: StreetVehicle|Rider, night=0, light?:ReturnType<typeof fleetLight>) {
-  if ("cyclist" in v) return paintCyclist(c,v.cyclist,night);
+  if ("cyclist" in v) return paintCyclist(c,v.cyclist,night,light);
   c.save();
   if (v.north) {
     c.beginPath();
@@ -511,30 +524,32 @@ export function paintVehicle(c: C, v: StreetVehicle|Rider, night=0, light?:Retur
   c.translate(v.x, v.y);
   const scale=2*(v.scale??1);
   c.scale(scale,scale);
+  const angle=vehicleBearing(v.angle);
   const vehicle=fleetDimensions(v.model);
   const reach=vehicle.length/2,beam=vehicle.width/2;
   c.save();
   const power=light?.power??1-night;
   c.translate((light?.dx??2)*power,1+power);
-  c.scale(1,.86);c.rotate(v.angle);
+  c.scale(1,.86);c.rotate(angle);
   c.fillStyle='#111730';
   c.globalAlpha=.19+.26*power;
   c.beginPath();c.roundRect(-reach-1,-beam-1,2*reach+2,2*beam+2,3);c.fill();
   c.restore();
+  const phase=(v.distance ?? v.index)/2;
   if(light?.wet){
     c.save();
-    const depth=.86*(Math.abs(Math.sin(v.angle))*reach+Math.abs(Math.cos(v.angle))*beam);
+    const depth=.86*(Math.abs(Math.sin(angle))*reach+Math.abs(Math.cos(angle))*beam);
     // Anchor the inverted body at the nearest tyre. Compress the image
     // inside parking bays so the reflection stops before the next aisle.
     const stretch=v.parked ? .19 : .35;
     c.translate(0,depth*(1+stretch));c.scale(1,-stretch);c.globalAlpha=.23;
-    roadVehicle(c,v.model,v.angle,0,v.braking,true);
+    roadVehicle(c,v.model,v.angle,phase,v.braking,true,v.signal,v.bus?.seats);
     c.restore();
   }
   if(!v.parked&&night>.02){
     c.save();
     c.scale(1,.86);
-    c.rotate(v.angle);
+    c.rotate(angle);
 
     c.translate(reach-1,0);
     c.globalCompositeOperation='screen';
@@ -552,6 +567,6 @@ export function paintVehicle(c: C, v: StreetVehicle|Rider, night=0, light?:Retur
     }
     c.restore();
   }
-  roadVehicle(c, v.model, v.angle, (v.distance ?? v.index) / 2, v.braking, true, v.signal, v.bus?.seats);
+  roadVehicle(c, v.model, v.angle, phase, v.braking, true, v.signal, v.bus?.seats);
   c.restore();
 }

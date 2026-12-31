@@ -18,7 +18,7 @@ import { publicSigns } from './publicSigns';
 import {paintStreetOptics} from './streetOptics';
 import { zoneFor } from '../../art/town/blocks';
 import { addressById, addressDoor, addressLots, addressPose, beginAddressVisit, localAddresses } from './addressVisits';
-import { bicycle } from './cycling';
+import { bikePose, drawBicycle } from './bicycleArt';
 import { changeClosure, roadAt, type StreetPoint } from './diversions';
 import { cityLighting } from './cityLighting';
 import { prepareLights } from '../../art/town/facadeLights';
@@ -2721,9 +2721,11 @@ export function cityMap(
     const riders=draw&&cyclists?cyclists(clock).filter(p=>regular.outdoor.has(crew[p.rider].id)):[];
     for(const rider of riders)activeFeet.set(crew[rider.rider].id,cyclistFeet(rider));
     if(draw&&!classic)for(const p of waterCrew(clock))if(regular.outdoor.has(p.id))activeFeet.set(p.id,p);
+    const vehicleLight=fleetLight(ambient.solar);
     const traffic = draw && passingCars ? streetTraffic(passingCars(), scheduled, {
       left: -ox / scale, top: -oy / groundY,
       right: (canvas.width - ox) / scale, bottom: (canvas.height - oy) / groundY,
+      lit:ambient.night>.02,wet:vehicleLight.wet,
     }, riders) : [];
     const fireLift = incident ? dispatchAt('fire', clock, incident).lift : 0;
     const gate = lots[highlightedPlace ?? ''];
@@ -2758,7 +2760,6 @@ export function cityMap(
     let patrolPadHidden=false;
     let streetMask: Path2D | undefined;
     const cutouts: Path2D[] = [];
-    const vehicleLight=fleetLight(ambient.solar);
     let depth = 0;
     function foreground(y: number) {
       if (!draw) return;
@@ -3329,7 +3330,7 @@ export function cityMap(
         c.translate(-x, -y);
         c.imageSmoothingEnabled = scale < 1;
       }
-      contact(c, x, y);
+      if(lane===undefined)contact(c, x, y);
       if (outing?.pose === 'wait' && p.outside === 'forest') {
         c.fillStyle = '#ffdeaa';
         c.fillRect(x - 15, y - 4, 30, 9);
@@ -3352,15 +3353,18 @@ export function cityMap(
         }
       }
       if(lane!==undefined){
-        c.save();
-        c.translate(x,y);
-        c.scale(p.route[0]<p.x?-1:1,1);
-        bicycle(c,verticalRide,ambient.night);
+        const ride={vertical:verticalRide,dir:(verticalRide?p.route[1]-p.y:p.route[0]-p.x)<0?-1:1,ride:true,pedal:clock*7};
+        const {seat}=bikePose(ride);
+        c.save();c.translate(x,y);
+        drawBicycle(c,ride,ambient.night,vehicleLight,()=>c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay));
         c.restore();
+        if(opacity>.1)reserveWalker(x+seat.x,y,-seat.y);
+        if(!classic && p===watch)trace.follow(sprite,x+seat.x,y,opacity,-seat.y);
+      }else{
+        if(opacity>.1)reserveWalker(x,y);
+        if(!classic && p===watch)trace.follow(sprite,x,y,opacity);
+        c.drawImage(sprite.canvas,x-sprite.ax,y-sprite.ay);
       }
-      if (opacity > .1) reserveWalker(x, y, lane === undefined ? 0 : 6);
-      if (!classic && p === watch) trace.follow(sprite,x,y,opacity,lane!==undefined ? 6 : 0);
-      c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay - (lane!==undefined ? 6 : 0));
       if (typeof photo==='number' && photo>1 && photo<3) {
         c.fillStyle='#24304c';
         c.fillRect(x+5,y-23,9,7);
