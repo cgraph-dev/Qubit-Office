@@ -557,3 +557,69 @@ it('maintains supporting runs across kickoffs and limits solo drills to two wide
     expect(f.support.every(p=>p.side===side)).toBe(true);
   }
 });
+
+it('carries all residents continuously through interrupted substitutions and a fresh kickoff',()=>{
+  const game=stadiumGame();
+  const positions=(t:number)=>new Map(game.scene(t).cast.flatMap(p=>p.localId?[[p.localId,p] as const]:[]));
+  const switches=[[5,'A'],[7,'B'],[20,'A'],[23,'B']] as const;
+  for(const [time,id] of switches){
+    const before=positions(time);
+    if(game.seats.has(id))game.leave(id,time);
+    else game.join(id,time);
+    const after=positions(time);
+    expect(after.size).toBe(22);
+    for(const [key,p] of before){
+      expect(after.get(key)?.x).toBeCloseTo(p.x);
+      expect(after.get(key)?.y).toBeCloseTo(p.y);
+    }
+    const mid=positions(time+4);
+    expect([...mid.values()].some(p=>p.travel)).toBe(true);
+    const last=positions(time+7.999);
+    const end=positions(time+8);
+    for(const [key,p] of last){
+      const q=end.get(key)!;
+      expect(Math.hypot(p.x-q.x,p.y-q.y)).toBeLessThan(.1);
+    }
+    expect(positions(time+4)).toEqual(mid);
+  }
+  expect(game.scene(30).frame.live).toBe(false);
+  expect(game.scene(31).frame).toMatchObject({live:true,seconds:72,score:[0,0]});
+});
+
+it('does not reintroduce a hired player during a transfer',()=>{
+  const game=stadiumGame();
+  game.join('guest',4);
+  const scene=game.scene(8,new Set(['resident/Lara']));
+  expect(scene.cast.flatMap(p=>p.localId?[p.localId]:[])).toEqual(['resident/Lara']);
+  expect(scene.cast.find(p=>p.localId)?.travel).toBeDefined();
+});
+
+it('routes substitutes around both nets without jumping across the mesh',()=>{
+  const game=stadiumGame();
+  const line=arena.length*stadiumScale;
+  const back=line+goalMouth.depth*2*stadiumScale;
+  for(const [t,id] of [[5,'A'],[16,'B'],[36,'A'],[52,'B']] as const){
+    if(game.seats.has(id))game.leave(id,t);
+    else game.join(id,t);
+    const last=new Map<string,{x:number;y:number}>();
+    let maxStep=0,minGap=Infinity;
+    for(let i=0;i<=480;i++){
+      const {cast}=game.scene(t+i/60);
+      for(const [j,p] of cast.entries()){
+        if(!p.localId)continue;
+        const x=Math.abs(p.x-2*arena.x),y=Math.abs(p.y-2*arena.y);
+        if(x>line-8 && x<back+8 && y<goalMouth.halfWidth*2*stadiumScale+10)
+          throw Error('Goal obstruction '+p.localId+' at '+(t+i/60));
+        const prev=last.get(p.localId);
+        if(prev)maxStep=Math.max(maxStep,Math.hypot(p.x-prev.x,p.y-prev.y));
+        last.set(p.localId,p);
+        for(let k=0;k<j;k++){
+          const q=cast[k];
+          minGap=Math.min(minGap,Math.hypot(p.x-q.x,(p.y-q.y)*.7));
+        }
+      }
+    }
+    expect(maxStep).toBeLessThan(5);
+    expect(minGap).toBeGreaterThan(20);
+  }
+});

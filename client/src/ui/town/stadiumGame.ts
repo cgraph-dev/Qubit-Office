@@ -1,3 +1,4 @@
+import { transferPaths, type TransferStep } from './stadiumTransfer';
 import { paintCrowd } from './stadiumCrowd';
 import { footballNames, trackNames } from '../../../../shared/residents';
 import { crew } from './outdoorCrew';
@@ -166,7 +167,7 @@ export function stadiumLineup(frame:ReturnType<typeof exhibitionAt>,office:Reado
     const player=squads[p.side][p.slot];
     const local=!officeId && (!active || active.has(player.id));
     return {...p,officeId,localId:local?player.id:undefined,shirt:player.shirt,
-      look:local?player.look:player.substitute,warming:false};
+      look:local?player.look:player.substitute,warming:false,travel:undefined as TransferStep|undefined};
   });
   // Keep the remaining squad in the grass crescents behind the goals.
   // Stable slots avoid reshuffling everyone when a visitor joins or leaves.
@@ -176,7 +177,7 @@ export function stadiumLineup(frame:ReturnType<typeof exhibitionAt>,office:Reado
       if(playing.has(player.id)||(active&&!active.has(player.id)))continue;
       const column=slot%2;
       field.push({side,slot,officeId:undefined,localId:player.id,shirt:player.shirt,
-        look:player.look,warming:true,diving:0,
+        look:player.look,warming:true,diving:0,travel:undefined,
         x:centre.x+(side?1:-1)*(half+56+column*45),
         y:centre.y+(Math.floor(slot/2)-2.5)*53+column*15});
     }
@@ -209,26 +210,54 @@ export function stadiumGame(){
     }
     return frame;
   }
+  let paths:ReturnType<typeof transferPaths>|undefined;
+  let kickoff=0,exhibitionSeed=0;
+  function scene(now:number,active?:ReadonlySet<string>){
+    const frame=seats.size?current(now):playAt(Math.max(0,now-kickoff),[0,1],exhibitionSeed);
+    const progress=(now-start)/walkIn;
+    // During entry the support squad is already moving to the upcoming
+    // formation. During exit they hold their last positions until release.
+    const cast=stadiumLineup({...frame,live:true},seats,active);
+    if(paths && progress<1){
+      for(const p of cast){
+        if(!p.localId)continue;
+        const pos=paths(p.localId,progress);
+        if(!pos)continue;
+        p.x=pos.x;p.y=pos.y;
+        if(pos.speed>walkIn*3)p.travel=pos;
+      }
+      cast.sort((a,b)=>a.y-b.y);
+      frame.live=false;
+    }
+    return {frame,cast};
+  }
   function remember(now:number){
-    if(!seats.size)return;
-    for(const p of current(now).players)origins.set(p.side,p);
+    const previous=scene(now).cast;
+    for(const p of previous)if(p.officeId)origins.set(p.side,p);
+    return new Map(previous.flatMap(p=>p.localId?[[p.localId,p] as const]:[]));
+  }
+  function change(now:number,from:Map<string,Point>){
+    start=now;seed=Math.floor(now);
+    if(!seats.size){kickoff=now+walkIn;exhibitionSeed=seed;}
+    const target=scene(now+walkIn).cast;
+    const to=new Map(target.flatMap(p=>p.localId?[[p.localId,p] as const]:[]));
+    paths=transferPaths(from,to,t=>seats.size?current(now+t*walkIn).players:[]);
   }
   function join(id:string,now:number){
     if(seats.has(id)||seats.size===2)return false;
-    remember(now);
+    const previous=remember(now);
     seats.set(id,[...seats.values()].includes(0)?1:0);
-    start=now;seed=Math.floor(now);
+    change(now,previous);
     return true;
   }
   function leave(id:string,now:number){
     const side=seats.get(id);
     if(side===undefined)return;
-    remember(now);
-    seats.delete(id);origins.delete(side);start=now;seed=Math.floor(now);
+    const previous=remember(now);
+    seats.delete(id);origins.delete(side);change(now,previous);
   }
   function paint(c:CanvasRenderingContext2D,now:number,idle:Map<string,AgentInfo>,feet:Map<string,Point & {shirt?:string;warming?:boolean}>,scale:number,workout=trackResidents(now),visitorSeat?:number,active?:ReadonlySet<string>){
-    const frame=seats.size?current(now):exhibitionAt(now);
-    const cast=stadiumLineup(frame,seats,active);
+    const {frame,cast}=scene(now,active);
     // Offscreen lookup, pin placement and sprite drawing share one frame.
     for(const p of cast){
       if(p.localId)feet.set(p.localId,p);
@@ -259,9 +288,14 @@ export function stadiumGame(){
       const keeper=p.slot===10;
       const look=a?appearanceFromSeed(a.seed,{look:a.look,parts:a.parts,sub:a.kind==='sub'}):p.look;
       const close=Math.hypot(p.x-frame.ball.x,p.y-frame.ball.y)<44;
-      const sprite=characterSprite({appearance:look,
-        pose:p.warming?((Math.floor(now/3)+p.slot)%3===0?'stretch':'stand'):!frame.live?'walk':keeper?p.diving>.35?'stretch':'stand':close?'use':'run',
-        dir:p.warming?(side?'left':'right'):frame.live?(frame.ball.x<p.x?'left':'right'):now-start<walkIn?'up':'down',
+      const pose=p.travel ? (p.travel.speed>walkIn*40?'run':'walk')
+        : p.warming ? ((Math.floor(now/3)+p.slot)%3===0?'stretch':'stand')
+        : !frame.live ? (a?'walk':'stand')
+        : keeper ? (p.diving>.35?'stretch':'stand') : close?'use':'run';
+      const dir=p.travel?.dir ?? (p.warming ? (side?'left':'right')
+        : frame.live || !a ? (frame.ball.x<p.x?'left':'right')
+        : now-start<walkIn?'up':'down');
+      const sprite=characterSprite({appearance:look,pose,dir,
         frame:Math.floor(now*10+side+p.slot*1.7)%4});
       c.save();c.translate(p.x,p.y);c.scale(scale,scale/groundPitch);
       c.fillStyle='#13283877';c.beginPath();c.ellipse(0,0,11,4,0,0,7);c.fill();
@@ -298,10 +332,12 @@ export function stadiumGame(){
       c.fillStyle='#fff4ce';c.font='bold 23px monospace';c.fillText(String(frame.score[i]),side*40,1);
     }
     c.font='bold 14px monospace';c.fillStyle=frame.event?'#ffcd76':'#bdf4ff';
-    const clock=Math.floor(frame.seconds/60)+':'+String(frame.seconds%60).padStart(2,'0');
+    const seconds=frame.live?frame.seconds:Math.ceil(Math.max(0,
+      (now-start<walkIn?walkIn:sessionLength)-(now-start)));
+    const clock=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
     c.fillText(frame.event.toUpperCase()||clock,0,0,46);
     c.restore();
     return frame.score.join(" – ");
   }
-  return {seats,join,leave,paint,current,expired:(now:number)=>now-start>=sessionLength};
+  return {seats,join,leave,paint,current,scene,expired:(now:number)=>now-start>=sessionLength};
 }

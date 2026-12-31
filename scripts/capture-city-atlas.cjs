@@ -104,7 +104,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const landings=town.thresholdLights(lots);
       const roster=town.localVisits();
       roster.sync(new Set(),false);
-      function paint(x,y,time,theme,hour,zoom,expand=false,sky='',openings=new Map(),counter,culling=true,visitors=new Map(),trips=[]){
+      function paint(x,y,time,theme,hour,zoom,expand=false,sky='',openings=new Map(),counter,culling=true,visitors=new Map(),trips=[],match=arenaGame){
         town.choose(sky);
         const ambient={...town.outdoorAmbient(hour),solar:hour};
         const {night}=ambient;
@@ -115,7 +115,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         const seats=riders.reduce((mask,j)=>mask|(1<<j.seat),0);
         town.prepareLights(c); city.ground(c,time,[0,0,seats],night); landings(c,night,sky==="rain",time,false);
         town.paintStreetOptics(c,groundPasses,hour,time);const sunlight=town.fleetLight(hour);
-        arenaGame.paint(c,time,new Map(),new Map(),1);
+        match.paint(c,time,match===arenaGame?new Map():new Map([['guest',{id:'guest',name:'Guest',seed:782}]]),new Map(),1);
         lightStreets(c,night,"fixtures",sky==="rain",time); town.dispatch(c,time,false,undefined,true);
         for(const id of ['farm','garden','park','court','pool','football','beach','marina','pingpong']){
           const m=c.getTransform();
@@ -195,7 +195,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       if(campus==='west'){
         // Close views of the arts district and both station approaches.
         const views=[
-          ['midfield',3296,-348,.81],['finalThird',3400,-348,1.19],
+          ['substitution',3296,-348,.73],['midfield',3296,-348,.81],['finalThird',3400,-348,1.19],
           ['homeFans',3296,-538,2.4],['awayFans',3296,-158,2.4],
           ['trackFinish',3442,-207,1.65],['soundDeparture',3344,1350,1.8],['soundTurn',3548,1600,1.25],['soundFleet',3592,1420,.59],
           ['shuttleRun',1964,716,2.4],['shuttleStop',2112,727,2.6],['clubRental',2676,245,2.2],
@@ -510,6 +510,15 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
             if(name.endsWith('Parking')||name==='airportWest'||name==='cityCourt')city.parking.advance(3,[]);
             c.reset();paint(x,y,t,'none',hour,z);
             frames[name+'-'+label]=canvas.toDataURL();
+            if(name==='substitution'){
+              const match=town.stadiumGame();
+              match.join('guest',5);
+              for(const second of [9,16,24,28]){
+                if(second===24)match.leave('guest',20);
+                c.reset();paint(x,y,second,'none',hour,z,false,'',new Map(),undefined,true,new Map(),[],match);
+                frames[name+'-'+second+'-'+label]=canvas.toDataURL();
+              }
+            }
             const visitTime={midfield:4,finalThird:55.5,homeFans:57.2,awayFans:57.2,trackFinish:14,arenaGoal:56.6,arenaShot:20.6,arenaSave:32.6,soundDeparture:4,soundTurn:20,soundFleet:11,shuttleRun:6,shuttleStop:12.4,clubRental:19,clubSailing:30,clubRescue:54,outerRescue:54+3*town.launchPeriod}[name];
             if(visitTime!==undefined){
               c.reset();paint(x,y,visitTime,'none',hour,z);
