@@ -88,7 +88,8 @@ it('routes from HQ to every bench and over the marina pier', () => {
     const u = route[i] / 2,
       v = route[i + 1] / 2;
     if (v > 606 && v < 630) expect(u).toBe(736);
-    if (v > 636 && v < 712) expect(u).toBe(716);
+    // Either pier reaches the marina now. The planted divider is never walkable.
+    if (v > 636 && v < 712) expect([716, 736]).toContain(u);
   }
 });
 

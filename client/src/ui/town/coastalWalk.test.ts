@@ -95,7 +95,8 @@ it('crosses between the northern plots without walking over either terrace', () 
 it('keeps rails and posts out of pier turns, through spans and side branches',()=>{
   expect(pierJoints).toContainEqual({x:508,y:700,west:true,east:true,north:true,south:false});
   expect(pierJoints).toContainEqual({x:400,y:780,west:true,east:true,north:true,south:false});
-  expect(pierJoints).toContainEqual({x:716,y:712,west:true,east:false,north:true,south:false});
+  expect(pierJoints).toContainEqual({x:716,y:712,west:true,east:true,north:true,south:false});
+  expect(pierJoints).toContainEqual({x:736,y:712,west:true,east:false,north:true,south:true});
   expect(pierJoints).toContainEqual({x:872,y:816,west:true,east:true,north:false,south:false});
   for(const j of pierJoints){
     expect(clearOfJoint(j.x,j.y)).toBe(false);
@@ -243,5 +244,22 @@ it('lands fair visitors on the promenade clear of the wheel bench',async()=>{
   for(const stop of [village,wheel]){
     expect(directions(stop[0],stop[1],...fairGate).slice(-2)).toEqual(fairGate);
     expect(directions(...fairGate,stop[0],stop[1]).slice(-2)).toEqual(stop);
+  }
+});
+
+it('crosses directly between the marina and market in both directions',async()=>{
+  const {freeMarinaEdge}=await import('./pierJoints');
+  for(let y=644;y<=712;y+=4){
+    if(y<708)for(const x of [724,728])expect(walking.walkable(x/4,y/4)).toBe(false);
+    expect(freeMarinaEdge(716,y,1)).toBe(false);
+    expect(freeMarinaEdge(736,y,-1)).toBe(false);
+  }
+  for(const [x,y,a,b] of [[632,712,756,716],[756,716,632,712]]){
+    const path=directions(x*2,y*2,a*2,b*2);
+    expect(path.slice(-2)).toEqual([a*2,b*2]);
+    for(let i=1;i<path.length;i+=2){
+      expect(path[i]).toBeGreaterThanOrEqual(712*2);
+      expect(path[i]).toBeLessThanOrEqual(716*2);
+    }
   }
 });

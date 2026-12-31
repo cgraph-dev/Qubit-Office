@@ -15,6 +15,7 @@ import { railing, cafeTrees, cityBorders, plantedBorders, grove, hedge, gardenFe
 import { pondFootprint } from './koiCrossing';
 import { roadClearance } from './streetTrack';
 import { coversCrane } from './quayPlan';
+import { poolLedges } from './pierLife';
 import { finishPiers } from './pierJoints';
 import { coversTramDeck } from './throughTram';
 import { canopyClearance } from './canopyClearance';
@@ -955,6 +956,7 @@ export function* coast(
     pier(c,x,start,u,v);
   }
   finishPiers(c);
+  poolLedges(c);
   lake(c);
   cityParking(c);
   c.save();

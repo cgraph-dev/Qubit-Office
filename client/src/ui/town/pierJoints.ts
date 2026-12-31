@@ -1,4 +1,4 @@
-import { marinaOpenings, marinaLights, beachPier, boardwalks, farmLanding, lightDeck, lagoonHalfWidth, lagoonPier } from './geography';
+import { marketLink, marinaOpenings, marinaLights, beachPier, boardwalks, farmLanding, lightDeck, lagoonHalfWidth, lagoonPier } from './geography';
 
 // A landing can be partway along the other span (fishing jetty, cargo
 // wharf, lighthouse). Count physical spans, not just repeated endpoints.
@@ -33,7 +33,33 @@ export function clearOfJoint(x:number,y:number) {
   });
 }
 
+export function facesDivider(x:number,y:number,side:number){
+  return y<=marketLink[1] && ((x===marketLink[0] && side===1) || (x===marketLink[2] && side===-1));
+}
+
+function marinaDivider(c:CanvasRenderingContext2D){
+  const [west,turn,east]=marketLink;
+  const left=west+6,width=east-west-12,top=642;
+  const height=turn-6-top;
+  c.fillStyle='#402e36';c.fillRect(left,top,width,height);
+  c.fillStyle='#b98155';c.fillRect(left+.6,top,width-1.2,height-1);
+  c.fillStyle='#ffce86';c.fillRect(left+1,top,.6,height-1);
+  c.fillStyle='#453638';c.fillRect(left+1.6,top+1,width-3.2,height-3);
+  // Low planting leaves gaps for the paired pennant posts.
+  for(let y=top+4,i=0;y<turn-8;y+=3,i++){
+    if(marinaLights.some(([x,v])=> (x===west || x===east) && Math.abs(y-v)<4))continue;
+    const x=left+width/2+(i%2?.6:-.6);
+    c.fillStyle='#193c36';c.fillRect(x-3,y-1,6,4);
+    c.fillStyle='#39743e';c.fillRect(x-2.8,y-2,5.6,3);
+    c.fillStyle='#93c955';c.fillRect(x-2,y-2,3,1);
+    c.fillStyle=i%3?'#ffc168':'#ff829c';c.fillRect(x+.6,y-1.5,1.4,1.5);
+    c.fillStyle='#ffefbc';c.fillRect(x-.8,y,1,1);
+  }
+  c.fillStyle='#ffcc85';c.fillRect(left,turn-7.5,width,1);
+}
+
 export function freeMarinaEdge(x:number,y:number,side:number){
+  if(facesDivider(x,y,side))return false;
   if(marinaOpenings.some(g=>x===g.x && side===Math.sign(g.end-x) && Math.abs(y-g.y)<=g.half+3))return false;
   return !marinaLights.some(([u,v])=>x===u && y>=v-14 && y<=v+4);
 }
@@ -109,7 +135,7 @@ function lighthouseLookout(c:CanvasRenderingContext2D){
 export function finishPiers(c:CanvasRenderingContext2D) {
   c.save();
   lighthouseLookout(c);
-  for(const g of marinaOpenings)finishMarinaExit(c,g);
+  marinaDivider(c);
   for(const j of pierJoints){
     const opening=deckOpening(j.x,j.y);
     if(opening){
@@ -156,5 +182,7 @@ export function finishPiers(c:CanvasRenderingContext2D) {
     }
     c.restore();
   }
+  // Cut the market aisle through the rail on the new T landing.
+  for(const g of marinaOpenings)finishMarinaExit(c,g);
   c.restore();
 }

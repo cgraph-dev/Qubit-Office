@@ -64,6 +64,7 @@ export function isLagoonPier(x:number,y:number,u:number,v:number){
 }
 export const estatePier=[1752,728,1752,944] as const;
 export const fishingBay={west:estatePier[0]-22,east:estatePier[0]-6,north:854,south:878};
+export const marketLink=[716,712,marinaExit.x,712] as const;
 export const boardwalks = [
   [...lagoonPier],
   [508, 632, 508, 700],
@@ -83,6 +84,7 @@ export const boardwalks = [
   ...quayWalks.map(x=>[x,quayHeader,x,quayEnd] as const),
   [716, 632, 716, 712],
   [716, 712, 632, 712],
+  marketLink,
   [736, 632, 736, beachPier],
   [736, beachPier, farmLanding[1], beachPier],
   [farmLanding[1], beachPier, 1008, beachPier],

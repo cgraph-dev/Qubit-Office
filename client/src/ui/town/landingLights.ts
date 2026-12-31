@@ -1,3 +1,5 @@
+import { facesDivider } from './pierJoints';
+import { poolLights } from './pierLife';
 import { marinaLights, marinaExit, lightDeck } from './geography';
 import { dividerLights, freightAt, ferryDecks, berthSide, quayHeader, quayWalks } from './quayPlan';
 import { tools } from '../../world/render/drawingTools';
@@ -90,12 +92,12 @@ export function landingLights(): StreetLayer[] {
             c.restore();
           }
           // The lantern reflects in the channel beside each piling.
-          const slot=(x===716 && side===1) || (x===marinaExit.x && side===-1);
-          if(night>0 && x!==400 && !(x===marinaExit.x && side===1) && (!water || side===water) && !dryEntrance) for(let j=0;j<4;j++){
+          const planted=facesDivider(x,y,side);
+          if(night>0 && !planted && x!==400 && !(x===marinaExit.x && side===1) && (!water || side===water) && !dryEntrance) for(let j=0;j<4;j++){
             const ripple=Math.sin(t*2.7+x+j*1.6);
             c.globalAlpha=night*(.32+.16*ripple);
             const centre=u+side*(water || ferry || x===1008 ? 7 : 3);
-            box(centre-1.5+ripple*(slot ? .4 : 1),(ferry?.dir ?? 1)*(4+j*2),3+ripple,.8,lens);
+            box(centre-1.5+ripple,(ferry?.dir ?? 1)*(4+j*2),3+ripple,.8,lens);
           }
           c.globalAlpha=1;
         }
@@ -131,6 +133,19 @@ export function landingLights(): StreetLayer[] {
         c.globalAlpha=n*(7-i)*(.064+.024*wave);
         c.fillStyle='#ffce7e';
         c.fillRect(2*x-4+wave*2,2*(lightDeck.bottom+4)+i*3,8+wave*3,1.5);
+      }
+      c.restore();
+    }});
+  }
+  for(const {x,y} of poolLights){
+    layers.push({x:2*x,y:2*y,paint(){},glow(c,t,n){
+      lamp(c,2*x,2*y,21,n*.78,'ice');
+      c.save();
+      for(let j=0;j<8;j++){
+        const wave=Math.cos(t*3+j+x);
+        c.globalAlpha=n*(1-j/8)*(.65+.25*wave);
+        c.fillStyle='#adffff';
+        c.fillRect(2*x-4+wave*2,2*y+4+j*2,8-j*.68,1.4);
       }
       c.restore();
     }});

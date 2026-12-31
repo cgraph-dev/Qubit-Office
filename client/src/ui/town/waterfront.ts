@@ -594,7 +594,7 @@ function bayLife(c: C, t: number, active:ReadonlySet<string>|undefined,night:num
     }
   }
 
-  if(visible(870,795,140,22))marketPools(c,t,night);
+  if(visible(870,795,140,22))marketPools(c,t);
   if(visible(fishingSpot.x,fishingSpot.y,48,48))fishingWater(c,t);
   const ski=skiAt(t);
   if((!active||active.has(crew[6].id))&&visible(ski.x,ski.y,62,46))paintSki(c,t,night);

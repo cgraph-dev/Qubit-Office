@@ -1,6 +1,5 @@
 import { beachPier, beachShore, fishingBay } from './geography';
 import { tools } from '../../world/render/drawingTools';
-import { lamp } from './lamplight';
 
 type C=CanvasRenderingContext2D;
 const ink='#152640',brass='#ffca76',cream='#fff0c1';
@@ -58,7 +57,38 @@ export function shoalPoint(pool:typeof shoals[number],i:number,t:number){
     angle:turn+(side<0?Math.PI:0)};
 }
 
-export function marketPools(c:C,t:number,night:number){
+export const poolLights=shoals.flatMap(pool=>[-22,22].map(dx=>({x:pool.x+dx,y:beachShore+6})));
+
+export function poolLedges(c:C){
+  const {box}=tools(c);
+  c.save();
+  const y=beachShore;
+  for(const {x} of shoals){
+    const shade=c.createLinearGradient(0,y+4,0,y+17);
+    shade.addColorStop(0,'#0d385bad');shade.addColorStop(1,'#0d385b00');
+    c.fillStyle=shade;c.fillRect(x-34,y+4,68,13);
+    box(x-35,y-1,70,6,ink);
+    for(let d=-35;d<35;d+=7){
+      box(x+d+.4,y,6.6,4,'#88624d');
+      box(x+d+.4,y,6.6,2,'#bc946a');
+      box(x+d,y-2,6.7,2.5,'#e1ba86');
+      box(x+d,y-2,6.7,.7,cream);
+    }
+    for(const d of [-33,0,33]){
+      box(x+d-1.5,y,3,6,ink);
+      box(x+d-1,y,2,4,'#518095');
+      box(x+d-1,y,2,1,brass);
+    }
+  }
+  for(const {x,y} of poolLights){
+    box(x-2,y-6,4,6,ink);box(x-1,y-6,2,5,'#658392');
+    box(x-3,y-2,6,3,ink);box(x-2,y-1,4,1.4,'#beffff');
+    box(x-2,y-2,4,.7,brass);
+  }
+  c.restore();
+}
+
+export function marketPools(c:C,t:number){
   const {oval,box}=tools(c);
   c.save();
   for(const pool of shoals){
@@ -77,17 +107,12 @@ export function marketPools(c:C,t:number,night:number){
       const x=pool.x+pool.span*Math.cos(4*i)+f*5,y=(beachPier+beachShore)/2+6*Math.sin(7*i);
       box(x,y,1+5*f,.6,'rgba(199,255,255,'+(.55*Math.sin(f*Math.PI))+')');
     }
-    for(const side of [-1,1]){
-      const x=pool.x+side*22;
-      const y=beachShore+6;
-      box(x-3,y-1,6,2,ink);box(x-2,y-.7,4,1,cream);
-      lamp(c,x,y+1,10,night*.77,'ice');
-      for(let j=0;j<8;j++){
-        c.globalAlpha=night*(1-j/8);
-        box(x-2+Math.cos(t*3+j),y+2+j,4-j*.34,.7,'#adffff');
-      }
-      c.globalAlpha=1;
-    }
+  }
+  for(const {x,y} of poolLights){
+    const phase=(t*.55+x*.13)%1;
+    c.globalAlpha=.6*(1-phase);
+    c.beginPath();c.ellipse(x,y+1,3+phase*5,1+phase*2,0,0,Math.PI);
+    c.lineWidth=.6;c.strokeStyle='#c2fbff';c.stroke();
   }
   c.restore();
 }

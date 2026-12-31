@@ -282,7 +282,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     if(x===a && marinaLights.some(([u])=>x===u)){
       // Short fingers already have a pair of lanterns. On the long
       // return, seat each lamp between the projecting life rings.
-      if(x===marinaExit.x)for(const v of [712,764])place(x-6,v,true);
+      if(x===marinaExit.x)place(x-6,764,true);
       continue;
     }
     if(x===estatePier[0] && x===a && y===estatePier[1]){
