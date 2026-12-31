@@ -1,3 +1,4 @@
+import { quayStops } from './geography';
 import { airportStop } from './terminalPlan';
 import { hallPlatform, labPlatform } from './commercialPlan';
 import { venueStop } from './entertainmentBlock';
@@ -27,7 +28,9 @@ export const stopBenches = shelters.map(([x, y]) => [x * 2 - 6, y * 2] as const)
 const studioStop=venueStop('studio'), cinemaStop=venueStop('cinema');
 const canopies:Record<string,string>={
   '420/224':'441232144', '160/352':'123444321', '168/472':'440044004', '460/600':'012343210',
-  '788/656':'032103210', '844/656':'104404401', '912/656':'011223344',
+  ...Object.fromEntries(quayStops.map(([x,y,site])=>[x+'/'+y, {
+    marina:'032103210', tower:'104404401', tech:'011223344', farm:'123432123',
+  }[site]])),
   '792/444':'122444221', '604/516':'414141414', '448/516':'041204120',
   '568/120':'023202320', '704/284':'214444412',
   '852/288':'222444222', '996/304':'411444114',

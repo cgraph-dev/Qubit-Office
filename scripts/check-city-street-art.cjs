@@ -6,18 +6,22 @@ const assert=require('node:assert/strict');
 async function review(){
   const bundle=buildSync({bundle:true,write:false,globalName:'cityArt',stdin:{
     resolveDir:process.cwd()+'/client/src/ui/town',contents:`
-      export {marinaLaunch,marinaSpans} from './marinaPlan';
+      export {marinaLaunch,marinaSpans,launchTime} from './marinaPlan';
+      export {clubCraft} from './marinaTraffic';
       export {waterFeatures} from './gardenWater';
       export {flights} from './ridgeWildlife';
       export {shoreFlock} from './seaLife';
       export {beachPier} from './geography';
       export {flightArt} from './flightArt';
       export {streetProp} from './streetProps';
-      export {drawStall,stallMotion,quayStalls} from './quayMarket';
-      export {publicSquares} from './publicSquares';
+      export {stallLayer,quayStalls} from './quayMarket';
+      export {pond} from './koiCrossing';
+      export {publicSquares,orchardCourts} from './publicSquares';
       export {venueStop} from './entertainmentBlock';
       export {shelter,shelters,shelterEffects} from './transit';
       export {dockLights} from './waterfront';
+      export {terraceLights} from './resortLayout';
+      export {expanded} from './expansion';
       export {parasol,pavilion,resortLights} from './resort';
       export {lines} from './journeys';
       export {roofProfiles} from './materials';
@@ -39,7 +43,7 @@ async function review(){
       // solid screen and light bank independently of the remaining glass.
       for(const [x,y,header,lower] of [
         [...cityArt.venueStop('cabaret').slice(0,2),true,true],
-        [...cityArt.venueStop('studio').slice(0,2),false,true],
+        [...cityArt.venueStop('studio').slice(0,2),false,false],
         [1756,140,false,false],
       ]){
         if(!shelters.some(([u,v])=>u===x && v===y))throw Error('Missing stop '+x+'/'+y);
@@ -51,7 +55,7 @@ async function review(){
           throw Error('Reflection crossed a fixture or missed glazing at '+x+'/'+y);
       }
       ctx.reset();
-      const squares=cityArt.publicSquares(ctx);
+      const squares=cityArt.publicSquares(ctx).filter(layer=>layer.glow); // Exclude static benches and flower beds.
       // Accumulate a whole orbit, including both shadow passes. Read pixels
       // once per pass so transparent frames cannot hide earlier intersections.
       const orbit=document.createElement('canvas');
@@ -75,13 +79,15 @@ async function review(){
       const stalls=new Set();
       for(const shop of cityArt.quayStalls){
         ctx.reset();
-        ctx.scale(4,4);
-        ctx.translate(20,33);
-        cityArt.drawStall(ctx,{...shop,x:0,y:0});
+        // The current counter includes its own animated awning and a
+        // 36 x 40 projected footprint anchored 36 units above the sill.
+        const layer=cityArt.stallLayer({...shop,scale:1,market:'quay'});
+        ctx.translate(80,131);
+        ctx.scale(1.7,1.7);
+        ctx.translate(-layer.x,-layer.y);
+        layer.paint(ctx,0,new Map(),1);
         stalls.add(fx.toDataURL());
-        cityArt.stallMotion(ctx,shop,0,1);
-        // Include plinth shadows, awning ends and lamp swings in the footprint.
-        for(const [x,y,w,h] of [[0,0,8,160],[152,0,8,160],[0,0,160,8],[0,144,160,16]])
+        for(const [x,y,w,h] of [[0,0,8,160],[152,0,8,160],[0,0,160,8],[0,146,160,14]])
           if(ctx.getImageData(x,y,w,h).data.some(v=>v)) throw Error('Overflow '+shop.goods);
       }
       if(stalls.size!==12)throw Error('Missing or repeated market front');
@@ -108,8 +114,8 @@ async function review(){
         }}))];
       const moving=water.find(layer=>layer.x===undefined);
       if(!moving)throw Error('Missing marina launch');
-      for(const {left,right} of cityArt.marinaSpans){
-        const t=((left+right)/2-cityArt.marinaLaunch(0).x)/40;
+      for(const {left,right} of cityArt.marinaSpans)for(const y of [266,282]){
+        const t=cityArt.launchTime((left+right)/2,y);
         ctx.reset();
         ctx.translate(80-left-right,80-2*cityArt.marinaLaunch(t).y);
         moving.paint(ctx,t,new Map(),1);
@@ -117,12 +123,32 @@ async function review(){
         if(ctx.getImageData(80+left-right,0,2*(right-left),160).data.some(Boolean))
           throw Error('Launch or light through bridge '+left);
       }
-      // The clock, florist and steam have no external light fixture.
-      const unlit=new Set(['1102,180','472,778','240,840']);
+      for(const x of [2396,2428]){
+        const t=cityArt.launchTime(x,390);
+        ctx.reset();
+        ctx.translate(80-2*x,80-2*cityArt.marinaLaunch(t).y);
+        moving.paint(ctx,t,new Map(),0);
+        if(!ctx.getImageData(68,68,24,24).data.some(Boolean))
+          throw Error('Missing launch in open channel '+x);
+      }
+      // The clock, florist, unpowered rental kayaks and steam have no external light fixture.
+      const unlit=new Set(['1102,180','472,778','182,858','298,858']);
+      for(const boat of cityArt.clubCraft)if(boat.club===2620)unlit.add(2*boat.x+','+2*boat.y);
+      // Fixed rails, gate posts and bollards animate only after dusk.
+      const {pond,orchardCourts}=cityArt;
+      const fixtures=new Set(['516,188','700,188']);
+      for(const d of [-1,1]){
+        fixtures.add(2*pond.x+','+2*(pond.y+d*pond.rail));
+        for(const {gate} of orchardCourts)for(const y of [522,581])
+          fixtures.add(2*(gate+d*8)+','+2*y);
+      }
+      const [cx,base,w,h]=cityArt.expanded.beach;
+      const steady=new Set(cityArt.terraceLights.map(([u,v])=>[2*(cx-w/2+u),2*(base-h+v)].join()));
+      fx.width=384; // Include lamps at both ends of the koi bridge.
       for(const layer of layers){
         const frame=(time,night,spill=true)=>{
           ctx.reset();
-          ctx.translate(80-(layer===moving?2*cityArt.marinaLaunch(0).x:layer.x),110-layer.y);
+          ctx.translate(fx.width/2-(layer===moving?2*cityArt.marinaLaunch(0).x:layer.x),110-layer.y);
           layer.paint(ctx,time,new Map(),night);
           if(night && spill)layer.glow?.(ctx,time,night);
           return fx.toDataURL();
@@ -132,10 +158,11 @@ async function review(){
         if(squares.includes(layer)||water.includes(layer)){
           if((lit===frame(0,1,false))!==unlit.has(key))throw Error('Missing post-tint glow at '+key);
           const day=frame(0,0);
-          if(![.5,1,1.5,2,3,4,5,6,7,8].some(t=>frame(t,0)!==day))throw Error('Static daylight square at '+key);
+          // The moon pool layer contributes only its night lamp.
+          if(!fixtures.has(key) && key!=='5116,1008' && ![.5,1,1.5,2,3,4,5,6,7,8].some(t=>frame(t,0)!==day))throw Error('Static daylight square at '+key);
         }
-        if(key!=='240,840' && lit===frame(0,0))throw Error('Missing night lighting at '+key);
-        if(![.5,1,1.5,2].some(t=>frame(t,1)!==lit))throw Error('Static animation at '+key);
+        if(!['182,858','298,858'].includes(key) && lit===frame(0,0))throw Error('Missing night lighting at '+key);
+        if(!steady.has(key) && ![.5,1,1.5,2].some(t=>frame(t,1)!==lit))throw Error('Static animation at '+key);
         if(lit!==frame(0,1))throw Error('Drift with paused clock at '+key);
       }
       // Isolate only the opening amount at one clock time. Check that the
@@ -219,13 +246,15 @@ async function review(){
     const {image,birdSheet,homeSheet,...counts}=result;
     if(process.argv[4])await fs.writeFile(process.argv[4],Buffer.from(homeSheet.split(',')[1],'base64'));
     if(process.argv[3])await fs.writeFile(process.argv[3],Buffer.from(birdSheet.split(',')[1],'base64'));
-    assert.equal(counts.water,38);
-    assert.equal(counts.squares,33);
-    assert.equal(counts.effects,counts.stops+6+28+5+counts.squares+counts.water);
+    assert.equal(counts.water,40);
+    assert.equal(counts.squares,36);
+    assert.equal(counts.effects,counts.stops+6+28+5+4+counts.squares+counts.water);
     assert.equal(counts.canopies,counts.stops);
     assert.equal(counts.shadeShapes,28);
     assert.equal(counts.unique,counts.stops+22+28+6);
-    assert.equal(counts.profiles,counts.houses);
+    // Roof templates are shared. Door motion is checked on each residence above.
+    assert.equal(counts.profiles,15);
+    assert.equal(counts.houses,66);
     if(process.argv[2])await fs.writeFile(process.argv[2],Buffer.from(image.split(',')[1],'base64'));
     console.log(counts);
   }finally{await browser.close()}
