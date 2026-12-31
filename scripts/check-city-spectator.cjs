@@ -28,7 +28,16 @@ const fixture=`
       return [r.left+x*scale,r.top+y*groundY];
     },
     selected:()=>viewedSeat?.stadium,
-    players:()=>stadium.seats.size
+    players:()=>stadium.seats.size,
+    strikers(){
+      const r=world.getBoundingClientRect();
+      return [...stadium.seats.keys()].map(id=>{
+        const feet=activeFeet.get(id);
+        const player=stadium.current(clock).players.find(p=>p.side===stadium.seats.get(id));
+        if(!feet||Math.hypot(feet.x-player.x,feet.y-player.y)>2)return null;
+        return {id,clientX:r.left+feet.x*scale,clientY:r.top+(feet.y-9)*groundY};
+      });
+    }
   };
 `;
 (async()=>{
@@ -98,6 +107,23 @@ const fixture=`
       await p.screenshot({path:out+'/chair-'+(n??"exit")+'.png'});
     }
     assert.equal(await p.evaluate(()=>window.bowl.players()),2);
+    if(!phone&&!walk){
+      for(const side of [0,1]){
+        await p.waitForFunction(()=>window.bowl.strikers().every(Boolean));
+        const picked=await p.evaluate(i=>{
+          const {id,clientX,clientY}=window.bowl.strikers()[i];
+          const target=document.elementFromPoint(clientX,clientY);
+          target.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1,clientX,clientY}));
+          return {id,selected:document.querySelector('.town-follow').value};
+        },side);
+        console.log('striker',picked);
+        assert.equal(picked.selected,picked.id);
+        await p.waitForTimeout(300);
+        await p.screenshot({path:out+'/striker-'+side+'.png'});
+        await p.evaluate(()=>window.bowl.stage(false));
+        await p.waitForTimeout(600);
+      }
+    }
     assert.deepEqual(errors,[]);
   }finally{await b.close();await server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -19,33 +19,14 @@ const centre={x:arena.x*2,y:arena.y*2};
 // Keep each player attached to a stable side even if a colleague is recalled.
 export function stadiumFrame(age:number,sides:readonly number[],seed:number){
   const elapsed=Math.max(0,Math.min(rounds*period-.001,age-walkIn));
-  const turn=Math.floor(elapsed/period),t=elapsed%period;
-  const owner=sides[turn%sides.length];
-  const sign=owner===0?1:-1;
-  const goal=(n:number)=>(n*7+seed)%5!==0;
-  const score=[0,0];
-  for(let n=0;n<=turn;n++)if((n<turn||t>=8.5)&&goal(n))score[sides[n%sides.length]]++;
-  const advance=ease(t/7.6)*(1-ease((t-8.6)/3.4));
+  const frame=playAt(elapsed,sides,seed);
   const join=ease(Math.min(age,sessionLength-age)/walkIn);
-  const players=sides.map(side=>{
-    const lead=side===owner;
-    const px=sign*half*(lead ? .68*advance-.1 : .1+.67*advance);
-    const py=width*(side===0?-.16:.18)*(1+.58*Math.sin(t*1.6)*Math.sin(t*Math.PI/period));
-    return {side,x:centre.x+mix(side?9:-9,px,join),y:mix(entrance[1],centre.y+py,join)};
-  });
-  const kick=players.find(p=>p.side===owner)!;
-  const shot=ease(t-7.5);
-  const restart=ease((t-8.7)/3.3);
-  const next=players.find(p=>p.side===sides[(turn+1)%sides.length])!;
-  const toe=10+4*Math.sin(t*7)*(1-restart);
-  // Return the ball to the next owner before possession changes.
-  const goalX=centre.x+sign*half;
-  const goalY=centre.y+width*(goal(turn)?.054:.19)*(turn%3?1:-1);
-  const ball={
-    x:mix(mix(kick.x+sign*toe,goalX,shot),next.x+(next.side?-10:10),restart),
-    y:mix(mix(kick.y,goalY,shot),next.y,restart)
-  };
-  return {players,score,ball,owner,live:age>=walkIn&&age<sessionLength-walkIn,seconds:Math.ceil(rounds*period-elapsed)};
+  for(const p of frame.players){
+    p.x=mix(centre.x+(p.side?9:-9),p.x,join);
+    p.y=mix(entrance[1],p.y,join);
+  }
+  frame.live=age>=walkIn&&age<sessionLength-walkIn;
+  return frame;
 }
 
 // Reconstruct each play from the city clock, even after panning away.
@@ -65,23 +46,28 @@ function attempt(n:number){
 }
 
 export function exhibitionAt(now:number){
+  return playAt(now,[0,1],0);
+}
+
+function playAt(now:number,sides:readonly number[],seed:number){
   const index=Math.floor(now/period),phase=now-index*period;
-  const owner=index%2,sign=owner?-1:1;
-  const {target,read,result,flank,pattern}=attempt(index);
+  const team=(turn:number)=>sides[turn%sides.length];
+  const owner=team(index),sign=owner?-1:1;
+  const {target,read,result,flank,pattern}=attempt(seed+index);
   const score=[0,0];
   const impact=8.5;
   for(let n=index-index%rounds;n<=index;n++){
-    if((n<index||phase>=impact)&&attempt(n).result==='goal')score[n%2]++;
+    if((n<index||phase>=impact)&&attempt(seed+n).result==='goal')score[team(n)]++;
   }
   const restart=ease((phase-9)/3);
   const advance=ease(phase/7.5)*(1-restart);
-  const players=[0,1].map(side=>{
+  const players=sides.map(side=>{
     const lead=side===owner;
     const lane=side?1:-1;
     return {side,x:centre.x+half*lane*(.10+(lead?-.71:.65)*advance),
       y:centre.y+lane*width*(.16+advance*(.05+.09*Math.sin(phase*1.3+pattern)))};
   });
-  const kick=players[owner],next=players[1-owner];
+  const kick=players[index%sides.length],next=players[(index+1)%sides.length];
   const wing=wingAt(now,owner,flank);
   const release=1.1+pattern*.6;
   const send=ease((phase-release)/1.5);
@@ -92,7 +78,7 @@ export function exhibitionAt(now:number){
   const carrierY=mix(kick.y,wing.y,pass);
   const endX=centre.x+sign*(half+(result==='save'?-12:result==='goal'?7:result==='post'?0:18));
   const ball={
-    x:mix(mix(carrierX,endX,shot),next.x-sign*10,restart),
+    x:mix(mix(carrierX,endX,shot),next.x+(next.side?-10:10),restart),
     y:mix(mix(carrierY,centre.y+target,shot),next.y,restart)
   };
   const dive=ease((phase-7.65)/.85)*(1-ease((phase-9)/1.6));
@@ -103,7 +89,7 @@ export function exhibitionAt(now:number){
   }));
   const lift=(pattern===1?17:6)*Math.sin(Math.PI*pass)+
     14*Math.sin(Math.PI*shot)+22*Math.sin(Math.PI*restart);
-  return {players,keepers,score,ball,lift,owner,live:true,
+  return {players,keepers,playTime:now,score,ball,lift,owner,live:true,
     event:phase>=impact&&phase<10.5?result:'',
     seconds:Math.ceil(rounds*period-now%(rounds*period))};
 }
@@ -140,36 +126,37 @@ export function stadiumGame(){
     if(seats.has(id)||seats.size===2)return false;
     remember(now);
     seats.set(id,[...seats.values()].includes(0)?1:0);
-    start=now;seed=Math.floor(now)%5;
+    start=now;seed=Math.floor(now);
     return true;
   }
   function leave(id:string,now:number){
     const side=seats.get(id);
     if(side===undefined)return;
     remember(now);
-    seats.delete(id);origins.delete(side);start=now;seed=Math.floor(now)%5;
+    seats.delete(id);origins.delete(side);start=now;seed=Math.floor(now);
   }
   function paint(c:CanvasRenderingContext2D,now:number,idle:Map<string,AgentInfo>,feet:Map<string,Point>,scale:number){
     const view=c.getTransform();
     if((centre.x-820)*view.a+view.e>c.canvas.width||(centre.x+820)*view.a+view.e<0||
        (centre.y-500)*view.d+view.f>c.canvas.height||(centre.y+520)*view.d+view.f<0)return;
-    const exhibition=seats.size?undefined:exhibitionAt(now);
-    const frame=exhibition??current(now);
+    const frame=seats.size?current(now):exhibitionAt(now);
     c.save();
-    const names=seats.size?['','']:['Harbor','Summit'];
+    const names=seats.size?['Keeper','Keeper']:['Harbor','Summit'];
     const roster=new Map([...seats].map(([id,side])=>[side,id]));
     const teamColors=['#7aedff','#ffbf57'];
     const cast=frame.players.map(p=>({...p,role:'striker',diving:0}));
-    if(exhibition){
+    if(frame.live){
       for(const side of [0,1]){
-        cast.push({...exhibition.keepers[side],role:'keeper'});
+        if(seats.size!==1||side!==frame.owner)cast.push({...frame.keepers[side],role:'keeper'});
+        if(seats.size===1&&side!==frame.owner)continue;
         for(const wing of [-1,1])cast.push({side,diving:0,role:wing<0?'north':'south',
-          ...wingAt(now,side,wing)});
+          ...wingAt(frame.playTime,side,wing)});
       }
     }
     for(const p of cast.sort((a,b)=>a.y-b.y)){
       const {side}=p;
-      const id=roster.get(side);
+      // Supporting players never own an office identity or a follow target.
+      const id=p.role==='striker'?roster.get(side):undefined;
       const a=id?idle.get(id):undefined;
       if(id&&!a)continue;
       if(a){
@@ -193,7 +180,7 @@ export function stadiumGame(){
       c.restore();
     }
     if(frame.live){
-      const lift=exhibition?.lift??0;
+      const lift=frame.lift;
       c.save();
       c.fillStyle='#18254177';c.beginPath();c.ellipse(frame.ball.x+2,frame.ball.y+4,6-lift*.09,2,0,0,7);c.fill();
       c.translate(0,-lift/groundPitch);
@@ -216,10 +203,10 @@ export function stadiumGame(){
       c.fillStyle=i?'#ffbf57':'#7aedff';c.fillText(names[i],i?143:-143,0,135);
     }
     c.fillStyle='#fff4ce';c.fillText(frame.score.join(' – ')+'    '+frame.seconds+'s',0,0,120);
-    if(exhibition?.event){
+    if(frame.event){
       c.fillStyle='#101e36';c.fillRect(-46,-45,92,22);
-      c.fillStyle=exhibition.event==='goal'?'#ffcd76':'#bdf4ff';
-      c.fillText(exhibition.event.toUpperCase(),0,-34);
+      c.fillStyle=frame.event==='goal'?'#ffcd76':'#bdf4ff';
+      c.fillText(frame.event.toUpperCase(),0,-34);
     }
     c.restore();
     return frame.score.join(" – ");

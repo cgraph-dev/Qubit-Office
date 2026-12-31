@@ -1992,3 +1992,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Stadium exhibition play
 - [x] Vary automatic attacks and keeper movement on the city clock. Resolve goal, save, post and wide relative to the painted goal. Show possession and shot result on the scoreboard. Office-agent sessions retain their own match rules.
 - [x] 29 stadium tests passed including 60 exhibition attacks, possession boundaries and score changes. Client and server type checks passed. Inspected Chrome day and night frames for goal, post and save in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/matchplay.jpg.
+
+### Stadium office matches and solo practice
+- [x] Share exhibition attack, shot, save and score logic with solo and paired visits. Keep support runners and keepers local. Only the participating office strikers own agent identities and follow positions.
+- [x] 30 stadium tests passed including 240 solo and paired shot cases, with both arrival orders. Client and server type checks passed. Desktop Chrome demo at the gate selected and released seats 1, 326, 750 and 1000, then selected both strikers by their field positions. Inspected both agent panels in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/office-match.jpg. No live office session used.

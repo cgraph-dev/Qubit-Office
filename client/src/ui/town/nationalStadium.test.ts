@@ -155,7 +155,12 @@ it('keeps players inside the pitch, switches possession and records completed sh
       }
     }
     const last=stadiumFrame(sessionLength,sides,1);
-    expect(last.score[0]+last.score[1]).toBe(5);
+    const goals=[0,0];
+    for(let turn=0;turn<6;turn++){
+      const impact=stadiumFrame(8+12*turn+8.5,sides,1);
+      if(impact.event==='goal')goals[impact.owner]++;
+    }
+    expect(last.score).toEqual(goals);
     expect(last.players[0].y).toBe(entrance[1]);
   }
 });
@@ -418,4 +423,21 @@ it('resolves shots at the painted posts and only scores after an unsaved finish'
       expect(Math.hypot(p.x-a.players[j].x,p.y-a.players[j].y)).toBeLessThan(.1);
   }
   expect(results).toEqual(new Set(['goal','save','wide','post']));
+});
+
+
+it('uses the same shot geometry in training and paired matches, including reversed arrival order',()=>{
+  for(const sides of [[0],[1],[0,1],[1,0]])for(let turn=0;turn<60;turn++){
+    const seed=turn-turn%6;
+    const age=8+12*(turn%6)+8.5;
+    const shot=stadiumFrame(age,sides,seed);
+    expect(shot.owner).toBe(sides[turn%sides.length]);
+    expect(shot.event).toBe(exhibitionAt(turn*12+8.5).event);
+    const keeper=shot.keepers[1-shot.owner];
+    expect(keeper.diving).toBe(1);
+    if(shot.event==='save')expect(Math.hypot(shot.ball.x-keeper.x,shot.ball.y-keeper.y)).toBeLessThanOrEqual(7);
+    const before=stadiumFrame(age-.01,sides,seed);
+    expect(shot.score[shot.owner]-before.score[shot.owner]).toBe(Number(shot.event==='goal'));
+    expect(stadiumFrame(age-.5,sides,seed).lift).toBeGreaterThan(10);
+  }
 });

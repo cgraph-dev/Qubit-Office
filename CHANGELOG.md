@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os agentes agora jogam no estádio com goleiros, passes pelas pontas e finalizações que dependem da posição da bola e do alcance do goleiro. Clique em um agente em campo para acompanhá-lo.
 - Os amistosos automáticos no estádio ganharam jogadas pelas pontas, chutes com altura, defesas e um placar que distingue gols, bolas na trave e chutes para fora.
 - Os barcos da marina e do porto sul saem e retornam às vagas em horários alternados. O iate de passageiros ganhou trajetos curvos de ida e volta, janelas e reflexos noturnos.
 - Os oito barcos do porto chegam ao mar aberto. As partidas são espaçadas, com curvas junto ao mercado e aos cais, luzes refletidas na água e uma área livre para a moto aquática.
