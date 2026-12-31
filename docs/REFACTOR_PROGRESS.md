@@ -2071,3 +2071,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Stadium supporters
 - Home and away groups use the same seat positions and facing directions as the visitor. Groups react in sequence after goals and saves, with a clear area around the chosen seat. They are ambient characters and do not hold reservations or office identities.
 - The stadium and resident suites passed 52 tests including visitor clearance across all 1,000 seats. Client TypeScript and production build passed. Inspected selected day and night renders from scripts/capture-city-atlas.cjs at the bowl and both stands. See ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/crowd.jpg. Verified the staged index and all 85 assets against port 4747.
+
+### Stadium exhibition formations
+- Two 4-3-3 sides play during exhibitions and paired games. Supporting players are simulated, leaving the two office striker slots intact. Solo drills retain two wide outlets and an opposing keeper. Short passes and crosses now arrive at the visible receiver.
+- Both focused suites passed 54 tests. Sampled one hour of exhibition positions at 50 ms intervals with no pair of foot anchors closer than 20 world units. Client TypeScript and production build passed. Inspected selected day and night frames from scripts/capture-city-atlas.cjs. Local before/after and play comparison at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/teams.jpg. The served index and all 85 assets matched the staging build on port 4747.
