@@ -677,6 +677,7 @@ export const FR: Readonly<Record<string, string>> = {
   "Trouxe o recibo do café.": "J’ai rapporté le reçu du café.",
   "Pausa no banco": "Pause sur un banc",
   "Jogando basquete": "Partie de basket",
+  "Aquecimento": "Échauffement",
   "Raia {0} · Volta {1} · {2} km/h": "Couloir {0} · Tour {1} · {2} km/h",
   "Jogando futebol": "Partie de foot",
   "Visitando {0}": "Visite · {0}",

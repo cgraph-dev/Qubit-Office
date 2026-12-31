@@ -23,10 +23,10 @@ it('gives each destination a distinct recruit with a walkable round trip in both
 
 
 it('keeps regulars out of live matches, replay and the cast after hiring', () => {
-  expect(new Set(recruits.map(([name]) => name.toLowerCase())).size).toBe(96);
+  expect(new Set(recruits.map(([name]) => name.toLowerCase())).size).toBe(118);
   const local = localVisits();
   local.sync(new Set(), false);
-  expect(local.outdoor.size).toBe(12);
+  expect(local.outdoor.size).toBe(34);
   expect(local.players.get('resident/Pia')).toBe(local.visible.get('court')![0]);
   expect(local.players.has('resident/Rhea')).toBe(false);
   const basketball = local.stage('court', 4);
@@ -262,4 +262,53 @@ it('matches track profiles through turns, hiring and replay',async()=>{
   expect(trackResidents(30,local.outdoor).map(r=>r.id).sort()).toEqual(trackNames.slice(1).map(n=>'resident/'+n).sort());
   local.sync(new Set(),true);
   expect(trackResidents(30,local.outdoor)).toHaveLength(0);
+});
+
+it('keeps both football squads searchable during substitutions, training and paired games',async()=>{
+  const {footballNames}=await import('../../../../shared/residents');
+  const {stadiumGame,stadiumLineup,exhibitionAt}=await import('./stadiumGame');
+  const {arena}=await import('./nationalStadium');
+  const {stadiumScale}=await import('./stadiumPlan');
+  const local=localVisits(),game=stadiumGame();
+  local.sync(new Set(),false);
+  const expected=footballNames.flat().map(n=>'resident/'+n).sort();
+  const verify=(t:number)=>{
+    const frame=game.seats.size?game.current(t):exhibitionAt(t);
+    const lineup=stadiumLineup(frame,game.seats,local.outdoor);
+    const players=lineup.filter(p=>p.localId);
+    expect(players.map(p=>p.localId).sort()).toEqual(expected);
+    expect(new Set(players.map(p=>p.shirt)).size).toBe(22);
+    for(const p of players.filter(p=>p.warming)){
+      const dx=Math.abs(p.x-2*arena.x);
+      expect(dx).toBeGreaterThan(arena.length*stadiumScale+20);
+      expect(Math.hypot(dx-arena.straight*stadiumScale,p.y-2*arena.y)).toBeLessThan(arena.radius*2*stadiumScale-16);
+    }
+    return players.filter(p=>p.warming).length;
+  };
+  expect(verify(0)).toBe(0);
+  game.join('first',2);
+  expect(verify(3)).toBe(22);
+  expect(verify(16)).toBe(19);
+  game.join('second',20);
+  expect(verify(35)).toBe(2);
+  game.leave('first',40);
+  expect(verify(55)).toBe(19);
+  game.leave('second',60);
+  expect(verify(65)).toBe(0);
+  local.sync(new Set(['Lara','Glen']),false);
+  const replaced=stadiumLineup(exhibitionAt(77),game.seats,local.outdoor);
+  expect(replaced).toHaveLength(22);
+  expect(replaced.filter(p=>!p.localId)).toHaveLength(2);
+  local.sync(new Set(),true);
+  expect(stadiumLineup(exhibitionAt(82),game.seats,local.outdoor).some(p=>p.localId)).toBe(false);
+});
+
+it('registers offscreen football positions even if the stadium paint pass is culled',async()=>{
+  const {stadiumGame,exhibitionAt}=await import('./stadiumGame');
+  const feet=new Map();
+  const c={getTransform:()=>({a:1,d:1,e:0,f:0}),canvas:{width:200,height:200}};
+  stadiumGame().paint(c as CanvasRenderingContext2D,45,new Map(),feet,1);
+  expect(feet.size).toBe(22);
+  expect(feet.get('resident/Lara')).toMatchObject(exhibitionAt(45).players[0]);
+  expect(feet.get('resident/Glen')).toMatchObject(exhibitionAt(45).keepers[1]);
 });

@@ -1127,7 +1127,7 @@ export function cityMap(
     if (p.exiting) return approach(p.outside, elapsed, true);
     return gardenVisit(p.outside, elapsed);
   }
-  const activeFeet = new Map<string, { x: number; y: number; onBench?: boolean }>();
+  const activeFeet = new Map<string, { x: number; y: number; onBench?: boolean; shirt?:string; warming?:boolean }>();
   // Keep the observer beside reception, clear of the single-file exit.
   const sidewalk = classic ? undefined : (arrivals.find(s => s.y === homeY) ?? arrivals[0]);
   const me = walker(saved?.x ?? sidewalk?.x ?? homeX, saved?.y ?? sidewalk?.y ?? homeY, 224),
@@ -2559,8 +2559,13 @@ export function cityMap(
     if(!seat?.stadium)viewedSeat=undefined;
     if(draw && !classic){
       const workout=trackResidents(clock,regular.outdoor);
-      matchScore=stadium.paint(c,clock,idle,activeFeet,streetScale,workout,seat?.stadium) ?? '';
-      for(const [id,p] of activeFeet)describe(id,tr('Jogando futebol')+' · '+matchScore,p.x,p.y-36/pitch);
+      matchScore=stadium.paint(c,clock,idle,activeFeet,streetScale,workout,seat?.stadium,regular.outdoor) ?? '';
+      for(const [id,p] of activeFeet){
+        const local=id.startsWith('resident/');
+        if(local && follow.value!==id)continue;
+        const activity=p.warming?tr('Aquecimento'):tr('Jogando futebol');
+        describe(id,[local?p.shirt:'',activity,matchScore].filter(Boolean).join(' · '),p.x,p.y-36/pitch);
+      }
       // Register off-camera positions as well, so portrait search can
       // start tracking a runner from anywhere in the city.
       for(const runner of workout){

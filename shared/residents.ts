@@ -52,7 +52,13 @@ export function residentLook(index: number) {
 // Regulars belong to the local scene only. Keep the names stable for recruitment.
 export const trackNames = ['Liora','Nils','Petra','Dax'] as const;
 const streetNames = ['Ayla','Tomas','Sol','Yuri','Mae','Jonas','Tess','Bruno'] as const;
-export const outdoorNames = [...streetNames,...trackNames] as const;
+// Striker, four defenders, three midfielders, two wingers and goalkeeper.
+// Append after the track roster to preserve existing recruitment seeds.
+export const footballNames = [
+  ['Lara','Timo','Ines','Enzo','Faye','Bram','Zara','Ivo','Nora','Rafa','Mira'],
+  ['Kian','Cora','Haris','Yara','Dion','Fern','Otto','Yuki','Malik','Suri','Glen'],
+] as const;
+export const outdoorNames = [...streetNames,...trackNames,...footballNames.flat()] as const;
 export const regulars = [
   ['Pia', 'court'], ['Kai', 'court'], ['Jo', 'football'], ['Luis', 'football'],
   ['Bea', 'pingpong'], ['Sam', 'pingpong'], ['Nia', 'pool'], ['Tara', 'beach'],
@@ -65,6 +71,6 @@ export const regulars = [
   ['Nova', 'pool'], ['Rio', 'pool'], ['Leo', 'pool'], ['Skye', 'pool'],
   ['Belle', 'court'], ['Alexis', 'football'],
   ...streetNames.map((name,i)=>[name,i<6?'park':i===6?'marina':'port'] as const),
-  ...trackNames.map(name=>[name,'stadium'] as const),
+  ...[...trackNames,...footballNames.flat()].map(name=>[name,'stadium'] as const),
 ] as const;
 export const recruits = [...residents, ...regulars];

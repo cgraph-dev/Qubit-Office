@@ -1,5 +1,5 @@
 import { paintCrowd } from './stadiumCrowd';
-import { trackNames } from '../../../../shared/residents';
+import { footballNames, trackNames } from '../../../../shared/residents';
 import { crew } from './outdoorCrew';
 import { arena, goalMouth, scorePanel, trackWorkout } from './nationalStadium';
 import { stadiumScale, stadiumGate } from './stadiumPlan';
@@ -137,13 +137,52 @@ function formation(now:number,owner:number,flank:number,advance:number,drill:boo
 }
 
 const teamColors=['#7aedff','#ffbf57'];
-const kits=teamColors.map((top,side)=>Array.from({length:11},(_,slot)=>({
-  ...appearanceFromSeed(8800+side*11+slot),
-  top:slot===10?(side?'#ea4764':'#ab79ec'):top,
-  topAccent:side?'#a43331':'#15569e',bottom:side?'#8a3044':'#203f79',
-  bottomStyle:'shorts' as const,topStyle:'tshirt' as const,
-  accessory:'none' as const,lanyard:null,
-})));
+const numbers=[9,2,4,5,3,8,6,10,7,11,1];
+const clubs=['Harbor','Summit'];
+const squads=footballNames.map((names,side)=>names.map((name,slot)=>{
+  const person=crew.find(p=>p.id==='resident/'+name)!;
+  const uniform={
+    top:slot===10?(side?'#ea4764':'#ab79ec'):teamColors[side],
+    topAccent:side?'#a43331':'#15569e',bottom:side?'#8a3044':'#203f79',
+    bottomStyle:'shorts' as const,topStyle:'tshirt' as const,lanyard:null,
+  };
+  return {id:person.id,shirt:clubs[side]+' #'+numbers[slot],
+    look:{...person.appearance,...uniform},
+    substitute:{...appearanceFromSeed(8800+side*11+slot),...uniform,accessory:'none' as const}};
+}));
+
+type PlayerPosition=Point & {side:number;slot:number;diving:number};
+export function stadiumLineup(frame:ReturnType<typeof exhibitionAt>,office:ReadonlyMap<string,number>,active?:ReadonlySet<string>){
+  const pitch:PlayerPosition[]=frame.players.map(p=>({...p,slot:0,diving:0}));
+  if(frame.live){
+    for(const keeper of frame.keepers){
+      if(office.size!==1||keeper.side!==frame.owner)pitch.push({...keeper,slot:10});
+    }
+    for(const p of frame.support)pitch.push({...p,diving:0});
+  }
+  const roster=new Map([...office].map(([id,side])=>[side,id]));
+  const field=pitch.map(p=>{
+    const officeId=p.slot===0?roster.get(p.side):undefined;
+    const player=squads[p.side][p.slot];
+    const local=!officeId && (!active || active.has(player.id));
+    return {...p,officeId,localId:local?player.id:undefined,shirt:player.shirt,
+      look:local?player.look:player.substitute,warming:false};
+  });
+  // Keep the remaining squad in the grass crescents behind the goals.
+  // Stable slots avoid reshuffling everyone when a visitor joins or leaves.
+  const playing=new Set(field.map(p=>p.localId));
+  if(office.size)for(const [side,squad] of squads.entries()){
+    for(const [slot,player] of squad.entries()){
+      if(playing.has(player.id)||(active&&!active.has(player.id)))continue;
+      const column=slot%2;
+      field.push({side,slot,officeId:undefined,localId:player.id,shirt:player.shirt,
+        look:player.look,warming:true,diving:0,
+        x:centre.x+(side?1:-1)*(half+56+column*45),
+        y:centre.y+(Math.floor(slot/2)-2.5)*53+column*15});
+    }
+  }
+  return field.sort((a,b)=>a.y-b.y);
+}
 
 // Keep identity tied to the lane, even when the draw order flips.
 const runners=trackNames.map(name=>crew.find(person=>person.id==='resident/'+name)!);
@@ -187,11 +226,17 @@ export function stadiumGame(){
     remember(now);
     seats.delete(id);origins.delete(side);start=now;seed=Math.floor(now);
   }
-  function paint(c:CanvasRenderingContext2D,now:number,idle:Map<string,AgentInfo>,feet:Map<string,Point>,scale:number,workout=trackResidents(now),visitorSeat?:number){
+  function paint(c:CanvasRenderingContext2D,now:number,idle:Map<string,AgentInfo>,feet:Map<string,Point & {shirt?:string;warming?:boolean}>,scale:number,workout=trackResidents(now),visitorSeat?:number,active?:ReadonlySet<string>){
+    const frame=seats.size?current(now):exhibitionAt(now);
+    const cast=stadiumLineup(frame,seats,active);
+    // Offscreen lookup, pin placement and sprite drawing share one frame.
+    for(const p of cast){
+      if(p.localId)feet.set(p.localId,p);
+      if(p.officeId&&idle.has(p.officeId))feet.set(p.officeId,p);
+    }
     const view=c.getTransform();
     if((centre.x-820)*view.a+view.e>c.canvas.width||(centre.x+820)*view.a+view.e<0||
        (centre.y-500)*view.d+view.f>c.canvas.height||(centre.y+520)*view.d+view.f<0)return;
-    const frame=seats.size?current(now):exhibitionAt(now);
     paintCrowd(c,frame,visitorSeat);
     c.save();
     // Use the same character proportions as the footballers and keep
@@ -205,32 +250,18 @@ export function stadiumGame(){
       c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);
       c.restore();
     }
-    const names=seats.size?['Keeper','Keeper']:['Harbor','Summit'];
-    const roster=new Map([...seats].map(([id,side])=>[side,id]));
-    const cast=frame.players.map(p=>({...p,slot:0,diving:0}));
-    if(frame.live){
-      for(const keeper of frame.keepers){
-        if(seats.size!==1||keeper.side!==frame.owner)cast.push({...keeper,slot:10});
-      }
-      for(const p of frame.support)cast.push({...p,diving:0});
-    }
-    for(const p of cast.sort((a,b)=>a.y-b.y)){
-      const {side}=p;
-      // Supporting players never own an office identity or a follow target.
-      const id=p.slot===0?roster.get(side):undefined;
-      const a=id?idle.get(id):undefined;
-      if(id&&!a)continue;
-      if(a){
-        names[side]=a.name;
-        feet.set(a.id,{x:p.x,y:p.y});
-      }
+    const names=seats.size?['Keeper','Keeper']:[...clubs];
+    for(const p of cast){
+      const {side,officeId}=p;
+      const a=officeId?idle.get(officeId):undefined;
+      if(officeId&&!a)continue;
+      if(a)names[side]=a.name;
       const keeper=p.slot===10;
-      const look=a?appearanceFromSeed(a.seed,{look:a.look,parts:a.parts,sub:a.kind==='sub'}):
-        kits[side][p.slot];
+      const look=a?appearanceFromSeed(a.seed,{look:a.look,parts:a.parts,sub:a.kind==='sub'}):p.look;
       const close=Math.hypot(p.x-frame.ball.x,p.y-frame.ball.y)<44;
       const sprite=characterSprite({appearance:look,
-        pose:!frame.live?'walk':keeper?p.diving>.35?'stretch':'stand':close?'use':'run',
-        dir:frame.live?(frame.ball.x<p.x?'left':'right'):now-start<walkIn?'up':'down',
+        pose:p.warming?((Math.floor(now/3)+p.slot)%3===0?'stretch':'stand'):!frame.live?'walk':keeper?p.diving>.35?'stretch':'stand':close?'use':'run',
+        dir:p.warming?(side?'left':'right'):frame.live?(frame.ball.x<p.x?'left':'right'):now-start<walkIn?'up':'down',
         frame:Math.floor(now*10+side+p.slot*1.7)%4});
       c.save();c.translate(p.x,p.y);c.scale(scale,scale/groundPitch);
       c.fillStyle='#13283877';c.beginPath();c.ellipse(0,0,11,4,0,0,7);c.fill();
