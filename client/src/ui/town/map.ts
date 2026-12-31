@@ -116,7 +116,7 @@ import { cityPulse } from '../feedback';
 import { outskirts } from './waterfront';
 import { outdoors } from './outdoors';
 import { trackResidents, entrance as stadiumEntrance, stadiumGame } from './stadiumGame';
-import { arena, grandstand, stadiumSeatAt } from './nationalStadium';
+import { arena, grandstand, restoredChair, stadiumSeatAt } from './nationalStadium';
 import { bankAndPuddles, cityAmbient, cityLight, weather } from './weather';
 import { idleSitMs } from '../../world/sim/behavior';
 import { cargoControl, dispatch, dispatchAt, fireControl, serviceTraffic } from './dispatch';
@@ -1330,7 +1330,8 @@ export function cityMap(
     follow.dispatchEvent(new Event('change'));
   });
   let viewedSeat: Reservation | undefined;
-  let seat = saved?.seat;
+  const resumedChair=restore && !classic && restoredChair(restore,stadiumEntrance);
+  let seat:Reservation|undefined = resumedChair ? {bench:resumedChair.bench,side:0,stadium:resumedChair.number} : saved?.seat;
   if (saved) me.dir = saved.dir;
   function pulseAt(x: number, y: number) {
     if (quiet.checked) return;
@@ -1413,6 +1414,27 @@ export function cityMap(
       ctx.citySound?.('waypoint');
       pulseAt(path[path.length - 2], path[path.length - 1]);
     }
+  }
+  const chooseChair=(number:number)=>{
+    if(seat?.stadium===number){
+      seat=undefined;
+      viewedSeat=undefined;
+      dirty=true;
+    }else{
+      touring=false;
+      go(...stadiumEntrance,{bench:grandstand[number-1].bench,side:0,stadium:number});
+    }
+  };
+  let picker:ReturnType<typeof pickStadiumSeat>|undefined;
+  function openChairs(number:number){
+    tools.hidePopover();
+    picker?.close();
+    picker=pickStadiumSeat(parent,number,seat?.stadium,chooseChair);
+  }
+  if(!classic){
+    const selectSeat=control('Qubit Stadium · '+tr('Sentar-se'),()=>openChairs(seat?.stadium??1));
+    selectSeat.className='stadium-select';
+    selectSeat.setAttribute('aria-haspopup','dialog');
   }
   // Hit-test only sprites drawn on the last visible frame. A session at its
   // desk, in a vehicle or recalled for work is never an interaction target.
@@ -1600,18 +1622,8 @@ export function cityMap(
       const chair=!classic && stadiumSeatAt(x,y);
       if(chair){
         e.stopPropagation();
-        const choose=(number:number)=>{
-          if(seat?.stadium===number){
-            seat=undefined;
-            viewedSeat=undefined;
-            dirty=true;
-          }else{
-            touring=false;
-            go(...stadiumEntrance,{bench:grandstand[number-1].bench,side:0,stadium:number});
-          }
-        };
-        if(touchStart)pickStadiumSeat(parent,chair.section,seat?.stadium,choose);
-        else choose(chair.number);
+        if(touchStart || e.shiftKey)openChairs(chair.number);
+        else chooseChair(chair.number);
         return;
       }
       go(x, y);
@@ -1654,7 +1666,7 @@ export function cityMap(
     life.flush();
     if(parent.open) saveCity({classic,zoom,cx,cy,clock,labels:world.classList.contains('labels'),
       walkers:locals.map(({name,target,person:p,recent})=>({name,target,recent,x:p.x,y:p.y,route:p.route,entered:p.entered,pause:p.pause,outside:p.outside,visits:p.visits})),
-      x:safePosition()[0],y:safePosition()[1],route:me.route.slice(2),bike:me.route===bikeTrip && me.route.length>2,dir:me.dir,venue:map.dataset.visiting});
+      x:safePosition()[0],y:safePosition()[1],route:me.route.slice(2),stadiumSeat:seat?.stadium,bike:me.route===bikeTrip && me.route.length>2,dir:me.dir,venue:map.dataset.visiting});
   }
   window.addEventListener('pagehide',persist);
 
@@ -2559,7 +2571,7 @@ export function cityMap(
     if(!seat?.stadium)viewedSeat=undefined;
     if(draw && !classic){
       const workout=trackResidents(clock,regular.outdoor);
-      matchScore=stadium.paint(c,clock,idle,activeFeet,streetScale,workout,seat?.stadium,regular.outdoor,ambient.night) ?? '';
+      matchScore=stadium.paint(c,clock,idle,activeFeet,streetScale,workout,seat?.stadium,regular.outdoor,ambient.night,picker?.open?picker.update:undefined) ?? '';
       for(const [id,p] of activeFeet){
         const local=id.startsWith('resident/');
         if(local && follow.value!==id)continue;
@@ -3756,6 +3768,7 @@ export function cityMap(
       parent.removeEventListener('team-placements',onPlacement);
       parent.removeEventListener('team-changed',onStaff);
       life.flush();
+      picker?.close();
       disposeForest?.();
       disposeEffects();
       inventory?.dispose();

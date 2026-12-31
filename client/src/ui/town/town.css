@@ -1366,6 +1366,8 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
 .town-terrain button[data-counter] canvas[hidden] { display: none; }
 
 .town .stadium-picker {
+  box-sizing: border-box;
+  width: min(390px, 94vw);
   margin: auto;
   padding: 12px;
   max-height: 92dvh;
@@ -1379,7 +1381,7 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
 .stadium-picker > div {
   display: grid;
   align-items: center;
-  grid-template-columns: repeat(5, clamp(44px, 13vw, 56px));
+  grid-template-columns: repeat(5, minmax(44px, 1fr));
   gap: 5px;
   margin-bottom: 8px;
   text-align: center;
@@ -1393,3 +1395,12 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
   font-variant-numeric: tabular-nums;
 }
 .stadium-picker > button { width: 100%; }
+
+.town .stadium-select { grid-column: 1 / -1; }
+.stadium-picker > canvas { display:block; width:min(100%,48dvh); height:auto; margin:auto; border-radius:8px; cursor:pointer; }
+.stadium-picker output {
+  display:block; padding:6px; text-align:center; color:#ffe3a1;
+  white-space:pre; font-variant-numeric:tabular-nums;
+}
+.town .stadium-picker button.aim { outline:2px solid #ffce75; outline-offset:-3px; }
+.town .stadium-picker button[aria-pressed=true] { background:#50f6cb; color:#081c30; }

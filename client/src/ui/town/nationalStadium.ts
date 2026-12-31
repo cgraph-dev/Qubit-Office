@@ -480,3 +480,12 @@ export function stadiumLife(c:C,t:number,night:number){
   }
   c.restore();
 }
+
+// A saved trip must finish at the public gate. Never accept a stale seat
+// as permission to teleport a walker from another destination.
+export function restoredChair(view:{stadiumSeat?:number;route?:number[];x:number;y:number;classic:boolean;bike?:boolean},gate:readonly number[]){
+  const n=view.stadiumSeat;
+  if(!n||!Number.isInteger(n)||view.classic||view.bike)return;
+  if((view.route?.at(-2)??view.x)!==gate[0]||(view.route?.at(-1)??view.y)!==gate[1])return;
+  return grandstand[n-1];
+}

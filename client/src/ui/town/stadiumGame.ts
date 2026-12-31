@@ -143,7 +143,7 @@ function formation(now:number,owner:number,flank:number,advance:number,drill:boo
   });
 }
 
-const teamColors=['#7aedff','#ffbf57'];
+export const teamColors=['#7aedff','#ffbf57'];
 const numbers=[9,2,4,5,3,8,6,10,7,11,1];
 const clubs=['Harbor','Summit'];
 const squads=footballNames.map((names,side)=>names.map((name,slot)=>{
@@ -262,8 +262,10 @@ export function stadiumGame(){
     const previous=remember(now);
     seats.delete(id);origins.delete(side);change(now,previous);
   }
-  function paint(c:CanvasRenderingContext2D,now:number,idle:Map<string,AgentInfo>,feet:Map<string,Point & {shirt?:string;warming?:boolean}>,scale:number,workout=trackResidents(now),visitorSeat?:number,active?:ReadonlySet<string>,night=0){
-    const {frame,cast}=scene(now,active);
+  function paint(c:CanvasRenderingContext2D,now:number,idle:Map<string,AgentInfo>,feet:Map<string,Point & {shirt?:string;warming?:boolean}>,scale:number,workout=trackResidents(now),visitorSeat?:number,active?:ReadonlySet<string>,night=0,preview?:(now:number,game:ReturnType<typeof scene>)=>void){
+    const snapshot=scene(now,active);
+    preview?.(now,snapshot);
+    const {frame,cast}=snapshot;
     // Offscreen lookup, pin placement and sprite drawing share one frame.
     for(const p of cast){
       if(p.localId)feet.set(p.localId,p);

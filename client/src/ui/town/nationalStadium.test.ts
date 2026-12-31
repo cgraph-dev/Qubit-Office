@@ -639,3 +639,18 @@ it('projects four light banks above the running lanes and clear of the press dis
     expect(inner).toBeGreaterThan(505);
   }
 });
+
+it('resolves every seat in the miniature and restores only gate-bound reservations',async()=>{
+  const {sectionAt}=await import('./stadiumPicker');
+  const {restoredChair}=await import('./nationalStadium');
+  const gate={x:entrance[0],y:entrance[1],classic:false};
+  for(const s of grandstand){
+    expect(sectionAt(150+.165*s.x,91+.165*s.y)).toBe(s.section);
+    expect(restoredChair({...gate,stadiumSeat:s.number},entrance)).toBe(s);
+  }
+  expect(sectionAt(150,91)).toBeUndefined();
+  const view={...gate,stadiumSeat:555,x:100,y:100,route:[108,100,...entrance]};
+  expect(restoredChair(view,entrance)?.number).toBe(555);
+  for(const changes of [{route:[]},{classic:true},{bike:true},{stadiumSeat:1001},{stadiumSeat:1.5}])
+    expect(restoredChair({...view,...changes},entrance)).toBeUndefined();
+});

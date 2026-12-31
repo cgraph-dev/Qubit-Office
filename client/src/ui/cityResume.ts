@@ -7,7 +7,7 @@ function coordinate(n:number,index:number){
 function validRoute(a:unknown):a is number[]{
   return Array.isArray(a)&&a.length<=5000&&a.length%2===0&&a.every(coordinate);
 }
-export type View = {layout?:number;bike?:boolean;route?:number[];walkers?:Resident[];classic:boolean;zoom:number;cx:number;cy:number;labels:boolean;x:number;y:number;dir:Dir;clock:number;venue?:string};
+export type View = {layout?:number;stadiumSeat?:number;bike?:boolean;route?:number[];walkers?:Resident[];classic:boolean;zoom:number;cx:number;cy:number;labels:boolean;x:number;y:number;dir:Dir;clock:number;venue?:string};
 function key(){return 'qubit-city:view:2:'+location.pathname+location.search;}
 export function saveCity(view:View|null){
   try{sessionStorage.setItem(key(), JSON.stringify(view && {...view,layout:1}));}catch{/* Storage may be disabled. */}

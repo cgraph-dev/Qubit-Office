@@ -69,6 +69,19 @@ const fixture=`
       const map=await p.locator('.town-map:visible').first().boundingBox();
       assert(map.x+map.width<=team.x,'team panel overlaps the city');
     }
+    if(!phone&&!walk){
+      await p.keyboard.down('Shift');
+      await p.mouse.click(...await p.evaluate(()=>window.bowl.target(1)));
+      await p.keyboard.up('Shift');
+      const picker=p.locator('.stadium-picker');
+      await picker.locator('output').getByText(/–/).waitFor({timeout:5000});
+      await p.keyboard.press('ArrowLeft');
+      assert.equal(await picker.locator('button:focus').textContent(),'1000');
+      await p.keyboard.press('PageDown');
+      assert.equal(await picker.locator('button:focus').textContent(),'25');
+      await p.screenshot({path:out+'/keyboard.png'});
+      await p.keyboard.press('Escape');
+    }
     for(const n of [1,326,750,1000,null]){
       const target=await p.evaluate(n=>window.bowl.target(n??1000),n);
       if(phone){
@@ -123,6 +136,19 @@ const fixture=`
         await p.evaluate(()=>window.bowl.stage(false));
         await p.waitForTimeout(600);
       }
+    }
+    if(!walk){
+      await p.evaluate(()=>window.bowl.stage(false));
+      await p.waitForTimeout(600);
+      const point=await p.evaluate(()=>window.bowl.target(326));
+      if(phone){
+        await p.touchscreen.tap(...point);
+        await p.locator('.stadium-picker').getByText('326',{exact:true}).tap();
+      }else await p.mouse.click(...point);
+      await p.waitForFunction(()=>window.bowl.selected()===326);
+      await p.reload();
+      await p.waitForFunction(()=>window.bowl?.selected()===326,null,{timeout:90000});
+      await p.screenshot({path:out+'/resumed.png'});
     }
     assert.deepEqual(errors,[]);
   }finally{await b.close();await server.close()}
