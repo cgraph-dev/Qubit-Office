@@ -1,7 +1,8 @@
 import { playerShadows, tennisBanks, tennisBoard } from './sportLighting';
-import { appearanceFromSeed, characterSprite } from '../../art';
+import { courtFrame, tennisPairs, tennisPoints } from './tennisSquads';
+import { characterSprite } from '../../art';
 import { groundPitch } from '../../art/town/projection';
-import { lines, tennisAt, pointText } from './tennisMatch';
+import { lines } from './tennisMatch';
 import { lamp } from '../../art/town/lamp';
 import { bed } from '../../art/town/horticulture';
 import { tools } from '../../world/render/drawingTools';
@@ -59,8 +60,7 @@ export function tennis(c:C){
     }
     mesh(c,l+1,r-1,north+4,8);
     box(l+5,mid+1,2*half-9,3,'#102a4459');
-    mesh(c,l+5,r-5,mid,5,true);
-    box(l+5,mid-5,2*half-10,1.2,line);
+
     mesh(c,l+1,x-10,south,8);
     mesh(c,x+10,r-1,south,8);
     // The landing is framed by the two gateposts, outside the playing lines.
@@ -135,26 +135,37 @@ export function courtLights(c:C,night:number){
 
 // Local competitors share city poses and scale. Never register synthetic
 // office sessions for the public matches.
-export function tennisLife(c:C,t:number,night=0){
+export function tennisLife(c:C,t:number,night=0,outdoor?:ReadonlySet<string>){
   const m=c.getTransform();
   if(m.f+(north-14)*m.d>c.canvas.height||m.f+(south+4)*m.d<0)return;
   for(const [index,cx] of tennisCentres.entries()){
     if(m.e+(cx-half)*m.a>c.canvas.width||m.e+(cx+half)*m.a<0)continue;
-    const match=tennisAt(index,t);
+    const match=courtFrame(index,t);
     c.save();c.translate(cx,mid);
     const {box,oval}=tools(c);
     for(const p of match.players)playerShadows(c,tennisBanks[index],night,p.x,p.y,.5);
     // Mount the board on the rear fence, clear of the service run-up.
     c.fillStyle=ink;c.fillRect(tennisBoard.x,tennisBoard.y,tennisBoard.w,tennisBoard.h);
     c.font='bold 6px monospace';c.textAlign='center';c.textBaseline='middle';
-    for(const [i,p] of match.players.entries()){
-      const color=i?'#ffa369':'#73ecff',d=i?1:-1;
+    const pair=tennisPairs[index];
+    for(const [i,member] of pair.entries()){
+      const {color}=member,d=i?1:-1;
       box(d*14-13,tennisBoard.y,26,1,color);
-      const points=match.breaker?String(match.points[i]):pointText(match.points,i);
+      const points=tennisPoints(match,i);
       c.fillStyle=color;
       c.fillText(match.sets[i]+' '+match.games[i]+' '+points,d*13,tennisBoard.y+tennisBoard.h/2);
       if(i===match.server)oval(d*26,tennisBoard.y+tennisBoard.h/2,1,1,'#edff72');
-      const sprite=characterSprite({appearance:appearanceFromSeed(3791+index*25+i*11),
+    }
+    const drawNet=()=>{
+      mesh(c,5-half,half-5,0,5,true);
+      box(5-half,-5,2*half-10,1.2,line);
+    };
+    let net=false;
+    for(const i of match.players[0].y<=match.players[1].y?[0,1]:[1,0]){
+      const p=match.players[i];
+      if(!net&&p.y>=0){drawNet();net=true;}
+      const {color,id,look,reserve}=pair[i];
+      const sprite=characterSprite({appearance:outdoor&&!outdoor.has(id)?reserve:look,
         dir:p.heading<0?'up':'down',pose:p.swing?'use':p.walking?'walk':p.run?'run':'stand',frame:Math.floor(t*9)%4});
       oval(p.x+1,p.y,5,1.8,'#10273782');
       c.save();c.translate(p.x,p.y);c.scale(.5,.5/groundPitch);
@@ -171,10 +182,18 @@ export function tennisLife(c:C,t:number,night=0){
       for(const u of [-.7,.7])box(reach+u,-.9,.35,1.8,line);
       c.restore();
     }
+    if(!net)drawNet();
     if(match.visible){
       const {x,y,z,bounce}=match;
       oval(x+1,y,1.8,.85,'#0b21399c');
-      if(bounce>=0&&bounce<.1)oval(x,y,3,.65,'#edffbe');
+      if(bounce>=0&&bounce<.16){
+        const [u,v]=match.landing;
+        c.save();c.globalAlpha*=1-bounce/.16;
+        c.beginPath();c.ellipse(u,v,1.5+17*bounce,.6+7*bounce,0,0,Math.PI*2);
+        c.strokeStyle='#edffbe';c.lineWidth=.65;c.stroke();c.restore();
+      }
+      for(const [j,[u,v]] of match.trail.entries())
+        oval(u,v,1-j*.19,1-j*.19,['#f9ff9099','#f9ff9055','#f9ff9033'][j]);
       oval(x,y-z,1.55,1.55,ink);oval(x,y-z,1.2,1.2,'#eaff51');
       oval(x-.35,y-z-.4,.52,.52,'#ffffea');
     }

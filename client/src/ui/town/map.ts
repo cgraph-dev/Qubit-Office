@@ -1,5 +1,6 @@
 import {cyclistFeet} from './cycling';
 import {fleetLight} from './vehicles';
+import { registerTennisResidents } from './tennisSquads';
 import { registerVolleyResidents } from './beachSquads';
 import {crew, waterCrew} from './outdoorCrew';
 import { pickStadiumSeat } from './stadiumPicker';
@@ -2733,7 +2734,14 @@ export function cityMap(
     if (draw && classic) for (const [x, y] of classicPlaza) plazaSeat(c, x, y);
     const riders=draw&&cyclists?cyclists(clock).filter(p=>regular.outdoor.has(crew[p.rider].id)):[];
     for(const rider of riders)activeFeet.set(crew[rider.rider].id,cyclistFeet(rider));
-    if(draw&&!classic)registerVolleyResidents(clock,regular.outdoor,activeFeet);
+    if(draw&&!classic){
+      const id=follow.value;
+      const volley=registerVolleyResidents(clock,regular.outdoor,activeFeet,id);
+      const tennis=registerTennisResidents(clock,regular.outdoor,activeFeet,id);
+      const score=volley??tennis;
+      const feet=activeFeet.get(id);
+      if(score && feet)describe(id,outdoorProfiles.get(id)!.name+' · '+score,feet.x,feet.y-36/pitch);
+    }
     if(draw&&!classic)for(const p of waterCrew(clock))if(regular.outdoor.has(p.id))activeFeet.set(p.id,p);
     const vehicleLight=fleetLight(ambient.solar);
     const traffic = draw && passingCars ? streetTraffic(passingCars(), scheduled, {

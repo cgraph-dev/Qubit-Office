@@ -65,7 +65,8 @@ export const volleyNames = [
   ['Sofia','Hector','Yasmin','Jasper','Mabel'],
   ['Dario','Freya','Joel','Keiko','Soren'],
 ] as const;
-export const outdoorNames = [...streetNames,...trackNames,...footballNames.flat(),...volleyNames.flat()] as const;
+export const tennisNames = [['Demi','Rui'],['Kaia','Hank'],['Nell','Ezio']] as const;
+export const outdoorNames = [...streetNames,...trackNames,...footballNames.flat(),...volleyNames.flat(),...tennisNames.flat()] as const;
 export const regulars = [
   ['Pia', 'court'], ['Kai', 'court'], ['Jo', 'football'], ['Luis', 'football'],
   ['Bea', 'pingpong'], ['Sam', 'pingpong'], ['Nia', 'pool'], ['Tara', 'beach'],
@@ -80,5 +81,6 @@ export const regulars = [
   ...streetNames.map((name,i)=>[name,i<6?'park':i===6?'marina':'port'] as const),
   ...[...trackNames,...footballNames.flat()].map(name=>[name,'stadium'] as const),
   ...volleyNames.flat().map(name=>[name,'beach'] as const),
+  ...tennisNames.flat().map(name=>[name,'stadium'] as const),
 ] as const;
 export const recruits = [...residents, ...regulars];

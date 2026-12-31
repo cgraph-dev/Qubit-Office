@@ -173,13 +173,21 @@ export function tennisAt(court:number,seconds:number){
     return {x,y,swing,run,walking,heading};
   });
   const bounce=age-s.timeToBounce;
-  const q=Math.max(0,age)/s.timeToBounce;
-  const f=Math.min(1,Math.max(0,bounce/(s.end-s.start-s.timeToBounce)));
-  const [x,y]=bounce<0?lerp(s.from,s.bounce,q):lerp(s.bounce,s.to,f);
-  const z=age<0?6+Math.max(0,1+age*2)*8:
-    bounce<0?(s.serve?14:7)*(1-q)+32*q*(1-q):f*(15-8*f);
-
-  return {players,x,y,z,bounce,visible:age>-.5&&!done,server:done?-1:s.server,
+  // Sample the trail on this shot only. Never connect a fault to a new serve.
+  function ballAt(a:number){
+    const q=Math.max(0,a)/s.timeToBounce;
+    const f=Math.min(1,Math.max(0,(a-s.timeToBounce)/(s.end-s.start-s.timeToBounce)));
+    const [x,y]=q<1?lerp(s.from,s.bounce,q):lerp(s.bounce,s.to,f);
+    const z=a<0?6+Math.max(0,1+a*2)*8:
+      q<1?(s.serve?14:7)*(1-q)+32*q*(1-q):f*(15-8*f);
+    return {x,y,z};
+  }
+  const {x,y,z}=ballAt(age);
+  const trail=age>0&&!done?[.02,.04,.06].map(dt=>{
+    const p=ballAt(Math.max(0,age-dt));
+    return [p.x,p.y-p.z];
+  }):[];
+  return {players,x,y,z,bounce,trail,landing:s.bounce,visible:age>-.5&&!done,server:done?-1:s.server,
     sets:done?item.after:item.before,breaker:!done&&s.games[0]===6&&s.games[1]===6,
     games:done?set.games:s.games,points:done?[0,0] as Pair:s.points};
 }

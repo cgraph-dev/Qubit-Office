@@ -101,3 +101,16 @@ it('swings on contact and brings both competitors into view at the net after mat
   expect(finish.players.map(p=>p.x)).toEqual([-3.5,3.5]);
   expect(finish.players[0].y*finish.players[1].y).toBeLessThan(0);
 });
+
+it('pins bounce ripples to the call and keeps each trail on its own flight',()=>{
+  const shot=playSet(0).strokes[0];
+  expect(tennisAt(0,shot.start-.04).trail).toEqual([]);
+  const time=shot.start+shot.timeToBounce+.04;
+  const match=tennisAt(0,time);
+  expect(match.landing).toEqual(shot.bounce);
+  for(const [i,[x,y]] of match.trail.entries()){
+    const earlier=tennisAt(0,time-.02*(i+1));
+    expect(x).toBeCloseTo(earlier.x);
+    expect(y).toBeCloseTo(earlier.y-earlier.z);
+  }
+});

@@ -18,9 +18,9 @@ const out=process.env.CITY_FRAMES||'/tmp/city-outdoor';
     await p.locator('.ui-splash').waitFor({state:'detached',timeout:90000});
     if(!await p.locator('.town-map:visible').count())await p.getByRole('button',{name:'Map',exact:true}).click();
     const follow=p.locator('.town-follow');
-    await p.waitForFunction(()=>document.querySelectorAll('.town-follow option[value^="resident/"]').length===54);
+    await p.waitForFunction(()=>document.querySelectorAll('.town-follow option[value^="resident/"]').length===60);
     const names=await follow.locator('option[value^="resident/"]').evaluateAll(list=>list.map(o=>o.value.slice(9)));
-    assert.equal(new Set(names).size,54);
+    assert.equal(new Set(names).size,60);
     for(const name of names.slice(Number(process.env.CITY_START_INDEX||0))){
       await p.evaluate(()=>{
         const tools=document.querySelector('.town-portraits').closest('[popover]');

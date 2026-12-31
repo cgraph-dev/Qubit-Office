@@ -2,7 +2,7 @@ import { volleyNames } from '../../../../shared/residents';
 import { appearanceFromSeed } from '../../art';
 import { crew } from './outdoorCrew';
 import { volleyLayout, volleySessions } from './southBeachPlan';
-import { volleyActors } from './volleyball';
+import { setAt, volleyActors } from './volleyball';
 
 export const beachPlayerScale=.83;
 const colors=[
@@ -21,13 +21,17 @@ export const beachSquads=volleyNames.map((names,court)=>names.map((name,slot)=>{
 }));
 
 export function registerVolleyResidents(time:number,active:ReadonlySet<string>,
-  feet:Map<string,{x:number;y:number}>){
+  feet:Map<string,{x:number;y:number}>,follow?:string){
+  let score;
   const {originX,originY,scaleX,y,fanX}=volleyLayout;
   for(const [court,{x,pace,offset}] of volleySessions.entries()){
     volleyActors(time*pace+offset,beachPlayerScale,fanX,(u,v,_pose,_dir,slot)=>{
       const {id}=beachSquads[court][slot];
       // The hit target follows a jumping player. Only the shadow stays on sand.
-      if(active.has(id))feet.set(id,{x:2*(x+(u-originX)*scaleX),y:2*(y+v-originY)});
+      if(!active.has(id))return;
+      feet.set(id,{x:2*(x+(u-originX)*scaleX),y:2*(y+v-originY)});
+      if(id===follow)score=setAt(time*pace+offset).score.join(' – ');
     });
   }
+  return score;
 }

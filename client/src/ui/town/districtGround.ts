@@ -105,7 +105,7 @@ export function districtGround(layers: StreetLayer[]) {
       coastalWaves(c,t);
       if (2320 * m.a + m.e <= c.canvas.width) {
         districtLife(c, t, night ?? 0);
-        raceDay(c,t,night??0);
+        raceDay(c,t,night??0,outdoor);
         southBeachLife(c,t,night??0,outdoor);
       }
       c.restore();

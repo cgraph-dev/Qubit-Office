@@ -23,10 +23,10 @@ it('gives each destination a distinct recruit with a walkable round trip in both
 
 
 it('keeps regulars out of live matches, replay and the cast after hiring', () => {
-  expect(new Set(recruits.map(([name]) => name.toLowerCase())).size).toBe(138);
+  expect(new Set(recruits.map(([name]) => name.toLowerCase())).size).toBe(144);
   const local = localVisits();
   local.sync(new Set(), false);
-  expect(local.outdoor.size).toBe(54);
+  expect(local.outdoor.size).toBe(60);
   expect(local.players.get('resident/Pia')).toBe(local.visible.get('court')![0]);
   expect(local.players.has('resident/Rhea')).toBe(false);
   const basketball = local.stage('court', 4);
@@ -350,5 +350,40 @@ it('tracks both teams and the sideline visitor per beach match without duplicate
   feet.clear();
   local.sync(new Set(),true);
   registerVolleyResidents(630,local.outdoor,feet);
+  expect(feet.size).toBe(0);
+});
+
+it('keeps tennis profiles on the same player through changes of ends, hires and replay',async()=>{
+  const {registerTennisResidents,tennisPairs}=await import('./tennisSquads');
+  const {tennisAt,playSet}=await import('./tennisMatch');
+  const {tennisCentres,tennisGround}=await import('./stadiumPlan');
+  const local=localVisits();
+  local.sync(new Set(),false);
+  const feet=new Map<string,{x:number;y:number}>();
+  const change=playSet(0).strokes.find(s=>s.before[0][1]>0)!;
+  for(const time of [0,change.start-5,change.start,change.end,900]){
+    feet.clear();
+    const label=registerTennisResidents(time,local.outdoor,feet,'resident/Demi');
+    expect(label).toContain(tennisAt(0,time).games.join('–'));
+    expect(feet.size).toBe(6);
+    for(const [court,pair] of tennisPairs.entries()){
+      const match=tennisAt(court,time);
+      for(const [i,{id,color,look,reserve}] of pair.entries()){
+        expect(look.top).toBe(color);
+        expect(reserve.top).toBe(color);
+        expect(feet.get(id)).toEqual({x:2*(tennisCentres[court]+match.players[i].x),
+          y:tennisGround.north+tennisGround.south+2*match.players[i].y});
+      }
+    }
+  }
+  const partner=feet.get('resident/Rui');
+  feet.clear();
+  local.sync(new Set(['Demi']),false);
+  expect(registerTennisResidents(900,local.outdoor,feet,'resident/Demi')).toBeUndefined();
+  expect(feet.size).toBe(5);
+  expect(feet.get('resident/Rui')).toEqual(partner);
+  local.sync(new Set(),true);
+  feet.clear();
+  registerTennisResidents(900,local.outdoor,feet);
   expect(feet.size).toBe(0);
 });
