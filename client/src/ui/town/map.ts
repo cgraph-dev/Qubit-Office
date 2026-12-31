@@ -1,3 +1,4 @@
+import {cyclistFeet} from './cycling';
 import {fleetLight} from './vehicles';
 import {crew, waterCrew} from './outdoorCrew';
 import { pickStadiumSeat } from './stadiumPicker';
@@ -1140,11 +1141,18 @@ export function cityMap(
     pin.title = tr('Visitante') + ' · ' + name;
     pin.setAttribute('aria-label', pin.title);
     hidePin(pin, true);
-    pin.onclick=()=>parent.dispatchEvent(new CustomEvent('team-member',{detail:'resident/'+name}));
+    pin.onclick=()=>{
+      const id='resident/'+name;
+      if(!classic&&regular.outdoor.has(id))locateVisitor(id,true);
+      parent.dispatchEvent(new CustomEvent('team-member',{detail:id}));
+    };
     map.append(pin);
     return pin;
   }
   const regular = localVisits();
+  // Local residents share Follow and search, never the office work roster.
+  const outdoorProfiles=new Map(regular.cast.map(({person})=>[person.id,person]));
+  const outdoorChoices:{id:string;name:string}[]=[];
   const hostPins = new Map(regular.cast.map(({ person, site }) => {
     const pin = recruitPin(person.name);
     pin.dataset.site = site;
@@ -1269,6 +1277,10 @@ export function cityMap(
     const hired = new Set(ctx.store.snapshot?.agents.map(a => a.cityResident));
     for(const name of localStaff.keys())hired.add(name);
     regular.sync(hired, ctx.store.replaying);
+    outdoorChoices.length=0;
+    if(!classic)for(const id of regular.outdoor){
+      outdoorChoices.push({id,name:tr('Visitante')+' · '+outdoorProfiles.get(id)!.name});
+    }
     for (const { person } of regular.cast) if (hired.has(person.name) || ctx.store.replaying) hidePin(hostPins.get(person.id)!, true);
     for (const l of locals) {
       l.active = !ctx.store.replaying && (!hired.has(l.name)||commuting.has(l.name));
@@ -1283,6 +1295,14 @@ export function cityMap(
     touring = false;
     tour?.setAttribute('aria-pressed', 'false');
     follow.value = '';
+    if(!classic&&regular.outdoor.has(id)){
+      const feet=activeFeet.get(id);
+      if(!feet)return;
+      dismissTower();
+      focusAt(feet.x,feet.y-16);
+      if(track)follow.value=id;
+      return;
+    }
     const person = crowd.get(id);
     const agent = ctx.agent(id);
     if (!person || !agent || !canVisit(agent, ctx.dismissed) || !connected(ctx)) return;
@@ -1827,7 +1847,7 @@ export function cityMap(
     frameDestination(area, 48, 3.8);
   }
   const finder = classic ? undefined : wayfinder(
-    tools, { x: -left, y: -top, w: extentW, h: extentH }, lots, namesBySite, follow, id => ctx.agent(id),
+    tools, { x: -left, y: -top, w: extentW, h: extentH }, lots, namesBySite, follow, id => regular.outdoor.has(id)?outdoorProfiles.get(id):ctx.agent(id),
     (id,focus) => {
       touring = false;
       tour?.setAttribute('aria-pressed', 'false');
@@ -2075,10 +2095,11 @@ export function cityMap(
     }
     recall.refresh();
     if (before === crowd.size) return;
-    if (!crowd.has(follow.value)) follow.value = '';
+    const available=(id:string)=>crowd.has(id)||(!classic&&regular.outdoor.has(id));
+    if (!available(follow.value)) follow.value = '';
     for (const option of Array.from(follow.options))
-      if (option.value && !crowd.has(option.value)) option.remove();
-    follow.hidden = !crowd.size;
+      if (option.value && !available(option.value)) option.remove();
+    follow.hidden = !crowd.size && !outdoorChoices.length;
     publishVisitors(new Map([...crowd.keys()].map(id => [id, ctx.agent(id)!])));
     dirty = true;
   }
@@ -2368,7 +2389,8 @@ export function cityMap(
     }
     const idle = new Map(agents.map((a) => [a.id, a]));
     const rosterChanged =
-      follow.options.length !== agents.length + 1 ||
+      follow.options.length !== agents.length + outdoorChoices.length + 1 ||
+      outdoorChoices.some((a,i)=>follow.options[agents.length+i+1].value!==a.id) ||
       agents.some(
         (a, i) => follow.options[i + 1].value !== a.id || follow.options[i + 1].textContent !== a.name,
       );
@@ -2376,8 +2398,9 @@ export function cityMap(
       const selected = follow.value;
       follow.options.length = 1;
       for (const a of agents) follow.add(new Option(a.name, a.id));
-      follow.value = idle.has(selected) ? selected : '';
-      follow.hidden = !agents.length;
+      for(const a of outdoorChoices)follow.add(new Option(a.name,a.id));
+      follow.value = idle.has(selected)||(!classic&&regular.outdoor.has(selected)) ? selected : '';
+      follow.hidden = !agents.length && !outdoorChoices.length;
     }
     for (const [id, p] of crowd) {
       // Finish the visit, game or ride before routing back. A passenger
@@ -2671,8 +2694,8 @@ export function cityMap(
       }
     }
     if (draw && classic) for (const [x, y] of classicPlaza) plazaSeat(c, x, y);
-    const riders=draw&&cyclists?cyclists(quiet.checked?0:clock).filter(p=>regular.outdoor.has(crew[p.rider].id)):[];
-    for(const rider of riders)activeFeet.set(crew[rider.rider].id,rider);
+    const riders=draw&&cyclists?cyclists(clock).filter(p=>regular.outdoor.has(crew[p.rider].id)):[];
+    for(const rider of riders)activeFeet.set(crew[rider.rider].id,cyclistFeet(rider));
     if(draw&&!classic)for(const p of waterCrew(clock))if(regular.outdoor.has(p.id))activeFeet.set(p.id,p);
     const traffic = draw && passingCars ? streetTraffic(passingCars(), scheduled, {
       left: -ox / scale, top: -oy / groundY,
@@ -3567,20 +3590,27 @@ export function cityMap(
       ambient.hour, visible, origin, rosterChanged,
     );
     const approachingStop = seat && stopBenches.includes(seat.bench) && me.route.length;
+    const outdoor=regular.outdoor.has(follow.value)?activeFeet.get(follow.value):undefined;
     const tracked = crowd.get(follow.value) ?? (rides.passengers.has('') || approachingStop ? me : undefined);
-    if (tracked && zoom > 1 && !touring) {
-      const site =
-        activities.find((id) => {
-          const match = playing.get(id);
-          return match?.id === follow.value || match?.partner === follow.value;
-        }) ||
-        tracked.outside ||
-        tracked.inside;
-      const offset = localPosition(tracked);
+    if ((outdoor || tracked) && zoom > 1 && !touring) {
       const field=stadium.seats.has(follow.value)?activeFeet.get(follow.value):undefined;
       const wide=field && scale*840<=map.clientWidth+1;
-      const seatedFeet = tracked.seated ? visible.get(follow.value) : undefined;
-      const tx = wide ? 2*arena.x : field ? field.x : seatedFeet ? seatedFeet.x : offset ? tracked.x + offset.x : site ? lots[site][0] : tracked.x;
+      let tx=cx,ty=cy;
+      if(outdoor){
+        tx=outdoor.x;ty=outdoor.y-16;
+      }else if(field){
+        tx=wide?2*arena.x:field.x;
+        ty=wide?cy:field.y-16;
+      }else if(tracked){
+        const site = activities.find(id=>{
+          const match=playing.get(id);
+          return match?.id===follow.value || match?.partner===follow.value;
+        }) || tracked.outside || tracked.inside;
+        const offset=localPosition(tracked);
+        const seatedFeet=tracked.seated?visible.get(follow.value):undefined;
+        tx=seatedFeet?.x??(offset?tracked.x+offset.x:site?lots[site][0]:tracked.x);
+        ty=offset?tracked.y+offset.y-20:site?lots[site][1]-lots[site][3]/2:tracked.y;
+      }
       // A phone's detail sheet covers the lower part of the map. Only a
       // deliberate follow should move the subject into the remaining space.
       const sheet = follow.value && !field && ctx.isNarrow() ? document.getElementById('ui-drawer') : null;
@@ -3590,7 +3620,17 @@ export function cityMap(
         const covered = bounds.bottom - sheet.getBoundingClientRect().top;
         lift = Math.max(0, Math.min(covered, bounds.height * .78)) / (2 * groundY);
       }
-      const ty = wide ? cy : field ? field.y-16 : lift + (offset ? tracked.y + offset.y - 20 : site ? lots[site][1] - lots[site][3] / 2 : tracked.y);
+      // The city profile slides over the right edge of the map on desktop.
+      // Centre a followed actor in the uncovered area as the panel resizes.
+      const profile=follow.value&&!wide?document.getElementById('city-sheet'):null;
+      if(profile&&!profile.hidden&&profile.offsetWidth){
+        const bounds=map.getBoundingClientRect();
+        const panel=profile.getBoundingClientRect();
+        const free=panel.left-bounds.left;
+        if(free>0&&free<bounds.width&&panel.bottom>bounds.top&&panel.top<bounds.bottom)
+          tx+=(bounds.width-free)/(2*scale);
+      }
+      ty+=lift;
       const blend = 1 - Math.exp(-7 * dt);
       if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.2) {
         cx += (tx - cx) * blend;

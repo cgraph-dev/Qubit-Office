@@ -13,7 +13,7 @@ import { finishes } from '../../world/layout/roomStyle';
 import { coconut } from './palm';
 import { ledge } from '../../art/town/roofForms';
 import { dockBuoys, marker } from './seaLife';
-import {crew, seatedResident, skiAt, fishingSpot} from './outdoorCrew';
+import {crew, seatedResident, skiAt, skiPose, fishingSpot} from './outdoorCrew';
 import { ferryDecks, quayWalks, berthSide, freightBays, berthMarkers, quayPassage, quayHeader, quayEnd, cranes, cab, cargoStacks, freightAt, freightEnd, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
 import { streetDoor } from './automaticDoor';
 import { entranceSteps } from '../../art/town/forecourt';
@@ -583,7 +583,7 @@ function bayLife(c: C, t: number, active?:ReadonlySet<string>) {
 
   // The jet ski circles west of the swim boundary. Sample previous positions
   // so its wake follows the turn instead of swinging through the rider.
-  const {x,y,heading:facing}=skiAt(t);
+  const {x,y,level,heading:facing,beam,roll,riderX,riderY}=skiPose(t);
   if ((!active||active.has(crew[6].id))&&visible(x, y, 95, 48)) {
     for (let j = 0; j < 22; j++) {
       const f = j / 22;
@@ -595,10 +595,9 @@ function bayLife(c: C, t: number, active?:ReadonlySet<string>) {
       }
     }
     c.save();
-    c.translate(x, y + Math.sin(t * 9));
-    const beam=.48+.52*Math.abs(facing);
-    c.scale(Math.sign(facing || 1) * (0.48 + 0.52 * Math.abs(facing)), 1);
-    c.rotate(-.07 + Math.sin(t*7)*.055);
+    c.translate(x,level);
+    c.scale(Math.sign(facing||1)*beam,1);
+    c.rotate(roll);
     // Jets fan aft, then collapse into the wake.
     for (let i=0;i<10;i++) {
       const f = (t*2+i*.1)%1;
@@ -619,10 +618,13 @@ function bayLife(c: C, t: number, active?:ReadonlySet<string>) {
     }
     r(-12,-7,8,1,'#a4dcec');
     r(4,-11,6,2,'#67d9f9');
-    c.save();
-    c.scale(1/beam,1);
-    seatedResident(c,6,-3,-5,t,'right');
     c.restore();
+    seatedResident(c,6,riderX,riderY,t,Math.abs(facing)<.26?
+      Math.sin(t*.43)>0?'up':'down':facing>0?'right':'left');
+    c.save();
+    c.translate(x,level);
+    c.scale(Math.sign(facing||1)*beam,1);
+    c.rotate(roll);
     r(-2,-12,8,2,'#ffb979');
     r(4,-12,4,2,ink);
     c.restore();

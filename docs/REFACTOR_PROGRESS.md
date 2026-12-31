@@ -2000,3 +2000,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Ridge seating, fires and memorial paths
 - [x] Paint 16 bench bays in the approach stroke and remove the separate stone pads and midway cutouts. Reuse the valley paving. Render both outdoor fires in one pass per fire. Keep the public promenade visible through both memorial axes, anchor lamps to the verge and clip ripples to the pool.
 - [x] 108 tests across eight focused suites and both TypeScript projects passed. The added test checks all 16 bench anchors against reservations and trail endpoints. Reviewed Chrome day, night and rain samples. Comparison and 24 captures with logs in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/estate.jpg and estate.zip. No live office session or physical device check.
+
+### Following outdoor residents
+- [x] Add the eight recruitable outdoor residents to the map search and Follow control. Keep them out of the office roster and outing commands. Use the seated and walking rider anchors for pins. Preserve the bike clock through pause and leave room for the open city profile while following.
+- [x] 80 tests across six suites and client/server type checks passed. Desktop Chrome demo searched and followed all eight residents. Verified exposed click targets and profile names for Ayla, Tess and Bruno after the initial run found the profile blocking Tess. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/crew.jpg and crew.zip. Hiring and physical phones were not exercised in this check.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Agora dá para buscar e seguir os seis ciclistas, a piloto da moto aquática e o pescador. A câmera mantém a pessoa à vista ao abrir o perfil, e pausar a cidade preserva a posição das bicicletas.
 - Os caminhos chegam aos bancos da serra e da feira sem remendos. As fogueiras compartilham pedras e brasas animadas. O castelo e o cemitério ganharam piso contínuo, lanternas e reflexos no lago.
 - Os agentes agora jogam no estádio com goleiros, passes pelas pontas e finalizações que dependem da posição da bola e do alcance do goleiro. Clique em um agente em campo para acompanhá-lo.
 - Os amistosos automáticos no estádio ganharam jogadas pelas pontas, chutes com altura, defesas e um placar que distingue gols, bolas na trave e chutes para fora.

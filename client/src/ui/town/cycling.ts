@@ -108,6 +108,15 @@ export function bicycle(c:CanvasRenderingContext2D, vertical:boolean, night:numb
   c.restore();
 }
 
+// Relative to the wheel contact, including the dismounted walking offset.
+function saddle(p:Cyclist){
+  return {x:p.ride?-3:-6,y:p.ride?-4:-2};
+}
+export function cyclistFeet(p:Cyclist){
+  const offset=saddle(p);
+  return {x:p.x+p.dir*offset.x,y:p.y+offset.y/groundPitch};
+}
+
 export function paintCyclist(c:CanvasRenderingContext2D,p:Cyclist,night:number) {
   const {box,disc,oval}=tools(c);
   const [ink,coat,gold,light]=finishes.grove;
@@ -134,7 +143,8 @@ export function paintCyclist(c:CanvasRenderingContext2D,p:Cyclist,night:number) 
   if(p.ride){
     c.beginPath();c.rect(-18,-40,36,28);c.clip();
   }
-  c.translate(-3,p.ride?-5:0);
+  const offset=saddle(p);
+  c.translate(offset.x-dx,offset.y-dy);
   crewSprite(c,p.rider,p.ride?'sit':'walk',p.vertical?p.dir<0?'up':'down':'right',p.pedal/5);
   c.restore();
   const grip=7*bicycleWidth(p.vertical)-dx;

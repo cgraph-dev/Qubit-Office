@@ -222,3 +222,17 @@ it('stays active at one school venue while the other takes a break',()=>{
   const live={id:'visiting',start:501};
   expect(roster.stage('football',501,live)).toBe(live);
 });
+
+it('keeps the ski target on its moving saddle through both turns and the fisher on the pier',async()=>{
+  const {waterCrew,skiPose,crew,fishingSpot}=await import('./outdoorCrew');
+  let previous=waterCrew(0)[0];
+  for(let i=1;i<=480;i++){
+    const t=i/30;
+    const [rider,fisher]=waterCrew(t);
+    const pose=skiPose(t);
+    expect(rider).toEqual({id:crew[6].id,x:pose.riderX*2,y:pose.riderY*2});
+    expect(fisher).toEqual({id:crew[7].id,x:2*fishingSpot.x,y:2*fishingSpot.y});
+    expect(Math.hypot(previous.x-rider.x,previous.y-rider.y)).toBeLessThan(2);
+    previous=rider;
+  }
+});
