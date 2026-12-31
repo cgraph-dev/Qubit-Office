@@ -2159,3 +2159,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - The shared boardwalk network now connects the marina directly to the market aisle. A planted divider replaces the narrow water slot. The two pool ledges carry four light fittings with night reflections.
 - 297 focused tests across 22 suites passed after correcting the single-pier route assumption and rerunning both routing suites (41 tests). Checked both directions and excluded divider cells. TypeScript and the client production build passed. Local port 4747 matched the staged index and all 85 bundle files.
 - Reviewed day and night atlas captures for 14 west waterfront views. Comparison at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/marComparison.jpg shows earlier day, current day and current night. No whole-city release verification.
+
+### East market and farm approach
+- The east quay now meets both paved aisles. Timber starts at the bank. The farm ramp spans both walking columns, with hedges outside the edging and six light posts across the two entrances. The life ring faces the pool clear of the flag.
+- 305 tests in 23 focused suites passed. After trim and ring adjustments, 90 tests in five affected suites, TypeScript and the client build passed. Local port 4747 matched the staged index and all 85 assets.
+- Reviewed close-ups of the east pier and farm approach by day and night. Earlier day, current day and current night at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/farmComparison.jpg. Local evidence only.
