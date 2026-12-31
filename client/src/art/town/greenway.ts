@@ -122,7 +122,7 @@ export function parkLife(c: C, t: number) {
 // Full-height rides live on the upper promenade, outside the compressed
 // pond canvas. Bases face the southern footpath, leaving its lane clear.
 // The central span clears the heads of visitors on the rear bench.
-export const strings=[[177,248,-68,34],[313,354,-70,58],[400,440,-64,34]] as const;
+export const strings=[[174,248,-68,46],[313,354,-70,58],[400,440,-64,34]] as const;
 // A visitor on the return ramp first passes behind the festoon posts,
 // then behind the wheel, before joining the front boarding line.
 export function walkerLayer(x:number,y:number){
@@ -151,7 +151,8 @@ export function fairground(c: C, t: number, exteriorNight?:number,
   // behind the attractions so they cannot cover riders or the FAIR sign.
   if(!part||part==='festoon'){
     c.save();
-    for (const [left, right, base,rise] of strings) {
+    for (const [post, right, base,rise] of strings) {
+      const left=exteriorNight===undefined && post===strings[0][0]?177:post;
       const height=exteriorNight===undefined?34:rise;
       const top = base - height;
       for (const x of [left, right]) {
@@ -321,6 +322,15 @@ export function fairground(c: C, t: number, exteriorNight?:number,
       for(let j=0;j<8;j++)bulb(c,331+j*3.9,76,j,t,exteriorNight,.78);
       bulb(c,344,62,2,t,exteriorNight);
     }
+    if(exteriorNight!==undefined){
+      for(const post of [332,355]){
+        for(const y of [81,91,101,110]){
+          box(post-.5,y,4,2,ink);box(post,y,3,1,brass);
+          bulb(c,post+1.5,y+.5,y,t,exteriorNight,.62);
+        }
+      }
+      box(331,79,27,1,brass);
+    }
     for (const { x: worldX, angle: a, seed } of swings) {
       const pose=swingPose(worldX,a);
       const x=pose.x-26,y=pose.y-swingDeck.rest+106;
@@ -332,6 +342,14 @@ export function fairground(c: C, t: number, exteriorNight?:number,
         c.lineWidth=.85;
         c.strokeStyle=ink;
         c.stroke();
+      }
+      if(exteriorNight!==undefined){
+        for(const side of [-4,4]){
+          const hinge=worldX-26+side;
+          oval(hinge,81,1.3,1.3,ink);oval(hinge,81,.75,.75,brass);
+          for(let k=1;k<5;k++)box(hinge+(x-worldX+26)*k/5-.4,81+(y-81)*k/5,.8,1,cream);
+        }
+        spill(c,x,y-4,6,9,'#ffd680',exteriorNight*.53);
       }
       box(x - 4, y, 9, 3, ink);
       box(x - 4, y, 9, 2, brass);

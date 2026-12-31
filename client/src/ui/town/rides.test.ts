@@ -149,3 +149,34 @@ it('counts only landed rings and starts the next eight throws level',async()=>{
   }
   expect(results.size).toBe(4);
 });
+
+it('keeps the sliding carousel poles under the roof across the complete ride',async()=>{
+  const {saddle,poleSpan,carouselEave}=await import('../../art/town/rides');
+  for(let i=0;i<24*30;i++)for(const horse of carouselAt(i/30)){
+    const {y}=saddle(horse.x,horse.y);
+    const {top,length}=poleSpan(y);
+    if(y-1+top!==carouselEave || top+length!==4 || length<=0)
+      throw Error('Detached pole at '+i/30);
+  }
+});
+
+it('lights only the winning peg between a hit and the next throw',async()=>{
+  const {midwayGame,prizePulse}=await import('../../art/town/rides');
+  let wins=0,misses=0;
+  for(let i=0;i<32;i++){
+    const t=i*3;
+    expect(prizePulse(t+1,midwayGame(t+1))).toBe(0);
+    const shot=midwayGame(t+2);
+    const pulse=prizePulse(t+2,shot);
+    if(shot.hit){
+      wins++;
+      expect([-10,0,10]).toContain(shot.x);
+      expect(pulse).toBeGreaterThan(.8);
+    }else{
+      misses++;
+      expect(pulse).toBe(0);
+    }
+    expect(prizePulse(t+3,midwayGame(t+3))).toBe(0);
+  }
+  expect(Math.min(wins,misses)).toBeGreaterThan(0);
+});

@@ -1,5 +1,5 @@
 import {boardingDecks} from '../../art/town/fairLights';
-import {wheelCentre,fairgroundAt} from '../../art/town/rides';
+import {transferLights,carouselBase,carouselEave,tossBase,swingDeck,wheelCentre,fairgroundAt} from '../../art/town/rides';
 import {castVector,type GroundPass} from './streetOptics';
 
 // Project the roof silhouettes and the open wheel onto the walk before
@@ -14,7 +14,8 @@ export const midwayOptics:GroundPass=(c,light,rain,t)=>{
     c.fillStyle=c.strokeStyle='#14223e';
     for(const [x,y,w,h] of boardingDecks){
       if(x<wheelCentre.x && x+w>wheelCentre.x)continue;
-      const [dx,dy]=castVector(light,80);
+      const height=x+w/2===carouselBase.x ? -carouselEave+14 : x+w/2===tossBase.x ? 38 : 49;
+      const [dx,dy]=castVector(light,height);
       c.beginPath();c.ellipse(x+w/2+dx/2,y+dy/2,w*.54,h*.68,0,0,Math.PI*2);c.fill();
     }
     const [dx,dy]=castVector(light,84);
@@ -33,6 +34,20 @@ export const midwayOptics:GroundPass=(c,light,rain,t)=>{
   }
   if(rain){
     c.globalCompositeOperation='screen';
+    // Broken runs of colour under the sign, swing lamps and deck studs.
+    for(const [x,y,w,tint] of [[336,-44,14,'#ff8470'],[370,swingDeck.rest+4,11,'#67dce9'],
+      [carouselBase.x,carouselBase.y+14,21,'#ffd288'],[tossBase.x,-53,15,'#ffd581']] as const){
+      for(let j=0;j<12;j++){
+        c.globalAlpha=(1-j/12)*(.24+.08*Math.sin(t*4+j+x));
+        c.fillStyle=tint;
+        const span=w*(.65+.28*Math.sin(j*7+x));
+        c.fillRect(x-span+Math.sin(j*3+t*4),y+j*.92,span*2,.55);
+      }
+    }
+    for(const x of transferLights)for(let j=0;j<4;j++){
+      c.globalAlpha=.42-j*.09;c.fillStyle='#ffdc87';
+      c.fillRect(x-1+Math.sin(t*4+j),-29+j,2,.6);
+    }
     for(const [x,y,w,h] of boardingDecks){
       for(const u of [x+1,x+w-1]){
         for(let i=0;i<6;i++){

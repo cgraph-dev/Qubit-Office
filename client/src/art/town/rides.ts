@@ -5,6 +5,12 @@ const horses=[1901,1903,1905];
 export const contestants=[2981,2982];
 export const fairSlots=[...visitors,...horses,...contestants];
 export const carouselBase={x:208,y:-72};
+// All outdoor poles slide into the same eave. The horse rises below it.
+export const carouselEave=-32;
+export function poleSpan(y:number){
+  const top=carouselEave-(y-1);
+  return {top,length:4-top};
+}
 export const tossBase={x:418,y:-73};
 export const tossFeet=[{x:-10,y:18},{x:10,y:18}];
 export const cabinSeat=8;
@@ -124,6 +130,13 @@ export function midwayGame(t:number){
   // Release from the raised hand and clear the head before crossing the pegs.
   const hand=1-ease(Math.min(1,elapsed/.38));
   return {...shot,score,settled:shot.hit,hit:shot.hit&&!miss,x:shot.x+drift+5*hand,y:shot.y+drop*7-4*hand};
+}
+
+// Fade from the winning peg only after a throw has settled.
+export function prizePulse(t:number,game:ReturnType<typeof midwayGame>){
+  if(!game.hit)return 0;
+  const age=t-Math.floor(t/3)*3-1.35;
+  return Math.sin(Math.PI*Math.min(1,age/1.65))**2;
 }
 
 export function fairPositions(t:number){

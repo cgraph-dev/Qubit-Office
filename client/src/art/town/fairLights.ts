@@ -1,4 +1,4 @@
-import { tossBase, fairgroundAt, wheelCars, exposedBulbs, swingDeck, transferLights, wheelCentre } from './rides';
+import { carouselBase, carouselEave, tossBase, fairgroundAt, wheelCars, exposedBulbs, swingDeck, transferLights, wheelCentre } from './rides';
 
 type C=CanvasRenderingContext2D;
 const palette=['#ff648a','#68f5ff','#ffd26b','#c694ff'];
@@ -50,7 +50,10 @@ export function fairFloor(c:C,t:number,night:number){
       bulb(c,u,y-3,1,t,night,.83);
     }
   }
-  transferLights.forEach((x,i)=>bulb(c,x,-30.5,i,t,night,.86));
+  transferLights.forEach((x,i)=>{
+    spill(c,x,-32,7,5,palette[i%4],night*(.23+.07*Math.sin(t*3-i)));
+    bulb(c,x,-30.5,i,t,night,.86);
+  });
 }
 
 // Disjoint silhouettes for the city tint. Keep the gaps between rides dark.
@@ -59,12 +62,17 @@ export function fairExposure(c:C,t:number,other?:Path2D){
   const m=c.getTransform();
   if(348*m.a+m.e>c.canvas.width||888*m.a+m.e<0||m.f-60*m.d<0||m.f-240*m.d>c.canvas.height)return other;
   if(!mask){
-    const shapes=new Path2D('M178 -99L208 -113L238 -99Q208 -91 178 -99Z M354 -95L370 -109L387 -95V-92H354Z');
+    const shapes=new Path2D('M354 -95L370 -109L387 -95V-92H354Z');
+    const {x,y}=carouselBase,edge=y+carouselEave;
+    shapes.moveTo(x-30,edge);
+    shapes.lineTo(x,edge-14);shapes.lineTo(x+30,edge);
+    shapes.quadraticCurveTo(x,edge+8,x-30,edge);
+    shapes.closePath();
     shapes.moveTo(wheelCentre.x+9,wheelCentre.y);
     shapes.arc(wheelCentre.x,wheelCentre.y,9,0,Math.PI*2);
     shapes.roundRect(320,-70,32,16,3);
     shapes.rect(398,-91,33,3);
-    shapes.rect(402,-88,29,15);
+    shapes.rect(tossBase.x-16,tossBase.y-15,29,15);
     shapes.rect(tossBase.x-6,tossBase.y+2,12,5);
     mask=new Path2D();
     mask.addPath(shapes,{a:2,d:2});

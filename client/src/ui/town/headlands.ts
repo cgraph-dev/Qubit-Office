@@ -1,5 +1,5 @@
 import { fairLook } from './fairResidents';
-import { bulb, fairFloor, boardingDecks } from '../../art/town/fairLights';
+import { bulb, spill, fairFloor, boardingDecks } from '../../art/town/fairLights';
 import { swingDeck, midway, returnLane, deckLeft, deckRight, transferLights } from '../../art/town/rides';
 import { midwayOptics } from './midwayOptics';
 import { streetCover } from './trackedWalker';
@@ -623,7 +623,11 @@ function marquee(c:CanvasRenderingContext2D,t:number,night:number){
   c.fillStyle = '#4d173c';
   c.fillText('FAIR',335,fairSign.y+12.6,26);
   c.translate(335,fairSign.y);
+  spill(c,0,8,19,8,'#ff8368',night*.37);
   fairLettering(c,t);
+  for(let i=0;i<9;i++)for(const y of [1,15]){
+    bulb(c,-16+i*4,y,i+(y===1?0:2),t,night,.72);
+  }
   c.restore();
 }
 

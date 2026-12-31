@@ -1,6 +1,6 @@
 import { bulb, spill } from './fairLights';
 import { tools } from '../../world/render/drawingTools';
-import { carouselAt, tossAt, midwayGame, carouselBase, tossBase, contestants, tossFeet, saddle } from './rides';
+import { carouselEave, poleSpan, prizePulse, carouselAt, tossAt, midwayGame, carouselBase, tossBase, contestants, tossFeet, saddle } from './rides';
 import { ledge } from './roofForms';
 
 type C = CanvasRenderingContext2D;
@@ -58,21 +58,34 @@ function tossStall(outside:boolean){
   return stall;
 }
 
-function carousel(c:C,t:number,visitor:Rider,night=0) {
+function carousel(c:C,t:number,visitor:Rider,exteriorNight?:number) {
+  const outside=exteriorNight!==undefined,night=exteriorNight??0;
   const {box,oval,stroke}=tools(c);
   c.save();
   c.translate(carouselBase.x,carouselBase.y);
-  for(const [y,w,h,color] of [[5,30,11,'#23213a66'],[1,28,11,navy],[0,27,10,red],[-2,27,10,gilt],[-3,26,10,'#a25a48']] as const)
+  oval(0,5,30,11,'#23213a66');
+  if(!outside)for(const [y,w,h,color] of [[1,28,11,navy],[0,27,10,red],[-2,27,10,gilt],[-3,26,10,'#a25a48']] as const)
     oval(0,y,w,h,color);
-  spill(c,0,-6,27,17,'#ffb150',night*.68);
-  if(night)for(let i=0;i<15;i++){
-    const a=(i+1)*Math.PI/16;
-    bulb(c,27*Math.cos(a),10*Math.sin(a),i,t,night,.71);
+  if(outside){
+    // Laminated drum, shadowed skirt and brass sockets under the platform.
+    for(const [y,h,color] of [[6,10,navy],[4,10,'#773248'],[2,10,gilt],[1,10,red]] as const)
+      oval(0,y,28,h,color);
+    for(let i=0;i<15;i++){
+      const a=(i+1)*Math.PI/16;
+      const x=27*Math.cos(a),y=4+10*Math.sin(a);
+      oval(x,y,1.3,1.4,navy);oval(x,y-.25,.76,.8,pearl);
+      bulb(c,x,y,i,t,night,.82);
+    }
+    oval(0,-2,26,10,navy);oval(0,-3,25,9,'#a25a48');
+    oval(0,-3,21,7,'#e0a163');oval(0,-3,19,6,'#a25a48');
   }
+  spill(c,0,-6,27,17,'#ffb150',night*.68);
+
   const horses=carouselAt(t);
   for(const front of [false,true]){
     if(front){
-      box(-5,-28,10,28,navy);
+      const hub=outside?carouselEave:-28;
+      box(-5,hub,10,-hub,navy);
       box(-4,-26,8,24,teal);
       for(const y of [-20,-13,-6])box(-4,y,8,2,gilt);
     }
@@ -82,9 +95,25 @@ function carousel(c:C,t:number,visitor:Rider,night=0) {
       const anchor=saddle(seat.x,seat.y);
       c.translate(anchor.x,anchor.y-1);
       if(seat.reverse)c.scale(-1,1);
-      box(-1,-30,2,34,navy);
-      box(-1,-30,1,33,gilt);
-      if(seat.seed)visitor(seat.seed,0,1);
+      const {top,length}=outside?poleSpan(anchor.y):{top:-30,length:34};
+      if(outside)oval(0,4,6,1.25,'#28182f70');
+      // Alternate overhead sliders with short pedestal mounts so a
+      // foreground pole never sweeps across the opposite passenger.
+      if(outside && !seat.seed){
+        box(-1.5,0,3,4,navy);box(-1,0,1,4,gilt);
+        box(-2.5,3,5,1,navy);
+      }else{
+        box(-1,top,2,length,navy);
+        box(-1,top,1,length-1,gilt);
+        if(outside){
+          box(-1.5,top+3,3,2,navy);box(-1,top+3,2,1,gilt);
+          box(-1.5,2,3,1,gilt);
+        }
+      }
+      if(seat.seed){
+        visitor(seat.seed,0,1);
+        spill(c,0,-8,6,8,'#ffc464',night*.32);
+      }
       for(const x of [-4,3])box(x,0,2,4,navy);
       oval(0,-1,6,3,navy);
       oval(0,-1,5,2,pearl);
@@ -93,10 +122,22 @@ function carousel(c:C,t:number,visitor:Rider,night=0) {
       box(4,-6,5,3,pearl);
       box(5,-6,1,1,navy);
       box(-7,-3,3,2,gilt);
+      if(outside){
+        // Bridle, saddle blanket and stirrup sit in front of the rider.
+        box(3,-8,1.5,3,navy);box(4,-7,2,1,pearl);
+        box(7,-6,1,3,red);box(8,-5,1.3,1,navy);
+        box(2,-6,1,4,gilt);box(-2,-1,5,1,gilt);
+        box(-1,0,2,1.5,teal);box(-5,3,2,1,gilt);box(3,3,2,1,gilt);
+      }
       c.restore();
     }
   }
   // Scalloped striped canopy with a raised, gilded finial.
+  if(outside){
+    c.translate(0,carouselEave+27);
+    oval(0,-25,30,5,navy);oval(0,-25,28,4,'#653451');
+    spill(c,0,-21,25,9,'#ffc06c',night*.5);
+  }
   oval(0,-27,30,5,navy);
   for(let i=0;i<10;i++){
     const x=-30+6*i;
@@ -107,7 +148,17 @@ function carousel(c:C,t:number,visitor:Rider,night=0) {
     box(x+2,-25,2,1,(i+Math.floor(t*4))%3?gilt:'#fff');
   }
   stroke('M-30 -27L0 -41L30 -27',1.4,navy);
-  box(-1,-46,2,7,navy);box(1,-46,8,4,red);oval(0,-41,3,2,gilt);
+  if(outside){
+    for(let x=-24;x<=24;x+=6){
+      c.beginPath();c.moveTo(0,-41);c.lineTo(x,-27);
+      c.strokeStyle='#733442';c.lineWidth=1;c.stroke();
+      box(x-.5,-27,1,1,gilt);
+    }
+    box(-29,-28,58,1.5,navy);box(-28,-28,56,.8,gilt);
+    for(let x=1;x<10;x++)box(x,-46+Math.sin(t*4-x*.5)*x*.12,1,4,red);
+    bulb(c,0,-41,2,t,night);
+  }else box(1,-46,8,4,red);
+  box(-1,-46,2,7,navy);oval(0,-41,3,2,gilt);
   c.restore();
 }
 
@@ -132,10 +183,20 @@ function toss(c:C,t:number,visitor:Rider,exteriorNight?:number){
   const game=exteriorNight===undefined?undefined:midwayGame(t);
   const shot=game??tossAt(t);
   if(game){
+    const flash=prizePulse(t,game);
+    if(flash>0){
+      spill(c,game.x,-11,8,8,'#ffb449',flash*.85);
+      for(let j=0;j<8;j++){
+        const a=j*Math.PI/4+t*2;
+        box(game.x+4*Math.cos(a)-.45,-11.5+4*Math.sin(a),.9,.9,pearl);
+      }
+    }
     // Four score lamps per player on the wooden counter, between heads.
     box(-6,2,12,5,navy);
     for(let i=0;i<2;i++)for(let n=0;n<4;n++){
-      box(-5+n*2.6,2.6+i*2,2,1.4,n<game.score[i]?(i?'#ffb651':'#76f4ff'):'#425470');
+      const lit=n<game.score[i],color=i?'#ffb651':'#76f4ff';
+      box(-5+n*2.6,2.6+i*2,2,1.4,lit?color:'#425470');
+      if(lit)spill(c,-4+n*2.6,3.3+i*2,2.1,1.4,color,(exteriorNight??0)*.62);
     }
   }
   function players(){
