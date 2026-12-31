@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A moto aquática ganhou um percurso separado dos barcos, farol e respingos que acompanham as curvas. No píer, a vara de pesca não cobre mais o rosto de Bruno e uma lanterna ilumina o assento.
 - No porto oeste, os barcos passam com mais espaço entre si. A margem deixou de cobrir as cabines, e as gaivotas agora voam sobre as enseadas.
 - Agora dá para seguir oito tripulantes nas rotas do porto oeste. A fumaça acompanha a saída das chaminés, e as duas pontes ganharam luzes com reflexos na água.
 - Agora dá para seguir Nela na travessia de passageiros e Boris no iate costeiro. As pontes móveis ganharam luzes nas pontas, e os reflexos dos barcos ficam dentro da água.
