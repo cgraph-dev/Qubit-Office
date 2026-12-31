@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Agora dá para seguir Nela na travessia de passageiros e Boris no iate costeiro. As pontes móveis ganharam luzes nas pontas, e os reflexos dos barcos ficam dentro da água.
 - Agora dá para selecionar e seguir os oito visitantes que pilotam os barcos no porto ao sul. Os veleiros içam as velas em mar aberto e as recolhem antes de atracar.
 - Agora dá para buscar, seguir e selecionar os 20 visitantes da marina do aeroporto, inclusive durante as curvas e enquanto os barcos estão atracados.
 - Na marina do aeroporto, cada caiaque tem seu próprio ritmo de remada e rastro. Os veleiros e as lanchas de resgate saem com tripulantes, e as luzes de resgate piscam durante o percurso.
