@@ -2191,3 +2191,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - Adjusted the east junction after the pathfinder cut the corner. Checked routes in both directions through the garden, each loop segment against its centreline, lamp clearance and the sampled shoreline margin.
 - Reviewed daytime and night renders. Earlier day, current day and night at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/capeComparison.jpg.
 - 408 tests passed across 27 focused suites. TypeScript and the client build passed. Port 4747 matched the staged index and all 85 assets. No release verdict.
+
+### South beach matches and market access
+- Kept the four automated volleyball matches and scoreboards running after dark with separate clocks, net floodlights, court exposure and player shadows. Moved the two inner sunbed runners and adjusted the courtside spectator to clear the chairs. Match participants still use the existing simulated player sprites.
+- Added café pendant lights, planted borders and eight side access points shared by rendering and walking. Checked both directions from the side streets to the outer chairs. Separated the outer lamps, planters and fence ends after reviewing the close-ups.
+- Final checks passed with 418 tests across 29 focused suites, TypeScript and the client build. The local server on port 4747 matched the staged index and all 85 assets.
+- Desktop atlas comparisons in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/ include strandComparison.jpg (previous night, current night, day) and cafeComparison.jpg (previous day, current day, night). No release verdict.
