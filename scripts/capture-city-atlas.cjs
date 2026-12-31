@@ -221,7 +221,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['suiteLight',3280,731,1.52],['beachLight',3960,738,1.28],['rentalLight',3102,753,1.92],
           ['terraceLight',1166,404,2.4],['ridgeLight',404,-537,2.1],['terminalLight',2812,-690,1.8],
           ['cottageLight',692,-44,2.1],['hotelLight',648,255,2.4],
-          ['pressBoard',3296,-578,2.1],['livePitch',3296,-348,.46],['firepit',526,-174,4],['woodsFire',133,146,4],['lanternWalk',2704,588,3],['moonPool',2558,504,4],['midwayBench',328,-96,4],['cityShine',2000,356,1.3],['rider',city.cyclists(1)[0].x/2,city.cyclists(1)[0].y/2,4],
+          ['pressBoard',3296,-578,2.1],['livePitch',3296,-348,.46],['firepit',526,-174,4],['woodsFire',133,146,4],['lanternWalk',2704,588,3],['starCourt',2871,430,4],['vigilCourt',2871,580,4],['sunCourt',2558,579,4],['roseCourt',2871,653,4],['moonPool',2558,504,4],['midwayBench',328,-96,4],['cityShine',2000,356,1.3],['rider',city.cyclists(1)[0].x/2,city.cyclists(1)[0].y/2,4],
           ['hillMeadow',496,-935,2.4],['hillDeck',172,-532,2.6],['hillReturn',620,-534,2.6],
           ['railVerge',4,308,2.1],['curveVerge',0,436,2.1],['dockVerge',0,628,2.1],
           ['inletBuoy',2176,694,1.95],['inletHead',2300,732,1.9],['inletBend',2244,768,2.4],['inletTop',2392,822,1.85],

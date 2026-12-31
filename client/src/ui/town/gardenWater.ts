@@ -229,15 +229,9 @@ export function waterFeatures():StreetLayer[]{
       oval(19*Math.sin(a),6*Math.cos(a),3+Math.sin(a),.6,'#c7ffffa0');
     }
   },'ice');
-  for(const x of [2558,2871])for(const y of [503,586]){
-    if(x===2871 && y===503)continue; // Bell pavilion has its own post lamps.
-    at(x,y,(g,t)=>{
-      const {oval}=tools(g);
-      for(let j=0;j<3;j++){
-        const a=t*.8+j*2.1;
-        oval(12*Math.cos(a),4*Math.sin(a),1.2,1.2,'#fff2b0');
-      }
-    },'mint');
-  }
+  // The moon pool is the only water feature in the four cloisters.
+  layers.push({x:5116,y:1008,paint(){},glow(c,t,n){
+    lamp(c,5116,1008,22,n*(.38+.06*Math.sin(t*1.6)),'mint');
+  }});
   return layers;
 }

@@ -5,6 +5,9 @@ export function campfire(c:CanvasRenderingContext2D,x:number,y:number,t:number,n
   c.translate(x,y);
   c.scale(k,k);
   const flicker=Math.sin(t*7)+.42*Math.cos(t*13);
+  // Ground the pit with a low shadow rather than a separate terrain tile.
+  c.beginPath();c.ellipse(-1.3,2,10.6,5.1,0,0,Math.PI*2);
+  c.fillStyle='#21182746';c.fill();
   const radius=14+night*6+flicker;
   const glow=c.createRadialGradient(0,-2,1,0,-2,radius);
   glow.addColorStop(0,'#ffb329aa');
@@ -29,6 +32,11 @@ export function campfire(c:CanvasRenderingContext2D,x:number,y:number,t:number,n
     c.strokeStyle='#301e2b';c.lineWidth=3.1;c.stroke();
     c.strokeStyle='#ae5732';c.lineWidth=1.6;c.stroke();
   }
+  for(let i=0;i<11;i++){
+    const x=5*Math.cos(i*2.4),y=2.2*Math.sin(i*4);
+    c.fillStyle=Math.sin(t*4+i)>.3?'#ffe786':'#e75423';
+    c.fillRect(x,y,1.15,.85);
+  }
   for(let i=-1;i<=1;i++){
     c.save();
     c.translate(i*2.8,0);
@@ -44,6 +52,7 @@ export function campfire(c:CanvasRenderingContext2D,x:number,y:number,t:number,n
   rocks(0);
   for(let i=0;i<5;i++){
     const f=(t*(.55+i*.04)+i*.37)%1;
+    c.globalAlpha=1-f*f;
     c.fillStyle=i%2?'#ffcd54':'#fff4c2';
     c.fillRect((i-2)*1.7+Math.sin(7*f+i)*2,-5-f*16,1-f*.65,1.4-f);
   }

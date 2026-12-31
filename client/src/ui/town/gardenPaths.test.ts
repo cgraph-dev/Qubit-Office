@@ -86,3 +86,18 @@ it('keeps both companions on the painted bench walks from arrival to departure',
       : Math.abs(y-b)<=width/2 && x>=a && x<=u)).toBe(true);
   }
 });
+
+it('sorts courtyard monuments by their bases and clears the four seating approaches',async()=>{
+  const {estateArt,monuments}=await import('./estateArt');
+  const {estateCourts}=await import('./expansion');
+  const layers=estateArt();
+  expect(layers).toHaveLength(5);
+  for(const [i,{x,y}] of monuments.entries()){
+    expect(layers[i]).toMatchObject({x:2*x,y:2*y});
+    for(const court of estateCourts){
+      if(x<court.left||x>court.right)continue;
+      expect(Math.abs(y-court.aisle)).toBeGreaterThan(22);
+      expect(Math.abs(y-(court.aisle-12))).toBeGreaterThan(16);
+    }
+  }
+});

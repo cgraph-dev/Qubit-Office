@@ -29,7 +29,7 @@ import { sportsBays } from './tennis';
 import { pierLantern, bridges, jetty, waterFeatures } from './gardenWater';
 import { enamel } from './facadeGlass';
 import { asphalt, sidewalkStone } from './streetMaterials';
-import { silhouette } from '../../art/town/silhouette';
+import { estateArt } from './estateArt';
 import { streetProp } from './streetProps';
 import {basin,fountainLayer} from './fountain';
 import { resort, resortLights } from './resort';
@@ -87,7 +87,7 @@ export function districtGround(layers: StreetLayer[]) {
        !pierCenters.some(u=>Math.abs(u-x-11)<21))
       layers.push(streetBed(x,183,22,x%3));
   }
-  layers.push(...courtyardLayers(), ...gardenPavilions(), ...campusBuildings(), ...readingLights(), fountainLayer(402,-288), fountainLayer(2992,416), ...resortLights(), ...waterFeatures(), ...marinaFronts());
+  layers.push(...estateArt(), ...courtyardLayers(), ...gardenPavilions(), ...campusBuildings(), ...readingLights(), fountainLayer(402,-288), fountainLayer(2992,416), ...resortLights(), ...waterFeatures(), ...marinaFronts());
   // Bake just the shrine and its paths. The coast and boulevards stay vector.
   const tile = document.createElement('canvas');
   tile.width = estate[2] * 3;
@@ -261,41 +261,14 @@ export function districtGround(layers: StreetLayer[]) {
           bed(c, x + 8, y + offset, 18, 2);
           bed(c, x + w - 26, y + offset, 18, 2);
         }
-        for (const v of (x === 2810 ? [y+91] : [y+17,y+91])) {
-          // Distinct landmarks for each side of the cloister.
-          if(x===2810){
-            c.save();c.translate(u,v);
-            if(y===416){
-              // Only the stone footing belongs in the path atlas.
-              oval(0,16,22,4,'#221b3955');
-              box(-21,17,42,3,'#b59279');
-            }else{
-              // Stone labyrinth
-              for(let i=0;i<4;i++){
-                const w=24-i*5;
-                box(-w,-w*.7,w*2,w*1.4,'#c7ab8c');
-                box(-w+2,-w*.7+2,w*2-4,w*1.4-4,'#382f4a');
-                box(i%2?-6:2,-w*.7,4,3,'#382f4a');
-              }
-              oval(0,0,3,3,'#ffb161');
-            }
-            c.restore();continue;
-          }
-          if(y===562){
-            if(v===579){
-              // Sun dial
-              oval(u,v,21,15,'#342c43');oval(u,v-2,19,13,'#c8af7c');
-              for(let i=0;i<12;i++)oval(u+15*Math.cos(i*Math.PI/6),v-2+10*Math.sin(i*Math.PI/6),1,1,'#62413f');
-              c.save();c.translate(u,v);silhouette(c,'M-9 0L3 -15L3 1Z','#485576','#f4e3a8');c.restore();
-            }else{
-              for(const dx of [-15,0,15]){
-                const h=dx?18:32;
-                box(u+dx-5,v+14-h,10,h,'#353047');box(u+dx-4,v+15-h,5,h-2,'#84799b');
-                box(u+dx-6,v+14-h,12,2,'#e1ba7b');box(u+dx-2,v+20-h,4,4,'#ffdb85');
-              }
-            }
-            continue;
-          }
+        if(y===562)continue;
+        if(x===2810){
+          // Bell pavilion footing. Sculptures are sorted with visitors.
+          oval(u,523,22,4,'#221b3955');
+          box(u-21,524,42,3,'#b59279');
+          continue;
+        }
+        for(const v of [433,507]){
           if(v===433){
             for(const dx of [-10,10]){
               const pine=streetProp('pine',u+dx,v);
@@ -309,8 +282,10 @@ export function districtGround(layers: StreetLayer[]) {
           const water=c.createLinearGradient(u,v-15,u,v+10);
           water.addColorStop(0,'#1c374f');water.addColorStop(.55,'#26788a');water.addColorStop(1,'#51b7ad');
           c.fillStyle=water;c.beginPath();c.ellipse(u,v-3,18,12,0,0,Math.PI*2);c.fill();
-          for (let i = 0; i < 6; i++)
-            oval(u + Math.cos(i) * 12, v - 3 + Math.sin(i) * 7, 2, 1.5, i % 2 ? '#fbabce' : '#a2bf67');
+          for(let i=0;i<18;i++){
+            const a=i*Math.PI/9;
+            oval(u+21*Math.cos(a),v-2+15*Math.sin(a),.85,.68,'#ffeabd');
+          }
         }
       }
       for (let j = 0; j < 6; j++) bed(c, x + j * (w / 6), 546, 15, 2);
@@ -736,6 +711,23 @@ export function districtLife(c: C, t: number, night: number) {
   // Ripples and reflected light stay within the western pool's stone lip.
   c.save();
   c.beginPath();c.ellipse(2558,504,17,11,0,0,Math.PI*2);c.clip();
+  for(const side of [-1,1]){
+    const a=t*.66+side*1.57;
+    c.save();c.translate(2558+10*Math.cos(a),504+5*Math.sin(a));
+    c.rotate(Math.atan2(5*Math.cos(a),-10*Math.sin(a)));
+    oval(-.6,1,3.8,1.3,'#10203860');
+    oval(-3.2,Math.sin(t*7)*.7,1.6,1.05,'#fff2bb');
+    oval(0,0,2.7,1.25,side>0?'#ff8b43':'#fff4ce');
+    oval(1,-.3,1,.9,side>0?'#fff5cf':'#f77c48');
+    c.restore();
+  }
+  for(let i=0;i<6;i++){
+    const x=2558+Math.cos(i)*13,y=504+Math.sin(i)*8;
+    oval(x,y,2.5,1.65,'#28644d');oval(x,y-.5,2.3,1.45,'#8dc45b');
+    if(i%2){
+      oval(x,y-1,2.2,1.2,'#ee82ab');oval(x,y-2,1.2,1,'#ffecdb');
+    }
+  }
   for(let i=0;i<4;i++){
     const f=(t*.35+i*.25)%1;
     c.globalAlpha=(1-f)*.7;
