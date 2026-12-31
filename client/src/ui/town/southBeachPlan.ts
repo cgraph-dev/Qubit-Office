@@ -1,3 +1,4 @@
+import { planMetres } from '../../art/town/cityScale';
 import { fishingLights, coveJunction, resortAisles } from './resortAccess';
 import { beaconJoin } from './gardenCoast';
 import { lowlandBank, mountainToe, mountainBank, saddleBank } from './northernCoast';
@@ -6,13 +7,21 @@ import {airportStart,airportBank,lakeAxis,lakeCrossings,lakeShore,lakeShoreStart
 
 export const pierAxis=lakeAxis;
 export const volleyCourts=[4904,5104,5296,5496];
-export const volleyLayout={y:1308,scaleX:.54,originX:110,originY:94,boardX:28,boardY:14};
+export const volleyLayout={y:1308,scaleX:.54,originX:110,originY:94,boardX:28,boardY:14,fanX:26};
+// Net, sand, lamps and night exposure share the regulation court footprint.
+export const volleySize={w:planMetres(8),h:planMetres(16)};
+export const volleyBanks=[-1,1].map(side=>({x:side*(volleySize.w/2+3),y:-34}));
+export const volleySessions=volleyCourts.map((x,i)=>({
+  x,pace:[1,.94,1.04,.98][i],offset:[0,19.31,50.77,85.62][i],
+}));
 export const rescuePosts=[4768,5004,5396,5632];
 // Approach each lounger from its foot. Four-unit coordinates keep the
 // rendered cushions, hit targets and walking grid in the same position.
 export const loungerRows=rescuePosts.map((post,i)=>{
-  const centre=post-(i===1||i===2?4:0);
-  const lane=post+(i===0?56:-56);
+  // Move both inner mats one walk cell away from the net. Keep
+  // cushions and the shared return route aligned with each new mat.
+  const centre=post;
+  const lane=post+(i===0?56:i===3?-56:-52);
   const rows=[1276,1328,1380].flatMap(y=>{
     const beds=[centre-32,centre,centre+32].filter(x=>
       y+52<surfY(x)&&volleyCourts.every(cx=>Math.abs(cx-x)>60));

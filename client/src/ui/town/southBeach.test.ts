@@ -232,6 +232,7 @@ it('separates beach spectators, loungers, rescue chairs and promenade paving',as
   const {sunbeds,rescuePosts,volleyCourts,volleyLayout}=await import('./southBeachPlan');
   const {originX,scaleX}=volleyLayout;
   expect(volleyCourts).toHaveLength(4);
+  expect((originX-volleyLayout.fanX)*scaleX).toBeGreaterThan(40);
   const scoreY=volleyLayout.y-volleyLayout.originY+volleyLayout.boardY;
   expect(scoreY-7).toBeGreaterThan(1184+16);
   expect(scoreY+10).toBeLessThan(volleyLayout.y-67);
@@ -240,7 +241,7 @@ it('separates beach spectators, loungers, rescue chairs and promenade paving',as
     expect(y+15).toBeLessThan(surfY(x)-35);
     for(const court of volleyCourts){
       expect(Math.abs(x-court)).toBeGreaterThan(60);
-      const spectator=court+(17-originX)*scaleX;
+      const spectator=court+(volleyLayout.fanX-originX)*scaleX;
       expect(Math.abs(x-spectator)).toBeGreaterThan(19);
     }
     for(const post of rescuePosts)

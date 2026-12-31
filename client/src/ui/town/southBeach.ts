@@ -11,7 +11,8 @@ import { lamp } from '../../art/town/lamp';
 import { volleyball } from './volleyball';
 import { mulberry32 } from '../../../../shared/hash';
 import { bed } from '../../art/town/horticulture';
-import { planMetres } from '../../art/town/cityScale';
+import { playerShadows } from './sportLighting';
+import { volleyBanks, volleySize, volleySessions } from './southBeachPlan';
 import { tools } from '../../world/render/drawingTools';
 import { jetty, jettyBoards, jettyPosts, pierLantern } from './gardenWater';
 import { coconut } from './palm';
@@ -30,13 +31,13 @@ function visible(c:C,top:number){
 
 // Keep the net and court markings in the same scale as the stadium.
 function beachCourt(c:C,x:number,y:number){
-  const w=planMetres(8),h=planMetres(16);
+  const {w,h}=volleySize;
   c.save();
   c.translate(x,y);
   const {oval,box}=tools(c);
   const post=w/2+3;
   const sand=mulberry32(x);
-  // The display stays mounted when play stops after dark.
+  // The cabinet and live digits share the same projection.
   const {boardX,boardY,originX,originY,scaleX}=volleyLayout;
   const sx=(boardX-originX)*scaleX,sy=boardY-originY;
   oval(sx+2,sy+10,13,2,'#73353442');
@@ -76,8 +77,18 @@ function beachCourt(c:C,x:number,y:number){
   for(let j=-18;j<=-8;j+=2)box(-post,j,2*post,.6,'#203f58a6');
   box(-post,-20,2*post,2,white);
   box(-post,-8,2*post,1,white);
-  for(const s of [-1,1]){
-    const u=s*post;
+  // The two light racks are extensions of the net standards. Keep
+  // wiring and footings inside the sand, clear of the woven runners.
+  for(const {x:u,y:v} of volleyBanks){
+    const s=Math.sign(u);
+    box(u-1,v+2,2,-v-23,ink);
+    box(u-.8,v+2,.65,-v-23,'#9dacb4');
+    box(u-5,v-3,10,6,ink);
+    box(u-5,v-3,10,1,'#7895a5');
+    for(let i=-1;i<=1;i++){
+      box(u+3*i-1.1,v-1.5,2.2,3.5,'#8dc3cc');
+      box(u+3*i-1.1,v-1.5,2.2,2,white);
+    }
     oval(u+1,1,4,1.5,'#683b3655');
     box(u-2,-22,4,22,ink);
     box(u-1,-21,2,18,s<0?'#ff8746':'#47cfd4');
@@ -374,6 +385,13 @@ export function southBeachGround(c:C){
     }
     for(const [j,table] of cafeTables[i].entries()){
       parasol(c,table.x,table.y,24+(i+j)%4);
+      // Clip-on amber pendants beneath the rim, clear of seated guests.
+      for(const d of [-1,1]){
+        const u=table.x+d*6,v=table.y-9;
+        box(u-.4,v-4,.8,4,ink);
+        box(u-1.5,v-1.6,3,3,ink);
+        box(u-1,v-1,2,1.8,'#ffdb7c');
+      }
     }
     for(const [j,table] of cafeTables[i].entries())bed(c,table.x-8,1164,16,(i+j)%3);
   }
@@ -604,6 +622,14 @@ export function beachLights(c:C,night:number){
   c.scale(2,2);
   if(visible(c,740))for(const [x,y] of [...duneLanterns,...parkLanterns,...entryLanterns,...outerLamps])lamp(c,x,y-6,17,night*.78);
   if(visible(c,1030)){
+    for(const x of courts)for(const bank of volleyBanks){
+      const u=x+bank.x,v=volleyLayout.y+bank.y;
+      lamp(c,u,v,19,night*.78,'ice');
+      for(const dx of [-3,0,3])lamp(c,u+dx,v,4,night*.88,'ice');
+    }
+    for(const tables of cafeTables)for(const {x,y} of tables){
+      for(const d of [-1,1])lamp(c,x+d*6,y-9,9,night*.72);
+    }
     for(const row of marketExits)for(const {x,width,start} of row)
       for(const d of [-1,1])lamp(c,x+d*(width/2+1),start-.5,8,night*.6);
     for(const {light:[x,y]} of surfBays)lamp(c,x,y-6,18,night*.78);
@@ -769,14 +795,37 @@ export function southBeachLife(c:C,t:number,night:number){
       }
     }
   }
-  if(night<.85 && visible(c,1200))for(const [i,x] of courts.entries()){
+  if(visible(c,1200))for(const [i,{x,pace,offset}] of volleySessions.entries()){
     if((x+62)*view.a+view.e<0||(x-62)*view.a+view.e>c.canvas.width)continue;
-    const age=t+i*7.31;
+    const age=t*pace+offset;
     const {y,scaleX,originX,originY}=volleyLayout;
-    c.save();c.translate(x,y);c.scale(scaleX,1);c.translate(-originX,-originY);
-    volleyball(c,age,.83,(u,v,pose,dir,player,lean)=>{
+    c.save();c.translate(x,y);
+    // Lay two cool pools on the sand before drawing the moving players.
+    if(night>.01){
+      c.save();
+      c.globalCompositeOperation='screen';
+      c.globalAlpha=night*.24;
+      c.beginPath();c.rect(-volleySize.w/2-5,-volleySize.h/2-5,volleySize.w+10,volleySize.h+10);c.clip();
+      c.scale(1,1.6);
+      for(const bank of volleyBanks){
+        const beam=c.createRadialGradient(bank.x,0,0,bank.x,0,55);
+        beam.addColorStop(0,'#e1faff');beam.addColorStop(1,'#7dbbff00');
+        c.fillStyle=beam;
+        c.fillRect(bank.x-55,-55,110,110);
+      }
+      c.restore();
+    }
+    c.scale(scaleX,1);c.translate(-originX,-originY);
+    volleyball(c,age,.83,(u,v,pose,dir,player,lean,groundY)=>{
       const seed=typeof player==='number'?player:player.seed;
       const s=characterSprite({appearance:appearanceFromSeed(seed+17*i),pose,dir,frame:Math.floor(age*8)%4});
+      c.save();
+      c.translate(originX,originY);c.scale(1/scaleX,1);
+      const px=(u-originX)*scaleX,py=groundY-originY;
+      playerShadows(c,volleyBanks,night,px,py,.54,95);
+      c.fillStyle='#65343255';
+      c.beginPath();c.ellipse(px+1,py,4,1.5,0,0,Math.PI*2);c.fill();
+      c.restore();
       c.save();c.translate(u,v);c.scale(.5/scaleX,.5/groundPitch);c.rotate(lean);
       c.drawImage(s.canvas,-s.ax,-s.ay);c.restore();
     },undefined,undefined,{...volleyLayout,pitch:groundPitch/scaleX});

@@ -3,14 +3,14 @@ import {basin,courtBanks,courtBulbs,displayAreas,playingAreas,tennisBanks,underw
 import {tennisCentres,tennisGround,tennisLights} from './stadiumPlan';
 import {lots} from './harbor';
 
-it('keeps the light masks separate across the six outdoor playing surfaces',()=>{
+it('keeps the light masks separate across the ten outdoor playing surfaces',()=>{
   const areas=playingAreas(lots);
-  expect(areas).toHaveLength(6);
+  expect(areas).toHaveLength(10);
   for(const [i,a] of areas.entries()){
     for(const b of areas.slice(i+1)){
       expect(a.x+a.w<b.x||b.x+b.w<a.x||a.y+a.h<b.y||b.y+b.h<a.y).toBe(true);
     }
-    if(i<3)continue;
+    if(i<3||i>=6)continue;
     const [x,y,w,h]=lots[['pool','football','court'][i-3]];
     expect(a.x+a.w/2).toBeCloseTo(x);
     expect(a.y).toBeGreaterThan(y-h);
@@ -40,10 +40,26 @@ it('matches individual court bulbs and tennis light banks to the painted fixture
   }
 });
 
-it('keeps seven illuminated score and timing panels outside the play masks',()=>{
+it('keeps eleven illuminated score and timing panels outside the play masks',()=>{
   const boards=displayAreas(lots);
-  expect(boards).toHaveLength(7);
+  expect(boards).toHaveLength(11);
   for(const a of boards)for(const b of playingAreas(lots)){
     expect(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y).toBe(true);
+  }
+});
+
+it('centres each beach exposure on its net and keeps fixtures clear of the runners',async()=>{
+  const {volleyLayout,volleySessions,volleyBanks,loungerRows}=await import('./southBeachPlan');
+  const areas=playingAreas(lots),boards=displayAreas(lots);
+  const {y,boardX,boardY,originX,originY,scaleX}=volleyLayout;
+  expect(new Set(volleySessions.map(s=>s.pace)).size).toBe(4);
+  for(const {x} of volleySessions){
+    expect(areas.some(a=>a.x+a.w/2===2*x && a.y+a.h/2===2*y)).toBe(true);
+    expect(boards.some(b=>b.x+b.w/2===2*(x+(boardX-originX)*scaleX)
+      && b.y+b.h/2===2*(y+boardY-originY))).toBe(true);
+    for(const bank of volleyBanks)for(const {lane} of loungerRows){
+      // Five units each for the lamp housing and the mat, plus daylight.
+      expect(Math.abs(x+bank.x-lane)).toBeGreaterThan(11);
+    }
   }
 });

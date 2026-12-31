@@ -48,8 +48,8 @@ export function volleyAt(seconds: number, size: number, long = false, pattern = 
 
 export function volleyball(
   c: CanvasRenderingContext2D, age: number, height: number,
-  actor: (x: number, y: number, pose: Pose, dir: Dir, player: AgentInfo | number, lean: number) => void,
-  near?: AgentInfo, far?: AgentInfo, projection?: {pitch:number;boardX:number;boardY:number},
+  actor: (x: number, y: number, pose: Pose, dir: Dir, player: AgentInfo | number, lean: number, groundY: number) => void,
+  near?: AgentInfo, far?: AgentInfo, projection?: {pitch:number;boardX:number;boardY:number;fanX:number},
 ) {
   const pitch=projection?.pitch??1;
   const { elapsed, pattern, long, score } = setAt(age);
@@ -66,7 +66,7 @@ export function volleyball(
     c.beginPath();c.ellipse(x,ground,5+2*spread,1.8,0,0,Math.PI*2);c.fill();
   }
   // A courtside fan stays outside the west boundary and the landing zone.
-  actor(17, 134, scored ? 'cheer' : 'stand', 'right', 9120, 0);
+  actor(projection?.fanX ?? 17, 134, scored ? 'cheer' : 'stand', 'right', 9120, 0, 134);
   for (const slot of [1, 2, 3, 0]) {
     const [px, py] = lanes[slot];
     const front = slot === 0 || slot === 3;
@@ -83,7 +83,7 @@ export function volleyball(
     const pyNow = py - lift + (front ? -9 : 6) * move + chase * 10;
     const pose = scored ? front !== long ? 'cheer' : 'stand' : lift ? 'raise_hand' : 'run';
     const lean = (slot % 2 ? -1 : 1) * (.5 * dig + .32 * chase);
-    actor(pxNow, pyNow, dig ? 'use' : pose, front ? 'up' : 'down', guest ?? 9100 + slot, lean);
+    actor(pxNow, pyNow, dig ? 'use' : pose, front ? 'up' : 'down', guest ?? 9100 + slot, lean, pyNow + lift);
   }
   // Keep the original court coordinates for the actors. Undo the
   // ground projection for upright digits, circular effects and the ball.

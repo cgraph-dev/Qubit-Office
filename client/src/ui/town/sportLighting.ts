@@ -1,4 +1,5 @@
 import { groundPitch } from '../../art/town/projection';
+import { volleyCourts, volleyLayout, volleySize } from './southBeachPlan';
 import { laneCentres } from './swimHeat';
 import { fieldWidth, fieldHeight, floodColumns, floodFeet, bulbRise } from './sportGeometry';
 import { tennisCentres, tennisGround, tennisLights } from './stadiumPlan';
@@ -23,6 +24,9 @@ export function playingAreas(lots:Record<string,number[]>){
     const sx=w/fieldWidth,sy=h/(id==='pool'?224:fieldHeight);
     areas.push({x:x-w/2+r.x*sx,y:y-h+r.y*sy,w:r.w*sx,h:r.h*sy});
   }
+  for(const x of volleyCourts)areas.push({
+    x:2*x-volleySize.w,y:2*volleyLayout.y-volleySize.h,w:2*volleySize.w,h:2*volleySize.h,
+  });
   return areas;
 }
 
@@ -39,6 +43,10 @@ export function displayAreas(lots:Record<string,number[]>){
     areas.push({x:x-w/2+w*board.x/fieldWidth-24*scale,y:y-h+h*board.y/fieldHeight-10*scale/groundPitch,
       w:48*scale,h:20*scale/groundPitch});
   }
+  const {boardX,boardY,originX,originY,scaleX,y}=volleyLayout;
+  for(const x of volleyCourts)areas.push({
+    x:2*(x+(boardX-originX)*scaleX-12),y:2*(y+boardY-originY-6),w:48,h:24,
+  });
   if(lots.pool){
     const [x,y,w,h]=lots.pool;
     for(const lane of laneCentres)areas.push({x:x-w/2+w/384,y:y-h+h*(lane-7)/224,w:w*29/384,h:h*13/224});
