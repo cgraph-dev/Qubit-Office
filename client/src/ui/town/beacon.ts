@@ -118,6 +118,13 @@ export function beacon(x: number, y: number, tidal = true): StreetLayer {
   shape(ink, -10, -49, -8, -53, -3, -57, 3, -57, 8, -53, 10, -49);
   shape('#c83c3b', -8, -51, -3, -56, 2, -56, 7, -51);
   shape('#fa8651', -7, -51, -3, -56, -1, -56, -3, -51);
+  // Copper roof seams meet the cap. Keep the eave above the lens.
+  for(const side of [-1,1]){
+    shape('#722e3b',side,-56,side*2,-56,side*6,-51,side*5,-51);
+    rect(side*6-1,-51,2,1,'#ffb360');
+  }
+  rect(-3,-58,6,2,ink);
+  rect(-2,-58,4,1,'#ffbf68');
   rect(-1, -62, 2, 6, ink);
   rect(-1, -62, 2, 2, '#ffde65');
   const beam=g.createLinearGradient(0,0,86,0);
@@ -165,7 +172,12 @@ export function beacon(x: number, y: number, tidal = true): StreetLayer {
       for(const v of stairs)stairLight(c,-2.5,v,t+v+32,night);
       c.globalAlpha=(.28+.72*night)*(.55+.45*Math.sin(angle));
       c.fillStyle='#fffef4';
-      c.fillRect(-1.6,-47.6,3.2,4.2);
+      // Project the rotating lens across the central pane only.
+      const centre=1.1*Math.cos(angle);
+      c.fillRect(centre-1,-47.6,2,4.2);
+      c.globalAlpha=night*(.45+.4*Math.cos(2*angle));
+      c.fillStyle='#ff7753';
+      c.fillRect(-1,-62,2,2);
       c.restore();
     },
   };

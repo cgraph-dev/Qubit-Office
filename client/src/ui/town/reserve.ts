@@ -1,4 +1,4 @@
-import {floweringBack,marker,seatMarkers,seatScale,seatWalk} from './benchVerge';
+import {trailLantern,floweringBack,marker,seatMarkers,seatScale,seatWalk} from './benchVerge';
 import {fairway,paintHighDecks} from './harborChannel';
 import { gardenShoals, inletSamples } from './gardenCoast';
 import { deckLandings, deckRadius, deckBounds } from './deckProfile';
@@ -593,22 +593,6 @@ export function* buildDelta(){
 }
 
 const deltaLights=[...farmLights,...lagoonLights,...bayLights];
-function trailLantern(c:C,x:number,y:number,night:number){
-  const {box,oval}=tools(c);
-  const iron='#202d41';
-  oval(x+1,y,3.8,1.1,'#21312e55');
-  box(x-1,y-6,2,6,iron);
-  box(x-.6,y-5,.65,4,'#98a7af');
-  box(x-2,y-1.5,4,1.6,iron);
-  box(x-1.6,y-1.4,3.2,.6,'#b78252');
-  box(x-2.2,y-8.8,4.4,4.6,iron);
-  box(x-1.5,y-8,3,2.9,night>.35?'#ffd17e':'#aed7de');
-  box(x-1.2,y-7.9,.85,2.5,'#fff8d5');
-  box(x-2.6,y-9.2,5.2,.9,iron);
-  box(x-1.8,y-9.8,3.6,.6,'#dda35c');
-  lamp(c,x,y-6.5,15,night*.9);
-}
-
 export function reserveLife(c:C,t:number,north:boolean,night:number){
   c.save();
   if(north){

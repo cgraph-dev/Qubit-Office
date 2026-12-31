@@ -380,6 +380,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['beaconBeach',4330,1282,2.35],['beaconBank',4282,1380,2.35],['beaconFoot',4032,1478,4.2],
           ['beaconCape',4170,1548,2.4],['beaconBight',3968,1544,2.2],['beaconPoint',3696,1488,2.1],
           ['beaconBasin',3896,1344,2.1],['beaconCourt',4064,1242,2.2],['beaconSpine',4144,1144,2.8],
+          ['capeLoop',4172,1452,1.8],['capeGate',4060,1224,2.4],['capeOrchard',4064,1324,2.2],
           ['beaconGarden',4052,1436,2.65],['beaconWide',4064,1352,.74],['beaconWest',3008,1080,2.35],
           ['slipOne',3378,1235,3.6],['slipTwo',3522,1235,3.6],['slipThree',3666,1235,3.6],['slipFour',3810,1235,3.6],
           ['beaconWalk',4032,1452,2.85],['clubWalk',3104,1328,2.8],['berthLines',3522,1312,3.55],

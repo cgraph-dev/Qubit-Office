@@ -1,4 +1,5 @@
-import {floweringBack,marker,seatMarkers,seatScale,seatWalk} from './benchVerge';
+import {track} from './streetTrack';
+import {trailLantern,floweringBack,marker,seatMarkers,seatScale,seatWalk} from './benchVerge';
 import { beaconShoals, clubShoals } from './gardenCoast';
 import { canopyClearance, fitsPlant } from './canopyClearance';
 import {bed} from '../../art/town/horticulture';
@@ -10,7 +11,7 @@ import {glazing} from './facadeGlass';
 import {windowFrame} from './windowFrame';
 import {meadowMaterial} from './mapTerrainDetails';
 import {joinedTrails,trailPath} from './ridgeTrail';
-import {gardenFence, hedge} from './gardenStreets';
+import {gardenFence, hedge, orchardTree} from './gardenStreets';
 import {jetty,pierLantern} from './gardenWater';
 import {streetProp} from './streetProps';
 import {coconut} from './palm';
@@ -18,7 +19,7 @@ import {soundBoat} from './marinaTraffic';
 import {vessel,vesselWater,sailings,model} from './harborFleet';
 import {landJoins,marinaScale,marinaSeam,southLinks} from './mainland';
 import {sidewalkStone} from "./streetMaterials";
-import {pierFixtures,beaconCourt,clubBorders,harborPlantBuffer,berths,deckEdge,deckHalf,quayBeds,beaconWings,headlands,harborBays,harborSpurs,harborDecks,harborTrails,harborApproaches,fingerWidth,fingerEnd,fingers} from './soundPlan';
+import {beaconWalks,capeLights,capeBeds,pierFixtures,beaconCourt,clubBorders,harborPlantBuffer,berths,deckEdge,deckHalf,quayBeds,beaconWings,headlands,harborBays,harborSpurs,harborDecks,harborTrails,harborApproaches,fingerWidth,fingerEnd,fingers} from './soundPlan';
 import {groundTiles} from './groundTiles';
 import {beacon} from './beacon';
 import type {StreetLayer} from './frontage';
@@ -221,6 +222,9 @@ export function* buildSailHarbor(layers:StreetLayer[]){
   const seats=harborBays.map(([x,y])=>seatWalk(x,y));
   const paths=[...harborTrails,...connectors,...seats];
   const trail=trailPath(paths);
+  // Preserve the sequence of random samples outside the new walks.
+  // Final canopy clearance still uses every painted path and fixture.
+  const scatter=trailPath(paths.filter(p=>!beaconWalks.includes(p)));
   joinedTrails(c,[
     {paths:[...harborApproaches,...connectors],scale:marinaScale},
     {paths:harborSpurs,scale:.61},{paths:seats,scale:seatScale},
@@ -241,7 +245,7 @@ export function* buildSailHarbor(layers:StreetLayer[]){
       const u=(a-marinaSeam)*3,v=(b-1068)*3;
       if(!c.isPointInPath(land,u,v))continue;
       c.lineWidth=44;
-      if(c.isPointInStroke(trail,u,v)||c.isPointInStroke(trail,u,v-72))continue;
+      if(c.isPointInStroke(scatter,u,v)||c.isPointInStroke(scatter,u,v-72))continue;
       if(c.isPointInStroke(land,u,v)){
         if(rng()<.5){
           const height=24+rng()*18,side=rng()>.5?1:-1;
@@ -260,6 +264,29 @@ export function* buildSailHarbor(layers:StreetLayer[]){
         !(c.isPointInPath(mainland,u,v)&&fitsPlant(inland,s,a,b,k)))continue;
       c.drawImage(s.canvas,a-s.ax*k,b-s.ay*k,s.width*k,s.height*k);
     }
+  }
+  // Low salt-tolerant planting between the return trail and the
+  // lighthouse walk. Keep the exposed seaward side open to the water.
+  const windbreak=track('M4088 1508 L4116 1508 Q4140 1508 4180 1472 Q4220 1436 4224 1416');
+  for(let i=0;i<windbreak.length;i+=7){
+    const {x,y}=windbreak[i];
+    const s=streetProp('bush',x,y,i,true);
+    const k=.48;
+    if(!fitsPlant(room,s,x,y+3,k))continue;
+    c.drawImage(s.canvas,x-s.ax*k,y+3-s.ay*k,s.width*k,s.height*k);
+  }
+  for(const [a,b,y] of capeBeds){
+    const mid=(a+b)/2;
+    for(const side of [-1,1])orchardTree(c,mid+side*10,y-9,.55,side<0?'#ff8b56':'#ffdd70');
+    hedge(c,a,y-3,b,y-3);
+    floweringBack(c,mid,y-3,(b-a)/2);
+    gardenFence(c,a,b,y);
+  }
+  for(const [x,y] of capeLights){
+    trailLantern(c,x,y,0);
+    layers.push({x:2*x,y:2*y,paint(){},glow(ctx,_t,n){
+      lamp(ctx,2*x,2*y-13,30,.9*n);
+    }});
   }
   for(const [a,b] of [...clubBorders,...beaconCourt]){
     const mid=(a+b)/2;

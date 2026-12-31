@@ -204,3 +204,35 @@ it('mounts lights and rescue rings on separate piles clear of mooring lines and 
     for(const col of [slipways[i],slipways[i]+4])expect(Math.abs(x-col)-2.6).toBeGreaterThan(5);
   }
 });
+
+it('takes the garden shortcut in both directions and keeps lamps off the cape trails',async()=>{
+  const {beaconWalks,capeLights}=await import('./soundPlan');
+  for(const [a,b] of [[[4060,1144],[4032,1476]],[[4032,1476],[4060,1144]]]){
+    const path=directions(a[0]*2,a[1]*2,b[0]*2,b[1]*2);
+    expect(path.slice(-2)).toEqual(b.map(n=>2*n));
+    for(let i=0;i<path.length;i+=2){
+      expect(path[i]/2).toBeGreaterThanOrEqual(4028);
+      expect(path[i]/2).toBeLessThanOrEqual(4068);
+    }
+  }
+  for(const [x,y] of capeLights)for(const path of harborTrails){
+    for(let i=2;i<path.length;i+=2){
+      const u=path[i-2],v=path[i-1],dx=path[i]-u,dy=path[i+1]-v;
+      const t=Math.max(0,Math.min(1,((x-u)*dx+(y-v)*dy)/(dx*dx+dy*dy||1)));
+      expect(Math.hypot(x-u-t*dx,y-v-t*dy),[x,y].join(',')).toBeGreaterThan(11);
+    }
+  }
+  for(const route of beaconWalks)for(let i=2;i<route.length;i+=2){
+    const u=route[i-2],v=route[i-1],dx=route[i]-u,dy=route[i+1]-v;
+    // Grid tracing and Math.round choose opposite sides of some half
+    // cells. Check every returned footstep against the actual centreline.
+    const path=directions(2*u,2*v,2*(u+dx),2*(v+dy));
+    expect(path.slice(-2)).toEqual([2*(u+dx),2*(v+dy)]);
+    for(let j=0;j<path.length;j+=2){
+      const x=path[j]/2,y=path[j+1]/2;
+      expect(walking.walkable(x/4,y/4)).toBe(true);
+      const t=Math.max(0,Math.min(1,((x-u)*dx+(y-v)*dy)/(dx*dx+dy*dy)));
+      expect(Math.hypot(x-u-t*dx,y-v-t*dy),[x,y,u,v,dx,dy].join(",")).toBeLessThan(6);
+    }
+  }
+});

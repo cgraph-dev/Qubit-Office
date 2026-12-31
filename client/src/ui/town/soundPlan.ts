@@ -14,7 +14,21 @@ export const fingerEnd=1376;
 export const fingers=slipways.map(x=>({x:x+2,left:x+2-fingerWidth/2,right:x+2+fingerWidth/2}));
 // Short routes from the resort trail to both ends of the quay.
 export const quayLinks=[3200,3984].map(x=>[x,1144,x,harborDecks[0][1]]);
+// Keep the resort crossing on the centre of the gap between the quay
+// gardens. Shift the last leg east of the lighthouse foundation.
+export const beaconWalks=[
+  [4060,1144,4060,1224,4060,1352,4068,1376,4068,1392,4068,1488],
+  [4068,1488,4068,1512,4076,1524,4092,1528,4124,1528,4152,1520,
+    4192,1496,4220,1472,4236,1444,4244,1412,4244,1392,4236,1372,4224,1360,4208,1360],
+];
+export const capeLights=[
+  [4046,1166],[4074,1166],[4046,1300],[4074,1300],[4052,1374],
+  [4054,1422],[4054,1510],[4136,1510],[4196,1474],[4228,1412],
+  [4194,1320],[4136,1376],[4000,1368],[3952,1476],
+];
+export const capeBeds=[[4008,4040,1203],[4080,4112,1203],[4126,4158,1329]] as const;
 export const harborApproaches=[
+  ...beaconWalks,
   ...quayLinks,
   [3008,1080,3008,1224,3008,1352,3072,1456,3200,1464,3376,1464,3400,1464,3412,1468,3420,1476,3424,1488,3420,1500,3412,1508,3400,1512,3376,1512,3200,1496,3056,1496,2980,1420,3008,1352],
   [3008,1352,3200,1352,3200,1224,3008,1224],
@@ -52,12 +66,14 @@ export const harborTrails=[
 // Both ground caches meet here. Reserve the complete painted silhouette,
 // including the clubhouse pennant, the fence returns and the beacon garden.
 export const quayBeds=[3328,3504,3680,3856];
-export const beaconWings=[[3976,3998],[4066,4120]] as const;
+export const beaconWings=[[3976,3998],[4086,4112]] as const;
 // Group the garden walk into two short planted courts. Keep the end
 // posts clear of the north/south through route and the fork to the club.
 export const clubBorders=[[2862,2912],[2936,2984]] as const;
 export const beaconCourt=[[4006,4044],[4076,4116]] as const;
 export const harborPlots=[
+  ...capeLights.map(([x,y])=>[x-4,y-11,8,14]),
+  ...capeBeds.map(([a,b,y])=>[a-6,y-38,b-a+12,42]),
   ...beaconCourt.map(([a,b])=>[a-6,1236,b-a+12,29]),
   ...clubBorders.map(([a,b])=>[a-5,1237,b-a+10,23]),
   [3021,1235,166,110],[3968,1405,160,73],
