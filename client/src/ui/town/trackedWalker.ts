@@ -7,6 +7,8 @@ import { cityScale } from '../../art/town/cityScale';
 export type Occluder = {
   source: HTMLCanvasElement;
   animatedSource?:(time:number)=>HTMLCanvasElement;
+  // Projected horizontal displacement per vertical pixel about the root.
+  sway?:{pivot:number;shear:(time:number)=>number};
   left: number;
   top: number;
   width: number;
@@ -51,7 +53,10 @@ export function walkerTrace() {
     if (!pose || alpha <= 0) return;
     const { width, height } = pose.canvas;
     const dx = wall.left-left, dy = wall.top-top;
-    if (dx >= width*size || dy >= height*size || dx+wall.width <= 0 || dy+wall.height <= 0) return;
+    if(dy>=height*size || dy+wall.height<=0)return;
+    const shear=wall.sway?.shear(time)??0;
+    const reach=Math.abs(shear)*wall.height;
+    if(dx-reach>=width*size || dx+wall.width+reach<=0)return;
     const g = mask ??= document.createElement('canvas').getContext('2d')!;
     if (!covered) {
       if (g.canvas.width !== width) g.canvas.width = width;
@@ -61,6 +66,10 @@ export function walkerTrace() {
       covered = true;
     }
     const source=wall.animatedSource?.(time)??wall.source;
+    if(wall.sway){
+      g.save();
+      g.transform(1,0,shear,1,-shear*(dy+wall.sway.pivot)/size,0);
+    }
     const glass = paneMask(source);
     if (glass) {
       g.save();
@@ -70,6 +79,7 @@ export function walkerTrace() {
       g.restore();
     }
     g.drawImage(source,dx/size,dy/size,wall.width/size,wall.height/size);
+    if(wall.sway)g.restore();
   }
   function paint(c: CanvasRenderingContext2D){
     if (!covered || !mask || !pose) return;

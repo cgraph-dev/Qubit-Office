@@ -1,3 +1,4 @@
+import { fixture, streetBed, streetBench } from './streetFurniture';
 import { streetCover } from './trackedWalker';
 import { streetOptics } from './streetOptics';
 import { lakeHomes } from './stadiumPlan';
@@ -14,7 +15,7 @@ import { entranceSteps } from '../../art/town/forecourt';
 import { drawElevation, beginWindows, recessedSash, paintWindows } from './windows';
 import { soffit } from '../../art/town/facadeLights';
 import { cityScale, porchScale } from '../../art/town/cityScale';
-import { bed, seat } from '../../art/town/horticulture';
+import { bed } from '../../art/town/horticulture';
 import { closedSwingLight, streetDoor } from './automaticDoor';
 import { residentialRoof } from './materials';
 import { frontLedge, gable } from '../../art/town/roofForms';
@@ -103,17 +104,44 @@ function springGarden(c: CanvasRenderingContext2D) {
     c.roundRect(x, y, w, h - 1, 3);
     c.fill();
     lotFloor(c, 'grass', x + 1, y + 1, w - 2, h - 3, 2);
-    c.save();
-    c.translate(x + w / 2, y + h - 2);
-    c.scale(.5, .5);
-    if (w === 28) {
-      bed(c,-24,0,48,2);
-    } else if (w > 28) {
-      seat(c, 0, 0);
-      for (const edge of [-w + 2, w - 13]) bed(c, edge, 0, 11, 0);
-    } else if (h > 10) bed(c, -9, 0, 18, 3);
-    c.restore();
   }
+}
+
+const pairedFronts=[terraces[0],terraces[3],terraces[5]];
+const planterOffsets=[-19,9,25,53];
+
+// Keep the same half-scale planter art as the house frontage. Fence
+// openings deliberately have no backing pixels across the approach.
+export function residentialGardens():StreetLayer[]{
+  const layers:StreetLayer[]=[streetBed(1267,293,16,2)];
+  function flowers(left:number,y:number,w:number,kind:number){
+    layers.push(fixture('bed/'+kind,left*2+w/2,y*2,w/2+2,18,
+      c=>bed(c,-w/2,0,w,kind),1));
+  }
+  for(const [x,y,w,h] of terraceGardens){
+    if(x>1216)continue;
+    const centre=x+w/2,foot=y+h-2;
+    if(w===28)flowers(centre-12,foot,48,2);
+    else if(w>28){
+      layers.push(streetBench(centre*2,foot*2,'grove',15,1));
+      for(const edge of [x+1,x+w-6.5])flowers(edge,foot,11,0);
+    }
+  }
+  for(const {x,y} of pairedFronts){
+    for(const dx of planterOffsets)flowers(x+dx,y+3,20,Math.floor((x+dx)/8)%4);
+  }
+  for(const {x,y,width} of terraces){
+    const half=width/2-1;
+    layers.push(fixture('terrace-rail',x,y+4,half,7,
+      g=>gatedFront(g,-half,half,0,0,TILE/cityScale.plan+2)));
+  }
+  for(const {x,lane} of cottages){
+    for(const side of [-1,1]){
+      layers.push(fixture('cottage-fence',x+side*16.5,lane-7,10,7,
+        g=>gardenFence(g,-7.5,7.5,0)));
+    }
+  }
+  return layers;
 }
 
 // Stop timber at the public paving edge. The door route itself continues
@@ -140,17 +168,12 @@ export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
     gardenFence(c,1266,1287,298);
     hedge(c,1286,254,1286,291);
     hedge(c,1265,254,1287,254);
-    bed(c,1267,293,16,2);
-    for(const {x,y} of [terraces[0],terraces[3],terraces[5]]){
+    for(const {x,y} of pairedFronts){
       lotFloor(c,'grass',x-20,y-25,84,29,3);
       // Leave the public lane on the same stone bond as the surrounding sidewalk.
-      for(const u of [x-19,x+9,x+25,x+53]){
+      for(const dx of planterOffsets){
+        const u=x+dx;
         lotFloor(c,'grass',u,y-1,10,5,1);
-        c.save();
-        c.translate(u,y+3);
-        c.scale(.5,.5);
-        bed(c,0,0,20,Math.floor(u/8)%4);
-        c.restore();
       }
     }
   }
@@ -162,7 +185,6 @@ export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
       for(const side of [-1,1]){
         const edge=x+side*24;
         hedge(c,edge,y-32,edge,front-3);
-        gardenFence(c,Math.min(edge,x+side*9),Math.max(edge,x+side*9),front);
       }
     }
     for(const [left,right] of [[518,530],[574,586],[586,598],[630,644],[661,670],[714,726],[770,782],[826,836]]){
@@ -176,9 +198,6 @@ export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
     const bottom=Math.min(lane-tile/2,y+tile);
     const rear=y-height*.68;
     if((north && y< -180 && !valleyHomes.some(h=>h.x===x && h.y===y)) || x===1244)lotFloor(c,'grass',x-inset,rear,2*inset,bottom-rear);
-    if(!north && width===cityScale.terrace){
-      gatedFront(c,x-width/2+1,x+width/2-1,y+4,x,tile+2);
-    }
     const end=porchEnd({x,y,lane});
     lotFloor(c,north?'hearth':'promenade',x-tile,y-4,tile*2,end-y+4,3);
     if(north){

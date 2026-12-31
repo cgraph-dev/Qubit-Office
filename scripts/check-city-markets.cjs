@@ -55,6 +55,42 @@ window.marketCheck??={
       await p.waitForTimeout(300);
       return scale;
     };
+    if(process.argv.includes('--fair')){
+      for(const [name,x,y] of [
+        ['wheel',281,-34],['gate',336,-45],['toss',418,-55],
+        ['carousel',208,-60],['fence',708,-19],['terrace',1190,345],['crown',1234,346],
+      ]){
+        await aim(x,y,2.4);
+        for(const [side,v] of [['behind',y-5],['front',y+6]]){
+          await p.evaluate(([x,v])=>marketCheck.pose(x,v),[x,v]);
+          await p.waitForTimeout(500);
+          await shot(name+'-'+side);
+        }
+      }
+      for(const [name,x,y,u] of [['fair',324,-32,404],['cottages',664,-12,712],['terraces',1144,328,1188]]){
+        await aim((x+u)/2,y-8,2.4);
+        assert(await p.evaluate(([x,y,u])=>marketCheck.walk(x,y,u),[x,y,u]));
+        await p.waitForFunction(mid=>marketCheck.state()[0]>=mid,(x+u)/2);
+        await shot('walk-'+name);
+        await p.waitForFunction(()=>!marketCheck.state()[2]);
+        const state=await p.evaluate(()=>marketCheck.state());
+        console.log(name,state);
+        assert(Math.hypot(state[0]-u,state[1]-y)<2);
+      }
+      await aim(276,-20,2.4);
+      const i=await p.evaluate(()=>{
+        marketCheck.pose(276,-24);
+        return marketCheck.bench(276,-12);
+      });
+      assert(i>=0);
+      await p.locator('[data-bench="'+i+'"]').click({timeout:5000});
+      await p.waitForFunction(i=>marketCheck.sitting(i),i,{timeout:10000});
+      console.log('fair bench',i,await p.evaluate(()=>marketCheck.state()));
+      await p.waitForTimeout(1000);
+      await shot('fair-seat');
+      assert.deepEqual(errors,[]);
+      return;
+    }
     if(process.argv.includes('--gardens')){
       for(const [name,x,y] of [['shelf',3388,622],['flower',3726,496],['tree',3676,493],['deck',2696,308]]){
         await aim(x,y,2.4);

@@ -3,6 +3,13 @@
 const visitors = [814, 293, 507, 926, 638, 355];
 const ease = (u: number) => u * u * (3 - 2 * u);
 
+// The public walk bends from (276,-24) to (324,-32), then runs east.
+// Ride transfers use the two edges of the same promenade. Only the short
+// boarding movements at either end cross its centre.
+export function midwayLane(x:number){
+  return -24-8*Math.max(0,Math.min(1,(x-276)/48));
+}
+
 export function fairgroundAt(t: number) {
   // Opposite cars trade passengers every eight seconds. Leave time to
   // disembark before the next walker steps aboard at the bottom.
@@ -21,19 +28,25 @@ export function fairgroundAt(t: number) {
     if (age < 15) {
       cabins[i % 2 * 4].seed = seed;
     } else if (age < 24) {
-      if (age < 16) walkers.push({ seed, x: 281 + 8 * (age - 15), y: -36 + 3 * (age - 15), dir: 'right' });
-      else if (age < 23) walkers.push({ seed, x: 289 + (swing.x - 289) * (age - 16) / 7, y: -33, dir: 'right' });
-      else walkers.push({ seed, x: swing.x, y: -33 - (age - 23) * 8, dir: 'up' });
+      if(age<16){
+        const u=age-15,x=281+8*u;
+        walkers.push({seed,x,y:-36+(midwayLane(289)-6+36)*u,dir:'right'});
+      }else if(age<23){
+        const x=289+(swing.x-289)*(age-16)/7;
+        walkers.push({seed,x,y:midwayLane(x)-6,dir:'right'});
+      }else walkers.push({seed,x:swing.x,y:-38-(age-23)*3,dir:'up'});
     } else if (age < 38) {
       swing.seed = seed;
       const elapsed = age - 24;
       swing.angle = Math.sin(elapsed * 2.4) * 0.7 * ease(Math.min(1, elapsed / 2, (14 - elapsed) / 2));
     } else if (age < 39) {
-      walkers.push({ seed, x: swing.x, y: -41 + (age - 38) * 11, dir: 'down' });
+      walkers.push({ seed, x: swing.x, y: -41 + (age - 38) * 15, dir: 'down' });
     } else if (age < 47) {
       const u = (age - 39) / 8;
-      walkers.push({ seed, x: swing.x + (273 - swing.x) * u,
-        y: -30 + Math.sin(u * Math.PI) * 5 - 3 * Math.max(0, 8 * u - 7), dir: 'left' });
+      const x=swing.x+(273-swing.x)*u;
+      const approach=ease(Math.max(0,(u-.82)/.18));
+      const edge=midwayLane(x)+6;
+      walkers.push({seed,x,y:edge+(-33-edge)*approach,dir:'left'});
     } else {
       walkers.push({ seed, x: 273 + 8 * (age - 47), y: -33 - 3 * (age - 47), dir: 'right' });
     }

@@ -1,3 +1,6 @@
+import { streetCover } from './trackedWalker';
+import { fixture } from './streetFurniture';
+import type { StreetLayer } from './frontage';
 import { campfire } from './campfire';
 import { northTide } from './southBeachPlan';
 import { lowlandBank } from './northernCoast';
@@ -542,30 +545,61 @@ function marquee(c:CanvasRenderingContext2D,t:number){
 
 // Feet and support posts share the street queue. A guest walking north
 // behind a ride is occluded by the ride, including the entrance marquee.
-export const fairLayers = ([
-  ['festoon',-70], ['midway',-56], ['marquee',-45],
-  ['swing',-38], ['wheel',-34], ['walkers',-29],
-] as const).map(([part,base])=>({
-  x:620,y:base*2,extent:{halfWidth:292,above:188,below:32},
-  paint(c:CanvasRenderingContext2D,t:number,_doors:unknown,night=0){
+// Each ride has a separate baseline. Bounds include the wheel's moving
+// cabins and the raised hands at the ring toss, in landscape units.
+export const fairParts=[
+  // part, centre, feet, half span, rise, drop
+  ['festoon',309,-70,138,44,10],
+  ['carousel',208,-60,34,64,5],
+  ['toss',418,-55,25,52,4],
+  ['marquee',fairSign.x,-45,19,29,2],
+  ['swing',371,-38,19,46,9],
+  ['wheel',281,-34,45,92,9],
+  ['rearWalk',326,-33,66,30,12],
+  ['frontWalk',326,-23,66,30,12],
+] as const;
+
+export const fairLayers:StreetLayer[]=fairParts.map(([part,x,y,half,rise,drop])=>{
+  function draw(c:CanvasRenderingContext2D,t:number,night:number){
     c.save();
-    c.scale(2,2);
     if(part==='marquee')marquee(c,t);
     else fairground(c,t,night,part);
     c.restore();
-  },
-}));
+  }
+  // Rasterize only on overlap. Use the same ride phase as the visible
+  // frame so open spokes, swinging chains and gaps remain transparent.
+  let mask:CanvasRenderingContext2D|undefined;
+  function silhouette(t=0){
+    if(!mask){
+      const tile=document.createElement('canvas');
+      tile.width=half*4;
+      tile.height=(rise+drop)*2;
+      mask=tile.getContext('2d')!;
+    }
+    mask.setTransform(2,0,0,2,(half-x)*2,(rise-y)*2);
+    mask.clearRect(x-half,y-rise,2*half,rise+drop);
+    draw(mask,t,0);
+    return mask.canvas;
+  }
+  const cover=streetCover(2*x,2*y,4*half,2*rise,2*drop,silhouette);
+  const occluder=Object.assign(cover.occluder,{animatedSource:silhouette});
+  return {x:x*2,y:y*2,extent:cover.extent,occluder,
+    paint(c,t,_doors,night=0){
+      c.save();
+      c.scale(2,2);
+      draw(c,t,night);
+      c.restore();
+    },
+  };
+});
+for(const [x,y,w] of borders){
+  const size=1.1;
+  fairLayers.push(fixture('fair-bed/'+x%3,2*x/size+w/2,2*y/size,w/2+2,18,
+    c=>bed(c,-w/2,0,w,x%3),size));
+}
 
 export function ridgeLife(c: CanvasRenderingContext2D, t: number, night=0) {
   reserveLife(c,t,true,night);
-  for (const [x, y, w] of borders) {
-    c.save();
-    c.translate(x, y);
-    c.scale(0.55, 0.55);
-    bed(c, 0, 0, w, x % 3);
-    c.restore();
-  }
-
   creekLife(c,t,night);
   campfire(c,fireRing.x,fireRing.y,t,night);
 }

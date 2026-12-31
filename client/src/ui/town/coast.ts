@@ -1,3 +1,6 @@
+import { streetCover } from './trackedWalker';
+import { shelterOptics } from './streetOptics';
+import { maximumWind } from '../../art/town/wind';
 import { campfire } from './campfire';
 import { estateWalk } from './quayPlan';
 import { ridgeTrail, trailPath } from './ridgeTrail';
@@ -36,7 +39,7 @@ import { asphalt, sidewalkStone } from './streetMaterials';
 import { terrainProbe } from './pathMask';
 import { forecourt, setback } from '../../art/town/forecourt';
 import { expanded, terminalAccess, transferGate, transferBays, transferRows } from './expansion';
-import { terraceTrees, residences, residentialPlot, residentialLayers, residentialGround } from './residential';
+import { terraceTrees, residences, residentialPlot, residentialLayers, residentialGardens, residentialGround } from './residential';
 import { bays, serviceLots } from './serviceDoors';
 import { beacon } from './beacon';
 import { trailGate } from './regional';
@@ -90,7 +93,7 @@ export function* coast(
   signals: { served: ReadonlySet<number>; phase: (index: number) => SignalPhase },
 ) {
   const blocks=planBlocks({...doors,...expanded});
-  const layers: StreetLayer[] = [...residentialLayers(), ...passageLayers(), tradingGallery()];
+  const layers: StreetLayer[] = [...residentialLayers(), ...residentialGardens(), ...passageLayers(), tradingGallery()];
   const tile = document.createElement('canvas');
   tile.width = cityWidth * 3;
   tile.height = cityHeight * 3;
@@ -162,9 +165,15 @@ export function* coast(
     const X = 2 * x,
       Y = 2 * y,
       K = 2 * k;
+    const above=s.ay*K,below=(s.height-s.ay)*K,width=s.width*K;
+    const cover=streetCover(X,Y,width,above,below,()=>crown,true);
+    cover.extent.halfWidth+=maximumWind*Math.max(above,below);
     layers.push({
       x: X,
       y: Y,
+      extent:cover.extent,
+      occluder:{...cover.occluder,sway:{pivot:above,shear:t=>wind(x,y,t)*groundPitch}},
+      groundPass:shelterOptics(X,Y,width,above/groundPitch,10,()=>crown,below/groundPitch),
       paint(ctx, t) {
         const drift = wind(x, y, t);
         ctx.save();

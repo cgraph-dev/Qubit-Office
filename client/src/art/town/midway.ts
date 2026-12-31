@@ -57,7 +57,7 @@ function tossStall(outside:boolean){
   return stall;
 }
 
-export function midway(c:C,t:number,visitor:Rider,exteriorNight?:number) {
+function carousel(c:C,t:number,visitor:Rider) {
   const {box,oval,stroke}=tools(c);
   c.save();
   c.translate(208,-72);
@@ -101,7 +101,10 @@ export function midway(c:C,t:number,visitor:Rider,exteriorNight?:number) {
   stroke('M-30 -27L0 -41L30 -27',1.4,navy);
   box(-1,-46,2,7,navy);box(1,-46,8,4,red);oval(0,-41,3,2,gilt);
   c.restore();
+}
 
+function toss(c:C,t:number,visitor:Rider,exteriorNight?:number){
+  const {box,oval}=tools(c);
   c.save();
   c.translate(418,-73);
   c.drawImage(tossStall(exteriorNight!==undefined),-22,-28,44,38);
@@ -124,4 +127,9 @@ export function midway(c:C,t:number,visitor:Rider,exteriorNight?:number) {
     box(shot.x+(i-2)*6*f,-5-18*f+9*f*f+i%2*4,1.4,2,i%2?gilt:pearl);
   }
   c.restore();
+}
+
+export function midway(c:C,t:number,visitor:Rider,exteriorNight?:number,part?:'carousel'|'toss'){
+  if(part!=='toss')carousel(c,t,visitor);
+  if(part!=='carousel')toss(c,t,visitor,exteriorNight);
 }

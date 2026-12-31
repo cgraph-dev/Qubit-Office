@@ -53,3 +53,14 @@ it('keeps the moving rim lamps outside the observation glass for a full turn',()
       Math.abs(light.x-car.x)>7 || light.y<car.y-5 || light.y>car.y+8))).toBe(true);
   }
 });
+
+it('reserves the public midway between both transfer lanes for a complete circuit',async()=>{
+  const {midwayLane}=await import('../../art/town/rides');
+  for(let frame=0;frame<48*30;frame++){
+    for(const walker of fairgroundAt(frame/30).walkers){
+      if(walker.x<294 || walker.x>=365)continue;
+      const offset=walker.y-midwayLane(walker.x);
+      expect(offset).toBeCloseTo(walker.dir==='right'?-6:6);
+    }
+  }
+});

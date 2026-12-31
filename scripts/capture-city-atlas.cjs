@@ -202,6 +202,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['farmSpan',856,908,1.56],['lagoonSpanWest',432,908,1.56],['crossBay',740,904,.48],
           ['midwayLights',309,-75,1.65],['midwaySign',336,-61,4],['shoreCrew',1743,861,4],['seaRider',614,831,3],
           ['westRun',0,903,1],['vacantBath',868,785,2],['grounds',2712,540,1.05],['portalStands',3296,-124,2.1],
+          ['fairLight',309,-60,1.8],['terraceGardenLight',1192,325,2.5],
+          ['cottageGardenLight',709,-36,2.6],['fairWest',222,-72,3],
           ['readingDepth',3414,626,2.4],['quayDepth',2696,311,2.5],
           ['islandDepth',3490,228,2.4],['terraceDepth',2658,434,2.7],
           ['theatreDepth',304,105,1.8],['orchardDepth',1500,519,1.8],

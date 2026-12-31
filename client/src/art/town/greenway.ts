@@ -4,7 +4,7 @@ import { midway } from './midway';
 import { groundPitch } from './projection';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
 import { windowFrame } from '../../ui/town/windowFrame';
-import { fairgroundAt, exposedBulbs, wheelCentre, wheelCars, wheelLights } from './rides';
+import { midwayLane, fairgroundAt, exposedBulbs, wheelCentre, wheelCars, wheelLights } from './rides';
 import { joggerAt } from './gardenPaths';
 import { tools } from '../../world/render/drawingTools';
 import { bed, turf } from './horticulture';
@@ -122,7 +122,7 @@ export function parkLife(c: C, t: number) {
 // pond canvas. Bases face the southern footpath, leaving its lane clear.
 const strings=[[177,248,-68],[313,354,-70],[400,440,-64]];
 export function fairground(c: C, t: number, exteriorNight?:number,
-  part?:'festoon'|'midway'|'swing'|'wheel'|'walkers') {
+  part?:'festoon'|'midway'|'carousel'|'toss'|'swing'|'wheel'|'walkers'|'rearWalk'|'frontWalk') {
   const { box, oval, stroke } = tools(c);
   const ink = '#382844', brass = '#ffc559', cream = '#fff3ce';
   const { cabins, swings, walkers } = fairgroundAt(t);
@@ -188,6 +188,7 @@ export function fairground(c: C, t: number, exteriorNight?:number,
     c.restore();
   }
   if(!part||part==='midway')midway(c,t,visitor,exteriorNight);
+  if(part==='toss'||part==='carousel')midway(c,t,visitor,exteriorNight,part);
   if(!part||part==='wheel'){
     c.save();
     c.translate(wheelCentre.x,wheelCentre.y);
@@ -295,7 +296,9 @@ export function fairground(c: C, t: number, exteriorNight?:number,
     }
     c.restore();
   }
-  if(!part||part==='walkers')for (const { seed, x, y, dir } of walkers.sort((a, b) => a.y - b.y)) {
+  if(!part||part==='walkers'||part==='rearWalk'||part==='frontWalk')for (const { seed, x, y, dir } of walkers.sort((a, b) => a.y - b.y)) {
+    const behind=y<midwayLane(x);
+    if((part==='rearWalk' && !behind) || (part==='frontWalk' && behind))continue;
     oval(x, y, 4, 1.5, '#27364f55');
     visitor(seed, x, y, dir);
   }
