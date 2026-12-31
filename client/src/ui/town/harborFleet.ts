@@ -32,6 +32,7 @@ export const sailings = [
   {kind:'sloop',line:quay,period:tideCycle,offset:210,scale:.68,paint:'#a5364b'},
 ] as const;
 type Route = (typeof sailings)[number];
+type Hull = Pick<Route,'kind'|'offset'> & {paint:string};
 type C = CanvasRenderingContext2D;
 type Point = readonly [number, number];
 const ink = '#182741',
@@ -116,13 +117,67 @@ function painter(c: C, angle: number) {
   return { at, near, end, face, block, dot };
 }
 
-export function vessel(c: C, route: Route, angle: number, t: number,night=0) {
+// Paint in world axes so reflected lights ripple down the screen through turns.
+export function vesselWater(c:C,route:Hull,angle:number,t:number,night:number,scale:number){
+  c.save();
+  const at=model(angle);
+  // Broken reflections stay below the waterline. Navigation lights turn
+  // with the hull and the central wake follows the previous stern samples.
+  c.globalAlpha=.27;
+  c.fillStyle='#0c243d';
+  c.beginPath();
+  for(const [u,v] of outline){
+    const [a,b]=at(u,v);
+    c.lineTo(a*scale+2,b*scale+3);
+  }
+  c.closePath();c.fill();
+  // Reflect the coloured topsides in broken bands below the near rail.
+  const side=Math.cos(angle)>=0?1:-1;
+  for(let i=0;i<13;i++){
+    const [x,y]=at(-22+3*i,side*7);
+    const swell=Math.sin(t*3+i*1.7+route.offset);
+    c.fillStyle=i%4?route.paint:cream;
+    c.globalAlpha=.32+.1*swell;
+    c.fillRect(x*scale-2+swell,y*scale+3+swell,4,1.3);
+    c.fillRect(x*scale-1-swell,y*scale+6,3,.8);
+  }
+  c.globalCompositeOperation='screen';
+  if(night>0 && (route.kind==='ferry'||route.kind==='tug')){
+    const beam=route.kind==='ferry'?16:9;
+    for(let u=-beam;u<beam;u+=5){
+      const [a,b]=at(u,Math.cos(angle)>0?8:-8);
+      c.fillStyle=Math.cos(u+route.offset)>.2?'#ffcd79':'#7fc5e4';
+      for(let j=0;j<7;j++){
+        c.globalAlpha=night*.42*(1-j/7);
+        c.fillRect(a*scale+Math.sin(t*3+u+j)*1.6,b*scale+3+j*2,3,1.1);
+      }
+    }
+  }
+  for(const side of [-1,1]){
+    const [a,b]=at(19,side*5);
+    c.fillStyle=side>0?'#64ffd0':'#ff6953';
+    for(let j=0;j<6;j++){
+      c.globalAlpha=night*.7*(1-j/6);
+      c.fillRect(a*scale-2+Math.sin(j*2+t*5),b*scale+4+j*2,4,1);
+    }
+  }
+  c.restore();
+}
+
+export function vessel(c: C, route: Hull, angle: number, t: number,night=0) {
   const {kind,offset:phase,paint}=route;
   const { at, near, end, face, block, dot } = painter(c, angle);
   const surface = (color: string, z: number) => face(color, ...outline.map(([x, y]) => at(x, y, z)));
   surface('#07375888', -2);
   for (const [level, color] of [ink, ink, paint, paint, paint, paint, cream, ink, '#d59458'].entries())
     surface(color, level);
+  // Teak planks terminate before the bow narrows.
+  for(let u=-22;u<10;u+=3){
+    face('#915339',at(u,-7,8),at(u+.55,-7,8),at(u+.55,7,8),at(u,7,8));
+  }
+  for(const s of [-1,1]){
+    face(cream,at(-23,7*s,8),at(10,7*s,8),at(9,8*s,8),at(-23,8*s,8));
+  }
   // Split the rail from the house at the narrowing bow. Its lamps
   // follow the two corner posts, behind the glazing when seen aft.
   function bowRail() {
@@ -181,13 +236,26 @@ export function vessel(c: C, route: Route, angle: number, t: number,night=0) {
       face(sign < 0 ? '#7ccccf' : '#f2bb74', peak, tip, seam);
       face(sign < 0 ? '#287692' : '#ffebbe', foot, seam, tip);
     }
+    dot(cream,0,0,39,2.3);
     face(gold, at(0, 0, 39), at(0, 0, 35), at(-9, 2, 37 + Math.sin(t * 4)));
   } else if (kind === 'launch') {
     block(-26, 0, 5, 3, 3, 9, ink, '#9bacc6');
-    block(-13, 0, 9, 5, 8, 3, '#622936', '#ed824a');
+    block(-19,0,14,6,8,2,ink,'#294460');
+    for(const u of [-18,-11])block(u,0,4,5,10,2,'#986354',cream);
+    block(5,0,7,5,8,2,ink,cream);
+    block(6,0,4,4,10,1,ink,'#447c98');
     dot(ink, -5, 0, 14, 6);
     dot('#f3b582', -4, 0, 14, 4);
-    face('#7bd6e3', at(5, -6, 9), at(5, 6, 9), at(1, 6, 15), at(1, -6, 15));
+    face(ink,at(5,-6,9),at(5,6,9),at(1,6,15),at(1,-6,15));
+    for(const v of [-5.5,.4]){
+      face('#65bed4',at(4,v,10),at(4,v+5,10),at(1,v+5,14),at(1,v,14));
+    }
+    // A hardtop on four stanchions with an aft-facing cabin light.
+    for(const x of [-13,1])for(const v of [-5,5])block(x,v,1,.5,10,8,ink,cream);
+    block(-15,0,18,6,17,2,ink,cream);
+    block(-12,0,10,4,19,1,ink,paint);
+    block(-10,0,6,3,20,1,ink,'#467d9a');
+    dot(night>.2?'#fffbd9':gold,-14,0,18,2.4);
   } else {
     const tug = kind === 'tug';
     // Seen from the bow, the stack is behind both levels of glazing.
@@ -252,37 +320,7 @@ export function harborFleet(c: C, t: number,night=0) {
     c.globalAlpha = 1;
     c.save();
     c.translate(x,y);
-    const at=model(angle);
-    // Broken reflections stay below the waterline. Navigation lights turn
-    // with the hull and the central wake follows the previous stern samples.
-    c.globalAlpha=.27;
-    c.fillStyle='#0c243d';
-    c.beginPath();
-    for(const [u,v] of outline){
-      const [a,b]=at(u,v);
-      c.lineTo(a*scale+2,b*scale+3);
-    }
-    c.closePath();c.fill();
-    c.globalCompositeOperation='screen';
-    if(night>0 && (route.kind==='ferry'||route.kind==='tug')){
-      const beam=route.kind==='ferry'?16:9;
-      for(let u=-beam;u<beam;u+=5){
-        const [a,b]=at(u,Math.cos(angle)>0?8:-8);
-        c.fillStyle=Math.cos(u+route.offset)>.2?'#ffcd79':'#7fc5e4';
-        for(let j=0;j<7;j++){
-          c.globalAlpha=night*.42*(1-j/7);
-          c.fillRect(a*scale+Math.sin(t*3+u+j)*1.6,b*scale+3+j*2,3,1.1);
-        }
-      }
-    }
-    for(const side of [-1,1]){
-      const [a,b]=at(19,side*5);
-      c.fillStyle=side>0?'#64ffd0':'#ff6953';
-      for(let j=0;j<6;j++){
-        c.globalAlpha=night*.7*(1-j/6);
-        c.fillRect(a*scale-2+Math.sin(j*2+t*5),b*scale+4+j*2,4,1);
-      }
-    }
+    vesselWater(c,route,angle,t,night,scale);
     c.restore();
     c.save();
     c.translate(x, y + Math.sin(t * 2.4 + route.offset) * 0.85);

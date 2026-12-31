@@ -56,7 +56,7 @@ export function jetty(c:C,x:number,top:number,bottom:number,width:number,gate?:n
   }
 }
 
-function moored(c:C,club:number,j:number){
+function moored(c:C,club:number,j:number,t:number){
   const {box,oval}=tools(c);
   const colors=['#d24843','#116d84','#c88534','#795391'];
   if(club===2620){
@@ -75,6 +75,12 @@ function moored(c:C,club:number,j:number){
   if(club===3800){
     box(-5,-10,10,17,'#18384f');box(-4,-9,8,3,'#7cc6d7');
     box(-5,-5,10,8,'#fff9d9');box(-3,-4,6,3,'#3b5f72');
+    for(const side of [-1,1]){
+      box(side*4-1,-9,2,3,'#ccffff');
+      box(side*3-1,-4,2,2,side<0?'#ff5257':'#4c94ff');
+      box(side*4-1,4,2,3,'#b06938');
+    }
+    box(-1,-9,1,3,'#28415a');
     box(-5,9,10,3,'#d59b57');box(-3,16,6,4,'#364357');
   }else{
     box(-4,3,8,10,'#223b57');box(-3,9,6,2,'#d29d6a');
@@ -82,6 +88,11 @@ function moored(c:C,club:number,j:number){
     silhouette(c,'M0 -15L5 2L0 5Z','#fffbe1','#866049');
     silhouette(c,'M-1 -11L-6 2H-1Z','#8fcced','#34516c');
     box(-6,2,12,1,'#f2d89e');
+    for(let i=0;i<5;i++){
+      box(1+i,-15+Math.sin(t*4+i*.7+j)*i*.25,1,3-i*.4,colors[j%4]);
+    }
+    box(-2.5,6,5,2,'#6094a7');
+    box(-2.5,6,2,1,'#b5f2fb');
   }
 }
 
@@ -98,7 +109,7 @@ export function waterFeatures():StreetLayer[]{
   for(const craft of clubCraft){
     const {club,x:u,y,side,j}=craft;
     layers.push({x:2*u,y:y*2,extent:{halfWidth:224,above:56,below:180},
-      paint(g,t){
+      paint(g,t,_openings,night=0){
       const boat=clubPose(craft,t);
       g.save();g.scale(2,2);
       const roll=t*1.7+u;
@@ -113,17 +124,52 @@ export function waterFeatures():StreetLayer[]{
         g.stroke();
       }
       g.translate(boat.x,boat.y);
+      // The hull rolls, but the reflected sky and signal lights stay vertical.
+      const cos=Math.cos(boat.angle),sin=Math.sin(boat.angle);
+      for(const d of [-1,1]){
+        const x=d*5*cos+10*sin,v=d*5*sin-10*cos;
+        for(let k=0;k<8;k++){
+          const wave=Math.sin(t*3+u+k*1.6);
+          g.globalAlpha=(1-k/8)*(.28+.55*night);
+          g.fillStyle=club===2620?'#ffd495':d<0?'#ff927a':'#79ffec';
+          g.fillRect(x+wave*1.5-2,v+7+3*k,4+wave,1);
+        }
+      }
+      g.globalAlpha=1;
+      // Trail the actual path during turns, including when backing off the pier.
+      if(!boat.tied){
+        for(let k=1;k<=10;k++){
+          const prev=clubPose(craft,t-k*.07);
+          const dx=prev.x-boat.x,dy=prev.y-boat.y;
+          const speed=Math.hypot(dx,dy);
+          if(speed<.1)continue;
+          g.globalAlpha=Math.min(.85,speed/k)*(1-k/11);
+          g.fillStyle='#cafaff';
+          for(const d of [-1,1]){
+            const spread=d*(6+k*.32);
+            g.fillRect(dx+(dx*12-dy*spread)/speed,dy+(dy*12+dx*spread)/speed,2.2,1);
+          }
+        }
+        g.globalAlpha=1;
+      }
       g.rotate(boat.angle);
       for(const d of [-1,1]){
         oval(d*9,Math.sin(roll+d)*6,1,9,'#beffffa8');
         oval(d*10,12+Math.sin(roll+d)*3,.6,3,'#b4efffcc');
       }
       oval(1,2,9,21,'#123b5552');
-      moored(g,club,j);
+      moored(g,club,j,t);
+      if(club!==2620)for(const d of [-1,1]){
+        oval(d*5,-10,1.3,1.3,'#19324b');
+        oval(d*5,-10,.85,.85,d<0?'#ff6458':'#5affc9');
+      }
       g.restore();
     },glow(g,t,n){
       const boat=clubPose(craft,t);
-      lamp(g,2*boat.x,2*boat.y,24,n*(.53+.1*Math.sin(t*1.6+u)),'ice');
+      if(club===2620)return;
+      g.save();g.translate(boat.x*2,boat.y*2);g.rotate(boat.angle);
+      for(const d of [-1,1])lamp(g,d*10,-20,11,n*.74,d<0?'rose':'mint');
+      g.restore();
     }});
   }
   const launch = sailings.find(({kind})=>kind==='launch')!;

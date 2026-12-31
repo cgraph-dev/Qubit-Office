@@ -13,7 +13,7 @@ import {jetty} from './gardenWater';
 import {streetProp} from './streetProps';
 import {coconut} from './palm';
 import {soundBoat} from './marinaTraffic';
-import {vessel,sailings,model} from './harborFleet';
+import {vessel,vesselWater,sailings,model} from './harborFleet';
 import {landJoins,marinaScale,marinaSeam,southLinks} from './mainland';
 import {sidewalkStone} from "./streetMaterials";
 import {beaconCourt,clubBorders,harborPlantBuffer,berths,deckEdge,deckHalf,quayBeds,beaconWings,headlands,harborBays,harborSpurs,harborDecks,harborTrails,harborApproaches,fingerWidth,fingerEnd,fingers} from './soundPlan';
@@ -342,8 +342,14 @@ function openWater(){
   return quayWater=[bank(harborDecks[0][0],1),bank(harborDecks[0][2],-1)];
 }
 
+// Each slip keeps its livery through the voyage, including the return turn.
+const clubFleet=berths.map(({i,side},index)=>({
+  ...sailings[(i+(side>0?1:0))%2?1:6],
+  paint:['#d65043','#28a897','#efa338','#245f99','#45a7be','#bf4265','#715199','#eb8b38'][index],
+}));
+
 export function sailHarborLife(c:C,t:number,night:number){
-  const {oval,box}=tools(c);
+  const {box}=tools(c);
   // Broken reflections in the sheltered water between slips. Leave
   // the dock approaches alone where the deck runs over dry ground.
   // Wind ripples spread out from the end piles into the fairway.
@@ -411,9 +417,10 @@ export function sailHarborLife(c:C,t:number,night:number){
       }
     }
     c.globalAlpha=1;
-    oval(boat.x,level+3,10+18*Math.abs(Math.cos(angle)),7+9*Math.abs(Math.sin(angle)),'#07376066');
-    c.translate(boat.x,level);c.scale(1.13,1.13);
-    vessel(c,sailings[i%2?1:6],angle,t,night);
+    c.translate(boat.x,level);
+    vesselWater(c,clubFleet[index],angle,t,night,1.13);
+    c.scale(1.13,1.13);
+    vessel(c,clubFleet[index],angle,t,night);
     c.restore();
     box(post-1,fingerEnd-8,2,7,ink);box(post-1,fingerEnd-9,2,2,cream);
     lamp(c,post,fingerEnd-8,12,night,'amber');
