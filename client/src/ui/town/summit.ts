@@ -14,7 +14,8 @@ import { snowfield } from './biomes';
 import { mulberry32 } from '../../../../shared/hash';
 import { gardenFence, hedge } from './gardenStreets';
 import { groundTiles } from './groundTiles';
-import { highlands } from './highlands';
+import { cascadingWater,channelAt,ledges,paintRavine,plunge } from './summitFalls';
+import { highlands,peakProfile } from './highlands';
 import { meadowMaterial } from './mapTerrainDetails';
 import { bridge } from './reserve';
 import { streetProp } from './streetProps';
@@ -153,10 +154,9 @@ export function* buildSummit(layers: StreetLayer[]){
   // World-space silhouette of the ridge. Reserve the scree at the toe and
   // narrow the exclusion uphill so the forest can occupy the saddles.
   function onRock(x:number,y:number,r:number){
-    for(const [a,b,u,v,width] of falls){
-      if(y<b || y>v+r*3)continue;
-      const offset=a+(u-a)*Math.min(1,(y-b)/(v-b));
-      if(Math.abs(x-offset)<width+2*r+12)return true;
+    if(y>=ledges[0].y && y<=plunge.y+r*3){
+      const bank=channelAt(y);
+      if(Math.abs(x-bank.x)<bank.r+2*r+16)return true;
     }
     return faces.some(([cx,base,size])=>{
       const rise=(base-y)/size;
@@ -245,7 +245,23 @@ export function* buildSummit(layers: StreetLayer[]){
       940+drift,-1194+offset,560,3);
   }
   c.restore();
-  waterfall(c);
+  // Trace the lake mask itself so each rock meets both dry snow and water.
+  const shingle=mulberry32(1948);
+  for(let x=1010;x<1420;x+=5+Math.floor(shingle()*17)){
+    if(Math.abs(x-plunge.x)<48)continue;
+    let y=-1210;
+    while(y< -1080&&!c.isPointInPath(lake,x*density,(y-top)*density))y++;
+    if(y>=-1080)continue;
+    const r=1+shingle()*4;
+    c.save();c.translate(x,y);c.scale(r,r);
+    c.fillStyle='#12305461';c.fillRect(-.85,.1,2.2,.4);c.fillRect(-.5,.65,1.25,.18);
+    c.fillStyle='#354c6c';c.beginPath();c.moveTo(-1,0);c.lineTo(-.45,-.86);
+    c.lineTo(.5,-.74);c.lineTo(1,.1);c.closePath();c.fill();
+    c.fillStyle='#deefff';c.beginPath();c.moveTo(-.94,-.19);
+    c.lineTo(-.45,-.94);c.lineTo(.6,-.7);c.lineTo(-.12,-.46);c.fill();
+    c.restore();
+  }
+  paintRavine(c);
   // Descending spurs overlap the high ridge and terminate behind the
   // facades, leaving the gate paths and offering court unobstructed.
   highlands(c,spurs);
@@ -325,66 +341,20 @@ export function* buildSummit(layers: StreetLayer[]){
   return {saddleTrees,paintSummit(ctx:C){ctx.save();ctx.translate(0,2*top);draw(ctx);ctx.restore()}};
 }
 
-// Meltwater descends over two rock lips into the lake. The same geometry
-// supplies the static channel, moving ribbons and splash positions.
-const falls=[
-  [1156,-1328,1108,-1288,9],
-  [1108,-1288,1124,-1232,14],
-  [1124,-1232,1112,-1160,19],
-] as const;
-function waterfall(c:C,t?:number){
-  for(const [x,y,u,v,r] of falls){
-    c.save();
-    c.transform(1,0,(u-x)/(v-y),1,x,y);
-    const length=v-y;
-    if(t===undefined){
-      const water=c.createLinearGradient(0,0,0,length);
-      water.addColorStop(0,'#cdfbff');water.addColorStop(.21,'#43bcdf');
-      water.addColorStop(.85,'#3985b9');water.addColorStop(1,'#8de4f9');
-      c.fillStyle=water;c.fillRect(-r-1,-3,2*r+2,length+6);
-      for(const side of [-1,1]){
-        // A continuous ravine along both banks with broken ice shelves.
-        const rock=mulberry32(x+side*13);
-        c.save();c.scale(side,1);
-        for(const [w,col] of [[11,'#203653'],[7,'#597299'],[3,'#9bdef5']] as const){
-          c.beginPath();c.moveTo(r-1,0);
-          for(let j=0;j<=length;j+=4)c.lineTo(r+w*(.7+.3*Math.sin(j/9+side)+.3*rock()),j);
-          c.lineTo(r+w,length);c.lineTo(r-1,length);c.fillStyle=col;c.fill();
-        }
-        for(let j=0;j<length;j+=8+rock()*12){
-          c.fillStyle='#ddf9ff';c.fillRect(r-2,j,3+rock()*6,1.5);
-          c.fillStyle='#bbffff88';c.fillRect(r-3,j,1,6+rock()*9);
-        }
-        c.restore();
-      }
-    }else{
-      c.beginPath();c.rect(4-r,0,r*2-8,length);c.clip();
-      for(let j=0;j<20;j++){
-        const f=(t*(.85+.08*(j%4))+j*.367)%1;
-        c.fillStyle=j%3?'#acffffbd':'#f6ffff';
-        c.fillRect(-r+(j*13)%(2*r),f*f*length,1+j%3,4+12*f);
-      }
-    }
-    c.restore();
-    if(t===undefined)continue;
-    for(let i=0;i<24;i++){
-      const f=(t*1.3+i*.237)%1;
-      c.fillStyle=i%2?'#ffffffba':'#83f0ffcc';
-      c.beginPath();c.ellipse(u+Math.cos(i*5)*(r+9*f),v+Math.sin(i)*4-22*f*(1-f),4-3*f,2-f,0,0,Math.PI*2);c.fill();
-    }
-  }
-}
+const cornices=ridges.filter(([, ,size])=>size>=2.8).map(([x,y,size])=>{
+  const {height,crest}=peakProfile(x,y);
+  return {x:x+size*crest,y:y-size*height,size};
+});
 
 export function lakeLife(c:C,t:number,night:number){
   // Spindrift trails away from high cornices, fading into the lee.
   c.save();
-  for(const [x,y,size] of ridges){
-    if(size<2.8)continue;
+  for(const {x,y,size} of cornices){
     for(let i=0;i<36;i++){
       const f=(t*.22+i*.618)%1;
       c.globalAlpha=(1-night*.65)*.65*Math.sin(Math.PI*f);
       c.fillStyle='#eeffff';
-      c.fillRect(x+size*(f*24-3+i%6),y-size*(72-i%11+4*Math.sin(f*5+i)),1+5*f,.9);
+      c.fillRect(x+size*(f*24+i%4),y+size*(i%5-f*6+2*Math.sin(f*5+i)),1+5*f,.9);
     }
   }
   c.restore();
@@ -400,16 +370,16 @@ export function lakeLife(c:C,t:number,night:number){
     const f=(t*.35+j/4)%1;
     c.strokeStyle='rgba(198,255,255,'+(.75*(1-f))+')';
     c.lineWidth=1.6;
-    c.beginPath();c.ellipse(1112,-1159,14+64*f,4+24*f,0,0,Math.PI*2);c.stroke();
+    c.beginPath();c.ellipse(plunge.x,plunge.y+1,14+64*f,4+24*f,0,0,Math.PI*2);c.stroke();
   }
   c.restore();
   if(night>0){
-    const glow=c.createRadialGradient(1112,-1160,1,1112,-1160,69);
+    const glow=c.createRadialGradient(plunge.x,plunge.y,1,plunge.x,plunge.y,69);
     glow.addColorStop(0,'#80fcffab');glow.addColorStop(1,'#3294ee00');
     c.save();c.globalAlpha=night*(.78+.12*Math.sin(2*t));
-    c.fillStyle=glow;c.fillRect(1042,-1230,140,140);c.restore();
+    c.fillStyle=glow;c.fillRect(plunge.x-70,plunge.y-70,140,140);c.restore();
   }
-  waterfall(c,t);
+  cascadingWater(c,t,night);
   // Light pools are on the ground behind the portal sprites and walkers.
   for(const [id,[x,y,w]] of Object.entries(mountainLots)){
     const ice=id==='cave';

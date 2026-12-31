@@ -65,6 +65,18 @@ export function riverLight(c:C,t:number,night:number){
     c.strokeStyle=shimmer;c.stroke(line);
   }
   wakes??=bridgeWakes();
+  // Broken reflections of the lower beam follow the water around bends.
+  for(const wake of wakes){
+    for(let i=0;i<13;i+=2){
+      const {x,y}=wake[i];
+      const sway=1.6*Math.sin(t*3+i*1.7+x);
+      c.fillStyle=i<6?'#142b4661':'#19365330';
+      c.fillRect(x-13+sway,y,26,1.5);
+      c.fillStyle='#ffcb8466';
+      c.fillRect(x-9+sway*2,y,4,.65);
+      c.fillRect(x+6-sway,y,2,.65);
+    }
+  }
   paintWakes(c,wakes,t,15);
   c.restore();
 }

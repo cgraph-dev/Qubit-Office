@@ -35,3 +35,14 @@ it('starts each current beyond the actual rail and follows the bend at equal int
     }
   }
 });
+
+it('joins the meltwater sheets continuously at each lip and at the lake',async()=>{
+  const {channelAt,ledges,plunge}=await import('./summitFalls');
+  for(const lip of ledges)expect(channelAt(lip.y)).toEqual(lip);
+  expect(channelAt(plunge.y+12)).toEqual(plunge);
+  for(let y=ledges[0].y;y<plunge.y;y++){
+    const a=channelAt(y),b=channelAt(y+1);
+    expect(a.r).toBeGreaterThan(4);
+    for(const side of [-1,1])expect(Math.abs(b.x-a.x+side*(b.r-a.r))).toBeLessThan(2.5);
+  }
+});

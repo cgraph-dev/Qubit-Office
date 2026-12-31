@@ -40,6 +40,23 @@ export function bridge(c:C,[x,y,u,v]:readonly number[]){
   c.restore();
   c.rotate(angle);
   c.fillStyle='#51373b';c.fillRect(0,-w,span,2*w);
+  if(y===v && u>x){
+    // Recess the crossbeam under the rail. Keep the two footings on
+    // the bank side of the channel so the central wake stays unobstructed.
+    c.fillStyle='#322635';c.fillRect(1,w-1,span-2,3);
+    c.fillStyle='#985333';c.fillRect(2,w,span-4,1);
+    for(const foot of [span*.18,span*.82]){
+      c.fillStyle='#19304466';c.fillRect(foot-3,w+4,11,3);
+      c.fillStyle='#432c32';c.fillRect(foot-2,w,4,6);
+      c.fillStyle='#b67547';c.fillRect(foot-1.6,w,1.4,5);
+      for(const dir of [-1,1]){
+        c.beginPath();c.moveTo(foot,w+5);c.lineTo(foot+dir*6,w+1);
+        c.strokeStyle='#553539';c.lineWidth=1.6;c.stroke();
+      }
+      c.fillStyle='#394056';c.fillRect(foot-2.5,w+3,5,1.6);
+      c.fillStyle='#a5bec1';c.fillRect(foot-2,w+3,2,.75);
+    }
+  }
   deckLandings(c,span,x===u);
   // Fit whole boards and equal railing bays even on diagonal spans.
   const boards=Math.max(1,Math.round(span/4)),pitch=span/boards;

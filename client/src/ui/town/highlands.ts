@@ -3,6 +3,12 @@ import { tools } from '../../world/render/drawingTools';
 import { mulberry32 } from '../../../../shared/hash';
 type Context = CanvasRenderingContext2D;
 
+// Shared by the rock silhouette and wind-blown snow.
+export function peakProfile(x:number,y:number){
+  const random=mulberry32(x*313-y);
+  return {height:77+random()*11,crest:-11+random()*22,random};
+}
+
 // North faces share the portals' mineral colours. Each buttress runs from a
 // skyline vertex to a point on the curved toe, so neighbouring facets meet.
 export function highlands(c: Context, peaks: readonly (readonly [number,number,number])[]) {
@@ -12,11 +18,11 @@ export function highlands(c: Context, peaks: readonly (readonly [number,number,n
     c.closePath();c.fillStyle=fill;c.fill();
   };
   for(const [x,y,size] of [...peaks].sort((a,b)=>a[1]-b[1])){
-    const random=mulberry32(x*313-y);
+    const {height,crest,random}=peakProfile(x,y);
     const east=x>=1500;
     const sun=east?['#c98f80','#a26a73','#825568','#694962']:['#b4d7ed','#82a7ce','#6085b3','#466897'];
     const shade=east?['#754c65','#523553','#412d50','#30223f']:['#536f9c','#38517e','#283d68','#192947'];
-    const height=77+random()*11, crest= -11+random()*22;
+
     const snowLine=east?.36:.52;
     c.save();c.translate(x,y);c.scale(size,size);
     const cast=c.createRadialGradient(8,0,3,8,0,69);
@@ -64,6 +70,15 @@ export function highlands(c: Context, peaks: readonly (readonly [number,number,n
       const u=crest*(1-depth)+side*depth*(2+33*frost()),v=-height*(1-depth);
       const n=.3+frost()*.85;
       polygon(side<0?'#d8f4ff4a':'#0c183866',u,v,u+side*n,v+n,u+side*n*.3,v+4*n);
+    }
+    // Short shelves break up the vertical buttresses, with a warmer
+    // exposed rim on the volcanic side of the pass.
+    for(let j=0;j<14;j++){
+      const side=j%2?1:-1,d=.37+.48*frost();
+      const u=crest*(1-d)+side*d*(4+17*frost()),v=-height*(1-d);
+      const run=side*(1.4+3*frost());
+      polygon('#101b395c',u,v,u+run,v-1,u+run*.7,v+1,u+run*.95,v+3.6);
+      polygon(east?'#ffbf9366':'#cdf0ff91',u-1,v,u+run*.6,v-1.1,u+run,v-1,u+run*.33,v+.3);
     }
     // Talus descends into the forest in uneven clusters, without a flat shelf.
     for(let j=0;j<130;j++){

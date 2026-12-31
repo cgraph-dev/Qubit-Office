@@ -924,7 +924,7 @@ function* buildHarbor() {
       c.save();
       c.scale(2, 2);
       ridgeLife(c, t, night);
-      if (visible(660,-1340,1860,-580)) lakeLife(c,t,night);
+      if (visible(300,-1840,2020,-750)) lakeLife(c,t,night);
       terraceLanterns(c,t,night);
       c.restore();
     }
