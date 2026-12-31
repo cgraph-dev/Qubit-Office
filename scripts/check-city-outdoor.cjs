@@ -28,7 +28,7 @@ const out=process.env.CITY_FRAMES||'/tmp/city-outdoor';
       });
       const search=p.locator('.town-portraits').locator('..').locator('input[type=search]');
       await search.fill(name);
-      await p.locator('.town-portraits button:visible[title="Visitor · '+name+'"]').click();
+      await p.locator('.town-portraits button:visible[aria-label="Follow · Visitor · '+name+'"]').click();
       const pin=p.locator('.town-resident[title$=" · '+name+'"]');
       await pin.waitFor({state:'visible',timeout:5000});
       await p.waitForTimeout(700);
