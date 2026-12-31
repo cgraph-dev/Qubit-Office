@@ -26,7 +26,6 @@ export function conservatory(c:Brush, {x,y,room,frame}:House) {
   const {box,oval}=tools(c);
   const gold='#f5cb83', ink='#242338';
   // The glasshouse wall and the lantern share a recessed brass frame.
-  oval(1,1,25,3,'#201e3540');
   box(-23,-26,46,27,ink);
   box(-22,-25,44,24,frame);
   box(-22,-5,44,4,'#1d3345');

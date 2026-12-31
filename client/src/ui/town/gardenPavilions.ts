@@ -1,3 +1,4 @@
+import { shelterOptics } from './streetOptics';
 import { bed } from '../../art/town/horticulture';
 import { gable, cupola } from '../../art/town/roofForms';
 import { silhouette } from '../../art/town/silhouette';
@@ -49,6 +50,7 @@ export function gardenPavilions():StreetLayer[]{
     const {canvas,width,height}=pavilionShell(site);
     return {
       x:2*x,y:2*base,
+      groundPass:shelterOptics(2*x,2*base,2*width,2*(height-3),kind==='bell'?22:14,()=>canvas,6),
       paint(c,t,_doors,n=0){
         c.save();
         c.translate(2*x,2*base);

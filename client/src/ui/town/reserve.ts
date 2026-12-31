@@ -11,7 +11,6 @@ import {gardenLink,landJoins,marinaScale,marinaSeam,southLinks} from './mainland
 import { joinedTrails, trailPath } from './ridgeTrail';
 import { pier } from "./waterfront";
 import { paintCycleways } from './cycleways';
-import { drawStall,quayStalls,stallMotion } from './quayMarket';
 import { refuge } from './highlands';
 import { mulberry32 } from '../../../../shared/hash';
 import { meadowMaterial } from './mapTerrainDetails';
@@ -21,7 +20,7 @@ import { datePalm } from './regional';
 import { gull } from './seaLife';
 import { windowFrame } from './windowFrame';
 import { tools } from '../../world/render/drawingTools';
-import { riverBands,produceWalk,millWalks,millFields,millRotor,farmStalls,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,tideBridges,bayPalms,bayPalmBounds,lagoonLights,deltaFences,villaBeds,villaGate,farmLights,deltaBays,bayStems,bayRoutes,bayLights,wakePoint,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
+import { riverBands,produceWalk,millWalks,millFields,millRotor,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,tideBridges,bayPalms,bayPalmBounds,lagoonLights,deltaFences,villaBeds,villaGate,farmLights,deltaBays,bayStems,bayRoutes,bayLights,wakePoint,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -479,12 +478,6 @@ export function reserveLife(c:C,t:number,north:boolean,night:number){
     refuge(c,1816,-205,t,night,'lake');
     c.restore();
   }else{
-    for(const [i,stall] of quayStalls.slice(6,10).entries()){
-      c.save();c.translate(...farmStalls[i]);
-      drawStall(c,stall);
-      stallMotion(c,stall,t,night);
-      c.restore();
-    }
     for(const [x,y] of mills)turnMill(c,x,y,t,night);
     for(let i=0;i<5;i++)gull(c,1750+Math.cos(.13*t)*222+19*i,1312+64*Math.sin(t*.26)+i*8,t*7+i,.78);
     for(const [a,b] of deltaLights)trailLantern(c,a,b,night);

@@ -105,3 +105,61 @@ export function paintStreetOptics(c:C,passes:GroundPass[],solar:number,t:number,
   const light=skyLight(solar,weather);
   for(const paint of passes)paint(c,light,weather==='rain',t);
 }
+
+// Small open structures need the actual silhouette. A solid tower footprint
+// would cast a wall across the opening between posts. Work in world units
+// relative to the feet and share the tinted mask between identical stalls.
+const masks=new WeakMap<HTMLCanvasElement,HTMLCanvasElement>();
+function shadeOf(image:HTMLCanvasElement){
+  let shade=masks.get(image);
+  if(!shade){
+    shade=document.createElement('canvas');
+    shade.width=image.width;
+    shade.height=image.height;
+    const g=shade.getContext('2d')!;
+    g.drawImage(image,0,0);
+    g.globalCompositeOperation='source-in';
+    g.fillStyle='#14223e';
+    g.fillRect(0,0,image.width,image.height);
+    masks.set(image,shade);
+  }
+  return shade;
+}
+
+// Project a point at height z to (x + dx*z/h, dy*z/h). The sill remains
+// fixed even when the sun crosses the roof at noon.
+export function shelterOptics(x:number,y:number,width:number,height:number,apron:number,
+  shell:()=>HTMLCanvasElement,below=0):GroundPass {
+  return (c,light,rain,t)=>{
+    const m=c.getTransform(),px=m.e+x*m.a,py=m.f+y*m.d;
+    const reach=width/2+56;
+    if(px+reach*m.a<0||px-reach*m.a>c.canvas.width||py+40*m.d<0||py-2*m.d>c.canvas.height)return;
+    const image=shell();
+    const sill=image.height*height/(height+below);
+    c.save();
+    c.translate(x,y);
+    if(light.power>.01){
+      const [dx,dy]=castVector(light,height);
+      c.save();
+      c.transform(1,0,-dx/height,-dy/height,0,0);
+      c.globalAlpha=.4*light.power;
+      c.drawImage(shadeOf(image),0,0,image.width,sill,-width/2,-height,width,height);
+      c.restore();
+    }
+    // A short second projection anchors just the feet, including at night.
+    c.globalAlpha=.28;
+    c.drawImage(shadeOf(image),0,sill*.86,image.width,sill*.14,-width/2,-1,width,4);
+    if(rain&&m.a>.23){
+      const depth=Math.min(apron,height*.45);
+      c.scale(1,-1);
+      for(let j=0;j<10;j++){
+        const phase=j/10;
+        c.globalAlpha=.46*(1-phase)**1.4;
+        const ripple=Math.sin(x+t*2.7+j*3)*phase*2;
+        c.drawImage(image,0,sill*(9-j)/10,image.width,sill/10,
+          -width/2+ripple,-(j+1)*depth/10,width,depth/10+.08);
+      }
+    }
+    c.restore();
+  };
+}

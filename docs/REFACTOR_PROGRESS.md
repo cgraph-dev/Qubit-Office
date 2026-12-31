@@ -2016,3 +2016,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Reading court and café paving
 - Removed individual floor patches under shelves, pots and café seating. Kept the central approach between the flower beds. Included the reading court in the paving union after the first capture exposed internal curb lines.
 - 68 focused checks passed before the final curb adjustment. Both TypeScript projects passed after the adjustment. Compared rendered shelf outlines before and after the union and reviewed both café squares. Local evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/courtyard.jpg.
+
+### Market depth and small outdoor structures
+- Unified the 12 quay stalls, 12 beach counters and four farm stalls on depth-sorted layers. The shell, moving valance and pendants now use the same local transform. Project their alpha masks and those of the kiosks, rail shelters, garden pavilions and public square elevations onto the ground. Reflections sample the art above the sill in rain.
+- Replaced the disconnected pocket park paving, quay decking and individual reading pads with shared sidewalk stone. Inspected selected frames from all 12 atlas views, then recaptured the quay and clock terrace after correcting the remaining floor seams. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/shelters.jpg and shelters.zip.
+- 204 tests across ten focused suites passed before the final paving adjustment. Both TypeScript projects passed after it. Atlas captures cover the street artwork, not live pedestrian crossings or tray input.

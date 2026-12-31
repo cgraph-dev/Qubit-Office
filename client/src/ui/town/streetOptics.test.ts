@@ -23,3 +23,22 @@ it('culls distant reflections without constructing the building canvases',()=>{
   const c={canvas:{width:480,height:240},getTransform:()=>({a:1,d:.86,e:0,f:0})};
   paintStreetOptics(c as CanvasRenderingContext2D,passes,12,0,'rain');
 });
+
+it('sorts market roofs, lamps, shade and trays from the same world anchor',async()=>{
+  const {quayStalls,beachCounters,stallLayer}=await import('./quayMarket');
+  const {farmStalls}=await import('./reservePlan');
+  const sites=[
+    ...quayStalls.map(s=>({...s,scale:1})),
+    ...beachCounters.flat(),
+    ...farmStalls.map(([x,y],i)=>({...quayStalls[i+6],x,y,scale:1})),
+  ];
+  expect(new Set(sites.map(s=>s.x+','+s.y)).size).toBe(28);
+  for(const s of sites){
+    const layer=stallLayer(s,s.scale);
+    expect([layer.x,layer.y]).toEqual([2*s.x,2*s.y]);
+    expect(layer.extent?.halfWidth).toBeCloseTo(36*s.scale);
+    expect(layer.extent?.above).toBeCloseTo(72*s.scale);
+    expect(layer.groundPass).toBeTypeOf('function');
+    expect(layer.glow).toBeTypeOf('function');
+  }
+});

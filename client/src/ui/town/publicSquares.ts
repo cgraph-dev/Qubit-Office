@@ -1,3 +1,4 @@
+import { shelterOptics } from './streetOptics';
 import { marketWalks } from './geography';
 import { gatedFront, railing, grove, hedge, gardenFence } from './gardenStreets';
 import { pond } from './koiCrossing';
@@ -5,9 +6,8 @@ import { greenhouseGates, conservatory, houseLights } from './conservatory';
 export { greenhouseGates } from './conservatory';
 import { sidewalkStone } from './streetMaterials';
 import { coffeeStand, patioTable, koiBridge, koiRail, koi } from './courtDetails';
-import { quayStalls, drawStall, stallMotion } from './quayMarket';
+import { quayStalls, stallLayer } from './quayMarket';
 import { fountain, basin } from './fountain';
-import { finishes } from '../../world/layout/roomStyle';
 import { shopWindow, displayGlazing } from './facadeGlass';
 import { lamp } from './lamplight';
 import type { StreetExtent } from './streetVisibility';
@@ -60,8 +60,8 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   const layers:StreetLayer[]=[];
   // Art is in landscape units. The sorted street layer and actors use double units.
   type Bulb = [dx:number,dy:number,radius:number,power:number,hue?:Parameters<typeof lamp>[5]];
-  function live(x:number,y:number,bulbs:Bulb[],draw:(g:CanvasRenderingContext2D,t:number,n:number,doors:Map<string,number>)=>void,extent?:StreetExtent){
-    layers.push({x:x*2,y:y*2,extent,paint(g,t,_doors,n=0){
+  function live(x:number,y:number,bulbs:Bulb[],draw:(g:CanvasRenderingContext2D,t:number,n:number,doors:Map<string,number>)=>void,extent?:StreetExtent,groundPass?:StreetLayer['groundPass']){
+    layers.push({x:x*2,y:y*2,extent,groundPass,paint(g,t,_doors,n=0){
       g.save();
       g.translate(x*2,y*2);
       g.scale(2,2);
@@ -74,22 +74,17 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       }
     }});
   }
-  const floor=(x:number,y:number,w:number,h:number,kind:keyof typeof finishes)=>{
-    // Flush public surfaces, without a decorative frame across entrances.
-    lotFloor(c,kind==='grove'?'grass':kind,x,y,w,h);
-  };
-  floor(750,670,228,102,'coast');
-  // The waterfront boardwalk has two continuous raised vendor platforms.
+  // Continue the quay paving all the way to the marina walk. The
+  // counters own the timber thresholds, not the public walking aisle.
+  c.save();
+  c.fillStyle=sidewalkStone(c);
+  c.fillRect(750,670,228,102);
+  c.restore();
   for(const y of [702,757]){
-    box(751,y-23,226,26,'#583e435c');
-    for(let i=0;i<6;i++){
-      box(752+i*38,y-25,35,27,'#33243c44');
-      box(752+i*38,y+1,35,1,'#ffd899');
-    }
-    for(const x of [752,975]){
-      box(x-1,y-20,2,21,'#70423b');
-      box(x-1,y-20,.6,21,'#ffd39a');
-    }
+    box(751,y-4,226,6,'#78443d');
+    box(752,y-3,224,4,'#c5814b');
+    box(752,y,224,.65,'#ffd899');
+    for(let i=1;i<12;i++)box(752+i*224/12,y-3,.6,4,'#885139');
   }
   // Keep the surrounding sidewalk bond continuous between the theatre,
   // woodland and civic avenue. The new paths divide the planted banks.
@@ -150,7 +145,8 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       g.drawImage(image,-half,-height,half*2,height+6);
       for(const shine of lights)shine(g,t,n);
       detail?.(g,t,n,doors);
-    },{halfWidth:half*2,above:height*2,below:12});
+    },{halfWidth:half*2,above:height*2,below:12},
+      shelterOptics(x*2,y*2,4*half,2*height,22,()=>image,12));
   }
   // Two equal pairs flank the sign pier. Both the painted frames and
   // the live reflections stop before the emblem and the awning.
@@ -173,7 +169,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     }
     ledge(c,x-1,eave+15,width+2,2,frame,trim);
   }
-  floor(194,355,84,38,'grove');
+  lotFloor(c,'grass',194,355,84,38);
   elevation(236,389,42,48,[],(g,pane)=>{
     const {box,oval}=tools(g);
     shop(g,pane,201,348,389,70,'#205264','#ffda91');
@@ -198,7 +194,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   });
   butterflies(214,383);
   // A shaded rest area across the footpath from the florist.
-  floor(190,409,68,58,'grove');
+  lotFloor(c,'grass',190,409,68,58);
   grove(c,193,410,255,442);
   hedge(c,194,419,194,446);
   hedge(c,254,419,254,446);
@@ -207,7 +203,10 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   for(const u of [195,242])bed(c,u,460,11,1);
   butterflies(247,456);
   // Old campus grounds, a clock pavilion and a stepped reading terrace.
-  floor(520,38,70,62,'civic');
+  c.save();
+  c.fillStyle=sidewalkStone(c);
+  c.fillRect(520,38,82,62);
+  c.restore();
   elevation(551,90,35,51,[],(c,pane)=>{
     const {box,oval}=tools(c);
     const pavilion=streetJoin(525,576,583,60,90);
@@ -250,11 +249,16 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       g.lineWidth=weight;g.strokeStyle='#352439';g.stroke();
     }
   });
-  floor(602,44,74,60,'grove');
+  lotFloor(c,'grass',602,44,74,60);
   gatedFront(c,604,674,103,639,9);
-  lotFloor(c,'civic',633,60,13,54,2);
+  c.save();
+  c.fillStyle=sidewalkStone(c);
+  c.beginPath();
+  c.roundRect(607,59,65,39,3);
+  c.rect(632,96,14,18);
+  c.fill();
+  c.restore();
   for(const u of [607,647]){
-    lotFloor(c,'hearth',u,61,25,37,2);
     const roof=streetJoin(u,u+23,u+26,51,63);
     returnWall(c,u+23,51,63,3,roof.lift,'#e7c585',12);
     roofPlane(c,u,51,roof,'#366779','#ffce71',true);
@@ -287,9 +291,14 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     }
   });
   // Pocket park. The paved entrance opens onto the southern sidewalk.
-  floor(1040,353,68,63,'grove');
-  lotFloor(c,'civic',1067,392,14,39,3);
-  lotFloor(c,'civic',1050,387,48,15,3);
+  lotFloor(c,'grass',1040,353,68,63);
+  c.save();
+  c.fillStyle=sidewalkStone(c);
+  c.beginPath();
+  c.roundRect(1050,387,48,15,3);
+  c.rect(1067,398,14,33);
+  c.fill();
+  c.restore();
   grove(c,1041,354,1107,385);
   hedge(c,1044,364,1044,407);
   hedge(c,1104,364,1104,407);
@@ -321,12 +330,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       koiRail(g,0);
     },{halfWidth:156,above:32,below:6});
   }
-  for(const stall of quayStalls){
-    live(stall.x,stall.y,[[-13,-16.5,11,.72],[13,-16.5,11,.72]],(g,t,n)=>{
-      drawStall(g,stall);
-      stallMotion(g,stall,t,n);
-    },{halfWidth:36,above:72,below:8});
-  }
+  for(const stall of quayStalls)layers.push(stallLayer(stall));
   // The glasshouses face the same pedestrian street. Each rear hedge
   // stops before the next lane and each front fence opens at the door.
   for(const {x,y} of greenhouseGates){

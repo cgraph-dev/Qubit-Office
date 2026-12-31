@@ -1,3 +1,4 @@
+import { shelterOptics } from './streetOptics';
 import { gardenFence, hedge, grove } from './gardenStreets';
 import { returnWall } from './blockDepth';
 import { windowFrame } from './windowFrame';
@@ -42,18 +43,46 @@ function cafe(c:C,x:number,y:number) {
   furnish(c,'cafe_chair',x+10,y,'left');
   furnish(c,'cafe_table',x,y+1);
 }
+// Paint a still copy only for the projected silhouette. Live highlights,
+// steam and lamps stay in the depth-sorted street layer.
+function shelter(x:number,y:number,width:number,height:number,scale:number,
+  draw:(c:C,t:number,n:number)=>void,lights:readonly number[],lampY:number):StreetLayer {
+  let mask:HTMLCanvasElement|undefined;
+  const shell=()=>{
+    if(!mask){
+      mask=document.createElement('canvas');
+      mask.width=width*3;
+      mask.height=height*3;
+      const g=mask.getContext('2d')!;
+      g.scale(3,3);
+      g.translate(width/2,height);
+      draw(g,0,0);
+    }
+    return mask;
+  };
+  return {x,y,extent:{halfWidth:width*scale/2,above:height*scale,below:4},
+    groundPass:shelterOptics(x,y,width*scale,height*scale,22,shell),
+    paint(c,t,_doors,n=0){
+      c.save();
+      c.translate(x,y);
+      c.scale(scale,scale);
+      draw(c,t,n);
+      c.restore();
+    },
+    glow(c,_t,n){
+      for(const dx of lights)lamp(c,x+dx*scale,y+lampY*scale,scale*15,n*.65);
+    }
+  };
+}
+
 // Keep the awning, case and counter in one local elevation. Draw the
 // glass before the bars and foreground props, including during nightfall.
 function kiosk(cx:number,base:number,trim:string,scale=2):StreetLayer {
   const x=cx*2,y=base*2;
-  return {x,y,paint(c,time,_openings,night=0){
-    c.save();
-    c.translate(x,y);
-    c.scale(scale,scale);
+  return shelter(x,y,54,40,scale,(c,time,night)=>{
     const {box}=tools(c);
     const shade='#173953';
     const counter=-9, valance=-20;
-    box(-24,-19,47,22,'#21214147');
     returnWall(c,22,-24,0,4,2.5,'#ffcc7b',0,[]);
     box(-22,-25,44,25,shade);
     box(-20,-22,40,18,'#743d36');
@@ -111,8 +140,11 @@ function kiosk(cx:number,base:number,trim:string,scale=2):StreetLayer {
       const p=(time*.64+i/3)%1;
       oval(-9+Math.sin(time*2+p*4),-16-p*3,.5,.75,'rgba(255,244,218,'+(.82*(1-p))+')');
     }
-    c.restore();
-  }};
+    for(const dx of [-13,12]){
+      box(dx-2,-20,4,1.3,shade);
+      box(dx-1.6,-19.7,3.2,.7,night>.2?'#fff5b8':'#e6bb70');
+    }
+  },[-13,12],-19.35);
 }
 export function courtyardFurniture(c:C) {
   // Planted quadrangles stop six units short of the through walks.
@@ -241,8 +273,7 @@ export function civicPockets(c:C):StreetLayer[] {
   const layers:StreetLayer[]=[];
   for(const centre of waitingBays){
     const x=centre*2;
-    layers.push({x,y:566,paint(g){waitingBay(g,x);},
-      glow(g,_t,n){for(const offset of [-20,20])lamp(g,x+offset,539,17,n*.65);}});
+    layers.push(shelter(x,566,104,44,1,waitingBay,[-20,20],-28));
   }
   lotFloor(c,'grass',366,156,37,33,6);
   hedge(c,400,171,400,187);
@@ -281,28 +312,27 @@ export function civicPockets(c:C):StreetLayer[] {
 
 // Paint behind the usable bench sprites. The columns stand outside both
 // seats and the canopy drains towards the back, away from the train.
-function waitingBay(c:C,x:number) {
+function waitingBay(c:C) {
   const {box}=tools(c);
   const ink='#19273f';
-  box(x-41,558,92,11,'#23233e47');
-  box(x-40,535,80,26,ink);
+  box(-40,-31,80,26,ink);
   for(let i=0;i<6;i++){
-    const u=x-38+i*13;
-    box(u,537,11,21,'#48819b');
-    box(u,538,11,8,'#94d7df');
-    box(u+1,538,2,18,'#e1fbff80');
-    box(u,553,11,2,'#29526a');
+    const u=-38+i*13;
+    box(u,-29,11,21,'#48819b');
+    box(u,-28,11,8,'#94d7df');
+    box(u+1,-28,2,18,'#e1fbff80');
+    box(u,-13,11,2,'#29526a');
   }
-  for(const u of [x-42,x+36]){
-    box(u,536,6,30,ink);
-    box(u+1,540,2,23,'#507a87');
-    box(u-1,561,8,5,ink);
-    box(u,561,6,1,'#ffcb71');
+  for(const u of [-42,36]){
+    box(u,-30,6,30,ink);
+    box(u+1,-26,2,23,'#507a87');
+    box(u-1,-5,8,5,ink);
+    box(u,-5,6,1,'#ffcb71');
   }
-  ledge(c,x-46,535,92,10,'#28657b','#ffca74');
+  ledge(c,-46,-31,92,10,'#28657b','#ffca74');
   for(let i=-3;i<=3;i++){
-    box(x+i*11,527,2,7,'#162a46');
-    box(x+i*11+2,527,1,7,'#86cdce');
+    box(i*11,-39,2,7,'#162a46');
+    box(i*11+2,-39,1,7,'#86cdce');
   }
-  for(const dx of [-28,12])box(x+dx,537,16,2,'#fff2b6');
+  for(const dx of [-28,12])box(dx,-29,16,2,'#fff2b6');
 }

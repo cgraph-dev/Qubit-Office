@@ -15,7 +15,6 @@ import { planMetres } from '../../art/town/cityScale';
 import { tools } from '../../world/render/drawingTools';
 import { jetty, jettyBoards, jettyPosts, pierLantern } from './gardenWater';
 import { coconut } from './palm';
-import { drawStall, beachCounters, stallMotion } from './quayMarket';
 import { parasol } from './resort';
 import { gardenFence, grove, hedge } from './gardenStreets';
 import { promenadeLights } from './stadiumPlan';
@@ -373,10 +372,7 @@ export function southBeachGround(c:C){
         }
       }
     }
-    for(const [j,stall] of beachCounters[i].entries()){
-      c.save();c.translate(stall.x,stall.y);c.scale(stall.scale,stall.scale);
-      drawStall(c,stall);c.restore();
-      const table=cafeTables[i][j];
+    for(const [j,table] of cafeTables[i].entries()){
       parasol(c,table.x,table.y,24+(i+j)%4);
     }
     for(const [j,table] of cafeTables[i].entries())bed(c,table.x-8,1164,16,(i+j)%3);
@@ -610,7 +606,6 @@ export function beachLights(c:C,night:number){
   if(visible(c,1030)){
     for(const row of marketExits)for(const {x,width,start} of row)
       for(const d of [-1,1])lamp(c,x+d*(width/2+1),start-.5,8,night*.6);
-    for(const row of beachCounters)for(const {x,y,scale} of row)lamp(c,x,y-15*scale,23,night*.67);
     for(const {light:[x,y]} of surfBays)lamp(c,x,y-6,18,night*.78);
     for(const x of rescuePosts)lamp(c,x+15,1214,13,night*.78);
     for(const deck of courtLandings)for(const [x,y] of deck.lights)lamp(c,x,y-6,14,night*.78);
@@ -762,13 +757,6 @@ export function coastalWaves(c:C,t:number){
 export function southBeachLife(c:C,t:number,night:number){
   const view=c.getTransform();
   if(!visible(c,0))return;
-  for(const [i,x] of marketSites.entries()){
-    if((x+90)*view.a+view.e<0||(x-90)*view.a+view.e>c.canvas.width)continue;
-    for(const stall of beachCounters[i]){
-      c.save();c.translate(stall.x,stall.y);c.scale(stall.scale,stall.scale);
-      stallMotion(c,stall,t,night);c.restore();
-    }
-  }
   if(visible(c,1200)){
     const {box}=tools(c);
     for(const x of rescuePosts){

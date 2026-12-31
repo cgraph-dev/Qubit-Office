@@ -1,6 +1,7 @@
 import { saddleBank } from './northernCoast';
 import { airportMeadow, sandShoulder } from './airportMeadow';
-import { gardenLandings, gardenEdge } from './reservePlan';
+import { beachCounters, quayStalls, stallLayer } from './quayMarket';
+import { farmStalls, gardenLandings, gardenEdge } from './reservePlan';
 import { timberWalk } from './resortWalk';
 import { coveLanding } from './resortCove';
 import { fishingPier } from "./resortLayout";
@@ -71,6 +72,9 @@ export function resortBoardwalk(c:C){
 }
 
 export function districtGround(layers: StreetLayer[]) {
+  // The awning, trays and feet share one sort point with passing agents.
+  for(const row of beachCounters)for(const stall of row)layers.push(stallLayer(stall,stall.scale));
+  for(const [i,[x,y]] of farmStalls.entries())layers.push(stallLayer({...quayStalls[i+6],x,y}));
   layers.push(...gardenPavilions(), ...campusBuildings(), ...readingLights(), fountainLayer(402,-288), fountainLayer(2992,416), ...resortLights(), ...waterFeatures(), ...marinaFronts());
   // Bake just the shrine and its paths. The coast and boulevards stay vector.
   const tile = document.createElement('canvas');

@@ -1,3 +1,5 @@
+import { shelterOptics } from './streetOptics';
+import { lamp } from './lamplight';
 import { marketAisle, marketSites } from './southBeachPlan';
 import { silhouette } from '../../art/town/silhouette';
 import { crown, cupola, gable, ledge } from '../../art/town/roofForms';
@@ -100,7 +102,7 @@ function product(c:Brush,goods:Goods){
 // Keep the goods, roof and live valance at one depth. Cache the static
 // painting at the same density as the other small waterfront structures.
 const stalls=new Map<Goods,HTMLCanvasElement>();
-export function drawStall(c:Brush,stall:Stall){
+function stallImage(stall:Stall){
   let image=stalls.get(stall.goods);
   if(!image){
     image=document.createElement('canvas');
@@ -112,7 +114,28 @@ export function drawStall(c:Brush,stall:Stall){
     paintStall(g,stall);
     stalls.set(stall.goods,image);
   }
-  c.drawImage(image,-18,-36,36,40);
+  return image;
+}
+
+export function stallLayer(stall:Stall,scale=1):import('./frontage').StreetLayer {
+  const x=2*stall.x,y=2*stall.y,s=2*scale;
+  return {x,y,extent:{halfWidth:18*s,above:36*s,below:4*s},
+    groundPass:shelterOptics(x,y,36*s,36*s,24,()=>stallImage(stall),4*s),
+    paint(c,t,_doors,n=0){
+      c.save();
+      c.translate(x,y);
+      c.scale(s,s);
+      c.drawImage(stallImage(stall),-18,-36,36,40);
+      stallMotion(c,stall,t,n);
+      c.restore();
+    },
+    glow(c,t,n){
+      for(const side of [-1,1]){
+        const swing=.12*Math.sin(t*2.7+stall.x*.07+stall.y+side*.4);
+        lamp(c,x+s*(side*13-1.6*Math.sin(swing)),y-16.5*s,11*s,n*.72);
+      }
+    },
+  };
 }
 
 const awning=-20;
@@ -122,7 +145,6 @@ function paintStall(c:Brush,{goods,x,style}:Stall){
   const [base,trim,gold]=finishes[style],dye=colors[goods];
   const seafood=style==='coast';
   c.save();
-  oval(-1,0,16,2.4,'#29163060');
   returnWall(c,14,-23,0,3,1.875,gold,0,[]);
   box(-15,-23,29,23,ink);
   box(-14,-21,27,19,base);
