@@ -12,7 +12,7 @@ import { wildlife } from './wildlife';
 const plots = new Map<string, { canvas: HTMLCanvasElement; frame: number }>();
 
 // Reserve skyline space independently of the graves and visitor paths.
-export const chapelRise=24;
+export const chapelRise=14;
 export function sanctuary(
   c: CanvasRenderingContext2D,
   id: string,
@@ -291,15 +291,15 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     lancet(centre,32,4.5,4.5);
     ledge(c,x-5,37,11,1,slate,trim);
     // Paired belfries rise from the same piers as the lower windows.
-    r(x-4,-3,9,23,ink);
-    r(x-3,-2,7,21,'#514668');
+    r(x-4,2,9,18,ink);
+    r(x-3,3,7,16,'#514668');
     for(const dx of [-3,3]){
-      r(x+dx,-2,1.2,21,trim);
-      r(x+dx,-1,1,4,'#ffdea3');
+      r(x+dx,3,1.2,16,trim);
+      r(x+dx,4,1,2,'#ffdea3');
     }
     lancet(centre,5,4.6,11);
-    for(const y of [-3,3,17])ledge(c,x-5,y,11,1.7,slate,trim);
-    spire(x,-3,6);
+    for(const y of [2,17])ledge(c,x-5,y,11,1.7,slate,trim);
+    spire(x,3,5);
 
   }
   // The nave sits in front of both towers. Its gable meets the wall

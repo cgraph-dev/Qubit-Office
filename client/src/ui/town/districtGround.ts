@@ -318,7 +318,7 @@ export function districtGround(layers: StreetLayer[]) {
 
     // A sheltered orchard outside the keep and an evergreen buffer behind
     // the chapel. Leave both sides of the crosswalk open at the memorial.
-    for(const [x,y,w,h] of [[2622,594,72,32],[2622,646,72,16],[2716,406,72,30],[2716,458,72,8]]){
+    for(const [x,y,w,h] of [[2622,594,72,32],[2622,646,72,16],[2716,406,72,30]]){
       gardenFence(c,x,x+w,y+h);
       hedge(c,x,y+h-4,x+w,y+h-4);
       grove(c,x,y,x+w,y+h-6);
