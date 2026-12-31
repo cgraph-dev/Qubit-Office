@@ -54,7 +54,21 @@ export const farmMills=[[1352,1380],[972,1176]] as const;
 // the length of the spar. Fence posts extend five units below each plot.
 export const millRotor={hub:43,span:30,sail:7};
 export const millFields=[[1016,1154,104,32],[1136,1154,80,32],[1280,1260,152,36],[1280,1412,152,44]] as const;
-export const farmStalls=Array.from({length:4},(_,i)=>[1036+i*45,1229] as const);
+// Keep the front of each counter one clear walking cell beyond its sill.
+export const harvestAisle={west:972,east:1232,row:1236,through:1240};
+export const farmStalls=Array.from({length:4},(_,i)=>[1036+i*44,harvestAisle.row-8] as const);
+export const harvestWalks=[
+  [1256,1068,1256,1092,harvestAisle.east,1116,harvestAisle.east,harvestAisle.through],
+  [harvestAisle.west,harvestAisle.row,harvestAisle.east,harvestAisle.row],
+  ...farmStalls.map(([x])=>[x,harvestAisle.row,x,harvestAisle.through]),
+];
+// The east mill has a clear central sweep between the two fruit rows.
+export const orchardRows=[
+  [1028,4,1136],[1140,3,1136],[1278,2,1358],[1402,2,1358],
+] as const;
+export const orchardTrees=orchardRows.flatMap(([left,count,y],row)=>
+  Array.from({length:count},(_,i)=>({x:left+i*24,y,scale:.66,hue:row%2?'#ffcd57':'#ef6740'})));
+const millLanterns=[[1006,1223],[1196,1223],[1244,1144],[1244,1192]];
 export const millWalks=[
   [868,1192,972,1192,972,1240],
   [1248,1392,1464,1392],
@@ -65,7 +79,7 @@ export const millWalks=[
 ];
 export const orchardLane={from:936,to:1064,y:1488};
 export const farmLights=[
-  [888,836],
+  [888,836],...millLanterns,
   ...[976,1004,1048,1120,1164].map(y=>[880,y]),
   ...[992,1024,1072,1116,1160].map(y=>[2028,y]),
   [896,1206],[956,1206],[1268,1380],[1436,1380],[936,1502],[1064,1502],
@@ -125,6 +139,7 @@ export const produceWalk=[farmAxis,landing,farmAxis,768,756,768,756,764,988,764,
 export const deltaTrails=[
   farmRide,
   ...millWalks,
+  ...harvestWalks,
   ...bayRoutes,
   [920,1472,orchardLane.from,orchardLane.y,orchardLane.to,orchardLane.y,1080,1472],
   // Two ways round the orchard from the lighthouse down to the lagoon.

@@ -122,6 +122,19 @@ export function groveTrees(left:number,top:number,right:number,bottom:number){
   return trees.sort((a,b)=>a.y-b.y);
 }
 
+// Keep the fruit inside the canopy, at the same scale as its branches.
+export function orchardTree(c:C,x:number,y:number,scale:number,hue:string){
+  const tree=streetProp('tree',x,y);
+  c.drawImage(tree.canvas,x-tree.ax*scale,y-tree.ay*scale,tree.width*scale,tree.height*scale);
+  for(let i=0;i<6;i++){
+    const u=x+9*scale*Math.cos(i*2.4),v=y+scale*(-25+7.5*Math.sin(i*2.4));
+    for(const [d,color] of [[2,hue],[.7,'#fff8c5']] as const){
+      c.beginPath();c.arc(u+(d<1?-.6*scale:0),v+(d<1?-.9*scale:0),d*scale,0,Math.PI*2);
+      c.fillStyle=color;c.fill();
+    }
+  }
+}
+
 export function grove(c:C,left:number,top:number,right:number,bottom:number){
   for(const {x,y,k,pine} of groveTrees(left,top,right,bottom)){
     const s=streetProp(pine?'pine':'tree',x,y,0,true);

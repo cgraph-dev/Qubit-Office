@@ -5,7 +5,7 @@ import { deckLandings, deckRadius } from './deckProfile';
 import { bridgeBeacons, outletLight } from './alpineCrossings';
 import { districtShore } from './expansion';
 import { beachPier, beachShore, farmLanding, boardwalks, lagoonHalfWidth, lagoonPier, shoreline } from './geography';
-import { hedge, gardenFence } from './gardenStreets';
+import { hedge, gardenFence, orchardTree } from './gardenStreets';
 import { lamp } from '../../art/town/lamp';
 import { canopyClearance, fitsPlant } from './canopyClearance';
 import {gardenLink,landJoins,marinaScale,marinaSeam,southLinks} from './mainland';
@@ -21,6 +21,7 @@ import { datePalm } from './regional';
 import { gull } from './seaLife';
 import { windowFrame } from './windowFrame';
 import { tools } from '../../world/render/drawingTools';
+import { harvestAisle, harvestWalks, farmStalls, orchardRows, orchardTrees, farmSections } from "./reservePlan";
 import { riverBands,produceWalk,millWalks,millFields,millRotor,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,tideBridges,bayPalms,bayPalmBounds,lagoonLights,deltaFences,villaBeds,villaGate,farmLights,deltaBays,bayStems,bayRoutes,bayLights,wakePoint,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
@@ -199,9 +200,29 @@ function turnMill(c:C,x:number,y:number,t:number,night:number){
   const {hub,span,sail}=millRotor;
   for(const a of [-10,10])lamp(c,x+a,y-10,10,night*.84);
   c.save();
-  c.translate(x,y-hub);
-  const speed=x<1100?.46:.39;
-  c.rotate(t*speed+x);
+  c.translate(x,y);
+  const angle=t*(x<1100?.46:.39)+x;
+  // Project the moving sails onto the tower only. Window light sits
+  // behind the spars, with both panes inset from the existing frame.
+  for(const a of [-10.5,3.5]){
+    c.globalAlpha=night*.8;
+    box(a+1.4,-32.5,1.8,7,'#ffcb71');
+    box(a+3.9,-32.5,1.7,7,'#ffe9ae');
+  }
+  c.globalAlpha=1;
+  c.save();
+  c.clip(new Path2D('M-19 0L-12 -44L-18 -44L0 -63L18 -44H12L19 0Z'));
+  c.translate(2.5,3-hub);
+  c.rotate(angle);
+  c.globalAlpha=.31*(1-night);
+  for(let i=0;i<4;i++){
+    box(-1,-span,2,span,'#242137');
+    box(1,-span,sail-1,24,'#242137');
+    c.rotate(Math.PI/2);
+  }
+  c.restore();
+  c.translate(0,-hub);
+  c.rotate(angle);
   for(let j=0;j<4;j++){
     c.rotate(Math.PI/2);
     box(-1,-span,2,span,'#452e40');
@@ -216,6 +237,55 @@ function turnMill(c:C,x:number,y:number,t:number,night:number){
   oval(0,0,2.2,2.2,'#db873e');
   oval(-.45,-.5,1.1,1.1,'#ffedab');
   c.restore();
+}
+
+function marketGarden(c:C){
+  const {box,oval}=tools(c);
+  for(const {x,y,scale,hue} of orchardTrees)orchardTree(c,x,y,scale,hue);
+  for(const [x,count,y] of orchardRows){
+    const end=x+24*(count-1);
+    gardenFence(c,x-10,end+10,y+6);
+    for(let u=x;u<end;u+=24)floweringBack(c,u+12,y+5,9);
+  }
+  // An uninterrupted shopfront landing with a separate bypass on gravel.
+  const left=farmStalls[0][0]-20,right=farmStalls[farmStalls.length-1][0]+20;
+  const front=harvestAisle.row+2;
+  box(left,front-14,right-left,15,'#603c36');
+  for(let u=left;u<right;u+=4){
+    box(u,front-14,3.8,14,u%8?'#ba7848':'#d2955e');
+    box(u,front-14,.75,14,'#ffd191');
+    box(u+1.5,front-2,.85,.85,'#754537');
+  }
+  for(const [x] of farmStalls){
+    box(x-11,front-6,22,3,'#905636');
+    box(x-11,front-6,22,.75,'#ffe2a1');
+  }
+  // The median ends before each walking transfer and the bridge abutment.
+  for(const {x,top,bottom} of farmSections){
+    const start=Math.max(top+4,fairway.south+12),end=bottom-5;
+    const axis=x+12;
+    box(axis-2,start,4,end-start,'#604339');
+    for(let y=start+2;y<=end-2;y+=3){
+      oval(axis,y,2,2.1,'#245038');
+      oval(axis-.25,y-.7,1.7,1.6,'#63973e');
+      box(axis-.9,y-1.6,1,1,'#a4d76d');
+      if(y%2)box(axis+.35,y-.7,1,1,'#ffb567');
+    }
+    for(const y of [start,end])marker(c,axis,y);
+  }
+}
+
+function orchardLife(c:C,t:number,n:number){
+  const {oval}=tools(c);
+  for(const [left,count,y] of orchardRows){
+    const phase=t*.85+left;
+    const x=left+(count-1)*12*(1+Math.sin(phase));
+    const v=y-8+Math.cos(phase*3)*3;
+    const wing=.35+Math.abs(Math.sin(t*9+left))*1.6;
+    for(const d of [-1,1])oval(x+d*wing,v,wing,1.45,n>.5?'#ffe98c':'#fff4c9');
+    oval(x,v,.4,1.3,'#593444');
+    if(n>.4)lamp(c,x,v,9,(n-.4)*(.65+.2*Math.cos(phase*4)));
+  }
 }
 
 function horticulture(c:C){
@@ -263,7 +333,9 @@ export function* buildDelta(){
   const land=new Path2D(deltaShore.join(' ')),water=new Path2D(lagoons.join(' '));
   // The return column is a navigation lane, not another gravel cap.
   // Stop both ends inside the through path at the bend.
-  const paths=deltaTrails.filter(p=>!bayRoutes.includes(p)).map(p=>{
+  // Only the orchard approach needs a new gravel stroke. The parallel
+  // counter lane and its short connections share the timber apron.
+  const paths=deltaTrails.filter(p=>!bayRoutes.includes(p) && !harvestWalks.includes(p)).map(p=>{
     // Let the shoulder narrow inside the main trail before the turn.
     // The second walking column stays inside the gravel throughout.
     if(p===produceWalk)return [...p.slice(0,-4),p.at(-4)!,p[1]];
@@ -272,6 +344,10 @@ export function* buildDelta(){
     return p;
   });
   const seats=deltaBays.map(({x,y})=>seatWalk(x,y));
+  // Sample the established woodland independently of the new approach.
+  // The final crown clearance below still checks every new segment.
+  const scatter=trailPath([...paths,...bayStems,...seats]);
+  paths.push(harvestWalks[0]);
   const walk=trailPath([...paths,...bayStems,...seats]);
   // These decks are painted after the delta canopy. Reserve the actual
   // span plus the piles and the outer shadow, including the farm crossing.
@@ -288,6 +364,7 @@ export function* buildDelta(){
     borders.rect(Math.min(x,u)-edge,Math.min(y,v)-edge,
       Math.abs(u-x)+2*edge,Math.abs(v-y)+2*edge);
   }
+  for(const {x,y} of orchardTrees)borders.rect(x-13,y-31,26,39);
   for(const [x,y] of deltaLights)borders.rect(x-3,y-10,6,12);
   for(const [a,b,y] of deltaFences)borders.rect(a-6,y-12,b-a+12,16);
   borders.rect(946,1499,108,12);
@@ -374,6 +451,7 @@ export function* buildDelta(){
     if(Math.abs(y-1088)>26)plant(x,y,.81+Math.sin(y)*.1,false);
   }
   horticulture(c);
+  marketGarden(c);
   hedge(c,950,1506,1050,1506);
   for(const [left,right,y] of deltaFences){
     hedge(c,left,y-4,right,y-4);
@@ -389,7 +467,7 @@ export function* buildDelta(){
       if(b<1070 && (a<560 || Math.abs(a-868)<58 || a>2440 || (a>1700&&a<2244&&b<998)))continue;
       if(a>894&&a<1500&&b>1120&&b<1490)continue;
       c.lineWidth=39;
-      if(c.isPointInStroke(walk,px,py)||c.isPointInStroke(walk,px,py-54))continue;
+      if(c.isPointInStroke(scatter,px,py)||c.isPointInStroke(scatter,px,py-54))continue;
       c.lineWidth=24;
       if(c.isPointInStroke(water,px,py)){reed(c,a,b,6+random()*7);continue;}
       c.lineWidth=38;
@@ -423,7 +501,7 @@ export function* buildDelta(){
   }
   // Orchard windbreaks flank the grain rows. Keep both mills and the
   // approaches to the bridges free of branches.
-  for(const [x,y,count] of [[898,1174,3],[1016,1140,4],[1312,1196,7],[1104,1524,7]]){
+  for(const [x,y,count] of [[898,1174,3],[1312,1196,7],[1104,1524,7]]){
     for(let i=0;i<count;i++)plant(x+i*18,y+Math.sin(i)*3,(x===1016?.49:.65)+random()*.17,false);
   }
   trees.sort((a,b)=>a.y-b.y || a.x-b.x);
@@ -501,6 +579,7 @@ export function reserveLife(c:C,t:number,north:boolean,night:number){
     refuge(c,1816,-205,t,night,'lake');
     c.restore();
   }else{
+    orchardLife(c,t,night);
     for(const [x,y] of mills)turnMill(c,x,y,t,night);
     for(let i=0;i<5;i++)gull(c,1750+Math.cos(.13*t)*222+19*i,1312+64*Math.sin(t*.26)+i*8,t*7+i,.78);
     for(const [a,b] of deltaLights)trailLantern(c,a,b,night);

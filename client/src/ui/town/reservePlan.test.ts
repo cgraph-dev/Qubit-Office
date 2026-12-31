@@ -351,3 +351,50 @@ it('fits the delta and marina seat lights inside the gravel and outside the seat
     }
   }
 });
+
+it('links each stall to the mill and north approach without crossing the planted beds',async()=>{
+  const {farmStalls,harvestAisle,millFields}=await import('./reservePlan');
+  for(const [x,y] of farmStalls){
+    for(let v=harvestAisle.row;v<=harvestAisle.through;v+=4)
+      expect(walking.walkable(x/4,v/4)).toBe(true);
+    expect(harvestAisle.row-y).toBeGreaterThan(4);
+    for(const [a,b] of [[1256,1068],[972,1192]]){
+      const path=directions(a*2,b*2,x*2,harvestAisle.row*2);
+      expect(path.slice(-2)).toEqual([x*2,harvestAisle.row*2]);
+      for(let i=0;i<path.length;i+=2){
+        const u=path[i]/2,v=path[i+1]/2;
+        expect(u).toBeGreaterThanOrEqual(972);
+        expect(u).toBeLessThanOrEqual(1256);
+        for(const [left,top,w,h] of millFields)
+          expect(u<left-6||u>left+w+6||v<top-8||v>top+h+6).toBe(true);
+      }
+    }
+  }
+});
+
+it('reserves the whole orchard crown outside each rotor disc and travel lane',async()=>{
+  const {orchardTrees,millRotor}=await import('./reservePlan');
+  for(const {x,y,scale} of orchardTrees){
+    const half=18*scale,top=y-45*scale,bottom=y+3*scale;
+    for(const [a,b] of farmMills){
+      const hub=b-millRotor.hub;
+      const gap=Math.hypot(Math.max(0,Math.abs(a-x)-half),Math.max(0,top-hub,hub-bottom));
+      expect(gap).toBeGreaterThan(Math.hypot(millRotor.span,millRotor.sail)+3);
+    }
+    for(const path of deltaTrails)for(let i=2;i<path.length;i+=2){
+      const dx=path[i]-path[i-2],dy=path[i+1]-path[i-1];
+      const count=Math.ceil(Math.hypot(dx,dy)/4)||1;
+      for(let j=0;j<=count;j++){
+        const u=path[i-2]+dx*j/count,v=path[i-1]+dy*j/count;
+        if(Math.abs(x-u)<half+10 && v>top-10 && v<bottom+10)
+          throw Error('Orchard overlaps trail at '+[u,v]);
+      }
+    }
+  }
+});
+
+it('separates the mill entrance lanterns from existing farm lights',()=>{
+  for(const [i,[x,y]] of farmLights.entries())
+    for(const [a,b] of farmLights.slice(i+1))
+      expect(Math.hypot(a-x,b-y),[x,y,a,b].join(',')).toBeGreaterThan(18);
+});

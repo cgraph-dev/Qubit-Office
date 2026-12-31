@@ -1,7 +1,7 @@
 import { streetCover } from './trackedWalker';
 import { shelterOptics } from './streetOptics';
 import { marketWalks } from './geography';
-import { gatedFront, railing, grove, hedge, gardenFence } from './gardenStreets';
+import { orchardTree, gatedFront, railing, grove, hedge, gardenFence } from './gardenStreets';
 import { pond } from './koiCrossing';
 import { greenhouseGates, conservatory, houseLights } from './conservatory';
 export { greenhouseGates } from './conservatory';
@@ -109,10 +109,6 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   c.strokeStyle=sidewalkStone(c);
   c.stroke(walks);
   c.restore();
-  const tree=(x:number,y:number,scale=1)=>{
-    const {canvas,width,height,ax,ay}=streetProp('tree',x,y);
-    c.drawImage(canvas,x-ax*scale,y-ay*scale,width*scale,height*scale);
-  };
   function butterflies(x:number,y:number){
     live(x,y,[[0,-5,10,.56]],(g,t,n)=>{
       const {oval}=tools(g);
@@ -365,13 +361,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       grove(c,a+4,519,b-4,546);
       for(const d of [-10,10]){
         const u=x+d;
-        tree(u,567,.68);
-        // Keep the fruit inside each crown, including the outermost branches.
-        for(let i=0;i<6;i++){
-          const px=u+6*Math.cos(i*2.4),py=550+5*Math.sin(i*2.4);
-          oval(px,py,1.35,1.45,d<0?'#ef7443':'#ffda79');
-          oval(px-.4,py-.6,.45,.45,'#fff8c5');
-        }
+        orchardTree(c,u,567,.68,d<0?'#ef7443':'#ffda79');
       }
       hedge(c,a+4,572,b-4,572);
       gardenFence(c,a,b,581);
