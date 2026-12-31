@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Agora é possível buscar, seguir e selecionar os 16 jogadores e os quatro torcedores das quadras da Praia Sul. Cada dupla usa um uniforme próprio e os reservas entram automaticamente quando um morador é contratado.
 - As quatro quadras de vôlei de praia mantêm partidas e placares à noite, com refletores e ritmos diferentes. Os cafés da praia ganharam luminárias e oito acessos laterais. As passarelas das espreguiçadeiras agora deixam espaço junto às redes.
 - Uma trilha atravessa o jardim da marina até o farol. O novo passeio à beira-mar tem lanternas, arbustos e duas saídas para a trilha principal.
 - Os quatro píeres da marina ganharam lanternas e boias salva-vidas. As luzes de navegação acompanham os barcos nas curvas, e os reflexos ficam sob os cascos.
