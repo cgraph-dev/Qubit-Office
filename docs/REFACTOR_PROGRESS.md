@@ -2105,3 +2105,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Bicycle direction and road lighting
 - Shared the wheelbase, saddle and handlebar projection across local cyclists and the player. The pedestrian transfer keeps both feet on the pavement. Matched traffic shadows and beams to cached vehicle bearings and kept signals, passenger seats and wheel phase in wet reflections.
 - Nine focused suites passed 102 tests. Client type check and production build passed. Inspected selected resident views from scripts/capture-city-atlas.cjs in all four riding directions and two walking orientations. Corrected the arm positions after the first capture. Day and rainy night pairs in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/riders.jpg. Local index and 85 assets on port 4747 matched the build. No live player route exercised.
+
+### Player bicycle trips
+- Saved bike mode with the remaining player itinerary. Each lane edge consumes its own travel time. The player pushes the bicycle on walking links, pedals by distance and carries the visitor marker at the saddle.
+- Eight focused suites passed 104 tests. Client type check and production build passed. In an isolated desktop Chrome demo, scripts/check-city-bike-trip.cjs selected Farm from the directory at the north end of the lane, reloaded mid-ride, observed the walking link and remount, and verified the final position and cleared trip. Captures in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/playerBike.jpg. Local index and 85 assets on port 4747 matched the staged build.
