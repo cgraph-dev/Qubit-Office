@@ -14,7 +14,7 @@ const inbound=fairway.north+20,outbound=fairway.south-19;
 const approach=`M-180 941 H231 C292 941 293 ${inbound} 351 ${inbound}`;
 const departure=`H384 C341 ${outbound} 333 1012 267 1012 H-180`;
 const direct='H1010';
-const market=`H462 C508 ${inbound} 466 754 536 754 H625 C717 754 679 ${inbound} 764 ${inbound} H1010`;
+const market=`H450 C490 ${inbound} 462 735 501 735 H659 C710 735 672 ${inbound} 764 ${inbound} H1010`;
 const inner=`C1120 ${inbound} 1150 838 1272 838 H1504`;
 const north=`C1130 ${inbound} 1180 831 1280 831 C1370 831 1356 718 1445 718 C1530 718 1492 802 1540 825`;
 const south=`C1160 ${inbound} 1300 860 1504 860`;

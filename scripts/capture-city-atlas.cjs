@@ -20,6 +20,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export * as quay from './quayMarket';
     export {residences} from './residential';
     export {portals} from './geography';
+    export {skiPose,skiCentre} from './bayMotion';
     export {sailings,sailingAt} from './harborFleet';
     export {clipBeachBoarding,throughTramCalls,throughTramAt} from './throughTram';
     export {throughTramLine,reserveDeparture,journeyPhase,doorStep} from './journeys';
@@ -206,7 +207,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['launchReturn',2428,332,3],['clubSailing',2920,250,2.2],['clubRescue',3870,244,2.2],['outerRescue',3928,254,2.4],
           ['marketRun',585,774,1.35],['quayRun',1438,750,1.3],['basinRun',1272,812,1.44],
           ['farmSpan',856,908,1.56],['lagoonSpanWest',432,908,1.56],['crossBay',740,904,.48],
-          ['ringRelease',418,-74,4],['ringWin',418,-74,4],['ringMiss',418,-74,4],['midwayLights',309,-75,1.65],['midwaySign',336,-61,4],['shoreCrew',1743,861,4],['seaRider',614,831,3],
+          ['ringRelease',418,-74,4],['ringWin',418,-74,4],['ringMiss',418,-74,4],['midwayLights',309,-75,1.65],['midwaySign',336,-61,4],['shoreCrew',1743,861,4],['seaRider',town.skiCentre.x,town.skiCentre.y,3],
           ['westRun',0,903,1],['marketWestPool',790,795,4],['marketEastPool',938,795,4],['vacantBath',868,785,2],['grounds',2712,540,1.05],['portalStands',3296,-124,2.1],
           ['swingGate',370,-68,4],['boardingLight',338,-38,3],['fairLight',309,-60,1.8],['terraceGardenLight',1192,325,2.5],
           ['cottageGardenLight',709,-36,2.6],['fairWest',222,-72,3],
@@ -560,7 +561,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
             if(name==='seaRider'||name==='shoreCrew'){
               const moments=name==='seaRider'?[0,3.65,7.3,10.96]:[.7,6.6,8.7,10,10.8];
               for(const second of moments){
-                c.reset();paint(name==='seaRider'?592:x,y,second,'none',hour,z);
+                const rider=name==='seaRider'?town.skiPose(second):null;
+                c.reset();paint(rider?rider.x:x,rider?rider.y-6:y,second,'none',hour,rider?6:z);
                 frames[name+'-'+second+'-'+label]=canvas.toDataURL();
               }
             }

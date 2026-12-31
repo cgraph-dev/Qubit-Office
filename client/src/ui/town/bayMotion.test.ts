@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {skiPose,skiHull,lapTime,wakePair,castAt} from './bayMotion';
+import {skiCentre,skiSpray,skiPose,skiHull,lapTime,wakePair,castAt} from './bayMotion';
 
 it('keeps the projected hull in the fleet clearance envelope and foam at the stern through both turns',()=>{
   let last=skiPose(0);
@@ -7,7 +7,7 @@ it('keeps the projected hull in the fleet clearance envelope and foam at the ste
     const t=i*lapTime/900,p=skiPose(t);
     for(const [u,v] of skiHull){
       const [x,y]=p.at(u,v);
-      if(Math.abs(x+p.x-592)>65||Math.abs(y+p.y-831)>16)
+      if(Math.abs(x+p.x-skiCentre.x)>65||Math.abs(y+p.y-skiCentre.y)>16)
         throw Error('Ski outside protected lane at '+t);
     }
     const [a,b]=wakePair(t,0);
@@ -76,5 +76,28 @@ it('separates the fish even on the tight returns at the ends of the market pools
         gap=Math.min(gap,Math.hypot(p.x-q.x,p.y-q.y));
     }
     expect(gap).toBeGreaterThan(8);
+  }
+});
+
+it('separates the entire rider circuit from the projected fleet at independent phases',async()=>{
+  const {sailings,tideCycle,fleetPose}=await import('./harborFleet');
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  for(let i=0;i<720;i++){
+    const t=i*lapTime/720,p=skiPose(t);
+    left=Math.min(left,p.x-15);
+    right=Math.max(right,p.x+15);
+    top=Math.min(top,p.riderY-19);
+    bottom=Math.max(bottom,p.level+7);
+    for(let j=0;j<12;j++){
+      const drop=skiSpray(t,j);
+      if(Math.hypot(drop.x-p.x,drop.y-p.y)>42)throw Error('Detached spray at '+t);
+    }
+  }
+  const rise={tug:36,ferry:45,launch:39,sloop:40};
+  for(let i=0;i<tideCycle*30;i++)for(const r of sailings){
+    const p=fleetPose(r,i/30);
+    if(p.x+27*r.scale<left||p.x-27*r.scale>right)continue;
+    if(p.level+6*r.scale>=top && p.level-rise[r.kind]*r.scale<=bottom)
+      throw Error('Rider clearance '+r.kind+' at '+i/30+' '+p.x+','+p.level+' vs '+top+'..'+bottom);
   }
 });

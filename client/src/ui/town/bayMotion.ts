@@ -1,9 +1,11 @@
 import { fishingBay } from './geography';
 import { model } from './harborFleet';
 
-// Keep the old lap time and swept area. Measure distance on the water
+// Keep the full rider between the market tug and the tallest ferry.
+// Measure distance on the water
 // before projecting to screen, so the ski never reverses in place.
 export const skiHull=[[-12,-5],[6,-5],[13,-2],[14,0],[13,2],[6,5],[-12,5]];
+export const skiCentre={x:582,y:787};
 export const lapTime=2*Math.PI/.43;
 const radius=10/.55,straight=2*(50-radius),half=straight+Math.PI*radius;
 export function skiAt(t:number){
@@ -12,7 +14,7 @@ export function skiAt(t:number){
   const turn=Math.max(0,s-straight)/radius;
   const x=Math.min(s,straight)-straight/2+radius*Math.sin(turn);
   const angle=(side===1?0:Math.PI)-turn;
-  return {x:592+side*x,y:831+side*10*Math.cos(turn),angle,heading:Math.cos(angle)};
+  return {x:skiCentre.x+side*x,y:skiCentre.y+side*10*Math.cos(turn),angle,heading:Math.cos(angle)};
 }
 
 export function skiPose(t:number){
@@ -29,6 +31,14 @@ export function wakePair(t:number,f:number){
     const [x,y]=at(-12,side*(3+f*6));
     return {x:p.x+x,y:p.y+y};
   });
+}
+
+// A droplet keeps its launch bearing while the ski banks away.
+export function skiSpray(t:number,i:number){
+  const age=(t*2+i/12)%1,side=i%2?1:-1;
+  const launch=skiAt(t-age*.5);
+  const [u,v]=model(launch.angle)(-12-5*age,side*(2+5*age),1+15*age*(1-age));
+  return {x:launch.x+u,y:launch.y+v,age};
 }
 
 export const fishingSpot={x:fishingBay.west+6,y:(fishingBay.north+fishingBay.south)/2};
