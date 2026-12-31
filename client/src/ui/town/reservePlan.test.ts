@@ -243,8 +243,8 @@ it('keeps the channel lookout off the through walk and opens both approach colum
   expect(walking.walkable(2320/4,1232/4)).toBe(false);
 });
 
-it('keeps eight reserved benches and paired access columns off the through lanes',()=>{
-  expect(deltaBays).toHaveLength(8);
+it('keeps ten reserved benches and paired access columns off the through lanes',()=>{
+  expect(deltaBays).toHaveLength(10);
   const routes=deltaTrails.filter(p=>!bayRoutes.includes(p));
   for(const {x,y,lane,offset,stem} of deltaBays){
     expect(stem[0]).toBe(x);
@@ -283,7 +283,7 @@ it('fits the whole orchard bay between the farm hedge and the western path',asyn
   expect(x-21).toBeGreaterThan(farmLane[0]+10);
 });
 
-it('takes each side of the eight bays without walking through a seated neighbour',async()=>{
+it('takes each side of the ten bays without walking through a seated neighbour',async()=>{
   const {seatApproach,chooseBench}=await import('./map');
   for(const {x,y,lane} of deltaBays){
     const bench=[2*x,2*y] as const;
@@ -397,4 +397,41 @@ it('separates the mill entrance lanterns from existing farm lights',()=>{
   for(const [i,[x,y]] of farmLights.entries())
     for(const [a,b] of farmLights.slice(i+1))
       expect(Math.hypot(a-x,b-y),[x,y,a,b].join(',')).toBeGreaterThan(18);
+});
+
+it('crosses both lagoons directly on three walk columns with dry approaches and clear water for ducks',async()=>{
+  const {marshSpans,reedIslets,lagoonCircuits,lagoons,duckPosition,wakePoint}=await import('./reservePlan');
+  const {track}=await import('./streetTrack');
+  const {deckRadius}=await import('./deckProfile');
+  const edge=deckRadius(true)+2;
+  for(const [pool,{x,top,bottom,from,to}] of marshSpans.entries()){
+    const banks=track(lagoons[pool]).filter(p=>Math.abs(p.x-x)<=edge);
+    expect(banks.length).toBeGreaterThan(40);
+    for(const p of banks)expect(p.y>top+8&&p.y<bottom-8).toBe(true);
+    for(const [u] of reedIslets)expect(Math.abs(x-u)).toBeGreaterThan(edge+33);
+    for(const dx of [-4,0,4])for(let y=from;y<=to;y+=4)
+      expect(walking.walkable((x+dx)/4,y/4)).toBe(true);
+    for(const [a,b] of [[from,to],[to,from]]){
+      const path=directions(x*2,a*2,x*2,b*2);
+      expect(path.slice(-2)).toEqual([x*2,b*2]);
+      expect(path.every((v,i)=>i%2 || v===x*2)).toBe(true);
+    }
+    for(let i=0;i<4;i++)for(let tick=0;tick<360;tick++){
+      const t=tick*Math.PI/180/Math.abs(lagoonCircuits[pool].speed);
+      expect(Math.abs(duckPosition(pool,i,t).x-x)).toBeGreaterThan(edge+6);
+      expect(Math.abs(wakePoint(pool,i,t,8).x-x)).toBeGreaterThan(edge+4);
+    }
+  }
+});
+
+it('flies the gulls clear of the east bridge, walking lane and palm crowns',async()=>{
+  const {marshSpans,marshGull,reedIslets}=await import('./reservePlan');
+  const {x,from}=marshSpans[1];
+  for(let tick=0;tick<360;tick++)for(let i=0;i<5;i++){
+    const p=marshGull(tick*Math.PI/180/.22,i);
+    expect(p.x-x).toBeGreaterThan(18);
+    expect(p.y-from).toBeGreaterThan(18);
+    for(const [a,b] of reedIslets)
+      if(Math.abs(p.x-a)<28)expect(b-p.y).toBeGreaterThan(55);
+  }
 });

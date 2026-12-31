@@ -362,6 +362,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['lightJetty',424,764,2.65],['lagoonSpan',432,866,2.15],['lagoonJoin',432,988,2.25],['produceGate',868,816,3],['lightLoop',469,749,1.22],
           ['farmRide',844,956,1.63],['farmCross',844,1088,2],['farmExit',844,1168,2.1],
           ['millDoor',972,1144,2.6],['millSweep',1352,1312,2.4],['stallRows',1106,1194,2.1],
+          ['westLanding',388,1434,3],['northLanding',1972,1232,3],['westSeat',444,1452,3],['eastSeat',2080,1156,3],
+          ['westWater',388,1340,1.02],['eastWater',1972,1320,.94],
           ['marshWest',438,1332,1.3],['marshEast',2048,1330,1.1],['duckWest',418,1360,3],['duckEast',2014,1312,2.7],['marshBench',536,1452,2.1],['marshBend',272,1204,2.1],
           ['grainBench',1344,1196,3.8],['millBench',1392,1492,3.8],['coveBench',1920,1456,3.8],
           ['orchardBench',900,1448,3.8],['linkGravel',2808,1242,5],['quayFork',2768,1256,3.2],

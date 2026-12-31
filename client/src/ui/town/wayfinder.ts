@@ -5,7 +5,7 @@ import { summitShore,summitLake,meltwater,summitTrails,summitHomes } from './sum
 import { airfieldScale, northRunwayY, terminalGate, terminalSpan, terminalRunwayY, taxiways } from './terminalPlan';
 import { stadiumScale, lakeAxis, lakeOutline, lakeGate, stadiumTrails, lakeDecks } from './stadiumPlan';
 import { headlands as sailCapes, harborTrails } from './soundPlan';
-import { deltaShore,alpineLake,alpineRiver,lagoons,deltaTrails,alpineTrails } from './reservePlan';
+import { marshSpans, marshRoutes, deltaShore,alpineLake,alpineRiver,lagoons,deltaTrails,alpineTrails } from './reservePlan';
 import { hillside, hillRoad, hillWalks } from './hillPlan';
 import { beachSand, pierOutline, sandGates } from './southBeachPlan';
 import { arena } from './nationalStadium';
@@ -213,7 +213,7 @@ export function wayfinder(
     c.stroke(new Path2D(meltwater));
     c.fillStyle='#11324b';c.fill(new Path2D([summitLake,alpineLake,...lagoons].join(' ')));
     c.strokeStyle='#c9a76e';c.lineWidth=7;
-    for(const points of [...ridgePaths,...hillWalks,...ridgeLinks,...southLinks,...summitTrails,...summitHomes.map(({x,y,lane})=>[x,y,x,lane]),...stadiumWalks,...stadiumTrails,...deltaTrails,...alpineTrails,...harborTrails]){
+    for(const points of [...ridgePaths,...hillWalks,...ridgeLinks,...southLinks,...summitTrails,...summitHomes.map(({x,y,lane})=>[x,y,x,lane]),...stadiumWalks,...stadiumTrails,...deltaTrails.filter(p=>!marshRoutes.includes(p)),...marshSpans.map(({x,from,to})=>[x,from,x,to]),...alpineTrails,...harborTrails]){
       c.beginPath();
       for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
       c.stroke();
@@ -225,6 +225,7 @@ export function wayfinder(
       c.lineWidth=isLagoonPier(x,y,u,v)?2*lagoonHalfWidth:12;
       c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
     }
+    for(const {x,top,bottom} of marshSpans)c.fillRect(x-10,top,20,bottom-top);
     const {left,top,right,bottom}=lightDeck;
     c.fillRect(left,top,right-left,bottom-top);
     c.restore();

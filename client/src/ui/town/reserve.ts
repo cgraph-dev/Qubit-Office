@@ -1,7 +1,7 @@
 import {floweringBack,marker,seatMarkers,seatScale,seatWalk} from './benchVerge';
 import {fairway,paintHighDecks} from './harborChannel';
 import { gardenShoals, inletSamples } from './gardenCoast';
-import { deckLandings, deckRadius } from './deckProfile';
+import { deckLandings, deckRadius, deckBounds } from './deckProfile';
 import { bridgeBeacons, outletLight } from './alpineCrossings';
 import { districtShore } from './expansion';
 import { beachPier, beachShore, farmLanding, boardwalks, lagoonHalfWidth, lagoonPier, shoreline } from './geography';
@@ -21,7 +21,7 @@ import { datePalm } from './regional';
 import { gull } from './seaLife';
 import { windowFrame } from './windowFrame';
 import { tools } from '../../world/render/drawingTools';
-import { harvestAisle, harvestWalks, farmStalls, orchardRows, orchardTrees, farmSections } from "./reservePlan";
+import { marshGull, marshSpans, marshRoutes, harvestAisle, harvestWalks, farmStalls, orchardRows, orchardTrees, farmSections } from "./reservePlan";
 import { riverBands,produceWalk,millWalks,millFields,millRotor,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,tideBridges,bayPalms,bayPalmBounds,lagoonLights,deltaFences,villaBeds,villaGate,farmLights,deltaBays,bayStems,bayRoutes,bayLights,wakePoint,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
@@ -30,6 +30,15 @@ function edge(c:C,path:Path2D,bands:[number,string][]){
     c.strokeStyle=hue;c.lineWidth=w;c.stroke(path);
   }
 }
+// Use the rail post pitch for the lights on both banks and over water.
+const railBays=(length:number)=>Math.max(1,Math.round(length/16));
+const marshLamps=marshSpans.flatMap(({x,top,bottom})=>{
+  const count=railBays(bottom-top);
+  return [0,3,count-3,count].flatMap(i=>[-1,1].map(d=>({
+    u:x+d*(deckRadius(true)-1),y:top+(bottom-top)*i/count,d,wet:i>0&&i<count,
+  })));
+});
+
 export function bridge(c:C,[x,y,u,v]:readonly number[]){
   c.save();
   c.translate(x,y);
@@ -69,7 +78,7 @@ export function bridge(c:C,[x,y,u,v]:readonly number[]){
     c.fillStyle='#644236';
     for(const side of [3-w,w-4])c.fillRect(i+pitch*.45,side,.8,.85);
   }
-  const bays=Math.max(1,Math.round(span/16));
+  const bays=railBays(span);
   for(const side of [1-w,w-1]){
     c.fillStyle='#683c33';c.fillRect(0,side-1,span,2);
     c.fillStyle='#ffcf80';c.fillRect(0,side-1,span,.8);
@@ -335,7 +344,7 @@ export function* buildDelta(){
   // Stop both ends inside the through path at the bend.
   // Only the orchard approach needs a new gravel stroke. The parallel
   // counter lane and its short connections share the timber apron.
-  const paths=deltaTrails.filter(p=>!bayRoutes.includes(p) && !harvestWalks.includes(p)).map(p=>{
+  const paths=deltaTrails.filter(p=>!bayRoutes.includes(p) && !marshRoutes.includes(p) && !harvestWalks.includes(p)).map(p=>{
     // Let the shoulder narrow inside the main trail before the turn.
     // The second walking column stays inside the gravel throughout.
     if(p===produceWalk)return [...p.slice(0,-4),p.at(-4)!,p[1]];
@@ -348,10 +357,12 @@ export function* buildDelta(){
   // The final crown clearance below still checks every new segment.
   const scatter=trailPath([...paths,...bayStems,...seats]);
   paths.push(harvestWalks[0]);
+  for(const {x,from,to} of marshSpans)paths.push([x,from,x,to]);
   const walk=trailPath([...paths,...bayStems,...seats]);
   // These decks are painted after the delta canopy. Reserve the actual
   // span plus the piles and the outer shadow, including the farm crossing.
   const borders=new Path2D();
+  for(const {x,top,bottom} of marshSpans)borders.rect(...deckBounds([x,top,x,bottom],3));
   for(const {x,y} of deltaBays)borders.rect(x-21,y-19,42,28);
   for(const [left,y,right] of tideBridges){
     // Include the signal caps, raised leaves and curved foot approaches.
@@ -421,6 +432,8 @@ export function* buildDelta(){
   c.save();c.beginPath();c.rect(0,600,700,1100);c.rect(700,773,360,925);c.rect(1060,600,1820,1100);c.clip();
   const openings=new Path2D();openings.rect(0,600,2880,1084);
   for(const [left,y,right] of tideBridges)openings.rect((left+right)/2-38,y-17,76,34);
+  // Remove both gravel shoulders and their shadow beneath each span.
+  for(const {x,top,bottom} of marshSpans)openings.rect(x-12,top,24,bottom-top);
   openings.rect(826,fairway.north,60,fairway.south-fairway.north);
   c.clip(openings,"evenodd");
   c.beginPath();c.rect(0,600,marinaSeam,1084);c.clip();
@@ -469,7 +482,12 @@ export function* buildDelta(){
       c.lineWidth=39;
       if(c.isPointInStroke(scatter,px,py)||c.isPointInStroke(scatter,px,py-54))continue;
       c.lineWidth=24;
-      if(c.isPointInStroke(water,px,py)){reed(c,a,b,6+random()*7);continue;}
+      if(c.isPointInStroke(water,px,py)){
+        const height=6+random()*7;
+        if(!marshSpans.some(s=>Math.abs(a-s.x)<18 && b>s.top-12 && b<s.bottom+20))
+          reed(c,a,b,height);
+        continue;
+      }
       c.lineWidth=38;
       const palm=c.isPointInStroke(land,px,py);
       if(random()<(palm?.33:.44)+.28*Math.sin(a/52+b/26))continue;
@@ -520,6 +538,12 @@ export function* buildDelta(){
       c.fillStyle='#336e54';c.beginPath();c.ellipse(u,v,3,2,0,0,7);c.fill();
       c.fillStyle=i%4?'#98c256':'#ffb0ac';c.fillRect(u-1,v-2,3,2);
     }
+  }
+  for(const {x,top,bottom} of marshSpans)bridge(c,[x,top,x,bottom]);
+  for(const {u,y} of marshLamps){
+    c.fillStyle='#192940';c.fillRect(u-1.6,y-2,3.2,4);
+    c.fillStyle='#ffcb70';c.fillRect(u-1,y-1.5,2,2);
+    c.fillStyle='#fffbcc';c.fillRect(u-.7,y-1.3,1,1.4);
   }
   // Continue the boardwalk over the opaque sand and grass of this tile.
   // Fit a stone abutment to the deck and narrow it inside the gravel.
@@ -580,8 +604,26 @@ export function reserveLife(c:C,t:number,north:boolean,night:number){
     c.restore();
   }else{
     orchardLife(c,t,night);
+    c.save();
+    for(const {u,y,d,wet} of marshLamps){
+      c.globalAlpha=1;
+      lamp(c,u,y-1,12,night*.92);
+      if(!wet)continue;
+      for(let i=0;i<6;i++){
+        const wave=Math.sin(t*2.7+i*1.6+y);
+        c.globalAlpha=(.44+.21*wave)*(1-i/6);
+        c.fillStyle=night>.4?'#ffe292':'#afe5db';
+        c.fillRect(u+d*(4.5+.55*i+wave),y-2+i*1.6,d*(2.5+wave),.7);
+      }
+    }
+    c.restore();
     for(const [x,y] of mills)turnMill(c,x,y,t,night);
-    for(let i=0;i<5;i++)gull(c,1750+Math.cos(.13*t)*222+19*i,1312+64*Math.sin(t*.26)+i*8,t*7+i,.78);
+    for(let i=0;i<5;i++){
+      const {x,y,heading}=marshGull(t,i);
+      c.save();c.translate(x,y);c.rotate(heading);
+      gull(c,0,0,t*7+i,.71);
+      c.restore();
+    }
     for(const [a,b] of deltaLights)trailLantern(c,a,b,night);
   }
   if(!north)for(let pool=0;pool<lagoonCircuits.length;pool++){

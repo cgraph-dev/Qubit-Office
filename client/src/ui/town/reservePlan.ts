@@ -15,7 +15,23 @@ export const deltaShore=[
   'M750 816 H812 Q844 816 844 788 V764 H892 V788 Q892 816 924 816 H984 C983 845 915 849 870 849 C810 849 770 846 750 816Z',
   resortBank+' L2496 626 V856 L2744 970 Q2872 1048 2856 1164 Q2912 1260 2784 1340 L2692 1378 '+saltReturn+'Z',
 ];
-export const reedIslets=[[360,1348],[508,1284],[1936,1316],[2136,1292],[2192,1384]] as const;
+// Three walk columns share a single timber surface. Leave at least one
+// full lily radius between each palm and the outside of the rail.
+export const marshSpans=[
+  {x:388,from:1220,top:1244,bottom:1432,to:1472},
+  {x:1972,from:1184,top:1236,bottom:1388,to:1480},
+] as const;
+export const marshRoutes=marshSpans.flatMap(({x,from,to})=>
+  [-4,0,4].map(dx=>[x,from,x+dx,from,x+dx,to,x,to]));
+// Keep the circling formation between the north path and the tall palms.
+// The sign of the tangent turns the sprites with the flock on each bend.
+export function marshGull(t:number,i:number){
+  const phase=t*.22;
+  const x=marshSpans[1].x+96+76*Math.cos(phase)+i*19;
+  const y=1213+9*Math.sin(phase)+Math.abs(i-2)*4;
+  return {x,y,heading:Math.atan2(9*Math.cos(phase),-76*Math.sin(phase))};
+}
+export const reedIslets=[[340,1348],[508,1284],[1924,1316],[2136,1292],[2192,1384]] as const;
 export const lagoonCircuits=[
   {x:442,y:1358,rx:35,ry:20,speed:.34},
   {x:2036,y:1312,rx:43,ry:23,speed:-.28},
@@ -100,7 +116,7 @@ export const gardenLamps=gardenLandings.flatMap(x=>[x-14,x+14].map(u=>[u,gardenE
 export const gardenBorders=[
   [2504,2560,1074],[2576,2620,1074],[2636,2692,1074],[2708,2744,1074],
 ] as const;
-export const lagoonLights=[...gardenLamps,[2664,1286],[2696,1286],[418,1008],[446,1008],[320,1211],[484,1458],[398,1458]];
+export const lagoonLights=[...gardenLamps,[2664,1286],[2696,1286],[418,1008],[446,1008],[320,1211],[484,1458],[404,1458],[2056,1158],[2104,1158],[1956,1212],[1988,1212],[1956,1436],[1988,1436]];
 // Keep the lookout off the through lane. The return column shares its pad.
 export const channelSeat=[2296,1168] as const;
 // Keep the reservation order stable when moving a seat off the trail.
@@ -109,6 +125,7 @@ export const deltaBays=[
   ...lagoonSeats.map(([x,y])=>[x,y,y+20,4]),
   [900,1440,1472,4],[1344,1188,1216,4],[1392,1492,1520,4],
   [1920,1452,1480,4],[...channelSeat,1184,4],[2680,1292,1312,4],
+  [444,1452,1472,4],[2080,1156,1184,4],
 ].map(([x,y,lane,offset])=>({
   x,y,lane,offset,
   route:[x-offset,lane,x-offset,y,x+offset,y,x+offset,lane,x,lane,x,y],
@@ -123,7 +140,9 @@ export const villaGate={axis:2016,half:11,start:949,end:981};
 export const villaBeds=[
   [1884,1960],[1986,2002],[2030,2068],[2092,2166],
 ] as const;
-export const deltaFences=[...lagoonRails,...gardenBorders,[890,940,1180],[1280,1324,1380],[1380,1424,1380]] as const;
+export const deltaFences=[...lagoonRails,...gardenBorders,
+  [412,426,1455],[462,476,1455],[2036,2050,1159],[2110,2130,1159],
+  [1960,1998,1027],[2034,2072,1027],[890,940,1180],[1280,1324,1380],[1380,1424,1380]] as const;
 
 // Connect the protected riding strip to the farm walk at both ends.
 // The east-west orchard crossing remains a walking transfer.
@@ -140,6 +159,7 @@ export const deltaTrails=[
   farmRide,
   ...millWalks,
   ...harvestWalks,
+  ...marshRoutes,
   ...bayRoutes,
   [920,1472,orchardLane.from,orchardLane.y,orchardLane.to,orchardLane.y,1080,1472],
   // Two ways round the orchard from the lighthouse down to the lagoon.
@@ -149,7 +169,7 @@ export const deltaTrails=[
   [gardenLandings[0],1040,gardenLandings[0],1280,2344,1280],[gardenLandings[1],1040,gardenLandings[1],1256,2680,1312,2480,1280],
   [2016,1184,2344,1184],
   [1792,1352,1464,1352,1464,1216,1344,1216,1248,1240,928,1240,868,1300,868,1472,920,1472,1040,1472,1248,1472,1392,1520,1464,1480,1464,1352],
-  [868,1352,656,1352,656,1216,576,1184,360,1224,232,1224,184,1304,216,1416,304,1472,592,1472,656,1424,656,1352],
+  [868,1352,656,1352,656,1216,576,1184,388,1220,360,1224,232,1224,184,1304,216,1416,304,1472,592,1472,656,1424,656,1352],
   [1248,1472,1248,1240],[1080,1472,1080,1452,1084,1452,1084,1472],
   [lagoonPier[2],lagoonFork,508,1044,664,1088,868,1088,1032,1088,1256,1068,1464,1144,1464,1216],
   [1464,1144,1632,1216,1840,1184],

@@ -7,7 +7,7 @@ const out=process.env.CITY_FRAMES||'/tmp/harbor-bays';
 const touch=process.argv.includes('--touch');
 const drawer=touch||process.argv.includes('--drawer');
 const delta=process.argv.includes('--delta');
-const count=delta?16:drawer||process.argv.includes('--pairs')?12:6;
+const count=delta?20:drawer||process.argv.includes('--pairs')?12:6;
 const probe=`
 if(!window.bayTrial && idle.size>=${count}){
   const ids=[...idle.keys()].filter(id=>!rides.passengers.has(id)&&!returning(id)).slice(0,${count});
@@ -94,8 +94,10 @@ window.bayTrial?.extend();
       const marker='const rosterChanged =';
       assert(src.includes(marker));
       const source=delta?"import {deltaBays} from './reservePlan';const harborBays=deltaBays.map(({x,y,lane})=>[x,y,x,lane]);\n":"import {harborBays} from './soundPlan';\n";
+      const draw=/c\.drawImage\(sprite\.canvas,\s*x\s*-\s*sprite\.ax,\s*y\s*-\s*sprite\.ay\);/;
+      assert(draw.test(src),'Missing seated sprite draw call');
       return source+src.replace(marker,probe+marker)
-        .replace("c.drawImage(sprite.canvas, x - sprite.ax","window.bayTrial?.painted.set(id,{x,y});c.drawImage(sprite.canvas, x - sprite.ax")
+        .replace(draw,"window.bayTrial?.painted.set(id,{x,y});$&")
         .replace("visible.clear();","visible.clear();window.bayTrial?.painted.clear();")
         .replace("publishVisitors(idle);","if(draw)window.bayTrial?.measure();publishVisitors(idle);")
         // Isolate timed departure measurements from the separate drawer run.
@@ -122,8 +124,9 @@ window.bayTrial?.extend();
       const seated=await snapshot('seated');
       assert.equal(new Set(seated.map(p=>p.id)).size,count);
       if(delta){
-        for(let i=0;i<8;i++){
-          const a=seated[i],b=seated[i+8];
+        const pairs=count/2;
+        for(let i=0;i<pairs;i++){
+          const a=seated[i],b=seated[i+pairs];
           assert.equal(a.available,'none');
           assert.equal(b.x-a.x,16);
           assert.equal(a.y,b.y);
@@ -139,12 +142,12 @@ window.bayTrial?.extend();
         console.log('departure gaps',JSON.stringify(gaps));
         for(const gap of gaps)assert(gap.frames>0&&gap.min>=16);
         // Reverse the first pair to catch stale side ownership after release.
-        const index=await page.evaluate(()=>{
+        const index=await page.evaluate(second=>{
           window.bayTrial.aim(0);
-          return window.bayTrial.rebook(8);
-        });
+          return window.bayTrial.rebook(second);
+        },pairs);
         const button=page.locator('[data-bench="'+index+'"]');
-        await page.waitForFunction(()=>window.bayTrial.state()[8].arrived);
+        await page.waitForFunction(second=>window.bayTrial.state()[second].arrived,pairs);
         assert.equal(await button.getAttribute('data-available'),'right');
         await button.hover();
         assert(await button.evaluate(b=>parseFloat(getComputedStyle(b,"::after").left)>b.clientWidth/2));
@@ -165,7 +168,7 @@ window.bayTrial?.extend();
         await page.waitForFunction(()=>window.bayTrial.state()[0].arrived);
         const again=await snapshot('rebooked');
         assert.equal(again[0].side,1);
-        assert.equal(again[8].side,-1);
+        assert.equal(again[pairs].side,-1);
         assert.equal(await button.getAttribute('aria-disabled'),'true');
         await page.locator('.town-map').screenshot({path:out+'/full.png'});
         assert.deepEqual(errors,[]);
