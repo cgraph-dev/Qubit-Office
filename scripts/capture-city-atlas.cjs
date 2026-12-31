@@ -204,7 +204,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['marketRun',585,774,1.35],['quayRun',1438,750,1.3],['basinRun',1272,812,1.44],
           ['farmSpan',856,908,1.56],['lagoonSpanWest',432,908,1.56],['crossBay',740,904,.48],
           ['midwayLights',309,-75,1.65],['midwaySign',336,-61,4],['shoreCrew',1743,861,4],['seaRider',614,831,3],
-          ['westRun',0,903,1],['vacantBath',868,785,2],['grounds',2712,540,1.05],['portalStands',3296,-124,2.1],
+          ['westRun',0,903,1],['marketWestPool',790,795,4],['marketEastPool',938,795,4],['vacantBath',868,785,2],['grounds',2712,540,1.05],['portalStands',3296,-124,2.1],
           ['swingGate',370,-68,4],['boardingLight',338,-38,3],['fairLight',309,-60,1.8],['terraceGardenLight',1192,325,2.5],
           ['cottageGardenLight',709,-36,2.6],['fairWest',222,-72,3],
           ['readingDepth',3414,626,2.4],['quayDepth',2696,311,2.5],
@@ -532,7 +532,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
               }
             }
             if(name==='seaRider'||name==='shoreCrew'){
-              const moments=name==='seaRider'?[0,3.65,7.3,10.96]:[.7,6.6,8.7,10];
+              const moments=name==='seaRider'?[0,3.65,7.3,10.96]:[.7,6.6,8.7,10,10.8];
               for(const second of moments){
                 c.reset();paint(name==='seaRider'?592:x,y,second,'none',hour,z);
                 frames[name+'-'+second+'-'+label]=canvas.toDataURL();

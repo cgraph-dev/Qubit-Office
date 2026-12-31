@@ -1,3 +1,4 @@
+import { fishingBay } from './geography';
 import { model } from './harborFleet';
 
 // Keep the old lap time and swept area. Measure distance on the water
@@ -30,7 +31,7 @@ export function wakePair(t:number,f:number){
   });
 }
 
-export const fishingSpot={x:1746,y:866};
+export const fishingSpot={x:fishingBay.west+6,y:(fishingBay.north+fishingBay.south)/2};
 const smooth=(t:number)=>{
   const u=Math.max(0,Math.min(1,t));
   return u*u*(3-2*u);

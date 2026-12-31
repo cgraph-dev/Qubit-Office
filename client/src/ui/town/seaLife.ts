@@ -25,10 +25,25 @@ export const dockBuoys = [
 
 export const buoys=[...channelBuoys,...dockBuoys] as const;
 
-export function marker(c: C, x: number, y: number, t: number) {
+export function marker(c: C, x: number, y: number, t: number, night=0) {
   const phase = 2 * t + x;
   c.save();
   c.translate(x, y + 1.4 * Math.sin(phase));
+  const flash = Math.max(0, Math.cos(t * 3 + x)) ** 8;
+  c.save();
+  for(let j=0;j<2;j++){
+    const f=(t*.56+x*.17+j/2)%1;
+    c.beginPath();c.ellipse(0,1,7+4*f,2+3*f,0,0,Math.PI*2);
+    c.strokeStyle='#c2fbff';c.lineWidth=.55;c.globalAlpha=.72*(1-f);c.stroke();
+  }
+  for(let i=0;i<6;i++){
+    c.globalAlpha=(1-i/6)*(.35+night*.44);
+    c.fillStyle=i%2?'#951d35':'#fff3cc';
+    c.fillRect(-4+i*.5+Math.sin(4*t+i),3+i,8-i,1);
+    c.globalAlpha=night*(.3+.7*flash)*(1-i/6);
+    c.fillStyle='#ffcb54';c.fillRect(Math.sin(6*t+i),3+i,2,.75);
+  }
+  c.restore();
   c.fillStyle = '#10547599';
   c.beginPath();
   c.ellipse(1, 2, 8, 2.5, 0, 0, Math.PI * 2);
@@ -50,7 +65,6 @@ export function marker(c: C, x: number, y: number, t: number) {
   }
   c.fillStyle = '#ffcb95';
   c.fillRect(-4, -5, 2, 3);
-  const flash = Math.max(0, Math.cos(t * 3 + x)) ** 8;
   c.fillStyle = '#ffaa4344';
   c.beginPath();
   c.arc(0, -12, 6 * flash, 0, Math.PI * 2);

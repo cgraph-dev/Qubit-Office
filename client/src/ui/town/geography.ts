@@ -62,6 +62,8 @@ export const wetPosts=lagoonPosts.filter(y=>y<fairway.north-5);
 export function isLagoonPier(x:number,y:number,u:number,v:number){
   return x===lagoonPier[0] && y===lagoonPier[1] && u===lagoonPier[2] && v===lagoonPier[3];
 }
+export const estatePier=[1752,728,1752,944] as const;
+export const fishingBay={west:estatePier[0]-22,east:estatePier[0]-6,north:854,south:878};
 export const boardwalks = [
   [...lagoonPier],
   [508, 632, 508, 700],
@@ -71,7 +73,7 @@ export const boardwalks = [
   [456, lighthouseSeat[1], ...lighthouseSeat],
   [lighthouseBase[0], lighthouseSeat[1], lighthouseBase[0], lighthouseBase[1] + 20],
   ...ferryDecks.map(deck => deck.span),
-  [1752, 728, 1752, 944],
+  [...estatePier],
   [1752, 944, 1844, 944],
   [quayWalks[0],quayHeader,quayWalks[1],quayHeader],
   [quayPassage.x,quayPassage.landing,quayPassage.x,quayHeader],

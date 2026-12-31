@@ -14,6 +14,7 @@ import { coconut } from './palm';
 import { ledge } from '../../art/town/roofForms';
 import { dockBuoys, marker } from './seaLife';
 import {crew, skiAt, fishingSpot} from './outdoorCrew';
+import { fishingPlatform, marketPools, fishingWater } from './pierLife';
 import {paintSki,paintAngler} from './bayVisitors';
 import { ferryDecks, quayWalks, berthSide, freightBays, berthMarkers, quayPassage, quayHeader, quayEnd, cranes, cab, cargoStacks, freightAt, freightEnd, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
 import { streetDoor } from './automaticDoor';
@@ -22,7 +23,7 @@ import { masonry } from './materials';
 import { receivingBay, transferAt } from './dispatch';
 import { asphalt, sidewalkStone } from './streetMaterials';
 import { crossing } from './yacht';
-import { beachPier, cityHeight, cityWidth } from './geography';
+import { estatePier, fishingBay, beachPier, cityHeight, cityWidth } from './geography';
 import { streetProp } from './streetProps';
 type C = CanvasRenderingContext2D;
 const ink = '#192a49',
@@ -582,6 +583,8 @@ function bayLife(c: C, t: number, active:ReadonlySet<string>|undefined,night:num
     }
   }
 
+  if(visible(870,795,140,22))marketPools(c,t,night);
+  if(visible(fishingSpot.x,fishingSpot.y,48,48))fishingWater(c,t);
   const ski=skiAt(t);
   if((!active||active.has(crew[6].id))&&visible(ski.x,ski.y,62,46))paintSki(c,t,night);
   if((!active||active.has(crew[7].id))&&visible(fishingSpot.x,fishingSpot.y,52,48))paintAngler(c,t,night);
@@ -596,7 +599,7 @@ export function sea(c: C, t: number, active?:ReadonlySet<string>,night=0) {
     bayLife(c, t,active,night);
     crossing(c, t,night);
     quayLife(c, t);
-    for (const [x,y] of dockBuoys) marker(c,x,y,t);
+    for (const [x,y] of dockBuoys) marker(c,x,y,t,night);
   }
   for (let i = 0; i < 15; i++) {
     const x = 532 + Math.cos(i * 2.1) * 12,
@@ -876,6 +879,7 @@ function ferryPier(c: C, deck: typeof ferryDecks[number]) {
 }
 
 export function pier(c: C, x: number, y: number, endX: number, endY: number) {
+  const isEstate=x===estatePier[0] && endX===x && y===estatePier[1];
   const deck = x===endX && ferryDecks.find(d=>d.x===x && d.span[1]===y && d.span[3]===endY);
   if (deck) return ferryPier(c, deck);
   c.save();
@@ -931,6 +935,7 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
   for (let i = 0; i <= len; i += 16)
     for (const k of [-edge, edge]) {
       // Leave both ends and the transfer points clear of mooring posts.
+      if(isEstate && k>0 && y+i>=fishingBay.north-2 && y+i<=fishingBay.south+2)continue;
       if (!clearOfJoint(x+(endX-x)*i/len,y+(endY-y)*i/len)) continue;
       if(x===endX && endY>y && !freeMarinaEdge(x,y+i,-Math.sign(k)))continue;
       if(finger && (i===0 || i===len || (water && Math.sign(k)===water)))continue;
@@ -951,4 +956,5 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
       }
     }
   c.restore();
+  if(isEstate)fishingPlatform(c);
 }

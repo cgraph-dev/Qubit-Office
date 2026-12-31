@@ -292,7 +292,7 @@ export function harborFleet(c: C, t: number,night=0) {
   function paintMarkers(until:number){
     while(nextMarker<channelBuoys.length && channelBuoys[nextMarker][1]<=until){
       const [x,y]=channelBuoys[nextMarker++];
-      marker(c,x,y,t);
+      marker(c,x,y,t,night);
     }
   }
   for(const {route,x,y,angle,speed} of boats){

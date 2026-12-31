@@ -38,6 +38,16 @@ export function paintSki(c:C,t:number,night:number){
   }
   // The waterline stays level while the layered chines and seat bob.
   deck(hull,-2,'#0e395c88');
+  c.save();
+  // Broken bands of hull colour along the camera-facing chine.
+  for(let i=0;i<11;i++){
+    const [u,v]=at(-11+2*i,heading>0?4:-4);
+    const jitter=Math.sin(t*5+i*2);
+    c.globalAlpha=.38+.1*jitter;
+    box(u+jitter-1,v+2,2.8,1.3,'#ff5537');
+    box(u-jitter-.7,v+4,2,.75,foam);
+  }
+  c.restore();
   for(const [i,col] of [ink,'#a32a48','#ff5942',foam,ink].entries())deck(hull,i,col);
   deck([[-11,-4],[7,-4],[13,0],[7,4],[-11,4]],4.1,'#ed4b32');
   const [lx,ly]=at(11,0,0);
@@ -83,6 +93,20 @@ export function paintAngler(c:C,t:number,night:number){
     box(-3,4,6,2,gold);box(-3,6,2,1,gold);box(1,6,2,1,gold);
     c.restore();
   }
+  // Splash starts as the released fish reaches the surface.
+  if(beat>=10.45 && beat<11.85){
+    const f=(beat-10.45)/1.4;
+    c.save();c.globalAlpha=1-f;
+    c.beginPath();c.ellipse(-19,water,2+9*f,1+4*f,0,0,Math.PI*2);
+    c.lineWidth=.85;c.strokeStyle=foam;c.stroke();
+    if(f<.5)for(let j=-2;j<=2;j++){
+      box(-19+j*(1+5*f),water-(9-Math.abs(j)*2)*Math.sin(f*Math.PI*2),1,1.5,foam);
+    }
+    c.restore();
+  }
+  oval(0,1.2,5,1.8,'#251d385e');
+  box(-2.2,-2.5,5.5,3.8,ink);box(-1,-2,3.4,2.4,'#236a74');
+  box(-3,-3,7,1.4,gold);
   seatedResident(c,7,0,0,t,'left');
   c.beginPath();c.moveTo(-2,-7);c.quadraticCurveTo(-14,tipY-1,tipX,tipY);
   c.strokeStyle=ink;c.lineWidth=1.6;c.stroke();

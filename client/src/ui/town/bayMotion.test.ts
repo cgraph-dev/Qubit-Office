@@ -33,3 +33,48 @@ it('casts, waits for a bite, reels in and releases at the waterline before repea
     prev=p;
   }
 });
+
+it('keeps fishing gear off the walkway and out of the fleet for a full tide',async()=>{
+  const {fishingBay,estatePier}=await import('./geography');
+  const {fishingSpot}=await import('./bayMotion');
+  const {tideCycle,sailings,sailingAt,model,outline}=await import('./harborFleet');
+  expect(fishingBay.east).toBe(estatePier[0]-6);
+  expect(fishingSpot.x-5).toBeGreaterThan(fishingBay.west);
+  expect(fishingSpot.x+5).toBeLessThan(fishingBay.east);
+  let westernCast=Infinity,easternHull=-Infinity;
+  for(let i=0;i<tideCycle*30;i++){
+    const t=i/30;
+    westernCast=Math.min(westernCast,fishingSpot.x+castAt(t).x-11);
+    for(const route of sailings){
+      const p=sailingAt(route,t);
+      const at=model(p.angle);
+      for(const [u,v] of outline)easternHull=Math.max(easternHull,p.x+at(u,v)[0]*route.scale);
+    }
+  }
+  expect(westernCast-easternHull).toBeGreaterThan(2);
+});
+
+it('keeps both shoals inside clear water on either side of the farm landing',async()=>{
+  const {shoalPoint,shoals}=await import('./pierLife');
+  const {beachPier,beachShore}=await import('./geography');
+  for(const [index,pool] of shoals.entries()){
+    for(let i=0;i<5;i++)for(let tick=0;tick<600;tick++){
+      const {x,y}=shoalPoint(pool,i,tick/30);
+      if(x<(index?907:755)||x>(index?968:829)||y<beachShore+13||y>beachPier-13)
+        throw Error('Fish outside pool '+index+' at '+x+','+y);
+    }
+  }
+});
+
+it('separates the fish even on the tight returns at the ends of the market pools',async()=>{
+  const {shoalPoint,shoals}=await import('./pierLife');
+  for(const pool of shoals){
+    let gap=Infinity;
+    for(let i=0;i<1200;i++){
+      const fish=Array.from({length:5},(_,j)=>shoalPoint(pool,j,i/60));
+      for(const [j,p] of fish.entries())for(const q of fish.slice(j+1))
+        gap=Math.min(gap,Math.hypot(p.x-q.x,p.y-q.y));
+    }
+    expect(gap).toBeGreaterThan(8);
+  }
+});
