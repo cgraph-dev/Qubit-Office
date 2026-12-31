@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- No porto oeste, os barcos passam com mais espaço entre si. A margem deixou de cobrir as cabines, e as gaivotas agora voam sobre as enseadas.
 - Agora dá para seguir oito tripulantes nas rotas do porto oeste. A fumaça acompanha a saída das chaminés, e as duas pontes ganharam luzes com reflexos na água.
 - Agora dá para seguir Nela na travessia de passageiros e Boris no iate costeiro. As pontes móveis ganharam luzes nas pontas, e os reflexos dos barcos ficam dentro da água.
 - Agora dá para selecionar e seguir os oito visitantes que pilotam os barcos no porto ao sul. Os veleiros içam as velas em mar aberto e as recolhem antes de atracar.
