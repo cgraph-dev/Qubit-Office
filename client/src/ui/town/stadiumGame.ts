@@ -1,3 +1,4 @@
+import { paintCrowd } from './stadiumCrowd';
 import { trackNames } from '../../../../shared/residents';
 import { crew } from './outdoorCrew';
 import { arena, goalMouth, scorePanel, trackWorkout } from './nationalStadium';
@@ -95,7 +96,7 @@ function playAt(now:number,sides:readonly number[],seed:number){
   const lift=(pattern===1?17:6)*Math.sin(Math.PI*pass)+
     14*Math.sin(Math.PI*shot)+6*Math.sin(Math.PI*recoil)+22*Math.sin(Math.PI*restart);
   return {players,keepers,playTime:now,score,ball,lift,owner,live:true,
-    event:phase>=impact&&phase<10.5?result:'',
+    reactionTime:phase-impact,event:phase>=impact&&phase<10.5?result:'',
     seconds:Math.ceil(rounds*period-now%(rounds*period))};
 }
 
@@ -150,11 +151,12 @@ export function stadiumGame(){
     remember(now);
     seats.delete(id);origins.delete(side);start=now;seed=Math.floor(now);
   }
-  function paint(c:CanvasRenderingContext2D,now:number,idle:Map<string,AgentInfo>,feet:Map<string,Point>,scale:number,workout=trackResidents(now)){
+  function paint(c:CanvasRenderingContext2D,now:number,idle:Map<string,AgentInfo>,feet:Map<string,Point>,scale:number,workout=trackResidents(now),visitorSeat?:number){
     const view=c.getTransform();
     if((centre.x-820)*view.a+view.e>c.canvas.width||(centre.x+820)*view.a+view.e<0||
        (centre.y-500)*view.d+view.f>c.canvas.height||(centre.y+520)*view.d+view.f<0)return;
     const frame=seats.size?current(now):exhibitionAt(now);
+    paintCrowd(c,frame,visitorSeat);
     c.save();
     // Use the same character proportions as the footballers and keep
     // the foot pivot on the lane, independent of the canvas pitch.

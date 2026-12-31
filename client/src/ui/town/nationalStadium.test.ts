@@ -481,3 +481,36 @@ it('keeps runners on dedicated lanes across repeated laps',()=>{
     }
   }
 });
+
+import {supporters,clearsVisitor,cheers} from './stadiumCrowd';
+
+it('keeps the visitor visible in every seat among depth-sorted home and away fans',()=>{
+  expect(supporters.length).toBeGreaterThan(180);
+  expect(new Set(supporters.map(f=>f.number)).size).toBe(supporters.length);
+  for(const [i,fan] of supporters.entries()){
+    expect([fan.x,fan.y]).toEqual(grandstand[fan.number-1].bench);
+    if(i)expect(fan.y).toBeGreaterThanOrEqual(supporters[i-1].y);
+    expect(clearsVisitor(fan,undefined)).toBe(true);
+    expect(clearsVisitor(fan,fan.number)).toBe(false);
+  }
+  for(const seat of grandstand){
+    expect(supporters.some(f=>clearsVisitor(f,seat.number)&&
+      Math.hypot(f.x-seat.bench[0],f.y-seat.bench[1])<20)).toBe(false);
+  }
+});
+
+it('cues just the scoring or defending stand after impact, then returns everyone to their seats',()=>{
+  const results=new Set<string>();
+  for(let n=0;n<36;n++){
+    const frame=exhibitionAt(n*12+9.2);
+    results.add(frame.event);
+    const side=frame.event==='goal'?frame.owner:frame.event==='save'?1-frame.owner:-1;
+    expect(supporters.filter(f=>cheers(f,frame))).toEqual(supporters.filter(f=>f.side===side));
+    for(const t of [8.49,10.51]){
+      const quiet=exhibitionAt(n*12+t);
+      expect(supporters.some(f=>cheers(f,quiet))).toBe(false);
+    }
+  }
+  expect(results).toContain('goal');
+  expect(results).toContain('save');
+});

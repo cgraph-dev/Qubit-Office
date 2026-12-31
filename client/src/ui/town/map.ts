@@ -2559,7 +2559,7 @@ export function cityMap(
     if(!seat?.stadium)viewedSeat=undefined;
     if(draw && !classic){
       const workout=trackResidents(clock,regular.outdoor);
-      matchScore=stadium.paint(c,clock,idle,activeFeet,streetScale,workout) ?? '';
+      matchScore=stadium.paint(c,clock,idle,activeFeet,streetScale,workout,seat?.stadium) ?? '';
       for(const [id,p] of activeFeet)describe(id,tr('Jogando futebol')+' · '+matchScore,p.x,p.y-36/pitch);
       // Register off-camera positions as well, so portrait search can
       // start tracking a runner from anywhere in the city.
