@@ -851,7 +851,12 @@
   box-shadow: inset 1px 1px #fff8cc, 1px 1px #382037;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .town:not(:has(.town-reduce:checked)) .town-terrain button[data-place]:is(:hover,:focus-visible,[data-outside],[data-visitor]) .town-place-caption::before {
+  /* Unseen occupancy markers otherwise animate even on transparent plates. */
+  .town:not(:has(.town-reduce:checked)) .town-map:not(.camera-moving)
+  :is(.town-terrain button[data-place]:is(:hover,:focus-visible),
+      .town-terrain.labels button[data-place]:not(.caption-hidden):is([data-outside],[data-visitor]),
+      .town-terrain:not(.close-up) button[data-place="tower"]:is([data-outside],[data-visitor]))
+  .town-place-caption::before {
     animation: town-beacon 2.2s ease-in-out infinite;
   }
 }

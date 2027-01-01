@@ -612,6 +612,8 @@ export function sea(c: C, t: number, active?:ReadonlySet<string>,night=0) {
     quayLife(c, t);
     for (const [x,y] of dockBuoys) marker(c,x,y,t,night);
   }
+  if (view.e+550*view.a>=0 && view.e+516*view.a<c.canvas.width &&
+      view.f+346*view.d>=0 && view.f+302*view.d<c.canvas.height)
   for (let i = 0; i < 15; i++) {
     const x = 532 + Math.cos(i * 2.1) * 12,
       y = 332 + Math.sin(i * 2.1) * 7,
@@ -620,6 +622,8 @@ export function sea(c: C, t: number, active?:ReadonlySet<string>,night=0) {
   }
   if(view.e+130*view.a>=0 && view.e+12*view.a<c.canvas.width &&
      view.f+250*view.d>=0 && view.f+78*view.d<c.canvas.height && view.a>.55) riverCurrent(c,t);
+  if (view.e+68*view.a>=0 && view.e+36*view.a<c.canvas.width &&
+      view.f+246*view.d>=0 && view.f+210*view.d<c.canvas.height)
   for (let j = 0; j < 9; j++)
     r(40 + ((j * 7) % 21), 215 + ((j * 9) % 25) + 2 * Math.sin(t * 2 + j), 5, 1, '#96e9f4');
   // The two falling ribbons alone make hundreds of draws per frame. Use

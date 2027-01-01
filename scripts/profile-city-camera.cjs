@@ -119,6 +119,19 @@ const assert = require('node:assert/strict');
         await page.waitForTimeout(65);
       }
       await page.waitForTimeout(300);
+      // Return to the exact pointer origin with a final step below the drag
+      // threshold. The activation dead zone must not swallow that last step.
+      const grid=map.locator('.town-terrain');
+      const start=await grid.boundingBox();
+      await page.mouse.move(x,y);
+      await page.mouse.down();
+      await page.mouse.move(x-40,y-20);
+      await page.mouse.move(x-4,y-2);
+      await page.mouse.move(x,y);
+      await page.mouse.up();
+      await page.waitForTimeout(300);
+      const end=await grid.boundingBox();
+      assert.ok(Math.hypot(start.x-end.x,start.y-end.y)<1,'drag failed to return to origin');
       const samples=await page.evaluate(()=>window.gridErrors);
       assert.ok(samples.some(s=>s.live) && samples.at(-1)?.live===false);
       const max=Math.max(...samples.map(s=>s.error));

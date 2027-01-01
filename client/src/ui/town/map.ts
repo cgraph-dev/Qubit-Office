@@ -703,6 +703,22 @@ export function cityMap(
   let previewUntil = 0, gestureUntil = 0;
   let lastRaster = -Infinity;
   let gridScale = 1;
+  if (!classic) Object.assign(canvas.style, {
+    position: 'absolute', left: '0', top: '0', transformOrigin: '0 0',
+  });
+  // An input sample and the next raster often share the same projection.
+  // Publish a single CSS transform, including when the ratio is exactly 1.
+  let gridX = NaN, gridY = NaN, gridRatio = NaN;
+  function projectGrid() {
+    const ratio = scale / gridScale;
+    if (gridX !== ox || gridY !== oy || gridRatio !== ratio) {
+      world.style.transform = `translate(${ox}px,${oy}px)` + (ratio === 1 ? '' : ` scale(${ratio})`);
+      gridX = ox;
+      gridY = oy;
+      gridRatio = ratio;
+    }
+    return ratio;
+  }
   let inputBounds: DOMRect | undefined;
   // Scale the existing hit grid and canvas as a single layer. Reflowing
   // every percentage-positioned site for each wheel event stalls input.
@@ -756,7 +772,7 @@ export function cityMap(
       gestureUntil = performance.now() + 105;
       previewUntil = Math.min(gestureUntil, lastRaster + 14);
       const k = scale / painted.scale;
-      world.style.transform = `translate(${ox}px,${oy}px) scale(${scale/gridScale})`;
+      projectGrid();
       const dx = ox - painted.ox*k, dy = oy - painted.oy*k;
       const covered = dx <= 0 && dy <= 0 && dx + w*k >= w && dy + h*k >= h;
       fringe.style.visibility = covered ? 'hidden' : '';
@@ -764,7 +780,7 @@ export function cityMap(
         const f = scale / overviewFrame.scale;
         fringe.style.transform = `translate(${ox - overviewFrame.ox*f}px,${oy - overviewFrame.oy*f}px) scale(${f})`;
       }
-      map.classList.add('camera-moving');
+      if (!map.classList.contains('camera-moving')) map.classList.add('camera-moving');
       return;
     }
     previewUntil = 0;
@@ -796,21 +812,16 @@ export function cityMap(
       world.style.height = height * groundY + 'px';
       world.classList.toggle('close-up', scale >= 0.78);
     }
-    const ratio = scale / gridScale;
-    world.style.transform = `translate(${ox}px,${oy}px)` + (ratio === 1 ? '' : ` scale(${ratio})`);
+    const ratio = projectGrid();
     if (!classic) {
-      viewWidth = w;
-      viewHeight = h;
-      sizeCanvas();
-      Object.assign(canvas.style, {
-        position: 'absolute',
-        left: '0',
-        top: '0',
-        transformOrigin: '0 0',
-        transform: `scale(${1/ratio}) translate(${-ox}px,${-oy}px)`,
-        width: w + 'px',
-        height: h + 'px',
-      });
+      if (viewWidth !== w || viewHeight !== h || !canvas.style.width) {
+        viewWidth = w;
+        viewHeight = h;
+        sizeCanvas();
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+      }
+      canvas.style.transform = `scale(${1/ratio}) translate(${-ox}px,${-oy}px)`;
       projectCamera();
     }
   }
@@ -1137,7 +1148,8 @@ export function cityMap(
     if (!drag) return;
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y;
-    if (Math.hypot(dx, dy) > 5) {
+    // The threshold starts a drag. Once captured, track the last five pixels too.
+    if (moved || Math.hypot(dx, dy) > 5) {
       cancelHold();
       moved = true;
       if (follow.value) follow.value = '';
@@ -2261,10 +2273,9 @@ export function cityMap(
     closures=next;
     dirty=true;
   },true);
-  // Setting font on the live canvas after positioning agent pins forces a
-  // document style flush. Measure and rasterize on detached surfaces instead.
+  // Measure on a detached context. Draw text directly at the current
+  // camera scale, without uploading a separate canvas for every name.
   const metrics = document.createElement('canvas').getContext('2d')!;
-  const nameTiles = new Map<string, HTMLCanvasElement>();
   const homeGates=new Map<number,{x:number;y:number;id:string}>();
   if(!classic)for(const gate of localAddresses){
     for(const u of [gate.x-7,gate.x+7])for(const v of [gate.y-2,gate.y+12])
@@ -2272,30 +2283,12 @@ export function cityMap(
   }
   const captionFont = 'bold 11px system-ui';
   const captionWidths = new Map<string, number>();
-  function labelText(text: string, width: number, speaking: boolean) {
-    const key = Number(speaking) + text;
-    let tile = nameTiles.get(key);
-    if (!tile) {
-      tile = document.createElement('canvas');
-      tile.width = Math.ceil(width * 2);
-      tile.height = 32;
-      const ink = tile.getContext('2d')!;
-      ink.scale(2,2);
-      ink.font = captionFont;
-      ink.textAlign = 'center';
-      ink.fillStyle = speaking ? '#ffda88' : '#9dffe5';
-      ink.fillText(text, width/2, 11, width-14);
-      if (nameTiles.size >= 256) nameTiles.delete(nameTiles.keys().next().value!);
-      nameTiles.set(key,tile);
-    }
-    return tile;
-  }
+  metrics.font = captionFont;
   function captionWidth(text: string) {
     const cached = captionWidths.get(text);
     if (cached !== undefined) return cached;
-    metrics.font = captionFont;
     const width = Math.min(160, metrics.measureText(text).width + 16);
-    if (captionWidths.size >= 256) captionWidths.clear();
+    if (captionWidths.size >= 256) captionWidths.delete(captionWidths.keys().next().value!);
     captionWidths.set(text, width);
     return width;
   }
@@ -2977,6 +2970,15 @@ export function cityMap(
     // Keep boarding labels in the same screen-space layout as the people
     // at the stop. Zooming should never enlarge a rider's name over the road.
     function caption(text: string, x: number, y: number, accent: boolean, alpha = 1, side = 0, lane?:StreetCaption['lane']) {
+      if (alpha <= 0) return;
+      if (!lane) {
+        // Include side-offset tags, the 160-unit width cap and all four rows.
+        const unit = labelScale * scale;
+        const px = ox + x * scale;
+        const py = oy + y * groundY - 32 * streetScale * scale;
+        const reach = 2 + (side ? 160 : 80) * unit;
+        if (px < -reach || px > viewWidth + reach || py < 0 || py > viewHeight + 64 * unit + 2) return;
+      }
       const width = captionWidth(text);
       const labelX = x / labelScale + side * Math.max(0, width / 2 - 7);
       const anchor = (y * pitch - 32 * streetScale) / labelScale - 16;
@@ -3014,7 +3016,7 @@ export function cityMap(
         const left = ox + x * scale, bottom = oy + y * groundY;
         if (left < 0 || bottom < 0 || left > viewWidth || bottom > viewHeight ||
             (pin.dataset.skipper==='fleet' && underDeck(x,y))) {
-          hidePin(pin, true);
+          if (!deferPins) hidePin(pin, true);
           return false;
         }
         if (deferPins) return true;
@@ -3027,7 +3029,8 @@ export function cityMap(
         // access and the portrait even when its transparent target overlaps.
         const blocked = (scale < .78 ? protectedPoints : doors).some(([a, b]) =>
           Math.abs(a-x)*scale < w/2 + 2 && Math.abs((b-y)*groundY + (aboard?0:h/2)) < h/2 + 2);
-        pin.style.pointerEvents = blocked ? 'none' : '';
+        const events = blocked ? 'none' : '';
+        if(pin.style.pointerEvents !== events) pin.style.pointerEvents = events;
         hidePin(pin, false);
         // Only the invisible hit target is snapped. Keep the actor and
         // speech anchors on the continuous simulation coordinates.
@@ -3788,7 +3791,10 @@ export function cityMap(
     const captions = layoutCaptions(pendingCaptions, exclusions, ox, oy, scale * labelScale, viewWidth, viewHeight);
     c.save();
     c.scale(labelScale, labelScale / pitch);
-    c.imageSmoothingEnabled = true;
+    if (captions.length) {
+      c.font = captionFont;
+      c.textAlign = 'center';
+    }
     for (const box of captions) {
       c.globalAlpha = box.alpha;
       const left = box.x-box.width/2;
@@ -3812,8 +3818,7 @@ export function cityMap(
       }
       c.fillStyle=box.speaking?'#ffda88':'#9dffe5';
       c.fillRect(left+4,box.y+5,3,5);
-      const label = labelText(box.text,box.width,!!box.speaking);
-      c.drawImage(label,left+3,box.y,label.width/2,16);
+      c.fillText(box.text,box.x+3,box.y+11,box.width-14);
     }
     c.restore();
     dialogue.paint(captions, scale * labelScale, exclusions);

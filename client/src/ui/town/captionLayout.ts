@@ -21,6 +21,7 @@ export function layoutCaptions(requests: StreetCaption[], obstacles: Pick<DOMRec
       const left = ox + (x - width / 2) * unit - 1;
       const right = ox + (x + width / 2) * unit + 1;
       const top = oy + y * unit;
+      if (right < 0 || left > viewportWidth || top > viewportHeight + 1) return false;
       if (top < 1 || (lane && (left < 0 || right > viewportWidth || top + 16 * unit > viewportHeight))) return false;
       if (obstacles.some(r => right > r.left && left < r.right &&
         top + 16 * unit > r.top && top - 1 < r.bottom)) return false;

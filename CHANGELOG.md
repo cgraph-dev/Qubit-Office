@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Arrastar o mapa de volta ao ponto inicial recupera os últimos cinco pixels. Nomes, marcadores e partículas fora da tela exigem menos trabalho.
 - Cada equipamento mágico da mochila lança um feitiço PixelFX próprio, com luz, fragmentos temporários e som de impacto. O chicote de fita continua disponível.
 - O mapa reaproveita o texto das etiquetas dos agentes para evitar recalcular o estilo da página a cada quadro.
 - O editor reúne novas peças, cores HEX e prévia em movimento. A mochila guarda equipamentos e efeitos visuais locais.

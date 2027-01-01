@@ -48,3 +48,13 @@ it('keeps bridge names in the viewport when the outer lane is at the edge',()=>{
   expect(label.x).toBe(name.x);
   expect(label.pointer).toBeUndefined();
 });
+
+it('skips distant labels while keeping edge pixels and the last available row',()=>{
+  const visible=(x:number,y:number)=>layoutCaptions([{...name,x,y}],[],0,0,1,100,100);
+  expect(visible(-22,40)).toHaveLength(0);
+  expect(visible(122,40)).toHaveLength(0);
+  expect(visible(40,150)).toHaveLength(0);
+  expect(visible(-19,40)).toHaveLength(1);
+  expect(visible(119,40)).toHaveLength(1);
+  expect(visible(40,147)[0]?.y).toBe(99);
+});
