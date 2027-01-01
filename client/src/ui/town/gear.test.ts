@@ -209,3 +209,16 @@ it('reserves the pupil and speaking lip anchors through face and accessory chang
     }
   }
 });
+
+it('retains the cut below a cap from behind',()=>{
+  const base=cityAppearance(42,{parts:{accessory:'cap'}});
+  for(const n of [1,2,3,4] as const){
+    const cuts=new Set<string>();
+    for(const style of ['short','spiky','side_part','bun'] as const){
+      const appearance={...base,hairStyle:`${style}_${n}` as const};
+      const {buf}=renderCharacter({appearance,dir:'up',pose:'stand',frame:0});
+      cuts.add(buf.crop(5,11,14,7).data.join(','));
+    }
+    expect(cuts.size).toBe(4);
+  }
+});

@@ -28,6 +28,22 @@ const rolls=[
   ['.hh.','haad','dhad','.dd.','.gg.'],
 ];
 
+// Seven columns from temple to centre, mirrored around the neck. Profiles
+// run from the ear to the back of the skull. Longer locks hang over this cut.
+const napes:Record<string,number[][]>={
+  short:[[9,10,11,11,12,12,12],[9,9,10,11,11,11,11],[10,11,11,12,12,13,14],[9,10,11,12,11,12,12]],
+  spiky:[[10,12,10,13,11,12,14],[9,11,10,12,11,13,11],[10,11,13,11,12,14,12],[9,10,9,11,10,12,13]],
+  side_part:[[10,11,12,13,13,13,13],[9,10,10,11,12,12,12],[10,10,11,12,13,14,14],[9,10,10,11,11,12,11]],
+  bun:[[9,10,11,12,12,12,11],[9,9,10,11,12,12,13],[9,10,11,11,12,11,11],[10,11,12,12,11,11,10]],
+};
+const profiles:Record<string,number[]>={
+  short:[9,9,10,11,12,12,11], spiky:[9,10,9,12,11,13,10],
+  side_part:[9,9,10,12,13,13,12], bun:[9,9,10,11,12,11,10],
+  ponytail:[9,9,10,11,11,10,9], pigtails:[9,10,11,12,11,11,10],
+};
+const undercut=[9,10,11,12,12,12,12];
+const behindEar=[9,9,10,12,13,13,12];
+
 export function coiffure(b:PixelBuf,name:string,n:number,x:number,y:number,h:Ramp,
   side:boolean,back:boolean,sway:number,layer:'front'|'back',covered:boolean){
   const cut=cuts[name]?.[n-1];
@@ -47,10 +63,12 @@ export function coiffure(b:PixelBuf,name:string,n:number,x:number,y:number,h:Ram
 
   if(layer==='front'){
     const [top,hem]=cut.split('/');
+    const nape=napes[name]?.[n-1]??undercut;
+    const profile=profiles[name]??behindEar;
     for(let i=0;i<14;i++){
       const u=side?Math.min(13,i+2):back?13-i:i;
       const edge=covered?5:side&&i>10?Number(top[i]):Number(top[u]);
-      const length=back?13-Math.floor(Math.abs(6-i)/4):side&&i>=7?i<10?9:13:Number(hem[u]);
+      const length=back?nape[Math.min(i,13-i)]:side&&i>=7?profile[i-7]:Number(hem[u]);
       for(let j=edge;j<=length;j++){
         const cord=(u+Math.floor((length-j)/(n===3?2:4)))%5;
         const shade=j===length?0:j===edge?3:j===length-1||cord===0?1:
@@ -87,7 +105,7 @@ export function coiffure(b:PixelBuf,name:string,n:number,x:number,y:number,h:Ram
     return;
   }
   const single=name==='ponytail';
-  const roots=side?[12]:single?[back?7:n===2||n===4?1:12]:[1,12];
+  const roots=side?[12]:single?[back?[7,5,8,6][n-1]:n===2||n===4?1:12]:[1,12];
   for(const root of roots){
     const sign=root<7?-1:1;
     const start=covered?7:[5,8,4,6][n-1];

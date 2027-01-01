@@ -197,19 +197,18 @@ export class AppearanceFields {
     const prev=h('button',{type:'button',text:'‹',attrs:{'aria-label':tr('Anterior')}});
     const next=h('button',{type:'button',text:'›',attrs:{'aria-label':tr('Próximo')}});
     const view=h('div',{class:'studio-gallery'},grid,h('div',{class:'studio-pages'},prev,count,next));
-    const facial=['hairStyle','eyeStyle','skinDetail','facialHair','accessory'].includes(key);
     const comparison=['eyeStyle','facialHair','skinDetail','accessory'].includes(key);
     const currentView=()=>{
       const direction=directions[this.direction];
       // The rear view has no facial features to compare.
-      return this.detail||(facial&&direction==='up')?'detail':direction;
+      return this.detail||(comparison&&direction==='up')?'detail':direction;
     };
     const modes=[
       ['down',tr('De frente')],['left',tr('Esquerda')],['right',tr('Direita')],['up',tr('Costas')],['detail',tr('Detalhe')],
     ] as const;
     const switcher=h('div',{class:'studio-views',role:'group',attrs:{'aria-label':tr('Prévia do personagem')}});
     for(const [mode,label] of modes){
-      if(facial&&mode==='up')continue;
+      if(comparison&&mode==='up')continue;
       switcher.append(h('button',{type:'button',text:label,attrs:{'data-view':mode},on:{click:()=>{
         this.detail=mode==='detail';
         if(mode!=='detail'){
@@ -237,8 +236,8 @@ export class AppearanceFields {
         const canvas=h('canvas',{attrs:{'aria-hidden':'true'}});
         const appearance={...a,[key]:option.value};
         const mode=option.disabled?'detail':currentView();
-        const portraitHeight=comparison?66:facial?88:102;
-        canvas.width=facial?96:72;
+        const portraitHeight=comparison?66:102;
+        canvas.width=comparison?96:72;
         canvas.height=portraitHeight;
         const ctx=canvas.getContext('2d');
         const item=key==='accessory';
@@ -276,13 +275,13 @@ export class AppearanceFields {
           ctx.imageSmoothingEnabled=false;
           const render=()=>{
             const sprite=characterSprite({appearance,dir:mode,
-              pose:facial?'stand':this.pose,frame:facial?0:this.frame});
+              pose:comparison?'stand':this.pose,frame:comparison?0:this.frame});
             ctx.clearRect(0,0,canvas.width,portraitHeight);
             const width=comparison?72:canvas.width;
-            ctx.drawImage(sprite.canvas,0,0,24,facial?22:34,(canvas.width-width)/2,0,width,portraitHeight);
+            ctx.drawImage(sprite.canvas,0,0,24,comparison?22:34,(canvas.width-width)/2,0,width,portraitHeight);
           };
           render();
-          if(!facial)frames.push(render);
+          if(!comparison)frames.push(render);
         }
         const tile=h('button',{type:'button',title:option.text,attrs:{'aria-pressed':String(option.selected)}},
           canvas,inset,h('span',{text:styleLabel(key,option.value)}));
