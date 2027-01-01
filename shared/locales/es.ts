@@ -48,6 +48,8 @@ export const ES: Readonly<Record<string, string>> = {
   "Plumas de luz": "Plumas de luz",
   "Trovão": "Trueno",
   "Flor vital": "Flor vital",
+  "Salvar conjunto {0}": "Guardar conjunto {0}",
+  "B abre a mochila. Use 1–4 para equipar um conjunto.": "B abre la mochila. Pulsa 1–4 para equipar un conjunto.",
   "Companheiro padrão": "Compañero predeterminado",
   "Use Ctrl direito ou clique com o botão direito para agir.": "Pulsa Ctrl derecho o haz clic derecho para usar tu objeto.",
   "Mecha": "Mechón",

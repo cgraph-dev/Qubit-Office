@@ -48,6 +48,8 @@ export const FR: Readonly<Record<string, string>> = {
   "Plumas de luz": "Plumes de lumière",
   "Trovão": "Tonnerre",
   "Flor vital": "Fleur de vie",
+  "Salvar conjunto {0}": "Enregistrer la tenue {0}",
+  "B abre a mochila. Use 1–4 para equipar um conjunto.": "B ouvre le sac. Appuyez sur 1–4 pour équiper une tenue.",
   "Companheiro padrão": "Compagnon par défaut",
   "Use Ctrl direito ou clique com o botão direito para agir.": "Appuyez sur Ctrl droit ou faites un clic droit pour utiliser votre objet.",
   "Mecha": "Mèche",

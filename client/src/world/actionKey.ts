@@ -9,3 +9,14 @@ export function actionKey(e:KeyboardEvent,cast:()=>void) {
   if(!e.repeat)cast();
   return true;
 }
+
+// Slot -1 opens the picker. Number shortcuts only claim a populated slot.
+export function gearKey(e:KeyboardEvent,select:(slot:number)=>boolean){
+  if(e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||e.defaultPrevented||e.isComposing||
+     (e.target instanceof Element && e.target.closest('input,textarea,select,[contenteditable=true]')))return false;
+  const slot=e.key.toLowerCase()==='b'?-1:/^[1-4]$/.test(e.key)?Number(e.key)-1:undefined;
+  if(slot===undefined||e.repeat||!select(slot))return false;
+  e.preventDefault();
+  e.stopPropagation();
+  return true;
+}

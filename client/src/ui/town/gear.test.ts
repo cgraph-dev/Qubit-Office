@@ -1,5 +1,5 @@
 import { expect,it } from 'vitest';
-import { equipment,readGear } from './gear';
+import { equipment,readGear,recallGear } from './gear';
 import { cityAppearance } from './cityAppearance';
 import { renderCharacter } from '../../art/character/render';
 import { editorOptions } from '../../art/character/appearance';
@@ -61,4 +61,19 @@ it('pairs each magic item with its own sheet and sound under social volume contr
     scheduler.configure(true,DEFAULT_SOUND_SETTINGS);
     expect(scheduler.decide(cue,i*2000+1000)).not.toBeNull();
   });
+});
+
+it('restores a complete quick set independently of current dyes and drops invalid slots',()=>{
+  const saved={index:10,pet:10,color:'#ace123'};
+  const state=readGear(JSON.stringify({index:2,slots:[saved,{...saved,pet:-1},{...saved,color:'blue'},{...saved,index:25},saved]}));
+  expect(state.slots).toEqual([saved,null,null,null]);
+  expect(recallGear(state,1)).toBe(false);
+  expect(state.index).toBe(2);
+  expect(recallGear(state,0)).toBe(true);
+  expect(state).toMatchObject({index:10,pet:10});
+  expect(state.dyes[10]).toBe(saved.color);
+  state.dyes[10]='#5599ff';
+  expect(state.slots[0]).toEqual(saved);
+  expect(readGear(JSON.stringify(state)).slots[0]).toEqual(saved);
+  expect(readGear('{"index":2}').slots).toEqual([null,null,null,null]);
 });

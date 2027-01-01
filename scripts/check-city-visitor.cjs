@@ -26,9 +26,13 @@ const assert = require('node:assert/strict');
     await editor.locator('.gear-open').click();
     const bag=p.locator('.gear-bag');
     assert.equal(await bag.locator('[data-gear]').count(),25);
+    await bag.locator('[data-gear="24"]').click();
+    await bag.locator('[data-pet="7"]').click();
+    await bag.locator('[data-save="1"]').click();
     await bag.locator('[data-pet="10"]').click();
     await bag.locator('[data-gear="10"]').click();
     await bag.locator('input[aria-label=HEX]').fill('#ee0099');
+    await bag.locator('[data-save="0"]').click();
     await bag.locator('.ui-btn--primary').click();
     await editor.locator('.ui-char__name').fill('Rin');
     const swatch = editor.locator('.ui-char__swatch[aria-checked=false]').first();
@@ -64,7 +68,7 @@ const assert = require('node:assert/strict');
       const proto = CanvasRenderingContext2D.prototype;
       const image=proto.drawImage;
       proto.drawImage=function(src,...args){
-        if(src?.src?.includes('earth-spike-') && args.length===8 && (this.canvas.classList.contains('town-native')||this.canvas.id==='world'))window.effect=true;
+        if(src?.src?.includes(window.expectedSpell??'earth-spike-') && args.length===8 && (this.canvas.classList.contains('town-native')||this.canvas.id==='world'))window.effect=true;
         return image.call(this,src,...args);
       };
       const draw = proto.fillText;
@@ -75,6 +79,15 @@ const assert = require('node:assert/strict');
       };
     });
     await pin.focus();
+    await p.keyboard.press('2');
+    await p.keyboard.press('b');
+    await bag.waitFor();
+    assert.equal(await bag.locator('[data-gear][aria-pressed=true]').getAttribute('data-gear'),'24');
+    assert.equal(await bag.locator('[data-pet][aria-pressed=true]').getAttribute('data-pet'),'7');
+    if(process.env.CITY_FRAMES)await bag.screenshot({path:process.env.CITY_FRAMES+'/sets.png'});
+    await p.keyboard.press('Escape');
+    await bag.waitFor({state:'detached'});
+    await p.keyboard.press('1');
     await p.keyboard.press('ControlRight');
     await p.locator('.town-map[data-gesture=gear]').waitFor();
     const room = p.locator('canvas.town-native');
@@ -89,6 +102,18 @@ const assert = require('node:assert/strict');
       await p.waitForFunction(() => window.lastRin !== null);
       // Let the arrival lift release the visitor before testing lateral movement.
       await p.waitForTimeout(2000);
+      if(venue==='tower'||venue==='hall'){
+        await p.keyboard.press('b');
+        await bag.waitFor();
+        await bag.locator('[data-load="1"]').click();
+        await p.evaluate(()=>{window.expectedSpell='healing-bloom-';window.effect=false});
+        await bag.locator('.ui-btn--primary').click();
+        await p.waitForFunction(()=>window.effect);
+        assert(await surface.evaluate(el=>document.activeElement===el));
+        await p.keyboard.press('1');
+        await p.evaluate(()=>window.expectedSpell='earth-spike-');
+        await p.waitForTimeout(1200);
+      }
       for(const ctrl of [true,false]){
         await p.evaluate(()=>window.effect=false);
         if(ctrl)await p.keyboard.press('ControlRight');

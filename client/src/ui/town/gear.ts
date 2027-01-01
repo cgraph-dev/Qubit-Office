@@ -1,3 +1,4 @@
+import {characterSprite, type appearanceFromSeed} from '../../art';
 import { familiars, familiar } from './familiars';
 import { spellSeconds } from '../../audio/spells';
 import { paintSpell, spellSheet } from './spells';
@@ -40,13 +41,35 @@ export const equipment = [
   ...kinds.flatMap((name,kind)=>sets.map((set,tier)=>({kind,name:name+' · '+set,color:colors[tier],tier}))),
   ...['Sylva','Aero','Volta','Flora'].map((name,tier)=>({name,kind:5,tier,color:['#81d858','#fff1cf','#66ceff','#ff91bc'][tier]})),
 ];
+type Look=ReturnType<typeof appearanceFromSeed>;
+type SetChoice={index:number;pet:number;color:string};
+const colorCode=/^#[a-f0-9]{6}$/i;
+const validItem=(i:number)=>Number.isInteger(i)&&i>=0&&i<equipment.length;
+const validPet=(i:number)=>Number.isInteger(i)&&i>=0&&i<familiars.length;
 export function readGear(value:string|null) {
+  const state={pet:0,index:0,dyes:equipment.map(item=>item.color),slots:Array<SetChoice|null>(4).fill(null)};
   try {
-    const {index,dyes,pet}=JSON.parse(value??'{}');
-    if(Number.isInteger(index)&&index>=0&&index<equipment.length)
-      return { pet:Number.isInteger(pet)&&pet>0&&pet<familiars.length?Number(pet):0, index:index as number, dyes:equipment.map((g,i)=>typeof dyes?.[i]==='string'&&/^#[a-f0-9]{6}$/i.test(dyes[i])?dyes[i]:g.color) };
+    const {index,dyes,pet,slots}=JSON.parse(value??'{}');
+    if(!validItem(index))return state;
+    state.index=index;
+    if(validPet(pet))state.pet=pet;
+    state.dyes=state.dyes.map((fallback,i)=>typeof dyes?.[i]==='string'&&colorCode.test(dyes[i])?dyes[i]:fallback);
+    state.slots=state.slots.map((_,i)=>{
+      const set=slots?.[i];
+      return set && validItem(set.index) && validPet(set.pet) && typeof set.color==='string' && colorCode.test(set.color)
+        ? {index:set.index,pet:set.pet,color:set.color} : null;
+    });
   } catch { /* Invalid local preference. */ }
-  return {pet:0,index:0,dyes:equipment.map(item=>item.color)};
+  return state;
+}
+type GearState=ReturnType<typeof readGear>;
+export function recallGear(state:GearState,slot:number){
+  const set=state.slots[slot];
+  if(!set)return false;
+  state.index=set.index;
+  state.pet=set.pet;
+  state.dyes[set.index]=set.color;
+  return true;
 }
 
 type C=CanvasRenderingContext2D;
@@ -131,27 +154,27 @@ export function gearEffect(c:C,index:number,color:string,from:Point,to:Point,pit
   c.restore();
 }
 
-export function gearBag(isDemo:()=>boolean,use:()=>void,quiet:()=>boolean) {
-  const key=()=>'qubit-city.gear.v1.'+(isDemo()?'demo':'local');
-  const memory=new Map<string,ReturnType<typeof readGear>>();
-  function current(){
-    const scope=key();
-    let state=memory.get(scope);
-    if(!state){
-      try {state=readGear(localStorage.getItem(scope))} catch {state=readGear(null)}
-      memory.set(scope,state);
-      spellSheet(state.index);
-    }
-    return state;
+// A bag belongs to a storage scope. HQ may keep it after the map is disposed,
+// so it must not capture the outdoor renderer or the editor dialog.
+export function gearBag(scope:string) {
+  let state:GearState;
+  try {state=readGear(localStorage.getItem(scope))} catch {state=readGear(null)}
+  spellSheet(state.index);
+  function persist(){
+    try {localStorage.setItem(scope,JSON.stringify(state));return true}
+    catch {return false}
   }
   function selected(){
-    const state=current();
     return {pet:state.pet,index:state.index,color:state.dyes[state.index]};
   }
-  function button(){
-    const open=h('button',{class:'ui-btn gear-open',type:'button',text:'▣ '+tr('Mochila')});
-    open.onclick=()=>{
-      const state=current(),scope=key();
+  function recall(slot:number){
+    if(!recallGear(state,slot))return false;
+    spellSheet(state.index);
+    persist();
+    return true;
+  }
+  function show(look:Look,quiet:boolean,use:()=>void,onChange?:()=>void){
+      if(document.querySelector('dialog.gear-bag[open]'))return;
       const dlg=h('dialog',{class:'town-character gear-bag',attrs:{'aria-label':tr('Mochila')}});
       const spells=spellNames();
       const grid=h('div',{class:'gear-grid'});
@@ -167,11 +190,14 @@ export function gearBag(isDemo:()=>boolean,use:()=>void,quiet:()=>boolean) {
       function demonstrate(){
         cancelAnimationFrame(frame);
         const start=performance.now();
-        const reduced=quiet() || matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const reduced=quiet || matchMedia('(prefers-reduced-motion: reduce)').matches;
         const draw=(now:number)=>{
           const age=Math.max(0,(now-start)/1000);
           const rest=reduced || age>=(state.index ? spellSeconds : .54);
           paint.clearRect(0,0,preview.width,preview.height);
+          const sprite=characterSprite({appearance:look,dir:'right',pose:'stand',frame:0});
+          paint.imageSmoothingEnabled=false;
+          paint.drawImage(sprite.canvas,48-sprite.ax,118-sprite.ay);
           gearEffect(paint,state.index,state.dyes[state.index],{x:48,y:118},{x:96,y:115},1,
             rest ? (state.index ? .38 : .21) : age, reduced);
           familiar(paint,state.pet,23,122,age,reduced,age);
@@ -202,11 +228,28 @@ export function gearBag(isDemo:()=>boolean,use:()=>void,quiet:()=>boolean) {
         pets.append(choice);
         return choice;
       });
+      const slots=h('div',{class:'gear-sets'});
+      const sets=state.slots.map((_,i)=>{
+        const load=h('button',{type:'button',attrs:{'data-load':String(i)}});
+        const save=h('button',{type:'button',text:tr('Salvar'),attrs:{'data-save':String(i),'aria-label':tr('Salvar conjunto {0}',[i+1])}});
+        load.onclick=()=>{if(recallGear(state,i))refresh(true)};
+        save.onclick=()=>{state.slots[i]=selected();refresh(true)};
+        slots.append(h('div',{},load,save));
+        return load;
+      });
       function refresh(save:boolean){
+        sets.forEach((btn,i)=>{
+          const set=state.slots[i];
+          btn.disabled=!set;
+          btn.textContent=(i+1)+' · '+(set?equipment[set.index].name:'—');
+          btn.title=set?(familiars[set.pet][0]||tr('Companheiro padrão'))+' · '+set.color:'';
+          btn.style.borderLeftColor=set?.color??'';
+          btn.setAttribute('aria-pressed',String(!!set&&set.index===state.index&&set.pet===state.pet&&set.color===state.dyes[state.index]));
+        });
         choices.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===state.pet)));
         demonstrate();
-        let temporary=false;
-        if(save)try{localStorage.setItem(scope,JSON.stringify(state))}catch{temporary=true}
+        const temporary=save&&!persist();
+        if(save)onChange?.();
         status.textContent=(spells[state.index-1] ?? equipment[state.index].name)+(temporary?' · '+tr('Somente nesta sessão'):'');
         hex.value=dye.value=state.dyes[state.index];
         cards.forEach(({card,icon},i)=>{
@@ -224,14 +267,18 @@ export function gearBag(isDemo:()=>boolean,use:()=>void,quiet:()=>boolean) {
       const play=h('button',{type:'button',class:'ui-btn ui-btn--primary',text:tr('Usar')});
       play.onclick=()=>{dlg.close();use()};
       dlg.append(h('section',{class:'ui-char'},h('strong',{text:tr('Mochila')},preview),
-        h('div',{class:'studio-color'},status,dye,hex),pets,grid,
+        h('div',{class:'studio-color'},status,dye,hex),h('p',{text:tr('B abre a mochila. Use 1–4 para equipar um conjunto.')}),slots,pets,grid,
         h('p',{text:tr('Use Ctrl direito ou clique com o botão direito para agir.')}),
         h('div',{class:'ui-char__actions'},play,close)));
       dlg.onclose=()=>{cancelAnimationFrame(frame);dlg.remove()};
       dlg.onkeydown=e=>e.stopPropagation();
       refresh(false);document.body.append(dlg);dlg.showModal();
-    };
-    return open;
   }
-  return {button,selected};
+  return {show,selected,recall};
+}
+
+export function gearButton(show:()=>void){
+  const open=h('button',{class:'ui-btn gear-open',type:'button',text:'▣ '+tr('Mochila')+' · B'});
+  open.onclick=show;
+  return open;
 }

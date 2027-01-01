@@ -1,5 +1,5 @@
 import { actionTarget, paintedFeet } from './actionTarget';
-import { actionKey } from './actionKey';
+import { actionKey, gearKey } from './actionKey';
 import type { CityActions } from './api';
 
 import {actionAt} from './layout/venueActions';
@@ -688,7 +688,10 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     wake();
   }
   const onAction=(e:KeyboardEvent)=>{
-    if(actions && sim.visitor && !covered && !suspended)actionKey(e,()=>cast());
+    if(!actions || !sim.visitor || covered || suspended || playback)return;
+    const equipped=actions;
+    const use=()=>{if(actions===equipped)cast()};
+    if(!actionKey(e,use))gearKey(e,slot=>equipped.gear(slot,reducedMotion(),use));
   };
   canvas.addEventListener('keydown',onAction);
   const onContextMenu = (e: MouseEvent) => {

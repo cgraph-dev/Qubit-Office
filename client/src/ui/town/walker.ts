@@ -1,4 +1,4 @@
-import { actionKey } from '../../world/actionKey';
+import { actionKey, gearKey } from '../../world/actionKey';
 import type { CityActions } from '../../world/api';
 import { tears } from '../../art/town/gesture';
 import {ribbonWhip,swingPoint} from '../../art/town/gesture';
@@ -75,6 +75,10 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
   }
   stage.addEventListener('keydown', (e) => {
     if(actionKey(e,()=>cast()))return;
+    const equipped=actions;
+    if(equipped && gearKey(e,slot=>equipped.gear(slot,reduced.checked,()=>{
+      if(actions===equipped)cast();
+    })))return;
     const delta = directions[e.key.length === 1 ? e.key.toLowerCase() : e.key];
     if (!delta || e.ctrlKey || e.metaKey || e.altKey || !appearance) return;
     e.preventDefault();

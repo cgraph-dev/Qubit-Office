@@ -1,4 +1,4 @@
-import { actionKey } from '../../world/actionKey';
+import { actionKey, gearKey } from '../../world/actionKey';
 import { familiar } from './familiars';
 import { cityActions } from './cityActions';
 import { spellCue, spellSeconds } from '../../audio/spells';
@@ -89,7 +89,7 @@ import { programme, stayLength, venueSequence } from './venueLife';
 import { nextAddress, beachAt, volleyDuration } from './idle';
 import { repertoire } from './repertoire';
 import { wetFooting } from './airEffects';
-import { gearBag, gearEffect, handheld } from './gear';
+import { gearBag, gearButton, gearEffect, handheld } from './gear';
 import { visitorEditor } from './visitor';
 import { memorial } from './sanctuary';
 import { residences } from './residential';
@@ -1395,13 +1395,17 @@ export function cityMap(
   }
   syncResidents();
   const demoEnabled = () => !classic && (ctx.store.mock || !!ctx.store.liveSnapshot?.meta.demo);
-  const bag = gearBag(demoEnabled, () => {
-    const point={x:origin.x+40,y:origin.y};
-    gesture={start:performance.now(),from:{...origin},point,facade:false,call:'',reply:'',...bag.selected()};
-    dirty=true;
-    ctx.citySound?.(spellCue(gesture.index));
-  }, () => quiet.checked);
-  const visitor = visitorEditor(map, me.seed, bag.button());
+  const bags=new Map<string,ReturnType<typeof gearBag>>();
+  function bag(){
+    const scope='qubit-city.gear.v1.'+(demoEnabled()?'demo':'local');
+    let active=bags.get(scope);
+    if(!active){active=gearBag(scope);bags.set(scope,active)}
+    return active;
+  }
+  function showBag(){
+    bag().show(visitor.look,quiet.checked,castNearby,()=>{dirty=true});
+  }
+  const visitor = visitorEditor(map, me.seed, gearButton(showBag));
   function locateVisitor(id: string, track = ctx.world.getOptions().followSelected) {
     if (map.hidden || !parent.open || finishReturns) return;
     // Manual selection owns the camera until the next drag or tour.
@@ -1575,7 +1579,7 @@ export function cityMap(
     const point=id ? {...visible.get(id)!} : swingPoint(origin,click,pitch);
     const facade=!id && building &&
       Math.hypot(point.x-click.x,(point.y-click.y)*pitch-16)<1;
-    gesture = { id, start, from:{...origin},point,facade,...response,...bag.selected() };
+    gesture = { id, start, from:{...origin},point,facade,...response,...bag().selected() };
     dirty=true;
     map.dataset.gesture = gesture.index ? 'gear' : 'whip';
     ctx.citySound?.(spellCue(gesture.index));
@@ -1745,8 +1749,7 @@ export function cityMap(
     },
     true,
   );
-  const key = (e: KeyboardEvent) => {
-    if(!map.hidden && actionKey(e,()=>{
+  function castNearby(){
       let aim={x:origin.x+(me.dir==='left'?-40:me.dir==='right'?40:0),
         y:origin.y+((me.dir==='up'?-40:me.dir==='down'?40:0)-16)/pitch};
       let radius=48;
@@ -1755,7 +1758,14 @@ export function cityMap(
         if(distance<=radius){radius=distance;aim={x:point.x,y:point.y-15/pitch}}
       }
       castAt(aim);
-    }))return;
+  }
+  const key = (e: KeyboardEvent) => {
+    if(!map.hidden && (actionKey(e,castNearby)||gearKey(e,slot=>{
+      if(slot<0)showBag();
+      else if(!bag().recall(slot))return false;
+      dirty=true;
+      return true;
+    })))return;
     if (map.hidden || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey ||
         (e.target instanceof Element && (tools.contains(e.target) ||
           e.target.closest('input, textarea, select, [contenteditable=true]')))) return;
@@ -1874,7 +1884,7 @@ export function cityMap(
   }
   const neighbors = Object.entries(lots).filter(([id]) => !activities.includes(id));
   const unqueued = classic ? neighbors.map(([id]) => id) : [];
-  const inventory = classic ? undefined : relics(tools, demoEnabled, bag.button());
+  const inventory = classic ? undefined : relics(tools, demoEnabled, gearButton(showBag));
   const encounters = new Map<string, { demo: boolean }>();
   const demo = demoEnabled();
   const autoStart =
@@ -3609,7 +3619,7 @@ export function cityMap(
         }
         if (p !== me && !p.inside) paintStoryCargo(c, x, y, stories.cargo(id), delivery === 1 && !received, p.dir, p.walk, clock);
         if (p === me && !ride && (!gesture || beat>=(gesture.index?spellSeconds:.54)) && !resting && !trip && !p.inside && !outing) {
-          const item=bag.selected();
+          const item=bag().selected();
           if(item.index){
             c.save();
             const side=p.dir==='left'?-1:1;
@@ -3621,7 +3631,7 @@ export function cityMap(
           }
         }
         if (p === me) {
-          const pet=bag.selected().pet;
+          const pet=bag().selected().pet;
           if(pet){
             c.save();c.translate(x-18,y);c.scale(1,1/pitch);
             familiar(c,pet,0,0,clock,quiet.checked,beat);c.restore();
@@ -3949,7 +3959,7 @@ export function cityMap(
       ctx.citySound?.('waypoint');
       return riding?'bike':'walk';
     },
-    visitorIdentity: () => ({...visitor.identity(),actions:cityActions(bag.selected(),ctx)}),
+    visitorIdentity: () => ({...visitor.identity(),actions:cityActions(bag(),visitor.look,ctx)}),
     finishInOffice(done: () => void) {
       if (classic || quiet.checked || !crowd.size) return false;
       finishReturns = done;

@@ -12082,3 +12082,11 @@ dialog.town-character {
 dialog.town-character.gear-bag {width:min(670px,95vw)}
 .gear-bag .gear-pets {grid-template-columns:repeat(auto-fit,minmax(min(75px,100%),1fr));border-bottom:1px solid #554f77;padding-bottom:12px}
 .gear-bag .gear-pets canvas {width:60px}
+.gear-sets {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(136px,100%),1fr));gap:6px}
+.gear-sets>div {display:grid;grid-template-rows:1fr auto}
+.gear-sets button {font:600 11px/1.3 system-ui;border:1px solid #554f77;background:#292843;color:#ecdeff;padding:6px;cursor:pointer}
+.gear-sets button:first-child {border-left:4px solid #554f77;border-radius:6px 6px 0 0}
+.gear-sets button:last-child {color:#81e7d6;border-top:none;background:#19172b;border-radius:0 0 6px 6px}
+.gear-sets button:disabled {color:#a397b9;cursor:default}
+.gear-sets button[aria-pressed=true] {background:#433555;color:#ffdb91}
+.gear-sets button:enabled:hover {border-color:#81e7d6}
