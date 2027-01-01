@@ -26,7 +26,7 @@ export function gesture(action: Gesture, facing: Dir, phase: number) {
     case 'carry':
       pose = 'walk';
       held = 'box';
-      frame = beat % 4;
+      frame = (beat * 2) % 8;
       break;
     case 'turn':
       dir = directions[(directions.indexOf(facing) + Math.min(2, Math.floor(p * 3))) % 4];
@@ -34,7 +34,7 @@ export function gesture(action: Gesture, facing: Dir, phase: number) {
       break;
     case 'climb':
       pose = 'walk';
-      frame = beat % 4;
+      frame = (beat * 2) % 8;
       lift = p === 1 ? 0 : beat % 2;
       break;
     case 'waveBack':
@@ -63,7 +63,7 @@ export function gesture(action: Gesture, facing: Dir, phase: number) {
       step = Math.round(5 * Math.sin(2 * Math.PI * p));
       lift = Math.round(4 * Math.sin(2 * Math.PI * p) ** 2);
       pose = lift > 2 ? 'stretch' : step ? 'walk' : 'raise_hand';
-      frame = pose === 'walk' ? (step > 0 ? 1 : 3) : beat >> 2;
+      frame = pose === 'walk' ? (step > 0 ? 2 : 6) : beat >> 2;
       break;
   }
   return { pose, dir, held, frame, lift, step };

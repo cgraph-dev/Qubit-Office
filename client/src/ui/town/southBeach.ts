@@ -842,7 +842,7 @@ export function southBeachLife(c:C,t:number,night:number,outdoor?:ReadonlySet<st
     volleyball(c,age,beachPlayerScale,(u,v,pose,dir,_player,lean,groundY,slot)=>{
       const member=beachSquads[i][slot];
       const appearance=outdoor && !outdoor.has(member.id) ? member.reserve : member.look;
-      const s=characterSprite({appearance,pose,dir,frame:Math.floor(age*8)%4});
+      const s=characterSprite({appearance,pose,dir,frame:Math.floor(age*(pose==='walk'||pose==='run'?16:8))});
       c.save();
       c.translate(originX,originY);c.scale(1/scaleX,1);
       const px=(u-originX)*scaleX,py=groundY-originY;

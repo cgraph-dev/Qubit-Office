@@ -66,7 +66,10 @@ export function lounge(
   }
   c.save();
   c.translate(0, 160);
-  const cacheable = !stage && !presentation && !service;
+  // Occupied doors, brewing and chair poses are live, never bake them
+  // into the empty-room cache or overwrite them on a later visit.
+  const cacheable = !stage && !presentation && !service &&
+    step?.pose!=='private' && step?.pose!=='sit' && !(step?.pose==='use' && activity==='coffee');
   const backgroundKey = cacheable ? `${place}/${theme[1]}/${ground}/${wall}/${accent}` : '';
   const background = backgroundKey ? loungeBackgrounds.get(backgroundKey) : undefined;
   if (background) c.putImageData(background, 0, 160);

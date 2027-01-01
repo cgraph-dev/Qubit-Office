@@ -51,7 +51,7 @@ export function streetWindow(lot:(site:string)=>readonly number[]){
         const py=road?(front?top+h+22:top-4):top+(front?22:14);
         const dir=vertical?({up:'left',down:'right',left:'down',right:'up'} as const)[p.dir]:p.dir;
         const s=characterSprite({appearance:appearanceFromSeed(p.seed,{look:info?.look,parts:info?.parts,sub:info?.kind==='sub'}),
-          pose:p.walk?'walk':'stand',dir,frame:Math.floor(time*(p.walk?9:2))});
+          pose:p.walk?'walk':'stand',dir,frame:Math.floor(time*(p.walk?18:2))});
         c.fillStyle='#13203855';c.beginPath();c.ellipse(pos.x,py,8,3,0,0,Math.PI*2);c.fill();
         c.drawImage(s.canvas,Math.round(pos.x-s.ax),py-s.ay);
       }

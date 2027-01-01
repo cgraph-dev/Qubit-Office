@@ -18,12 +18,12 @@ for(const [row,key] of keys.entries()){
 }
 writeFileSync(root+'/styles.ppm',Buffer.concat([Buffer.from('P6\n'+w+' '+h+'\n255\n'),pixels]));
 const poses=['stand','walk','run','sit','sulk'] as const;
-const motion=Buffer.alloc(24*4*34*poses.length*3);
-for(const [row,pose] of poses.entries())for(let i=0;i<4;i++){
+const motion=Buffer.alloc(24*8*34*poses.length*3);
+for(const [row,pose] of poses.entries())for(let i=0;i<8;i++){
   const {buf:b}=renderCharacter({appearance:{...base,hairStyle:'wavy_3',topStyle:'hoodie_3',eyeStyle:'round_3',shoeStyle:'boot_2'},dir:pose==='run'?'right':'down',pose,frame:i%POSE_FRAMES[pose]});
   for(let j=0;j<b.w*b.h;j++){
-    const target=((row*34+Math.floor(j/b.w))*96+i*24+j%b.w)*3;
+    const target=((row*34+Math.floor(j/b.w))*192+i*24+j%b.w)*3;
     for(let k=0;k<3;k++)motion[target+k]=b.data[j*4+3]?b.data[4*j+k]:[43,39,66][k];
   }
 }
-writeFileSync(root+'/poses.ppm',Buffer.concat([Buffer.from('P6\n96 170\n255\n'),motion]));
+writeFileSync(root+'/poses.ppm',Buffer.concat([Buffer.from('P6\n192 170\n255\n'),motion]));

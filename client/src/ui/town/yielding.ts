@@ -11,7 +11,7 @@ type Pedestrian = Point & { route: number[] };
 // Footfall phase belongs to distance travelled, including short steps at a turn.
 const strides = new WeakMap<Pedestrian, number>();
 export const travelDistance = (p:Pedestrian) => strides.get(p) ?? 0;
-export const strideFrame = (p:Pedestrian) => Math.floor(travelDistance(p) / 4.4);
+export const strideFrame = (p:Pedestrian) => Math.floor(travelDistance(p) / 2.2);
 
 // Charge elapsed time to each edge separately. A slow frame can leave a
 // protected lane, walk across a junction and reach another lane.

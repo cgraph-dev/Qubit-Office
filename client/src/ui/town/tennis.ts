@@ -152,7 +152,7 @@ export function tennisLife(c:C,t:number,night=0,outdoor?:ReadonlySet<string>,hou
     const players=match.players.map((p,i)=>{
       const {id,look,reserve}=pair[i];
       return characterSprite({appearance:outdoor&&!outdoor.has(id)?reserve:look,
-        dir:p.heading<0?'up':'down',pose:p.swing?'use':p.walking?'walk':p.run?'run':'stand',frame:Math.floor(t*9)%4});
+        dir:p.heading<0?'up':'down',pose:p.swing?'use':p.walking?'walk':p.run?'run':'stand',frame:Math.floor(t*(p.swing?9:p.run?21:18))});
     });
     courtWash(c,banks,night,sun.wet,2-half,north-mid+2,half*2-4,south-north-4,t);
     c.save();

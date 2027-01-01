@@ -19,7 +19,7 @@ const cast = {
 export function scenePerson(c: CanvasRenderingContext2D, role: keyof typeof cast, pose: Pose, dir: Dir, t: number) {
   const sprite = characterSprite({
     appearance: cast[role], pose, dir,
-    frame: Math.floor(t * (pose === 'run' ? 13 : pose === 'walk' ? 9 : 3)),
+    frame: Math.floor(t * (pose === 'run' ? 24 : pose === 'walk' ? 18 : 3)),
   });
   c.save();
   c.imageSmoothingEnabled = false;

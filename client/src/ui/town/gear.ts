@@ -200,7 +200,7 @@ export function gearBag(scope:string) {
           const rest=!reduced && age>=(state.index ? spellSeconds : .54);
           paint.clearRect(0,0,preview.width,preview.height);
           const moving=rest&&!reduced&&age<2.6;
-          const sprite=characterSprite({appearance:look,dir:'right',pose:moving?'walk':'stand',frame:moving?Math.floor(age/.11)%12:0});
+          const sprite=characterSprite({appearance:look,dir:'right',pose:moving?'walk':'stand',frame:moving?Math.floor(age/.055)%24:0});
           paint.imageSmoothingEnabled=false;
           paint.save();
           if(rest){

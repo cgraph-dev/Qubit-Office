@@ -3115,7 +3115,7 @@ export function cityMap(
         const sprite = characterSprite({
           blink: blink(person.seed), appearance: appearanceFromSeed(person.seed, { look: person.look }), dir: step.dir,
           held: step.held, pose: step.pose, seated: step.pose === 'sit',
-          frame: Math.floor(clock * (step.pose === 'walk' ? 9 : 2) + person.seed % 4),
+          frame: Math.floor(clock * (step.pose === 'walk' ? 18 : 2) + person.seed % 4),
         });
         c.save();
         reserveWalker(px, py);
@@ -3198,7 +3198,7 @@ export function cityMap(
         const sprite = characterSprite({
           blink: blink(p.seed), appearance: appearanceFromSeed(p.seed, local.look), dir: entry ? (entry.leaving ? 'down' : 'up') : stop?.dir ?? p.dir, held: errand ? errand.held : stop?.held ?? (p.walk ? parcel : undefined),
           pose: entry ? (entry.rise>0?'walk':'stand') : recoil ? 'sulk' : errand ? errand.pose : stop?.pose ?? (p.walk ? 'walk' : clock < p.pause ? 'read' : 'stand'),
-          frame: entry ? entry.frame : p.walk ? strideFrame(p) : Math.floor(clock * (stop?.pose === 'walk' ? 9 : 2) + p.seed % 4),
+          frame: entry ? entry.frame : p.walk ? strideFrame(p) : Math.floor(clock * (stop?.pose === 'walk' ? 18 : 2) + p.seed % 4),
         });
         c.save();
         c.translate(x, y);
@@ -3574,7 +3574,7 @@ export function cityMap(
           dir: ride ? (ride.vertical ? ride.dir<0?'up':'down' : ride.dir<0?'left':'right') : spot?.stadium ? grandstand[spot.stadium-1].dir : swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? singleFacing.get(resting) ?? 'down' : p.dir),
           seated: lane!==undefined || !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait',
           pose: lane!==undefined ? 'sit' : swing || react || (hello && !quiet.checked) ? 'raise_hand' : errand ? errand.pose : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
-          frame: stairs?.frame ?? (p.walk ? strideFrame(p) : Math.floor(clock * (outing?.pose === 'walk' ? 9 : 1.65+(p.seed%11)*.043) + (p.seed>>>0)%89/13)),
+          frame: stairs?.frame ?? (p.walk ? strideFrame(p) : Math.floor(clock * (outing?.pose === 'walk' ? 18 : 1.65+(p.seed%11)*.043) + (p.seed>>>0)%89/13)),
         });
         if(crossingDoor && trip?.line===throughTramLine && (phase==='boarding'?trip.from:trip.to)===3)
           clipBeachBoarding(c);

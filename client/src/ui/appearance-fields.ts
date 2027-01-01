@@ -69,11 +69,11 @@ export class AppearanceFields {
       window.clearInterval(this.animation);
       let frame=0;
       this.animation=window.setInterval(()=>{
-        if(!this.draft || !this.preview.isConnected || ++frame>12){
+        if(!this.draft || !this.preview.isConnected || ++frame>24){
           window.clearInterval(this.animation);
           if(this.draft)this.drawPreview(this.draft);
         } else this.drawPreview(this.draft,frame);
-      },120);
+      },60);
     };
     this.controls.replaceChildren(
       h('button',{type:'button',text:'↶',title:tr('Girar à esquerda'),on:{click:()=>rotate(-1)}}),

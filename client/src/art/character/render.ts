@@ -20,12 +20,12 @@ const HY = 3;
 export const SEAT_DROP = 4;
 
 export const POSE_FRAMES: Readonly<Record<Pose, number>> = {
-  stand: 2, walk: 4, run: 4, sit: 4, type: 4, sleep: 2, drink: 2, use: 2, raise_hand: 2, talk: 2, stretch: 2,
+  stand: 2, walk: 8, run: 8, sit: 4, type: 4, sleep: 2, drink: 2, use: 2, raise_hand: 2, talk: 2, stretch: 2,
   read: 2, play: 2, wait: 2, cheer: 2, laugh: 2, game: 2, rps: 2, groom: 2, sulk: 2,
 };
 
 export const POSE_DURATION: Readonly<Record<Pose, number>> = {
-  stand: 650, walk: 140, run: 95, sit: 510, type: 120, sleep: 1000, drink: 700, use: 380, raise_hand: 320, talk: 280,
+  stand: 650, walk: 70, run: 48, sit: 510, type: 120, sleep: 1000, drink: 700, use: 380, raise_hand: 320, talk: 280,
   stretch: 800, read: 1100, play: 200, wait: 480, cheer: 260, laugh: 190, game: 150, rps: 300, groom: 420, sulk: 1300,
 };
 
@@ -194,29 +194,35 @@ function makeRig(req: CharacterFrameRequest, view: HeadView): Rig {
     case 'walk':
     case 'run': {
       const run = pose === 'run';
-      const amp = run ? 2 : 1;
-      if (f === 1 || f === 3) rig.ub -= 1;
-      if (f === 3) rig.hd = 1;
-      if (side) {
-        const sw = [amp + 2, 0, -(amp + 2), 0][f];
-        rig.legB = { dx: -sw, dy: f === 3 ? -2 : 0 };
-        rig.legA = { dx: sw, dy: f === 1 ? -2 : 0 };
-        const hs = [-2 - (run ? 1 : 0), 0, 2 + (run ? 1 : 0), 0][f];
-        rig.armB = arm([10, 18], [10 + hs, run ? 21 : 22]);
-        rig.armA = arm([12, 18], [12 - hs, run ? 21 : 22]);
-        if (run){
-          rig.lean=-1;
-          const drive=[-3,0,3,0][f];
-          rig.armA=arm([12,18],[12-drive,21],[10-drive,18+Number(f===1)]);
-          rig.armB=arm([10,18],[10+drive,21],[8+drive,18+Number(f===3)]);
-          if(f===1||f===3){rig.legA.dy--;rig.legB.dy--}
-        }
-      } else {
-        rig.legA.dy = [1, 0, 0, -amp][f];
-        rig.legB.dy = [0, -amp, 1, 0][f];
-        const sA = [-1, 0, 1, 0][f] * (run ? 2 : 1);
-        rig.armA = arm([6, 18], [6 - (run ? 1 : 0), 22 + sA]);
-        rig.armB = arm([16, 18], [16 + (run ? 1 : 0), 22 - sA]);
+      // Contact, compression, passing knee and lift, mirrored at half stride.
+      // The leading arm opposes the leading foot. Side artwork faces left.
+      const other=(f+4)%8;
+      const swing=[-3,-2,0,2,3,2,0,-2];
+      const lift=run?[0,0,-1,-2,-2,-3,-2,-1]:[0,0,0,0,0,-1,-2,-1];
+      if(f%4===2||f%4===3)rig.ub--;
+      if(f%4===1)rig.hd=1;
+      if(side){
+        const feet=run?[-4,-3,0,3,4,3,1,-2]:swing;
+        rig.legA={dx:feet[f],dy:lift[f]};
+        rig.legB={dx:feet[other],dy:lift[other]};
+        const reach=(shoulder:number,k:number)=>{
+          const dx=-swing[k], bend=Math.abs(dx)>1?1:0;
+          return run?arm([shoulder,18],[shoulder+dx,21],[shoulder+dx-2,19-bend])
+            :arm([shoulder,18],[shoulder+Math.sign(dx),20],[shoulder+dx,23-bend]);
+        };
+        rig.armA=reach(12,f);
+        rig.armB=reach(10,other);
+        if(run)rig.lean=-1;
+      }else{
+        const depth=run?[1,0,0,-1,-2,-3,-2,0]:[1,1,0,0,-1,-2,-1,0];
+        rig.legA.dy=depth[f];
+        rig.legB.dy=depth[other];
+        const reach=(x:number,sign:number,k:number)=>{
+          const forward=Math.round(swing[k]*(run?.85:.55));
+          return arm([x,18],[x+sign,20],[x+(run?-sign:0),22-forward]);
+        };
+        rig.armA=reach(6,-1,f);
+        rig.armB=reach(16,1,other);
       }
       break;
     }
@@ -1236,7 +1242,7 @@ function drawLegsSide(dc: Dc, pants: Ramp, sh: Ramp, skinLeg: boolean): void {
     const y1 = 28 - lift;
     for (let y = y0; y <= y1; y++) {
       const tt = (y - y0) / Math.max(1, y1 - y0);
-      const x = Math.round(10 + dx * tt);
+      const x = Math.round(10 + dx * tt - (lift>0 ? 1.5*4*tt*(1-tt) : 0));
       const c = skinLeg && y >= top + 3 ? sc : pc;
       b.set(x, y, c.lt);
       b.set(x + 1, y, c.base);
@@ -1728,7 +1734,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
   const design = req.appearance;
   const a = { ...design, hairStyle:cut(design.hairStyle), accessory:cut(design.accessory),
     facialHair:cut(design.facialHair ?? 'none'), bottomStyle:cut(design.bottomStyle ?? 'pants'), topStyle:cut(design.topStyle) };
-  const dc: Dc = { b, a, design, spark: !!(req.frame % 2), p: paletteOf(design), r: makeRig(req, view) };
+  const dc: Dc = { b, a, design, spark: (req.pose==='walk'||req.pose==='run') ? (req.frame&2)!==0 : !!(req.frame % 2), p: paletteOf(design), r: makeRig(req, view) };
   const r = dc.r;
   const sleeve = sleeveLength(a);
   const sr = dc.p.top;

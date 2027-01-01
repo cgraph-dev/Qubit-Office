@@ -19,7 +19,7 @@ export function stairPose(progress: number) {
   const step = Math.min(1, (phase - tread) * 2);
   return {
     rise: 2 * (tread + step),
-    frame: Math.floor(phase * 2) % 4,
+    frame: Math.floor(phase * 4) % 8,
     alpha: Math.min(1, 3 - phase),
   };
 }

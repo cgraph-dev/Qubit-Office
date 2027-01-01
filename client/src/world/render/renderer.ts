@@ -714,7 +714,7 @@ export class Renderer {
         const x=Math.round(this.baseX-32+(i%2?span-u:u));
         const y=this.exterior.streetY+(i%3?this.exterior.streetH+20:-6);
         const s=characterSprite({appearance:appearanceFromSeed(821+i),dir:i%2?'left':'right',
-          pose:reducedMotion()?'stand':'walk',frame:Math.floor(this.detailTime*7)+i});
+          pose:reducedMotion()?'stand':'walk',frame:Math.floor(this.detailTime*14)+i});
         ctx.drawImage(s.canvas,x-s.ax,y-s.ay);
       }
       if(!reducedMotion())this.motion=true;
