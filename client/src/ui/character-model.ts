@@ -111,6 +111,18 @@ export function styleLabel(key: PartKey, value: string): string {
     bottomStyle: [tr('Cinto'), tr('Listras'), 'Cargo', tr('Barra'), 'Sprint', 'Trek', tr('Pregas')],
   };
   const n = finish(value);
+  if(key==='accessory' && n>=9)return [
+    tr('Pato de banho'),
+    tr('Ovo frito'),
+    tr('Pilha de panquecas'),
+    tr('Caranguejo dançante'),
+    tr('Mini disco voador'),
+    tr('Torrada feliz'),
+    tr('Broto teimoso'),
+    tr('Gato dorminhoco'),
+    tr('Gelatina real'),
+    tr('Pizza voadora')
+  ][n-9]??name;
   return n ? name + ' · ' + (editions[key as keyof typeof editions]?.[n-1] ?? ['Iris','Prism','Aurora','Halo','Vesper','Lyra','Astra','Comet','Flare','Zenith'][n-5]) : name;
 }
 

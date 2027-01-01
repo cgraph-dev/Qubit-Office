@@ -1,3 +1,4 @@
+import {weapon} from './arsenal';
 import {characterSprite, type appearanceFromSeed} from '../../art';
 import { familiars, familiar, companionMotion, type Facing } from './familiars';
 import { phoenix } from './relics';
@@ -92,14 +93,14 @@ export function visitorLoadout(){
   const follow=companionMotion();
   return (c:C,item:{index:number;color:string;pet:number},dir:Facing,walking:boolean,time:number,still:boolean,age:number,showHand:boolean,plume?:boolean)=>{
     const pet=follow(item.pet,dir,walking,time,still);
-    if(showHand && item.index){
+    if(showHand){
       const side=dir==='left'?-1:dir==='right'?1:(item.pet||plume!==undefined)&&pet.left?-1:1;
       const gait=walking&&!still?Math.sin(time*12):0;
       c.save();
       c.translate(side*8,-11+Math.round(gait));
-      c.scale(side*.76,.76);
+      c.scale(side*.86,.86);
       c.rotate((dir==='up'?.32:.56)+gait*.16);
-      handheld(c,item.index,item.color);
+      handheld(c,item.index,item.color,still?0:time);
       const {kind,tier}=equipment[item.index];
       if(kind===2||kind===4||kind===5){
         const tip=kind===2?-14-tier:kind===4?-10:-14;
@@ -114,66 +115,9 @@ export function visitorLoadout(){
   };
 }
 
-export function handheld(c:C,index:number,color:string) {
+export function handheld(c:C,index:number,color:string,time=0) {
   const {kind,tier}=equipment[index];
-  const metal='#879cc1',edge='#fff4c9',ink='#18192d';
-  const size=10+Math.max(0,tier);
-  c.fillStyle=ink;c.fillRect(-2,-5,4,8);
-  c.fillStyle='#be7454';c.fillRect(-1,-4,2,6);
-  if(kind===1||kind===2){
-    c.fillStyle=metal;c.fillRect(-2,-size-4,4,size);
-    c.fillStyle=color;c.fillRect(-1,-size-5,2,size);
-    c.fillStyle=edge;c.fillRect(-2,-size-3,1,size-1);
-    c.fillRect(-5,-5,10,2);
-    if(kind===1){
-      c.fillStyle=color;
-      if(tier===1)c.fillRect(2,-size-4,2,7);
-      if(tier===2)for(let j=0;j<3;j++)c.fillRect(2,-size-3+j*3,2,2);
-      if(tier===3)c.fillRect(-3,-size-2,6,6);
-      c.fillStyle=edge;c.fillRect(-1,-size-6,2,2);
-      c.fillStyle=ink;c.fillRect(-2,-6,4,4);
-      c.fillStyle=color;c.fillRect(-1,-5,2,2);
-    }
-  }
-  if(kind===3){
-    c.fillStyle=ink;c.fillRect(-3,-size,6,size-3);
-    c.fillStyle=metal;c.fillRect(-2,-size,4,size-4);
-    c.fillStyle=color;c.fillRect(-2,-size,2,size-5);
-    c.fillStyle=edge;c.fillRect(-3,-size,6,2);
-    c.fillRect(2,-7,2,4);
-    c.fillStyle=ink;c.fillRect(3,-size+2,2,5);
-    c.fillStyle=color;c.fillRect(3,-size+2,1,3);
-    if(tier===1)c.fillRect(-4,-size,2,7);
-    if(tier===2)c.fillRect(-4,-size-2,8,2);
-    if(tier===3)c.fillRect(-5,-size+2,2,8);
-  }
-  if(kind===5){
-    c.fillStyle=metal;c.fillRect(-1,-14,2,12);
-    c.fillStyle=color;
-    for(let i=0;i<3+tier;i++){
-      c.save();c.translate(0,-14);c.rotate(i*2*Math.PI/(3+tier));c.fillRect(-2,-7,4,5);c.restore();
-    }
-    c.fillStyle=edge;c.fillRect(-2,-16,4,4);
-  }
-  if(kind===0){
-    c.strokeStyle=color;c.lineWidth=2;c.beginPath();c.moveTo(0,-4);
-    c.bezierCurveTo(-14,-size,10,-size,4,-3);
-    c.quadraticCurveTo(2,1,7,3);c.stroke();
-    if(tier>=1){c.beginPath();c.arc(-3,-9,3+tier,0,Math.PI*1.6);c.stroke()}
-    c.fillStyle=edge;c.fillRect(6,2,2,2);
-  }
-  if(kind===2||kind===4){
-    c.save();c.translate(0,kind===2?-size-4:-10);c.rotate(Math.PI/4);
-    c.strokeStyle=color;c.lineWidth=1.5;
-    if(kind===4||tier===2){c.beginPath();c.arc(0,0,7+tier*.6,0,Math.PI*1.8);c.stroke()}
-    if(tier===1||tier===3){c.fillStyle=edge;c.fillRect(-8,-1,16,2);c.fillRect(-1,-8,2,16)}
-    c.fillStyle=ink;c.fillRect(-5,-5,10,10);
-    c.fillStyle=color;c.fillRect(-4,-4,8,8);
-    c.fillStyle=edge;c.fillRect(-3,-2,3,2);c.restore();
-  }
-  c.fillStyle=color;c.fillRect(-2,1,4,2);
-  c.fillStyle=edge;
-  for(let i=0;i<tier+1;i++)c.fillRect(-2+i,-2,1,1);
+  weapon(c,kind,tier,color,time);
 }
 
 // Paint in upright character coordinates. The hand follows the live sprite
@@ -189,9 +133,9 @@ export function castHand(c:C,index:number,color:string,dx:number,dy:number,age:n
   const swing=kind===1?2.1:kind===3?.24:1.15;
   c.save();
   c.translate(side*(7-3*recoil+settle),-17+6*settle);
-  c.scale(side*.76,.76);
+  c.scale(side*.86,.86);
   c.rotate((Math.PI/2+aim-wind*wind*swing-recoil*.25)*(1-settle)+.56*settle);
-  handheld(c,index,color);
+  handheld(c,index,color,still?0:age);
   c.restore();
 }
 
@@ -248,7 +192,10 @@ export function gearBag(scope:string) {
         cancelAnimationFrame(frame);
         const start=performance.now();
         const reduced=quiet || matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let last=-Infinity;
         const draw=(now:number)=>{
+          if(now-last<50){frame=requestAnimationFrame(draw);return}
+          last=now;
           const age=Math.max(0,(now-start)/1000);
           const rest=!reduced && age>=(state.index ? spellSeconds : .54);
           paint.clearRect(0,0,preview.width,preview.height);
@@ -257,8 +204,8 @@ export function gearBag(scope:string) {
           paint.imageSmoothingEnabled=false;
           paint.save();
           if(rest){
-            paint.translate(88,114);
-            paint.scale(2,2);
+            paint.translate(92,124);
+            paint.scale(3,3);
             paint.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);
             wear(paint,selected(),'right',moving,age,reduced,Infinity,true,plume);
           }else{
@@ -271,7 +218,7 @@ export function gearBag(scope:string) {
             drawPet(paint,state.pet,23,122,age,reduced,age,false,false,plume);
           }
           paint.restore();
-          if(!reduced&&(!rest||moving)) frame=requestAnimationFrame(draw);
+          if(!reduced && dlg.isConnected)frame=requestAnimationFrame(draw);
         };
         const sheet=spellSheet(state.index);
         if (sheet && !sheet.complete) {
@@ -283,7 +230,7 @@ export function gearBag(scope:string) {
         draw(start);
       }
       const cards=equipment.map((item,i)=>{
-        const icon=h('canvas');icon.width=40;icon.height=32;
+        const icon=h('canvas');icon.width=80;icon.height=64;
         const card=h('button',{type:'button',attrs:{'data-gear':String(i),'aria-label':i ? item.name+' · '+spells[i-1] : item.name}},icon,h('span',{text:item.name}));
         card.onclick=()=>{state.index=i;refresh(true)};
         grid.append(card);
@@ -308,8 +255,9 @@ export function gearBag(scope:string) {
       filterItems();
       const pets=h('div',{class:'gear-grid gear-pets'});
       const choices=familiars.map((_,i)=>{
-        const icon=h('canvas');icon.width=40;icon.height=32;
+        const icon=h('canvas');icon.width=80;icon.height=64;
         const ctx=icon.getContext('2d')!;
+        ctx.scale(2,2);
         drawPet(ctx,i,20,29,0,true,Infinity,false,false,plume);
         if(!i&&plume===undefined){
           ctx.strokeStyle='#9f98b7';ctx.lineWidth=2;ctx.beginPath();
@@ -348,7 +296,11 @@ export function gearBag(scope:string) {
         cards.forEach(({card,icon},i)=>{
           card.setAttribute('aria-pressed',String(i===state.index));
           const c=icon.getContext('2d')!;
-          c.clearRect(0,0,40,32);c.save();c.translate(15,25);c.rotate(.55);
+          if(icon.dataset.dye===state.dyes[i])return;
+          icon.dataset.dye=state.dyes[i];
+          c.clearRect(0,0,80,64);c.save();c.scale(2,2);
+          c.translate(15,23);c.rotate(.58);
+          if(equipment[i].kind!==2)c.scale(1.12,1.12);
           handheld(c,i,state.dyes[i]);c.restore();
         });
       }
@@ -357,15 +309,24 @@ export function gearBag(scope:string) {
       hex.onblur=()=>refresh(false);
       const close=h('button',{type:'button',class:'ui-btn ui-btn--primary',text:tr('Fechar')});
       close.onclick=()=>dlg.close();
-      dlg.append(h('section',{class:'ui-char'},h('div',{class:'gear-head'},h('div',{},h('strong',{text:tr('Mochila')}),summary),preview),
-        h('div',{class:'studio-color'},status,dye,hex),h('div',{class:'gear-scroll'},h('p',{text:tr('B abre a mochila. Use 1–4 para equipar um conjunto.')}),slots,
-        h('h3',{text:tr('Companheiros')}),pets,
-        h('div',{class:'gear-filter'},filter,search),empty,grid,
-        h('p',{text:tr('Clique com o botão direito para usar o item equipado.')})),
-        h('div',{class:'ui-char__actions'},close)));
+      const kit=h('section',{class:'gear-kit'},
+        h('div',{class:'gear-head'},preview,h('div',{},h('strong',{text:tr('Mochila')}),summary,
+          h('div',{class:'studio-color'},status,dye,hex))),
+        h('div',{class:'gear-shortcuts'},slots,h('p',{text:tr('B abre a mochila. Use 1–4 para equipar um conjunto.')})));
+      const items=h('section',{class:'gear-items'},h('h3',{text:tr('Equipamento')}),
+        h('div',{class:'gear-filter'},filter,search),empty,grid);
+      const companions=h('section',{class:'gear-companions'},h('h3',{text:tr('Companheiros')}),pets);
+      const jump=h('nav',{class:'gear-jump'});
+      for(const [label,target] of [[tr('Mochila'),kit],[tr('Equipamento'),items],[tr('Companheiros'),companions]] as const){
+        const button=h('button',{class:'ui-btn',type:'button',text:label});
+        button.onclick=()=>target.scrollIntoView({block:'start'});
+        jump.append(button);
+      }
+      dlg.append(h('section',{class:'ui-char'},jump,kit,h('div',{class:'gear-scroll'},items,companions),
+        h('div',{class:'ui-char__actions'},h('p',{text:tr('Clique com o botão direito para usar o item equipado.')}),close)));
       dlg.onclose=()=>{cancelAnimationFrame(frame);dlg.remove()};
       dlg.onkeydown=e=>e.stopPropagation();
-      refresh(false);document.body.append(dlg);dlg.showModal();
+      document.body.append(dlg);refresh(false);dlg.showModal();
   }
   return {show,selected,recall};
 }

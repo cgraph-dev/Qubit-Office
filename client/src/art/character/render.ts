@@ -737,6 +737,18 @@ function drawFacialHair(dc: Dc): void {
 
 // Details use the same head, waist and foot anchors as the silhouette. They
 // are baked once per cached sprite, beneath hands, hair and held objects.
+const toppers=[
+  ['...iii...','..iyyyi..','.ioyiyi..','..iyyyiyi','..iyywyi.','...iiii..'],
+  ['...ii....','.iiwwii..','iwwwyywi.','iwwyyoywi','.iwwwwwi.','..iiiii..'],
+  ['....r....','.iiiyiii.','ioyyyyyoi','.iiiiiii.','ioyyyyyoi','.iiiiiii.'],
+  ['r.r...r.r','rrr.w.rrr','.riwiwir.','..rrrrr..','.rriirr..','r.r...r.r'],
+  ['...iii...','..iwhhi..','.ihhhhai.','iiiaaaiii','wgwgwgwgw','.iiiiiii.'],
+  ['.ooooooo.','oyyyyyyyo','oywyyywyo','.yyiyiyy.','.yyyiyyy.','.ooooooo.'],
+  ['.ggg.....','gwhgg.ggg','.ggghghwg','....gggg.','....g....','....g....'],
+  ['.i.....i.','.iaiiiai.','iaaawaaai','iaiawaiai','iwwwrwwwi','.iiiiiii.'],
+  ['..y.y.y..','..yyyyy..','..iiiii..','.iwhhaai.','.ihhaaai.','iaaaaaaai'],
+  ['.ooooooo.','.yyyyyyy.','..yryry..','..yyryy..','...yyy...','....y....'],
+] as const;
 function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
   const {a,b,p,r,design}=dc;
   const side=r.view==='side', back=r.view==='up';
@@ -744,6 +756,7 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
   const glint=dc.spark ? '#fff7da' : '#aadced';
   if(part==='face'){
     if(back)return;
+    for(const i of side?[7]:[1,11])b.set(x+i,y+12,mix(p.skin.base,'#ee9677',.32));
     const mark=finish(a.skinDetail);
     if(mark && a.skinDetail){
       const shape=cut(a.skinDetail);
@@ -784,6 +797,9 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
       }
     }
     const n=finish(design.facialHair);
+    if(a.facialHair && a.facialHair!=='none'){
+      b.set(x+(side?3:8),y+13,p.hair.lt);
+    }
     if(n){
       const center=x+(side?2:6), w=side?1:2;
       if(n===1 || n===4) b.rect(center-w,y+12,2*w+2,1,p.hair.dk);
@@ -804,6 +820,14 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
   }
   if(part==='head'){
     const n=finish(design.accessory), it=p.item;
+    if(n>=9 && toppers[n-9]){
+      const u=x+(side?1:3),v=y-1-(dc.spark?1:0);
+      b.rect(u+1,v+6,7,1,it.dd);
+      b.stamp(toppers[n-9],u,v,{i:'#221c37',y:'#ffda56',r:'#ff6359',o:'#c77839',g:'#60da7d',w:'#fff8df',h:it.hi,a:it.base});
+      b.set(u+(dc.spark?10:-2),v+2,glint);
+      if(dc.spark)b.set(u+10,v+3,it.lt);
+      return;
+    }
     if(n>=5){
       const hat=a.accessory==='cap'||a.accessory==='beanie';
       const specs=a.accessory==='glasses';
@@ -839,6 +863,13 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
     b.rect(u,v+1,1,3,p.top.hi);
     b.rect(u+w-2,v+4,2,1,p.top.dk);
     b.set(u+1,v+4,p.top.lt);
+    b.rect(u+1,v+5,w-2,1,mix(p.top.base,p.top.dk,.48));
+    b.set(u+w-2,v+2,p.top.lt);
+    if(!back && !side){
+      b.set(u+1,v+2,p.acc.lt);
+      b.set(u+2,v+2,dc.spark?p.acc.hi:p.acc.base);
+      b.rect(u+1,v+3,2,1,p.top.dk);
+    }
     if(n>=5){
       const motif=[['h...h','.a.a.','..a..','..d..'],['a.h.a','a.h.a','a.h.a','d.h.d'],['..h..','.aaa.','..a..','.d.d.'],['..hhh','.a...','a.aaa','..d..']][n-5];
       b.stamp(motif,u+1,v+1,{a:p.acc.base,h:p.acc.hi,d:p.top.dd});
@@ -852,6 +883,8 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
   const n=finish(design.bottomStyle), u=side?9:8, v=24+r.ub, w=side?5:8;
   if(r.seated)return;
   b.set(u+1,v,p.bottom.hi);
+  b.rect(u+w-2,v+1,1,2,p.bottom.dk);
+  b.set(u+w-3,v+1,p.bottom.lt);
   if(n===1 || n===5)b.rect(u,v,w,1,p.bottom.dd);
   if(n===2 || n===5)for(const i of [u,u+w-1])b.rect(i,v,1,3,p.acc.lt);
   if(n===3 || n===6)for(const i of [u,u+w-2])b.rect(i,v+1,2,2,p.bottom.dd);
@@ -885,6 +918,7 @@ function drawHair(dc: Dc, layer: 'front' | 'back'): void {
     const u=i+tpl.x, v=j+tpl.y;
     if(n===1 && u>=3 && u<=4 || n===2 && v>=7 || n===3 && (u+v)%5===0 || n===4 && u>=8)
       dc.b.set(x+u,y+v,mix(dc.p.hair.lt,dc.p.acc.base,.7));
+    else if(v===3 && u>=7 && u<10)dc.b.set(x+u,y+v,dc.spark?dc.p.hair.hi:dc.p.hair.lt);
     else if(v===4+(u<4?1:0) && u>=2 && u<7 && u!==5)
       dc.b.set(x+u,y+v,dc.p.hair.hi);
   }
@@ -1069,6 +1103,7 @@ function sleeveLength(a: Appearance): number {
 function footwear(dc:Dc,x:number,y:number,width:number,dim=false) {
   const {a,p,b}=dc;
   const n=finish(a.shoeStyle);
+  b.set(x+1,y,dim?p.shoes.base:p.shoes.lt);
   if(!n||!a.shoeStyle)return;
   const trim=mix(p.shoes.base,['#f9e3ae','#62e1b5','#aac5ff','#fa789c','#4ee5eb','#ff914e','#ce87ff','#bfef73'][n-1],dim ? .44 : .78);
   const end=x+width-1;

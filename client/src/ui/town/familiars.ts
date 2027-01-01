@@ -184,6 +184,30 @@ export function familiar(c:CanvasRenderingContext2D,id:number,x:number,y:number,
       else rect(cream,s*4-1,-14,2,1);
     }
   }
+  // Ear rims, directional fur and a shaded muzzle keep the same paw anchor
+  // on the card, during movement and in the character preview.
+  rect(dark,5,-13,1,7);rect(dark,3,-7,2,2);
+  rect(shine,-5,-13,1,2);
+  if(id===1||id===5||id===15){
+    for(const s of [-1,1]){
+      rect(cream,s*6-1,-7,3,1);rect(ink,s*7,-6,2,1);
+    }
+  }
+  if(id===8||id===2||id===10){
+    rect(shine,-2,-13,3,1);
+    rect(ink,-3,-5,6,2);rect(a,-2,-5,4,1);
+  }else if(!flying){
+    rect(ink,-5,-5,10,2);rect('#db6254',-4,-5,8,1);
+    rect('#a85b33',0,-5,3,3);rect('#ffd768',0,-5,2,2);rect(shine,0,-5,1,1);
+  }
+  if(!still && (flying||walking)){
+    for(let i=0;i<2;i++){
+      const drift=(time*1.1+i*.5)%1;
+      const u=-8-Math.round(drift*7),v=-2-Math.round(drift*(flying?11:4));
+      rect(flying?a:'#eac599',u,v,2,1);
+      if(flying)rect(shine,u,v-1,1,2);
+    }
+  }
   const blink=!still&&(time+id*.43)%3.1<.12;
   for(const s of [-1,1]){
     const u=s*(id===9?4:3)-1,v=id===9?-16:-11;

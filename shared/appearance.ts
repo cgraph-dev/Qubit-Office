@@ -39,6 +39,7 @@ export const ACCESSORIES = [...BASE_ACCESSORIES,
   'glasses_6', 'cap_6', 'headphones_6', 'beanie_6', 'earrings_6',
   'glasses_7', 'cap_7', 'headphones_7', 'beanie_7', 'earrings_7',
   'glasses_8', 'cap_8', 'headphones_8', 'beanie_8', 'earrings_8',
+  'cap_9', 'cap_10', 'cap_11', 'cap_12', 'cap_13', 'cap_14', 'cap_15', 'cap_16', 'cap_17', 'cap_18',
 ] as const;
 export const FACIAL_HAIR = [...BASE_FACIAL_HAIR,
   'stubble_1', 'beard_1', 'mustache_1', 'goatee_1', 'stubble_2',

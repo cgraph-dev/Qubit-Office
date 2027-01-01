@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A mochila reúne equipamento e companheiros lado a lado. Novos desenhos, brilhos e dez bonés divertidos aparecem na prévia e no personagem.
 - Ao atualizar a página, o mapa reaproveita o terreno local e recompõe os detalhes distantes em segundo plano.
 - O mapa reaproveita quadros de personagens e agiliza o posicionamento das falas em multidões. O clique direito volta a funcionar logo após arrastar o mapa.
 - Apenas o clique direito usa o item equipado. Fechar a mochila ou pressionar Ctrl direito não dispara o item. Entrar em um prédio encerra o efeito anterior. Os atalhos de conjuntos também funcionam na fileira numérica de teclados AZERTY.

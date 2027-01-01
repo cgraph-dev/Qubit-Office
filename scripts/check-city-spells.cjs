@@ -24,9 +24,33 @@ const frames=require('../client/src/assets/spells/frames.json');
     const pin=page.locator('.town-player').first();
     await pin.evaluate(el=>el.click(),null,{timeout:90000});
     const editor=page.locator('dialog.town-character:not(.gear-bag)');
+    const tabs=editor.locator('.studio-tabs button');
+    await tabs.nth(1).click();
+    await editor.locator('select[data-key=hairStyle]').selectOption('short');
+    await tabs.nth(7).click();
+    const hats=new Set();
+    for(let i=9;i<=18;i++){
+      await editor.locator('select[data-key=accessory]').selectOption('cap_'+i);
+      hats.add(await editor.locator('canvas').first().evaluate(c=>c.toDataURL()));
+      if(process.env.CITY_FRAMES && i===9)await editor.screenshot({path:process.env.CITY_FRAMES+'/duck.png'});
+    }
+    assert.equal(hats.size,10,'ten distinct rendered accessories');
     await editor.locator('.gear-open').click();
     const bag=page.locator('.gear-bag');
     assert.equal(await bag.locator('[data-pet]').count(),17);
+    const icons=await bag.locator('.gear-grid canvas').evaluateAll(nodes=>nodes.map(c=>c.toDataURL()));
+    assert.equal(new Set(icons).size,42,'each gear and pet card needs distinct art');
+    for(const [width,height] of [[390,844],[844,390],[1440,940]]){
+      await page.setViewportSize({width,height});
+      await page.waitForTimeout(150);
+      assert(await bag.evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.getBoundingClientRect().height<=innerHeight));
+      if(process.env.CITY_FRAMES)await bag.screenshot({path:process.env.CITY_FRAMES+'/kit-'+width+'.png'});
+      if(width<900){
+        await bag.locator('.gear-jump button').last().click();
+        await bag.locator('[data-pet="1"]').click();
+        await bag.locator('.gear-jump button').first().click();
+      }
+    }
     const search=bag.locator('input[type=search]');
     const filter=bag.locator('select');
     const visible=bag.locator('[data-gear]:visible');

@@ -12135,3 +12135,46 @@ dialog.gear-bag .gear-grid:not(.gear-pets) {grid-template-columns:repeat(auto-fi
   .gear-head>div {display:flex;align-items:center;gap:10px}
   .gear-head strong {font-size:14px}
 }
+
+/* The character studio and inventory share panel colours and control size. */
+dialog.town-character.gear-bag {width:min(920px,96vw);max-width:96vw}
+dialog.gear-bag .ui-char {padding:14px;gap:12px;max-height:90dvh}
+.gear-kit,.gear-scroll {display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:12px}
+.gear-kit {grid-template-columns:1fr 1fr}
+.gear-kit .gear-head,.gear-shortcuts,.gear-items,.gear-companions {min-width:0;background:#19162e;border:1px solid #574c72;border-radius:8px;padding:10px}
+.gear-kit .gear-head {justify-content:start;gap:14px;margin:0;background:linear-gradient(115deg,#273052,#19162e 64%)}
+.gear-head>div {min-width:0;flex:1}
+dialog.gear-bag .gear-preview {width:min(38%,164px);border:1px solid #595681;border-radius:6px;background:radial-gradient(ellipse at 50% 70%,#414b79,#14142c 75%)}
+.gear-kit .gear-summary {margin:5px 0;color:#f7ecff}
+dialog.gear-bag .gear-kit .studio-color {padding:0;border:none;gap:6px;justify-content:start}
+.gear-kit .studio-color strong {font-size:12px;color:#75e7d8;width:100%}
+.gear-kit .studio-color input[type=text] {width:86px}
+.gear-shortcuts .gear-sets {grid-template-columns:1fr 1fr}
+.gear-sets button {padding:5px}
+.gear-shortcuts p {margin:6px 0 0}
+dialog.gear-bag .gear-scroll {align-items:start;padding:0;scrollbar-gutter:auto}
+.gear-scroll h3 {margin:0 0 9px;color:#ffd384}
+.gear-scroll .gear-filter {grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.gear-scroll .gear-filter>* {min-width:0}
+dialog.gear-bag .gear-scroll .gear-grid{margin:8px 0 0;gap:6px;border:none;padding:0;grid-template-columns:repeat(auto-fill,minmax(min(88px,100%),1fr))}
+.gear-scroll .gear-grid button {position:relative;grid-template-rows:56px auto;background:linear-gradient(150deg,#352f50,#24213e);border-color:#574e76;min-height:92px;align-content:center;overflow-wrap:anywhere}
+.gear-scroll .gear-grid canvas {width:70px;max-width:100%;filter:drop-shadow(0 3px 1px #0e0e22aa)}
+.gear-scroll .gear-grid button:is(:hover,:focus-visible) {background:#43385a;border-color:#ffe098}
+.gear-scroll .gear-grid button[aria-pressed=true] {border-color:#a1fff1;color:#d4fffc;background:linear-gradient(#26505e,#21334b);box-shadow:inset 0 -3px #389895}
+.gear-scroll button[aria-pressed=true]::after {content:'✓';position:absolute;right:4px;top:3px;color:#94ffea;font:bold 14px system-ui}
+dialog.gear-bag .ui-char__actions {align-items:center;justify-content:space-between}
+.gear-jump {display:none}
+.gear-scroll .gear-pets button {min-height:82px;grid-template-rows:50px auto;padding:4px}
+.gear-bag .ui-char__actions p {margin:0;flex:1;min-width:120px}
+@media(max-width:740px),(max-height:640px) {
+  dialog.gear-bag .ui-char {display:block;overflow:auto;padding:8px}
+  .gear-kit,.gear-scroll {grid-template-columns:1fr;gap:8px}
+  .gear-jump {position:sticky;top:-8px;display:flex;gap:4px;padding:5px 0;background:#231d36;z-index:2}
+  .gear-jump button {flex:1;padding:4px;font-size:12px;min-width:0;overflow-wrap:anywhere}
+  .gear-kit,.gear-items,.gear-companions {scroll-margin-top:46px}
+  .gear-kit {margin-bottom:8px}
+  .gear-kit .gear-head>div {display:block}
+  dialog.gear-bag .gear-scroll {overflow:visible}
+  dialog.gear-bag .ui-char__actions {position:sticky;bottom:-8px;background:#231d36;padding:8px;z-index:1}
+  .gear-shortcuts,.gear-items,.gear-companions {padding:7px}
+}

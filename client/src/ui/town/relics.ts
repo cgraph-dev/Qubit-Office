@@ -206,5 +206,13 @@ export function phoenix(
     r(-2 - i, v - 1, 2, 5, ink);
     r(-2 - i, v, 2, 3, i > 3 ? gold : fire);
   }
+  r(4,-10,1,1,'#fffdec');
+  r(1,-5,2,1,'#fffdec');
+  for(let i=0;i<3;i++){
+    const phase=(t*1.3+i/3)%1;
+    const px=-11-i*2+Math.sin(phase*6+i),py=-3-phase*9;
+    r(px,py,1,2,fire);
+    r(px,py,1,1,gold);
+  }
   c.restore();
 }
