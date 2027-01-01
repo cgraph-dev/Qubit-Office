@@ -1,3 +1,4 @@
+import { castVector, type GroundPass } from './streetOptics';
 import { windowFrame, paintedLights } from './windowFrame';
 import { stadiumCentre, stadiumScale, northConcourse, stadiumCrosswalks } from './stadiumPlan';
 import { planMetres as m } from '../../art/town/cityScale';
@@ -154,7 +155,7 @@ export function nationalStadium(c:C) {
   const box=(x:number,y:number,w:number,h:number,tint:string)=>{
     c.fillStyle=tint;c.fillRect(x,y,w,h);
   };
-  c.save();c.translate(-13,50);fill(540,'#12243455');c.restore();
+
   // Street-facing concrete shell and recessed entrance bays.
   for(let y=36;y>=0;y-=4){
     c.save();c.translate(0,y);
@@ -220,22 +221,6 @@ export function nationalStadium(c:C) {
     }
     c.restore();
   }
-  for(let i=0;i<20;i++){
-    if(i>=7 && i<13)continue;
-    const x=-half+i*span;
-    windowFrame(c,'tower',x,532,span,31,(u,v,w,h)=>{
-      box(u,v,w,h,'#325272');box(u,v,w,h*.48,'#72b0c5');
-      box(u+w*.12,v,w*.16,h,'#d7faff66');
-      box(u+2,v+h-5,w-4,3,'#f3bf79');
-    });
-  }
-  // Section piers continue down to the plinth between the glass bays.
-  for(let j=0;j<=20;j++){
-    if(j>7 && j<13)continue;
-    const x=j*span-half;
-    box(x-2,531,5,35,navy);box(x-1,531,2,33,'#bad7d9');
-    box(x-2,562,5,3,'#cf955e');
-  }
   fill(400,'#344b58');fill(radius+8*lane+6,'#a44b41');
   for(let i=0;i<=8;i++)border(radius+i*lane,white,i%8===0?2:1);
   // The home straight runs to the right. Stagger each start on the
@@ -284,6 +269,51 @@ export function nationalStadium(c:C) {
     c.restore();
   }
   c.restore();
+  southFront(c);
+  c.restore();
+}
+
+// Render the glazed arcade once in elevation coordinates for both the shell
+// and its inverted rain image. Keep the seating and running track out of it.
+function southFront(c:C){
+  c.save();
+  const span=bayWidth;
+  const box=(x:number,y:number,w:number,h:number,tint:string)=>{
+    c.fillStyle=tint;c.fillRect(x,y,w,h);
+  };
+  for(let i=0;i<20;i++){
+    if(i>=7 && i<13)continue;
+    const x=-half+i*span;
+    windowFrame(c,'tower',x,532,span,31,(u,v,w,h)=>{
+      c.save();c.beginPath();c.rect(u,v,w,h);c.clip();
+      const glass=c.createLinearGradient(0,v,0,v+h);
+      glass.addColorStop(0,'#83c2d6');glass.addColorStop(.52,'#436581');glass.addColorStop(1,'#193652');
+      c.fillStyle=glass;c.fillRect(u,v,w,h);
+      // Alternate ticket desks, departure boards and recessed corridors.
+      const warm=i%3!==0;
+      box(u+2,v+2,w-4,1.4,warm?'#ffdf9a':'#d6faff');
+      if(warm){
+        box(u+4,v+9,9,6,navy);box(u+5,v+10,7,3,'#7fd2d8');
+        box(u+2,v+h-8,w-4,8,'#764952');box(u+2,v+h-8,w-4,2,'#f3bf79');
+        for(let j=0;j<3;j++)box(u+5+j*8,v+h-5,1,6,'#b67e58');
+      }else{
+        for(let j=0;j<3;j++){
+          box(u+3+j*9,v+6,6,h-6,'#213d55');
+          box(u+4+j*9,v+8,4,2,'#87eee4');
+        }
+      }
+      c.translate(u+6+i%3*5,v);c.transform(1,0,-.44,1,0,0);
+      box(0,0,5,h,'#b4eaff63');box(7,0,1.5,h,'#d7faff77');
+      c.restore();
+    });
+  }
+  // Section piers continue down to the plinth between the glass bays.
+  for(let j=0;j<=20;j++){
+    if(j>7 && j<13)continue;
+    const x=j*span-half;
+    box(x-2,531,5,35,navy);box(x-1,531,2,33,'#bad7d9');
+    box(x-2,562,5,3,'#cf955e');
+  }
   // Set the entrance between the last seat row and the gate paving.
   // Continuous lintel, recessed full-height glass and four paired doors.
   box(-portalHalf,504,portalHalf*2,60,navy);
@@ -346,11 +376,70 @@ export function nationalStadium(c:C) {
   c.restore();
 }
 
+const plinth=568;
+let reflection:HTMLCanvasElement|undefined;
+function wetArcade(){
+  if(!reflection){
+    const sheet=document.createElement('canvas');
+    sheet.width=Math.ceil(straight+6);sheet.height=plinth-504;
+    const g=sheet.getContext('2d')!;
+    g.translate(sheet.width/2,plinth);g.scale(1,-1);
+    southFront(g);
+    reflection=sheet;
+  }
+  return reflection;
+}
+
+function stadiumShell(c:C,margin:number){
+  c.roundRect(-half-532-margin,-532-margin,straight+1064+2*margin,532+plinth+2*margin,532+margin);
+}
+
+export const stadiumGround:GroundPass=(c,light,rain,t)=>{
+  if(!stadiumVisible(c))return;
+  c.save();
+  c.translate(2*arena.x,2*arena.y);c.scale(2*stadiumScale,2*stadiumScale);
+  // Only shade the pavement outside the swept footprint of the shell.
+  c.save();
+  c.beginPath();c.rect(-980,-640,1960,1300);
+  stadiumShell(c,0);
+  c.clip('evenodd');
+  c.fillStyle='#13203b';
+  c.globalAlpha=.24;
+  c.beginPath();stadiumShell(c,4);c.fill();
+  if(light.power>.01){
+    const [dx,dy]=castVector(light,75);
+    c.translate(dx,dy);c.globalAlpha=.38*light.power;
+    c.beginPath();stadiumShell(c,0);c.fill();
+  }
+  c.restore();
+  if(light.power>.01){
+    const [dx,dy]=castVector(light,81);
+    c.save();c.fillStyle='#162441';c.globalAlpha=.39*light.power;
+    for(const {x,y} of floodlights){
+      c.beginPath();c.moveTo(x-5,y);c.lineTo(x+5,y);
+      c.lineTo(x+dx+5,y+dy);c.lineTo(x+dx-5,y+dy);c.fill();
+      c.fillRect(x+dx-34,y+dy-3,68,6);
+    }
+    c.restore();
+  }
+  if(rain && c.getTransform().a>.22){
+    const sheet=wetArcade();
+    c.save();
+    for(let j=0;j<sheet.height;j+=2){
+      const offset=Math.sin(t*3.1+j*1.73)*(.45+j*.046);
+      c.globalAlpha=.6*(1-j/sheet.height)**1.25;
+      c.drawImage(sheet,0,j,sheet.width,2,offset-sheet.width/2,plinth+j*.58,sheet.width,1.28);
+    }
+    c.restore();
+  }
+  c.restore();
+};
+
 // Mast heads, pools and cast shadows share the same four sources.
 export const floodlights=[-640,640].flatMap(x=>[-456,550].map(y=>({x,y,head:y-66})));
 function stadiumVisible(c:C){
   const {a,d,e,f}=c.getTransform();
-  return (arena.x-395)*2*a+e<c.canvas.width && (arena.x+395)*2*a+e>0 &&
+  return (arena.x-410)*2*a+e<c.canvas.width && (arena.x+410)*2*a+e>0 &&
     (arena.y-290)*2*d+f<c.canvas.height && (arena.y+270)*2*d+f>0;
 }
 

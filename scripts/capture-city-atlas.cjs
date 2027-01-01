@@ -7,6 +7,7 @@ const out=process.env.CITY_FRAMES||'/tmp/street-surfaces';
 const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   resolveDir:process.cwd()+'/client/src/ui/town',contents:`
     export {paintStreetOptics} from './streetOptics';
+    export {stadiumGround} from './nationalStadium';
     export {stadiumGame} from './stadiumGame';
     export {visibleActivity,visibleStreetLayer} from './streetVisibility';
     export {appearanceFromSeed,characterSprite} from '../../art';
@@ -103,6 +104,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const lightStreets=town.streetLighting(lots,town.benches);
       const lightCity=town.cityLighting(lots,city.layers,lightStreets);
       const arenaGame=town.stadiumGame(),groundPasses=city.layers.flatMap(layer=>layer.groundPass?[layer.groundPass]:[]);
+      groundPasses.push(town.stadiumGround);
       const landings=town.thresholdLights(lots);
       const roster=town.localVisits();
       roster.sync(new Set(),false);
@@ -198,6 +200,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         // Close views of the arts district and both station approaches.
         const views=[
           ['netEast',3476,-348,3],['netWest',3116,-348,3],['keeperCatch',3476,-348,3],
+          ['stadiumGateLight',3296,-119,3.8],['stadiumBaysLight',3394,-120,3.6],
+          ['stadiumTurnLight',3650,-308,1.3],['stadiumMastLight',3565,-129,2.7],
           ['cornerFlag',3476,-467,3],['stadiumWestLamp',3027,-541,2.1],['stadiumPress',3296,-575,1.9],
           ['substitution',3296,-348,.73],['midfield',3296,-348,.81],['finalThird',3400,-348,1.19],
           ['homeFans',3296,-538,2.4],['awayFans',3296,-158,2.4],

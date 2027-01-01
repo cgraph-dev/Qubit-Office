@@ -124,7 +124,7 @@ import { cityPulse } from '../feedback';
 import { outskirts } from './waterfront';
 import { outdoors } from './outdoors';
 import { trackResidents, entrance as stadiumEntrance, stadiumGame } from './stadiumGame';
-import { arena, grandstand, restoredChair, stadiumSeatAt } from './nationalStadium';
+import { stadiumGround, arena, grandstand, restoredChair, stadiumSeatAt } from './nationalStadium';
 import { bankAndPuddles, cityAmbient, cityLight, weather } from './weather';
 import { idleSitMs } from '../../world/sim/behavior';
 import { cargoControl, dispatch, dispatchAt, fireControl, serviceTraffic } from './dispatch';
@@ -330,6 +330,7 @@ export function cityMap(
   const lightLandings = thresholdLights(lots);
   const facadeSigns = classic ? [] : publicSigns.concat(layers.flatMap(layer => layer.signBounds ?? []));
   const groundPasses = layers.flatMap(layer => layer.groundPass ? [layer.groundPass] : []);
+  if (!classic) groundPasses.push(stadiumGround);
   const lightCity = cityLighting(lots, layers, lightStreets);
   // Parallel projection: foreshorten north/south ground distances only.
   // Keep the feet on their map cell and vertical sprites at full height.

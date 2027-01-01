@@ -684,3 +684,31 @@ it('stretches only the scoring net and settles the ball before the restart',()=>
   }
   expect(ends.size).toBe(2);
 });
+
+it('projects all four mast shadows from their feet and drops them after sunset', async()=>{
+  const {stadiumGround,floodlights}=await import('./nationalStadium');
+  const {paintStreetOptics}=await import('./streetOptics');
+  function shadows(hour:number){
+    const heads:number[][]=[];
+    const noop=()=>{};
+    const c={
+      canvas:{width:900,height:600},
+      getTransform:()=>({a:1,d:1,e:450-arena.x*2,f:300-arena.y*2}),
+      save:noop,restore:noop,translate:noop,scale:noop,beginPath:noop,rect:noop,
+      roundRect:noop,clip:noop,fill:noop,moveTo:noop,lineTo:noop,
+      fillRect:(...args:number[])=>heads.push(args),
+    };
+    paintStreetOptics(c as unknown as CanvasRenderingContext2D,[stadiumGround],hour,0,'');
+    return heads;
+  }
+  const am=shadows(8),pm=shadows(16);
+  expect(am).toHaveLength(4);
+  expect(pm).toHaveLength(4);
+  floodlights.forEach(({x,y},i)=>{
+    const [left,top,w,h]=am[i];
+    expect(left+w/2).toBeGreaterThan(x);
+    expect(pm[i][0]+w/2).toBeLessThan(x);
+    expect(top+h/2).toBeGreaterThan(y);
+  });
+  expect(shadows(22)).toEqual([]);
+});
