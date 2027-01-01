@@ -118,6 +118,7 @@ const VIGNETTE_ALPHA = 0.2;
 const VIGNETTE_EDGE = `rgba(18,40,26,${VIGNETTE_ALPHA})`;
 
 export class Renderer {
+  drawVisitorGear?:(c:CanvasRenderingContext2D,ch:Character)=>void;
   venueStage?:HTMLCanvasElement;
   stageRect?:{x:number;y:number;w:number;h:number};
   ctx: CanvasRenderingContext2D;
@@ -1302,6 +1303,12 @@ export class Renderer {
       const sx = x - sprite.ax;
       const sy = y - sprite.ay;
       ctx.drawImage(sprite.canvas, sx, sy);
+      if(ch===this.sim.visitor && !ch.inside && this.drawVisitorGear){
+        ctx.save();
+        ctx.translate(x,y);
+        this.drawVisitorGear(ctx,ch);
+        ctx.restore();
+      }
       const b = opaqueBounds(sprite.canvas);
       head.bx = sx + b.x;
       head.by = sy + b.y;

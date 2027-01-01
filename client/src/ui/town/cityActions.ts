@@ -1,11 +1,11 @@
 import { spellCue, spellSeconds } from '../../audio/spells';
 import type { appearanceFromSeed } from '../../art';
-import { familiar } from './familiars';
-import { gearEffect, handheld, type gearBag } from './gear';
+import { gearEffect, visitorLoadout, type gearBag } from './gear';
 import type { UiContext } from '../context';
 import type { CityActions } from '../../world/api';
 
 export function cityActions(bag:ReturnType<typeof gearBag>,look:ReturnType<typeof appearanceFromSeed>,ctx:UiContext):CityActions {
+  const wear=visitorLoadout();
   let item=bag.selected();
   let cast=item;
   const refresh=()=>{item=bag.selected()};
@@ -25,12 +25,8 @@ export function cityActions(bag:ReturnType<typeof gearBag>,look:ReturnType<typeo
     draw(c,x,y,age,still){
       gearEffect(c,cast.index,cast.color,{x:0,y:0},{x,y},1,age,still);
     },
-    wear(c,now,still,age){
-      familiar(c,item.pet,-17,0,now/1000,still,age);
-      if(age>=this.duration && item.index){
-        c.save();c.translate(8,-13);c.rotate(.55);
-        handheld(c,item.index,item.color);c.restore();
-      }
+    wear(c,now,still,age,dir,walking){
+      wear(c,item,dir,walking,now/1000,still,age,age>=this.duration);
     },
   };
 }

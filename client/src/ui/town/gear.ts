@@ -1,5 +1,5 @@
 import {characterSprite, type appearanceFromSeed} from '../../art';
-import { familiars, familiar } from './familiars';
+import { familiars, familiar, companionMotion, type Facing } from './familiars';
 import { spellSeconds } from '../../audio/spells';
 import { paintSpell, spellSheet } from './spells';
 import { tr } from '../../../../shared/i18n';
@@ -74,6 +74,33 @@ export function recallGear(state:GearState,slot:number){
 
 type C=CanvasRenderingContext2D;
 type Point={x:number;y:number};
+// Renderer supplies an upright canvas at the actor's painted feet.
+export function visitorLoadout(){
+  const follow=companionMotion();
+  return (c:C,item:{index:number;color:string;pet:number},dir:Facing,walking:boolean,time:number,still:boolean,age:number,showHand:boolean)=>{
+    const pet=follow(item.pet,dir,walking,time,still);
+    if(showHand && item.index){
+      const side=dir==='left'?-1:dir==='right'?1:item.pet&&pet.left?-1:1;
+      const gait=walking&&!still?Math.sin(time*12):0;
+      c.save();
+      c.translate(side*8,-11+Math.round(gait));
+      c.scale(side*.76,.76);
+      c.rotate((dir==='up'?.32:.56)+gait*.16);
+      handheld(c,item.index,item.color);
+      const {kind,tier}=equipment[item.index];
+      if(kind===2||kind===4||kind===5){
+        const tip=kind===2?-14-tier:kind===4?-10:-14;
+        c.globalAlpha*=still?.7:.65+.3*Math.sin(time*5);
+        c.fillStyle='#fffade';
+        c.fillRect(-2,tip,5,1);
+        c.fillRect(0,tip-2,1,5);
+      }
+      c.restore();
+    }
+    familiar(c,item.pet,pet.x,pet.y,time,still,age,walking,pet.left);
+  };
+}
+
 export function handheld(c:C,index:number,color:string) {
   const {kind,tier}=equipment[index];
   const metal='#879cc1',edge='#fff4c9',ink='#18192d';

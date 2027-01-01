@@ -1,5 +1,4 @@
 import { actionKey, gearKey } from '../../world/actionKey';
-import { familiar } from './familiars';
 import { cityActions } from './cityActions';
 import { spellCue, spellSeconds } from '../../audio/spells';
 import { cityAppearance as appearanceFromSeed } from './cityAppearance';
@@ -89,7 +88,7 @@ import { programme, stayLength, venueSequence } from './venueLife';
 import { nextAddress, beachAt, volleyDuration } from './idle';
 import { repertoire } from './repertoire';
 import { wetFooting } from './airEffects';
-import { gearBag, gearButton, gearEffect, handheld } from './gear';
+import { gearBag, gearButton, gearEffect, visitorLoadout } from './gear';
 import { visitorEditor } from './visitor';
 import { memorial } from './sanctuary';
 import { residences } from './residential';
@@ -1395,6 +1394,7 @@ export function cityMap(
   }
   syncResidents();
   const demoEnabled = () => !classic && (ctx.store.mock || !!ctx.store.liveSnapshot?.meta.demo);
+  const wear=visitorLoadout();
   const bags=new Map<string,ReturnType<typeof gearBag>>();
   function bag(){
     const scope='qubit-city.gear.v1.'+(demoEnabled()?'demo':'local');
@@ -3618,24 +3618,13 @@ export function cityMap(
           }
         }
         if (p !== me && !p.inside) paintStoryCargo(c, x, y, stories.cargo(id), delivery === 1 && !received, p.dir, p.walk, clock);
-        if (p === me && !ride && (!gesture || beat>=(gesture.index?spellSeconds:.54)) && !resting && !trip && !p.inside && !outing) {
-          const item=bag().selected();
-          if(item.index){
-            c.save();
-            const side=p.dir==='left'?-1:1;
-            c.translate(x+side*7,y-10);
-            c.scale(side*.72,.72);
-            c.rotate(.53+(p.walk&&!quiet.checked ? .14*Math.sin(clock*10) : 0));
-            handheld(c,item.index,item.color);
-            c.restore();
-          }
-        }
         if (p === me) {
-          const pet=bag().selected().pet;
-          if(pet){
-            c.save();c.translate(x-18,y);c.scale(1,1/pitch);
-            familiar(c,pet,0,0,clock,quiet.checked,beat);c.restore();
-          }else inventory?.companion(c, x - 10, y - (resting ? 12 : 17), clock, quiet.checked);
+          const item=bag().selected();
+          const showHand=!ride && (!gesture || beat>=(gesture.index?spellSeconds:.54)) && !resting && !trip && !p.inside && !outing;
+          c.save();c.translate(x,y);
+          wear(c,item,p.dir,p.walk,clock,quiet.checked,beat,showHand);
+          c.restore();
+          if(!item.pet)inventory?.companion(c, x - 10, y - (resting ? 12 : 17), clock, quiet.checked);
         }
       }
       const head = y - (a ? 29 + 13 * labelScale : 29) / pitch;

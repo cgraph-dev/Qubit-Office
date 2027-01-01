@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os dez companheiros ganharam movimentos próprios e contornam os pés ao mudar de lado. No QG, os itens acompanham o personagem atrás dos móveis.
 - A mochila ganhou um botão no QG e nas salas da cidade. A lista rola entre a prévia e os controles para manter a última peça acessível.
 - A tecla B abre a mochila no mapa, no QG e nos interiores. Salve até quatro conjuntos de item, cor e companheiro e alterne entre eles com as teclas 1 a 4.
 - Mochi, Bolt, Basil e Coral chegam à mochila. Os companheiros reagem aos feitiços. Os golpes usam a posição visível dos personagens e ficam no ponto do lançamento.

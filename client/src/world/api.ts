@@ -68,7 +68,7 @@ export interface CityActions {
   duration:number;
   play():void;
   draw(c:CanvasRenderingContext2D,x:number,y:number,age:number,still:boolean):void;
-  wear(c:CanvasRenderingContext2D,now:number,still:boolean,castAge:number):void;
+  wear(c:CanvasRenderingContext2D,now:number,still:boolean,castAge:number,dir:'left'|'right'|'up'|'down',walking:boolean):void;
 }
 export interface WorldApi {
   enterCityVisitor?(person:NonNullable<Parameters<import('./index').VisitWorld['setVisitor']>[0]>,

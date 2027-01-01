@@ -116,6 +116,12 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   let snap: {origin:{x:number;y:number};id?:string; point:{x:number;y:number}; start:number; reply:string; answered:boolean} | undefined;
   let snapTurn = 0;
   let actions:CityActions|undefined;
+  const drawVisitorGear:Renderer['drawVisitorGear']=(c,ch)=>{
+    if(!actions||playback)return;
+    const time=performance.now();
+    actions.wear(c,time,reducedMotion(),snap?(time-snap.start)/1000:Infinity,ch.dir,ch.pose==='walk'||ch.pose==='run');
+  };
+  renderer.drawVisitorGear=drawVisitorGear;
   let frameArrival=false;
   let unbindOffice:(()=>void)|undefined;
   function leaveOffice(){
@@ -546,14 +552,6 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
           view.imageSmoothingEnabled = false;
           view.drawImage(scene, 0, 0, canvas.width, canvas.height);
         }
-        if(actions && sim.visitor && !sim.visitor.inside && renderer.heads.get(VISITOR_ID)?.visible){
-          const pos=camera.worldToScreen(sim.visitor.x,sim.visitor.y);
-          const z=camera.zoom*viewDpr;
-          view.save();
-          view.setTransform(z,0,0,z,pos.x*viewDpr,pos.y*viewDpr);
-          actions.wear(view,performance.now(),reducedMotion(),snap?(performance.now()-snap.start)/1000:Infinity);
-          view.restore();
-        }
         if (snap) {
           const actor = sim.visitor;
           // Range was validated on input. Walking away must not erase a hit
@@ -754,6 +752,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     leaveOffice();
     sim = new Sim(art, () => options, playback ? null : undefined, { visit: visitMode, cars: !visitMode });
     renderer = new Renderer(scene ?? canvas, art, sim, camera);
+    renderer.drawVisitorGear=drawVisitorGear;
     if (assets) renderer.setAssets(assets);
     if (playback) {
       const p = playback;
