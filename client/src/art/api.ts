@@ -66,13 +66,9 @@ export type HeldItem = 'none' | 'coffee' | 'water' | 'papers' | 'laptop' | 'book
   | 'lipstick' // batom (pose 'groom')
   | 'comb'; // pente (pose 'groom')
 
-export type HairStyle =
-  | 'short' | 'buzz' | 'spiky' | 'side_part' | 'curly' | 'afro' | 'bob' | 'long' | 'ponytail' | 'bun' | 'pigtails'
-  | 'mohawk' | 'bald' | 'wavy';
-
-export type TopStyle = 'tshirt' | 'hoodie' | 'shirt_tie' | 'sweater' | 'jacket' | 'blouse' | 'polo';
-
-export type Accessory = 'none' | 'glasses' | 'sunglasses' | 'headphones' | 'cap' | 'beanie' | 'earrings' | 'bow';
+export type HairStyle = NonNullable<AppearanceParts['hairStyle']>;
+export type TopStyle = NonNullable<AppearanceParts['topStyle']>;
+export type Accessory = NonNullable<AppearanceParts['accessory']>;
 
 export interface Appearance {
   skin: string;
@@ -90,9 +86,9 @@ export interface Appearance {
   lanyard: string | null;
   look: 'f' | 'm';
   /** (Opcional, aditivo) Barba/bigode — só sorteado para look 'm'. Ausente = sem pelos faciais. */
-  facialHair?: 'none' | 'stubble' | 'beard' | 'mustache' | 'goatee';
+  facialHair?: AppearanceParts['facialHair'];
   /** (Opcional, aditivo) Parte de baixo da roupa. Ausente = calça. */
-  bottomStyle?: 'pants' | 'shorts' | 'skirt';
+  bottomStyle?: AppearanceParts['bottomStyle'];
 }
 
 export interface Rect {

@@ -1,7 +1,7 @@
 // Geração determinística de aparência a partir de uma semente (puro, sem DOM). O sorteio e as paletas moraram aqui e
 // foram para shared/world/appearance-flat.ts (o mesmo sorteio serve o escritório e o Qubit Office World); este módulo
 // re-exporta e guarda o que é só do editor do personagem.
-import { ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, TOP_STYLES, type PartKey } from '../../../../shared/appearance';
+import { cut, ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, TOP_STYLES, type PartKey } from '../../../../shared/appearance';
 import {
   ACC_COLORS,
   BOTTOMS,
@@ -58,7 +58,7 @@ export type EditorOptions = Readonly<Record<PartKey, readonly string[]>>;
 
 /** Opções de cada peça no editor do personagem, conforme a aparência atual (as cores da roupa dependem do estilo). */
 export function editorOptions(a: Appearance): EditorOptions {
-  const top = topPalettes(a.topStyle);
+  const top = topPalettes(cut(a.topStyle));
   return {
     skin: SKINS,
     hair: [...colorsOf(HAIR_NATURAL), ...HAIR_FUN],
@@ -71,7 +71,7 @@ export function editorOptions(a: Appearance): EditorOptions {
     bottomStyle: BOTTOM_STYLES,
     shoes: colorsOf(SHOES),
     accessory: ACCESSORIES,
-    accessoryColor: ACC_COLORS[a.accessory],
+    accessoryColor: ACC_COLORS[cut(a.accessory)],
     facialHair: FACIAL_HAIR,
   };
 }
@@ -81,6 +81,8 @@ const SHORT_HAIR: readonly string[] = ['bald', 'buzz'];
 
 /** Combinação que o sorteio evita (o editor desabilita a opção): devolve o motivo, ou undefined se pode. */
 export function editorConflict(a: Appearance, key: PartKey, value: string): string | undefined {
+  value = cut(value);
+  a = { ...a, accessory: cut(a.accessory), hairStyle: cut(a.hairStyle) };
   if (key === 'accessory') {
     if ((value === 'cap' || value === 'beanie') && TALL_HAIR.includes(a.hairStyle)) return tr('Não combina com este cabelo');
     if (value === 'bow' && SHORT_HAIR.includes(a.hairStyle)) return tr('Não combina com este cabelo');

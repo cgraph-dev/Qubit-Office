@@ -1,3 +1,4 @@
+import { cityAppearance as appearanceFromSeed } from './cityAppearance';
 import { poolReflections } from './sportLighting';
 import { heatDuration, swimAt, raceTime } from './swimHeat';
 import { lamp } from '../../art/town/lamp';
@@ -29,7 +30,7 @@ import { speaker } from './conversation';
 import { tools } from '../../world/render/drawingTools';
 import { bandstand, seat, grounds } from '../../art/town/horticulture';
 import { tide } from './waterfront';
-import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
+import {  characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 import { streetProp } from './streetProps';
 import type { StreetProp } from './streetProps';

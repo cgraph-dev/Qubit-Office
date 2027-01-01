@@ -6,7 +6,8 @@
 // z = raspado (cabelo misturado à pele), k = brilho da pele (careca), a = acessório (elástico).
 // Legenda da cabeça: s = pele, S = pele em sombra, L = pele clara, e/E = olho (topo/base),
 // b = blush, m = boca, r = interior da orelha.
-import type { HairStyle } from '../api';
+import type { BASE_HAIR_STYLES } from '../../../../shared/appearance';
+type HairStyle = (typeof BASE_HAIR_STYLES)[number];
 
 export interface Tpl {
   /** Deslocamento em colunas da grade (pode ser negativo para volumes largos). */

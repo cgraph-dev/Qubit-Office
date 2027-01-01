@@ -1,3 +1,4 @@
+import { cityAppearance as appearanceFromSeed } from './cityAppearance';
 import { playerShadows, sportSun } from './sportLighting';
 import { transferPaths, type TransferStep } from './stadiumTransfer';
 import { paintCrowd } from './stadiumCrowd';
@@ -5,7 +6,7 @@ import { footballNames, trackNames } from '../../../../shared/residents';
 import { crew } from './outdoorCrew';
 import { arena, fieldLighting, floodlights, goalMouth, scorePanel, trackWorkout } from './nationalStadium';
 import { stadiumScale, stadiumGate } from './stadiumPlan';
-import { characterSprite,appearanceFromSeed } from '../../art';
+import { characterSprite } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 import { groundPitch } from '../../art/town/projection';
 

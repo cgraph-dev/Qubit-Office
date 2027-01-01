@@ -1,6 +1,7 @@
 // Renderização procedural dos personagens chibi (puro: desenha num PixelBuf).
 // Folha de 24x34 px com âncora (12, 31) no centro dos pés. Em pé: cabelo a partir de y≈5,
 // cabeça y 7–17, tronco 18–23, calça 24–28, sapatos 29–30. Sentado: tronco/cabeça 4px abaixo.
+import { cut, finish } from '../../../../shared/appearance';
 import type { Appearance, CharacterFrameRequest, HeldItem, Pose } from '../api';
 import { luminance, mix, ramp, shade, type Ramp } from '../core/color';
 import { PixelBuf, type Palette } from '../core/pixbuf';
@@ -183,6 +184,7 @@ function makeRig(req: CharacterFrameRequest, view: HeadView): Rig {
       const run = pose === 'run';
       const amp = run ? 2 : 1;
       if (f === 1 || f === 3) rig.ub -= 1;
+      if (f === 3) rig.hd = 1;
       if (side) {
         const sw = [amp + 2, 0, -(amp + 2), 0][f];
         rig.legB = { dx: -sw, dy: f === 3 ? -2 : 0 };
@@ -588,6 +590,8 @@ function drawCrossedArms(dc: Dc, sleeveCol: Ramp, sleeve: number, fingersUp: boo
 
 /** Contexto de desenho: buffer + paleta + rig. */
 interface Dc {
+  design: Appearance;
+  spark: boolean;
   b: PixelBuf;
   a: Appearance;
   p: CharPal;
@@ -728,8 +732,83 @@ function drawFacialHair(dc: Dc): void {
   }
 }
 
+// Details use the same head, waist and foot anchors as the silhouette. They
+// are baked once per cached sprite, beneath hands, hair and held objects.
+function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
+  const {a,b,p,r,design}=dc;
+  const side=r.view==='side', back=r.view==='up';
+  const x=HX+r.lean, y=HY+r.ub+r.hd;
+  const glint=dc.spark ? '#fff7da' : '#aadced';
+  if(part==='face'){
+    if(back)return;
+    if(r.eyes==='open'){
+      for(const i of side?[3]:[4,9]){
+        b.set(x+i-1,y+10,mix(p.skin.base,'#ffffff',.68));
+        b.set(x+i,y+11,mix(a.eyes,p.eyeBot,.46));
+        b.set(x+i-1,y+9,p.hair.dk);
+        b.set(x+i,y+9,p.hair.base);
+      }
+    }
+    const n=finish(design.facialHair);
+    if(n){
+      const center=x+(side?2:6), w=side?1:2;
+      if(n===1 || n===4) b.rect(center-w,y+12,2*w+2,1,p.hair.dk);
+      if(n===2 || n===4) for(const i of [center-w-1,center+w+2]) b.rect(i,y+11,1,3,p.hair.base);
+      if(n>=3) b.rect(center-1,y+14,side?2:4,2,p.hair.dk);
+      if(n===5) for(let j=0;j<3;j++) b.rect(center-2+j,y+14+j,6-j*2,1,j===2?p.hair.dd:p.hair.base);
+      b.set(center-w,y+12,p.hair.lt);
+    }
+    return;
+  }
+  if(part==='head'){
+    const n=finish(design.accessory), it=p.item;
+    if(a.accessory==='glasses' || a.accessory==='sunglasses'){
+      if(!back) for(const i of side?[2]:[3,8]){
+        b.set(x+i+(dc.spark?1:0),y+10,glint);
+        if(n===1 || n===4)b.rect(x+i,y+12,3,1,it.dk);
+        if(n===2 || n===4)b.rect(x+i-1,y+9,4,1,it.base);
+        if(n===3)b.rect(x+i-1,y+10,1,2,'#fcc15f');
+      }
+    } else if(a.accessory==='cap'||a.accessory==='beanie'){
+      if(n===1 || n===4)b.rect(x+2,y+5,10,1,p.acc.base);
+      if(n===2 || n===4)b.rect(x+6,y+2,2,4,p.acc.hi);
+      if(n===3)b.stamp(['.o.','ooo','.d.'],x+(side?3:6),y+3,{o:'#ffcf69',d:'#ab6433'});
+      b.set(x+3,y+4,it.hi);
+    } else if(a.accessory==='headphones' || a.accessory==='earrings'){
+      for(const i of side?[8]:[0,13]){
+        b.set(x+i,y+11,it.hi);
+        if(n)b.stamp(['od','ho','dd'],x+i-(i===13?1:0),y+11,{o:it.base,h:glint,d:it.dk});
+        if(n===1||n===4)b.rect(x+i,y+14,1,2,it.lt);
+        if(n===2||n===4)b.rect(x+i,y+9,1,2,p.acc.base);
+        if(n===3)b.rect(x+i-1,y+13,3,1,'#ffcb63');
+      }
+    }
+    return;
+  }
+  if(part==='chest'){
+    const n=finish(design.topStyle), u=8+r.lean, v=18+r.ub, w=side?7:8;
+    b.rect(u,v+1,1,3,p.top.hi);
+    b.rect(u+w-2,v+4,2,1,p.top.dk);
+    b.set(u+1,v+4,p.top.lt);
+    if(n===1)for(let i=0;i<w;i++)b.set(u+i,v+Math.floor(i/2)+1,p.acc.lt);
+    if(n===2)for(const j of [2,4])b.rect(u,v+j,w,1,j===2?p.acc.hi:p.acc.base);
+    if(n===3)for(const i of [1,w-3])b.stamp(['oo','hd','dd'],u+i,v+2,{o:p.acc.base,h:glint,d:p.top.dd});
+    if(n===4)for(let j=1;j<=4;j++)for(let i=1;i<w-1;i++)if((i+j)%3===0)b.set(u+i,v+j,p.acc.base);
+    return;
+  }
+  const n=finish(design.bottomStyle), u=side?9:8, v=24+r.ub, w=side?5:8;
+  if(r.seated)return;
+  b.set(u+1,v,p.bottom.hi);
+  if(n===1 || n===5)b.rect(u,v,w,1,p.bottom.dd);
+  if(n===2 || n===5)for(const i of [u,u+w-1])b.rect(i,v,1,3,p.acc.lt);
+  if(n===3 || n===6)for(const i of [u,u+w-2])b.rect(i,v+1,2,2,p.bottom.dd);
+  if(n===4 || n===6)b.rect(u,v+2,w,1,p.acc.base);
+  if(n===7)for(let i=0;i<w;i+=2)b.rect(u+i,v,1,3,p.bottom.dk);
+  if(n&&!back)b.rect(u+(side?0:3),v,2,1,'#f3bf72');
+}
+
 function drawHair(dc: Dc, layer: 'front' | 'back'): void {
-  const style = dc.a.hairStyle;
+  const style = cut(dc.a.hairStyle);
   const set = HAIR[style]?.[dc.r.view];
   const tpl = set?.[layer];
   if (!tpl) return;
@@ -737,6 +816,17 @@ function drawHair(dc: Dc, layer: 'front' | 'back'): void {
   const pal = hairPalette(dc.p, style === 'buzz');
   const pal2: Palette = { ...pal, a: dc.a.accessory === 'bow' ? dc.p.item.base : shade(dc.a.top, 0.05) };
   stampTpl(dc, tpl, pal2, dc.r.ub + dc.r.hd, TEXTURED.has(style));
+  if(layer!=='front')return;
+  const n=finish(dc.design.hairStyle);
+  const x=HX+dc.r.lean, y=HY+dc.r.ub+dc.r.hd;
+  for(const [j,row] of tpl.rows.entries())for(let i=0;i<row.length;i++){
+    if(!'ohHd'.includes(row[i]))continue;
+    const u=i+tpl.x, v=j+tpl.y;
+    if(n===1 && u>=3 && u<=4 || n===2 && v>=7 || n===3 && (u+v)%5===0 || n===4 && u>=8)
+      dc.b.set(x+u,y+v,mix(dc.p.hair.lt,dc.p.acc.base,.7));
+    else if(v===4+(u<4?1:0) && u>=2 && u<7 && u!==5)
+      dc.b.set(x+u,y+v,dc.p.hair.hi);
+  }
 }
 
 function drawAccessory(dc: Dc): void {
@@ -775,17 +865,17 @@ function drawAccessory(dc: Dc): void {
     }
     case 'sunglasses': {
       if (v === 'down') {
-        for (let cx = 2; cx <= 11; cx++) put(cx, 10, '#15161c');
-        for (const cx of [2, 3, 4, 5, 8, 9, 10, 11]) put(cx, 11, cx === 3 || cx === 9 ? '#5a6b8a' : '#15161c');
-        put(0, 10, '#15161c');
-        put(13, 10, '#15161c');
+        for (let cx = 2; cx <= 11; cx++) put(cx, 10, it.dd);
+        for (const cx of [2, 3, 4, 5, 8, 9, 10, 11]) put(cx, 11, cx === 3 || cx === 9 ? it.lt : it.dd);
+        put(0, 10, it.dd);
+        put(13, 10, it.dd);
       } else if (v === 'side') {
-        for (let cx = 1; cx <= 4; cx++) put(cx, 10, '#15161c');
-        for (let cx = 1; cx <= 3; cx++) put(cx, 11, cx === 2 ? '#5a6b8a' : '#15161c');
-        for (let cx = 5; cx <= 8; cx++) put(cx, 10, '#15161c');
+        for (let cx = 1; cx <= 4; cx++) put(cx, 10, it.dd);
+        for (let cx = 1; cx <= 3; cx++) put(cx, 11, cx === 2 ? it.lt : it.dd);
+        for (let cx = 5; cx <= 8; cx++) put(cx, 10, it.dd);
       } else {
-        put(0, 10, '#15161c');
-        put(13, 10, '#15161c');
+        put(0, 10, it.dd);
+        put(13, 10, it.dd);
       }
       break;
     }
@@ -984,7 +1074,8 @@ function drawLegs(dc: Dc): void {
     }
     // Sapato: duas linhas, ponta clara, sola escura.
     b.rect(x, y1 + 1, 3, 1, sh.base);
-    b.set(x, y1 + 1, sh.lt);
+    b.set(x, y1 + 1, sh.hi);
+    b.set(x+1,y1+2,sh.dd);
     b.rect(x, y1 + 2, 3, 1, sh.dk);
   };
   const a1 = r.view === 'up' ? r.legB.dy : r.legA.dy;
@@ -1047,7 +1138,8 @@ function drawLegsSide(dc: Dc, pants: Ramp, sh: Ramp, skinLeg: boolean): void {
     }
     const fx = Math.round(10 + dx);
     b.rect(fx - 1, y1 + 1, 4, 1, shc.base);
-    b.set(fx - 1, y1 + 1, shc.lt);
+    b.set(fx - 1, y1 + 1, shc.hi);
+    b.set(fx+1,y1+1,shc.lt);
     b.rect(fx - 1, y1 + 2, 4, 1, shc.dk);
   };
   leg(r.legA.dx, -r.legA.dy, true);
@@ -1106,6 +1198,7 @@ function drawTorso(dc: Dc): void {
         b.set(9 + lx, y + 2, ac.base);
         break;
     }
+    tailor(dc,'chest');
     drawLanyard(dc);
     return;
   }
@@ -1203,7 +1296,8 @@ function drawTorso(dc: Dc): void {
       } else b.rect(9, y, 6, 1, ac.base);
       break;
   }
-  drawLanyard(dc);
+  tailor(dc,'chest');
+    drawLanyard(dc);
 }
 
 function drawLanyard(dc: Dc): void {
@@ -1524,8 +1618,10 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
   }
   const view: HeadView = req.dir === 'up' ? 'up' : req.dir === 'down' ? 'down' : 'side';
   const b = new PixelBuf(CHAR_W, CHAR_H);
-  const a = req.appearance;
-  const dc: Dc = { b, a, p: paletteOf(a), r: makeRig(req, view) };
+  const design = req.appearance;
+  const a = { ...design, hairStyle:cut(design.hairStyle), accessory:cut(design.accessory),
+    facialHair:cut(design.facialHair ?? 'none'), bottomStyle:cut(design.bottomStyle ?? 'pants'), topStyle:cut(design.topStyle) };
+  const dc: Dc = { b, a, design, spark: !!(req.frame % 2), p: paletteOf(design), r: makeRig(req, view) };
   const r = dc.r;
   const sleeve = sleeveLength(a);
   const sr = dc.p.top;
@@ -1542,8 +1638,10 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
   const headStack = () => {
     drawHead(dc);
     drawFacialHair(dc);
+    tailor(dc,'face');
     drawHair(dc, 'front');
     drawAccessory(dc);
+    tailor(dc,'head');
     drawCostume(dc, req.costume);
   };
 
@@ -1551,6 +1649,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
     // Item em posição fixa (pipoca na pose 'wait'). De costas: balde e braços antes da cabeça (a mão
     // que vai à boca some atrás dela). De frente: cabeça, balde, braço que abraça e a mão por cima.
     drawLegs(dc);
+    tailor(dc,'waist');
     drawTorso(dc);
     if (view === 'up') {
       if (ip) drawItem(dc, ip[0], ip[1]);
@@ -1566,16 +1665,20 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
   } else if (view === 'side') {
     drawArm(dc, r.armA, sr, sleeve, 0.08);
     drawLegs(dc);
+    tailor(dc,'waist');
     drawTorso(dc);
     drawHead(dc);
     drawFacialHair(dc);
+    tailor(dc,'face');
     drawHair(dc, 'front');
     drawAccessory(dc);
+    tailor(dc,'head');
     drawCostume(dc, req.costume);
     if (ip && !r.itemBehind) drawItem(dc, ip[0], ip[1]);
     drawArm(dc, r.armB, sr, sleeve, 0, true);
   } else {
     drawLegs(dc);
+    tailor(dc,'waist');
     const armsBehindHead = r.view === 'up' && (req.pose === 'type' || req.pose === 'use' || req.pose === 'drink');
     drawTorso(dc);
     if (armsBehindHead) {
@@ -1589,8 +1692,10 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
     }
     drawHead(dc);
     drawFacialHair(dc);
+    tailor(dc,'face');
     drawHair(dc, 'front');
     drawAccessory(dc);
+    tailor(dc,'head');
     drawCostume(dc, req.costume);
     // Braços cruzados por cima do cabelo comprido que cai no peito (a mão que bate fica visível).
     if (r.crossFront !== null) drawCrossedArms(dc, sr, sleeve, r.crossFront === 1);

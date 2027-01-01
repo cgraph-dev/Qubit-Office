@@ -19,7 +19,7 @@
 //   é exclusivo de um look, exceto barba ('m').
 // - `flattenAppearance`: o que sobe ao World (`WorldAgent.parts`): só as 13 peças de PART_KEYS, sem `lanyard`, `look`
 //   nem a semente. No mundo a semente é `hash32(id aleatório do mundo)`, nunca a do escritório (docs/world/privacidade.md).
-import { ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_STYLES, type AppearanceParts } from '../appearance';
+import { BASE_HAIR_STYLES, BASE_TOP_STYLES, BASE_ACCESSORIES, BASE_FACIAL_HAIR, BASE_BOTTOM_STYLES, ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_STYLES, type AppearanceParts } from '../appearance';
 import { mulberry32 } from '../hash';
 
 export type HairStyle = (typeof HAIR_STYLES)[number];
@@ -81,7 +81,7 @@ export const BOTTOMS = [
 export const SHOES = [
   ['#2b2b33', 5], ['#6b4630', 3], ['#ececec', 3], ['#d04848', 1], ['#3f63a8', 1], ['#b88752', 1.5], ['#7d8592', 1],
 ] as const;
-export const ACC_COLORS: Record<Accessory, readonly string[]> = {
+export const ACC_COLORS: Record<(typeof BASE_ACCESSORIES)[number], readonly string[]> = {
   none: ['#2b2b33'],
   glasses: ['#2b2b33', '#5a3a28', '#3f63a8', '#b03a3a', '#8a8f99'],
   sunglasses: ['#22232b'],
@@ -95,7 +95,7 @@ const LANYARDS = ['#f2b33d', '#e2604f', '#4a86d8', '#4bab72', '#8d66cf', '#36b0b
 
 type Weights<T extends string> = Readonly<Record<T, number>>;
 
-const HAIR_W: Record<'f' | 'm', Weights<HairStyle>> = {
+const HAIR_W: Record<'f' | 'm', Weights<(typeof BASE_HAIR_STYLES)[number]>> = {
   m: {
     short: 16, buzz: 9, spiky: 9, side_part: 12, curly: 9, afro: 6, bob: 2, long: 4, ponytail: 3, bun: 4,
     pigtails: 0.4, mohawk: 4, bald: 5, wavy: 9,
@@ -106,18 +106,18 @@ const HAIR_W: Record<'f' | 'm', Weights<HairStyle>> = {
   },
 };
 
-const TOP_W: Record<'f' | 'm', Weights<TopStyle>> = {
+const TOP_W: Record<'f' | 'm', Weights<(typeof BASE_TOP_STYLES)[number]>> = {
   m: { tshirt: 20, hoodie: 16, shirt_tie: 10, sweater: 13, jacket: 13, blouse: 2, polo: 14 },
   f: { tshirt: 17, hoodie: 14, shirt_tie: 5, sweater: 14, jacket: 12, blouse: 20, polo: 8 },
 };
 
-const ACC_W: Record<'f' | 'm', Weights<Accessory>> = {
+const ACC_W: Record<'f' | 'm', Weights<(typeof BASE_ACCESSORIES)[number]>> = {
   m: { none: 40, glasses: 18, sunglasses: 4, headphones: 13, cap: 7, beanie: 6, earrings: 2, bow: 0.3 },
   f: { none: 36, glasses: 16, sunglasses: 4, headphones: 11, cap: 4, beanie: 5, earrings: 13, bow: 7 },
 };
 
-const FACIAL_W: Weights<FacialHair> = { none: 62, stubble: 12, beard: 13, mustache: 7, goatee: 6 };
-const BOTTOM_W: Record<'f' | 'm', Weights<BottomStyle>> = {
+const FACIAL_W: Weights<(typeof BASE_FACIAL_HAIR)[number]> = { none: 62, stubble: 12, beard: 13, mustache: 7, goatee: 6 };
+const BOTTOM_W: Record<'f' | 'm', Weights<(typeof BASE_BOTTOM_STYLES)[number]>> = {
   m: { pants: 88, shorts: 12, skirt: 0 },
   f: { pants: 62, shorts: 10, skirt: 28 },
 };

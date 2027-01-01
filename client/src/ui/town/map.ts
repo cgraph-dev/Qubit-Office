@@ -1,3 +1,4 @@
+import { cityAppearance as appearanceFromSeed } from './cityAppearance';
 import { surfaceLight } from '../../art/town/surfaceLight';
 import {fleetIds,registerFleetResidents,underDeck} from './fleetResidents';
 import {yachtCrew,registerYachtResidents} from './yacht';
@@ -191,7 +192,7 @@ export const landmarks = () =>
     ['theatre', tr('Teatro')],
   ] as const;
 
-import { appearanceFromSeed, characterSprite, type Dir } from '../../art';
+import {  characterSprite, type Dir } from '../../art';
 import type { UiContext } from '../context';
 import * as old from './streets';
 import { shoreFlock } from './seaLife';

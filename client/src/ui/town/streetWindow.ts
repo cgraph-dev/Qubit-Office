@@ -1,4 +1,5 @@
-import { appearanceFromSeed,characterSprite,type Dir } from '../../art';
+import { cityAppearance as appearanceFromSeed } from './cityAppearance';
+import { characterSprite,type Dir } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 import type { VenueStyle } from '../../world/layout/venue';
 import { district } from '../../world/render/districtGround';

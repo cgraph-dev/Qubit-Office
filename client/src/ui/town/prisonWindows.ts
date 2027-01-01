@@ -1,4 +1,5 @@
-import { characterSprite, appearanceFromSeed } from '../../art';
+import { cityAppearance as appearanceFromSeed } from './cityAppearance';
+import { characterSprite } from '../../art';
 import type { WindowVisit } from './windows';
 import { tr } from '../../../../shared/i18n';
 

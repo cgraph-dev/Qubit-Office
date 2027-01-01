@@ -2,13 +2,52 @@
 // pela API e uma assinatura estável. As paletas e as regras de combinação ficam na arte
 // (client/src/art/character/appearance.ts, editorOptions); aqui fica só o formato. Puro: sem Node nem DOM.
 
-export const HAIR_STYLES = [
+export const BASE_HAIR_STYLES = [
   'short', 'buzz', 'spiky', 'side_part', 'curly', 'afro', 'bob', 'long', 'ponytail', 'bun', 'pigtails', 'mohawk', 'bald', 'wavy',
 ] as const;
-export const TOP_STYLES = ['tshirt', 'hoodie', 'shirt_tie', 'sweater', 'jacket', 'blouse', 'polo'] as const;
-export const ACCESSORIES = ['none', 'glasses', 'sunglasses', 'headphones', 'cap', 'beanie', 'earrings', 'bow'] as const;
-export const FACIAL_HAIR = ['none', 'stubble', 'beard', 'mustache', 'goatee'] as const;
-export const BOTTOM_STYLES = ['pants', 'shorts', 'skirt'] as const;
+export const BASE_TOP_STYLES = ['tshirt', 'hoodie', 'shirt_tie', 'sweater', 'jacket', 'blouse', 'polo'] as const;
+export const BASE_ACCESSORIES = ['none', 'glasses', 'sunglasses', 'headphones', 'cap', 'beanie', 'earrings', 'bow'] as const;
+export const BASE_FACIAL_HAIR = ['none', 'stubble', 'beard', 'mustache', 'goatee'] as const;
+export const BASE_BOTTOM_STYLES = ['pants', 'shorts', 'skirt'] as const;
+
+export const HAIR_STYLES = [...BASE_HAIR_STYLES,
+  'short_1', 'bob_1', 'wavy_1', 'long_1', 'curly_1',
+  'short_2', 'bob_2', 'wavy_2', 'long_2', 'curly_2',
+  'short_3', 'bob_3', 'wavy_3', 'long_3', 'curly_3',
+  'short_4', 'bob_4', 'wavy_4', 'long_4', 'curly_4',
+] as const;
+export const TOP_STYLES = [...BASE_TOP_STYLES,
+  'jacket_1', 'hoodie_1', 'polo_1', 'tshirt_1', 'sweater_1',
+  'jacket_2', 'hoodie_2', 'polo_2', 'tshirt_2', 'sweater_2',
+  'jacket_3', 'hoodie_3', 'polo_3', 'tshirt_3', 'sweater_3',
+  'jacket_4', 'hoodie_4', 'polo_4', 'tshirt_4', 'sweater_4',
+] as const;
+export const ACCESSORIES = [...BASE_ACCESSORIES,
+  'glasses_1', 'cap_1', 'headphones_1', 'beanie_1', 'earrings_1',
+  'glasses_2', 'cap_2', 'headphones_2', 'beanie_2', 'earrings_2',
+  'glasses_3', 'cap_3', 'headphones_3', 'beanie_3', 'earrings_3',
+  'glasses_4', 'cap_4', 'headphones_4', 'beanie_4', 'earrings_4',
+] as const;
+export const FACIAL_HAIR = [...BASE_FACIAL_HAIR,
+  'stubble_1', 'beard_1', 'mustache_1', 'goatee_1', 'stubble_2',
+  'beard_2', 'mustache_2', 'goatee_2', 'stubble_3', 'beard_3',
+  'mustache_3', 'goatee_3', 'stubble_4', 'beard_4', 'mustache_4',
+  'goatee_4', 'stubble_5', 'beard_5', 'mustache_5', 'goatee_5',
+] as const;
+export const BOTTOM_STYLES = [...BASE_BOTTOM_STYLES,
+  'pants_1', 'shorts_1', 'skirt_1', 'pants_2', 'shorts_2',
+  'skirt_2', 'pants_3', 'shorts_3', 'skirt_3', 'pants_4',
+  'shorts_4', 'skirt_4', 'pants_5', 'shorts_5', 'skirt_5',
+  'pants_6', 'shorts_6', 'skirt_6', 'pants_7', 'shorts_7',
+] as const;
+
+// Studio finishes preserve the original rig and deterministic seed catalog.
+export function cut<T extends string>(value:T): T extends `${infer B}_${number}` ? B : T {
+  return value.replace(/_[1-7]$/, '') as T extends `${infer B}_${number}` ? B : T;
+}
+export function finish(value?:string) {
+  return Number(value?.match(/_(\d)$/)?.[1] ?? 0);
+}
 
 /** Peças escolhidas no editor, aplicadas por cima da aparência sorteada pela `seed`. Cores em `#rrggbb`. */
 export interface AppearanceParts {
