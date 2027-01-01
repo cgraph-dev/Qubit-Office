@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O personagem entra no QG e nos prédios com o equipamento da mochila. Ctrl direito ou clique direito ativa a ação. Há seis novos companheiros, quatro varinhas e vinte opções extras em cada uma das oito categorias de aparência.
 - Arrastar o mapa de volta ao ponto inicial recupera os últimos cinco pixels. Nomes, marcadores e partículas fora da tela exigem menos trabalho.
 - Cada equipamento mágico da mochila lança um feitiço PixelFX próprio, com luz, fragmentos temporários e som de impacto. O chicote de fita continua disponível.
 - O mapa reaproveita o texto das etiquetas dos agentes para evitar recalcular o estilo da página a cada quadro.
