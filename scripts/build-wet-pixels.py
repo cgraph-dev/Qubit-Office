@@ -19,8 +19,10 @@ for kind, variant, scale in [
     ('impact', 'hit', .55), ('ice', 'shatter', .53),
     ('lightning', 'impact', .56), ('sparkle', '', .6),
     ('heal', '', .56), ('explosion', '', .48),
+    ('rain', '', 1), ('snow', '', 1), ('falling-leaves', '', 1),
 ]:
-    y = 66 if kind == 'fire' else 58 if kind == 'fireflies' else 40
+    field = kind in ('rain', 'snow', 'falling-leaves')
+    y = 64 if field else {'fire': 66, 'fireflies': 58}.get(kind, 40)
     effect = dict(kind=kind, at=[40, y], lift=0, seed=71, scale=scale)
     if variant:
         effect['variant'] = variant
@@ -29,9 +31,16 @@ for kind, variant, scale in [
     clips[kind] = dict(start=len(frames), count=count, ms=duration, loop=cue['loop'], y=y)
     for i in range(count):
         layers = vfx.layers(effect, ((i*2+1)*duration)//(count*2), size=(size,size))
-        # The far layers include meadow grass and underwater shafts.
-        if kind in ('fireflies', 'bubbles'):
+        # Keep baked snow banks, grass, leaf litter and waterlines off city tiles.
+        if field or kind in ('fireflies', 'bubbles'):
             frame = layers.front.image.copy()
+            if field:
+                # Fade particles entering the lamplight, avoiding a hard square edge.
+                alpha = frame.getchannel('A')
+                alpha.putdata([round(a * min(1, x/9, (size-1-x)/9, row/14))
+                               for i,a in enumerate(alpha.getdata())
+                               for row,x in [divmod(i, size)]])
+                frame.putalpha(alpha)
             if kind == 'bubbles':
                 frame.paste((0,0,0,0), (0,0,size,10))  # omit horizontal surface
         else:

@@ -64,6 +64,27 @@
       "ms": 1450,
       "loop": false,
       "y": 40
+    },
+    "rain": {
+      "start": 378,
+      "count": 40,
+      "ms": 2000,
+      "loop": true,
+      "y": 64
+    },
+    "snow": {
+      "start": 418,
+      "count": 60,
+      "ms": 4000,
+      "loop": true,
+      "y": 64
+    },
+    "falling-leaves": {
+      "start": 478,
+      "count": 64,
+      "ms": 4000,
+      "loop": true,
+      "y": 64
     }
   }
 }

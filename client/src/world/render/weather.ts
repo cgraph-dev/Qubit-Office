@@ -1,7 +1,7 @@
 import { pixelClip } from '../../art/town/pixel';
 
 // PixelFX rain depth layers and snow gusts. Attribution in city-notices.txt.
-export function weather(c: CanvasRenderingContext2D, mode: string, clock: number, quiet: boolean, sparse = false) {
+export function weather(c: CanvasRenderingContext2D, mode: string, clock: number, quiet: boolean, sparse = false, groundRain = false) {
   if (mode === 'fog' || mode === 'clouds') {
     c.save();
     c.resetTransform();
@@ -53,6 +53,8 @@ export function weather(c: CanvasRenderingContext2D, mode: string, clock: number
       }
       c.stroke();
     }
+    // City contacts are drawn under vehicles at actual street coordinates.
+    if(groundRain){c.restore();return;}
     c.globalAlpha = sparse ? 0.32 : 0.62;
   }
   const scale = mode === 'rain' ? 0.75 : 1;

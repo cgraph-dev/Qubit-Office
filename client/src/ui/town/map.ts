@@ -2463,7 +2463,7 @@ export function cityMap(
         for(const i of [-16,12])c.fillRect(i,-10,4,5);
         c.restore();
       }
-      lightStreets(c, ambient.night, 'fixtures', currentWeather() === 'rain', quiet.checked ? 0 : clock, lowFx);
+      lightStreets(c, ambient.night, 'fixtures', currentWeather(), quiet.checked ? 0 : clock, lowFx);
       dispatch(c, clock, false, incident,bypass,ambient.night,vehicleLight);
     }
     // Mark only the actual route returned by the pedestrian network.
@@ -3792,7 +3792,7 @@ export function cityMap(
     fly(c, clock, lots.airport, width, ambient.night, airliner,sunlight);
     seasonalSky(c,streetTheme,quiet.checked ? 0 : clock,lowFx,ambient.night);
     const skyMode=currentWeather();
-    weather(c, skyMode, clock, quiet.checked, lowFx);
+    weather(c, skyMode, clock, quiet.checked, lowFx, !classic);
     for (const [id,feet] of activeFeet) if (idle.has(id) || id.startsWith('resident/')) visible.set(id, feet);
     if (gesture) {
       const target = gesture.id ? visible.get(gesture.id) : gesture.point;

@@ -1,3 +1,5 @@
+import {rainSites,streetFlurry} from './streetWeather';
+import {wet as particles} from './wetPixels';
 import { midway } from '../../art/town/rides';
 import { touchesLakeVerge } from './lakeVerge';
 import { tideBridges, gardenLamps } from './reservePlan';
@@ -33,7 +35,7 @@ type Point = { x: number; y: number; path: boolean };
 // kerb, clear of crossing lanes, tight bends and duplicate route segments.
 type Seats = readonly (readonly [number,number])[];
 // Map anchors are doubled for actors. Convert once, before sampling roads.
-export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
+export function lightSites(lots:Record<string,Lot>={},benches:Seats=[], rain?:{x:number;y:number}[]) {
   const doors:Record<string,Lot>={};
   for(const [id,[x,y,w,h]] of Object.entries(lots))doors[id]=[x/2,y/2,w/2,h/2];
   const wings=projectedWings(doors);
@@ -44,6 +46,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   const sites: Point[] = [];
   const paths = [...vehicleLanes.map(lane => track(lane.path)), track(shuttleRoad),
     ...roads.flatMap(line=>line.split(/(?=M)/).filter(Boolean).map(segment=>track(segment.trim())))];
+  if(rain)rain.push(...rainSites(paths));
   const campusRoad=roadClearance([stadiumCircuit]);
   const rails=railLanes.map(lane=>track(lane.path));
   const occupied = new Set<number>();
@@ -354,18 +357,27 @@ function streetHead(path:boolean){
 }
 export function streetLighting(lots?:Record<string,Lot>,benches?:Seats){
   let sites:Point[]|undefined;
+  const roadDrops:{x:number;y:number}[]=[];
   let posts:ReturnType<typeof streetPost>[]|undefined;
   let heads:{path:ReturnType<typeof streetHead>;road:ReturnType<typeof streetHead>}|undefined;
-  return (c:CanvasRenderingContext2D, night:number, pass: 'fixtures' | 'glow', wet=false, time=0, sparse=false)=>{
+  return (c:CanvasRenderingContext2D, night:number, pass: 'fixtures' | 'glow', sky='', time=0, sparse=false)=>{
+    const wet=sky==='rain';
     if(pass==='glow' && night<.02)return;
+    sites??=lightSites(lots,benches,roadDrops);
     const {width,height}=c.canvas;
     const m=c.getTransform();
     // Solid fixtures sit behind traffic. Only the light crosses the night tint.
     if(pass==='fixtures'){
       c.save();
       c.scale(2,2);
+      const detail=!sparse && m.a>.55;
+      if(wet && detail)for(const {x,y} of roadDrops){
+        const u=m.e+x*2*m.a,v=m.f+y*2*m.d;
+        if(u < -36*m.a || u > width+36*m.a || v < -16*m.d || v > height+60*m.d)continue;
+        particles(c,'rain',x,y,time+Math.abs(x*.17+y*.33)%2,.44,.77);
+      }
       posts??=[streetPost(false),streetPost(true)];
-      for(const {x,y,path} of sites ??= lightSites(lots,benches)){
+      for(const {x,y,path} of sites){
         const u=m.e+x*2*m.a,v=m.f+y*2*m.d;
         if(u < -66*m.a || u > width+66*m.a || v < -48*m.d || v > height+66*m.d)continue;
         const post=posts[Number(path)];
@@ -383,6 +395,7 @@ export function streetLighting(lots?:Record<string,Lot>,benches?:Seats){
           }
           c.globalAlpha=1;
         }
+        if(detail&&sky)streetFlurry(c,sky,x,y,path,time,night);
         c.drawImage(post.canvas,x-6,y-post.height-4,12,post.height+8);
       }
       c.restore();
@@ -393,7 +406,7 @@ export function streetLighting(lots?:Record<string,Lot>,benches?:Seats){
     c.scale(2,2);
     c.globalAlpha=night;
     c.globalCompositeOperation='screen';
-    for(const {x,y,path} of sites ??= lightSites(lots,benches)){
+    for(const {x,y,path} of sites){
       const {canvas,radius}=path?heads.path:heads.road;
       const top=y-(path?9:15);
       if(m.e+2*(x+radius)*m.a<0 || m.e+2*(x-radius)*m.a>width ||

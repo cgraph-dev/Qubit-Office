@@ -7,7 +7,7 @@ import { zebras } from './yielding';
 import { pierEntrances } from './landingLights';
 import { it, expect } from 'vitest';
 import { lightSites } from './nightNetwork';
-import { railLanes, vehicleLanes } from './geography';
+import { roads, railLanes, vehicleLanes } from './geography';
 import { track } from './streetTrack';
 import { campusTables, footbridges, expanded, beachRescue, terminalParking, farmRoad, shuttleRoad } from './expansion';
 
@@ -244,5 +244,18 @@ it('uses recessed lights along the fair walk instead of poles in the sightline',
   for(const {x,y,path} of lightSites()){
     if(x<midway.west || x>midway.east)continue;
     expect(y<midway.walk-4 || y-(path?11:17)>midway.walk+5).toBe(true);
+  }
+});
+
+it('anchors rain to the route samples and deduplicates opposing lanes',()=>{
+  const drops:{x:number;y:number}[]=[];
+  lightSites({},[],drops);
+  expect(drops.length).toBeGreaterThan(100);
+  const routes=new Set([...vehicleLanes.map(lane=>lane.path),shuttleRoad,
+    ...roads.flatMap(line=>line.split(/(?=M)/).filter(Boolean))]
+    .flatMap(segment=>track(segment.trim())).map(p=>p.x+','+p.y));
+  for(const [i,p] of drops.entries()){
+    expect(routes.has(p.x+','+p.y)).toBe(true);
+    expect(drops.slice(i+1).every(q=>(q.x-p.x)**2+(q.y-p.y)**2>=24**2)).toBe(true);
   }
 });
