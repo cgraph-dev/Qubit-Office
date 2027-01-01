@@ -396,7 +396,15 @@ export function shoeProfile(b:PixelBuf,kind:string,n:number,x:number,y:number,p:
   // The accent runs along the vamp, leaving tread and the heel intact.
   for(let j=0;j<2;j++)for(let i=0;i<4;i++){
     const ch=details[n-1][j][i];
-    if(ch!=='.')b.set(at(i+(w-4)),y+j-1,pal[ch as keyof typeof pal]);
+    const column=i+w-4;
+    // Leave the buckle visible. The rear gets a narrow pull tab instead
+    // of carrying the lace pattern through to the heel.
+    if(profile[j+2][column]==='g'||view==='up')continue;
+    if(ch!=='.')b.set(at(column),y+j-1,pal[ch as keyof typeof pal]);
+  }
+  if(view==='up'){
+    b.set(at(2),y,trim);
+    if(kind!=='loafer')b.set(at(2),y-1,p.dk);
   }
 }
 

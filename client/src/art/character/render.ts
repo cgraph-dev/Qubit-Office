@@ -1892,7 +1892,7 @@ export function studioSample(design:Appearance,key:string){
   const p=paletteOf(a);
   const dc:Dc={a,b,design,p,r,sway:0,spark:false};
   if(key==='topStyle'){
-    drawTorso(dc);
+    drawTorso({...dc,a:{...a,lanyard:null}});
     for(const side of [0,1]){
       const x=side?16:6,y=17+r.ub;
       const len=Math.min(5,sleeveLength(a));
