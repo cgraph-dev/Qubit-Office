@@ -941,7 +941,7 @@ function* buildHarbor(preview?:ImageBitmap, persist=false, streets?:ImageBitmap)
     c.imageSmoothingEnabled = true;
     c.save();
     c.scale(2, 2);
-    water(c, t);
+    water(c,t,sun,night);
     const paintHulls=harborFleet(c,t,night,paintFleetResident,crew,sun);
 
     c.restore();

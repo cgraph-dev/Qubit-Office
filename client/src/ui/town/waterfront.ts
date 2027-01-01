@@ -1,3 +1,5 @@
+import {seaSurface} from './seaSurface';
+import type {SurfaceLight} from '../../art/town/surfaceLight';
 import {wet} from './wetPixels';
 import { bayPalms } from './reservePlan';
 import { isLagoonPier, lagoonHalfWidth, lagoonPier, wetPosts, lightDeck } from './geography';
@@ -24,7 +26,7 @@ import { masonry } from './materials';
 import { receivingBay, transferAt } from './dispatch';
 import { asphalt, sidewalkStone } from './streetMaterials';
 import { crossing } from './yacht';
-import { estatePier, fishingBay, eastQuay, beachPier, cityHeight, cityWidth } from './geography';
+import { estatePier, fishingBay, eastQuay, beachPier, cityHeight } from './geography';
 import { streetProp } from './streetProps';
 type C = CanvasRenderingContext2D;
 const ink = '#192a49',
@@ -769,58 +771,14 @@ export function outskirts(c: C, left: number, top: number, w: number, h: number)
 
 // One continuous tide below the transparent coast, piers and outdoor actors.
 export function ocean() {
-  const tiles = Array.from({ length: 16 }, (_, frame) => {
-    const tile = document.createElement('canvas');
-    // Periodic nodes keep adjoining tiles seamless. Draw each shared edge
-    // once, then cache the phase rather than running per-pixel work at zoom.
-    tile.width = 192;
-    tile.height = 112;
-    const g = tile.getContext('2d', { willReadFrequently: true })!;
-    const phase = (frame * Math.PI) / 8;
-    const tau = 2 * Math.PI;
-    function node(i: number, j: number) {
-      const u = (i * tau) / 12,
-        v = (j * tau) / 14;
-      return [
-        i * 16 + (j % 2 ? 8 : 0) + 2.5 * Math.sin(phase + 2 * v + 3 * u) + 1.4 * Math.cos(2 * phase + 3 * v),
-        j * 8 + 1.65 * Math.cos(phase + u * 5 + v) + Math.sin(2 * phase - v * 2 + u),
-      ] as const;
-    }
-    for (let j = -1; j <= 14; j++)
-      for (let i = -1; i <= 12; i++) {
-        const [x, y] = node(i, j);
-        const flash =
-          Math.sin(phase + tau * (i / 12 + (j * 3) / 14)) * Math.cos(phase + tau * ((i * 5) / 12 - j / 14));
-        g.fillStyle = flash > 0 ? '#0068a01c' : '#064c8617';
-        g.beginPath();
-        g.ellipse(x, y, 5 + flash, 3.8, flash * 0.4, 0, tau);
-        g.fill();
-        g.beginPath();
-        const [left, ly] = node(i - Number(j % 2 === 0), j + 1);
-        const [right, ry] = node(i + Number(j % 2 !== 0), j + 1);
-        g.moveTo(left, ly);
-        g.bezierCurveTo(left + 1, ly - 3, x - 4, y, x, y);
-        g.bezierCurveTo(x + 4, y, right - 2, ry - 2, right, ry);
-        g.strokeStyle = flash > 0.55 ? '#9cf8f442' : '#7ef4ea24';
-        g.lineWidth = 1.4 + flash * 0.42;
-        g.stroke();
-        if (flash > 0.63) {
-          g.fillStyle = '#edffffbb';
-          g.fillRect(x - 1, y, 4.2, 1.1);
-          g.fillRect(x - 3, y + 1, 1.9, 0.8);
-        }
-      }
-    return tile;
-  });
-  const patterns: CanvasPattern[] = [];
-  return (c: C, t: number) => {
+  const surface=seaSurface();
+  return (c:C,t:number,sun:SurfaceLight,night:number)=>{
     // The solid inner mainland fully hides the animated sea. Keep the
     // river, coast, islands and camera edges on the normal water pass.
     const view = c.getTransform();
     const left = -view.e/view.a, top = -view.f/view.d;
     const right = left+c.canvas.width/view.a, bottom = top+c.canvas.height/view.d;
     if(left>380 && right<2180 && top>40 && bottom<590)return;
-    const f = Math.floor(t * 7) % tiles.length;
     const g = c.createLinearGradient(0,-1950,0,cityHeight);
     g.addColorStop(0,'#176896');
     g.addColorStop(.31,'#188fa7');
@@ -834,32 +792,7 @@ export function ocean() {
       c.canvas.height / view.d,
     ] as const;
     c.fillRect(...bounds);
-    c.fillStyle = patterns[f] ??= c.createPattern(tiles[f], 'repeat')!;
-    c.fillRect(...bounds);
-    // Vector reflections remain crisp at maximum map zoom. The cached tile
-    // supplies the base texture while these long glints provide water depth,
-    // specular highlights and a readable wind direction.
-    c.save();
-    c.globalCompositeOperation = 'screen';
-    c.lineCap = 'round';
-    const seed = Math.floor(t * 11);
-    const detail = Math.min(3, Math.max(1, c.getTransform().a / 1.2));
-    for (let i = 0; i < Math.floor(96 * detail); i++) {
-      const x = ((i * 173 + seed * 9) % (cityWidth + 180)) - 90;
-      const y = 650 + ((i * 47 + seed * 3) % Math.max(1, cityHeight - 650));
-      if (x + 36 < bounds[0] || x - 2 > bounds[0] + bounds[2] ||
-          y + 6 < bounds[1] || y - 6 > bounds[1] + bounds[3]) continue;
-      const drift = Math.sin(t * .7 + i) * 5;
-      const len = 9 + (i % 5) * 6;
-      const g = c.createLinearGradient(x, y, x + len, y);
-      g.addColorStop(0, '#dfffff00'); g.addColorStop(.42, i % 4 ? '#b9ffff58' : '#fffbdc78'); g.addColorStop(1, '#dfffff00');
-      c.strokeStyle = g; c.lineWidth = i % 7 === 0 ? 2 : 1;
-      c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + len * .5, y + drift, x + len, y); c.stroke();
-      if (i % 9 === 0) {
-        c.fillStyle = '#f2ffff9b'; c.beginPath(); c.arc(x + len * .5, y + drift * .5, 1.15, 0, Math.PI * 2); c.fill();
-      }
-    }
-    c.restore();
+    surface(c,t,...bounds,sun,night);
   };
 }
 
