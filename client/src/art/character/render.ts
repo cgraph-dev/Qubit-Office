@@ -4,7 +4,7 @@
 import { coiffure, irisArt, modelLight, seams, waistDetail, shoeProfile, sleeveStitch, lapArt, cheekArt, whiskerArt } from './studio';
 import { cut, finish } from '../../../../shared/appearance';
 import type { Appearance, CharacterFrameRequest, HeldItem, Pose } from '../api';
-import { luminance, mix, ramp, shade, type Ramp } from '../core/color';
+import { mix, ramp, shade, type Ramp } from '../core/color';
 import { PixelBuf, type Palette } from '../core/pixbuf';
 import type { BufSprite } from '../core/sprite';
 import { HAIR, HEAD_BASE, TEXTURED, type HeadView, type Tpl } from './hair';
@@ -50,7 +50,6 @@ interface CharPal {
   bottom: Ramp;
   shoes: Ramp;
   item: Ramp;
-  eyeBot: string;
   blush: string;
   mouthOpen: string;
   shaved: string;
@@ -63,7 +62,6 @@ function paletteOf(a: Appearance): CharPal {
   let p = palCache.get(a);
   if (p) return p;
   const skin = ramp(a.skin, 0.07);
-  const dark = luminance(a.skin) < 0.38;
   p = {
     skin,
     hair: ramp(a.hair, 0.09),
@@ -72,7 +70,6 @@ function paletteOf(a: Appearance): CharPal {
     bottom: ramp(a.bottom, 0.07),
     shoes: ramp(a.shoes, 0.08),
     item: ramp(a.accessoryColor, 0.1),
-    eyeBot: dark ? mix(a.eyes, '#0c0910', 0.55) : mix(a.eyes, '#1d1826', 0.25),
     blush: mix(a.skin, '#ff7a7a', 0.32),
     mouthOpen: '#7a2e35',
     shaved: mix(a.skin, a.hair, 0.42),
@@ -744,7 +741,7 @@ function drawExpression(dc:Dc){
       b.set(u,y+10,'#1d1826');
       b.set(u+(side?1:dir),y+11,mix(p.skin.lt,'#ffffff',.36));
     }
-    b.set(u,y+11,half?ink:mix(a.eyes,p.eyeBot,.48));
+    b.set(u,y+11,half?ink:a.eyes);
   }
 }
 

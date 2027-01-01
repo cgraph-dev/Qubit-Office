@@ -78,8 +78,8 @@ const brows=['.bb.','..bb','bbb.','b..b','.bbb','bb..','b.b.','bbbb'];
 export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:number,iris:string,hair:Ramp,skin:Ramp){
   const rows=eyes[name];
   if(!rows)return;
-  const light=mix(iris,['#fcdd9e','#b3ffa6','#aeceff','#fbace1','#7dfbe7','#fea264','#cb92ff','#a2ec5c'][n-1],.52);
-  const palette:Record<string,string>={b:hair.dk,d:mix(iris,'#100e28',.76),i:iris,c:light,h:'#fffaf3',w:mix(skin.hi,'#ffffff',.86)};
+  const light=mix(iris,['#fcdd9e','#b3ffa6','#aeceff','#fbace1','#7dfbe7','#fea264','#cb92ff','#a2ec5c'][n-1],.23);
+  const palette:Record<string,string>={b:hair.dk,d:mix(iris,'#100e28',.76),i:iris,c:light,h:'#fffaf3',w:mix(skin.lt,'#f1e7db',.54)};
   // Start with bare skin so open spaces in a lash pattern stay open.
   for(let j=0;j<4;j++){
     if(j>=1)for(let i=0;i<4;i++)b.set(x+dir*(i-1),y+j-2,skin.base);
@@ -90,7 +90,7 @@ export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:nu
     }
   }
   if(name==='sharp'||name==='bold')b.set(x+dir*3,y-1,palette.d);
-  if(name==='round')b.set(x+dir,y+1,palette.w);
+  if(name==='round')b.set(x+dir,y+1,light);
   if(name==='soft')b.set(x+dir*2,y+1,skin.lt);
   if(n===2||n===6)b.set(x+2*dir,y-1,palette.d);
   if(n===3||n===7)b.set(x-dir,y+1,light);
@@ -99,7 +99,7 @@ export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:nu
   if(name!=='sleepy'){
     b.set(x,y,palette.d);
     b.set(x-dir,y,palette.h);
-    b.set(x,y+1,light);
+    b.set(x,y+1,iris);
   }
 }
 

@@ -115,3 +115,14 @@ it('keeps pupils visible through clear frames and closes both lids during blinks
     }
   }
 });
+
+it('preserves the chosen brown iris through every open-eye tint and clear lens',()=>{
+  const base=cityAppearance(42,{parts:{hairStyle:'buzz',eyes:'#4a2f22',accessory:'glasses_5'}});
+  for(const eyeStyle of editorOptions(base).eyeStyle){
+    const {buf}=renderCharacter({appearance:{...base,eyeStyle},dir:'down',pose:'stand',frame:0});
+    for(const x of [9,14]){
+      const offset=4*(12*buf.w+x);
+      expect(Array.from(buf.data.slice(offset,offset+3)),eyeStyle).toEqual([74,47,34]);
+    }
+  }
+});
