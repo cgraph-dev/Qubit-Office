@@ -79,8 +79,8 @@ export const EDITOR_GROUPS: readonly { title: string; rows: readonly EditorRow[]
 
 const STYLE_LABELS: Partial<Record<PartKey, Readonly<Record<string, string>>>> = {
   skinDetail: {none:tr('Nenhum'),freckles:tr('Sardas'),blush:tr('Rubor'),paint:tr('Pintura'),scar:tr('Cicatriz'),star:tr('Estrela')},
-  eyeStyle: {none:tr('Nenhum'),soft:tr('Suave'),sharp:tr('Angular'),round:tr('Redondo'),sleepy:tr('Sonolento'),bold:tr('Marcante')},
-  shoeStyle: {none:tr('Nenhum'),sneaker:tr('Tênis'),boot:tr('Bota'),runner:tr('Corrida'),loafer:tr('Mocassim'),skate:'Skate'},
+  eyeStyle: {none:tr('Padrão'),soft:tr('Suave'),sharp:tr('Angular'),round:tr('Redondo'),sleepy:tr('Sonolento'),bold:tr('Marcante')},
+  shoeStyle: {none:tr('Padrão'),sneaker:tr('Tênis'),boot:tr('Bota'),runner:tr('Corrida'),loafer:tr('Mocassim'),skate:'Skate'},
   hairStyle: {
     short: tr('Curto'), buzz: tr('Raspado'), spiky: tr('Espetado'), side_part: tr('Repartido'), curly: tr('Cacheado'), afro: tr('Black power'),
     bob: tr('Chanel'), long: tr('Longo'), ponytail: tr('Rabo de cavalo'), bun: tr('Coque'), pigtails: 'Maria-chiquinha', mohawk: tr('Moicano'),

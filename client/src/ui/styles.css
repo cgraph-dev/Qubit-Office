@@ -12204,9 +12204,14 @@ dialog.character-studio {width:min(810px,96vw);max-width:96vw}
 .character-studio .ui-char__actions {grid-column:1/-1;border-top:1px solid #554f77;padding:10px 0 0;margin:0;position:sticky;bottom:0;background:#231d36}
 .character-studio .ui-char__actions button:last-child {margin-left:auto}
 .studio-gallery {grid-column:1/-1;min-width:0}
+.studio-views {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px;background:#100e21;border-radius:7px;margin-bottom:6px}
+.studio-views button {cursor:pointer;font:600 12px/1.2 system-ui;color:#d4cde9;background:transparent;border:1px solid transparent;border-radius:5px;padding:6px 1px;overflow-wrap:anywhere}
+.studio-views button:hover {color:#ffdc94}
+.studio-views button[aria-pressed=true] {background:#244759;border-color:#76dfce;color:#e0fff8}
+.studio-views + .studio-grid canvas {width:min(96px,100%)}
 .studio-grid {display:grid;grid-template-rows:repeat(2,minmax(102px,auto));grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .studio-grid button,.studio-pages button {padding:4px 2px;background:linear-gradient(150deg,#352f50,#24213e);border:1px solid #574e76;border-radius:6px;color:#f6eeff;cursor:pointer;font:500 11px/1.2 system-ui}
-.studio-grid button {display:grid;justify-items:center;align-content:start;min-width:0;gap:3px;position:relative}
+.studio-grid button {display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;min-width:0;gap:3px;position:relative}
 .studio-grid button:disabled {opacity:.45;cursor:not-allowed}
 .studio-grid canvas {image-rendering:pixelated;width:min(72px,100%);height:auto}
 .studio-grid span {max-width:100%;overflow-wrap:anywhere;line-height:1.15}
