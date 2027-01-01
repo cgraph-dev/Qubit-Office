@@ -1806,3 +1806,9 @@ export function studioSample(design:Appearance,key:string){
   modelLight(b);b.outline();
   return b;
 }
+
+// Fixed front view with the same brow and iris anchors as studioSample.
+// The wearer above the strip can turn or wear shades without hiding the cut.
+export function studioEyeStrip(sample:PixelBuf):PixelBuf{
+  return sample.crop(HX+1,HY+6,12,7);
+}

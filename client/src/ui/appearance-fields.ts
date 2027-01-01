@@ -1,7 +1,7 @@
 // Peças do personagem (pele, cabelo e estilo, olhos, roupa, calça, sapato, acessório, barba) com a prévia de corpo
 // inteiro: o miolo do editor de personagem, usado na gaveta do agente (character-editor.ts) e no personagem do Qubit Office
 // World (world/settings-world.ts). Quem usa guarda o nome, salva e decide o que mandar; aqui só se escolhe a aparência.
-import { studioSample, POSE_DURATION, POSE_FRAMES } from '../art/character/render';
+import { studioEyeStrip, studioSample, POSE_DURATION, POSE_FRAMES } from '../art/character/render';
 import { PART_KEYS, finish, type PartKey } from '../../../shared/appearance';
 import { characterSprite, editorConflict, editorOptions } from '../art';
 import type { Appearance } from '../art/api';
@@ -11,6 +11,21 @@ import { tr } from '../../../shared/i18n';
 
 /** Pixels de tela por pixel do personagem na prévia. */
 const PREVIEW_SCALE = 4;
+const directions=['down','left','up','right'] as const;
+
+function drawPixels(ctx:CanvasRenderingContext2D,buf:ReturnType<typeof studioSample>,top:number,height:number){
+  const width=ctx.canvas.width;
+  const zoom=Math.floor(Math.min(width/buf.w,height/buf.h));
+  if(!zoom)return;
+  const w=buf.w*zoom,h=buf.h*zoom;
+  const pixels=ctx.createImageData(w,h);
+  const source=new Uint32Array(buf.data.buffer,buf.data.byteOffset,buf.data.byteLength/4);
+  const out=new Uint32Array(pixels.data.buffer);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    out[y*w+x]=source[Math.floor(y/zoom)*buf.w+Math.floor(x/zoom)];
+  }
+  ctx.putImageData(pixels,Math.floor((width-w)/2),top+Math.floor((height-h)/2));
+}
 
 export class AppearanceFields {
   /** Prévia de corpo inteiro (canvas). */
@@ -44,8 +59,7 @@ export class AppearanceFields {
   private section = 1;
   private refreshGallery?: () => void;
   private direction = 0;
-  private portrait: 'down'|'left'|'right'|'detail'='down';
-  private outfit: 'down'|'left'|'right'|'up'|'detail'='down';
+  private detail=false;
   private redrawOutfits?: () => void;
   private animation?: number;
   private pose: 'stand'|'walk'|'run'|'sit'|'sulk'='stand';
@@ -95,6 +109,8 @@ export class AppearanceFields {
         }}})));
     const rotate = (by:number) => {
       this.direction = (this.direction + by + 4)%4;
+      this.detail=false;
+      this.refreshGallery?.();
       if(this.draft)this.drawPreview(this.draft);
     };
     const action=(pose:AppearanceFields['pose'],label:string)=>h('button',{
@@ -182,7 +198,12 @@ export class AppearanceFields {
     const next=h('button',{type:'button',text:'›',attrs:{'aria-label':tr('Próximo')}});
     const view=h('div',{class:'studio-gallery'},grid,h('div',{class:'studio-pages'},prev,count,next));
     const facial=['hairStyle','eyeStyle','skinDetail','facialHair','accessory'].includes(key);
-    const currentView=()=>facial?this.portrait:this.outfit;
+    const eyes=key==='eyeStyle';
+    const currentView=()=>{
+      const direction=directions[this.direction];
+      // The rear view has no facial features to compare.
+      return this.detail||(facial&&direction==='up')?'detail':direction;
+    };
     const modes=[
       ['down',tr('De frente')],['left',tr('Esquerda')],['right',tr('Direita')],['up',tr('Costas')],['detail',tr('Detalhe')],
     ] as const;
@@ -190,8 +211,11 @@ export class AppearanceFields {
     for(const [mode,label] of modes){
       if(facial&&mode==='up')continue;
       switcher.append(h('button',{type:'button',text:label,attrs:{'data-view':mode},on:{click:()=>{
-        if(!facial)this.outfit=mode;
-        else if(mode!=='up')this.portrait=mode;
+        this.detail=mode==='detail';
+        if(mode!=='detail'){
+          this.direction=directions.indexOf(mode);
+          if(this.draft)this.drawPreview(this.draft);
+        }
         draw();
       }}}));
     }
@@ -213,23 +237,24 @@ export class AppearanceFields {
         const canvas=h('canvas',{attrs:{'aria-hidden':'true'}});
         const appearance={...a,[key]:option.value};
         const mode=option.disabled?'detail':currentView();
+        const portraitHeight=eyes?66:facial?88:102;
         canvas.width=facial?96:72;
-        canvas.height=facial?88:102;
+        canvas.height=portraitHeight;
         const ctx=canvas.getContext('2d');
-        if(ctx&&mode==='detail'){
-          const buf=studioSample(appearance,key);
-          const box=buf.bounds();
+        const sample=mode==='detail'||eyes?studioSample(appearance,key):undefined;
+        const eyesCanvas=eyes?h('canvas',{class:'studio-eye-strip',attrs:{'aria-hidden':'true'}}):null;
+        if(eyesCanvas&&sample){
+          const strip=studioEyeStrip(sample);
+          eyesCanvas.width=strip.w*7;
+          eyesCanvas.height=strip.h*7;
+          const eyeContext=eyesCanvas.getContext('2d');
+          if(eyeContext)drawPixels(eyeContext,strip,0,eyesCanvas.height);
+        }
+        if(ctx&&mode==='detail'&&sample){
+          const box=sample.bounds();
           if(box){
-            const {width,height}=canvas;
-            const zoom=Math.min(6,Math.floor(width/box.w),Math.floor(height/box.h));
-            const pixels=ctx.createImageData(width,height);
-            const source=new Uint32Array(buf.data.buffer,buf.data.byteOffset,buf.data.byteLength/4);
-            const out=new Uint32Array(pixels.data.buffer);
-            const left=Math.floor((width-box.w*zoom)/2),top=Math.floor((height-box.h*zoom)/2);
-            for(let y=0;y<box.h*zoom;y++)for(let x=0;x<box.w*zoom;x++){
-              out[(top+y)*width+left+x]=source[(box.y+Math.floor(y/zoom))*buf.w+box.x+Math.floor(x/zoom)];
-            }
-            ctx.putImageData(pixels,0,0);
+            const height=Math.min(portraitHeight,box.h*6);
+            drawPixels(ctx,sample.crop(box.x,box.y,box.w,box.h),Math.floor((portraitHeight-height)/2),height);
           }
         }else if(ctx&&mode!=='detail'){
           // Keep the entire outfit visible during a stride. Only portraits
@@ -238,14 +263,15 @@ export class AppearanceFields {
           const render=()=>{
             const sprite=characterSprite({appearance,dir:mode,
               pose:facial?'stand':this.pose,frame:facial?0:this.frame});
-            ctx.clearRect(0,0,canvas.width,canvas.height);
-            ctx.drawImage(sprite.canvas,0,0,24,facial?22:34,0,0,canvas.width,canvas.height);
+            ctx.clearRect(0,0,canvas.width,portraitHeight);
+            const width=eyes?72:canvas.width;
+            ctx.drawImage(sprite.canvas,0,0,24,facial?22:34,(canvas.width-width)/2,0,width,portraitHeight);
           };
           render();
           if(!facial)frames.push(render);
         }
         const tile=h('button',{type:'button',title:option.text,attrs:{'aria-pressed':String(option.selected)}},
-          canvas,h('span',{text:styleLabel(key,option.value)}));
+          canvas,eyesCanvas,h('span',{text:styleLabel(key,option.value)}));
         tile.disabled=option.disabled;
         // Try the cut on the live model without changing the saved selection.
         const tryOn=()=>{
@@ -292,7 +318,7 @@ export class AppearanceFields {
 
   private drawPreview(a: Appearance): void {
     try {
-      const s = characterSprite({ appearance: this.trying??a, dir: (['down','left','up','right'] as const)[this.direction], pose: this.pose, frame:this.frame });
+      const s = characterSprite({ appearance: this.trying??a, dir: directions[this.direction], pose: this.pose, frame:this.frame });
       const c = this.preview;
       if(c.width!==s.canvas.width * PREVIEW_SCALE)c.width = s.canvas.width * PREVIEW_SCALE;
       if(c.height!==s.canvas.height * PREVIEW_SCALE)c.height = s.canvas.height * PREVIEW_SCALE;

@@ -6,7 +6,7 @@ import { shoeStyles, skinDetails, eyeStyles, ACCESSORIES, BOTTOM_STYLES, FACIAL_
 import { FURNITURE, TILE, type Accessory, type Appearance, type Dir, type FloorKind, type FurnitureKind, type HairStyle, type HeldItem, type Pose, type ScreenMode, type TopStyle, type WallPattern } from './api';
 import { appearanceFromSeed, appearanceKey, editorConflict, editorOptions, fitToOptions } from './character/appearance';
 import { HAIR, HEAD_BASE } from './character/hair';
-import { studioSample, CHAR_AX, CHAR_AY, CHAR_H, CHAR_W, POSE_DURATION, POSE_FRAMES, isSeated, renderCharacter } from './character/render';
+import { studioEyeStrip, studioSample, CHAR_AX, CHAR_AY, CHAR_H, CHAR_W, POSE_DURATION, POSE_FRAMES, isSeated, renderCharacter } from './character/render';
 import { PixelBuf } from './core/pixbuf';
 import type { BufSprite } from './core/sprite';
 import { drawBoard, drawClock, drawScreen, drawWindowView } from './dynamic';
@@ -1206,4 +1206,17 @@ it('separates the lower iris from the nose on all open eyes',()=>{
       expect(countColor(buf.crop(inner,13,1,1),base.skin),eyeStyle).toBe(1);
     }
   }
+});
+
+it('keeps every brow and iris distinct in the comparison strip under dark glasses',()=>{
+  const base=appearanceFromSeed(42,{parts:{eyes:'#29557f',accessory:'sunglasses',hairStyle:'bob_2'}});
+  const styles=new Set<string>();
+  for(const eyeStyle of eyeStyles){
+    const strip=studioEyeStrip(studioSample({...base,eyeStyle},'eyeStyle'));
+    const bare=studioEyeStrip(studioSample({...base,eyeStyle,accessory:'none'},'eyeStyle'));
+    expect(digest(strip.data)).toBe(digest(bare.data));
+    for(const x of [3,8])expect(countColor(strip.crop(x,5,1,1),base.eyes),eyeStyle).toBe(1);
+    styles.add(digest(strip.data));
+  }
+  expect(styles.size).toBe(eyeStyles.length);
 });
