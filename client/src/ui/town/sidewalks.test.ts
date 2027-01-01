@@ -8,7 +8,7 @@ import { airportLink, campusCrossings, shuttleRoad, shuttleCrossings, terminalAp
 import { roads, turningBays, crossings, verticalCrossings, crossingRadius } from './geography';
 import { network, northRows, walking } from './harbor';
 import { traceStreet } from './pavement';
-import { outlines } from './sidewalks';
+import { outlines, roundBoundary, traceMask } from './sidewalks';
 import { shelters, stopBounds } from './transit';
 
 it('keeps garden holes and diagonal contacts separate when rounding paving', () => {
@@ -219,5 +219,40 @@ it('fits venue planting behind the actual stop art with room for boarding',async
     const bed=venueGardens.find(b=>b.left<x+(dx+w)/2 && b.right>x+dx/2 && b.bottom<=y && b.top>=y-60);
     expect(bed,id).toBeDefined();
     expect(y+dy/(2*groundPitch)-bed!.bottom,id).toBeGreaterThanOrEqual(3);
+  }
+});
+
+it('traces RGBA alpha exactly at the coverage threshold, including all tile edges',()=>{
+  const grid=new WalkGrid(7,5);
+  const bytes=new Uint8ClampedArray(grid.cells.length*4).fill(255);
+  for(let i=0;i<grid.cells.length;i++){
+    const alpha=[127,128,255,0,255][i%5];
+    bytes[4*i+3]=alpha;
+    grid.cells[i]=alpha>=128?SEAT:BLOCKED;
+  }
+  for(const width of [5,7]){
+    expect(traceMask(bytes,7,5,width,1,48,4,128)).toEqual(outlines(grid,width,1,48));
+  }
+});
+
+it('matches direct two-pass curb smoothing through both sides of the wrap',()=>{
+  const loop=Array.from({length:155},(_,i)=>({x:i*i%113-48,y:i*7%83-48}));
+  for(const radius of [0,1,4,12,32]){
+    let expected=loop;
+    for(let pass=0;pass<2;pass++){
+      expected=expected.map((_,i)=>{
+        let x=0,y=0;
+        for(let j=-radius;j<=radius;j++){
+          const p=expected[(i+j+loop.length)%loop.length];
+          x+=p.x;y+=p.y;
+        }
+        return {x:x/(2*radius+1),y:y/(2*radius+1)};
+      });
+    }
+    const result=roundBoundary(loop,radius);
+    expected.forEach((point,i)=>{
+      expect(result[i].x).toBeCloseTo(point.x,10);
+      expect(result[i].y).toBeCloseTo(point.y,10);
+    });
   }
 });

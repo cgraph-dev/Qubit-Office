@@ -87,19 +87,29 @@ type Point={x:number;y:number};
 // Trace only exposed edges of the cell union. At a diagonal contact the
 // clockwise turn keeps the two loops separate. Interior holes wind backwards.
 export function outlines(grid:WalkGrid,limit:number,scale=4,offset=2) {
-  const stride=grid.w+1;
+  return traceMask(grid.cells,grid.w,grid.h,Math.min(limit,grid.w),scale,offset,1,1);
+}
+
+// Read the alpha byte directly from RGBA for street coverage. Grid callers
+// still use one byte per cell and include both free and seat cells.
+export function traceMask(data:Uint8Array|Uint8ClampedArray,w:number,h:number,limit:number,
+  scale:number,offset:number,step:1|4,threshold:number){
+  const stride=w+1, pitch=w*step;
   const edges=new Map<number,number[]>();
   function edge(a:number,b:number){
     const row=edges.get(a);
     if(row)row.push(b);else edges.set(a,[b]);
   }
-  for(let y=0;y<grid.h;y++)for(let x=0;x<limit;x++){
-    if(!grid.walkable(x,y))continue;
-    const a=y*stride+x,b=a+1,d=a+stride,e=d+1;
-    if(!grid.walkable(x,y-1))edge(a,b);
-    if(x===limit-1 || !grid.walkable(x+1,y))edge(b,e);
-    if(!grid.walkable(x,y+1))edge(e,d);
-    if(!grid.walkable(x-1,y))edge(d,a);
+  for(let y=0;y<h;y++){
+    let i=y*pitch+step-1;
+    for(let x=0;x<limit;x++,i+=step){
+      if(data[i]<threshold)continue;
+      const a=y*stride+x,b=a+1,d=a+stride,e=d+1;
+      if(y===0||data[i-pitch]<threshold)edge(a,b);
+      if(x===limit-1||data[i+step]<threshold)edge(b,e);
+      if(y===h-1||data[i+pitch]<threshold)edge(e,d);
+      if(x===0||data[i-step]<threshold)edge(d,a);
+    }
   }
   const loops:Point[][]=[];
   for(const start of edges.keys()){
@@ -120,6 +130,28 @@ export function outlines(grid:WalkGrid,limit:number,scale=4,offset=2) {
   return loops;
 }
 
+// Two circular box filters produce a triangular kernel. Keep the first
+// pass as integer sums so the sliding window accumulates no rounding drift.
+export function roundBoundary(loop:Point[],radius:number){
+  const n=loop.length, width=radius*2+1;
+  let points=loop;
+  for(let pass=0;pass<2;pass++){
+    const src=points, divisor=pass===0?1:width*width;
+    let x=0,y=0;
+    for(let j=-radius;j<=radius;j++){
+      const p=src[(j+n)%n];
+      x+=p.x;y+=p.y;
+    }
+    points=src.map((_,i)=>{
+      const p={x:x/divisor,y:y/divisor};
+      const next=src[(i+radius+1)%n], prev=src[(i-radius+n)%n];
+      x+=next.x-prev.x;y+=next.y-prev.y;
+      return p;
+    });
+  }
+  return points;
+}
+
 // Merge the actual coverage before tracing the curb. Stroking each route in
 // isolation leaves end caps and double borders inside the next junction.
 export function streetSurface(width:number,height:number,draw:(g:CanvasRenderingContext2D)=>void, radius:number, smooth=true) {
@@ -131,28 +163,13 @@ export function streetSurface(width:number,height:number,draw:(g:CanvasRendering
   g.translate(pad,pad);
   g.lineJoin=g.lineCap='round';
   draw(g);
-  const mask=new WalkGrid(tile.width,tile.height);
-  const alpha=g.getImageData(0,0,tile.width,tile.height).data;
-  for(let i=0;i<mask.cells.length;i++) mask.cells[i]=Number(alpha[i*4+3]>=128);
+  const {data,width:w,height:h}=g.getImageData(0,0,tile.width,tile.height);
   tile.width=tile.height=0;
   const boundary=new Path2D();
-  for(const loop of outlines(mask,mask.w,1,pad)){
+  for(const loop of traceMask(data,w,h,w,1,pad,4,128)){
     const n=loop.length;
     if(n<radius*4) continue;
-    // Two box filters give a triangular kernel. Straight edges stay fixed,
-    // while inside corners acquire a tangent rather than a pointed cusp.
-    let points=loop;
-    for(let pass=0;pass<2;pass++){
-      const src=points;
-      points=src.map((_,i)=>{
-        let x=0,y=0;
-        for(let j=-radius;j<=radius;j++){
-          const p=src[(i+j+n)%n];
-          x+=p.x;y+=p.y;
-        }
-        return {x:x/(2*radius+1),y:y/(2*radius+1)};
-      });
-    }
+    const points=roundBoundary(loop,radius);
     if (!smooth) {
       boundary.moveTo(points[0].x, points[0].y);
       for (let i = 1; i < n; i++) boundary.lineTo(points[i].x, points[i].y);
