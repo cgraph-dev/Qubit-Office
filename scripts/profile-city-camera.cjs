@@ -109,6 +109,40 @@ const assert = require('node:assert/strict');
     }
     if(process.env.CHECK_PANELS){
       const panel=page.locator('.city-team');
+      // Inspect compositing after timings, without adding DevTools
+      // bookkeeping to the drag loop.
+      const snapshot=new Promise(resolve=>cdp.once('LayerTree.layerTreeDidChange',resolve));
+      await cdp.send('LayerTree.enable');
+      const {layers}=await snapshot;
+      console.log('settled compositor layers',layers.length);
+      await cdp.send('LayerTree.disable');
+      const directory=panel.locator('.crew-buildings');
+      const previews=directory.locator('img.crew-vista');
+      const count=await directory.locator('[data-building]').count();
+      assert.ok(count>0);
+      assert.equal(await previews.count(),count);
+      await previews.evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
+      const search=panel.locator('.crew-route-search input');
+      const mode=panel.locator('.crew-route-search select');
+      const farm=directory.locator('[data-building=farm]');
+      const route=directory.locator('[data-building=farm] + .crew-walk');
+      const original=await farm.elementHandle();
+      const walk=await route.getAttribute('aria-label');
+      await search.fill('fArM');
+      assert.ok(await farm.isVisible());
+      assert.ok(await directory.locator('.crew-destination:visible').count()<count);
+      await mode.selectOption('bike');
+      assert.notEqual(await route.getAttribute('aria-label'),walk);
+      await mode.selectOption('walk');
+      await search.fill('');
+      assert.equal(await directory.locator('.crew-destination:visible').count(),count);
+      assert.ok(await original.evaluate(el=>el.isConnected));
+      assert.equal(await route.getAttribute('aria-label'),walk);
+      if(process.env.CITY_FRAMES){
+        await farm.scrollIntoViewIfNeeded();
+        await panel.screenshot({path:process.env.CITY_FRAMES+'/directory.png'});
+      }
+      console.log(count,'previews decoded, filter and route mode retained controls');
       const sheet=panel.locator('.crew-sheet');
       const tabs=panel.locator('.crew-tabs');
       await tabs.locator('[data-panel=people]').click();
