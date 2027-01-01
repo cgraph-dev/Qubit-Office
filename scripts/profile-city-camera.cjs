@@ -22,6 +22,7 @@ const assert = require('node:assert/strict');
     const b=await map.boundingBox();
     const x=b.x+b.width*.55,y=b.y+b.height*.55;
     const cdp=await page.context().newCDPSession(page);
+    if(process.env.CPU_RATE)await cdp.send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.CPU_RATE)});
     if(process.env.PROFILE){
       await cdp.send('Profiler.enable');
       await cdp.send('Profiler.start');
@@ -70,6 +71,10 @@ const assert = require('node:assert/strict');
         await page.waitForTimeout(250);
       });
     }
+    console.log('resolution',await map.evaluate(el=>{
+      const c=el.querySelector('.town-terrain > canvas');
+      return [el.clientWidth,el.clientHeight,c.width,c.height];
+    }));
     if(process.env.PROFILE){
       const {profile}=await cdp.send('Profiler.stop');
       fs.writeFileSync(process.env.PROFILE,JSON.stringify(profile));
@@ -98,11 +103,13 @@ const assert = require('node:assert/strict');
         c.clearRect=function(...args){
           const rect=canvas.getBoundingClientRect(),box=el.getBoundingClientRect();
           const grid=world.getBoundingClientRect(),view=this.getTransform();
+          const w=el.clientWidth,h=el.clientHeight;
           window.gridErrors.push({
             live:el.classList.contains('camera-moving'),
             error:Math.max(Math.abs(rect.left-box.left),Math.abs(rect.top-box.top),
-              Math.abs(rect.width-canvas.width),Math.abs(rect.height-canvas.height),
-              Math.abs(grid.left-box.left-view.e),Math.abs(grid.top-box.top-view.f)),
+              Math.abs(rect.width-w),Math.abs(rect.height-h),
+              w*.75-canvas.width-.5,h*.75-canvas.height-.5,canvas.width-w,canvas.height-h,
+              Math.abs(grid.left-box.left-view.e*w/canvas.width),Math.abs(grid.top-box.top-view.f*h/canvas.height)),
           });
           return clear.apply(this,args);
         };

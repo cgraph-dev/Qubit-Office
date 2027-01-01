@@ -1,7 +1,7 @@
 # Changelog
 
 ## Não lançado
-- Durante o zoom e o arraste, o mapa solicita um novo quadro após 30 ms de prévia.
+- O mapa externo busca 60 quadros por segundo e ajusta a resolução sob carga sem desligar as animações.
 - O carregamento calcula a vegetação em etapas, reaproveita o cenário do leste e captura o reflexo da serra uma só vez.
 - Ao arrastar o mapa, a cidade reaproveita o trecho de terreno que continua visível e desenha apenas as faixas novas.
 - O zoom reaproveita o terreno na mesma escala e mantém os alvos alinhados sem recalcular o tamanho de cada lote a cada quadro.

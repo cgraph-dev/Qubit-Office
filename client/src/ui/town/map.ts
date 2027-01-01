@@ -45,6 +45,7 @@ import { seasonalSky } from './festivals';
 import {streetWindow,streets} from './streetWindow';
 import { relocateView } from './relocatedTrips';
 import {resumedCity,saveCity} from '../cityResume';
+import { mapResolution } from './mapResolution';
 import { frameGate } from '../../world/pacing';
 import { currentWeather } from '../../world/climate';
 import type { HeldItem as StreetItem } from '../../art';
@@ -312,6 +313,20 @@ export function cityMap(
   }
   world.append(canvas);
   const c = canvas.getContext('2d')!;
+  let viewWidth = canvas.width, viewHeight = canvas.height;
+  const resolution = mapResolution();
+  function sizeCanvas() {
+    const w = Math.max(1, Math.round(viewWidth * resolution.scale));
+    const h = Math.max(1, Math.round(viewHeight * resolution.scale));
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+  }
+  // The camera, HTML labels and pointer hits stay in CSS pixels. Use the
+  // rounded backing dimensions per axis so even odd viewport sizes align.
+  function projectCamera() {
+    const sx = canvas.width / viewWidth, sy = canvas.height / viewHeight;
+    c.setTransform(scale * sx, 0, 0, groundY * sy, ox * sx, oy * sy);
+  }
   // The exterior renderer now supplies high-resolution terrain materials.
   // Keep the map canvas smooth during close-up camera transforms instead of
   // forcing the old pixel-art resampler.
@@ -701,8 +716,8 @@ export function cityMap(
     // ResizeObserver keeps the backing extent current. Reading layout on
     // every pointer sample flushes unrelated feed and notification updates.
     const reuse = (gesture || refreshing) && !classic && painted;
-    const w = reuse ? canvas.width : map.clientWidth,
-      h = reuse ? canvas.height : map.clientHeight;
+    const w = reuse ? viewWidth : map.clientWidth,
+      h = reuse ? viewHeight : map.clientHeight;
     if (w <= 0 || h <= 0) return;
     const fitScale = Math.min(w / extentW, h / (extentH * pitch));
     scale = fitScale * zoom;
@@ -732,10 +747,10 @@ export function cityMap(
         Math.abs(ox-painted.ox*scale/painted.scale) < w*.55 &&
         Math.abs(oy-painted.oy*scale/painted.scale) < h*.55) {
       // Keep hit targets dormant between wheel ticks, independently
-      // of the live raster cadence. Leave headroom before the second
+      // of the live raster cadence. Leave headroom before the next
       // 60 Hz frame so a fractional tick doesn't cost an extra refresh.
       gestureUntil = performance.now() + 105;
-      previewUntil = Math.min(gestureUntil, lastRaster + 30);
+      previewUntil = Math.min(gestureUntil, lastRaster + 14);
       const k = scale / painted.scale;
       world.style.transform = `translate(${ox}px,${oy}px) scale(${scale/gridScale})`;
       const dx = ox - painted.ox*k, dy = oy - painted.oy*k;
@@ -780,8 +795,9 @@ export function cityMap(
     const ratio = scale / gridScale;
     world.style.transform = `translate(${ox}px,${oy}px)` + (ratio === 1 ? '' : ` scale(${ratio})`);
     if (!classic) {
-      if (canvas.width !== w) canvas.width = w;
-      if (canvas.height !== h) canvas.height = h;
+      viewWidth = w;
+      viewHeight = h;
+      sizeCanvas();
       Object.assign(canvas.style, {
         position: 'absolute',
         left: '0',
@@ -791,7 +807,7 @@ export function cityMap(
         width: w + 'px',
         height: h + 'px',
       });
-      c.setTransform(scale, 0, 0, groundY, ox, oy);
+      projectCamera();
     }
   }
   function magnify(f: number, x = map.clientWidth / 2, y = map.clientHeight / 2, gesture = false) {
@@ -1191,7 +1207,11 @@ export function cityMap(
   // A [hidden] change can invalidate the entire UI via header :has() rules.
   // Keep high-frequency pin visibility changes local to the map.
   const pinBounds = new WeakMap<HTMLButtonElement, { w: number; h: number; x: number; y: number }>();
+  const hiddenPins = new WeakSet<HTMLButtonElement>();
   function hidePin(pin: HTMLButtonElement, hidden: boolean) {
+    if (hiddenPins.has(pin) === hidden) return;
+    if (hidden) hiddenPins.add(pin);
+    else hiddenPins.delete(pin);
     pin.classList.toggle('is-off-map', hidden);
   }
   function recruitPin(name: string) {
@@ -1214,6 +1234,7 @@ export function cityMap(
   const outdoorProfiles=new Map(regular.cast.map(({person})=>[person.id,person]));
   const activityPlayers=new Map<string,string>();
   const trackable=(id:string)=>!classic&&(regular.outdoor.has(id)||activityPlayers.has(id));
+  let roster: {id:string;name:string}[] = [];
   const outdoorChoices:{id:string;name:string}[]=[];
   const hostPins = new Map(regular.cast.map(({ person, site }) => {
     const pin = recruitPin(person.name);
@@ -1725,6 +1746,8 @@ export function cityMap(
   parent.addEventListener('keydown', key);
   settings.addEventListener('keydown', key);
   const due = frameGate();
+  let inView = layers;
+  let lastView: number[] = [];
   let last = 0,
     frame = 0;
   function persist(){
@@ -1779,6 +1802,7 @@ export function cityMap(
   let restoreUntil = 0;
   const officeUntil = new Map<string, number>();
   const recall = phoneRecall(parent, ctx, quiet);
+  const published = new Set<HTMLButtonElement>();
   const visitorsAt = new Map<string, string>();
   const turns = new Map<string, number>();
   const programs = new Map<string, number>();
@@ -2100,6 +2124,8 @@ export function cityMap(
     for (const { button: b, site, cues, special } of schedules) {
       const match = playing.get(site);
       const group = occupants.get(site);
+      if (match || group || outside.has(site) || yardGuests.has(site)) published.add(b);
+      else if (!published.delete(b)) continue;
       const name = group && idle.get(group[0])!.name;
       const badge = group && group.length > 1 ? name + ' +' + (group.length - 1) : name;
       marker(b, 'visitor', badge);
@@ -2252,7 +2278,7 @@ export function cityMap(
     const moving = previewUntil > wall;
     const settling = gestureUntil > 0 && gestureUntil <= wall;
     const draw = !map.hidden && !moving;
-    if (document.hidden || !due(now, quiet.checked ? 1000 / 300 : !map.hidden ? 30 : 1000 / 75, !moving && (dirty || !!previewUntil || settling))) return;
+    if (document.hidden || !due(now, quiet.checked ? 1000 / 300 : map.hidden ? 1000 / 75 : classic ? 30 : 60, !moving && (dirty || !!previewUntil || settling))) return;
     if (draw && map.classList.contains('camera-moving')) camera(false,0,true);
     const ambient = cityAmbient(ctx.prefs.daylight);
     const sunlight=surfaceLight(ambient.solar);
@@ -2296,13 +2322,14 @@ export function cityMap(
     if (!classic) {
       // A reduced-motion arrival can refocus inside the previous frame's
       // save/restore pair. Start terrain and actors on the same camera.
-      c.setTransform(scale, 0, 0, groundY, ox, oy);
+      if (draw && resolution.sample(now, quiet.checked)) sizeCanvas();
+      projectCamera();
       c.imageSmoothingEnabled = true;
     }
     dirty = false;
     c.save();
     if (draw && !classic) {
-      c.clearRect(-ox / scale, -oy / groundY, canvas.width / scale, canvas.height / groundY);
+      c.clearRect(-ox / scale, -oy / groundY, viewWidth / scale, viewHeight / groundY);
     }
     if (vehicles) rides.divert(clock, fire.closeWaterfront);
     const scheduled = vehicles ? rides.fleet(clock) : [];
@@ -2485,11 +2512,10 @@ export function cityMap(
     }
     const rosterChanged =
       follow.options.length !== agents.length + outdoorChoices.length + 1 ||
-      outdoorChoices.some((a,i)=>follow.options[agents.length+i+1].value!==a.id) ||
-      agents.some(
-        (a, i) => follow.options[i + 1].value !== a.id || follow.options[i + 1].textContent !== a.name,
-      );
+      outdoorChoices.some((a,i) => roster[agents.length+i]?.id !== a.id || roster[agents.length+i]?.name !== a.name) ||
+      agents.some((a,i) => roster[i]?.id !== a.id || roster[i]?.name !== a.name);
     if (rosterChanged) {
+      roster = agents.map(({id,name}) => ({id,name})).concat(outdoorChoices);
       const selected = follow.value;
       follow.options.length = 1;
       for (const a of agents) follow.add(new Option(a.name, a.id));
@@ -2618,8 +2644,8 @@ export function cityMap(
       scale,
       ox,
       oy,
-      classic ? map.clientWidth : canvas.width,
-      classic ? map.clientHeight : canvas.height,
+      classic ? map.clientWidth : viewWidth,
+      classic ? map.clientHeight : viewHeight,
       ctx.prefs.bubbles !== 'none' && !quiet.checked,
       groundY, clock,
     );
@@ -2696,7 +2722,7 @@ export function cityMap(
         life.visit(liveGame.partner,sport);
       const game = regular.stage(sport, clock, liveGame);
       if (!draw) continue;
-      if (!classic && !visibleActivity(lots[sport],ox,oy,scale,groundY,canvas.width,canvas.height)) continue;
+      if (!classic && !visibleActivity(lots[sport],ox,oy,scale,groundY,viewWidth,viewHeight)) continue;
       const say = (site: string, side: number, x: number, y: number) => {
         const actor = side < 0 ? game?.id : game?.partner;
         dialogue.say(site, side, x, y, !!actor && actor === follow.value, programs.get(game?.id ?? "") ?? Math.floor((game?.start ?? 0) / activityDuration(sport)));
@@ -2733,7 +2759,7 @@ export function cityMap(
       }
     }
     if (draw && !classic && ox + 320 * scale > 0 && oy + 308 * groundY > 0 &&
-        ox + 110 * scale < canvas.width && oy + 130 * groundY < canvas.height) {
+        ox + 110 * scale < viewWidth && oy + 130 * groundY < viewHeight) {
       const animal = paintWildlife(c, ambient.phase, clock);
       if (!ctx.store.replaying) observe?.(animal, ambient.hour, now, c);
     }
@@ -2829,7 +2855,7 @@ export function cityMap(
     if(draw&&!classic)for(const p of waterCrew(clock))if(regular.outdoor.has(p.id))activeFeet.set(p.id,p);
     const traffic = draw && passingCars ? streetTraffic(passingCars(), scheduled, {
       left: -ox / scale, top: -oy / groundY,
-      right: (canvas.width - ox) / scale, bottom: (canvas.height - oy) / groundY,
+      right: (viewWidth - ox) / scale, bottom: (viewHeight - oy) / groundY,
       lit:ambient.night>.02,wet:vehicleLight.wet,
     }, riders) : [];
     const fireLift = incident ? dispatchAt('fire', clock, incident).lift : 0;
@@ -2838,8 +2864,8 @@ export function cityMap(
     // The DOM plates can lag a camera move by one layout pass.
     const exclusions = plates.slice();
     const airliner = flight(clock, lots.airport, width);
-    const jetBox = jetBounds(airliner, scale, pitch, canvas.width, canvas.height);
-    if (ox + jetBox.x < canvas.width && oy + jetBox.y < canvas.height &&
+    const jetBox = jetBounds(airliner, scale, pitch, viewWidth, viewHeight);
+    if (ox + jetBox.x < viewWidth && oy + jetBox.y < viewHeight &&
         ox + jetBox.x + jetBox.width > 0 && oy + jetBox.y + jetBox.height > 0)
       exclusions.push(new DOMRect(ox + jetBox.x - 2, oy + jetBox.y - 2, jetBox.width + 4, jetBox.height + 4));
     if (!classic && gate) exclusions.push(new DOMRect(
@@ -2851,7 +2877,7 @@ export function cityMap(
     for (const sign of facadeSigns) {
       const left = ox + sign.x * scale, top = oy + sign.y * scale;
       const w = sign.width * scale, h = sign.height * scale;
-      if (left < canvas.width && top < canvas.height && left + w > 0 && top + h > 0)
+      if (left < viewWidth && top < viewHeight && left + w > 0 && top + h > 0)
         exclusions.push(new DOMRect(left - 3, top - 2, w + 6, h + 4));
     }
     const trackedWalker = crowd.get(follow.value);
@@ -2866,19 +2892,27 @@ export function cityMap(
     let streetMask: Path2D | undefined;
     const cutouts: Path2D[] = [];
     let depth = 0;
+    // Static bounds are camera-dependent. Reveal, movement, lighting and
+    // vehicle depth still run every paint in the original stable order.
+    if (draw) {
+      const view = [ox, oy, scale, groundY, viewWidth, viewHeight];
+      if (view.some((v,i) => v !== lastView[i])) {
+        lastView = view;
+        inView = layers.filter(layer => visibleStreetLayer(layer,ox,oy,scale,groundY,viewWidth,viewHeight));
+      }
+    }
     function foreground(y: number) {
       if (!draw) return;
-      while (depth < layers.length || nextVehicle < traffic.length) {
+      while (depth < inView.length || nextVehicle < traffic.length) {
         const vehicle = traffic[nextVehicle];
-        if (vehicle && (depth === layers.length || vehicle.y <= layers[depth].y)) {
+        if (vehicle && (depth === inView.length || vehicle.y <= inView[depth].y)) {
           if (vehicle.y > y) break;
           nextVehicle++;
           paintVehicle(c, vehicle, ambient.night,vehicleLight);
           continue;
         }
-        if (layers[depth].y > y) break;
-        const layer = layers[depth++];
-        if(!visibleStreetLayer(layer,ox,oy,scale,groundY,canvas.width,canvas.height))continue;
+        if (inView[depth].y > y) break;
+        const layer = inView[depth++];
         const visibleLayer = (approachPoint && layer.reveal?.(approachPoint)) ?? layer;
         if (visibleLayer.occluder) trace.behind(visibleLayer.occluder,clock);
         if(visibleLayer.patrolPadHidden)patrolPadHidden=true;
@@ -2892,10 +2926,10 @@ export function cityMap(
       const size = streetScale * scale;
       const left = ox + x * scale - 10 * size;
       const top = oy + y * groundY - (31 + lift) * size;
-      if (left < canvas.width && left + 20 * size > 0 && top < canvas.height && top + 33 * size > 0)
+      if (left < viewWidth && left + 20 * size > 0 && top < viewHeight && top + 33 * size > 0)
         exclusions.push(new DOMRect(left, top, 20 * size, 33 * size));
     }
-    // Players painted by the earlier activity pass also occupy screen space.
+    // PinView painted by the earlier activity pass also occupy screen space.
     // Keep passing pedestrians’ labels off their faces and jerseys.
     for(const {x,y} of activeFeet.values())reserveWalker(x,y);
     const labelScale = Math.min(1, 1.25 / (streetScale * scale));
@@ -2939,7 +2973,7 @@ export function cityMap(
         const aboard=pin.dataset.aboard!==undefined;
         const left = ox + x * scale, bottom = oy + y * groundY;
         if ((pin.dataset.skipper==='fleet' && underDeck(x,y)) ||
-            left < 0 || bottom < 0 || left > canvas.width || bottom > canvas.height) {
+            left < 0 || bottom < 0 || left > viewWidth || bottom > viewHeight) {
           hidePin(pin, true);
           return false;
         }
@@ -2972,6 +3006,7 @@ export function cityMap(
         }
         return true;
     }
+    const guestsBySite = new Map<string, ReturnType<typeof localGuests>>();
     const hosts: { depth: number; paint: () => void }[] = [];
     if (draw) for (const { person, site } of regular.cast) {
       const pin = hostPins.get(person.id)!;
@@ -2980,7 +3015,8 @@ export function cityMap(
         positionPin(pin, feet.x, feet.y, trackable(person.id) || site === 'pool' || site === 'park' || site === 'stadium');
         continue;
       }
-      const group = activities.includes(site) ? undefined : localGuests(site);
+      if (!activities.includes(site) && !guestsBySite.has(site)) guestsBySite.set(site, localGuests(site));
+      const group = guestsBySite.get(site);
       if (!group?.includes(person)) {
         hidePin(pin, true);
         continue;
@@ -3627,8 +3663,8 @@ export function cityMap(
     foreground(Infinity);
     // Excursions may start at the gate and then walk north of its depth row.
     // Keep only the elevated roof and lanterns above pedestrians.
-    if (!classic && ox+264*scale>0 && ox+180*scale<canvas.width &&
-        oy+358*groundY>0 && oy+300*groundY<canvas.height)
+    if (!classic && ox+264*scale>0 && ox+180*scale<viewWidth &&
+        oy+358*groundY>0 && oy+300*groundY<viewHeight)
       trailGate(c, clock, ambient.night, true);
     if (!classic) dispatch(c, clock, true, incident,bypass,ambient.night,vehicleLight);
     if (!classic && !lowFx) cityEffects(c, clock, quiet.checked);
@@ -3686,7 +3722,7 @@ export function cityMap(
       }
     }
     // Names sit above foreground props and stack when walkers meet at a doorway.
-    const captions = layoutCaptions(pendingCaptions, exclusions, ox, oy, scale * labelScale, canvas.width, canvas.height);
+    const captions = layoutCaptions(pendingCaptions, exclusions, ox, oy, scale * labelScale, viewWidth, viewHeight);
     c.save();
     c.scale(labelScale, labelScale / pitch);
     c.font = captionFont;
@@ -3725,13 +3761,13 @@ export function cityMap(
       if (!overviewFrame) {
         const outer = fringe.getContext('2d')!;
         if (zoom === 1) {
-          outer.drawImage(canvas, 0, 0);
+          outer.drawImage(canvas, 0, 0, viewWidth, viewHeight);
           overviewFrame = painted;
         } else {
           // A restored camera or district tour can start at street scale.
           const fit = scale / zoom;
-          const x = (canvas.width - width * fit) / 2;
-          const y = (canvas.height - extentH * fit * pitch) / 2 + top * fit * pitch;
+          const x = (viewWidth - width * fit) / 2;
+          const y = (viewHeight - extentH * fit * pitch) / 2 + top * fit * pitch;
           outer.save();
           outer.setTransform(fit, 0, 0, fit * pitch, x, y);
           terrain(outer, clock, [], ambient.night,regular.outdoor,sunlight);
