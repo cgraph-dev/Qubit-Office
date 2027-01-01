@@ -718,10 +718,12 @@ function drawExpression(dc:Dc){
   const n=finish(a.eyeStyle);
   for(const i of side?[3]:[4,9]){
     const u=x+i,dir=i===9?1:-1;
-    if(r.eyes==='open'&&n&&a.eyeStyle){
-      irisArt(b,cut(a.eyeStyle),n,u,y+10,dir,a.eyes,p.hair,p.skin);
+    if(n&&a.eyeStyle){
+      irisArt(b,cut(a.eyeStyle),n,u,y+10,dir,a.eyes,p.hair,p.skin,r.eyes);
       continue;
     }
+    // Clear the same aperture in every expression, including blinks.
+    b.rect(u-1,y+9,3,3,p.skin.base);
     b.set(u,y+8,brow);
     b.set(u+dir,y+(r.mouth==='frown'?9:8),brow);
     if(r.eyes==='happy'||r.eyes==='closed'){
@@ -959,7 +961,7 @@ function drawAccessory(dc: Dc): void {
         const left=mid-2,right=mid+2;
         if(kind===3||kind===7)b.rect(ox+left,oy+8,5,1,kind===3?it.dk:'#ffcf73');
         if(kind===4||kind===8)put(mid+(mid>6?2:-2),8,it.base);
-        if(kind===5||kind===6)put(right-1,10,'rgba(87,193,248,.19)');
+        const temple=mid>6?right:left;
         for(let i=left+1;i<right;i++){
           put(i,9,frame);
           if(kind!==2 && kind!==6)put(i,12,mix(frame,p.skin.base,.34));
@@ -969,7 +971,12 @@ function drawAccessory(dc: Dc): void {
           if(v==='side'||i===2||i===11)put(i,11,frame);
           if(kind===1||kind===5)put(i,9,it.lt);
         }
+        // Keep specular pixels on the bevel, clear of the entire lens.
         put(left+1,9,it.lt);
+        if(kind===5||kind===6){
+          put(temple,10,mix(it.lt,'#9dedff',.52));
+          put(temple,11,it.dk);
+        }
         if(kind===3||kind===7)put(left,9,'#ffd372');
         if(kind>=4)put(mid+(mid>6?2:-2),12,it.hi);
       }
@@ -978,19 +985,23 @@ function drawAccessory(dc: Dc): void {
       break;
     }
     case 'sunglasses': {
-      if (v === 'down') {
-        for (let cx = 2; cx <= 11; cx++) put(cx, 10, it.dd);
-        for (const cx of [2, 3, 4, 5, 8, 9, 10, 11]) put(cx, 11, cx === 3 || cx === 9 ? it.lt : it.dd);
-        put(0, 10, it.dd);
-        put(13, 10, it.dd);
-      } else if (v === 'side') {
-        for (let cx = 1; cx <= 4; cx++) put(cx, 10, it.dd);
-        for (let cx = 1; cx <= 3; cx++) put(cx, 11, cx === 2 ? it.lt : it.dd);
-        for (let cx = 5; cx <= 8; cx++) put(cx, 10, it.dd);
-      } else {
-        put(0, 10, it.dd);
-        put(13, 10, it.dd);
+      if(v==='up'){
+        put(0,10,it.dd);
+        put(13,10,it.dd);
+        break;
       }
+      const lens=mix(it.dd,'#151931',.68);
+      const sky=mix(it.base,'#679ac2',.46);
+      for(const mid of v==='down'?[4,9]:[3]){
+        b.rect(ox+mid-2,oy+9,5,1,it.dd);
+        b.rect(ox+mid-2,oy+10,5,2,lens);
+        b.rect(ox+mid-1,oy+12,3,1,it.dd);
+        b.rect(ox+mid-1,oy+10,3,1,sky);
+        put(mid,10,it.hi);
+        put(mid-1,11,sky);
+      }
+      if(v==='side')b.rect(ox+5,oy+10,4,1,it.dk);
+      else for(const i of [0,1,6,7,12,13])put(i,10,it.dk);
       break;
     }
     case 'headphones': {

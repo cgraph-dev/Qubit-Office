@@ -75,7 +75,7 @@ const eyes:Record<string,string[]>={
   bold:['bbb.','dddd','whid','.cid'],
 };
 const brows=['.bb.','..bb','bbb.','b..b','.bbb','bb..','b.b.','bbbb'];
-export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:number,iris:string,hair:Ramp,skin:Ramp){
+export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:number,iris:string,hair:Ramp,skin:Ramp,state: "open"|"closed"|"happy"|"half"="open"){
   const rows=eyes[name];
   if(!rows)return;
   const light=mix(iris,['#fcdd9e','#b3ffa6','#aeceff','#fbace1','#7dfbe7','#fea264','#cb92ff','#a2ec5c'][n-1],.23);
@@ -83,11 +83,26 @@ export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:nu
   // Start with bare skin so open spaces in a lash pattern stay open.
   for(let j=0;j<4;j++){
     if(j>=1)for(let i=0;i<4;i++)b.set(x+dir*(i-1),y+j-2,skin.base);
-    const row=j===0?brows[n-1]:rows[j];
+    // The brow stays attached to the face while the eyelid moves.
+    const row=j===0?brows[n-1]:state==='open'?rows[j]:'....';
     for(let i=0;i<4;i++){
       const ch=row[i];
       if(ch!=='.')b.set(x+dir*(i-1),y+j-2,palette[ch]);
     }
+  }
+  if(state!=='open'){
+    const ink=mix(hair.dd,'#211929',.72);
+    const outer=x+dir;
+    if(state==='half'){
+      b.rect(x-1,y,3,1,ink);
+      b.set(x,y+1,iris);
+    }else{
+      b.set(x-dir,y+1,ink);
+      b.set(x,y+(state==='happy'?0:1),ink);
+      b.set(outer,y+1,ink);
+    }
+    if(name==='bold'||name==='sharp')b.set(outer+dir,y,ink);
+    return;
   }
   if(name==='sharp'||name==='bold')b.set(x+dir*3,y-1,palette.d);
   if(name==='round')b.set(x+dir,y+1,light);

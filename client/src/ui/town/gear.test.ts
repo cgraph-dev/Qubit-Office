@@ -126,3 +126,20 @@ it('preserves the chosen brown iris through every open-eye tint and clear lens',
     }
   }
 });
+
+it('holds the brow line through blinks and leaves the full lens clear in profile and front view',()=>{
+  const base=cityAppearance(42,{parts:{hairStyle:'buzz',accessory:'none'}});
+  for(const eyeStyle of eyeStyles)for(const dir of ['down','left','right'] as const){
+    const draw=(accessory:'none'|'glasses_5'|'glasses_6',blink=false)=>
+      renderCharacter({appearance:{...base,eyeStyle,accessory},dir,pose:'stand',frame:0,blink}).buf;
+    const bare=draw('none');
+    const strip=(b:typeof bare,x:number,y:number,w:number)=>b.data.slice(4*(y*b.w+x),4*(y*b.w+x+w));
+    expect(strip(draw('none',true),0,9,bare.w)).toEqual(strip(bare,0,9,bare.w));
+    for(const style of ['glasses_5','glasses_6'] as const){
+      const framed=draw(style);
+      for(const x of dir==='down'?[9,14]:[dir==='left'?8:15]){
+        for(const y of [11,12])expect(strip(framed,x-1,y,3)).toEqual(strip(bare,x-1,y,3));
+      }
+    }
+  }
+});
