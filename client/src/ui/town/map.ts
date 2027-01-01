@@ -1,3 +1,4 @@
+import { spellCue, spellSeconds } from '../../audio/spells';
 import { cityAppearance as appearanceFromSeed } from './cityAppearance';
 import { surfaceLight } from '../../art/town/surfaceLight';
 import {fleetIds,registerFleetResidents,underDeck} from './fleetResidents';
@@ -1383,8 +1384,8 @@ export function cityMap(
     const point={x:origin.x+40,y:origin.y};
     gesture={start:performance.now(),point,facade:false,call:'',reply:'',...bag.selected()};
     dirty=true;
-    ctx.citySound?.('snap');
-  });
+    ctx.citySound?.(spellCue(gesture.index));
+  }, () => quiet.checked);
   const visitor = visitorEditor(map, me.seed, bag.button());
   function locateVisitor(id: string, track = ctx.world.getOptions().followSelected) {
     if (map.hidden || !parent.open || finishReturns) return;
@@ -1551,7 +1552,7 @@ export function cityMap(
     e.preventDefault();
     e.stopPropagation();
     const start=performance.now();
-    if (gesture && start-gesture.start<560) return;
+    if (gesture && start-gesture.start<(gesture.index ? spellSeconds*1000 : 560)) return;
     const response = reaction(id ? ctx.agent(id) : undefined,replyIndex++);
     const point=swingPoint(origin,click,pitch);
     const facade=!id && !!(e.target as Element).closest('[data-place]') &&
@@ -1559,7 +1560,7 @@ export function cityMap(
     gesture = { id, start, point,facade,...response,...bag.selected() };
     dirty=true;
     map.dataset.gesture = gesture.index ? 'gear' : 'whip';
-    ctx.citySound?.('snap');
+    ctx.citySound?.(spellCue(gesture.index));
   });
   // The target follows the painted plank and both seats. One tab stop for
   // the group keeps a long waterfront from trapping keyboard navigation.
@@ -2263,7 +2264,7 @@ export function cityMap(
   // Setting font on the live canvas after positioning agent pins forces a
   // document style flush. Measure and rasterize on detached surfaces instead.
   const metrics = document.createElement('canvas').getContext('2d')!;
-  const labels = new Map<string, HTMLCanvasElement>();
+  const nameTiles = new Map<string, HTMLCanvasElement>();
   const homeGates=new Map<number,{x:number;y:number;id:string}>();
   if(!classic)for(const gate of localAddresses){
     for(const u of [gate.x-7,gate.x+7])for(const v of [gate.y-2,gate.y+12])
@@ -2273,7 +2274,7 @@ export function cityMap(
   const captionWidths = new Map<string, number>();
   function labelText(text: string, width: number, speaking: boolean) {
     const key = Number(speaking) + text;
-    let tile = labels.get(key);
+    let tile = nameTiles.get(key);
     if (!tile) {
       tile = document.createElement('canvas');
       tile.width = Math.ceil(width * 2);
@@ -2284,8 +2285,8 @@ export function cityMap(
       ink.textAlign = 'center';
       ink.fillStyle = speaking ? '#ffda88' : '#9dffe5';
       ink.fillText(text, width/2, 11, width-14);
-      if (labels.size >= 256) labels.delete(labels.keys().next().value!);
-      labels.set(key,tile);
+      if (nameTiles.size >= 256) nameTiles.delete(nameTiles.keys().next().value!);
+      nameTiles.set(key,tile);
     }
     return tile;
   }
@@ -3753,14 +3754,14 @@ export function cityMap(
     if (gesture) {
       const target = gesture.id ? visible.get(gesture.id) : gesture.point;
       const age = (now - gesture.start) / 1000;
-      if (!target || age >= (gesture.id?2.2:.54)) {
+      if (!target || age >= (gesture.id ? 2.2 : gesture.index ? spellSeconds : .54)) {
         gesture = undefined;
         delete map.dataset.gesture;
       } else {
         gearEffect(c,gesture.index,gesture.color,origin,target,pitch,age,quiet.checked);
-        if(gesture.facade && !quiet.checked)facadeFlash(c,target,pitch,age);
-        if(gesture.id && age>.18){
-          if(!quiet.checked)tears(c,target,pitch,age);
+        if(!gesture.index && gesture.facade && !quiet.checked)facadeFlash(c,target,pitch,age);
+        if(gesture.id && age>(gesture.index ? .3 : .18)){
+          if(!gesture.index && !quiet.checked)tears(c,target,pitch,age);
           if (gesture.call && age < 1.15) dialogue.add(gesture.call,origin.x,origin.y-44/pitch,true,true,1,true);
           if (!gesture.call || age > .85) dialogue.add(gesture.reply,target.x,target.y-48/pitch,true,true,Math.min(1,(2.2-age)*4),true);
         }

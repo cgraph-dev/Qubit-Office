@@ -39,3 +39,24 @@ for (const key of ['skinDetail','shoeStyle','eyeStyle','hairStyle','facialHair',
     expect(seen.size).toBe(20);
   });
 }
+
+import frames from '../../assets/spells/frames.json';
+import {spellCue, spellVoices} from '../../audio/spells';
+import {SoundScheduler, DEFAULT_SOUND_SETTINGS} from '../../audio/scheduler';
+
+it('pairs each magic item with its own sheet and sound under social volume controls',()=>{
+  expect(spellCue(0)).toBe('snap');
+  expect(frames.length).toBe(equipment.length-1);
+  expect(new Set(frames.map(f=>f.name)).size).toBe(20);
+  expect(new Set(spellVoices.map(v=>v.join(','))).size).toBe(20);
+  const scheduler=new SoundScheduler();
+  frames.forEach(({x,y,w,h},i)=>{
+    expect(x>=0&&x<w&&y>=0&&y<h).toBe(true);
+    const cue=spellCue(i+1);
+    expect(cue).not.toBe('snap');
+    scheduler.configure(true,{...DEFAULT_SOUND_SETTINGS,social:false});
+    expect(scheduler.decide(cue,i*2000)).toBeNull();
+    scheduler.configure(true,DEFAULT_SOUND_SETTINGS);
+    expect(scheduler.decide(cue,i*2000+1000)).not.toBeNull();
+  });
+});
