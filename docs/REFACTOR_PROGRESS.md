@@ -2525,3 +2525,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - bfa0c8ce pairs the equipped portrait with a fixed front eye sample without accessories. The angle selector turns the model too. When rotating the model away, facial options use Detail because the eyes are hidden.
 - Checked the local Chrome editor at 1280×840 and 390×844. No horizontal overflow in either gallery. The phone dialog still scrolls vertically. Local captures in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioGallery (afterleft.png, aftermobile.png, afterdetail.png).
 - All 127 focused tests passed, including distinct strips for all 41 eye styles with and without sunglasses. Type checks and client build passed. No full release matrix.
+
+### Facial hair profiles and isolated item comparisons
+- 90e9266d gives 40 facial hair options independent side patterns. 58ac8cba shows cheek, beard and accessory samples beside equipped portraits on phones and below them on desktop.
+- Compared scripts/traits-sheet.ts before and after. Checked the local Chrome editor at 1280×840 and 390×844, including mobile scroll and page changes. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioDetails (before.png, after.png, afterbeard.png, afteritems.png, afterscroll.png). The mobile panel still requires vertical scrolling.
+- 129 focused tests, type checks, the client build and 11,460 frames via scripts/check-outfit-pairs.ts passed. After revising inset height and mobile layout, reran the 83 art tests and client build successfully. No release matrix.
