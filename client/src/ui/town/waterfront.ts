@@ -554,6 +554,7 @@ function bayLife(c: C, t: number, active:ReadonlySet<string>|undefined,night:num
       c.fillStyle=shade;c.fillRect(x,lagoonPier[1]+9,side*6,end-lagoonPier[1]-9);
       for(const y of wetPosts){
         const f=(t*.64+y*.037+side*.17)%1;
+        if(view.a>1)wet(c,'bubbles',x+side*7,y+2,t+y*.043+side*.37+1,.16,.68);
         c.beginPath();
         c.ellipse(x,y+f*2,2+6*f,1+2*f,0,side>0?-1.35:1.79,side>0?1.35:4.49);
         c.strokeStyle='rgba(198,255,255,'+(.68*(1-f))+')';c.lineWidth=.85;c.stroke();
@@ -597,7 +598,7 @@ function bayLife(c: C, t: number, active:ReadonlySet<string>|undefined,night:num
     }
   }
 
-  if(visible(870,795,140,22))marketPools(c,t);
+  if(visible(870,795,140,22))marketPools(c,t,night);
   if(visible(fishingSpot.x,fishingSpot.y,48,48))fishingWater(c,t);
   const ski=skiAt(t);
   if((!active||active.has(crew[6].id))&&visible(ski.x,ski.y,62,46))paintSki(c,t,night);
@@ -796,6 +797,31 @@ export function ocean() {
   };
 }
 
+// Plank lengths run across the walking axis. The cap, recessed joint,
+// split grain and nail heads share a three-pixel-per-unit bake grid.
+function timber(c:C,start:number,end:number,half:number){
+  const r=pen(c);
+  const woods=['#bb7547','#ca8955','#c7814e','#b87349','#cc8953'];
+  for(let u=start,i=0;u<end;u+=4,i++){
+    const width=Math.min(4,end-u);
+    const v=1-half,span=2*half-2;
+    r(u,v,width,span,'#683c35');
+    r(u,v,width-1/3,span,woods[(i*3+Math.floor(i/4))%woods.length]);
+    r(u,v,2/3,span,'#efbc7c');
+    r(u,v,width-1/3,1,'#66363859');
+    r(u,half-2,width-1/3,1,'#54273c66');
+    if(width<3)continue;
+    const seam=v+1+((i*7)%5)*span/10;
+    r(u+2,seam,1/3,span*.33,'#87473499');
+    r(u+4/3,seam+.7,1/3,span*.2,'#ffd69496');
+    for(const side of [-1,1]){
+      const at=side*(half-2);
+      r(u+4/3,at-2/3,1,1,'#53303a');
+      r(u+4/3,at-2/3,2/3,1/3,'#ffdea2');
+    }
+  }
+}
+
 // The lamp posts are upright sprites. Only the horizontal deck is mirrored.
 function ferryPier(c: C, deck: typeof ferryDecks[number]) {
   const { x, shore, dir, length, half } = deck;
@@ -805,12 +831,10 @@ function ferryPier(c: C, deck: typeof ferryDecks[number]) {
   const r = pen(c);
   r(-half + 1, 5, half * 2 + 1, length - 3, '#132f4c66');
   r(-half, 3, half * 2, length - 3, ink);
-  for (let v = 4; v < length - 1; v += 4) {
-    r(1-half, v, half*2-2, 3.8, v%8 ? '#b9794c' : '#cb8d55');
-    r(1-half, v, half*2-2, .65, '#f2be81');
-    r((v%12)-8, v+2, 6, .5, '#a46042');
-    for (const d of [-1,1]) r(d*8-.5, v+1, 1, 1, '#63403b');
-  }
+  c.save();
+  c.transform(0,1,1,0,0,0);
+  timber(c,4,length-1,half);
+  c.restore();
   // Flush stone apron and a high-contrast tactile strip at the ramp hinge.
   r(-half, 0, half*2, 4, '#a1846c');
   for (let u = -half; u < half; u += 6) {
@@ -856,11 +880,7 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
   const edge = cargo ? freightHalfWidth : lagoon ? lagoonHalfWidth : 6;
   r(-5, -edge, len + 12, edge*2+2, '#142d4688');
   r(-5, -edge, len + 10, edge*2, ink);
-  for (let i = -4; i < len + 4; i += 4) {
-    r(i, 1-edge, 3.8, edge*2-2, i % 8 ? '#ba7543' : '#c38755');
-    r(i, 1-edge, 1, edge*2-2, '#edbb77');
-    r(i + 2, 2-edge, 0.7, edge*2-4, '#955834');
-  }
+  timber(c,-4,len+4,edge);
   const finger=x===endX && y===quayHeader && endY===quayEnd;
   const water=finger?berthSide(x):0;
   // The produce pier is backed by dry land on its west side.
@@ -908,10 +928,13 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
       if(y===quayHeader && y===endY && k<0)continue;
       // The outboard pallet occupies the first cargo post.
       if(cargo && i===16)continue;
+      r(i-1,k-1,4,4,'#291e3677');
       r(i - 2, k - 2, 4.2, 4.2, ink);
       r(i - 1.6, k - 1.6, 3.1, 3.1, '#945535');
       r(i - 1.6, k - 1.6, 3.1, 1.3, '#ffd891');
 
+      r(i-.7,k-.8,1.4,1.4,'#754334');
+      r(i-.4,k-.8,.8,.6,'#ffe7ac');
       const ringPitch=eastLanding ? 16 : 32;
       if (i % 64 === ringPitch && k === ringEdge && !(y===quayHeader && y===endY)) {
         const hook=k+(finger || rescueSide ?Math.sign(k)*2:0);

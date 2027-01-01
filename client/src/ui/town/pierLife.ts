@@ -89,7 +89,7 @@ export function poolLedges(c:C){
   c.restore();
 }
 
-export function marketPools(c:C,t:number){
+export function marketPools(c:C,t:number,night=0){
   const {oval,box}=tools(c);
   c.save();
   for(const pool of shoals){
@@ -115,6 +115,18 @@ export function marketPools(c:C,t:number){
   }
   for(const {x,y} of poolLights){
     const phase=(t*.55+x*.13)%1;
+    if(night>.02){
+      c.save();
+      c.globalCompositeOperation='screen';
+      // Reflections begin below the coping, well inside each basin.
+      for(let j=0;j<10;j++){
+        const drift=Math.sin(x+j*2.7+t*3);
+        const width=2+(1+drift)*1.6;
+        c.globalAlpha=night*(1-j/10)*.84;
+        box(x+drift-width/2,y+2+j*1.35,width,.83,j%3?'#49e4ee':'#dbfff9');
+      }
+      c.restore();
+    }
     c.globalAlpha=.6*(1-phase);
     c.beginPath();c.ellipse(x,y+1,3+phase*5,1+phase*2,0,0,Math.PI);
     c.lineWidth=.6;c.strokeStyle='#c2fbff';c.stroke();
