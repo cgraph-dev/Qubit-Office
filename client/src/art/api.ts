@@ -71,6 +71,10 @@ export type TopStyle = NonNullable<AppearanceParts['topStyle']>;
 export type Accessory = NonNullable<AppearanceParts['accessory']>;
 
 export interface Appearance {
+  skinDetail?: AppearanceParts['skinDetail'];
+  eyeStyle?: AppearanceParts['eyeStyle'];
+  shoeStyle?: AppearanceParts['shoeStyle'];
+
   skin: string;
   hair: string;
   hairStyle: HairStyle;

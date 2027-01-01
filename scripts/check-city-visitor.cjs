@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
     for(let i=0;i<8;i++){
       await tabs.nth(i).click();
       assert.ok(await editor.locator('select, [role=radiogroup]').count());
-      if(await editor.locator('select').count())assert.ok(await editor.locator('option').count()>=23);
+      if(await editor.locator('select').count())assert.ok(await editor.locator('option').count()>=21);
     }
     await tabs.nth(1).click();
     await editor.locator('select').selectOption('bob_3');

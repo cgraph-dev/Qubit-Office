@@ -22,7 +22,7 @@ it('caches identical looks and tracks changed part values',()=>{
   expect(cityAppearance(4,{parts})).not.toBe(a);
 });
 
-for (const key of ['hairStyle','facialHair','topStyle','bottomStyle','accessory'] as const) {
+for (const key of ['skinDetail','shoeStyle','eyeStyle','hairStyle','facialHair','topStyle','bottomStyle','accessory'] as const) {
   it('renders 20 distinct additions for '+key,()=>{
     const base=cityAppearance(42,{parts:{accessory:'none',hairStyle:'short',facialHair:'none',topAccent:'#cc6331'}});
     const seen=new Map<string,string>();

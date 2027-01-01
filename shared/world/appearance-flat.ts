@@ -20,7 +20,7 @@
 // - `flattenAppearance`: o que sobe ao World (`WorldAgent.parts`): só as 13 peças de PART_KEYS, sem `lanyard`, `look`
 //   nem a semente. No mundo a semente é `hash32(id aleatório do mundo)`, nunca a do escritório (docs/world/privacidade.md).
 import type { AppearanceParts as WorldParts } from './protocol';
-import { cut, parseAppearanceParts, BASE_HAIR_STYLES, BASE_TOP_STYLES, BASE_ACCESSORIES, BASE_FACIAL_HAIR, BASE_BOTTOM_STYLES, ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_STYLES, type AppearanceParts } from '../appearance';
+import { LOCAL_PART_KEYS, cut, parseAppearanceParts, BASE_HAIR_STYLES, BASE_TOP_STYLES, BASE_ACCESSORIES, BASE_FACIAL_HAIR, BASE_BOTTOM_STYLES, ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_STYLES, type AppearanceParts } from '../appearance';
 import { mulberry32 } from '../hash';
 
 export type HairStyle = (typeof HAIR_STYLES)[number];
@@ -31,6 +31,10 @@ export type BottomStyle = (typeof BOTTOM_STYLES)[number];
 
 /** Aparência completa (o mesmo formato de `Appearance` em client/src/art/api.ts; o cliente confere que não se separam). */
 export interface SeedAppearance {
+  skinDetail?: AppearanceParts['skinDetail'];
+  eyeStyle?: AppearanceParts['eyeStyle'];
+  shoeStyle?: AppearanceParts['shoeStyle'];
+
   skin: string;
   hair: string;
   hairStyle: HairStyle;
@@ -216,7 +220,7 @@ export function appearanceFromSeed(seed: number, opts: { look?: 'f' | 'm'; sub?:
   // apaga a peça sorteada.
   const parts = opts.parts;
   if (!parts) return a;
-  const chosen = Object.fromEntries(PART_KEYS.filter((k) => parts[k] !== undefined).map((k) => [k, parts[k]])) as AppearanceParts;
+  const chosen = Object.fromEntries(LOCAL_PART_KEYS.filter((k) => parts[k] !== undefined).map((k) => [k, parts[k]])) as AppearanceParts;
   return { ...a, ...chosen };
 }
 

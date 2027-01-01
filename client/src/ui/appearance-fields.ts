@@ -1,7 +1,7 @@
 // Peças do personagem (pele, cabelo e estilo, olhos, roupa, calça, sapato, acessório, barba) com a prévia de corpo
 // inteiro: o miolo do editor de personagem, usado na gaveta do agente (character-editor.ts) e no personagem do Qubit Office
 // World (world/settings-world.ts). Quem usa guarda o nome, salva e decide o que mandar; aqui só se escolhe a aparência.
-import { finish, type PartKey } from '../../../shared/appearance';
+import { PART_KEYS, finish, type PartKey } from '../../../shared/appearance';
 import { characterSprite, editorConflict, editorOptions } from '../art';
 import type { Appearance } from '../art/api';
 import { EDITOR_GROUPS, rowVisible, styleLabel, type EditorRow } from './character-model';
@@ -78,13 +78,13 @@ export class AppearanceFields {
       h('button',{type:'button',text:'↷',title:tr('Girar à direita'),on:{click:()=>rotate(1)}}));
     this.groups.replaceChildren(controls,tabs,
       h('fieldset',{class:'ui-char__group'},h('legend',{text:active.title}),
-        ...active.rows.filter(r=>rowVisible(r,a)).map(r=>this.row(active.title,r,a,options[r.key]))));
+        ...active.rows.filter(r=>rowVisible(r,a) && (!this.world || PART_KEYS.some(k=>k===r.key))).map(r=>this.row(active.title,r,a,options[r.key]))));
     if(focusKey)this.groups.querySelector<HTMLElement>(
       `select[data-key="${focusKey}"],[data-key="${focusKey}"] [aria-checked=true]`)?.focus({preventScroll:true});
   }
 
   private row(group:string,r:EditorRow,a:Appearance,values:readonly string[]):HTMLElement {
-    const current=a[r.key] ?? '';
+    const current=a[r.key] ?? values[0];
     const label=group+' · '+r.label;
     const field=h('div',{class:'studio-field'},h('span',{class:'ui-char__row-label',text:r.label}));
     if(r.kind==='style'){

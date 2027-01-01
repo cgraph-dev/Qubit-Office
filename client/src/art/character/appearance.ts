@@ -1,7 +1,7 @@
 // Geração determinística de aparência a partir de uma semente (puro, sem DOM). O sorteio e as paletas moraram aqui e
 // foram para shared/world/appearance-flat.ts (o mesmo sorteio serve o escritório e o Qubit Office World); este módulo
 // re-exporta e guarda o que é só do editor do personagem.
-import { cut, ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, TOP_STYLES, type PartKey } from '../../../../shared/appearance';
+import { skinDetails, shoeStyles, eyeStyles, cut, ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, TOP_STYLES, type PartKey } from '../../../../shared/appearance';
 import {
   ACC_COLORS,
   BOTTOMS,
@@ -32,7 +32,7 @@ void _sameAppearance;
 export function appearanceKey(a: Appearance): string {
   return [
     a.skin, a.hair, a.hairStyle, a.eyes, a.top, a.topAccent, a.topStyle, a.bottom, a.shoes, a.accessory,
-    a.accessoryColor, a.lanyard ?? '-', a.look, a.facialHair ?? '-', a.bottomStyle ?? '-',
+    a.skinDetail ?? 'none', a.eyeStyle ?? 'none', a.shoeStyle ?? 'none', a.accessoryColor, a.lanyard ?? '-', a.look, a.facialHair ?? '-', a.bottomStyle ?? '-',
   ].join('|');
 }
 
@@ -60,6 +60,7 @@ export type EditorOptions = Readonly<Record<PartKey, readonly string[]>>;
 export function editorOptions(a: Appearance): EditorOptions {
   const top = topPalettes(cut(a.topStyle));
   return {
+    skinDetail: skinDetails, eyeStyle: eyeStyles, shoeStyle: shoeStyles,
     skin: SKINS,
     hair: [...colorsOf(HAIR_NATURAL), ...HAIR_FUN],
     hairStyle: HAIR_STYLES,

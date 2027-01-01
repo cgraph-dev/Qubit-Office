@@ -2,6 +2,20 @@
 // As lacunas {0}, {1}... (e as nomeadas, como {sala}) precisam aparecer na tradução, em qualquer ordem.
 // Chave ausente = o texto fica em PT. `npm run i18n:check` lista os textos sem tradução e as chaves que sobraram.
 export const ES: Readonly<Record<string, string>> = {
+  "Sardas": "Pecas",
+  "Rubor": "Rubor",
+  "Pintura": "Pintura facial",
+  "Cicatriz": "Cicatriz",
+  "Estrela": "Estrella",
+  "Suave": "Suave",
+  "Angular": "Angular",
+  "Redondo": "Redondo",
+  "Sonolento": "Soñoliento",
+  "Marcante": "Intenso",
+  "Tênis": "Zapatillas",
+  "Bota": "Botas",
+  "Corrida": "Deportivas",
+  "Mocassim": "Mocasines",
   "Chicote": "Látigo",
   "Espada": "Espada",
   "Cajado": "Bastón",

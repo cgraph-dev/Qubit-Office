@@ -1,6 +1,6 @@
 // Editor do personagem, parte pura (sem DOM): quando a gaveta oferece a edição, como as peças se agrupam, os rótulos
 // em português e o que vai para o servidor em `parts`. A interface fica em character-editor.ts.
-import { cut, finish, PART_KEYS, type AppearanceParts, type PartKey } from '../../../shared/appearance';
+import { cut, finish, LOCAL_PART_KEYS, type AppearanceParts, type PartKey } from '../../../shared/appearance';
 import { isDemoId } from '../../../shared/timeline';
 import type { AgentInfo } from '../../../shared/types';
 import type { Appearance } from '../art/api';
@@ -25,10 +25,10 @@ export function canEditCharacter(a: Pick<AgentInfo, 'id' | 'kind' | 'status'>, g
   return a.kind === 'main' && a.status !== 'offline' && g.live && g.terminal && g.local && !g.replaying && !g.mock && !isDemoId(a.id);
 }
 
-/** Peças que diferem da aparência sorteada pela seed (o que vai em `parts`), na ordem de PART_KEYS. */
+/** Peças que diferem da aparência sorteada pela seed (o que vai em `parts`), na ordem de LOCAL_PART_KEYS. */
 export function changedParts(base: Appearance, edited: Appearance): AppearanceParts {
   const out: Record<string, string> = {};
-  for (const k of PART_KEYS) {
+  for (const k of LOCAL_PART_KEYS) {
     const v = edited[k];
     if (v !== undefined && v !== base[k]) out[k] = v;
   }
@@ -42,7 +42,7 @@ export interface EditorRow {
 }
 
 export const EDITOR_GROUPS: readonly { title: string; rows: readonly EditorRow[] }[] = [
-  { title: tr('Pele'), rows: [{ key: 'skin', label: tr('Tom'), kind: 'color' }] },
+  { title: tr('Pele'), rows: [{ key: 'skinDetail', label: tr('Estilo'), kind: 'style' }, { key: 'skin', label: tr('Tom'), kind: 'color' }] },
   {
     title: tr('Cabelo'),
     rows: [
@@ -51,7 +51,7 @@ export const EDITOR_GROUPS: readonly { title: string; rows: readonly EditorRow[]
     ],
   },
   { title: tr('Barba'), rows: [{ key: 'facialHair', label: tr('Estilo'), kind: 'style' }] },
-  { title: tr('Olhos'), rows: [{ key: 'eyes', label: tr('Cor'), kind: 'color' }] },
+  { title: tr('Olhos'), rows: [{ key: 'eyeStyle', label: tr('Estilo'), kind: 'style' }, { key: 'eyes', label: tr('Cor'), kind: 'color' }] },
   {
     title: tr('Parte de cima'),
     rows: [
@@ -67,7 +67,7 @@ export const EDITOR_GROUPS: readonly { title: string; rows: readonly EditorRow[]
       { key: 'bottom', label: tr('Cor'), kind: 'color' },
     ],
   },
-  { title: tr('Sapatos'), rows: [{ key: 'shoes', label: tr('Cor'), kind: 'color' }] },
+  { title: tr('Sapatos'), rows: [{ key: 'shoeStyle', label: tr('Estilo'), kind: 'style' }, { key: 'shoes', label: tr('Cor'), kind: 'color' }] },
   {
     title: tr('Acessório'),
     rows: [
@@ -78,6 +78,9 @@ export const EDITOR_GROUPS: readonly { title: string; rows: readonly EditorRow[]
 ];
 
 const STYLE_LABELS: Partial<Record<PartKey, Readonly<Record<string, string>>>> = {
+  skinDetail: {none:tr('Nenhum'),freckles:tr('Sardas'),blush:tr('Rubor'),paint:tr('Pintura'),scar:tr('Cicatriz'),star:tr('Estrela')},
+  eyeStyle: {none:tr('Nenhum'),soft:tr('Suave'),sharp:tr('Angular'),round:tr('Redondo'),sleepy:tr('Sonolento'),bold:tr('Marcante')},
+  shoeStyle: {none:tr('Nenhum'),sneaker:tr('Tênis'),boot:tr('Bota'),runner:tr('Corrida'),loafer:tr('Mocassim'),skate:'Skate'},
   hairStyle: {
     short: tr('Curto'), buzz: tr('Raspado'), spiky: tr('Espetado'), side_part: tr('Repartido'), curly: tr('Cacheado'), afro: tr('Black power'),
     bob: tr('Chanel'), long: tr('Longo'), ponytail: tr('Rabo de cavalo'), bun: tr('Coque'), pigtails: 'Maria-chiquinha', mohawk: tr('Moicano'),
@@ -98,7 +101,9 @@ const STYLE_LABELS: Partial<Record<PartKey, Readonly<Record<string, string>>>> =
 /** Rótulo em português de um estilo (cabelo, roupa, acessório...). */
 export function styleLabel(key: PartKey, value: string): string {
   const name = STYLE_LABELS[key]?.[cut(value)] ?? value;
+  const series=['Nova','Terra','Luna','Sol'];
   const editions = {
+    skinDetail:series, eyeStyle:series, shoeStyle:series,
     hairStyle: [tr('Mecha'), tr('Pontas'), tr('Reflexos'), tr('Bicolor')],
     topStyle: [tr('Diagonal'), tr('Listras'), tr('Bolsos'), tr('Mosaico')],
     accessory: ['Nova', 'Orbit', 'Solar', 'Eclipse'],

@@ -50,7 +50,33 @@ export function finish(value?:string) {
 }
 
 /** Peças escolhidas no editor, aplicadas por cima da aparência sorteada pela `seed`. Cores em `#rrggbb`. */
+export const skinDetails = [
+  'none',
+  'freckles_1', 'blush_1', 'paint_1', 'scar_1', 'star_1',
+  'freckles_2', 'blush_2', 'paint_2', 'scar_2', 'star_2',
+  'freckles_3', 'blush_3', 'paint_3', 'scar_3', 'star_3',
+  'freckles_4', 'blush_4', 'paint_4', 'scar_4', 'star_4',
+] as const;
+export const eyeStyles = [
+  'none',
+  'soft_1', 'sharp_1', 'round_1', 'sleepy_1', 'bold_1',
+  'soft_2', 'sharp_2', 'round_2', 'sleepy_2', 'bold_2',
+  'soft_3', 'sharp_3', 'round_3', 'sleepy_3', 'bold_3',
+  'soft_4', 'sharp_4', 'round_4', 'sleepy_4', 'bold_4',
+] as const;
+export const shoeStyles = [
+  'none',
+  'sneaker_1', 'boot_1', 'runner_1', 'loafer_1', 'skate_1',
+  'sneaker_2', 'boot_2', 'runner_2', 'loafer_2', 'skate_2',
+  'sneaker_3', 'boot_3', 'runner_3', 'loafer_3', 'skate_3',
+  'sneaker_4', 'boot_4', 'runner_4', 'loafer_4', 'skate_4',
+] as const;
+
 export interface AppearanceParts {
+  skinDetail?: (typeof skinDetails)[number];
+  eyeStyle?: (typeof eyeStyles)[number];
+  shoeStyle?: (typeof shoeStyles)[number];
+
   skin?: string;
   hair?: string;
   hairStyle?: (typeof HAIR_STYLES)[number];
@@ -74,9 +100,12 @@ export const PART_KEYS = [
   'skin', 'hair', 'hairStyle', 'eyes', 'top', 'topAccent', 'topStyle', 'bottom', 'bottomStyle', 'shoes', 'accessory',
   'accessoryColor', 'facialHair',
 ] as const satisfies readonly (keyof AppearanceParts)[];
-export type PartKey = (typeof PART_KEYS)[number];
+// The network vocabulary remains the 13 original fields.
+export const LOCAL_PART_KEYS = [...PART_KEYS, 'skinDetail', 'eyeStyle', 'shoeStyle'] as const;
+export type PartKey = (typeof LOCAL_PART_KEYS)[number];
 
 const STYLE_VALUES: Partial<Record<PartKey, readonly string[]>> = {
+  skinDetail: skinDetails, eyeStyle: eyeStyles, shoeStyle: shoeStyles,
   hairStyle: HAIR_STYLES,
   topStyle: TOP_STYLES,
   bottomStyle: BOTTOM_STYLES,
@@ -94,9 +123,9 @@ export const NAME_MAX = 24;
 export function parseAppearanceParts(raw: unknown): AppearanceParts | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const src = raw as Record<string, unknown>;
-  for (const k of Object.keys(src)) if (!(PART_KEYS as readonly string[]).includes(k)) return null;
+  for (const k of Object.keys(src)) if (!(LOCAL_PART_KEYS as readonly string[]).includes(k)) return null;
   const out: Record<string, string> = {};
-  for (const k of PART_KEYS) {
+  for (const k of LOCAL_PART_KEYS) {
     const v = src[k];
     if (v === undefined) continue;
     if (typeof v !== 'string') return null;
@@ -127,5 +156,5 @@ export function nameKey(name: string): string {
 
 /** Assinatura estável de `parts` (cache de avatares e detecção de mudança). */
 export function partsKey(parts: AppearanceParts | undefined): string {
-  return parts ? PART_KEYS.map((k) => parts[k] ?? '').join(',') : '';
+  return parts ? LOCAL_PART_KEYS.map((k) => parts[k] ?? '').join(',') : '';
 }

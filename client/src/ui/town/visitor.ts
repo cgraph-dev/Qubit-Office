@@ -1,4 +1,4 @@
-import { NAME_MAX, parseAppearanceParts, parseCharacterName } from '../../../../shared/appearance';
+import { NAME_MAX, LOCAL_PART_KEYS, PART_KEYS, parseAppearanceParts, parseCharacterName } from '../../../../shared/appearance';
 import { tr } from '../../../../shared/i18n';
 import { appearanceFromSeed } from '../../art';
 import { AppearanceFields } from '../appearance-fields';
@@ -36,6 +36,14 @@ export function visitorEditor(map: HTMLElement, seed: number, bag?:HTMLButtonEle
   } catch {
     /* Storage can be disabled. Keep in-memory edits. */
   }
+  function localParts(){
+    const parts=fullParts(look);
+    for(const k of LOCAL_PART_KEYS.slice(PART_KEYS.length)) {
+      const value=look[k];
+      if(value && value!=='none')Object.assign(parts,{[k]:value});
+    }
+    return parts;
+  }
   const title = tr('Editar personagem');
   const pin = h(
     'button',
@@ -71,7 +79,7 @@ export function visitorEditor(map: HTMLElement, seed: number, bag?:HTMLButtonEle
       look = { ...draft };
       label();
       try {
-        localStorage.setItem(key, JSON.stringify({ name, parts: fullParts(look) }));
+        localStorage.setItem(key, JSON.stringify({ name, parts: localParts() }));
       } catch {
         /* session only */
       }
@@ -119,7 +127,7 @@ export function visitorEditor(map: HTMLElement, seed: number, bag?:HTMLButtonEle
   return {
     onboard(active:boolean){ if(pin.hidden!==active)pin.hidden=active; },
     identity() {
-      return { name: name || tr('Visitante'), look: look.look, parts: fullParts(look) };
+      return { name: name || tr('Visitante'), look: look.look, parts: localParts() };
     },
     get look() {
       return look;

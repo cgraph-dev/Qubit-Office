@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_STYLES } from '../../../shared/appearance';
+import { ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, LOCAL_PART_KEYS, TOP_STYLES } from '../../../shared/appearance';
 import { appearanceFromSeed } from '../art/character/appearance';
 import { canEditCharacter, changedParts, EDITOR_GROUPS, rowVisible, styleLabel } from './character-model';
 import { CharacterEditor } from './character-editor';
@@ -34,16 +34,16 @@ describe('changedParts', () => {
     expect(changedParts(base, { ...base })).toEqual({});
   });
 
-  it('a ordem vem de PART_KEYS, não da ordem das chaves da aparência editada', () => {
+  it('a ordem vem de LOCAL_PART_KEYS, não da ordem das chaves da aparência editada', () => {
     const base = appearanceFromSeed(3, { look: 'm' });
     const shoes = base.shoes === '#101010' ? '#ffffff' : '#101010';
     const bottomStyle = base.bottomStyle === 'skirt' ? 'pants' : 'skirt';
-    // No literal da aparência `shoes` vem antes de `bottomStyle`; em PART_KEYS é o contrário.
+    // No literal da aparência `shoes` vem antes de `bottomStyle`; em LOCAL_PART_KEYS é o contrário.
     expect(Object.keys(base).indexOf('shoes')).toBeLessThan(Object.keys(base).indexOf('bottomStyle'));
-    expect(PART_KEYS.indexOf('bottomStyle')).toBeLessThan(PART_KEYS.indexOf('shoes'));
+    expect(LOCAL_PART_KEYS.indexOf('bottomStyle')).toBeLessThan(LOCAL_PART_KEYS.indexOf('shoes'));
     expect(Object.keys(changedParts(base, { ...base, shoes, bottomStyle }))).toEqual(['bottomStyle', 'shoes']);
 
-    // Mesmo com as chaves da editada em ordem invertida, o resultado segue a ordem de PART_KEYS.
+    // Mesmo com as chaves da editada em ordem invertida, o resultado segue a ordem de LOCAL_PART_KEYS.
     const skin = base.skin === '#5a3623' ? '#ffe2cc' : '#5a3623';
     const topStyle = base.topStyle === 'jacket' ? 'polo' : 'jacket';
     const reversed = Object.fromEntries(Object.entries({ ...base, shoes, bottomStyle, topStyle, skin }).reverse()) as unknown as typeof base;
@@ -55,7 +55,7 @@ describe('changedParts', () => {
 describe('grupos e rótulos do editor', () => {
   it('todas as peças aparecem uma vez no editor', () => {
     const keys = EDITOR_GROUPS.flatMap((g) => g.rows.map((r) => r.key));
-    expect([...keys].sort()).toEqual([...PART_KEYS].sort());
+    expect([...keys].sort()).toEqual([...LOCAL_PART_KEYS].sort());
   });
 
   it('todo estilo tem rótulo em português', () => {

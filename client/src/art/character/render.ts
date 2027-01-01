@@ -744,12 +744,41 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
   const glint=dc.spark ? '#fff7da' : '#aadced';
   if(part==='face'){
     if(back)return;
+    const mark=finish(a.skinDetail);
+    if(mark && a.skinDetail){
+      const shape=cut(a.skinDetail);
+      const pigment=mix(p.skin.base, ['#ab473c','#f99781','#8f554c','#ffe1b3'][mark-1],.78);
+      for(const i of side?[4]:[1,10]){
+        const u=x+i, v=y+12;
+        switch(shape){
+          case 'freckles': b.set(u,v,pigment); b.set(u+2,v,pigment);b.set(u+1,v+1,pigment);break;
+          case 'blush': b.rect(u,v,3,1,pigment);break;
+          case 'paint': b.rect(u,v,2,1,pigment);b.rect(u+1,v+1,2,1,pigment);break;
+          case 'scar': b.set(u,v+1,pigment);b.set(u+1,v,pigment);b.set(u+2,v-1,pigment);break;
+          case 'star': b.rect(u,v,3,1,pigment);b.rect(u+1,v-1,1,3,pigment);break;
+        }
+      }
+    }
     if(r.eyes==='open'){
       for(const i of side?[3]:[4,9]){
         b.set(x+i-1,y+10,mix(p.skin.base,'#ffffff',.68));
         b.set(x+i,y+11,mix(a.eyes,p.eyeBot,.46));
         b.set(x+i-1,y+9,p.hair.dk);
         b.set(x+i,y+9,p.hair.base);
+        const iris=finish(a.eyeStyle);
+        if(iris && a.eyeStyle){
+          const u=x+i,v=y+10,wing=i===9?1:-1;
+          const tint=mix(a.eyes,['#fcdd9e','#b3ffa6','#aeceff','#fbace1'][iris-1],.48);
+          b.set(u,v+1,tint);
+          switch(cut(a.eyeStyle)){
+            case 'soft': b.set(u-wing,v,p.skin.hi); b.set(u+wing,v,p.hair.dk);break;
+            case 'sharp': b.set(u+wing,v-1,p.eyeTop);b.set(u-wing,v,p.eyeTop);break;
+            case 'round': b.rect(u+wing,v,1,2,p.eyeBot);b.set(u+wing,v,glint);break;
+            case 'sleepy': b.rect(u-1,v,3,1,p.skin.dk);b.set(u,v-1,p.skin.base);break;
+            case 'bold': b.rect(u-1,v-1,3,1,p.hair.dd);b.set(u+wing,v,p.eyeTop);break;
+          }
+        }
+
       }
     }
     const n=finish(design.facialHair);
@@ -1007,6 +1036,22 @@ function sleeveLength(a: Appearance): number {
   }
 }
 
+// Foot coordinates are supplied by the gait (including lift and side stride).
+function footwear(dc:Dc,x:number,y:number,width:number,dim=false) {
+  const {a,p,b}=dc;
+  const n=finish(a.shoeStyle);
+  if(!n||!a.shoeStyle)return;
+  const trim=mix(p.shoes.base,['#f9e3ae','#62e1b5','#aac5ff','#fa789c'][n-1],dim ? .44 : .78);
+  const end=x+width-1;
+  switch(cut(a.shoeStyle)){
+    case 'boot': b.rect(x,y-2,width,2,p.shoes.dk);b.rect(x,y-2,width,1,trim);break;
+    case 'skate': b.rect(x,y+1,width,1,trim);b.set(end,y-1,p.shoes.base);break;
+    case 'runner': b.set(x,y+1,trim);b.set(x+1,y,trim);b.set(end,y-1,trim);break;
+    case 'loafer': b.rect(x,y,width,1,trim);b.set(end,y,p.shoes.dd);break;
+    case 'sneaker': b.rect(x,y-1,width,1,p.shoes.base);b.set(x+1,y-1,trim);b.set(end,y,trim);break;
+  }
+}
+
 function drawLegs(dc: Dc): void {
   const { b, p, r, a } = dc;
   const pants = p.bottom;
@@ -1079,6 +1124,7 @@ function drawLegs(dc: Dc): void {
     b.rect(x, y1 + 1, 3, 1, sh.base);
     b.set(x, y1 + 1, sh.hi);
     b.set(x+1,y1+2,sh.dd);
+    footwear(dc,x,y1+1,3);
     b.rect(x, y1 + 2, 3, 1, sh.dk);
   };
   const a1 = r.view === 'up' ? r.legB.dy : r.legA.dy;
@@ -1144,6 +1190,7 @@ function drawLegsSide(dc: Dc, pants: Ramp, sh: Ramp, skinLeg: boolean): void {
     b.set(fx - 1, y1 + 1, shc.hi);
     b.set(fx+1,y1+1,shc.lt);
     b.rect(fx - 1, y1 + 2, 4, 1, shc.dk);
+    footwear(dc,fx-1,y1+1,4,dim);
   };
   leg(r.legA.dx, -r.legA.dy, true);
   leg(r.legB.dx, -r.legB.dy, false);
