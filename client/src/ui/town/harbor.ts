@@ -1,3 +1,4 @@
+import { readLand, storeLand } from './terrainPreview';
 import { terrainCrop, terrainShift, terrainWindow } from './terrainWindow';
 import { surfaceLight } from '../../art/town/surfaceLight';
 import {paintFleetResident} from './fleetResidents';
@@ -74,7 +75,7 @@ import { traffic } from './yielding';
 import { orchard, alpineLife, gondolas } from "./ridgeWildlife";
 import { cascade, springSite } from './highlands';
 import { drivingLine } from './driving';
-import { coveSeats, marinaExit, northAlignment, hotelCrossingX, crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, eastQuay, fleetSizes, tunnel, portals, railLanes, vehicleLanes } from './geography';
+import { cityWidth, cityHeight, coveSeats, marinaExit, northAlignment, hotelCrossingX, crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, eastQuay, fleetSizes, tunnel, portals, railLanes, vehicleLanes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -772,8 +773,15 @@ export function harbor() {
   return step.value;
 }
 
+const atlasScale=.2;
+const atlasWidth=Math.ceil((width+4*margin.side)*atlasScale);
+const atlasHeight=Math.ceil((height+2*(margin.north+margin.south))*atlasScale);
 export async function prepareHarbor() {
-  const build = buildHarbor();
+  const [preview,streets]=await Promise.all([
+    readLand('island',atlasWidth,atlasHeight),
+    readLand('streets',cityWidth*3,cityHeight*3),
+  ]);
+  const build = buildHarbor(preview,true,streets);
   const scheduler = (globalThis as {scheduler?:{yield?:()=>Promise<void>}}).scheduler;
   let deadline = performance.now() + 10;
   for (;;) {
@@ -787,7 +795,7 @@ export async function prepareHarbor() {
   }
 }
 
-function* buildHarbor() {
+function* buildHarbor(preview?:ImageBitmap, persist=false, streets?:ImageBitmap) {
   const { vehicles, paths } = streetFleet();
   const ridgeExit=exitBay(ridgeParking);
   const parking=parkingTraffic(()=>vehicles.fleets[vehicles.fleets.length-1].some(car=>{
@@ -801,10 +809,15 @@ function* buildHarbor() {
     const approach=(p.x-x)*(lane.reverse?1:-1);
     return Math.abs(p.y-165)<24 && approach>=-26 && approach<96;
   }));
-  const { tile, layers, arrows } = yield* coast(mainland, lanes, network, vehicles);
-  const drawDistrict = yield* districtGround(layers);
+  const { tile, layers, arrows } = yield* coast(mainland, lanes, network, vehicles,!!streets);
+  if(streets)tile.width=tile.height=0;
+  else if(persist)storeLand('streets',tile);
+  const districtBuild=districtGround(layers);
+  districtBuild.next();
   layers.push(...landingLights(), ...fairLayers);
-  const paintCoast = yield* groundTiles(tile);
+  const paintCoast = streets
+    ? (c:CanvasRenderingContext2D)=>c.drawImage(streets,0,0,cityWidth*2,cityHeight*2)
+    : yield* groundTiles(tile);
 
   layers.push({
     y: doors.zoo[1] * 2 - 1,
@@ -836,16 +849,51 @@ function* buildHarbor() {
     layers.push(streetBench(x,y,finish,half,1));
   }
   for(const [x,y] of [...deltaBenches,...marinaBenches])layers.push(seatLighting(x,y));
-  const paintSound=yield* buildSailHarbor(layers);
-  const {paintSummit,saddleTrees}=yield* buildSummit(layers);
-  layers.sort((a, b) => elevationSortKey((a.x ?? 0) / 2, (a.y ?? 0) / 2, a.y ?? 0) - elevationSortKey((b.x ?? 0) / 2, (b.y ?? 0) / 2, b.y ?? 0));
-  const water = ocean();
-  const { tile: rim, drawTrees, disposeForest } = yield* headlands();
-  const paintRim = yield* groundTiles(rim);
-  const paintDelta=yield* buildDelta();
-  const paintMainland=yield* buildMainland(saddleTrees);
+  const sortLayers=()=>layers.sort((a,b)=>elevationSortKey((a.x??0)/2,(a.y??0)/2,a.y??0)-elevationSortKey((b.x??0)/2,(b.y??0)/2,b.y??0));
+  sortLayers();
+  const water=ocean();
+  function* surroundings(){
+    const extra:typeof layers=[];
+    const drawDistrict=yield* districtBuild;
+    const paintSound=yield* buildSailHarbor(extra);
+    const {paintSummit,saddleTrees}=yield* buildSummit(extra);
+    const {tile:rim,drawTrees,disposeForest}=yield* headlands();
+    const paintRim=yield* groundTiles(rim);
+    const paintDelta=yield* buildDelta();
+    const paintMainland=yield* buildMainland(saddleTrees);
+    // Publish the new layers together, never a partially sorted district.
+    layers.push(...extra);
+    sortLayers();
+    return {drawDistrict,paintSound,paintSummit,drawTrees,disposeForest,paintRim,paintDelta,paintMainland};
+  }
+  const pending=surroundings();
+  const initial=preview?undefined:yield* pending;
+  let land=initial;
+  let stopped=false;
+  let timer=0;
+  function disposeForest(){
+    stopped=true;
+    clearTimeout(timer);
+    streets?.close();
+    preview?.close();
+    land?.disposeForest();
+  }
   const paintShore=shorelinePainter();
   function paintLand(ctx: CanvasRenderingContext2D,moving=false) {
+    if(!land){
+      const m=ctx.getTransform();
+      // The core streets have their native raster even on the first frame.
+      if(m.a>0 && m.d>0 && -m.e/m.a>48 && -m.f/m.d>48 &&
+          (ctx.canvas.width-m.e)/m.a<4460 && (ctx.canvas.height-m.f)/m.d<1190){
+        paintShore(ctx);
+        paintCoast(ctx);
+        ctx.save();ctx.scale(2,2);roadPortals(ctx);ctx.restore();
+      }else if(preview){
+        ctx.drawImage(preview,-2*margin.side,-2*margin.north,atlasWidth/atlasScale,atlasHeight/atlasScale);
+      }
+      return false;
+    }
+    const {paintSummit,paintRim,paintDelta,drawDistrict,paintMainland,paintSound}=land;
     paintShore(ctx);
     paintSummit(ctx);
     ctx.imageSmoothingEnabled = ctx.getTransform().a < 1.5;
@@ -857,7 +905,7 @@ function* buildHarbor() {
     paintCoast(ctx);
     ctx.save();
     ctx.scale(2,2);
-    const preview=drawDistrict(ctx,moving);
+    const districtPreview=drawDistrict(ctx,moving);
     roadPortals(ctx);
     ctx.restore();
     paintMainland(ctx);
@@ -865,7 +913,7 @@ function* buildHarbor() {
     // Both trail caches end on the deck axis. Lay the timber last so the
     // rounded gravel ends tuck under the planks at both approaches.
     ctx.save();ctx.scale(2,2);resortBoardwalk(ctx);ctx.restore();
-    return preview;
+    return districtPreview;
   }
   // Reuse the surrounding terrain while panning at the same scale. Keep the water behind
   // its transparent shoreline and all animated layers on their original clocks.
@@ -966,7 +1014,7 @@ function* buildHarbor() {
     if(visible(4260,944,4520,1104))coveRipples(c,t,night);
     if(visible(3016,970,4136,1076))resortSurf(c,t,night);
     if(visible(3016,1044,4136,1080))pierReflections(c,t,night);
-    drawTrees(c,t,sun);
+    land?.drawTrees(c,t,sun);
     if (visible(455,-149,531,-74)) orchard(c,t);
     if (visible(650,-908,892,-632)) gondolas(c,t,night);
     if (visible(lodge.x-164,lodge.y-130,lodge.x+70,lodge.y+28)) alpineLife(c,t,night);
@@ -1099,6 +1147,35 @@ function* buildHarbor() {
     cars.push(...stationary);
     return cars;
   }
+  function warm(){
+    if(stopped)return;
+    const deadline=performance.now()+5;
+    do{
+      const step=pending.next();
+      if(step.done){
+        land=step.value;
+        performance.mark('city-terrain-ready');
+        cached=undefined;
+        preview?.close();
+        preview=undefined;
+        return;
+      }
+    }while(performance.now()<deadline);
+    timer=window.setTimeout(warm,16);
+  }
+  function save(){
+    if(stopped || !land)return;
+    const atlas=document.createElement('canvas');
+    atlas.width=atlasWidth;atlas.height=atlasHeight;
+    const g=atlas.getContext('2d',{willReadFrequently:true})!;
+    g.scale(atlasScale,atlasScale);
+    g.translate(2*margin.side,2*margin.north);
+    paintLand(g,true);
+    g.scale(2,2);
+    land.drawTrees(g,0,surfaceLight(12));
+    storeLand('island',atlas);
+  }
+  if(persist)timer=window.setTimeout(preview?warm:save,preview?1000:0);
   return { ground, layers, arrows, vehicles, parking, passingCars, cyclists, disposeForest };
 }
 

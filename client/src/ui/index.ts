@@ -1,3 +1,4 @@
+import {preloadTerrain} from './town/terrainPreview';
 import { coreRoom, saveCoreName } from '../world/coreNames';
 import {resumedCity,saveCity} from './cityResume';
 // Interface do Qubit Office (painéis DOM sobre o canvas do escritório).
@@ -74,6 +75,10 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
     (resumedCity!==undefined ? resumedCity!==null : params.get('city') === '1' || !location.search ||
       (store.mock && (params.get('city') === 'demo' || location.search === '?mock=1')));
   let loadingMap = startMap;
+  if(startMap){
+    world.setSuspended?.(true);
+    if(!resumedCity?.classic)preloadTerrain();
+  }
   if (typeof window !== 'undefined') window.addEventListener('pagehide',()=>{
     if(!loadingMap && !root.querySelector('dialog.town[open]'))saveCity(null);
   });

@@ -509,7 +509,9 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
         if (!playback) for (const e of events) for (const cb of socialCbs) cb(e);
         events.length = 0;
       }
-      renderer.sync(seasonalThemeFor(options.theme, new Date()));
+      // Town visitors still need the live simulation behind the map.
+      // Build the office floor and room sprites only when it can be seen.
+      if(!covered)renderer.sync(seasonalThemeFor(options.theme, new Date()));
       if (sim.building.cols !== lastCols) {
         lastCols = sim.building.cols;
         updateBounds();

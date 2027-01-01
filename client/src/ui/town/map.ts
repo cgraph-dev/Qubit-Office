@@ -354,7 +354,8 @@ export function cityMap(
   const facadeSigns = classic ? [] : publicSigns.concat(layers.flatMap(layer => layer.signBounds ?? []));
   const groundPasses = layers.flatMap(layer => layer.groundPass ? [layer.groundPass] : []);
   if (!classic) groundPasses.push(stadiumGround);
-  const lightCity = cityLighting(lots, layers, lightStreets);
+  let layerCount=layers.length;
+  let lightCity = cityLighting(lots, layers, lightStreets);
   // Parallel projection: foreshorten north/south ground distances only.
   // Keep the feet on their map cell and vertical sprites at full height.
   const pitch = classic ? 1 : groundPitch;
@@ -2418,6 +2419,14 @@ export function cityMap(
         riders.mask |= 1 << (trip.seat ?? 0);
         riders.count++;
         manifests.set(trip.line, riders);
+      }
+      if(layers.length!==layerCount){
+        lastView=[];
+        layerCount=layers.length;
+        lightCity=cityLighting(lots,layers,lightStreets);
+        facadeSigns.splice(0,facadeSigns.length,...publicSigns,...layers.flatMap(layer=>layer.signBounds??[]));
+        groundPasses.splice(0,groundPasses.length,...layers.flatMap(layer=>layer.groundPass?[layer.groundPass]:[]),stadiumGround);
+        overviewFrame=undefined;
       }
       prepareLights(c);
       terrain(c, clock, [lines.length, lines.length+1, throughTramLine].map(line => manifests.get(line)?.mask ?? 0), ambient.night,regular.outdoor,sunlight,gestureUntil > 0);

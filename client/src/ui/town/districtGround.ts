@@ -111,6 +111,7 @@ export function* districtGround(layers: StreetLayer[]) {
       c.restore();
     },
   });
+  yield; // Street layers are registered before the distant raster is built.
   const shore = new Path2D(districtShore);
   const exposed=new Path2D(saddleBank+" "+districtCoast);
   const fanAprons=new Path2D();

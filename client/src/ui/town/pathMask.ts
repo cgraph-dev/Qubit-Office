@@ -39,13 +39,24 @@ export function terrainProbe(ctx: CanvasRenderingContext2D, planting=false) {
           g.stroke(path);
         }
       }
-      else g.stroke(path);
+      else {
+        g.stroke(path);
+        // The red core is inside even the narrowest stroke in this bucket.
+        // Leave the entire uncertain band to the exact vector test.
+        const core=width-bucket-4*spacing;
+        if(core>0 && ctx.lineJoin==='round' && ctx.lineCap==='round'){
+          g.strokeStyle='#f00';
+          g.lineWidth=core;
+          g.stroke(path);
+        }
+      }
       data = g.getImageData(0,0,w,h).data;
       surface.width = surface.height = 0;
       styles.set(key, data);
     }
     const offset = 4 * (Math.floor(y/scale)*w + Math.floor(x/scale)) + 3;
     if (fill && planting && data[offset-3]) return exact();
+    if (!fill && data[offset-3]===255) return true;
     if (!data[offset]) return false;
     return fill && data[offset] === 255 || exact();
   };

@@ -13,7 +13,11 @@ export function* groundTiles(source: HTMLCanvasElement, density = 3) {
       tile.width = Math.min(size, source.width - x);
       tile.height = Math.min(size, source.height - y);
       const ctx = tile.getContext('2d', { willReadFrequently: true })!;
-      ctx.putImageData(pixels.getImageData(x, y, tile.width, tile.height), 0, 0);
+      // CPU-to-CPU copies avoid allocating and converting an RGBA array per
+      // chunk. Retain the readback fallback for sources beyond texture limits.
+      if(source.width<=8192 && source.height<=8192 && typeof HTMLCanvasElement!=='undefined' && source instanceof HTMLCanvasElement)
+        ctx.drawImage(source,x,y,tile.width,tile.height,0,0,tile.width,tile.height);
+      else ctx.putImageData(pixels.getImageData(x, y, tile.width, tile.height), 0, 0);
       // Downsample once while the tile is resident. The overview samples
       // 1/16 of its pixels, with identical projected seams at both levels.
       const preview = document.createElement('canvas');

@@ -94,6 +94,7 @@ export function* coast(
   lanes: string[],
   network: WalkGrid,
   signals: { served: ReadonlySet<number>; phase: (index: number) => SignalPhase },
+  reuseGround=false,
 ) {
   const blocks=planBlocks({...doors,...expanded});
   const layers: StreetLayer[] = [...residentialLayers(), ...residentialGardens(), ...passageLayers(), tradingGallery()];
@@ -101,6 +102,9 @@ export function* coast(
   tile.width = cityWidth * 3;
   tile.height = cityHeight * 3;
   const c = tile.getContext('2d', { willReadFrequently: true })!;
+  // Retain full world coordinates for the path probes and seeded prop
+  // sequence. On a hit, keep live layers but skip static rasterization.
+  if(reuseGround){c.beginPath();c.clip();}
   c.scale(3, 3);
   let seed = 762;
   function rand(n: number) {
@@ -289,23 +293,25 @@ export function* coast(
   c.fill(shore);
   c.save();
   c.clip(shore);
-  meadowMaterial(c, shore);
-  yield;
-  dryCoast(c);
-  // Sandstone courses transition into the market's copper and terracotta paving.
-  // Clip under the pedestrian network so the street retains its kerbs.
-  c.save();
-  const quay=new Path2D('M1578 609H2230Q2228 630 2198 637L2050 645 1760 642 1746 730H1578Z');
-  c.clip(quay);
-  c.fillStyle=groundFinish(c,'hearth');
-  c.fillRect(1578,609,660,122);
-  const glaze=c.createLinearGradient(0,614,0,647);
-  glaze.addColorStop(0,'#5e35467a');
-  glaze.addColorStop(1,'#ffcb7f55');
-  c.fillStyle=glaze;
-  c.fillRect(1578,609,660,122);
-  c.restore();
-  yield;
+  if(!reuseGround){
+    meadowMaterial(c, shore);
+    yield;
+    dryCoast(c);
+    // Sandstone courses transition into the market's copper and terracotta paving.
+    // Clip under the pedestrian network so the street retains its kerbs.
+    c.save();
+    const quay=new Path2D('M1578 609H2230Q2228 630 2198 637L2050 645 1760 642 1746 730H1578Z');
+    c.clip(quay);
+    c.fillStyle=groundFinish(c,'hearth');
+    c.fillRect(1578,609,660,122);
+    const glaze=c.createLinearGradient(0,614,0,647);
+    glaze.addColorStop(0,'#5e35467a');
+    glaze.addColorStop(1,'#ffcb7f55');
+    c.fillStyle=glaze;
+    c.fillRect(1578,609,660,122);
+    c.restore();
+    yield;
+  }
   // Preserve the prop generator's sequence from the former snow tile grid.
   for (let j = 0; j < 158; j += 6) for (let i = 0; i < 1184; i += 9) rand(2);
   yield;
@@ -351,7 +357,7 @@ export function* coast(
   const island = new Path2D(estateShore);
   c.fillStyle = '#81b15d';
   c.fill(island);
-  meadowMaterial(c, island);
+  if(!reuseGround)meadowMaterial(c, island);
 
   for (let j = 0; j < 3100; j++) {
     const x = 1810 + ((j * 47) % 414),
@@ -411,232 +417,236 @@ export function* coast(
     prop('lamp', x, 256, 0.56);
   }
   c.restore();
-  c.save();
-  c.clip(shore);
-  // Inset stone pads and paired planting pockets frame the seating area.
-  // Pave the access spurs over these pads so they meet the sidewalk seamlessly.
-  for (const {
-    seat: [u, v],
-  } of courtyards) {
-    const x = u / 2,
-      y = v / 2;
-    for (const [inset, tone] of [
-      [0, '#796653'],
-      [1, '#e6cc98'],
-      [2, '#b49e83'],
-    ] as const) {
-      c.beginPath();
-      c.roundRect(x - 19 + inset, y - 6 + inset, 38 - 2 * inset, 12 - 2 * inset, 6 - inset);
-      c.fillStyle = tone;
-      c.fill();
+  if(!reuseGround){
+    c.save();
+    c.clip(shore);
+    // Inset stone pads and paired planting pockets frame the seating area.
+    // Pave the access spurs over these pads so they meet the sidewalk seamlessly.
+    for (const {
+      seat: [u, v],
+    } of courtyards) {
+      const x = u / 2,
+        y = v / 2;
+      for (const [inset, tone] of [
+        [0, '#796653'],
+        [1, '#e6cc98'],
+        [2, '#b49e83'],
+      ] as const) {
+        c.beginPath();
+        c.roundRect(x - 19 + inset, y - 6 + inset, 38 - 2 * inset, 12 - 2 * inset, 6 - inset);
+        c.fillStyle = tone;
+        c.fill();
+      }
+      for (let j = -2; j <= 2; j++) {
+        r(x + j * 4 - 1.8, y - 4, 3.6, 8, '#eddaba');
+        r(x + j * 4 - 1.8, y, 3.6, 0.5, '#c2af8d');
+      }
+      for (const sign of [-1, 1]) {
+        const a = x + 14 * sign;
+        disc(a, y, 4, '#405841');
+        disc(a, y - 1, 3.5, '#6e9e45');
+        for (let j = 0; j < 7; j++)
+          disc(a + Math.cos(j * 2.4) * 2, y - 1 + Math.sin(j * 2.4) * 2, 0.7, j % 2 ? '#ffe19a' : '#fa858e');
+      }
     }
-    for (let j = -2; j <= 2; j++) {
-      r(x + j * 4 - 1.8, y - 4, 3.6, 8, '#eddaba');
-      r(x + j * 4 - 1.8, y, 3.6, 0.5, '#c2af8d');
+    const pavingFinish = sidewalkStone(c);
+    const walks = streetSurface(cityWidth,cityHeight,g=>{
+      g.lineWidth=roadspec.local.walkEnvelope;g.stroke(roads);
+      // Connect each facade to its public entrance with the same paving bond.
+      for(const {id,lot:[x,y],span,depth} of blocks){
+        if(id in expanded || !depth) continue;
+        const half=span/2+7;
+        g.fillRect(x-half,y-depth-3,half*2,depth+13);
+      }
+      g.lineWidth=roadspec.boulevard.walkEnvelope;g.stroke(express);
+      // Keep the transfer car park out of the expressway sidewalk.
+      g.lineWidth=roadspec.waterfront.walkEnvelope;g.stroke(new Path2D(terminalAccess.join(' ')));
+      g.fillRect(2104,18,168,96);
+      // Continuous paved blocks prevent narrow grass spurs between the
+      // building apron, the pedestrian grid and each of the four curbs.
+      // Fill the complete blocks. Isolated gaps between curb strokes used
+      // to show up as leaf-shaped scraps of terrain beside the houses.
+      g.fillRect(1034,174,290,361);
+      g.fillRect(1260,396,348,202);
+      g.fillRect(1324,165,284,231);
+      g.fillRect(160,36,336,104);
+      g.fillRect(1608,165,2284-1608,368-165);
+      g.fillRect(1608,368,2148-1608,598-368);
+      // The point samples for the bench approaches leave grass islands
+      // between adjacent spurs. Join the full promenade to the block above.
+      // The shared shoreline clip trims the outer edge to the actual bay.
+      g.fillRect(1000,598,580,156);
+      g.fillRect(1752,598,482,58);
+      for(let y=0;y<network.h;y++) for(let x=0;x<cityWidth/4;x++){
+        if(network.walkable(x,y)) g.fillRect(x*4-11,y*4-11,22,22);
+      }
+    // Walk surfaces are a raster union of the full pedestrian network. Keep
+    // the surveyed curb boundary direct at junctions so smoothing cannot bow a
+    // sidewalk into the carriageway or leave a wedge over a lot entrance.
+    },7,false);
+    c.save();
+    c.clip(shore);
+    paintSurface(c,walks,pavingFinish,false);
+    // A continuous stone coping follows the water even around the quay corners.
+    c.save();
+    c.beginPath();c.rect(1020,620,1204,134);c.clip();
+    c.lineJoin='round';
+    line(shore,8,'#826046');
+    line(shore,6,'#e1bd87');
+    line(shore,3,'#fff0c8');
+    c.restore();
+    // Back each seat with a planted border. Leave the stone approach
+    // open on the south side, including the second walking column.
+    for(const [index,[x,y]] of coveSeats.entries()){
+      for(const side of [-1,1]){
+        const left=x+(side<0?-21:10);
+        lotFloor(c,'grass',left,y-7,11,12,2);
+        c.save();c.translate(left+.5,y+3);c.scale(.5,.5);
+        bed(c,0,0,20,(index+(side>0?1:0))%4);
+        c.restore();
+      }
+      hedge(c,x-18,y-6,x+18,y-6);
     }
-    for (const sign of [-1, 1]) {
-      const a = x + 14 * sign;
-      disc(a, y, 4, '#405841');
-      disc(a, y - 1, 3.5, '#6e9e45');
-      for (let j = 0; j < 7; j++)
-        disc(a + Math.cos(j * 2.4) * 2, y - 1 + Math.sin(j * 2.4) * 2, 0.7, j % 2 ? '#ffe19a' : '#fa858e');
-    }
+    // The walk mask spans the road bridge. Cut the channel back through
+    // that stone before the asphalt and its railing close over the stream.
+    riverBed(c, water);
+    cascadeBanks(c);
+    // Courtyards replace the paving within their parcel only. Carriageways,
+    // accessible crossings and cycle tracks are cut over the ground later.
+    lotCourts(c, blocks, network);
+    residentialGround(c,false);
+    spring(c);
+    c.restore();
+    yield;
   }
-  const pavingFinish = sidewalkStone(c);
-  const walks = streetSurface(cityWidth,cityHeight,g=>{
-    g.lineWidth=roadspec.local.walkEnvelope;g.stroke(roads);
-    // Connect each facade to its public entrance with the same paving bond.
-    for(const {id,lot:[x,y],span,depth} of blocks){
-      if(id in expanded || !depth) continue;
-      const half=span/2+7;
-      g.fillRect(x-half,y-depth-3,half*2,depth+13);
+  layers.push(...publicSquares(c), ...civicPockets(c));
+  if(!reuseGround){
+    paintCycleways(c,false);
+    // The local aisle has a narrower section than the through road. Maintain
+    // a clear surface across the former grass gap at the transfer loop.
+    const pavement = asphalt(c);
+    const access = new Path2D(terminalAccess.join(' '));
+
+    for (const [x, y] of quayStops) {
+      // Match the eight-unit bypass to the curb without paving over the sea.
+      lotFloor(c,'promenade',x-18,quayBoardingY,36,y+10-quayBoardingY);
+      for(const dx of [-17,16])r(x+dx,quayBoardingY,1,y-quayBoardingY,'#876a55');
+      for(let i=-16;i<16;i+=2)r(x+i,quayBoardingY+3,1.3,1,'#ffcc65');
+      for (let i = -14; i <= 14; i += 2) r(x + i, y + 1, 1.5, 0.8, '#d49347');
     }
-    g.lineWidth=roadspec.boulevard.walkEnvelope;g.stroke(express);
-    // Keep the transfer car park out of the expressway sidewalk.
-    g.lineWidth=roadspec.waterfront.walkEnvelope;g.stroke(new Path2D(terminalAccess.join(' ')));
-    g.fillRect(2104,18,168,96);
-    // Continuous paved blocks prevent narrow grass spurs between the
-    // building apron, the pedestrian grid and each of the four curbs.
-    // Fill the complete blocks. Isolated gaps between curb strokes used
-    // to show up as leaf-shaped scraps of terrain beside the houses.
-    g.fillRect(1034,174,290,361);
-    g.fillRect(1260,396,348,202);
-    g.fillRect(1324,165,284,231);
-    g.fillRect(160,36,336,104);
-    g.fillRect(1608,165,2284-1608,368-165);
-    g.fillRect(1608,368,2148-1608,598-368);
-    // The point samples for the bench approaches leave grass islands
-    // between adjacent spurs. Join the full promenade to the block above.
-    // The shared shoreline clip trims the outer edge to the actual bay.
-    g.fillRect(1000,598,580,156);
-    g.fillRect(1752,598,482,58);
-    for(let y=0;y<network.h;y++) for(let x=0;x<cityWidth/4;x++){
-      if(network.walkable(x,y)) g.fillRect(x*4-11,y*4-11,22,22);
+    c.restore();
+    c.lineJoin = 'round';
+    const carriageway = streetSurface(cityWidth,cityHeight,g=>{
+      g.lineWidth=roadspec.local.width;g.stroke(roads);
+      // Merge the lay-bys before outlining the curb so there is no internal lip.
+      for(const {top,bottom} of venueParking)
+        g.fillRect(venueCurb.road,top,venueCurb.outer-venueCurb.road,bottom-top);
+      // Trace the spur and avenue together, including the diagonal merge.
+      g.lineWidth=15;g.stroke(driveways);
+      g.fillRect(...prisonYard);
+      g.lineWidth=ambulanceExit.width;g.stroke(emergency);
+      g.fill(new Path2D(apron));
+      g.beginPath();
+      g.arc(entertainmentCircle.x,entertainmentCircle.y,21,0,Math.PI*2);
+      g.fill();
+      g.lineWidth=42;
+      g.stroke(new Path2D('M2098 368h100'));
+      g.lineWidth=roadspec.boulevard.width;g.stroke(express);
+      g.lineWidth=roadspec.waterfront.width;g.stroke(access);
+      for(const x of transferBays)g.fillRect(x-2,24,31,36);
+      // Opposed fillets must not leave a curb tooth in the through aisle.
+      g.fillRect(2143,90,30,16);
+    },3,false);
+    c.save();
+    c.lineCap=c.lineJoin='round';
+    // The plaza stops at the near curb. Keep the existing paving bond
+    // continuous across the theatre approach and the tram sidewalk.
+    const [hallX,hallY]=civicLots.hall;
+    c.fillStyle=sidewalkStone(c);
+    const steps=hallY-setback('hall');
+    c.fillRect(hallX-64,steps,128,268-steps);
+    for(const {left,right,top,bottom} of hallBeds){
+      const w=right-left;
+      lotFloor(c,'grass',left,top,w,bottom-top,3);
+      const outer=left<hallX?left+5:right-5;
+      const inside=left<hallX?left+11:left+2;
+      hedge(c,left+3,top+3,right-3,top+3);
+      bed(c,inside,bottom-1,w-13,1);
+      gardenFence(c,left+1,right-1,bottom);
+      foliage(streetProp('tree',outer,bottom-3),outer,bottom-3,.55);
     }
-  // Walk surfaces are a raster union of the full pedestrian network. Keep
-  // the surveyed curb boundary direct at junctions so smoothing cannot bow a
-  // sidewalk into the carriageway or leave a wedge over a lot entrance.
-  },7,false);
-  c.save();
-  c.clip(shore);
-  paintSurface(c,walks,pavingFinish,false);
-  // A continuous stone coping follows the water even around the quay corners.
-  c.save();
-  c.beginPath();c.rect(1020,620,1204,134);c.clip();
-  c.lineJoin='round';
-  line(shore,8,'#826046');
-  line(shore,6,'#e1bd87');
-  line(shore,3,'#fff0c8');
-  c.restore();
-  // Back each seat with a planted border. Leave the stone approach
-  // open on the south side, including the second walking column.
-  for(const [index,[x,y]] of coveSeats.entries()){
-    for(const side of [-1,1]){
-      const left=x+(side<0?-21:10);
-      lotFloor(c,'grass',left,y-7,11,12,2);
-      c.save();c.translate(left+.5,y+3);c.scale(.5,.5);
-      bed(c,0,0,20,(index+(side>0?1:0))%4);
+    for(const dx of [-13,12]){
+      r(hallX+dx,steps,1,hallY-steps,'#af8655');
+      r(hallX+dx+.3,steps,.4,hallY-steps,'#ffe9b6');
+    }
+    const parking=new Path2D(hotelParking);
+    c.fillStyle=pavement;c.fill(parking);c.strokeStyle='#9a816c';c.lineWidth=1;c.stroke(parking);
+    for(const x of [610,674]){
+      for(let i=1;i<3;i++)r(x+i*9,271,0.6,11,cream);
+      r(x+1,270,26,1,'#ffd987');
+    }
+    c.restore();
+    // One final asphalt pass trims every forecourt to the actual curved curb.
+    paintSurface(c,carriageway,pavement,true);
+    // The shared curb already follows the asphalt union.
+    c.save();
+    c.clip(carriageway,'evenodd');
+    const district = (color:string)=>{
+      const shade=c.createRadialGradient(724,435,225,724,435,390);
+      shade.addColorStop(0,color);
+      shade.addColorStop(1,'#15274b00');
+      return shade;
+    };
+    c.fillStyle=district('#11275284');
+    c.fillRect(334,45,780,780);
+    c.restore();
+    paintCircle(c,circle);
+    paintCircle(c,entertainmentCircle);
+
+    // Paint furniture on the two raised islands after the pavement union.
+    for(const x of [2120,2248]){
+      hedge(c,x,118,x+14,118);
+      gardenFence(c,x-2,x+16,123);
+    }
+    c.save();
+    for(const x of transferBays){
+      r(x,28,27,3,ink);
+      for(let j=0;j<3;j++)r(x+1+9*j,28,7,1,'#eee0ba');
+      r(x+7,29,13,2,'#fcc868');
+      r(x,31,.8,19,cream);
+      r(x,49,27,.8,cream);
+      r(x+26,31,.8,19,cream);
+      c.save();
+      c.translate(x+13,40);
+      c.scale(.92,.92);
+      sideCar(c,(x+39)%5,true,0,false);
       c.restore();
     }
-    hedge(c,x-18,y-6,x+18,y-6);
-  }
-  // The walk mask spans the road bridge. Cut the channel back through
-  // that stone before the asphalt and its railing close over the stream.
-  riverBed(c, water);
-  cascadeBanks(c);
-  // Courtyards replace the paving within their parcel only. Carriageways,
-  // accessible crossings and cycle tracks are cut over the ground later.
-  lotCourts(c, blocks, network);
-  residentialGround(c,false);
-  spring(c);
-  c.restore();
-  yield;
-  layers.push(...publicSquares(c), ...civicPockets(c));
-  paintCycleways(c,false);
-  // The local aisle has a narrower section than the through road. Maintain
-  // a clear surface across the former grass gap at the transfer loop.
-  const pavement = asphalt(c);
-  const access = new Path2D(terminalAccess.join(' '));
-
-  for (const [x, y] of quayStops) {
-    // Match the eight-unit bypass to the curb without paving over the sea.
-    lotFloor(c,'promenade',x-18,quayBoardingY,36,y+10-quayBoardingY);
-    for(const dx of [-17,16])r(x+dx,quayBoardingY,1,y-quayBoardingY,'#876a55');
-    for(let i=-16;i<16;i+=2)r(x+i,quayBoardingY+3,1.3,1,'#ffcc65');
-    for (let i = -14; i <= 14; i += 2) r(x + i, y + 1, 1.5, 0.8, '#d49347');
-  }
-  c.restore();
-  c.lineJoin = 'round';
-  const carriageway = streetSurface(cityWidth,cityHeight,g=>{
-    g.lineWidth=roadspec.local.width;g.stroke(roads);
-    // Merge the lay-bys before outlining the curb so there is no internal lip.
-    for(const {top,bottom} of venueParking)
-      g.fillRect(venueCurb.road,top,venueCurb.outer-venueCurb.road,bottom-top);
-    // Trace the spur and avenue together, including the diagonal merge.
-    g.lineWidth=15;g.stroke(driveways);
-    g.fillRect(...prisonYard);
-    g.lineWidth=ambulanceExit.width;g.stroke(emergency);
-    g.fill(new Path2D(apron));
-    g.beginPath();
-    g.arc(entertainmentCircle.x,entertainmentCircle.y,21,0,Math.PI*2);
-    g.fill();
-    g.lineWidth=42;
-    g.stroke(new Path2D('M2098 368h100'));
-    g.lineWidth=roadspec.boulevard.width;g.stroke(express);
-    g.lineWidth=roadspec.waterfront.width;g.stroke(access);
-    for(const x of transferBays)g.fillRect(x-2,24,31,36);
-    // Opposed fillets must not leave a curb tooth in the through aisle.
-    g.fillRect(2143,90,30,16);
-  },3,false);
-  c.save();
-  c.lineCap=c.lineJoin='round';
-  // The plaza stops at the near curb. Keep the existing paving bond
-  // continuous across the theatre approach and the tram sidewalk.
-  const [hallX,hallY]=civicLots.hall;
-  c.fillStyle=sidewalkStone(c);
-  const steps=hallY-setback('hall');
-  c.fillRect(hallX-64,steps,128,268-steps);
-  for(const {left,right,top,bottom} of hallBeds){
-    const w=right-left;
-    lotFloor(c,'grass',left,top,w,bottom-top,3);
-    const outer=left<hallX?left+5:right-5;
-    const inside=left<hallX?left+11:left+2;
-    hedge(c,left+3,top+3,right-3,top+3);
-    bed(c,inside,bottom-1,w-13,1);
-    gardenFence(c,left+1,right-1,bottom);
-    foliage(streetProp('tree',outer,bottom-3),outer,bottom-3,.55);
-  }
-  for(const dx of [-13,12]){
-    r(hallX+dx,steps,1,hallY-steps,'#af8655');
-    r(hallX+dx+.3,steps,.4,hallY-steps,'#ffe9b6');
-  }
-  const parking=new Path2D(hotelParking);
-  c.fillStyle=pavement;c.fill(parking);c.strokeStyle='#9a816c';c.lineWidth=1;c.stroke(parking);
-  for(const x of [610,674]){
-    for(let i=1;i<3;i++)r(x+i*9,271,0.6,11,cream);
-    r(x+1,270,26,1,'#ffd987');
-  }
-  c.restore();
-  // One final asphalt pass trims every forecourt to the actual curved curb.
-  paintSurface(c,carriageway,pavement,true);
-  // The shared curb already follows the asphalt union.
-  c.save();
-  c.clip(carriageway,'evenodd');
-  const district = (color:string)=>{
-    const shade=c.createRadialGradient(724,435,225,724,435,390);
-    shade.addColorStop(0,color);
-    shade.addColorStop(1,'#15274b00');
-    return shade;
-  };
-  c.fillStyle=district('#11275284');
-  c.fillRect(334,45,780,780);
-  c.restore();
-  paintCircle(c,circle);
-  paintCircle(c,entertainmentCircle);
-
-  // Paint furniture on the two raised islands after the pavement union.
-  for(const x of [2120,2248]){
-    hedge(c,x,118,x+14,118);
-    gardenFence(c,x-2,x+16,123);
-  }
-  c.save();
-  for(const x of transferBays){
-    r(x,28,27,3,ink);
-    for(let j=0;j<3;j++)r(x+1+9*j,28,7,1,'#eee0ba');
-    r(x+7,29,13,2,'#fcc868');
-    r(x,31,.8,19,cream);
-    r(x,49,27,.8,cream);
-    r(x+26,31,.8,19,cream);
-    c.save();
-    c.translate(x+13,40);
-    c.scale(.92,.92);
-    sideCar(c,(x+39)%5,true,0,false);
+    for (const u of [2128, 2204]) {
+      r(u, 70, 44, 14, '#e6b866');
+      r(u + 1, 71, 42, 12, '#277566');
+      // Glazed charging canopy, segmented solar glass and cable pedestals.
+      for (let j = 0; j < 4; j++) {
+        const x = u + 2 + j * 10;
+        r(x, 70, 9, 12, '#152849');
+        r(x + 1, 71, 7, 8, '#387096');
+        r(x + 1, 74, 7, 1, '#80cfda');
+        r(x + 4, 71, 1, 8, '#80cfda');
+        r(x + 3, 81, 4, 6, '#14243c');
+        r(x + 4, 82, 2, 2, '#81ffd7');
+      }
+    }
     c.restore();
-  }
-  for (const u of [2128, 2204]) {
-    r(u, 70, 44, 14, '#e6b866');
-    r(u + 1, 71, 42, 12, '#277566');
-    // Glazed charging canopy, segmented solar glass and cable pedestals.
-    for (let j = 0; j < 4; j++) {
-      const x = u + 2 + j * 10;
-      r(x, 70, 9, 12, '#152849');
-      r(x + 1, 71, 7, 8, '#387096');
-      r(x + 1, 74, 7, 1, '#80cfda');
-      r(x + 4, 71, 1, 8, '#80cfda');
-      r(x + 3, 81, 4, 6, '#14243c');
-      r(x + 4, 82, 2, 2, '#81ffd7');
+    for(const y of transferRows){
+      for(let i=-6;i<=6;i+=3)r(transferGate+i-.8,y-7,1.6,14,cream);
+      for(const side of [-1,1]){
+        r(transferGate+side*11-.5,side>0?y-7:y+.5,1,6.5,cream);
+        r(transferGate-7,y+side*9-1,14,2,'#d7a552');
+        for(let j=-5;j<=5;j+=2)r(transferGate+j-.5,y+side*9-.5,1,1,cream);
+      }
     }
+    line(new Path2D('M2158 125V112 M2140 98H2128Q2116 98 2116 86V72Q2116 60 2128 60H2174 M2202 60H2248Q2260 60 2260 72V85 M2174 98H2168 M2202 98H2208 M2230 98H2246 M2272 98H2284 M2219 125V112'),.75,'#efd997',[4,5]);
   }
-  c.restore();
-  for(const y of transferRows){
-    for(let i=-6;i<=6;i+=3)r(transferGate+i-.8,y-7,1.6,14,cream);
-    for(const side of [-1,1]){
-      r(transferGate+side*11-.5,side>0?y-7:y+.5,1,6.5,cream);
-      r(transferGate-7,y+side*9-1,14,2,'#d7a552');
-      for(let j=-5;j<=5;j+=2)r(transferGate+j-.5,y+side*9-.5,1,1,cream);
-    }
-  }
-  line(new Path2D('M2158 125V112 M2140 98H2128Q2116 98 2116 86V72Q2116 60 2128 60H2174 M2202 60H2248Q2260 60 2260 72V85 M2174 98H2168 M2202 98H2208 M2230 98H2246 M2272 98H2284 M2219 125V112'),.75,'#efd997',[4,5]);
   const roofBands=projectedWings(doors);
   const arrows=laneArrows(roofBands);
   paintRoadDashes(c,arrows);
@@ -944,39 +954,41 @@ export function* coast(
       r(a, y + 6, 2, 0.6, '#d4bea6');
     }
   }
-  dock(c);
-  // WalkGrid turns at these same points. Keep the deck beneath the feet.
-  for (const span of boardwalks) {
-    // The full lagoon span belongs to the delta tile. Only cap its
-    // junction here, otherwise the near half gets another shadow.
-    const [x,y,u,v]=span;
-    if(isLagoonPier(x,y,u,v))continue;
-    // The pier end cap projects five units inland. Start its timber
-    // beyond the paved promenade, leaving the full landing unobstructed.
-    const start = y===632 && x<=736 && x===u && v>y ? 644 : y;
-    pier(c,x,start,u,v);
+  if(!reuseGround){
+    dock(c);
+    // WalkGrid turns at these same points. Keep the deck beneath the feet.
+    for (const span of boardwalks) {
+      // The full lagoon span belongs to the delta tile. Only cap its
+      // junction here, otherwise the near half gets another shadow.
+      const [x,y,u,v]=span;
+      if(isLagoonPier(x,y,u,v))continue;
+      // The pier end cap projects five units inland. Start its timber
+      // beyond the paved promenade, leaving the full landing unobstructed.
+      const start = y===632 && x<=736 && x===u && v>y ? 644 : y;
+      pier(c,x,start,u,v);
+    }
+    // Carry the same paving pattern around the corner and over the inland
+    // end cap. The lower aisle stays open all the way to the timber.
+    const {x:axisX,inner,upper,lip,half:edge}=eastQuay;
+    c.fillStyle=sidewalkStone(c);
+    c.fillRect(inner,upper-4,axisX+edge-inner,lip-upper+4);
+    // Finish both exposed ends of the produce row in the same stone.
+    for(const x of [746,inner-15])c.fillRect(x,upper-13,7,21);
+    for(const [offset,color] of [[0,'#493538'],[-1,'#edc28a'],[-2,'#ffecbc']] as const){
+      r(axisX+edge+offset,upper,1,lip-upper,color);
+      r(axisX+edge+offset,upper+2+offset,7-offset,1,color);
+    }
+    finishPiers(c);
+    poolLedges(c);
+    lake(c);
+    cityParking(c);
+    c.save();
+    // The headland already carries the northern bend and the bridge.
+    // Continue the same curve and paving on the city side of the tile.
+    c.beginPath();c.rect(2076,0,54,148);c.clip();
+    joinedTrails(c,[{paths:[valleyApproach],scale:.68}]);
+    c.restore();
   }
-  // Carry the same paving pattern around the corner and over the inland
-  // end cap. The lower aisle stays open all the way to the timber.
-  const {x:axisX,inner,upper,lip,half:edge}=eastQuay;
-  c.fillStyle=sidewalkStone(c);
-  c.fillRect(inner,upper-4,axisX+edge-inner,lip-upper+4);
-  // Finish both exposed ends of the produce row in the same stone.
-  for(const x of [746,inner-15])c.fillRect(x,upper-13,7,21);
-  for(const [offset,color] of [[0,'#493538'],[-1,'#edc28a'],[-2,'#ffecbc']] as const){
-    r(axisX+edge+offset,upper,1,lip-upper,color);
-    r(axisX+edge+offset,upper+2+offset,7-offset,1,color);
-  }
-  finishPiers(c);
-  poolLedges(c);
-  lake(c);
-  cityParking(c);
-  c.save();
-  // The headland already carries the northern bend and the bridge.
-  // Continue the same curve and paving on the city side of the tile.
-  c.beginPath();c.rect(2076,0,54,148);c.clip();
-  joinedTrails(c,[{paths:[valleyApproach],scale:.68}]);
-  c.restore();
   for(let j=0;j<29;j++){
     const x=1392+j*24;
     if([1540,1740,1952,2092].every(u=>Math.abs(u-x)>16))prop(j%3?'tree':'pine',x,116+j%3*3,.52);
