@@ -2470,3 +2470,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Held objects and gestures
 - c3185083 adjusts arm paths, cup and paddle grips, snack placement and side-view carry depth. Compared 128 frames per sheet against 8aa218b1 with scripts/action-sheet.ts in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioActions (before.png and after.png). One glasses outfit, four directions and two frames per action/item pair.
 - Type checks, staged client build and 101 focused tests in four files passed. Checks include iris visibility, cup height and box placement. Full in-game outfit and pose coverage remains open.
+
+### Social poses and grooming
+- 5aa9c1e4 keeps the comb and wrist outside the lenses, positions lipstick at the mouth, moves the finger fan inside the sprite and updates phone and controller art. Compared 96 frames per sheet against 637da9c8 using scripts/action-sheet.ts --social in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioSocial (before.png and after.png). Sheets use one outfit with glasses.
+- Type checks, staged client build and 103 focused tests across four files passed. The iris test covers additional gestures and grooming. No full simulation or performance verdict.
