@@ -140,3 +140,27 @@ Bundled with core into vendor/portal.js for local canvas playback. Weather adapt
 src/fx/weather/{rain,snow,fireflies,falling-leaves}.js
 src/fx/critters/{bat,slime,butterfly,fish-school}.js
 src/fx/impacts/{hit-spark,shield-block}.js and src/fx/holy/heal.js
+
+Gear spell sprite sheets, MIT license above, Copyright (c) 2026 Patch and Hugo Duprez.
+https://github.com/patch-gg/pixelfx/tree/5294518ce7c72e48b6100a744596e0acf57f2826/src/fx
+Rendered using src/core/fx.js, retimed and resized into transparent sheets by scripts/render-city-spells.mjs.
+lightning/zap-hit.js
+impacts/ground-slam.js
+ice/ice-shatter.js
+fire/fire-ring.js
+melee/sword-slash.js
+melee/heavy-cleave.js
+melee/double-slash.js
+melee/spin-slash.js
+lightning/lightning-strike.js
+nature/earth-spike.js
+holy/smite.js
+fire/meteor.js
+explosions/plasma-explosion.js
+explosions/dirt-explosion.js
+explosions/implosion.js
+explosions/small-explosion.js
+ice/frost-nova.js
+arcane/mana-burst.js
+shadow/dark-explosion.js
+holy/holy-pillar.js
