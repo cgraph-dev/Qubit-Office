@@ -732,10 +732,10 @@ export function cityMap(
         Math.abs(ox-painted.ox*scale/painted.scale) < w*.55 &&
         Math.abs(oy-painted.oy*scale/painted.scale) < h*.55) {
       // Keep hit targets dormant between wheel ticks, independently
-      // of the live raster cadence. Leave headroom before the third
+      // of the live raster cadence. Leave headroom before the second
       // 60 Hz frame so a fractional tick doesn't cost an extra refresh.
       gestureUntil = performance.now() + 105;
-      previewUntil = Math.min(gestureUntil, lastRaster + 46);
+      previewUntil = Math.min(gestureUntil, lastRaster + 30);
       const k = scale / painted.scale;
       world.style.transform = `translate(${ox}px,${oy}px) scale(${scale/gridScale})`;
       const dx = ox - painted.ox*k, dy = oy - painted.oy*k;
