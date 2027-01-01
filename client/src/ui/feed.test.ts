@@ -82,7 +82,7 @@ function panel(feed: FeedItem[] = [], agents: AgentInfo[] = []) {
   const view = new FeedPanel(ctx);
   view.render();
   const el = (name: string) => elements.find((e) => e.className === name)!;
-  return { view, invalidate: ctx.invalidate, receive: (fresh: FeedItem[]) => receive(fresh), social: (e: SocialEvent) => social(e), snapshot, prefs, close: () => { open = false; },
+  return { view, invalidate: ctx.invalidate, receive: (fresh: FeedItem[]) => receive(fresh), social: (e: SocialEvent) => social(e), snapshot, prefs, close: () => { open = false; }, reopen: () => { open = true; },
     scroller: el('ui-feed__scroll'), list: el('ui-feed__list'), pill: el('ui-feed__new') };
 }
 
@@ -201,4 +201,19 @@ describe('FeedPanel com filtro de conta', () => {
     p.view.render();
     expect(filter.hidden).toBe(true);
   });
+});
+
+it('defers collapsed history rows and catches up on reopen',()=>{
+  const a=agent('A'), p=panel([item('start',a)],[a]);
+  p.close();
+  p.view.render();
+  for(let i=0;i<60;i++){
+    p.receive([item('event'+i,a)]);
+    p.view.render();
+  }
+  expect(p.list.children).toHaveLength(1);
+  p.reopen();
+  p.view.render();
+  expect(p.list.children).toHaveLength(50);
+  expect(p.list.children[49].dataset.key).toBe('event59');
 });

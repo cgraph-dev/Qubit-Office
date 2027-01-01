@@ -26,6 +26,7 @@ interface Toast {
 export class Toasts implements UiComponent {
   readonly el: HTMLElement;
   private toasts: Toast[] = [];
+  private scrollQueued = false;
 
   constructor(private ctx: UiContext) {
     this.el = h('div', { class: 'ui-toasts', attrs: { 'aria-live': 'polite', 'aria-relevant': 'additions', 'aria-label': tr('Avisos') } });
@@ -48,8 +49,9 @@ export class Toasts implements UiComponent {
       setText(dup.count, `×${dup.repeats}`);
       setHidden(dup.count, false);
       dup.el.classList.remove('is-bump');
-      void dup.el.offsetWidth;
-      dup.el.classList.add('is-bump');
+      requestAnimationFrame(() => {
+        if (dup.el.isConnected) dup.el.classList.add('is-bump');
+      });
       dup.el.dispatchEvent(new Event('qubit-notice', { bubbles: true }));
       this.arm(dup, LIFETIME[n.level]);
       return;
@@ -60,11 +62,17 @@ export class Toasts implements UiComponent {
     const toast = this.create(n, key);
     this.toasts.push(toast);
     this.el.prepend(toast.el);
-    this.el.scrollTop = 0;
+    if (!this.scrollQueued) {
+      this.scrollQueued = true;
+      requestAnimationFrame(() => {
+        this.scrollQueued = false;
+        this.el.scrollTop = 0;
+      });
+    }
     this.arm(toast, LIFETIME[n.level]);
     while (this.toasts.length > MAX_VISIBLE) {
       const victim = this.toasts.find((t) => t.notice.level !== 'alert') ?? this.toasts[0];
-      this.dismiss(victim);
+      this.dismiss(victim, true);
     }
   }
 
@@ -136,14 +144,14 @@ export class Toasts implements UiComponent {
     t.remaining = Math.max(1_500, t.remaining - (Date.now() - t.startedAt));
   }
 
-  private dismiss(t: Toast): void {
+  private dismiss(t: Toast, displaced = false): void {
     const i = this.toasts.indexOf(t);
     if (i < 0) return;
     this.toasts.splice(i, 1);
     if (t.timer) clearTimeout(t.timer);
     t.el.classList.add('is-leaving');
     const done = () => t.el.remove();
-    if (typeof t.el.animate !== 'function' || prefersReducedMotion()) return done();
+    if (displaced || typeof t.el.animate !== 'function' || prefersReducedMotion()) return done();
     const anim = t.el.animate(
       [
         { opacity: 1, transform: 'translateX(0)', height: `${t.el.offsetHeight}px` },

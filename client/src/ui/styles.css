@@ -1941,6 +1941,7 @@
 }
 
 .ui-feed__scroll {
+  contain: layout paint;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -2589,6 +2590,7 @@
    enquadrado), senão logo acima dele. Não cobre a placa da sala em foco nem o popover de configurações.
    Posição e largura calculadas em ui/viewport.ts. O mais novo fica embaixo, perto da borda. */
 .ui-toasts {
+  contain: layout;
   position: fixed;
   z-index: 50;
   right: max(var(--gap), var(--free-right));

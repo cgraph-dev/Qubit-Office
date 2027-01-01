@@ -282,6 +282,9 @@ function finishNotice(card) {
   activeNotices.delete(card);
 }
 function announce(card) {
+  // Routine updates retain the native toast animation. Reserve the extra
+  // canvas and continuous layout polling for actionable alerts on the map.
+  if (card.matches('.ui-toast:not([role=alert])') && document.querySelector('dialog.town.overview[open]')) return;
   if (!canPlay(card) || !card.offsetWidth || !customElements.get('aura-toast')) return;
   const current = activeNotices.get(card);
   if (current) {

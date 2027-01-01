@@ -25,6 +25,8 @@ export class FeedPanel implements UiComponent {
   private hovering = false;
   private lastOpen?: boolean;
   private scrolledUp = false;
+  private historyDirty = false;
+  private scrollQueued = false;
   private newPill: HTMLButtonElement;
   private ticker: HTMLElement;
   private toggleBtn: HTMLButtonElement;
@@ -36,6 +38,9 @@ export class FeedPanel implements UiComponent {
   constructor(private ctx: UiContext) {
     this.list = h('ol', { class: 'ui-feed__list', role: 'log', attrs: { 'aria-label': tr('Eventos recentes'), 'aria-live': 'off' } });
     this.rows = new KeyedList<FeedItem>(this.list, {
+      // Expired rows leave above the viewport. Measuring their heights
+      // forces the whole live map through layout for every feed burst.
+      animate: false,
       key: (f) => f.id,
       create: (f) => this.createRow(f),
       update: (li, f) => this.updateRow(li, f),
@@ -108,7 +113,7 @@ export class FeedPanel implements UiComponent {
     const open = this.ctx.isPanelOpen('feed');
     const paused = this.hovering || this.scrolledUp;
     const flushed = this.pending.length > 0 && (!paused || !open);
-    if (flushed) this.flush();
+    if (flushed) this.flush(open);
     else this.pruneMeta();
 
     // Filtro por conta da barra lateral: também vale para o feed.
@@ -145,7 +150,10 @@ export class FeedPanel implements UiComponent {
     setAttr(this.toggleBtn, 'aria-expanded', String(open));
 
     // Contas podem ter mudado de cor/nome (ou o filtro mudou): atualiza as linhas visíveis.
-    if (open && !flushed) this.rows.sync(visible);
+    if (open && !flushed) {
+      this.rows.sync(visible);
+      if (this.historyDirty) this.scrollLatest();
+    }
   }
 
   /** Conta do evento: a do próprio item (servidor novo) ou a do agente, se já apareceu. */
@@ -176,16 +184,30 @@ export class FeedPanel implements UiComponent {
     for (const id of this.meta.keys()) if (!needed.has(id)) this.meta.delete(id);
   }
 
-  private flush(): void {
+  private flush(open = true): void {
     const known = new Set(this.items.map((f) => f.id));
     for (const f of this.pending) if (!known.has(f.id)) this.items.push(f);
     this.pending = [];
     this.pendingCounts.clear();
     this.items = this.items.slice(-VISIBLE);
     this.pruneMeta();
+    // Keep the ticker and retained history live while collapsed. Reconcile
+    // once on close (including a paused list) and again when reopened.
+    if (!open && this.lastOpen === false) {
+      this.historyDirty = true;
+      return;
+    }
     this.rows.sync(this.ctx.prefs.hiddenAccounts.length ? this.items.filter((f) => this.visible(f)) : this.items);
+    this.scrollLatest();
+  }
+
+  private scrollLatest(): void {
+    this.historyDirty = false;
+    if (this.scrollQueued) return;
+    this.scrollQueued = true;
     const scroller = this.list.parentElement!;
     requestAnimationFrame(() => {
+      this.scrollQueued = false;
       scroller.scrollTop = scroller.scrollHeight;
     });
   }
