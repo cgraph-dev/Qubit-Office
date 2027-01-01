@@ -80,3 +80,22 @@ export function wetFooting(c:C,s:import('../../art/api').Sprite,x:number,y:numbe
   c.drawImage(s.canvas,0,0,s.canvas.width,split,-s.ax+Math.sin(time*4+x)*.65,-s.ay,s.canvas.width,split);
   c.restore();
 }
+
+// A short-lived pair of heel flecks. Distance, rather than a global clock,
+// keeps each contact fixed on the ground through slow turns and pauses.
+export function footfall(c:C,x:number,y:number,distance:number,dir:string,wet:boolean){
+  const step=distance/8.8;
+  const phase=step%1;
+  if(phase>.65)return;
+  const dx=dir==='right'?1:dir==='left'?-1:0;
+  const dy=dir==='down'?1:dir==='up'?-1:0;
+  const foot=(Math.floor(step)%2?1:-1)*3;
+  const u=x-dx*(4+phase*6)+dy*foot,v=y-dy*(2+phase*4)-dx*foot*.4;
+  const alpha=c.globalAlpha;
+  c.globalAlpha=alpha*(1-phase/.65);
+  c.fillStyle=wet?'#95e0ff':'#eec78e';
+  c.fillRect(Math.round(u),Math.round(v-9*phase*(1-phase)),2,1);
+  c.fillStyle=wet?'#e7fbff':'#fff0c1';
+  c.fillRect(Math.round(u-2+phase*3),Math.round(v-14*phase*(1-phase)),1,1);
+  c.globalAlpha=alpha;
+}

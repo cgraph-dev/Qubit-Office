@@ -1,7 +1,7 @@
 import { expect,it } from 'vitest';
 import { equipment,readGear,recallGear } from './gear';
 import { cityAppearance } from './cityAppearance';
-import { renderCharacter } from '../../art/character/render';
+import { renderCharacter,studioSample } from '../../art/character/render';
 import { editorOptions } from '../../art/character/appearance';
 import { parseAppearanceParts } from '../../../../shared/appearance';
 
@@ -30,8 +30,13 @@ for (const key of ['skinDetail','shoeStyle','eyeStyle','hairStyle','facialHair',
   it('renders '+count+' distinct additions for '+key,()=>{
     const base=cityAppearance(42,{parts:{accessory:'none',hairStyle:'short',facialHair:'none',topAccent:'#cc6331'}});
     const seen=new Map<string,string>();
+    const samples=new Map<string,string>();
     for(const value of editorOptions(base)[key].slice(-count)){
       const parts={[key]:value};
+      const sample=studioSample({...base,...parts},key);
+      const signature2=sample.data.join(',');
+      expect(samples.get(signature2),value).toBeUndefined();
+      samples.set(signature2,value);
       expect(parseAppearanceParts(parts)).toEqual(parts);
       const signature=(['down','left','up','right'] as const).map(dir=>{
         const {buf}=renderCharacter({appearance:{...base,...parts},dir,pose:'stand',frame:0});

@@ -135,6 +135,7 @@ export class Sim {
   /** furnitureId -> até quando a máquina está em uso (cafeteira passando café). */
   readonly machineUntil = new Map<string, number>();
   /** Cabines ocupadas (furnitureId). */
+  readonly stallVisits=new Map<string,{start:number;duration:number}>();
   readonly stallBusy = new Set<string>();
   /** Vida social: rodas dos ociosos, personalidades e carteiras (social/social.ts). */
   readonly social: Social;
@@ -1504,6 +1505,7 @@ export class Sim {
       ch.alpha = Math.max(0, ch.alpha - dt * 4);
       if (d <= step && ch.alpha <= 0) {
         ch.inside = true;
+        this.stallVisits.set(furn,{start:now,duration:s.ms});
         this.stallBusy.add(furn);
         s.phase = 1;
         ch.stallUntil = now + s.ms;
@@ -1513,6 +1515,7 @@ export class Sim {
     if (s.phase === 1) {
       if (now >= (ch.stallUntil ?? 0)) {
         s.phase = 2;
+        this.stallVisits.delete(furn);
         this.stallBusy.delete(furn);
         ch.inside = false;
         ch.dir = 'down';
@@ -2463,6 +2466,7 @@ export class Sim {
       room.switchClaim = null;
     }
     this.resumeDeparted(now);
+    this.stallVisits.clear();
     this.stallBusy.clear();
     // o visitante termina o que fazia: chega ao hall ou, saindo, entra no elevador (e a saída acontece)
     const v = this.visitor;

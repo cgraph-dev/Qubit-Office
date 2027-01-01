@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Ruas em alta resolução durante a recarga, prévias individuais de roupas e penteados, novos movimentos, iluminação e efeitos dos personagens.
 - O editor mostra os estilos em uma galeria com as cores escolhidas. Dá para experimentar a roupa na mochila antes de salvar.
 - A mochila reúne equipamento e companheiros lado a lado. Novos desenhos, brilhos e dez bonés divertidos aparecem na prévia e no personagem.
 - Ao atualizar a página, o mapa reaproveita o terreno local e recompõe os detalhes distantes em segundo plano.

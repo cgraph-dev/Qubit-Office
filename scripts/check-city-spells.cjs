@@ -25,6 +25,14 @@ const frames=require('../client/src/assets/spells/frames.json');
     await pin.evaluate(el=>el.click(),null,{timeout:90000});
     const editor=page.locator('dialog.town-character:not(.gear-bag)');
     const tabs=editor.locator('.studio-tabs button');
+    if(process.env.CITY_FRAMES){
+      for(const [index,name] of ['skin','hair','beard','eyes','top','bottom','shoes','accessory'].entries()){
+        await tabs.nth(index).click();
+        const select=editor.locator('select');
+        await select.selectOption({index:8});
+        await editor.screenshot({path:process.env.CITY_FRAMES+'/'+name+'.png'});
+      }
+    }
     await tabs.nth(1).click();
     const pages=editor.locator('.studio-pages button');
     await pages.last().click();

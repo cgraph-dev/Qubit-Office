@@ -565,9 +565,9 @@ describe('legibilidade das mesas, sofá e olhos', () => {
         const i = (y * s.buf.w + x) * 4;
         return (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
       };
-      // Olho esquerdo: coluna 4 da grade da cabeça (x = 9), linhas 10–11 (y = 13–14); pele ao lado (x = 8).
-      const skinL = lum(8, 13);
-      const contrast = Math.max(Math.abs(lum(9, 13) - skinL), Math.abs(lum(9, 14) - skinL));
+      // The taller standing torso raises the buzz-cut head two rows.
+      const skinL = lum(8, 11);
+      const contrast = Math.max(Math.abs(lum(9, 11) - skinL), Math.abs(lum(9, 12) - skinL));
       expect(contrast, skin).toBeGreaterThan(0.25);
     }
   });

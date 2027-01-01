@@ -1,6 +1,7 @@
 // Peças do personagem (pele, cabelo e estilo, olhos, roupa, calça, sapato, acessório, barba) com a prévia de corpo
 // inteiro: o miolo do editor de personagem, usado na gaveta do agente (character-editor.ts) e no personagem do Qubit Office
 // World (world/settings-world.ts). Quem usa guarda o nome, salva e decide o que mandar; aqui só se escolhe a aparência.
+import { studioSample } from '../art/character/render';
 import { PART_KEYS, finish, type PartKey } from '../../../shared/appearance';
 import { characterSprite, editorConflict, editorOptions } from '../art';
 import type { Appearance } from '../art/api';
@@ -158,11 +159,20 @@ export class AppearanceFields {
       const start=page*size;
       grid.replaceChildren(...options.slice(start,start+size).map(option=>{
         const canvas=h('canvas',{attrs:{'aria-hidden':'true'}});
-        const sprite=characterSprite({appearance:{...a,[key]:option.value},dir:'down',pose:'stand',frame:0});
-        const [y,height]=key==='shoeStyle'?[24,10]:key==='bottomStyle'?[20,14]:key==='topStyle'?[13,15]:[0,18];
-        canvas.width=24;canvas.height=18;
+        const buf=studioSample({...a,[key]:option.value},key);
+        const box=buf.bounds();
+        canvas.width=canvas.height=72;
         const ctx=canvas.getContext('2d');
-        if(ctx)ctx.drawImage(sprite.canvas,0,y,24,height,0,Math.floor((18-height)/2),24,height);
+        if(ctx&&box){
+          const zoom=Math.min(6,Math.floor(72/Math.max(box.w,box.h)));
+          const pixels=ctx.createImageData(72,72);
+          const source=new Uint32Array(buf.data.buffer),out=new Uint32Array(pixels.data.buffer);
+          const left=Math.floor((72-box.w*zoom)/2),top=Math.floor((72-box.h*zoom)/2);
+          for(let y=0;y<box.h*zoom;y++)for(let x=0;x<box.w*zoom;x++){
+            out[(top+y)*72+left+x]=source[(box.y+Math.floor(y/zoom))*buf.w+box.x+Math.floor(x/zoom)];
+          }
+          ctx.putImageData(pixels,0,0);
+        }
         const tile=h('button',{type:'button',title:option.text,attrs:{'aria-pressed':String(option.selected)}},
           canvas,h('span',{text:styleLabel(key,option.value)}));
         tile.disabled=option.disabled;

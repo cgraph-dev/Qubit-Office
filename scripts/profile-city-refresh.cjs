@@ -24,7 +24,10 @@ const {chromium}=require('playwright-core');
    await page.waitForFunction(()=>window.timings.ready,null,{timeout:30000});
    console.log(i,await page.evaluate(()=>({...window.timings,dom:Math.round(performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd),scripts:Math.round(Math.max(...performance.getEntriesByType('resource').filter(r=>r.name.endsWith('.js')).map(r=>r.responseEnd)))})));
    if(i===0){
-     await page.evaluate(async()=>{const cache=await caches.open('qubit-city-land-v1');for(let i=0;i<150;i++){const keys=await cache.keys();if(keys.length===2)return;await new Promise(r=>setTimeout(r,100))}throw Error('Missing terrain cache')});
+     await page.evaluate(async()=>{const cache=await caches.open('qubit-city-land-v1');for(let i=0;i<150;i++){const keys=await cache.keys();if(keys.length===2){
+       const tiles=await caches.open('qubit-city-detail-v1');
+       if((await tiles.keys()).length>=8)return;
+     }await new Promise(r=>setTimeout(r,100))}throw Error('Missing terrain cache')});
    }
    if(i===1 && process.env.CITY_FRAMES)await page.locator('.town-map').first().screenshot({path:process.env.CITY_FRAMES+'/warm.png'});
    if(i===3){const {profile}=await cdp.send('Profiler.stop');require('fs').writeFileSync(process.env.PROFILE,JSON.stringify(profile))}
@@ -32,6 +35,7 @@ const {chromium}=require('playwright-core');
  await page.waitForFunction(()=>performance.getEntriesByName('city-terrain-ready').length>0,null,{timeout:60000});
  await page.waitForTimeout(500);
  if(process.env.CITY_FRAMES)await page.locator('.town-map').first().screenshot({path:process.env.CITY_FRAMES+'/settled.png'});
+ console.log('Detail tiles stored',await page.evaluate(async()=>(await (await caches.open('qubit-city-detail-v1')).keys()).length));
  if(errors.length)throw Error(errors.join('\n'));
  console.log('Live terrain restored without page errors.');
  }finally{await browser.close()}

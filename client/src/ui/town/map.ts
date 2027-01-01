@@ -88,7 +88,7 @@ import { stops } from './scene';
 import { programme, stayLength, venueSequence } from './venueLife';
 import { nextAddress, beachAt, volleyDuration } from './idle';
 import { repertoire } from './repertoire';
-import { wetFooting } from './airEffects';
+import { footfall, wetFooting } from './airEffects';
 import { castHand, gearBag, gearButton, gearEffect, visitorLoadout } from './gear';
 import { visitorEditor } from './visitor';
 import { memorial } from './sanctuary';
@@ -3204,6 +3204,8 @@ export function cityMap(
         c.translate(x, y);
         c.scale(streetScale, streetScale / pitch);
         c.imageSmoothingEnabled = scale < 1;
+        if(!entry && !stop && p.walk && !classic && !quiet.checked && !lowFx && scale>=.85)
+          footfall(c,0,0,travelDistance(p),p.dir,wet);
         if(entry){
           c.translate(entry.dx,-entry.rise);
           c.globalAlpha*=entry.alpha;
@@ -3572,7 +3574,7 @@ export function cityMap(
           dir: ride ? (ride.vertical ? ride.dir<0?'up':'down' : ride.dir<0?'left':'right') : spot?.stadium ? grandstand[spot.stadium-1].dir : swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? singleFacing.get(resting) ?? 'down' : p.dir),
           seated: lane!==undefined || !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait',
           pose: lane!==undefined ? 'sit' : swing || react || (hello && !quiet.checked) ? 'raise_hand' : errand ? errand.pose : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
-          frame: stairs?.frame ?? (p.walk ? strideFrame(p) : Math.floor(clock * (outing?.pose === 'walk' ? 9 : 2))),
+          frame: stairs?.frame ?? (p.walk ? strideFrame(p) : Math.floor(clock * (outing?.pose === 'walk' ? 9 : 1.65+(p.seed%11)*.043) + (p.seed>>>0)%89/13)),
         });
         if(crossingDoor && trip?.line===throughTramLine && (phase==='boarding'?trip.from:trip.to)===3)
           clipBeachBoarding(c);
@@ -3586,6 +3588,9 @@ export function cityMap(
         }
         if(wet && !ride && !resting && !p.inside && !outing && !trip)wetFooting(c,sprite,x,y,clock);
         if(!ride)contact(c, x, y);
+        if(!classic && !ride && !resting && !p.inside && !outing && !trip &&
+          !quiet.checked && !lowFx && scale>=.85 && p.walk)
+          footfall(c,x,y,travelDistance(p),p.dir,wet);
         if (outing?.pose === 'wait' && p.outside === 'forest') {
           c.fillStyle = '#ffdeaa';
           c.fillRect(x - 15, y - 4, 30, 9);

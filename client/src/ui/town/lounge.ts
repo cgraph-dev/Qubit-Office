@@ -1,3 +1,4 @@
+import { stallMotion } from '../../art/character/stall';
 import { projectFilm } from './lanternFlight';
 import { tr } from '../../../../shared/i18n';
 import { conversations, speaker } from './conversation';
@@ -106,6 +107,8 @@ export function lounge(
     c.drawImage(base.canvas, footX - base.ax, footY - base.ay);
     if (kind === 'cafe_chair' && x === 2 && step?.pose === 'sit') person(footX, footY, 'sit', 'right', a);
     if (front) c.drawImage(front.canvas, footX - front.ax, footY - front.ay);
+    if(kind==='toilet_stall'&&state&&step&&time)
+      stallMotion(c,footX,footY,step.phase,step.duration,!!((a?.seed??0)%2));
   }
   if (stage) {
     const beat = (time / 1000) % 152;

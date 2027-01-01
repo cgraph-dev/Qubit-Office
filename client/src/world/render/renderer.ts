@@ -1,3 +1,4 @@
+import { stallMotion } from '../../art/character/stall';
 import {skyLight,sunlight} from './skyLight';
 import {houseStyle} from './districtArt';
 import { fillInterior, doorStyle, DoorMotion, approaching, paintDoor, facade, southExtension, FACADE_EXTENSION } from './threshold';
@@ -1192,6 +1193,13 @@ export class Renderer {
       ctx.translate(-f.ax, -f.ay);
     }
     if (!overlayOnly) ctx.drawImage(hard ? this.opaqueOnly(s.canvas) : s.canvas, dx, dy);
+    if(front && f.kind==='toilet_stall' && state && this.detailTime){
+      const visit=this.sim.stallVisits.get(f.id);
+      if(visit){
+        stallMotion(ctx,f.ax,f.ay,this.sim.now-visit.start,visit.duration,visit.duration>=8500);
+        this.motion=true;
+      }
+    }
     if (front || !fs.front) seatGlint(ctx, f, this.detailTime, style);
     if (!front) {
       furnishings(ctx,f,dx,dy,s.canvas.width,this.detailTime,style);
