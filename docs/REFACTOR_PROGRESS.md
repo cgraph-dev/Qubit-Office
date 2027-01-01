@@ -2449,3 +2449,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - e3f2f783 gives the 40 studio cuts ownership of both hair layers. Loose hair follows the shoulder line from behind and tied hair trails the stride. Caps and beanies leave the selected cut visible below their edges. Existing outfit compatibility rules still apply.
 - Inspected before.png and after.png from scripts/hair-sheet.ts in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioHair. Each cut appears facing front, left and away, running right, wearing a cap and seated in a beanie. The sheet includes combinations restricted in the normal editor to check rendering fallback.
 - Client build, typecheck and 77 focused checks passed. Chrome checked eight tabs and selected four cuts without page errors. Inspected long_1.png in the same folder. Coverage does not establish every outfit combination or frame rate.
+
+### 2027-01-01 — Wardrobe construction and seated footwear
+
+- de22ca0d separates the front, back and side panels of studio tops. 59251f3f changes waist seams, shoe shapes, gallery sizing and toe-tap depth order. The first directional test caught the trim covering a loafer buckle. a6be400b reserves the hardware pixels, adds rear tabs and removes the lanyard from standalone top samples.
+- The client build, type checking and 96 focused checks in four files passed. Chrome selected jacket_3, pants_6 and loafer_2 in the mock city without page errors. Inspected the shoe editor and outfit sheets in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioCloth. scripts/outfit-sheet.ts pairs 40 tops, bottoms and shoes across five poses or directions plus three gallery samples per row entry. These are representative combinations.
