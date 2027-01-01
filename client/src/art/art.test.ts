@@ -2,7 +2,7 @@
 // pisos, paredes, ícones, temas e os desenhos por quadro (com um contexto falso).
 import { describe, expect, it, vi } from 'vitest';
 import {avatarCanvas,characterSprite} from './index';
-import { skinDetails, eyeStyles, ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_STYLES } from '../../../shared/appearance';
+import { shoeStyles, skinDetails, eyeStyles, ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_STYLES } from '../../../shared/appearance';
 import { FURNITURE, TILE, type Accessory, type Appearance, type Dir, type FloorKind, type FurnitureKind, type HairStyle, type HeldItem, type Pose, type ScreenMode, type TopStyle, type WallPattern } from './api';
 import { appearanceFromSeed, appearanceKey, editorConflict, editorOptions, fitToOptions } from './character/appearance';
 import { HAIR, HEAD_BASE } from './character/hair';
@@ -1121,5 +1121,23 @@ it('keeps the seven basic garments distinct across outfit views and poses', () =
       cuts.add(digest(buf.data));
     }
     expect(cuts.size,dir+'/'+pose).toBe(7);
+  }
+});
+
+describe('seated footwear',()=>{
+  const base=appearanceFromSeed(42,{parts:{shoes:'#754434',bottomStyle:'pants_3'}});
+  for(const dir of ['down','left','right'] as const){
+    it('preserves shoe families and a planted heel during the tap facing '+dir,()=>{
+      const seen=new Set<string>();
+      for(const shoeStyle of shoeStyles){
+        const feet=(frame:number)=>renderCharacter({appearance:{...base,shoeStyle},pose:'sit',frame,dir}).buf.crop(0,27,24,5);
+        const flat=feet(0),tap=feet(3);
+        const heel=dir==='down'?13:dir==='left'?8:15;
+        expect(tap.alpha(heel,3),shoeStyle).toBe(255);
+        expect(digest(tap.data),shoeStyle).not.toBe(digest(flat.data));
+        seen.add(digest(flat.data));
+      }
+      expect(seen.size).toBe(shoeStyles.length);
+    });
   }
 });

@@ -953,11 +953,15 @@ function tailor(dc:Dc, part:'head'|'face'|'waist') {
   const n=finish(design.bottomStyle), u=side?9:8, v=24+r.ub, w=side?5:8;
   if(r.seated){
     lapArt(b,a.bottomStyle??'pants',n,side?8:u,side?v-1:v,p.bottom,p.acc,side);
-    // Only the lifted toe sits in front of the lap.
-    if(r.toeTap&&r.view==='down'){
-      b.rect(13,29,3,1,p.shoes.base);
-      b.set(13,29,p.shoes.lt);
-      footwear(dc,13,29,3);
+    // Finish both shoes after lap trim, keeping the far foot behind
+    // the near foot. The back view is hidden by the chair.
+    const roll=r.toeTap?'toeUp':'flat';
+    if(side){
+      footwear(dc,6,30,true);
+      footwear(dc,5,30,false,roll);
+    }else if(!back){
+      footwear(dc,8,30);
+      footwear(dc,13,30,false,roll);
     }
     return;
   }
@@ -1130,33 +1134,21 @@ function sleeveLength(a: Appearance): number {
 }
 
 // Foot coordinates are supplied by the gait (including lift and side stride).
-function footwear(dc:Dc,x:number,y:number,width:number,dim=false) {
-  const {a,p,b}=dc;
+function footwear(dc:Dc,x:number,sole:number,dim=false,roll:'flat'|'toeUp'|'heelUp'='flat') {
+  const {a,p,b,r}=dc;
   const n=finish(a.shoeStyle);
-  b.set(x+1,y,dim?p.shoes.base:p.shoes.lt);
-  if(!n||!a.shoeStyle)return;
-  const trim=mix(p.shoes.base,['#f9e3ae','#62e1b5','#aac5ff','#fa789c','#4ee5eb','#ff914e','#ce87ff','#bfef73'][n-1],dim ? .44 : .78);
-  const right=dc.r.view!=='side'&&x>=12;
-  if(dc.r.seated){
-    const kind=cut(a.shoeStyle);
-    const toe=right?x+width-1:x;
-    b.set(toe,y,kind==='loafer'?'#ffcd79':trim);
-    b.set(x+1,y,n%2?p.shoes.hi:p.shoes.dk);
-    if(kind==='boot'||kind==='sneaker')b.set(toe,y-1,kind==='boot'?p.shoes.dk:trim);
-    if(kind==='skate'||kind==='runner')b.set(toe+(right?1:-1),y,kind==='skate'?p.shoes.base:trim);
-    return;
-  }
-  shoeProfile(b,cut(a.shoeStyle),n,right?x:x-1,y,dim?ramp(p.shoes.dk,.08):p.shoes,trim,right,dc.r.view);
+  const trim=n?mix(p.shoes.base,['#f9e3ae','#62e1b5','#aac5ff','#fa789c','#4ee5eb','#ff914e','#ce87ff','#bfef73'][n-1],dim?.44:.78):p.shoes.base;
+  const right=r.view!=='side'&&x>=12;
+  shoeProfile(b,cut(a.shoeStyle??'none'),n,right?x:x-1,sole,dim?ramp(p.shoes.dk,.08):p.shoes,trim,right,r.view,r.seated,roll);
 }
 
 function drawLegs(dc: Dc, garmentOnly = false): void {
   const { b, p, r, a } = dc;
   const pants = p.bottom;
-  const sh = p.shoes;
   const style = a.bottomStyle ?? 'pants';
   const skinLeg = style !== 'pants';
   if (r.view === 'side') {
-    drawLegsSide(dc, pants, sh, skinLeg);
+    drawLegsSide(dc, pants, skinLeg);
     return;
   }
   if (r.seated) {
@@ -1169,23 +1161,6 @@ function drawLegs(dc: Dc, garmentOnly = false): void {
       b.set(15, y0, lapTop.base);
       b.set(15, y0 + 1, lapTop.dk);
       b.set(11, y0 + 1, lapTop.dk);
-      if (skinLeg) {
-        b.rect(9, y0 + 2, 2, 1, p.skin.base);
-        b.rect(13, y0 + 2, 2, 1, p.skin.dk);
-      } else {
-        b.rect(8, y0 + 2, 3, 1, pants.dk);
-        b.rect(13, y0 + 2, 3, 1, pants.dk);
-      }
-      b.rect(8, 30, 3, 1, sh.base);
-      b.set(8, 30, sh.lt);
-      if (r.toeTap) {
-        b.set(14, 30, sh.dk);
-      } else {
-        b.rect(13, 30, 3, 1, sh.base);
-        b.set(13, 30, sh.lt);
-      }
-      footwear(dc,8,30,3);
-      if(!r.toeTap)footwear(dc,13,30,3);
     } else {
       const y0 = 24 + r.ub;
       b.rect(8, y0, 8, 2, pants.base);
@@ -1218,12 +1193,7 @@ function drawLegs(dc: Dc, garmentOnly = false): void {
       b.set(x + 2, y, shadeRight ? c.dk : c.base);
     }
     if (garmentOnly) return;
-    // Sapato: duas linhas, ponta clara, sola escura.
-    b.rect(x, y1 + 1, 3, 1, sh.base);
-    b.set(x, y1 + 1, sh.hi);
-    b.set(x+1,y1+2,sh.dd);
-    b.rect(x, y1 + 2, 3, 1, sh.dk);
-    footwear(dc,x,y1+1,3);
+    footwear(dc,x,y1+2);
   };
   const a1 = r.view === 'up' ? r.legB.dy : r.legA.dy;
   const b1 = r.view === 'up' ? r.legA.dy : r.legB.dy;
@@ -1235,7 +1205,7 @@ function drawLegs(dc: Dc, garmentOnly = false): void {
   }
 }
 
-function drawLegsSide(dc: Dc, pants: Ramp, sh: Ramp, skinLeg: boolean): void {
+function drawLegsSide(dc: Dc, pants: Ramp, skinLeg: boolean): void {
   const { b, p, r, a } = dc;
   const style = a.bottomStyle ?? 'pants';
   if (r.seated) {
@@ -1247,16 +1217,6 @@ function drawLegsSide(dc: Dc, pants: Ramp, sh: Ramp, skinLeg: boolean): void {
     const shin = skinLeg ? p.skin : pants;
     b.rect(7, y0 + 1, 2, 30 - (y0 + 1), shin.base);
     b.set(8, y0 + 1, shin.dk);
-    if (r.toeTap) {
-      // Ponta do pé levantada, calcanhar apoiado.
-      b.rect(5, 29, 2, 1, sh.base);
-      b.set(5, 29, sh.lt);
-      b.rect(7, 30, 2, 1, sh.base);
-    } else {
-      b.rect(5, 30, 4, 1, sh.base);
-      b.set(5, 30, sh.lt);
-    }
-    footwear(dc,5,r.toeTap?29:30,r.toeTap?2:4);
     return;
   }
   const top = 24 + r.ub;
@@ -1273,7 +1233,6 @@ function drawLegsSide(dc: Dc, pants: Ramp, sh: Ramp, skinLeg: boolean): void {
     // Perna de 3px do quadril (x≈11) ao pé deslocado `dx`.
     const pc = dim ? ramp(pants.dk, 0.07) : pants;
     const sc = dim ? ramp(p.skin.dk, 0.07) : p.skin;
-    const shc = dim ? ramp(sh.dk, 0.08) : sh;
     const y0 = top + 2;
     const y1 = 28 - lift;
     for (let y = y0; y <= y1; y++) {
@@ -1285,11 +1244,8 @@ function drawLegsSide(dc: Dc, pants: Ramp, sh: Ramp, skinLeg: boolean): void {
       b.set(x + 2, y, c.dk);
     }
     const fx = Math.round(10 + dx);
-    b.rect(fx - 1, y1 + 1, 4, 1, shc.base);
-    b.set(fx - 1, y1 + 1, shc.hi);
-    b.set(fx+1,y1+1,shc.lt);
-    b.rect(fx - 1, y1 + 2, 4, 1, shc.dk);
-    footwear(dc,fx-1,y1+1,4,dim);
+    const roll=lift>0&&dx>0?'heelUp':dx<=-3&&lift===0?'toeUp':'flat';
+    footwear(dc,fx-1,y1+2,dim,roll);
   };
   leg(r.legA.dx, -r.legA.dy, true);
   leg(r.legB.dx, -r.legB.dy, false);
@@ -1775,11 +1731,9 @@ export function studioSample(design:Appearance,key:string){
       for(let j=0;j<len;j++)sleeveStitch(b,finish(design.topStyle),j,len,x,y+j+1,p.top,p.acc);
     }
   }else if(key==='shoeStyle'){
-    for(const x of [8,13]){
-      b.rect(x,16,3,1,p.shoes.base);
-      b.rect(x,17,3,1,p.shoes.dk);
-      footwear(dc,x,16,3);
-    }
+    // Show the fastenings and the side silhouette at the same scale.
+    for(const x of [8,13])footwear(dc,x,12);
+    footwear({...dc,r:{...r,view:'side'}},10,19);
   }else if(key==='bottomStyle'){
     drawLegs(dc, true);
     tailor(dc,'waist');

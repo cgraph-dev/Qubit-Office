@@ -457,6 +457,7 @@ export function cheekArt(b:PixelBuf,name:string,n:number,x:number,y:number,view:
 
 // Continuous side profiles rather than applying a flat stripe to every shoe.
 const uppers:Record<string,string[]> = {
+  none:['.....','.....','...bb','.hlbm','.dddd'],
   boot:['.ddd.','.aha.','.bdb.','hbbbd','dggdd'],
   runner:['.....','....a','..hba','.habd','aaadd'],
   sneaker:['.....','...bb','..hah','hbbba','hhhhh'],
@@ -465,6 +466,7 @@ const uppers:Record<string,string[]> = {
 };
 // The camera sees the tongue from the front and a heel tab from behind.
 const toes:Record<string,string[]>={
+  none:['....','....','....','.hlb','.ddd'],
   boot:['.ddd','.hba','.agd','hbbd','ddgd'],
   runner:['....','..a.','.hab','ahbd','aadd'],
   sneaker:['....','.bbd','.hah','hbba','hhhh'],
@@ -472,6 +474,7 @@ const toes:Record<string,string[]>={
   loafer:['....','....','..g.','hbbd','dd.d'],
 };
 const heels:Record<string,string[]>={
+  none:['....','....','....','.bmm','.ddd'],
   boot:['.ddd','.bab','.bad','dbbd','dddd'],
   runner:['....','..a.','.hah','dbba','aadd'],
   sneaker:['....','.bbd','.dad','hbbh','hhhh'],
@@ -482,28 +485,50 @@ const details=[
   ['..h.','.a..'],['.aa.','a...'],['...h','..aa'],['.gg.','.g..'],
   ['..a.','ah..'],['.g..','..ga'],['.ha.','a..h'],['...a','ah.a'],
 ];
-export function shoeProfile(b:PixelBuf,kind:string,n:number,x:number,y:number,p:Ramp,trim:string,
-  reverse:boolean,view:'down'|'side'|'up'){
-  const pal={d:p.dd,h:p.hi,b:p.base,g:'#ffcb71',a:trim};
-  const profile=(view==='side'?uppers:view==='up'?heels:toes)[kind];
+// Seated feet have three rows below the knee. The sole shares the
+// standing baseline, with the ankle tucked below the trouser cuff.
+const seatedSide:Record<string,string[]>={
+  none:['...lm','.hlbm','.dddd'],
+  boot:['..aga','hlbmd','ddgdd'],
+  runner:['...ba','.habd','aaadd'],
+  sneaker:['..hah','hlbba','hhhhh'],
+  skate:['.aabb','bbbla','adada'],
+  loafer:['..gg.','hlbbm','ddd.d'],
+};
+const seatedFront:Record<string,string[]>={
+  none:['....','.hlb','.ddd'],
+  boot:['.agd','hlbd','ddgd'],
+  runner:['..ab','ahbd','aadd'],
+  sneaker:['.hah','hbba','hhhh'],
+  skate:['.abd','bhha','adad'],
+  loafer:['..g.','hlbd','dd.d'],
+};
+export function shoeProfile(b:PixelBuf,kind:string,n:number,x:number,sole:number,p:Ramp,trim:string,
+  reverse:boolean,view:'down'|'side'|'up',seated=false,roll:'flat'|'toeUp'|'heelUp'='flat'){
+  const pal:Record<string,string>={d:p.dd,m:p.dk,h:p.hi,l:p.lt,b:p.base,g:'#ffcb71',a:trim};
+  const side=view==='side';
+  const table=seated?(side?seatedSide:seatedFront):side?uppers:view==='up'?heels:toes;
+  const profile=table[kind];
   const w=profile[0].length;
-  const at=(i:number)=>reverse?x+w-1-i:x+i;
-  for(let j=0;j<5;j++)for(let i=0;i<w;i++){
-    const ch=profile[j][i];
-    if(ch!=='.')b.set(at(i),y+j-3,pal[ch as keyof typeof pal]);
-  }
-  // The accent runs along the vamp, leaving tread and the heel intact.
-  for(let j=0;j<2;j++)for(let i=0;i<4;i++){
-    const ch=details[n-1][j][i];
-    const column=i+w-4;
-    // Leave the buckle visible. The rear gets a narrow pull tab instead
-    // of carrying the lace pattern through to the heel.
-    if(profile[j+2][column]==='g'||view==='up')continue;
-    if(ch!=='.')b.set(at(column),y+j-1,pal[ch as keyof typeof pal]);
-  }
-  if(view==='up'){
-    b.set(at(2),y,trim);
-    if(kind!=='loafer')b.set(at(2),y-1,p.dk);
+  // Pivot both the upper and its trim about the same contact point.
+  // Columns run from toe to heel in profile, outside to inside in front.
+  for(let i=0;i<w;i++){
+    const u=reverse?x+w-1-i:x+i;
+    const raised=roll==='toeUp'?i<3:roll==='heelUp'&&i>=3;
+    const ground=sole-Number(raised);
+    for(let j=0;j<profile.length;j++){
+      const depth=profile.length-1-j;
+      let key=profile[j][i];
+      if(key==='.')continue;
+      if(n&&view==='up'&&i===2){
+        if(depth===1)key='a';
+        if(depth===2&&kind!=='loafer')key='m';
+      }else if(n&&view!=='up'&&depth>=1&&depth<=2&&i>=w-4&&key!=='g'){
+        const accent=details[n-1][2-depth][i-(w-4)];
+        if(accent!=='.')key=accent;
+      }
+      b.set(u,ground-depth,pal[key]);
+    }
   }
 }
 
@@ -527,7 +552,9 @@ export function lapArt(b:PixelBuf,kind:string,n:number,x:number,y:number,p:Ramp,
   if(!n)return;
   const pal={d:p.dd,h:p.hi,g:'#ffcf76',a:a.base};
   const width=side?5:8;
-  b.stamp([trims[n-1].slice(0,width)],x+(side?0:1),y,pal);
+  // In profile the lower torso covers the belt. Carry its stitching
+  // onto the exposed hip, behind the boot and below the shirt hem.
+  if(!side)b.stamp([trims[n-1]],x+1,y,pal);
   if(kind==='skirt'){
     b.rect(x-1,y+1,width+2,1,p.dk);
     for(let i=0;i<width;i+=2)b.set(x+i,y+1,n%2?p.lt:a.lt);
@@ -536,5 +563,6 @@ export function lapArt(b:PixelBuf,kind:string,n:number,x:number,y:number,p:Ramp,
   }else{
     b.set(x,y+1,p.lt);b.set(x+width-1,y+1,n%2?p.dd:a.base);
   }
-  if(n===3||n===6||n===9)b.set(x+1,y+1,pal.g);
+  if(side)b.stamp([trims[n-1].slice(1,5)],x+2,y+1,pal);
+  if(n===3||n===6||n===9)b.set(x+(side?4:1),y+1,pal.g);
 }
