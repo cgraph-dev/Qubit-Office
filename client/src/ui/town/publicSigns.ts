@@ -76,16 +76,32 @@ export function drawPlatform(c:CanvasRenderingContext2D,platform:typeof platform
   c.restore();
 }
 
+// Lettering is constant per line. Rasterize on a detached canvas once so
+// drawing the badge never resolves the live map's font after a UI update.
+const lettering=new Map<string,HTMLCanvasElement>();
+function routeLetters(code:string){
+  let image=lettering.get(code);
+  if(!image){
+    image=document.createElement('canvas');
+    image.width=90;image.height=48;
+    const g=image.getContext('2d')!;
+    g.scale(6,6);
+    g.fillStyle='#fff2ca';
+    g.font='bold 6px monospace';
+    g.textAlign='center';
+    g.textBaseline='middle';
+    g.fillText(code,6.6,4.4);
+    lettering.set(code,image);
+  }
+  return image;
+}
+
 function routeFace(c:CanvasRenderingContext2D,{sign,code}:typeof platforms[number][number],boarding:boolean){
   const accent=code==='T1'?'#65dcd0':'#ffb464';
   c.fillStyle=accent;
   c.fillRect(0,0,1.5,sign.height);
   c.fillRect(2,0,sign.width-2,.6);
-  c.fillStyle='#fff2ca';
-  c.font='bold 6px monospace';
-  c.textAlign='center';
-  c.textBaseline='middle';
-  c.fillText(code,6.6,4.4);
+  c.drawImage(routeLetters(code),0,0,sign.width,sign.height);
   c.fillStyle=boarding?'#8cffb6':'#667b90';
   c.fillRect(11.5,3,2,2);
 }

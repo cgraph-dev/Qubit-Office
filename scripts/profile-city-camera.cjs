@@ -1,5 +1,6 @@
 const { chromium } = require('playwright-core');
 const fs = require('node:fs');
+const assert = require('node:assert/strict');
 (async () => {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   try {
@@ -41,6 +42,7 @@ const fs = require('node:fs');
         cancelAnimationFrame(window.frameId);
         return {values:window.times.sort((a,b)=>a-b),paints:window.paints.length};
       });
+      assert.ok(values.length && paints, name+' produced no live frames');
       console.log(name,values.length,'paints',paints,'mean/p95/max ms',...[values.reduce((a,b)=>a+b,0)/values.length,values[Math.floor(values.length*.95)],values.at(-1)].map(n=>n.toFixed(1)));
     }
     for(let i=0;i<3;i++){
@@ -64,6 +66,27 @@ const fs = require('node:fs');
     }
     if(process.env.CITY_FRAMES){
       await page.screenshot({path:process.env.CITY_FRAMES+'/settled.png'});
+    }
+    assert.equal(await map.evaluate(el=>el.classList.contains('camera-moving')),false);
+    // Verify the actual scrollport after the timed samples. Do not mix
+    // test-forced layout or screenshots into the camera profile.
+    if(process.env.CHECK_FEED){
+      const feed=page.locator('.ui-feed__scroll');
+      const position=()=>feed.evaluate(el=>({
+        y:el.scrollTop, end:el.querySelector('li:last-child')?.dataset.key,
+        gap:el.getBoundingClientRect().bottom-el.querySelector('li:last-child').getBoundingClientRect().bottom,
+      }));
+      assert.ok(Math.abs((await position()).gap)<16,'latest feed item clipped');
+      await feed.evaluate(el=>{el.scrollTop=-125});
+      await page.waitForTimeout(300);
+      const paused=await position();
+      assert.ok(paused.y < -24);
+      await page.locator('.ui-feed__new').waitFor({state:'visible',timeout:8000});
+      assert.equal((await position()).end,paused.end);
+      await page.locator('.ui-feed__new').click();
+      await page.waitForFunction(()=>document.querySelector('.ui-feed__scroll').scrollTop===0);
+      assert.notEqual((await position()).end,paused.end);
+      console.log('feed anchored, paused and resumed');
     }
     if(errors.length)throw Error(errors.join('\n'));
   } finally {await browser.close()}

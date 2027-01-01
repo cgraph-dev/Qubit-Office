@@ -681,7 +681,7 @@ export function cityMap(
   // An overview behind it fills newly exposed edges when panning or zooming out.
   type View = { scale: number; ox: number; oy: number };
   let painted: View | undefined, overviewFrame: View | undefined;
-  let previewUntil = 0;
+  let previewUntil = 0, gestureUntil = 0;
   let lastRaster = -Infinity;
   // Scale the existing hit grid and canvas as a single layer. Reflowing
   // every percentage-positioned site for each wheel event stalls input.
@@ -689,7 +689,7 @@ export function cityMap(
   // Only keep framing a stationary arrival. Manual navigation and follow
   // take ownership immediately, including during a panel transition.
   let arrivalView: {x:number;y:number;zoom:number;inset:number;refresh:()=>void} | undefined;
-  function camera(gesture = false, bottomInset = 0) {
+  function camera(gesture = false, bottomInset = 0, refreshing = false) {
     if(arrivalView){
       if(gesture || cx!==arrivalView.x || cy!==arrivalView.y || zoom!==arrivalView.zoom)
         arrivalView=undefined;
@@ -698,7 +698,7 @@ export function cityMap(
     dirty = true;
     // ResizeObserver keeps the backing extent current. Reading layout on
     // every pointer sample flushes unrelated feed and notification updates.
-    const reuse = gesture && !classic && painted;
+    const reuse = (gesture || refreshing) && !classic && painted;
     const w = reuse ? canvas.width : map.clientWidth,
       h = reuse ? canvas.height : map.clientHeight;
     if (w <= 0 || h <= 0) return;
@@ -731,7 +731,8 @@ export function cityMap(
         Math.abs(oy-painted.oy*scale/painted.scale) < h*.55) {
       // A stream of events must never indefinitely postpone a real frame.
       // Let the compositor interpolate between live rasters only.
-      previewUntil = Math.min(performance.now() + 48, lastRaster + 67);
+      gestureUntil = performance.now() + 48;
+      previewUntil = Math.min(gestureUntil, lastRaster + 67);
       const k = scale / painted.scale;
       world.style.transform = `translate(${ox}px,${oy}px) scale(${k})`;
       const dx = ox - painted.ox*k, dy = oy - painted.oy*k;
@@ -745,8 +746,15 @@ export function cityMap(
       return;
     }
     previewUntil = 0;
-    map.classList.remove('camera-moving');
-    queueCaptions();
+    // Repainting under a held gesture must not toggle every caption and
+    // resident hit target, then remeasure them all on the next pointer event.
+    if (refreshing && gestureUntil > performance.now()) {
+      fringe.style.visibility = 'hidden';
+    } else {
+      gestureUntil = 0;
+      map.classList.remove('camera-moving');
+      queueCaptions();
+    }
     // Paint the outer islands once per viewport. The zoomed town covers this layer.
     const key = classic ? [w, h, ctx.prefs.daylight, Math.floor(Date.now()/60000),currentWeather()].join('/') : '';
     if (classic && key !== backdrop) {
@@ -2210,11 +2218,13 @@ export function cityMap(
     }
     frame = requestAnimationFrame(render);
     // Continue the model behind a building, but never render a hidden city.
-    if (map.hidden) previewUntil = 0;
-    const moving = previewUntil > performance.now();
+    if (map.hidden) previewUntil = gestureUntil = 0;
+    const wall = performance.now();
+    const moving = previewUntil > wall;
+    const settling = gestureUntil > 0 && gestureUntil <= wall;
     const draw = !map.hidden && !moving;
-    if (document.hidden || !due(now, quiet.checked ? 1000 / 300 : !map.hidden ? 30 : 1000 / 75, !moving && (dirty || !!previewUntil))) return;
-    if (draw && map.classList.contains('camera-moving')) camera();
+    if (document.hidden || !due(now, quiet.checked ? 1000 / 300 : !map.hidden ? 30 : 1000 / 75, !moving && (dirty || !!previewUntil || settling))) return;
+    if (draw && map.classList.contains('camera-moving')) camera(false,0,true);
     const ambient = cityAmbient(ctx.prefs.daylight);
     const sunlight=surfaceLight(ambient.solar);
     const vehicleLight=fleetLight(ambient.solar);

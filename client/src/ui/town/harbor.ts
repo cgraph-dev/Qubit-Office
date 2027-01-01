@@ -62,7 +62,7 @@ import { zooAnnex } from './zoo';
 import { eastLots, eastYards, eastBacks } from './eastLots';
 import { groundTiles } from './groundTiles';
 import { serviceLots } from './serviceDoors';
-import { trainAt, railLines } from './railSchedule';
+import { trainAt, railLines, stationCrossing } from './railSchedule';
 import { railCar } from './rollingStock';
 import { frontageStop, zooTour } from './excursions';
 import { courtyards, birdSeats } from './courtyards';
@@ -978,9 +978,12 @@ function* buildHarbor() {
       const rail = railLines[line];
       c.save();
       for(const platform of platforms[line]){
+        const {deck,sign,top,depth}=platform;
+        if(!visible(deck.left-1,Math.min(top,sign.y)-1,deck.right+1,Math.max(top+depth,platform.foot.y)+2))continue;
         drawPlatform(c,platform,train.stopped && train.index+rail.origin===platform.x);
       }
-      if (line===0) stationDeck(c,t);
+      const {x:crossing,track}=stationCrossing;
+      if (line===0 && visible(crossing-11,track-9,crossing+11,track+9)) stationDeck(c,t);
       c.beginPath();
       const [ax, ay] = portals[(i - fleetSizes.length) * 2],
         [bx, by] = portals[(i - fleetSizes.length) * 2 + 1];
@@ -996,6 +999,8 @@ function* buildHarbor() {
         const {x:cx,y:cy}=path[u];
         if (Math.hypot(cx-ax,cy-ay)<38) occupied |= 1 << (line*2);
         if (Math.hypot(cx-bx,cy-by)<38) occupied |= 2 << (line*2);
+        // Portal occupancy is independent of whether the coach is visible.
+        if(!visible(cx-38,cy-52,cx+38,cy+38))continue;
         railCar(c, path, u, j, ay === by, train.opening, j === 0 ? passengers[line] : 0, train.dir);
       }
       // Fade the carriage into the bore before the masonry occludes it.
