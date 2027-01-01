@@ -75,7 +75,7 @@ import { traffic } from './yielding';
 import { orchard, alpineLife, gondolas } from "./ridgeWildlife";
 import { cascade, springSite } from './highlands';
 import { drivingLine } from './driving';
-import { cityWidth, cityHeight, coveSeats, marinaExit, northAlignment, hotelCrossingX, crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, eastQuay, fleetSizes, tunnel, portals, railLanes, vehicleLanes } from './geography';
+import { cityWidth, cityHeight, coveSeats, marinaExit, northAlignment, hotelCrossingX, crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, estatePier, beachPier, boardwalks, lighthouseSeat, quayStops, eastQuay, fleetSizes, tunnel, portals, railLanes, vehicleLanes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -882,12 +882,17 @@ function* buildHarbor(preview?:ImageBitmap, persist=false, streets?:ImageBitmap)
     land?.disposeForest();
   }
   const paintShore=shorelinePainter();
-  // Cut only the market inlet out of the preview so its baked shadows
+  // Cut the market and fishing inlets out of the preview so baked shadows
   // cannot bleed into open water underneath the native piling sprites.
   const west=marinaExit.x-16,top=eastQuay.upper-16;
   const span=eastQuay.x+16-west,depth=fairway.north+32-top;
   const basin=new Path2D();
   basin.rect(2*west,2*top,2*span,2*depth);
+  // The west bank of the estate is wholly on the coast tile. Stop before
+  // its eastern garden joins the delta and before the southern footpath.
+  const [pierX,pierY,,pierEnd]=estatePier;
+  const fishingWest=pierX-128,fishingEast=pierX+112;
+  basin.rect(2*fishingWest,2*(pierY-48),2*(fishingEast-fishingWest),2*(pierEnd-pierY+48));
   const outsideBasin=new Path2D(basin);
   outsideBasin.rect(-2*margin.side,-2*margin.north,atlasWidth/atlasScale,atlasHeight/atlasScale);
   let bank:HTMLCanvasElement|undefined;
@@ -898,13 +903,15 @@ function* buildHarbor(preview?:ImageBitmap, persist=false, streets?:ImageBitmap)
       if(!core && preview){
         const market=m.e+2*west*m.a<ctx.canvas.width && m.e+2*(west+span)*m.a>0 &&
           m.f+2*top*m.d<ctx.canvas.height && m.f+2*(top+depth)*m.d>0;
+        const fishing=m.e+2*fishingWest*m.a<ctx.canvas.width && m.e+2*fishingEast*m.a>0 &&
+          m.f+2*(pierY-48)*m.d<ctx.canvas.height && m.f+2*pierEnd*m.d>0;
         ctx.save();
-        if(market)ctx.clip(outsideBasin,'evenodd');
+        if(market || fishing)ctx.clip(outsideBasin,'evenodd');
         ctx.drawImage(preview,-2*margin.side,-2*margin.north,atlasWidth/atlasScale,atlasHeight/atlasScale);
         detail.paint(ctx);
         ctx.restore();
-        if(market){
-          if(!bank){
+        if(market || fishing){
+          if(market && !bank){
             bank=document.createElement('canvas');
             bank.width=span*3;bank.height=depth*3;
             const b=bank.getContext('2d')!;
@@ -915,7 +922,7 @@ function* buildHarbor(preview?:ImageBitmap, persist=false, streets?:ImageBitmap)
           ctx.clip(basin);
           paintShore(ctx);
           ctx.imageSmoothingEnabled=m.a<1.5;
-          ctx.drawImage(bank,2*west,2*top,2*span,2*depth);
+          if(market && bank)ctx.drawImage(bank,2*west,2*top,2*span,2*depth);
           ctx.restore();
         }
       }
