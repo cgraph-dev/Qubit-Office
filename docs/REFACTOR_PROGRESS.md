@@ -2512,3 +2512,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Speech, laughter and crying
 - 63ade992 draws the mouth after fringe and facial hair, lights both laugh frames and positions the wiping hand below the lens. Compared 88 portraits per sheet via scripts/face-sheet.ts --expressions. Inspected Cry in the live editor. Local evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioExpressions (before.png, after.png, aftercry.png).
 - The new profile tear check found a sleeve overlap. Shifted the shoulder and verified both profiles. All 79 art tests passed after corrections. The other four focused files passed 46 tests in the batch. Type checks and client build passed. Editor eye cards show the open eye while the main preview cries. No release matrix.
+
+### Jaw and eyewear correction
+- 6c86aec4 adds a chin below the lips, narrows the inner rim, adjusts the fringe dye and shapes the two reported facial hair combinations. scripts/face-sheet.ts now includes the entire character. Compared both reported combinations in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioExpressions (fullbefore-pair.png and fullafter-pair.png).
+- 125 focused tests and type checks passed. After final mouth adjustments the 79 art tests, client build and 11,460-frame outfit check passed again. Fine facial details remain small at native resolution.
