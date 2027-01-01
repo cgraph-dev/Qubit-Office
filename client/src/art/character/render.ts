@@ -718,7 +718,7 @@ function drawHead(dc:Dc, facingRight=false){
 function drawMouth(dc:Dc,x:number,y:number,side:boolean){
   const {b,p,a,r}=dc;
   const u=x+(side?2:6),v=y+13;
-  const lip=mix(p.skin.dd,a.look==='f'?'#a4334f':'#722e37',.72);
+  const lip=mix(p.skin.dd,a.look==='f'?'#8b2645':'#541f32',.69);
   const shadow=mix(lip,'#2c142b',.64);
   const pal={d:shadow,o:p.mouthOpen,t:'#dd7980',s:'#a44755',l:lip};
   if(a.facialHair && a.facialHair!=='none'){
@@ -743,7 +743,7 @@ function drawMouth(dc:Dc,x:number,y:number,side:boolean){
       // Relaxed closed smile, with a warm lower lip, clear of the nose.
       b.set(u+(side?1:2),v,mix(lip,p.skin.base,.24));
       if(!side)b.set(u-1,v,mix(lip,p.skin.base,.53));
-      b.set(u,v+1,mix(p.skin.base,'#ffb298',.46));
+      b.set(u,v+1,mix(p.skin.base,'#ffb298',.31));
     }
   }
 }
@@ -770,7 +770,7 @@ function drawExpression(dc:Dc){
   const side=r.view==='side',x=HX+r.lean,y=HY+r.ub+r.hd;
   drawMouth(dc,x,y,side);
   const ink=mix(p.hair.dd,'#241a31',.82);
-  const brow=mix(p.hair.dk,p.skin.base,.38);
+  const brow=mix(p.hair.dk,p.skin.base,.52);
   const n=finish(a.eyeStyle);
   const framed=a.accessory==='glasses';
   const sad=r.mouth==='frown';
@@ -780,6 +780,8 @@ function drawExpression(dc:Dc){
   // Re-establish the nose and upper cheek after the fringe. A narrow
   // highlight stays between the eyes, above the moustache and mouth.
   if(!side){
+    // Leave two skin columns between the eyes, even with swept fringes.
+    b.rect(x+6,y+8,2,3,p.skin.base);
     b.set(x+6,y+11,mix(p.skin.base,'#ffe7c0',.18));
     b.set(x+7,y+11,mix(p.skin.dk,p.skin.base,.22));
   }
@@ -808,9 +810,9 @@ function drawExpression(dc:Dc){
     else{
       b.set(u,y+9,ink);
       b.set(u+dir,y+9,mix(ink,p.skin.base,.23));
-      b.set(u-dir,y+9,mix(ink,p.skin.base,.42));
-      b.set(u-dir,y+10,mix(p.skin.lt,'#ffe9d5',.25));
-      b.set(u+dir,y+10,mix(p.skin.lt,'#fff4de',.65));
+      b.set(u-dir,y+9,mix(ink,p.skin.base,.81));
+      b.set(u-dir,y+10,mix(p.skin.lt,'#ffefd9',.64));
+      b.set(u+dir,y+10,mix(p.skin.lt,'#fff4de',.9));
       b.set(u,y+10,'#1d1826');
       b.set(u+dir,y+11,mix(a.eyes,ink,.56));
     }
@@ -920,15 +922,15 @@ const cups=[
   ['.hhh.','hgggd','gDhDg','maagd','.mgm.','..d..'],
 ];
 const pendants=[
-  ['..g..','.gha.','..m..'],
-  ['..g..','..a..','..g..','.hah.','..m..'],
-  ['..g..','.hah.','haDah','.mam.','..d..'],
-  ['..h..','.g.g.','g...g','g...g','.ggg.'],
-  ['..g..','..m..','..h..','.hah.','.aam.','..d..'],
-  ['..h..','.ggg.','ha.ah','m...m'],
-  ['..g..','.aaa.','..g..','ghDhg','..g..'],
+  ['..g..','..h..','..a..'],
+  ['..g..','..m..','..h..','.gaa.','..m..'],
+  ['..g..','..h..','.hDa.','..m..'],
+  ['..h..','.g.g.','g..g.','.gg..'],
+  ['..g..','..m..','..h..','.haa.','.aam.','..d..'],
+  ['..h..','.ggg.','.h.a.','..m..'],
+  ['..g..','..a..','..g..','ghDhg','..g..'],
   ['..g..','.hah.','..m..','.g.g.','.a.a.','.h.h.'],
-  ['..h..','g...g','haDah','.dad.','..g..','..a..'],
+  ['..h..','..g..','.aDa.','.dad.','..g..'],
 ];
 // Each crown has a distinct cut. The lowest seam ends above the brow.
 const crowns=[
@@ -984,7 +986,7 @@ function earwear(dc:Dc,n:number){
       for(const u of [x+1,x+12])b.rect(u,y+4,1,5,it.dk);
     }
     // Attach the yokes to the band. Keep the inner shell outside the cheek.
-    const sockets=side?[7]:[1,12];
+    const sockets=side?[8]:[1,12];
     for(const u of sockets){
       const outward=u===1?-1:1;
       const hinge=x+u;
@@ -997,7 +999,10 @@ function earwear(dc:Dc,n:number){
       for(const [row,line] of shell.entries()){
         for(let i=0;i<line.length;i++){
           const key=line[i] as keyof typeof pal;
-          if(pal[key])b.set(hinge+outward*i,y+8+row,pal[key]);
+          if(!pal[key])continue;
+          // Foreshorten the outward face of the cup in front/rear view.
+          const offset=side?i:Math.min(i,3);
+          b.set(hinge+outward*offset,y+8+row,pal[key]);
         }
       }
       if(n===4||n===7){
@@ -1012,12 +1017,16 @@ function earwear(dc:Dc,n:number){
       const outward=u===0?-1:1;
       for(const [row,line] of pendant.entries()){
         const swing=row>=3?dc.sway:0;
-        const cx=x+u+(row>0?outward:0)+swing;
+        const radius=line[0]!=='.'||line[4]!=='.'?2:line[1]!=='.'||line[3]!=='.'?1:0;
+        const cx=x+u+outward*Math.max(radius,(row>0?1:0)+swing*outward);
         for(let i=0;i<line.length;i++){
           const key=line[i] as keyof typeof pal;
           if(!pal[key])continue;
-          b.set(cx+i-2,y+13+row,pal.d);
-          b.set(cx+i-2,y+12+row,pal[key]);
+          // Only the stud meets the lobe. The drop stays outside the jaw,
+          // including the inward half of its swing.
+          const px=cx+i-2;
+          b.set(px,y+13+row,pal.d);
+          b.set(px,y+12+row,pal[key]);
         }
       }
       if(dc.spark&&pendant.length>3)b.set(x+u,y+12,'#fff7dd');
@@ -1095,7 +1104,7 @@ function drawAccessory(dc: Dc): void {
   switch (a.accessory) {
     case 'glasses': {
       if(v==='up'){put(0,10,it.dk);put(13,10,it.dk);break}
-      const rim=mix(it.base,'#161225',.67);
+      const rim=mix(it.base,'#161225',.55);
       const metal=edition===3||edition===7?'#ffc766':it.lt;
       const pal={d:rim,m:mix(rim,it.base,.4),a:it.base,g:'#ffce73',h:dc.spark?mix(it.hi,'#fff6dc',.38):it.hi};
       for(const mid of v==='down'?[4,9]:[3]){
@@ -1116,7 +1125,7 @@ function drawAccessory(dc: Dc): void {
         if(edition===1||edition===5)b.rect(ox+5,oy+9,3,1,it.base);
       }else{
         for(const i of [1,12])put(i,10,it.base);
-        for(const i of [6,7])put(i,9,rim);
+        for(const i of [6,7])put(i,8,i===6?metal:rim);
       }
       break;
     }

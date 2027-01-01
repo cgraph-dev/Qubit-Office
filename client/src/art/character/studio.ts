@@ -159,7 +159,7 @@ export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:nu
   if(!rows)return;
   const light=mix(iris,'#a4e6ff',.34);
   const ink=mix(iris,'#110e21',.91);
-  const palette:Record<string,string>={b:mix(hair.dk,skin.base,.42),d:ink,i:iris,c:light,h:mix(skin.lt,'#fff5dc',.72),w:mix(skin.lt,'#fff3de',.44)};
+  const palette:Record<string,string>={b:mix(hair.dk,skin.base,.55),d:ink,i:iris,c:light,h:mix(skin.lt,'#fff5dc',.72),w:mix(skin.lt,'#fff3de',.62)};
   for(let i=0;i<4;i++){
     const u=x+dir*(i-1);
     const height=sad?'332.'[i]:brows[n-1][i];
@@ -182,13 +182,20 @@ export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:nu
     const wide=name==='bold'||name==='round';
     const shadow=mix(iris,ink,.84);
     b.set(x,y,ink);
-    b.set(x+dir,y,outer==='d'||wide?ink:shadow);
-    b.set(x-dir,y,inner==='h'?palette.h:inner==='w'?palette.w:inner==='d'?shadow:palette[inner]);
+    // A three-pixel eye has room for a warm sclera, pupil and either
+    // an outer lash or a glint. Avoid filling all three with dark ink.
+    const lash=sleepy || name==='sharp' || outer==='d';
+    b.set(x+dir,y,lash?shadow:outer==='c'?light:palette.h);
+    b.set(x-dir,y,inner==='h'?palette.h:palette.w);
     b.set(x,y+1,iris);
     if(wide||outer==='c')b.set(x+dir,y+1,rows[2][2]==='d'?shadow:light);
     if(!sleepy){
       b.set(x,y-1,rows[0][1]==='b'?shadow:ink);
-      if(name==='round'||name==='soft')b.set(x+dir,y-1,mix(light,'#fff6ee',.46));
+      if(name==='round'||name==='soft')b.set(x+dir,y-1,shadow);
+      if(name==='bold'){
+        b.set(x-dir,y-1,mix(skin.base,ink,.24));
+        b.set(x+dir,y,outer==='d'?palette.w:palette.h);
+      }
     }
     // In profile the far corner is foreshortened towards the nose.
     if(profile&&name==='sharp'&&!framed)b.set(x+dir*2,y-1,skin.dk);
@@ -534,7 +541,7 @@ const cheekMarks:Record<string,string[][]> = {
   ],
   star:[
     ['..a.','aha','a.'],['.ha.','aha','d.'],['...h','.ha','.h'],['.h.h','aha','h.'],
-    ['h.h.','hah','a.'],['ah..','hah','ha'],['.h.a','ahh','h.'],['a.ha','hhh','a.'],
+    ['h.h.','hah','a.'],['ah..','hah','ha'],['.h.a','ahh','h.'],['.ha.','aha','.a'],
   ],
 };
 const pigments=['#db384b','#eb7136','#8545b2','#ffbd56','#d42a79','#ff844a','#297bc2','#fcba61'];
@@ -553,10 +560,11 @@ export function cheekArt(b:PixelBuf,name:string,n:number,x:number,y:number,view:
     :name==='scar'?mix(skin.dd,'#ac434d',.5)
     :name==='blush'?mix('#e75158',tone,.28):tone;
   const pal:Record<string,string>={
-    a:mix(skin.base,base,name==='blush'?.58:.88),
+    a:mix(skin.base,base,name==='blush'?.46:name==='star'?.73:.8),
     h:name==='freckles'?mix(skin.lt,'#f59655',.42)
       :name==='blush'?mix(skin.lt,base,.31)
-      :mix(name==='scar'?skin.lt:tone,'#fff7cd',name==='scar'?.38:.86),
+      :name==='star'?mix(tone,'#fff7cd',.75)
+      :mix(skin.lt,name==='scar'?'#fff7cd':tone,.48),
     d:mix(base,'#301633',.56),
   };
   for(const sign of [-1,1]){

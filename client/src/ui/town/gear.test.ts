@@ -3,7 +3,7 @@ import { equipment,readGear,recallGear } from './gear';
 import { cityAppearance } from './cityAppearance';
 import { renderCharacter,studioSample } from '../../art/character/render';
 import { editorOptions } from '../../art/character/appearance';
-import { eyeStyles, parseAppearanceParts } from '../../../../shared/appearance';
+import { ACCESSORIES, eyeStyles, parseAppearanceParts } from '../../../../shared/appearance';
 
 it('restores valid gear, isolates dyes and rejects invalid equipment',()=>{
   expect(equipment).toHaveLength(25);
@@ -234,6 +234,27 @@ it('keeps a dark connected pupil for every style even with white iris dye',()=>{
     for(const x of dir==='down'?[9,14]:[dir==='left'?8:15]){
       expect(dark(x,11),eyeStyle).toBe(true);
       expect(dark(x,10)||dark(x-1,11)||dark(x+1,11),eyeStyle).toBe(true);
+    }
+  }
+});
+
+it('keeps the nose bridge clear below every optical frame and fringe',()=>{
+  const base=cityAppearance(42,{parts:{hairStyle:'curly_4',skin:'#784731',eyeStyle:'bold_4',facialHair:'none'}});
+  for(const accessory of ACCESSORIES.filter(value=>value.startsWith('glasses'))){
+    const {buf}=renderCharacter({appearance:{...base,accessory},dir:'down',pose:'stand',frame:0});
+    for(const x of [11,12])for(const y of [11,12]){
+      expect(Array.from(buf.crop(x,y,1,1).data),accessory).toEqual([120,71,49,255]);
+    }
+  }
+});
+
+it('keeps earring drops outside both cheeks as the character walks',()=>{
+  const base=cityAppearance(42,{parts:{hairStyle:'buzz',accessory:'none',skinDetail:'star_8'}});
+  for(const frame of [0,1,2,3,4,5,6,7]){
+    const face=(appearance:typeof base)=>renderCharacter({appearance,dir:'down',pose:'walk',frame}).buf.crop(7,10,10,8).data;
+    const bare=face(base);
+    for(const accessory of ACCESSORIES.filter(value=>value.startsWith('earrings'))){
+      expect(face({...base,accessory}),accessory).toEqual(bare);
     }
   }
 });
