@@ -111,39 +111,55 @@ export function coiffure(b:PixelBuf,name:string,n:number,x:number,y:number,h:Ram
 }
 // Fixed iris and pupil anchors leave space for the lid and the reflected
 // sky. Read from the nose towards the temple, mirrored on the other eye.
-const eyes:Record<string,string[]>={
-  soft:['..bd','wdh.','.ic.'],
-  sharp:['.bdd','.dh.','.i..'],
-  round:['.dd.','wdhd','wic.'],
-  sleepy:['....','dddb','.ic.'],
-  bold:['dddd','wdhd','.iid'],
+// One half of the face, read from nose to temple. Each style owns its
+// lid, sclera and lower rim together, so lashes cannot erase the pupil.
+// Columns 0..2 are always visible through the clear glasses.
+const eyes:Record<string,string[][]>={
+  soft:[
+    ['.bb.','wdh.','.ic.'],['..bd','wdh.','wic.'],['bb..','hdw.','.i..'],['.bbb','wdh.','wiw.'],
+    ['.bd.','hdc.','wi..'],['..db','wdhd','.iw.'],['.bb.','cdh.','wicb'],['bbbd','hdw.','.ic.'],
+  ],
+  sharp:[
+    ['..dd','.dhd','wi..'],['...d','wdhd','.ib.'],['.bdd','hdc.','.i..'],['..bd','cdhd','wi..'],
+    ['.bd.','wdhd','.id.'],['..dd','hdwd','.ic.'],['...b','cdhd','wid.'],['.ddd','wdcd','.iw.'],
+  ],
+  round:[
+    ['.dd.','wdhd','wic.'],['.dd.','hdwd','.icd'],['.db.','hdcd','wiw.'],['bdd.','wdhd','cicb'],
+    ['.dd.','cdhd','wiwd'],['.dbd','hdwd','wic.'],['.dd.','wdcd','hidd'],['bddb','hdcd','wiwb'],
+  ],
+  sleepy:[
+    ['....','dddb','wiw.'],['...b','ddd.','.ic.'],['b...','bdd.','hic.'],['....','ddbd','.iwb'],
+    ['.bb.','wdd.','.ic.'],['...b','bddb','wi..'],['b...','ddd.','ciw.'],['..bb','dddb','.icd'],
+  ],
+  bold:[
+    ['dddd','wdhd','.iid'],['.ddd','hdcd','widd'],['ddb.','cdhd','.iid'],['bddd','hdwd','ciid'],
+    ['ddd.','hdcd','.id.'],['.ddd','wdhd','ciid'],['bddb','cdhd','wiid'],['dddd','hdcd','didd'],
+  ],
 };
-const brows=['.bb.','..bb','bbb.','b..b','.bbb','bb..','b.b.','bbbb'];
-// Edition-specific outer lashes and lower lid. A dot leaves the underlying
-// shape intact. Neither line repaints the selected iris or pupil.
-const lashes=[
-  ['....','....','....'],['...d','....','..b.'],
-  ['w...','....','c...'],['...b','...d','...b'],
-  ['....','..h.','..w.'],['...d','..c.','...c'],
-  ['w...','..c.','c...'],['...b','..c.','...d'],
-];
+// Brow height relative to the pupil. Leave gaps for tapered and split ends.
+const brows=['.22.','..32','23..','2332','.322','22.3','32.2','2222'];
 export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:number,iris:string,hair:Ramp,skin:Ramp,state: "open"|"closed"|"happy"|"half",profile:boolean,framed=false){
-  const rows=eyes[name];
+  const rows=eyes[name]?.[n-1];
   if(!rows)return;
-  const light=mix(iris,['#fcdd9e','#b3ffa6','#aeceff','#fbace1','#7dfbe7','#fea264','#cb92ff','#a2ec5c'][n-1],.23);
+  const light=mix(iris,'#a4e6ff',.38);
   const ink=mix(iris,'#100e28',.8);
-  const palette:Record<string,string>={b:mix(hair.dk,skin.dd,.32),d:ink,i:iris,c:light,h:mix(skin.lt,'#fffaf3',.73),w:mix(skin.lt,'#fff3de',.64)};
+  const palette:Record<string,string>={b:mix(hair.dk,skin.dd,.32),d:ink,i:iris,c:light,h:mix(skin.lt,'#fffaf3',.88),w:mix(skin.lt,'#fff3de',.64)};
   for(let i=0;i<4;i++){
     const u=x+dir*(i-1);
-    if(brows[n-1][i]==='b')b.set(u,y-(framed?3:2),palette.b);
+    const height=brows[n-1][i];
+    if(height!=='.'){
+      const lift=state==='happy'&&i<2?1:0;
+      const top=y-Number(height)-Number(framed)-lift;
+      b.set(u,top,palette.b);
+      if(name==='bold'&&i===1)b.set(u,top-1,palette.b);
+    }
     for(let j=0;j<3;j++){
-      const overlay=lashes[n-1][j][i];
-      const key=overlay==='.'?rows[j][i]:overlay;
+      const key=rows[j][i];
       b.set(u,y+j-1,state==='open'&&key!=='.'?palette[key]:skin.base);
     }
   }
   if(state==='open'){
-    if(!profile&&(name==='sharp'||name==='bold'))b.set(x+dir*3,y-1,ink);
+    if(!profile&&!framed&&name==='sharp')b.set(x+dir*3,y-1,ink);
     return;
   }
   if(state==='half'){
@@ -290,72 +306,63 @@ export function waistDetail(b:PixelBuf,name:string,n:number,x:number,y:number,p:
     }
   }
 }
-// A half-profile follows the jaw from the outer cheek to the chin.
-// Negative offsets tuck the tips under the lip. Leave the mouth readable.
-const whiskers = [
-  ['....ah','...d..'],['..ahaa','..d...'],['...haa','..ad..','..d...'],
-  ['.h..aa','.adha.'],['....ha','....d.'],['..h.aa','..aad.'],
-  ['.hhaaa','.d....'],['...haa','...a..','...d..'],['..g.aa','..dah.'],['h..haa','dad...']
-];
-const jaws=['012221','012233','001234','122222','000123','012321','123332','011111','122343','012344'];
+// Six columns from sideburn to chin. Each cut has its own negative
+// space around the mouth. In profile the final column meets the near lip.
+const facialCuts:Record<string,string[][]>={
+  stubble:[
+    ['s.s...','.s.s..','..s.s.'],['s.....','ss....','..s.s.'],
+    ['...sss','..s.s.','...s.s'],['ss....','.ss...','..ssss'],
+    ['....ss','....s.','....ss'],['s.s.s.','.s.s..','..s.ss'],
+    ['ss...s','.sss..','..s.s.'],['......','...s..','..ssss'],
+    ['.s.sss','..s...','..ss.s'],['sss.ss','.s.ss.','..ssss'],
+  ],
+  mustache:[
+    ['...aha','..d...'],['..haaa','.ddaa.'],['...haa','...a..','...d..'],
+    ['h..aha','ahha..','.dd...'],['....ah','....d.'],['..hhaa','..dda.','..d...'],
+    ['.ahhaa','d.....'],['...aha','...da.','....d.'],
+    ['.g..ha','.daaa.','..dd..'],['h..haa','ahah..','.dd...','..d...'],
+  ],
+  beard:[
+    ['a.....','.haa..','..aaah','...ddd'],
+    ['ah..aa','.aaa..','.ahaaa','..daad','...ddd'],
+    ['a...ha','.a..a.','..ahaa','...aaa','....aa','.....d'],
+    ['ha....','ahaa..','.aaaaa','.hhaaa','..dddd'],
+    ['....aa','...a..','..aaha','...daa','....dd'],
+    ['a.....','ah....','.aahaa','..aha.','...d..'],
+    ['ah..aa','haa.a.','.aaaha','..haaa','..adda','..d..d'],
+    ['a.....','.a....','..aaaa','..dddd'],
+    ['a...ha','.a.aa.','..aaha','..aagd','...aad','....d.'],
+    ['ah..aa','.aaa..','.ahaaa','..aaah','...aaa','...ddd'],
+  ],
+  goatee:[
+    ['....ha','....a.','....ad','....dd'],
+    ['...aha','...a..','...aha','....dd'],
+    ['......','......','....ha','....aa','.....a','.....d'],
+    ['..hhaa','..d.a.','....aa','...ddd'],
+    ['....hh','......','.....a','.....d'],
+    ['...aha','...d..','....ha','...ada','...d.d'],
+    ['..ahaa','.d....','...aaa','...hah','....dd'],
+    ['......','....a.','...aha','...ddd'],
+    ['....ha','......','....aa','....ag','.....d'],
+    ['.h.aha','.ada..','....ha','....aa','....da','.....d'],
+  ],
+};
 export function whiskerArt(b:PixelBuf,name:string,n:number,x:number,y:number,h:Ramp,skin:Ramp,profile:boolean){
-  const pal={a:h.base,d:h.dd,h:h.lt,g:'#ffd379'};
-  // Project the same half-jaw and moustache onto the visible cheek.
-  // The sideburn is adjacent to the ear, the chin follows the lower lip.
-  if(profile){
-    if(name==='mustache'||name==='goatee'){
-      whiskers[n-1].forEach((row,j)=>{
-        for(let i=0;i<6;i++){
-          const key=row[i];
-          if(key!=='.')b.set(x+6-i,y+12+j,pal[key as keyof typeof pal]);
-        }
-      });
-      if(name==='mustache')return;
-    }
-    const stubble=mix(skin.base,h.dk,.55);
-    for(let i=name==='goatee'?3:0;i<6;i++){
-      const depth=Number(jaws[n-1][i]);
-      const u=x+7-i;
-      if(name==='stubble'){
-        for(let j=0;j<=Math.min(2,depth);j++){
-          if((i+j+n)%3)b.set(u,y+12+j,stubble);
-        }
-        continue;
-      }
-      const top=name==='goatee'||i===5?14:i===0?11:12;
-      const bottom=13+depth;
-      for(let j=top;j<=bottom;j++){
-        b.set(u,y+j,j===bottom?h.dd:i===0?h.dk:(i+j+n)%4===0?h.lt:h.base);
-      }
-      if(n===9&&i===4)b.set(u,y+15,pal.g);
-    }
-    return;
-  }
+  const rows=facialCuts[name]?.[n-1];
+  if(!rows)return;
+  const shade=mix(h.dd,'#211624',.35);
+  const bristle=mix(skin.base,h.dk,.62);
   for(const sign of [-1,1]){
-    const at=(i:number)=>x+(sign<0?i:13-i);
-    if(name==='mustache'||name==='goatee'){
-      whiskers[n-1].forEach((row,j)=>{
-        for(let i=0;i<6;i++)if(row[i]!=='.')b.set(at(i+1),y+12+j,pal[row[i] as keyof typeof pal]);
-      });
-      if(name==='mustache')continue;
-    }
-    for(let i=0;i<6;i++){
-      const depth=Number(jaws[n-1][i]);
-      if(name==='goatee'&&i<3)continue;
-      if(name==='stubble'){
-        for(let j=0;j<=Math.min(2,depth);j++){
-          if(i===5&&j===1)continue;
-          if((i+j+n)%3!==0)b.set(at(i+1),y+12+j,mix(skin.base,h.dk,.36+.11*(j+(n%2))));
-        }
-        continue;
+    const pal:Record<string,string>={a:sign<0?h.base:h.dk,h:sign<0?h.lt:h.base,d:shade,g:'#ffd379',s:bristle};
+    for(let j=0;j<rows.length;j++){
+      for(let i=0;i<6;i++){
+        const key=rows[j][i];
+        if(key==='.')continue;
+        const u=profile?7-i:sign<0?i+1:12-i;
+        b.set(x+u,y+12+j,pal[key]);
       }
-      const top=name==='goatee'?14:i===5?14:12;
-      const bottom=13+depth;
-      for(let j=top;j<=bottom;j++){
-        b.set(at(i+1),y+j,j===bottom?h.dd:(i+j+n)%4===0?h.lt:sign<0?h.base:h.dk);
-      }
-      if(n===9&&i===4)b.set(at(5),y+15,pal.g);
     }
+    if(profile)break;
   }
 }
 

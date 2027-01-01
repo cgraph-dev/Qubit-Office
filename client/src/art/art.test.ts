@@ -2,7 +2,7 @@
 // pisos, paredes, ícones, temas e os desenhos por quadro (com um contexto falso).
 import { describe, expect, it, vi } from 'vitest';
 import {avatarCanvas,characterSprite} from './index';
-import { ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_STYLES } from '../../../shared/appearance';
+import { eyeStyles, ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_STYLES } from '../../../shared/appearance';
 import { FURNITURE, TILE, type Accessory, type Appearance, type Dir, type FloorKind, type FurnitureKind, type HairStyle, type HeldItem, type Pose, type ScreenMode, type TopStyle, type WallPattern } from './api';
 import { appearanceFromSeed, appearanceKey, editorConflict, editorOptions, fitToOptions } from './character/appearance';
 import { HAIR, HEAD_BASE } from './character/hair';
@@ -1035,7 +1035,7 @@ describe('portrait accessory layers', () => {
   it('preserves the full eye aperture under each clear frame for expressions and blinks', () => {
     for(const accessory of ACCESSORIES.filter(v=>v.startsWith('glasses'))){
       for(const dir of ['down','left','right'] as const) for(const blink of [false,true]){
-        const request={dir, blink, pose:'talk' as const, seated:true, frame:0};
+        const request={dir, blink, pose:'stand' as const, seated:true, frame:0};
         const plain=renderCharacter({...request,appearance:base}).buf;
         const worn=renderCharacter({...request,appearance:{...base,accessory}}).buf;
         for(const x of dir==='down'?[9,14]:[dir==='left'?8:15]){
@@ -1048,5 +1048,28 @@ describe('portrait accessory layers', () => {
   it('gives each accessory a distinct editor portrait with the same dye', () => {
     const samples=ACCESSORIES.map(accessory=>digest(studioSample({...base,accessory},'accessory').data));
     expect(new Set(samples).size).toBe(ACCESSORIES.length);
+  });
+});
+
+describe('facial feature catalogue', () => {
+  const base=appearanceFromSeed(42,{parts:{hairStyle:'buzz',accessory:'none',eyes:'#29557f',hair:'#483044',skin:'#d29874'}});
+  it('distinguishes every eye and facial hair option in the editor with fixed dyes', () => {
+    for(const [key,items] of [['eyeStyle',eyeStyles],['facialHair',FACIAL_HAIR]] as const){
+      const ids=new Set<string>();
+      for(const value of items){
+        const id=digest(studioSample({...base,[key]:value},key).data);
+        expect(ids.has(id),value).toBe(false);
+        ids.add(id);
+      }
+    }
+  });
+  it('preserves both open irises and clears them on blink under the glasses', () => {
+    for(const eyeStyle of eyeStyles){
+      const appearance={...base,eyeStyle,accessory:'glasses_1' as const};
+      for(const blink of [true,false]){
+        const {buf}=renderCharacter({appearance,pose:'stand',dir:'down',frame:0,seated:true,blink});
+        for(const x of [9,14])expect(countColor(buf.crop(x,18,1,1),base.eyes),eyeStyle).toBe(blink?0:1);
+      }
+    }
   });
 });
