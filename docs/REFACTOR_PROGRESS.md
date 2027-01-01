@@ -2443,3 +2443,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - 9f36123d and 18c22bd7 keep brows stable through blinks and reflections on clear frames. The first regression run exposed a protruding profile lash on sharp and bold eyes. After the fix, 95 checks passed across four focused files including front and both profile views across the eye catalogue. Client build and typecheck passed.
 - 50f06584 traces street coverage directly from RGBA and uses running sums for the two curb filters. Focused fixtures cover coverage thresholds, tile edges, holes, diagonal contacts and numerical agreement with the previous smoothing.
 - Inspected the sprite sheet and Chrome editor under ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioLids. A local Chrome demo with 60 mock sessions reached visible map readiness in 2.682 s cold and 1.986 and 1.734 s on reload. No page errors were logged. The sample does not isolate the effect of the street change or establish frame rate.
+
+### 2027-01-01 — Hair silhouettes and movement
+
+- e3f2f783 gives the 40 studio cuts ownership of both hair layers. Loose hair follows the shoulder line from behind and tied hair trails the stride. Caps and beanies leave the selected cut visible below their edges. Existing outfit compatibility rules still apply.
+- Inspected before.png and after.png from scripts/hair-sheet.ts in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioHair. Each cut appears facing front, left and away, running right, wearing a cap and seated in a beanie. The sheet includes combinations restricted in the normal editor to check rendering fallback.
+- Client build, typecheck and 77 focused checks passed. Chrome checked eight tabs and selected four cuts without page errors. Inspected long_1.png in the same folder. Coverage does not establish every outfit combination or frame rate.
