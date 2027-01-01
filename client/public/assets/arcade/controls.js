@@ -282,9 +282,9 @@ function finishNotice(card) {
   activeNotices.delete(card);
 }
 function announce(card) {
-  // Routine updates retain the native toast animation. Reserve the extra
-  // canvas and continuous layout polling for actionable alerts on the map.
-  if (card.matches('.ui-toast:not([role=alert])') && document.querySelector('dialog.town.overview[open]')) return;
+  // The map uses a compositor-driven alert glint. Avoid starting another
+  // canvas loop and reading card geometry on every city notification.
+  if (card.matches('.ui-toast') && document.querySelector('dialog.town.overview[open]')) return;
   if (!canPlay(card) || !card.offsetWidth || !customElements.get('aura-toast')) return;
   const current = activeNotices.get(card);
   if (current) {
@@ -530,7 +530,9 @@ function lightControl(el) {
 function cueHover(event) {
   if (event.pointerType === 'touch' || !(event.target instanceof Element)) return;
   const el = event.target.closest(hoverTargets);
-  if (!el || el.contains(event.relatedTarget) || !canPlay(el)) return;
+  // Dragging a map across an agent, or across the adjacent activity rail,
+  // must not start a new hover canvas or measure the moving hit target.
+  if (!el || event.buttons || el.closest('.town-map') || el.contains(event.relatedTarget) || !canPlay(el)) return;
   endHover();
   if (event.type === 'pointerover' || event.type === 'focusin')
     hoverTimer = setTimeout(() => lightControl(el), 95);

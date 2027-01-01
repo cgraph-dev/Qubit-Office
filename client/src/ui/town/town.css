@@ -1409,3 +1409,24 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
 }
 .town .stadium-picker button.aim { outline:2px solid #ffce75; outline-offset:-3px; }
 .town .stadium-picker button[aria-pressed=true] { background:#50f6cb; color:#081c30; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-root:has(> .town.overview[open]) .ui-toast--alert::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, #ffae47, #fff5c4, #ffae47);
+    transform-origin: left;
+    animation: town-notice-flash 700ms ease-out both;
+  }
+}
+@keyframes town-notice-flash {
+  from { transform: scaleX(.04); opacity: 1 }
+  to { transform: scaleX(1); opacity: .25 }
+}
+.ui-root:has(> .town.overview[open]) .city-team {
+  backdrop-filter: none;
+  background: linear-gradient(145deg,#172e42,#211a36 58%,#301b3d);
+}

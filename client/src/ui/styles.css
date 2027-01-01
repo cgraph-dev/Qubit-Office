@@ -1940,7 +1940,12 @@
   font-weight: 600;
 }
 
+/* Keep the bottom anchored without measuring every arriving row. The
+   single list keeps its normal DOM, keyboard and screen-reader order. */
 .ui-feed__scroll {
+  display: flex;
+  flex-direction: column-reverse;
+  overflow-anchor: none;
   contain: layout paint;
   flex: 1;
   min-height: 0;
@@ -1949,6 +1954,11 @@
   padding: 4px 4px 6px;
   scrollbar-width: thin;
   scrollbar-color: rgba(160, 176, 210, 0.25) transparent;
+}
+
+.ui-feed__list, .ui-feed__empty {
+  flex: none;
+  margin-bottom: auto;
 }
 
 .ui-feed__empty {

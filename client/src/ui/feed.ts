@@ -25,8 +25,6 @@ export class FeedPanel implements UiComponent {
   private hovering = false;
   private lastOpen?: boolean;
   private scrolledUp = false;
-  private historyDirty = false;
-  private scrollQueued = false;
   private newPill: HTMLButtonElement;
   private ticker: HTMLElement;
   private toggleBtn: HTMLButtonElement;
@@ -52,7 +50,8 @@ export class FeedPanel implements UiComponent {
     this.toggleBtn = h('button', { class: 'ui-icon-btn ui-icon-btn--sm', type: 'button', on: { click: () => ctx.togglePanel('feed') } });
     const scroller = h('div', { class: 'ui-feed__scroll' }, this.list, this.empty);
     scroller.addEventListener('scroll', () => {
-      this.scrolledUp = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 24;
+      // The scrollport starts at the bottom. Rows remain chronological.
+      this.scrolledUp = scroller.scrollTop < -24;
       if (!this.scrolledUp && !this.hovering && this.pending.length) this.flushSoon();
     });
     this.el = h(
@@ -71,7 +70,7 @@ export class FeedPanel implements UiComponent {
     scroller.addEventListener('mouseenter', () => (this.hovering = true));
     scroller.addEventListener('mouseleave', () => {
       this.hovering = false;
-      this.flushSoon();
+      if (!this.scrolledUp && this.pending.length) this.flushSoon();
     });
 
     ctx.store.on('feed', (fresh) => {
@@ -111,6 +110,10 @@ export class FeedPanel implements UiComponent {
       }
     }
     const open = this.ctx.isPanelOpen('feed');
+    if (!open && this.scrolledUp) {
+      this.scrolledUp = false;
+      this.list.parentElement!.scrollTop = 0;
+    }
     const paused = this.hovering || this.scrolledUp;
     const flushed = this.pending.length > 0 && (!paused || !open);
     if (flushed) this.flush(open);
@@ -152,7 +155,6 @@ export class FeedPanel implements UiComponent {
     // Contas podem ter mudado de cor/nome (ou o filtro mudou): atualiza as linhas visíveis.
     if (open && !flushed) {
       this.rows.sync(visible);
-      if (this.historyDirty) this.scrollLatest();
     }
   }
 
@@ -193,23 +195,8 @@ export class FeedPanel implements UiComponent {
     this.pruneMeta();
     // Keep the ticker and retained history live while collapsed. Reconcile
     // once on close (including a paused list) and again when reopened.
-    if (!open && this.lastOpen === false) {
-      this.historyDirty = true;
-      return;
-    }
+    if (!open && this.lastOpen === false) return;
     this.rows.sync(this.ctx.prefs.hiddenAccounts.length ? this.items.filter((f) => this.visible(f)) : this.items);
-    this.scrollLatest();
-  }
-
-  private scrollLatest(): void {
-    this.historyDirty = false;
-    if (this.scrollQueued) return;
-    this.scrollQueued = true;
-    const scroller = this.list.parentElement!;
-    requestAnimationFrame(() => {
-      this.scrollQueued = false;
-      scroller.scrollTop = scroller.scrollHeight;
-    });
   }
 
   private flushSoon(): void {
@@ -220,6 +207,7 @@ export class FeedPanel implements UiComponent {
   private resume(): void {
     this.hovering = false;
     this.scrolledUp = false;
+    this.list.parentElement!.scrollTop = 0;
     this.flush();
     this.ctx.invalidate();
   }

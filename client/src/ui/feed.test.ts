@@ -4,6 +4,7 @@ import { setLocale } from '../../../shared/i18n';
 import type { SocialEvent } from '../world/api';
 import type { UiContext } from './context';
 import { FeedPanel } from './feed';
+import { Toasts } from './toasts';
 
 /** Elementos mínimos para exercitar o painel no ambiente Node, sem canvas nem animações. */
 class Element {
@@ -39,6 +40,7 @@ class Element {
   removeAttribute(name: string): void { this.attrs.delete(name); }
   addEventListener(name: string, cb: () => void): void { this.handlers.set(name, [...(this.handlers.get(name) ?? []), cb]); }
   fire(name: string): void { this.handlers.get(name)?.forEach((cb) => cb()); }
+  prepend(child: Element) { this.insertBefore(child, this.firstChild); }
   append(...children: Element[]): void { for (const child of children) this.insertBefore(child, null); }
   insertBefore(child: Element, cursor: Element | null): void {
     child.remove();
@@ -101,16 +103,17 @@ describe('FeedPanel pausado', () => {
   it('only wakes the UI on return to the bottom if events are waiting', () => {
     const a = agent('A');
     const p = panel([item('old', a)], [a]);
-    p.scroller.scrollTop = 900;
-    p.scroller.fire('scroll');
-    expect(p.invalidate).not.toHaveBeenCalled();
     p.scroller.scrollTop = 0;
     p.scroller.fire('scroll');
+    expect(p.invalidate).not.toHaveBeenCalled();
+    p.scroller.scrollTop = -900;
+    p.scroller.fire('scroll');
+    p.scroller.fire('mouseleave');
     p.receive([item('new', a)]);
     p.view.render();
     expect(p.list.children).toHaveLength(1);
     vi.mocked(p.invalidate).mockClear();
-    p.scroller.scrollTop = 900;
+    p.scroller.scrollTop = 0;
     p.scroller.fire('scroll');
     expect(p.invalidate).toHaveBeenCalledOnce();
     p.view.render();
@@ -122,7 +125,7 @@ describe('FeedPanel pausado', () => {
     const hidden = agent('oculto', '.claude-2');
     const old = item('antes', shown);
     const p = panel([old], [shown, hidden]);
-    p.scroller.scrollTop = 0;
+    p.scroller.scrollTop = -900;
     p.scroller.fire('scroll');
     const fresh = Array.from({ length: 120 }, (_, i) => item(`novo-${i}`, i < 70 ? shown : hidden));
     if (source === 'SSE') p.receive(fresh);
@@ -143,7 +146,7 @@ describe('FeedPanel pausado', () => {
     p.view.render();
     expect(p.list.children.map((e) => e.dataset.key)).toEqual(fresh.slice(70).map((f) => f.id));
     expect(p.pill.hidden).toBe(true);
-    p.scroller.scrollTop = 0;
+    p.scroller.scrollTop = -900;
     p.scroller.fire('scroll');
     p.receive([item('depois', shown)]);
     p.view.render();
@@ -154,7 +157,7 @@ describe('FeedPanel pausado', () => {
     const old = agent('antigo');
     const p = panel([item('antes', old)], [old]);
     const meta = (p.view as unknown as { meta: Map<string, Pick<AgentInfo, 'seed' | 'account'>> }).meta;
-    p.scroller.scrollTop = 0;
+    p.scroller.scrollTop = -900;
     p.scroller.fire('scroll');
     for (let i = 0; i < 51; i++) {
       const a = agent(`sessão-${i}`);
@@ -216,4 +219,22 @@ it('defers collapsed history rows and catches up on reopen',()=>{
   p.view.render();
   expect(p.list.children).toHaveLength(50);
   expect(p.list.children[49].dataset.key).toBe('event59');
+});
+
+it('expires routine notices and keeps four pending alerts through a burst',()=>{
+  vi.useFakeTimers();
+  try {
+    const cards=new Toasts({store:{on:vi.fn()}} as unknown as UiContext);
+    const notice={id:'info',level:'info' as const,text:'update',at:10};
+    cards.push(notice);
+    expect(cards.el.children).toHaveLength(1);
+    vi.advanceTimersByTime(5100);
+    expect(cards.el.children).toHaveLength(0);
+    for(let i=0;i<4;i++)cards.push({...notice,level:'alert',id:String(i),text:'alert '+i});
+    const before=[...cards.el.children];
+    cards.push(notice);
+    vi.advanceTimersByTime(60_000);
+    expect([...cards.el.children]).toEqual(before);
+    expect(before).toHaveLength(4);
+  } finally {vi.useRealTimers()}
 });

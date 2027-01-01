@@ -26,10 +26,11 @@ interface Toast {
 export class Toasts implements UiComponent {
   readonly el: HTMLElement;
   private toasts: Toast[] = [];
-  private scrollQueued = false;
+  private browsing = false;
 
   constructor(private ctx: UiContext) {
     this.el = h('div', { class: 'ui-toasts', attrs: { 'aria-live': 'polite', 'aria-relevant': 'additions', 'aria-label': tr('Avisos') } });
+    this.el.addEventListener('scroll', () => { this.browsing = this.el.scrollTop !== 0; });
     ctx.store.on('notice', (n) => this.push(n));
   }
 
@@ -59,17 +60,17 @@ export class Toasts implements UiComponent {
     // Um novo alerta do mesmo agente substitui o anterior.
     if (n.level === 'alert' && n.agentId) this.toasts.filter((t) => t.notice.level === 'alert' && t.notice.agentId === n.agentId).forEach((t) => this.dismiss(t));
 
+    // A routine card would immediately evict itself behind four alerts.
+    if (n.level !== 'alert' && this.toasts.length >= MAX_VISIBLE &&
+        this.toasts.every(t => t.notice.level === 'alert')) return;
     const toast = this.create(n, key);
     this.toasts.push(toast);
     this.el.prepend(toast.el);
-    if (!this.scrollQueued) {
-      this.scrollQueued = true;
-      requestAnimationFrame(() => {
-        this.scrollQueued = false;
-        this.el.scrollTop = 0;
-      });
-    }
     this.arm(toast, LIFETIME[n.level]);
+    if (this.browsing) {
+      this.browsing = false;
+      this.el.scrollTop = 0;
+    }
     while (this.toasts.length > MAX_VISIBLE) {
       const victim = this.toasts.find((t) => t.notice.level !== 'alert') ?? this.toasts[0];
       this.dismiss(victim, true);
