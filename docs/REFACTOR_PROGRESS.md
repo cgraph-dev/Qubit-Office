@@ -2508,3 +2508,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Clear frames, headphones and earrings
 - 676c4efc redrew 27 accessories. Compared 81 samples per sheet from scripts/accessory-sheet.ts with 27119c47 and inspected the local Chrome editor in walking profile. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioFrames (before.png, after.png, afterwalk.png).
 - Fixed duplicate pixel footprints for headphones and earrings found by the new same-dye comparison. All 123 focused tests passed, including eye clearance during blinks. Type checks and client build passed. scripts/check-outfit-pairs.ts rendered 11,460 frames. Small rim differences remain subtle at map scale. No release matrix.
+
+### Speech, laughter and crying
+- 63ade992 draws the mouth after fringe and facial hair, lights both laugh frames and positions the wiping hand below the lens. Compared 88 portraits per sheet via scripts/face-sheet.ts --expressions. Inspected Cry in the live editor. Local evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioExpressions (before.png, after.png, aftercry.png).
+- The new profile tear check found a sleeve overlap. Shifted the shoulder and verified both profiles. All 79 art tests passed after corrections. The other four focused files passed 46 tests in the batch. Type checks and client build passed. Editor eye cards show the open eye while the main preview cries. No release matrix.
