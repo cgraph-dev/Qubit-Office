@@ -894,14 +894,12 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
     return;
   }
   if(part==='chest'){
-    const n=finish(design.topStyle), u=8+r.lean, v=18+r.ub, w=side?7:8;
+    const u=8+r.lean, v=18+r.ub, w=side?7:8;
     b.rect(u,v+1,1,3,p.top.hi);
     b.rect(u+w-2,v+4,2,1,p.top.dk);
     b.set(u+1,v+4,p.top.lt);
     b.rect(u+1,v+5,w-2,1,mix(p.top.base,p.top.dk,.48));
     b.set(u+w-2,v+2,p.top.lt);
-    if(!side)seams(b,a.topStyle,n,u,v,p.top,p.acc,back);
-    else if(n)b.stamp(['ha','ad'],u+1,v+2,{h:p.acc.hi,a:p.acc.base,d:p.top.dd});
     return;
   }
   const n=finish(design.bottomStyle), u=side?9:8, v=24+r.ub, w=side?5:8;
@@ -1306,6 +1304,12 @@ function drawTorso(dc: Dc): void {
   const t = p.top;
   const ac = p.acc;
   const lx = r.lean;
+  const edition=finish(dc.design.topStyle);
+  if(edition){
+    seams(b,a.topStyle,edition,8+lx,y,t,ac,r.view);
+    drawLanyard(dc);
+    return;
+  }
   if (r.view === 'side') {
     // Tronco de perfil (x 8..14), frente à esquerda.
     b.rect(8 + lx, y, 7, 6, t.base);
@@ -1897,7 +1901,7 @@ export function studioSample(design:Appearance,key:string){
   if(key==='topStyle'){
     drawTorso(dc);
     for(const side of [0,1]){
-      const x=side?16:6,y=18+r.ub;
+      const x=side?16:6,y=17+r.ub;
       const len=Math.min(5,sleeveLength(a));
       b.rect(x,y+1,2,len,p.top.base);
       b.rect(x,y+len,2,1,p.acc.lt);

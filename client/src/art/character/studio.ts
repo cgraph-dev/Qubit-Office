@@ -180,8 +180,8 @@ export function modelLight(b:PixelBuf){
   }
 }
 
-// Small fitted patterns. Each mark is a local seam, pocket or clasp, rather
-// than a rectangle covering the torso. The jacket keeps its opening clear.
+// Eight columns across the chest. A garment owns the entire cloth panel,
+// including the negative space around lapels and the back of the collar.
 const panels=[
   ['Aa....','.Aa...','..Aa..','...Aa.','....Aa'],
   ['......','aaaaaa','......','hhhhhh','......'],
@@ -192,31 +192,57 @@ const panels=[
   ['......','.ahha.','ahddha','ah..ha','dd..dd'],
   ['a....a','.a..a.','..hh..','.d..d.','d....d'],
 ];
+const collars:Record<string,string[]>={
+  jacket:['hld..dlh','.hadgah.','..ldal..','...db...','...dg...','...dd...'],
+  hoodie:['lddaaddm','dlh..hmd','..g..g..','..llll..','.lmbbmd.','.dddddd.'],
+  sweater:['.lddddmm','..lmm...','........','........','........','mdmdmdmd'],
+  polo:['.hhddhh.','..adbA..','...dg...','...db...'],
+  tshirt:['..mddm..','...mm...'],
+};
+const backs:Record<string,string[]>={
+  jacket:['.lddddm.','llmmmmmm','.d....d.'],
+  hoodie:['.mmmmmm.','.lddddm.','..lbbm..','...dm...'],
+  sweater:['.mdmdmd.'],
+  polo:['.aaaaaa.','..mmmm..'],
+  tshirt:['..mmmm..'],
+};
 const trims=[
  'ddggdd','a....a','hd..hd','aaaaaa','aahhaa','da..ad','dhdhdh',
  '.aghga','hdahda','ghddhg','gh..hg','adggda','dghhgd','haggah',
 ];
-export function seams(b:PixelBuf,name:string,n:number,x:number,y:number,cloth:Ramp,accent:Ramp,back:boolean){
-  if(!n)return;
-  const pal={A:accent.lt,a:accent.base,h:accent.hi,d:cloth.dd,g:'#ffc666'};
-  b.stamp(panels[n-1],x+1,y+1,pal);
-  if(name==='hoodie'){
-    b.stamp(['dd....dd','ah....ha','.ah..ha.'],x,y,pal);
-    b.stamp(['.dddd.','ahhhha'],x+1,y+4,pal);
-    b.rect(x,y,2,2,cloth.lt);b.rect(x+6,y,2,2,cloth.dk);
-    if(!back)for(const i of [2,5])b.set(x+i,y+2,pal.g);
-  }else if(name==='jacket'){
-    if(!back)b.stamp(['ha..ah','.haah.','..dd..'],x+1,y,pal);
-    b.rect(x+3,y+1,1,5,cloth.dd);
-    b.set(x+4,y+2,back?cloth.dk:pal.g);
-    for(const i of [0,7])b.rect(x+i,y+1,1,4,cloth.dk);
-  }else if(name==='sweater'){
-    b.rect(x+1,y,6,1,cloth.lt);
-    for(let i=0;i<8;i+=2)b.set(x+i,y+5,cloth.dd);
-  }else if(name==='polo'){
-    b.stamp(['hh..hh','.ahha.','..gg..'],x+1,y,pal);
-  }else if(name==='tshirt'){
-    b.rect(x+2,y,4,1,cloth.dk);b.set(x+6,y+4,accent.lt);
+export function seams(b:PixelBuf,name:string,n:number,x:number,y:number,cloth:Ramp,accent:Ramp,view:'up'|'down'|'side'){
+  const side=view==='side',back=view==='up';
+  const w=side?7:8;
+  const pal={A:accent.lt,a:accent.base,h:accent.hi,d:cloth.dd,g:'#ffc666',
+    b:cloth.base,m:cloth.dk,l:cloth.lt};
+  b.rect(x,y,w,6,cloth.base);
+  b.rect(x,y,1,5,cloth.lt);
+  b.rect(x+w-1,y,1,6,cloth.dk);
+  b.rect(x,y+5,w,1,cloth.dk);
+  const pattern=panels[n-1];
+  if(side){
+    // Wrap the outside columns around the side seam. Plackets stay at
+    // the forward edge and the hood projects behind the shoulder.
+    for(let i=0;i<5;i++){
+      const row=pattern[i];
+      b.stamp([row.slice(0,2)+'...'+row.slice(-2)],x,y+i+1,pal);
+    }
+    if(name==='hoodie')b.stamp(['.llm','lbmm','.mdd'],x+4,y-1,pal);
+    if(name==='jacket')b.stamp(['lh','da','g.','d.','g.'],x,y,pal);
+    if(name==='polo')b.stamp(['ahh','.ad','g..'],x,y,pal);
+    if(name==='sweater')b.stamp(['mdmdmdm'],x,y+5,pal);
+    if(name==='tshirt')b.stamp(['llm','m..'],x,y,pal);
+    return;
+  }
+  // The pocket edition has a plain rear yoke, never rear breast pockets.
+  if(back&&n===3)b.stamp(['hhhhhh','mmmmmm'],x+1,y+2,pal);
+  else b.stamp(pattern,x+1,y+1,pal);
+  b.stamp((back?backs:collars)[name],x,y,pal);
+  if(name==='jacket'&&!back){
+    b.set(x,y+4,cloth.dd);b.set(x+7,y+4,cloth.dd);
+  }
+  if(name==='hoodie'&&!back){
+    b.set(x+1,y+4,accent.lt);b.set(x+6,y+4,accent.base);
   }
 }
 export function waistDetail(b:PixelBuf,name:string,n:number,x:number,y:number,p:Ramp,a:Ramp){
