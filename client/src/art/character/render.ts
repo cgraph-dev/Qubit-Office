@@ -1,7 +1,7 @@
 // Renderização procedural dos personagens chibi (puro: desenha num PixelBuf).
 // Folha de 24x34 px com âncora (12, 31) no centro dos pés. Em pé: cabelo a partir de y≈5,
 // cabeça y 7–17, tronco 18–23, calça 24–28, sapatos 29–30. Sentado: tronco/cabeça 4px abaixo.
-import { coiffure, irisArt, modelLight, seams, waistDetail, sneaker } from './studio';
+import { coiffure, irisArt, modelLight, seams, waistDetail, shoeProfile, cheekArt, whiskerArt } from './studio';
 import { cut, finish } from '../../../../shared/appearance';
 import type { Appearance, CharacterFrameRequest, HeldItem, Pose } from '../api';
 import { luminance, mix, ramp, shade, type Ramp } from '../core/color';
@@ -717,6 +717,7 @@ function drawHead(dc: Dc): void {
 function drawFacialHair(dc: Dc): void {
   const style = dc.a.facialHair ?? 'none';
   if (style === 'none' || dc.r.view === 'up') return;
+  if(dc.r.view==='down'&&finish(dc.design.facialHair))return;
   const { b, p, r } = dc;
   const ox = HX + r.lean;
   const oy = HY + r.ub + r.hd;
@@ -781,26 +782,7 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
     if(back)return;
     for(const i of side?[7]:[1,11])b.set(x+i,y+12,mix(p.skin.base,'#ee9677',.32));
     const mark=finish(a.skinDetail);
-    if(mark && a.skinDetail){
-      const shape=cut(a.skinDetail);
-      const pigment=mix(p.skin.base, ['#8c2f38','#d65345','#6f464d','#fff3ba','#9e3366','#eb8444','#594790','#fcba61'][mark-1],.86);
-      const cheeks=side?[4]:mark===2||mark===6?[1]:mark===3||mark===7?[10]:[1,10];
-      for(const i of cheeks){
-        const u=x+i, v=y+12;
-        if(mark===4||mark===8)b.rect(u,v+1,3,1,mix(pigment,p.skin.base,.4));
-        if(mark>=5)b.set(u+(i===1?2:0),v+1,p.skin.hi);
-        if(mark>4)b.set(u+1,v+2,pigment);
-        if(mark===5)b.set(u+2,v+2,p.skin.hi);
-        if(mark===6||mark===7)b.rect(u,v+1,2,1,pigment);
-        switch(shape){
-          case 'freckles': b.set(u,v,pigment); b.set(u+2,v,pigment);b.set(u+1,v+1,pigment);break;
-          case 'blush': b.rect(u,v,3,1,pigment);break;
-          case 'paint': b.rect(u,v,2,1,pigment);b.rect(u+1,v+1,2,1,pigment);break;
-          case 'scar': b.set(u,v+1,pigment);b.set(u+1,v,pigment);b.set(u+2,v-1,pigment);break;
-          case 'star': b.rect(u,v,3,1,pigment);b.rect(u+1,v-1,1,3,pigment);break;
-        }
-      }
-    }
+    if(mark && a.skinDetail)cheekArt(b,cut(a.skinDetail),mark,x,y,side,p.skin);
     if(r.eyes==='open'){
       for(const i of side?[3]:[4,9]){
         b.set(x+i-1,y+10,mix(p.skin.base,'#ffffff',.68));
@@ -818,32 +800,12 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
     if(a.facialHair && a.facialHair!=='none'){
       b.set(x+(side?3:8),y+13,p.hair.lt);
     }
-    if(n){
-      const center=x+(side?2:6), w=side?1:2;
-      if(n===1 || n===4) b.rect(center-w,y+12,2*w+2,1,p.hair.dk);
-      if(n===2 || n===4) for(const i of [center-w-1,center+w+2]) b.rect(i,y+11,1,3,p.hair.base);
-      if(n>=3) b.rect(center-1,y+14,side?2:4,2,p.hair.dk);
-      if(n>=6){
-        const edge=n===6?1:n===7?2:3;
-        for(const sign of [-1,1]){
-          b.rect(center+(sign<0?-w:w+1),y+13,1,edge,p.hair.dd);
-          if(n>=8)b.rect(center+(sign<0?-w-1:w+2),y+11,1,n-7,p.hair.lt);
-        }
-        b.rect(center,y+14,2,1,p.hair.base);
-      }
-      if(n===5) for(let j=0;j<3;j++) b.rect(center-2+j,y+14+j,6-j*2,1,j===2?p.hair.dd:p.hair.base);
-      b.set(center-w,y+12,p.hair.lt);
-      if(!side){
-        const ends=['..hddh..','.dh..hd.','..dddd..','hh....hh','...gg...','hd....dh','..h..h..','dhh..hhd','.hdggdh.','d..hh..d'];
-        const line=a.facialHair==='mustache'?13:a.facialHair==='stubble'?14:15;
-        b.stamp([ends[n-1]],x+3,y+line,{h:p.hair.lt,d:p.hair.dd,g:'#e5b46d'});
-        if(a.facialHair==='mustache'){
-          for(const j of [2,10])b.rect(x+j,y+(n%2?12:13),2,1,p.hair.base);
-        }else if(a.facialHair==='goatee'){
-          b.rect(x+5,y+15,4,1,p.hair.dk);
-          if(n>4)b.rect(x+6,y+16,2,1,p.hair.lt);
-        }
-      }
+    if(n&&!side)whiskerArt(b,a.facialHair!,n,x,y,p.hair,p.skin);
+    else if(n&&side){
+      const size=a.facialHair==='mustache'?1:a.facialHair==='stubble'?0:1+n%3;
+      b.rect(x+1,y+12,2,1,p.hair.lt);
+      if(size)b.rect(x+1,y+14,3,size,p.hair.dk);
+      if(n>5)b.set(x+2,y+14,p.hair.lt);
     }
     return;
   }
@@ -876,6 +838,10 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
       if(n===3)b.stamp(['.o.','ooo','.d.'],x+(side?3:6),y+3,{o:'#ffcf69',d:'#ab6433'});
       b.set(x+3,y+4,it.hi);
       if(n){
+        const edge=n===2||n===6?1:0;
+        if(n===4||n===8)for(const i of [0,11])b.stamp(['.h.','hah','ada'],x+i,y,{h:it.hi,a:it.base,d:it.dd});
+        if(n===1||n===5)b.rect(x+edge,y+6,14-edge*2,1,it.lt);
+        if(n===2||n===6)for(const i of [1,11])b.rect(x+i,y+4,2,4,it.dk);
         const crown=[['..h..','.hah.','addda'],['..g..','.ggg.','hgagh'],['h...h','ah.ha','dadad'],['hhh..','ahhh.','daaaa'],
           ['.hhh.','hhghh','.ddd.'],['.h.h.','hahag','ddddd'],['h...g','hh.gg','ahgga'],['..h..','ahgha','ddddd']];
         const mid=side?3:5;
@@ -885,6 +851,13 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
       }
     } else if(a.accessory==='headphones' || a.accessory==='earrings'){
       for(const i of side?[8]:[0,13]){
+        if(n&&a.accessory==='headphones'){
+          const u=x+i+(i===0?-2:0);
+          b.rect(u,y+8,3,5,it.dd);
+          b.rect(u,y+9,3,3,it.base);
+          b.rect(u+1,y+8,1,4,n%2?it.lt:p.acc.hi);
+          if(n===2||n===6)b.rect(u,y+6,2,3,it.dk);
+        }
         b.set(x+i,y+11,it.hi);
         if(n)b.stamp(['od','ho','dd'],x+i-(i===13?1:0),y+11,{o:it.base,h:glint,d:it.dk});
         if(n===1||n===4)b.rect(x+i,y+14,1,2,it.lt);
@@ -935,12 +908,14 @@ function drawHair(dc: Dc, layer: 'front' | 'back'): void {
   const style = cut(dc.a.hairStyle);
   const set = HAIR[style]?.[dc.r.view];
   const tpl = set?.[layer];
-  if (!tpl) return;
+  if (!tpl && !(layer==='front' && finish(dc.design.hairStyle))) return;
   // Boné/gorro escondem a parte de cima do cabelo.
   const pal = hairPalette(dc.p, style === 'buzz');
   const pal2: Palette = { ...pal, a: dc.a.accessory === 'bow' ? dc.p.item.base : shade(dc.a.top, 0.05) };
-  stampTpl(dc, tpl, pal2, dc.r.ub + dc.r.hd, TEXTURED.has(style));
   const n=finish(dc.design.hairStyle);
+  // A cut owns its fringe. A second fringe beneath it fills the negative space.
+  if(tpl&&(!n||layer==='back'||dc.a.accessory==='cap'||dc.a.accessory==='beanie'))
+    stampTpl(dc, tpl, pal2, dc.r.ub + dc.r.hd, TEXTURED.has(style));
   if(layer==='front'&&n && dc.a.accessory!=='cap' && dc.a.accessory!=='beanie')
     coiffure(dc.b,style,n,HX+dc.r.lean,HY+dc.r.ub+dc.r.hd,dc.p.hair,dc.r.view==='side',dc.r.view==='up',dc.spark);
 
@@ -961,6 +936,9 @@ function drawAccessory(dc: Dc): void {
       const frame=mix(it.base,'#161225',.56);
       for(const mid of v==='down'?[4,9]:[3]){
         const left=mid-2,right=mid+2;
+        if(kind===3||kind===7)b.rect(ox+left,oy+8,5,1,kind===3?it.dk:'#ffcf73');
+        if(kind===4||kind===8)put(mid+(mid>6?2:-2),8,it.base);
+        if(kind===5||kind===6)b.rect(ox+left+1,oy+11,3,1,'rgba(87,193,248,.26)');
         for(let i=left+1;i<right;i++){
           put(i,9,frame);
           if(kind!==2 && kind!==6)put(i,12,it.dk);
@@ -1125,29 +1103,8 @@ function footwear(dc:Dc,x:number,y:number,width:number,dim=false) {
   b.set(x+1,y,dim?p.shoes.base:p.shoes.lt);
   if(!n||!a.shoeStyle)return;
   const trim=mix(p.shoes.base,['#f9e3ae','#62e1b5','#aac5ff','#fa789c','#4ee5eb','#ff914e','#ce87ff','#bfef73'][n-1],dim ? .44 : .78);
-  const end=x+width-1;
-  if(n>4)b.set(x,y-1,p.shoes.hi);
-  switch(cut(a.shoeStyle)){
-    case 'boot': b.rect(x,y-2,width,2,p.shoes.dk);b.rect(x,y-2,width,1,trim);break;
-    case 'skate': b.rect(x,y+1,width,1,trim);b.set(end,y-1,p.shoes.base);break;
-    case 'runner': b.set(x,y+1,trim);b.set(x+1,y,trim);b.set(end,y-1,trim);break;
-    case 'loafer': b.rect(x,y,width,1,trim);b.set(end,y,p.shoes.dd);break;
-    case 'sneaker': b.rect(x,y-1,width,1,p.shoes.base);b.set(x+1,y-1,trim);b.set(end,y,trim);break;
-  }
-  sneaker(b,n,x,y,width,p.shoes,trim);
-  const toe=x<12?x-1:x+width;
-  switch(cut(a.shoeStyle)){
-    case 'boot':
-      b.rect(x,y-2,width,1,p.shoes.dd);b.set(x+1,y-2,trim);
-      b.set(toe,y+1,p.shoes.dk);break;
-    case 'runner':
-      b.set(toe,y+1,trim);b.set(x+1,y-1,p.shoes.lt);break;
-    case 'skate':
-      b.rect(x,y-2,2,1,p.shoes.base);b.set(toe,y,trim);
-      b.set(toe,y+1,p.shoes.dd);break;
-    case 'loafer':b.set(x+1,y,'#ffcf76');b.set(x,y,p.shoes.dd);break;
-    case 'sneaker':b.set(x+1,y-1,p.shoes.hi);b.set(toe,y+1,p.shoes.lt);break;
-  }
+  const right=dc.r.view!=='side'&&x>=12;
+  shoeProfile(b,cut(a.shoeStyle),n,right?x:x-1,y,width+1,dim?ramp(p.shoes.dk,.08):p.shoes,trim,right);
 }
 
 function drawLegs(dc: Dc, garmentOnly = false): void {
