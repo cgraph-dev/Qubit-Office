@@ -691,11 +691,8 @@ function drawHead(dc:Dc){
   tailor(dc,'face');
   const mouth=x+(side?2:6);
   const lip=mix(s.dd,a.look==='f'?'#942e44':'#582939',.5);
-  if(a.facialHair && a.facialHair!=='none'){
-    // Keep lips distinct from a dark moustache or beard.
-    b.rect(mouth,y+12,side?1:2,1,mid);
-    b.rect(mouth,y+14,side?1:2,1,s.dk);
-  }
+  // The lip owns row 13. Preserve the moustache above it and the
+  // chin below it unless an open mouth actually occupies that pixel.
   const gap=r.mouth==='wide'?4:side?1:2;
   const start=mouth-(gap===4?1:0);
   if(r.mouth==='wide'||r.mouth==='open'){
@@ -813,26 +810,8 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
   const x=HX+r.lean, y=HY+r.ub+r.hd;
   const glint=dc.spark ? '#fff7da' : '#aadced';
   if(part==='face'){
-    if(back)return;
     const n=finish(design.facialHair);
-    if(n&&!side)whiskerArt(b,a.facialHair!,n,x,y,p.hair,p.skin);
-    else if(n&&side){
-      const style=a.facialHair;
-      const hair=style==='stubble'?p.stubble:p.hair.base;
-      if(style==='beard'||style==='stubble'){
-        b.rect(x+7,y+11,1,3,hair);
-        b.rect(x+2,y+13,5,1,hair);
-        b.rect(x+3,y+14,4,1,mix(hair,p.skin.dd,.25));
-      }
-      if(style!=='stubble'){
-        b.rect(x+1,y+12,3,1,p.hair.dk);
-        b.set(x+1,y+12,p.hair.lt);
-        if(style!=='mustache'){
-          b.rect(x+2,y+14,3,1+n%3,p.hair.dk);
-          b.set(x+3,y+14+n%3,p.hair.lt);
-        }else if(n%2)b.set(x+4,y+11,p.hair.base);
-      }
-    }
+    if(n&&!back)whiskerArt(b,a.facialHair!,n,x,y,p.hair,p.skin,side);
     return;
   }
   if(part==='head'){

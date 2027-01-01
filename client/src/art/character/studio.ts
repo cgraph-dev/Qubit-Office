@@ -303,8 +303,39 @@ const whiskers = [
   ['.hhaaa','.d....'],['...haa','...a..','...d..'],['..g.aa','..dah.'],['h..haa','dad...']
 ];
 const jaws=['012221','012233','001234','122222','000123','012321','123332','011111','122343','012344'];
-export function whiskerArt(b:PixelBuf,name:string,n:number,x:number,y:number,h:Ramp,skin:Ramp){
+export function whiskerArt(b:PixelBuf,name:string,n:number,x:number,y:number,h:Ramp,skin:Ramp,profile:boolean){
   const pal={a:h.base,d:h.dd,h:h.lt,g:'#ffd379'};
+  // Project the same half-jaw and moustache onto the visible cheek.
+  // The sideburn is adjacent to the ear, the chin follows the lower lip.
+  if(profile){
+    if(name==='mustache'||name==='goatee'){
+      whiskers[n-1].forEach((row,j)=>{
+        for(let i=0;i<6;i++){
+          const key=row[i];
+          if(key!=='.')b.set(x+6-i,y+12+j,pal[key as keyof typeof pal]);
+        }
+      });
+      if(name==='mustache')return;
+    }
+    const stubble=mix(skin.base,h.dk,.55);
+    for(let i=name==='goatee'?3:0;i<6;i++){
+      const depth=Number(jaws[n-1][i]);
+      const u=x+7-i;
+      if(name==='stubble'){
+        for(let j=0;j<=Math.min(2,depth);j++){
+          if((i+j+n)%3)b.set(u,y+12+j,stubble);
+        }
+        continue;
+      }
+      const top=name==='goatee'||i===5?14:i===0?11:12;
+      const bottom=13+depth;
+      for(let j=top;j<=bottom;j++){
+        b.set(u,y+j,j===bottom?h.dd:i===0?h.dk:(i+j+n)%4===0?h.lt:h.base);
+      }
+      if(n===9&&i===4)b.set(u,y+15,pal.g);
+    }
+    return;
+  }
   for(const sign of [-1,1]){
     const at=(i:number)=>x+(sign<0?i:13-i);
     if(name==='mustache'||name==='goatee'){
@@ -333,29 +364,38 @@ export function whiskerArt(b:PixelBuf,name:string,n:number,x:number,y:number,h:R
   }
 }
 
+// One drawing per cheek, read from temple to nose. The third row is
+// inset at the jaw. Reserve the central four columns for speech.
 const cheekMarks:Record<string,string[]> = {
-  star:['.h.','hah','.d.'],freckles:['a.d','.a.','d..'],paint:['aaa','.hh','..d'],
-  blush:['.h.','aaa','.a.'],scar:['..h','.a.','d..']
+  freckles:['a.d./.a../..d.', 'd..h/.a../....', '.a.d/d.h./..a.', 'a.h./.d.a/...h',
+    'd.a./.h.d/..a.', 'h..a/.d../..h.', '.d.h/a.a./...d', 'a.da/.h../..ah'],
+  blush:['.ha./.aa./....','aa../.ah./...a','..ha/.aa./..a.', '.hha/.aaa/....',
+    'a.a./.a.a/....','ha../.aha/..a.','..ah/.haa/....','ahha/.aa./..a.'],
+  paint:['haa./.da./..d.', 'aahh/.aad/....', 'a.a./.a.a/..h.', 'aaad/.hh./..d.',
+    '.ha./.ahd/..a.', 'h.a./.ha./..ha','aa.h/.ada/...h','hada/.hah/..d.'],
+  scar:['...h/..a./.d..','ha../.d../..a.','..h./.ad./..d.', '...a/.ddh/..a.',
+    'd..h/.aa./..d.', 'ah../.da./..ah', '.h.h/.dad/..a.', 'h..a/.hd./..dh'],
+  star:['..h./.hah/..d.', '.h../hah./.d..','...h/..ha/...h', '.h.h/.aha/..h.',
+    'h.h./.hah/..a.', 'ah../hah./.ha.', '.h.a/.ahh/..h.', 'a.ha/.hhh/..a.'],
 };
 export function cheekArt(b:PixelBuf,name:string,n:number,x:number,y:number,side:boolean,skin:Ramp){
-  const tone=['#a93649','#dc6346','#734052','#ffdb78','#bc3676','#ff844a','#6342b4','#fcba61'][n-1];
-  const pal={a:mix(skin.base,tone,.83),h:mix(tone,'#fff9ca',.58),d:mix(tone,'#421738',.48)};
+  const tone=['#a93649','#dc6346','#734052','#ffbd56','#bc3676','#ff844a','#6342b4','#fcba61'][n-1];
+  const natural=name==='freckles'||name==='blush'||name==='scar';
+  const base=name==='freckles'?mix(skin.dd,'#51282b',.5):name==='blush'?mix('#e75158',tone,.28):tone;
+  const pal={a:mix(skin.base,base,natural?.59:.88),h:mix(natural?skin.lt:tone,'#fff7cd',natural?.35:.76),
+    d:mix(natural?skin.dd:tone,'#482338',.52)};
+  const rows=cheekMarks[name][n-1].split('/');
   for(const sign of side?[1]:n===2||n===6?[-1]:n===3||n===7?[1]:[-1,1]){
-    const origin=x+(side?4:sign<0?2:9);
-    cheekMarks[name].forEach((row,j)=>{
-      for(let i=0;i<3;i++){
-        const key=row[sign<0?2-i:i];
-        const u=origin+i;
-        if(!side && (j===2&&(u<x+3||u>x+10)))continue;
-        if(key!=='.')b.set(u,y+12+j,pal[key as keyof typeof pal]);
+    rows.forEach((row,j)=>{
+      for(let i=0;i<4;i++){
+        const key=row[i];
+        if(key==='.'||(!side&&i<j))continue;
+        const u=side?7-i:sign<0?1+i:12-i;
+        b.set(x+u,y+12+j,pal[key as keyof typeof pal]);
       }
     });
-    if(n>=5)b.set(origin+(sign<0?3:-1),y+12,pal.h);
-    if(n===6||n===7)b.rect(origin,y+14,2,1,pal.d);
   }
-  if(!side&&[4,5,8].includes(n))b.stamp(n===4?['.h.','hah']:n===5?['a.a','.h.']:['hah','dad'],x+5,y+6,pal);
 }
-
 // Continuous side profiles rather than applying a flat stripe to every shoe.
 const uppers:Record<string,string[]> = {
   boot:['.ddd.','.aha.','.bdb.','hbbbd','dggdd'],
