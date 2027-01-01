@@ -6,7 +6,7 @@ const tau=Math.PI*2;
 
 // Repaint only the portions crossing a repeat boundary. Keeping each wave
 // on integer scanlines preserves the narrow foam lip at close range.
-export function waveTile(g:C,frame:number){
+export function waveTile(g:Pick<C,'fillStyle'|'fillRect'>,frame:number){
   const phase=frame*tau/frames;
   const line=(u:number,v:number,length:number,color:string)=>{
     const x=(Math.round(u)+width)%width,y=(Math.round(v)+height)%height;

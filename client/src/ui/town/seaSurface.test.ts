@@ -3,7 +3,7 @@ import {waveTile} from './seaSurface';
 
 function strokes(index:number){
   const marks:number[][]=[];
-  waveTile({fillRect:(...args:number[])=>marks.push(args)} as CanvasRenderingContext2D,index);
+  waveTile({fillStyle:'',fillRect:(...args:number[])=>marks.push(args)},index);
   return marks;
 }
 
