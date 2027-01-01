@@ -485,7 +485,7 @@ function gameRig(rig: Rig, view: HeadView, f: number): void {
   }
   if (view === 'side') {
     rig.lean = -1;
-    rig.itemAt = [4, 19];
+    rig.itemAt = [3, 19];
     rig.armA = arm([12, 18], [11, 21], [7, 20 + a]);
     rig.armB = arm([10, 18], [10, 21], [6, 20 + b]);
     return;
@@ -509,10 +509,10 @@ function rpsRig(rig: Rig, view: HeadView, f: number, held: HeldItem): void {
     const up = f === 0;
     if (view !== 'up') rig.mouth = up ? 'open' : 'none';
     if (view === 'side') {
-      rig.armB = up ? arm([10, 18], [6, 16], [3, 12]) : arm([10, 18], [6, 18], [3, 16]);
+      rig.armB = up ? arm([10, 18], [5, 17], [3, 12]) : arm([10, 18], [6, 18], [3, 16]);
       rig.armA = arm([12, 18], [12, 22]);
     } else if (view === 'down') {
-      rig.armB = up ? arm([16, 18], [18, 15], [18, 11]) : arm([16, 18], [18, 18], [18, 15]);
+      rig.armB = up ? arm([16, 18], [20, 16], [20, 11]) : arm([16, 18], [19, 19], [20, 16]);
       rig.armA = arm([6, 18], [5, 21], [6, 22]);
     } else {
       rig.armB = up ? arm([16, 18], [19, 15], [20, 11]) : arm([16, 18], [19, 18], [20, 15]);
@@ -520,15 +520,16 @@ function rpsRig(rig: Rig, view: HeadView, f: number, held: HeldItem): void {
     }
     return;
   }
+  // Reserve the entire fan of fingers plus one outline pixel at either edge.
   const bob = f === 1 ? -1 : 0;
   if (view === 'side') {
-    rig.armB = arm([10, 18], [7, 19], [4, 19 + bob]);
+    rig.armB = arm([10, 18], [7, 19], [5, 20 + bob]);
     rig.armA = arm([12, 18], [12, 22]);
   } else if (view === 'down') {
-    rig.armB = arm([16, 18], [16, 20], [13, 20 + bob]);
+    rig.armB = arm([16, 18], [16, 20], [13, 22 + bob]);
     rig.armA = arm([6, 18], [6, 22]);
   } else {
-    rig.armB = arm([16, 18], [19, 18], [21, 17 + bob]);
+    rig.armB = arm([16, 18], [20, 20], [18, 17 + bob]);
     rig.armA = arm([6, 18], [6, 22]);
   }
 }
@@ -546,15 +547,15 @@ function groomRig(rig: Rig, view: HeadView, f: number, held: HeldItem): void {
     return;
   }
   if (view === 'side') {
+    // Approach the hair from outside the glasses, and the lips from below.
     rig.armB = comb
-      ? f === 0 ? arm([10, 18], [8, 15], [9, 9]) : arm([10, 18], [8, 14], [11, 8])
-      : f === 0 ? arm([10, 18], [9, 17], [6, 15]) : arm([10, 18], [9, 16], [6, 14]);
+      ? arm([10, 18], [5, 17], [2, 13], f === 0 ? [3, 9] : [4, 7])
+      : arm([10, 18], [8, 21], f === 0 ? [4, 17] : [3, 17]);
     return;
   }
   rig.armB = comb
-    ? f === 0 ? arm([16, 18], [19, 14], [18, 9]) : arm([16, 18], [19, 13], [16, 8])
-    : f === 0 ? arm([16, 18], [18, 17], [14, 15]) : arm([16, 18], [18, 17], [13, 15]);
-  if (!comb) rig.mouth = 'none';
+    ? arm([16, 18], [20, 14], f === 0 ? [19, 9] : [18, 7])
+    : arm([16, 18], [17, 20], f === 0 ? [14, 17] : [13, 17]);
 }
 
 /** 'sulk' (chateado): ombros caídos, cabeça baixa, olhos semicerrados e braços pendurados. */
@@ -1577,13 +1578,19 @@ function drawItem(dc: Dc, x: number, y: number): void {
       break;
     case 'phone':
       b.stamp(side ? PHONE_SIDE : PHONE, x, y, PHONE_PAL);
+      if (r.hd > 0) {
+        b.set(x + 1, y + 2, '#c8eaff');
+        b.set(x + 1, y + 3, '#6fbdf0');
+      }
       break;
     case 'lipstick':
       // Batom deitado, ponta vermelha para o lado da boca (de costas não aparece).
-      if (r.view !== 'up') b.stamp(['rgG'], x, y, { r: '#d8365a', g: '#f0c75a', G: '#b38a2e' });
+      if (r.view !== 'up') b.stamp(['rgGD', '.gDD'], x, y,
+        { r: '#d8365a', g: '#f0c75a', G: '#b38a2e', D: '#412840' }, side);
       break;
     case 'comb':
-      b.stamp(['cccc', 'c.c.'], x, y, { c: '#3d4252' });
+      b.stamp(['hHHHcc', 'cccccc', 'c.c.c.'], x, y,
+        { c: '#3d4252', h: '#ffcb65', H: '#8ccbd3' }, side);
       break;
     case 'rock':
     case 'paper':
@@ -1595,14 +1602,14 @@ function drawItem(dc: Dc, x: number, y: number): void {
   }
 }
 
-/** Controle de videogame (7x3): corpo grafite com brilho, direcional escuro e dois botões. */
-const CONTROLLER: readonly string[] = ['.hLLLL.', 'LdLLrbL', 'cc...cc'];
-const CONTROLLER_SIDE: readonly string[] = ['hLL', 'cLr'];
-const CONTROLLER_PAL: Palette = { L: '#4c5263', h: '#737b8f', d: '#1d2029', r: '#e8545a', b: '#4f8fe6', c: '#363b48' };
-/** Celular (3x5) com a tela azul acesa; de perfil (2x4), a borda com a tela virada para o rosto. */
-const PHONE: readonly string[] = ['dDd', 'dBd', 'dbd', 'dbd', 'ddd'];
-const PHONE_SIDE: readonly string[] = ['dB', 'db', 'db', 'dd'];
-const PHONE_PAL: Palette = { d: '#2b2f3a', D: '#5a6172', b: '#6fbdf0', B: '#c8eaff' };
+/** Controle de videogame (7x4): corpo grafite com brilho, direcional escuro e dois botões. */
+const CONTROLLER: readonly string[] = ['.hhLhh.', 'LdLtrbL', 'cdc.ccc', 'c.....c'];
+const CONTROLLER_SIDE: readonly string[] = ['.rL.', 'hLLc', 'cd.c'];
+const CONTROLLER_PAL: Palette = { t: '#75e7df', L: '#4c5263', h: '#98a7be', d: '#1d2029', r: '#e8545a', b: '#4f8fe6', c: '#363b48' };
+/** Celular (4x6) com a tela azul acesa; de perfil (2x5), a borda com a tela virada para o rosto. */
+const PHONE: readonly string[] = ['dDDd', 'dBBd', 'dbbd', 'dBbd', 'dttd', 'dDdd'];
+const PHONE_SIDE: readonly string[] = ['DB', 'db', 'dB', 'dt', 'dd'];
+const PHONE_PAL: Palette = { t: '#4085c5', d: '#2b2f3a', D: '#838da7', b: '#6fbdf0', B: '#c8eaff' };
 
 /**
  * Gestos do jokenpô em pele (L = luz, s = base, S = sombra), relativos à mão (canto do pincel 2x2).
@@ -1739,9 +1746,9 @@ function itemPos(dc: Dc): Pt | null {
     case 'phone':
       return r.view === 'side' ? [hx - 2, hy - 3] : [hx, hy - 4];
     case 'lipstick':
-      return r.view === 'side' ? [hx - 2, hy + 1] : [hx - 2, hy + 1];
+      return [r.view === 'side' ? hx : hx - 2, hy - 1];
     case 'comb':
-      return [hx - 1, hy - 2];
+      return [r.view === 'side' ? hx : hx - 4, hy - 2];
     default:
       return [hx, hy - 2];
   }

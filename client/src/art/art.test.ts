@@ -990,7 +990,8 @@ describe('held object clearance', () => {
   } });
   it('keeps both lenses and visible irises clear through each hand motion', () => {
     const actions = [['drink','coffee'], ['drink','water'], ['play','paddle'],
-      ['raise_hand','none'], ['wait','popcorn']] as const;
+      ['raise_hand','none'], ['wait','popcorn'], ['groom','lipstick'], ['groom','comb'],
+      ['rps','none'], ['rps','scissors'], ['rps','paper'], ['game','controller']] as const;
     for (const [pose, held] of actions) for (const dir of ['down','left','right'] as const) {
       for (const seated of [true,false]) for (const frame of [0,1]) {
         const {buf} = renderCharacter({appearance, pose, held, dir, frame, seated});
@@ -999,6 +1000,24 @@ describe('held object clearance', () => {
       }
     }
   });
+  it('keeps the outline margin free of fingers when revealing a gesture', () => {
+    for (const dir of ['up','left','right'] as const) {
+      for (const held of ['rock','paper','scissors'] as const) for (const frame of [0,1]) {
+        const {buf} = renderCharacter({appearance, pose:'rps', dir, held, frame});
+        const edge = buf.crop(dir === 'left' ? 0 : CHAR_W - 1, 0, 1, CHAR_H);
+        expect(countColor(edge, appearance.skin)).toBe(0);
+      }
+    }
+  });
+
+  it('keeps the lipstick tip on the lip line during the stroke', () => {
+    for (const dir of ['down','left','right'] as const) for (const frame of [0,1]) {
+      const {buf} = renderCharacter({appearance, pose:'groom', dir, held:'lipstick', frame});
+      const mouth = dir === 'down' ? 11 : dir === 'left' ? 6 : 16;
+      expect(countColor(buf.crop(mouth, 16, 2, 1), '#d8365a')).toBe(1);
+    }
+  });
+
   it('keeps coffee at lip height and the parcel outside the torso', () => {
     for (const seated of [true,false]) {
       const cup = renderCharacter({appearance, pose:'drink', dir:'down', frame:1, held:'coffee', seated});

@@ -2,7 +2,11 @@ import {writeFileSync} from 'node:fs';
 import {appearanceFromSeed} from '../client/src/art/character/appearance';
 import {renderCharacter} from '../client/src/art/character/render';
 
-const actions=[
+const actions=process.argv.includes('--social') ? [
+  ['groom','comb'],['groom','lipstick'],['game','controller'],['rps','none'],
+  ['rps','rock'],['rps','scissors'],['rps','paper'],['laugh','none'],
+  ['sulk','none'],['talk','none'],['wait','none'],['read','phone'],
+] as const : [
   ['drink','coffee'],['drink','water'],['read','book'],['read','phone'],
   ['walk','box'],['run','laptop'],['use','phone'],['play','paddle'],
   ['wait','popcorn'],['cheer','none'],['walk','papers'],['walk','coffee'],
