@@ -26,6 +26,7 @@ const assert = require('node:assert/strict');
     await editor.locator('.gear-open').click();
     const bag=p.locator('.gear-bag');
     assert.equal(await bag.locator('[data-gear]').count(),25);
+    await bag.locator('[data-pet="5"]').click();
     await bag.locator('[data-gear="10"]').click();
     await bag.locator('input[aria-label=HEX]').fill('#ee0099');
     await bag.locator('.ui-btn--primary').click();
@@ -49,6 +50,7 @@ const assert = require('node:assert/strict');
     assert.equal(await editor.locator('select').inputValue(),'jacket_3');
     assert.equal(await editor.locator('.studio-color input[type=text]').first().inputValue(),'#55a9ed');
     await editor.locator('.gear-open').click();
+    assert.equal(await p.locator('.gear-bag [data-pet][aria-pressed=true]').getAttribute('data-pet'),'5');
     assert.equal(await p.locator('.gear-bag [data-gear][aria-pressed=true]').getAttribute('data-gear'),'10');
     assert.equal(await p.locator('.gear-bag input[aria-label=HEX]').inputValue(),'#ee0099');
     await p.keyboard.press('Escape');
@@ -60,22 +62,38 @@ const assert = require('node:assert/strict');
     // Observe the actual rendered visitor label, independent of stored preferences.
     await p.evaluate(() => {
       const proto = CanvasRenderingContext2D.prototype;
+      const image=proto.drawImage;
+      proto.drawImage=function(src,...args){
+        if(src?.src?.includes('earth-spike-') && args.length===8 && (this.canvas.classList.contains('town-native')||this.canvas.id==='world'))window.effect=true;
+        return image.call(this,src,...args);
+      };
       const draw = proto.fillText;
       proto.fillText = function(text,x,y,...args) {
-        if (this.canvas.classList?.contains('town-native') && text.includes('Rin'))
+        if ((this.canvas.classList?.contains('town-native')||this.canvas.id==='world') && text.includes('Rin'))
           window.lastRin = {x,y};
         return draw.call(this,text,x,y,...args);
       };
     });
     const room = p.locator('canvas.town-native');
-    for (const venue of ['hotel', 'hall']) {
+    for (const venue of ['hotel', 'hall','hotel','tower']) {
       await p.evaluate(() => window.lastRin = null);
-      await p.locator('button[data-place='+venue+']').press('Enter');
-      await room.waitFor();
-      assert(await room.evaluate(el => document.activeElement === el));
+      await p.locator('button[data-place='+venue+']').evaluate(el=>el.click());
+      const surface=venue==='tower'?p.locator('#world'):room;
+      await surface.waitFor();
+      await p.waitForFunction(()=>document.activeElement?.matches('canvas.town-native,#world'));
+      assert(await surface.evaluate(el => document.activeElement === el));
       await p.waitForFunction(() => window.lastRin !== null);
       // Let the arrival lift release the visitor before testing lateral movement.
       await p.waitForTimeout(2000);
+      for(const ctrl of [true,false]){
+        await p.evaluate(()=>window.effect=false);
+        if(ctrl)await p.keyboard.press('ControlRight');
+        else await surface.click({button:'right',position:{x:120,y:110}});
+        await p.waitForFunction(()=>window.effect);
+        if(ctrl && process.env.CITY_FRAMES)await p.screenshot({path:process.env.CITY_FRAMES+'/'+venue+'.png'});
+        await p.waitForTimeout(1200);
+      }
+      if(venue==='tower')break;
       const old = await p.evaluate(() => window.lastRin);
       await p.keyboard.down('d');
       try {

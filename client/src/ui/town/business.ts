@@ -449,7 +449,9 @@ export function business(
         ctx.prefs.bubbles === 'all',
       );
     }
-    walker.draw(c);
+    const targets=deskRow.filter((_,i)=>agents[i] && (motion.checked||agents[i]?.id!==active?.id));
+    if(step && actor && !motion.checked)targets.push({x:step.x*16+8,y:step.y*16+175});
+    walker.draw(c,targets);
   }
   function enter(navigating = false) {
     deskRow = workroom(place);

@@ -252,7 +252,7 @@ export function venueWorld(
 
 // Bind to the focused room only. An open editor, a hidden tab or a new venue
 // must never inherit a held key from the previous room.
-function venueKeys(canvas: HTMLCanvasElement, visit: VisitWorld) {
+export function venueKeys(canvas: HTMLCanvasElement, visit: Pick<VisitWorld,'setIntent'>) {
   const keys = new Set<string>();
   const axes = new Map([
     ['arrowup', 'w'], ['arrowdown', 's'], ['arrowleft', 'a'], ['arrowright', 'd'],

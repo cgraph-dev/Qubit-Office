@@ -1,3 +1,6 @@
+import { actionKey } from '../../world/actionKey';
+import { familiar } from './familiars';
+import { cityActions } from './cityActions';
 import { spellCue, spellSeconds } from '../../audio/spells';
 import { cityAppearance as appearanceFromSeed } from './cityAppearance';
 import { surfaceLight } from '../../art/town/surfaceLight';
@@ -1560,20 +1563,23 @@ export function cityMap(
     if (map.hidden || moved || tools.contains(e.target as Node)) return;
     const rect = world.getBoundingClientRect();
     const click = { x: (e.clientX-rect.left)/scale, y: (e.clientY-rect.top)/groundY };
-    const id = nearbyTarget(origin, visible, click, pitch, id => id.startsWith('resident/') || ctx.agent(id)?.status === 'idle');
+    castAt(click,!!(e.target as Element).closest('[data-place]'));
     e.preventDefault();
     e.stopPropagation();
+  });
+  function castAt(click:{x:number;y:number},building=false){
+    const id=nearbyTarget(origin,visible,click,pitch,()=>true);
     const start=performance.now();
     if (gesture && start-gesture.start<(gesture.index ? spellSeconds*1000 : 560)) return;
     const response = reaction(id ? ctx.agent(id) : undefined,replyIndex++);
     const point=swingPoint(origin,click,pitch);
-    const facade=!id && !!(e.target as Element).closest('[data-place]') &&
+    const facade=!id && building &&
       Math.hypot(point.x-click.x,(point.y-click.y)*pitch-16)<1;
     gesture = { id, start, point,facade,...response,...bag.selected() };
     dirty=true;
     map.dataset.gesture = gesture.index ? 'gear' : 'whip';
     ctx.citySound?.(spellCue(gesture.index));
-  });
+  }
   // The target follows the painted plank and both seats. One tab stop for
   // the group keeps a long waterfront from trapping keyboard navigation.
   const seats = benches.map((bench, i) => {
@@ -1740,6 +1746,16 @@ export function cityMap(
     true,
   );
   const key = (e: KeyboardEvent) => {
+    if(!map.hidden && actionKey(e,()=>{
+      let aim={x:origin.x+(me.dir==='left'?-40:me.dir==='right'?40:0),
+        y:origin.y+((me.dir==='up'?-40:me.dir==='down'?40:0)-16)/pitch};
+      let radius=48;
+      for(const point of visible.values()){
+        const distance=Math.hypot(point.x-origin.x,point.y-origin.y);
+        if(distance<=radius){radius=distance;aim={x:point.x,y:point.y-15/pitch}}
+      }
+      castAt(aim);
+    }))return;
     if (map.hidden || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey ||
         (e.target instanceof Element && (tools.contains(e.target) ||
           e.target.closest('input, textarea, select, [contenteditable=true]')))) return;
@@ -3604,7 +3620,13 @@ export function cityMap(
             c.restore();
           }
         }
-        if (p === me) inventory?.companion(c, x - 10, y - (resting ? 12 : 17), clock, quiet.checked);
+        if (p === me) {
+          const pet=bag.selected().pet;
+          if(pet){
+            c.save();c.translate(x-18,y);c.scale(1,1/pitch);
+            familiar(c,pet,0,0,clock,quiet.checked);c.restore();
+          }else inventory?.companion(c, x - 10, y - (resting ? 12 : 17), clock, quiet.checked);
+        }
       }
       const head = y - (a ? 29 + 13 * labelScale : 29) / pitch;
       if(p===me && spot?.stadium){
@@ -3927,7 +3949,7 @@ export function cityMap(
       ctx.citySound?.('waypoint');
       return riding?'bike':'walk';
     },
-    visitorIdentity: visitor.identity,
+    visitorIdentity: () => ({...visitor.identity(),actions:cityActions(bag.selected(),ctx)}),
     finishInOffice(done: () => void) {
       if (classic || quiet.checked || !crowd.size) return false;
       finishReturns = done;

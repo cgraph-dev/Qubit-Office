@@ -1,3 +1,4 @@
+import { venueKeys } from './venueWorld';
 import {sceneLines} from '../../world/render/officeBubble';
 import {fairground} from '../../art/town/greenway';
 import { cityTeam } from './city-team';
@@ -435,7 +436,7 @@ function openHarbor(ctx: UiContext, prepared?: Awaited<ReturnType<typeof prepare
     // A programme can replace the entire floor, including the shoreline.
     if(!dialog.classList.contains('native-view')){
       walker.enter(plan, visitorIdentity, sceneKey, undefined, obstacles && activityTiles(plan, obstacles));
-      walker.draw(canvas!);
+      walker.draw(canvas!,hits.feet());
     }
     if (vault && !cue && a && !check.checked) {
       const shade = doorwayShade(phase.elapsed, duration);
@@ -816,6 +817,8 @@ function openHarbor(ctx: UiContext, prepared?: Awaited<ReturnType<typeof prepare
       return;
     }
     if (id === 'tower') {
+      const visitor=visitorIdentity();
+      dialog.addEventListener('close',()=>ctx.world.enterCityVisitor?.(visitor,venueKeys),{once:true});
       dialog.close();
       return;
     }

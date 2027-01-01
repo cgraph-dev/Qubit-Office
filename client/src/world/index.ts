@@ -1,3 +1,5 @@
+import { actionKey } from './actionKey';
+import type { CityActions } from './api';
 
 import {actionAt} from './layout/venueActions';
 import {roomStyle,type Finish} from './layout/roomStyle';
@@ -34,7 +36,7 @@ const art: ArtModule = artModule;
 /** O que a cena Visita usa do mundo dela (createWorld com `visit: true`). */
 export interface VisitWorld {
   /** O meu personagem entra pelo elevador (null tira). */
-  setVisitor(me: { name: string; look: 'f' | 'm'; parts?: AgentInfo['parts'] } | null): void;
+  setVisitor(me: { name: string; look: 'f' | 'm'; parts?: AgentInfo['parts']; actions?: CityActions } | null): void;
   /** O teclado: para onde o visitante anda. */
   setIntent(intent: VisitorIntent): void;
   /** Luzes do prédio (apagado, discreto, ao vivo). */
@@ -111,6 +113,15 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   let selection: Selection = null;
   let snap: {id?:string; point?:{x:number;y:number}; start:number; reply:string; answered:boolean} | undefined;
   let snapTurn = 0;
+  let actions:CityActions|undefined;
+  let unbindOffice:(()=>void)|undefined;
+  function leaveOffice(){
+    if(!unbindOffice)return;
+    unbindOffice();unbindOffice=undefined;
+    sim.setVisitor(null,Date.now());
+    actions=undefined;snap=undefined;
+    if(camera.follow===VISITOR_ID)camera.follow=null;
+  }
   let hover: string | null = null;
   let mouse: { x: number; y: number } | null = null;
   let raf = 0;
@@ -157,6 +168,11 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
         if(!Array.isArray(point)||!point.every(Number.isInteger)||!sim.building.grid.walkable(point[0],point[1]))continue;
         c.placeAtTile(point[0],point[1]);
         c.queue=[];c.step=null;c.stepStarted=false;c.stepT=0;
+        // A saved floor position replaces the arrival queue. Its lift exit
+        // can no longer clear the hidden flags for us.
+        if(c===sim.visitor){
+          c.inside=false;c.alpha=1;c.hiddenUntil=0;c.arriving=false;
+        }
       }
       if(data.userMoved&&data.view.length===3&&data.view.every(Number.isFinite)&&data.view[2]>0&&data.view[2]<=16){
         [camera.x,camera.y,camera.zoom]=data.view;
@@ -352,7 +368,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
         roomMenuCbs.forEach(cb=>cb(label,{x:at.x+bounds.left,y:at.y+bounds.top}));
         return;
       }
-      return visitMode ? visitClick(hit, at) : setSelection(hit);
+      return visitMode || (unbindOffice && !hit) ? visitClick(hit, at) : setSelection(hit);
     },
     doubleClick: (hit) => {
       if (hit?.type === 'agent') {
@@ -498,7 +514,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
         if(now-lastSave>3000){saveVenue();lastSave=now;}
       }
       // visita: andando pelo teclado, a câmera vai junto
-      if (visitMode && sim.visitor && (sim.visitorIntent.dx || sim.visitorIntent.dy) && camera.follow !== VISITOR_ID) followVisitor();
+      if ((visitMode || unbindOffice) && sim.visitor && (sim.visitorIntent.dx || sim.visitorIntent.dy) && camera.follow !== VISITOR_ID) followVisitor();
       const followCh = camera.follow ? sim.person(camera.follow) : undefined;
       if (camera.follow && !followCh) camera.follow = null;
       const cx = camera.x;
@@ -517,6 +533,14 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
           view.imageSmoothingEnabled = false;
           view.drawImage(scene, 0, 0, canvas.width, canvas.height);
         }
+        if(actions && sim.visitor && !sim.visitor.inside && renderer.heads.get(VISITOR_ID)?.visible){
+          const pos=camera.worldToScreen(sim.visitor.x,sim.visitor.y);
+          const z=camera.zoom*viewDpr;
+          view.save();
+          view.setTransform(z,0,0,z,pos.x*viewDpr,pos.y*viewDpr);
+          actions.wear(view,performance.now(),reducedMotion(),!!snap && performance.now()-snap.start<actions.duration*1000);
+          view.restore();
+        }
         if (snap) {
           const actor = sim.visitor;
           const other = snap.id ? sim.chars.get(snap.id) : snap.point;
@@ -530,7 +554,8 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
             view.setTransform(z*viewDpr,0,0,z*viewDpr,pos.x*viewDpr,pos.y*viewDpr);
             const target = {x:other.x-actor.x,y:other.y-actor.y};
             const quiet = reducedMotion();
-            ribbonWhip(view,{x:0,y:0},target,1,age,quiet);
+            if(actions)actions.draw(view,target.x,target.y,age,quiet);
+            else ribbonWhip(view,{x:0,y:0},target,1,age,quiet);
             if (snap.id && !quiet && age>.18) tears(view,target,1,age);
             view.restore();
             if (snap.id && !snap.answered && age>.4) {
@@ -622,42 +647,53 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   };
 
   // Botão direito numa sala (ou num agente dentro dela): a UI oferece renomear a sala.
+  function cast(id?:string,aim?:{x:number;y:number}){
+    const actor=sim.visitor;
+    if(!actor||sim.visitorBusy||playback||covered||suspended)return;
+    const start=performance.now();
+    if(snap && start-snap.start<1000*(actions?.duration??.65))return;
+    let distance=48;
+    let target:typeof actor|undefined;
+    for(const other of sim.chars.values()){
+      if(other.leaving || !renderer.heads.get(other.id)?.visible || (aim && other.id!==id))continue;
+      const d=Math.hypot(actor.x-other.x,actor.y-other.y);
+      if(d<=distance){target=other;distance=d}
+    }
+    if(target){
+      const {call,reply}=reaction(target.info,snapTurn++);
+      if(call)actor.showBubble('💬',call,1400,sim.now);
+      snap={id:target.id,start,reply,answered:false};
+    }else{
+      const dx=actor.dir==='left'?-40:actor.dir==='right'?40:0;
+      const dy=actor.dir==='up'?-40:actor.dir==='down'?40:0;
+      const point=swingPoint(actor,aim??{x:actor.x+dx,y:actor.y+dy-16},1);
+      snap={point,start,reply:'',answered:true};
+    }
+    lastInputAt=start;
+    if(actions)actions.play();
+    else soundCbs.forEach(cb=>cb({kind:'snap',gain:.75,pan:0}));
+    wake();
+  }
+  const onAction=(e:KeyboardEvent)=>{
+    if(actions && sim.visitor && !covered && !suspended)actionKey(e,()=>cast());
+  };
+  canvas.addEventListener('keydown',onAction);
   const onContextMenu = (e: MouseEvent) => {
-    if(o.venue) e.preventDefault();
+    if(o.venue||actions)e.preventDefault();
     if (!roomMenuCbs.size && !sim.visitor) return;
     const r = canvas.getBoundingClientRect();
     const sx = e.clientX - r.left;
     const sy = e.clientY - r.top;
     const hit = pick(sx, sy);
     const label = overlay.roomLabelAt(sx,sy);
+    if(!playback && !e.shiftKey && sim.visitor && (actions || o.venue || hit?.type==='agent')){
+      e.preventDefault();e.stopPropagation();
+      cast(hit?.type==='agent'?hit.id:undefined,camera.screenToWorld(sx,sy));
+      return;
+    }
     if(label && hit?.type!=='agent'){
       e.preventDefault();
       roomMenuCbs.forEach(cb=>cb(label,{x:e.clientX,y:e.clientY}));
-      return;
-    }
-    // Shift always leaves the existing room menu accessible.
-    if (!playback && !e.shiftKey && sim.visitor && hit?.type === 'agent' && hit.id !== VISITOR_ID) {
-      const other = sim.chars.get(hit.id);
-      if (other && !other.leaving && renderer.heads.get(hit.id)?.visible &&
-          Math.hypot(sim.visitor.x-other.x,sim.visitor.y-other.y)<=48) {
-        e.preventDefault();
-        const start = performance.now();
-        if (snap && start-snap.start<650) return;
-        const {call,reply} = reaction(other.info,snapTurn++);
-        if (call) sim.visitor.showBubble('💬',call,1400,sim.now);
-        snap = {id:hit.id,start,reply,answered:false};
-        lastInputAt = start;
-        soundCbs.forEach(cb=>cb({kind:'snap',gain:.75,pan:0}));
-        return;
-      }
-    }
-    if(o.venue && !playback && !e.shiftKey && sim.visitor) {
-      const start=performance.now();
-      if(snap && start-snap.start<650) return;
-      const point=swingPoint(sim.visitor,camera.screenToWorld(sx,sy),1);
-      snap={point,start,reply:'',answered:true};
-      lastInputAt=start;
-      soundCbs.forEach(cb=>cb({kind:'snap',gain:.75,pan:0}));
       return;
     }
     if (!roomMenuCbs.size) return;
@@ -692,6 +728,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   const rebuild = () => {
     // As carteiras ao vivo gravam a cada 5 s: não perde o que mudou desde a última vez (no replay, não grava nada).
     sim.social.wallets.save(Date.now());
+    leaveOffice();
     sim = new Sim(art, () => options, playback ? null : undefined, { visit: visitMode, cars: !visitMode });
     renderer = new Renderer(scene ?? canvas, art, sim, camera);
     if (assets) renderer.setAssets(assets);
@@ -789,7 +826,17 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       soundCbs.add(cb);
       return () => void soundCbs.delete(cb);
     },
-    setCovered: (on) => { covered = on; },
+    enterCityVisitor(person,bind){
+      if(playback||visitMode)return;
+      leaveOffice();
+      if(!sim.setVisitor(visitorInfo(person,Date.now()),Date.now()))return;
+      actions=person.actions;
+      unbindOffice=bind(canvas,{setIntent(intent){sim.visitorIntent={...intent}}});
+      canvas.tabIndex=0;
+      canvas.focus({preventScroll:true});
+      followVisitor();wake();
+    },
+    setCovered: (on) => { if(on)leaveOffice();covered = on; },
     pauseTownVisitors: () => sim.pauseTownVisitors(),
     revokeTownVisitor: id => sim.revokeTownVisitor(id),
     townVisitors: (ids, street) => sim.townVisitors(ids, street),
@@ -833,6 +880,8 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       offSnapshot();
       detachInput();
       window.removeEventListener('resize', resize);
+      leaveOffice();
+      canvas.removeEventListener('keydown',onAction);
       canvas.removeEventListener('contextmenu', onContextMenu);
       document.removeEventListener('visibilitychange', onVisibility);
       selectCbs.clear();
@@ -846,12 +895,15 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     visit: {
       setVisitor: (me) => {
         if (!visitMode) return;
+        actions=me?.actions;
+        if(actions)followVisitor();
         if(memory) {
-          const identity=JSON.stringify(me);
+          const identity=JSON.stringify(me && {...me,actions:undefined});
           if(memory.visitor===identity && sim.visitor) return;
           memory.visitor=identity;
         }
         sim.setVisitor(me ? visitorInfo(me, Date.now()) : null, Date.now());
+        if(actions)followVisitor();
       },
       setIntent: (intent) => {
         sim.visitorIntent = visitMode ? { ...intent } : { ...NO_INTENT };
