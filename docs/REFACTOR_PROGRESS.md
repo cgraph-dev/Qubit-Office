@@ -2483,3 +2483,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Eye and facial hair silhouettes
 - 20a74600 replaces stacked lash modifiers and shared jaw depths with 40 eye and 40 facial hair patterns. Compared scripts/studio-sheet.ts portraits to 50b1f8b6 and inspected scripts/traits-sheet.ts --motion samples under ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioFeatures (before.png, after.png, motion.png).
 - Corrected earlier lens test coverage. Talk ignores blink. Idle now exercises open and closed eyes. The art file passed all 69 checks on rerun after correcting the test pose. The other three focused files passed 38 checks. Type check, client build and scripts/check-outfit-pairs.ts passed (11,460 talk frames). Rendered samples do not cover every game zoom or lighting state.
+
+### Skin detail orientation
+- 0bce5c2f fits 40 cheek patterns to the jaw and preserves the original facing direction when composing one-sided details. Compared scripts/traits-sheet.ts --cheeks and scripts/studio-sheet.ts outputs with 15419d26 in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioCheeks (before.png, after.png, after-editor.png). These are sprite sheets. Hair, facial hair and frames can naturally cover parts of a mark.
+- 109 focused checks passed including all 40 patterns in four directions and speech with glasses and a goatee. Type checks, staged build and scripts/check-outfit-pairs.ts passed (11,460 talk frames).
