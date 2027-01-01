@@ -216,7 +216,7 @@ export function* districtGround(layers: StreetLayer[]) {
   const airportRoads = new Path2D();
   airportRoads.addPath(approach,new DOMMatrix().translate(2280,-headlandNorth));
   const paintBelt=yield* coastalBelt(shore,walks);
-  const paintDistrict = (c: C) => {
+  function* paintDistrict(c:C){
     const { box, oval, stroke } = tools(c);
     c.lineJoin = c.lineCap = 'round';
     c.save();
@@ -228,9 +228,13 @@ export function* districtGround(layers: StreetLayer[]) {
     lotFloor(c,'grass',fx-fw/2-14,fy-fh-14,fw+28,fh+28,14);
     grove(c,4400,652,4510,690);
     c.restore();
+    yield;
     southBeachGround(c);
+    yield;
     paintBelt(c);
+    yield;
     eastCampus(c);
+    yield;
     const stone = 'promenade';
     c.fillStyle=sidewalkStone(c);c.fillRect(...estate);
     lotFloor(c,'grass',2500,400,440,292,20);
@@ -290,6 +294,7 @@ export function* districtGround(layers: StreetLayer[]) {
       for (let j = 0; j < 6; j++) bed(c, x + j * (w / 6), 546, 15, 2);
     }
 
+    yield;
     // A sheltered orchard outside the keep and an evergreen buffer behind
     // the chapel. Leave both sides of the crosswalk open at the memorial.
     for(const [x,y,w,h] of [[2622,594,72,32],[2622,646,72,16],[2716,406,72,30]]){
@@ -365,6 +370,7 @@ export function* districtGround(layers: StreetLayer[]) {
       hedge(c,centre-27,level+67,centre+27,level+67);
     }
     c.restore();
+    yield;
     // Seat spurs are part of the plaza, never individual path caps.
     c.save();
     for(const [a,b,u,v] of promenadeGroves)grove(c,a,b,u,v);
@@ -386,6 +392,7 @@ export function* districtGround(layers: StreetLayer[]) {
     c.fillStyle=c.strokeStyle;
     for(const {x,y,width,end} of gardenEntries)c.fillRect(x-width/2,y,width,end-y);
     c.restore();
+    yield;
     // Carry the footways all the way to the kerb on both sides.
     c.save();c.clip(shore);
     c.fillStyle=sidewalkStone(c);
@@ -447,6 +454,7 @@ export function* districtGround(layers: StreetLayer[]) {
       railing(c,x-31,x+31,y-13);
       for(const d of [-1,1])bed(c,x+d*24-6,y,12,d<0?1:2);
     }
+    yield;
     sportsBays(c);
     for(const [left,right] of plazaGardens){
       lotFloor(c,'grass',left,44,right-left,47,5);
@@ -498,8 +506,10 @@ export function* districtGround(layers: StreetLayer[]) {
     c.rect(2280,-headlandNorth,eastLimit-2280,1020+headlandNorth);
     c.clip();
     paintCycleways(c,true);
+    yield;
     paintSurface(c,airportRoads,pavement,true);
     c.restore();
+    yield;
     // Guide the one-way return across the head of the bays. The turn
     // leads back to the aisle, never through the walking strip.
     stroke('M4055 61L4060 64L4055 67 M4063 89L4058 92L4063 95',1.3,'#fff0cc');
@@ -646,8 +656,10 @@ export function* districtGround(layers: StreetLayer[]) {
       for(const y of [345,386])box(x-7,y,14,2,'#f1bb59');
     // Extend the boarding pad under the accessible waiting seat.
     lotFloor(c,'transit',4280,638,68,13,3);
+    yield;
     resort(c);
     courtyardFurniture(c);
+    yield;
     campusYards(c);
     // Each bus platform stays on the pedestrian side of the loop.
     for(const x of [2560,2856,3228,3320,3432,3572,3916]){
@@ -658,25 +670,36 @@ export function* districtGround(layers: StreetLayer[]) {
     c.drawImage(tile, ...estate);
   };
   // At overview scale a single wheel step used to repaint every eastern
-  // road, garden and court. Retain one bounded half-scale background and
-  // continue using the vector artwork for all closer views.
+  // road, garden and court. Keep a single world-pixel background for
+  // navigation. At street scale signal the caller to resolve vector detail
+  // once the gesture settles. The animated layers are always native scale.
   const west=2000,north=-headlandNorth,south=1180;
-  let overview:HTMLCanvasElement|undefined;
-  return (c:C)=>{
+  // Budget the initial draw alongside the other terrain generators so
+  // entering the eastern viewport never has to build the cache on input.
+  const overview=document.createElement('canvas');
+  overview.width=eastLimit-west;
+  overview.height=south-north;
+  const small=overview.getContext('2d',{willReadFrequently:true})!;
+  function* prepareOverview(){
+    small.setTransform(1,0,0,1,-west,-north);
+    yield* paintDistrict(small);
+  }
+  yield* prepareOverview();
+  overview.addEventListener('contextrestored',()=>{
+    for(const _ of prepareOverview()){ /* restore before the next draw */ }
+  });
+  return (c:C,moving:boolean)=>{
     const m=c.getTransform();
     if(2250*m.a+m.e>c.canvas.width || eastLimit*m.a+m.e<0 ||
-      south*m.d+m.f<0 || north*m.d+m.f>c.canvas.height)return;
-    if(Math.max(m.a,m.d)>.5)return paintDistrict(c);
-    if(!overview){
-      overview=document.createElement('canvas');
-      overview.width=(eastLimit-west)/2;
-      overview.height=(south-north)/2;
-      const small=overview.getContext('2d',{willReadFrequently:true})!;
-      small.setTransform(.5,0,0,.5,-west/2,-north/2);
-      paintDistrict(small);
-      overview.addEventListener('contextrestored',()=>{overview=undefined;});
+      south*m.d+m.f<0 || north*m.d+m.f>c.canvas.height)return false;
+    const close=Math.max(m.a,m.d)>1;
+    if((close && !moving) || small.isContextLost?.()){
+      for(const _ of paintDistrict(c)){ /* complete this visible frame */ }
+      return false;
     }
-    c.drawImage(overview,west,north,eastLimit-west,south-north);
+    c.imageSmoothingEnabled=true;
+    c.drawImage(overview,west,north);
+    return close;
   };
 }
 

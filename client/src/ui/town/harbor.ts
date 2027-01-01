@@ -845,7 +845,7 @@ function* buildHarbor() {
   const paintDelta=yield* buildDelta();
   const paintMainland=yield* buildMainland(saddleTrees);
   const paintShore=shorelinePainter();
-  function paintLand(ctx: CanvasRenderingContext2D) {
+  function paintLand(ctx: CanvasRenderingContext2D,moving=false) {
     paintShore(ctx);
     paintSummit(ctx);
     ctx.imageSmoothingEnabled = ctx.getTransform().a < 1.5;
@@ -855,12 +855,17 @@ function* buildHarbor() {
     ctx.restore();
     paintDelta(ctx);
     paintCoast(ctx);
-    ctx.save();ctx.scale(2,2);drawDistrict(ctx);roadPortals(ctx);ctx.restore();
+    ctx.save();
+    ctx.scale(2,2);
+    const preview=drawDistrict(ctx,moving);
+    roadPortals(ctx);
+    ctx.restore();
     paintMainland(ctx);
     paintSound(ctx);
     // Both trail caches end on the deck axis. Lay the timber last so the
     // rounded gravel ends tuck under the planks at both approaches.
     ctx.save();ctx.scale(2,2);resortBoardwalk(ctx);ctx.restore();
+    return preview;
   }
   // Reuse the surrounding terrain while panning at the same scale. Keep the water behind
   // its transparent shoreline and all animated layers on their original clocks.
@@ -869,6 +874,7 @@ function* buildHarbor() {
   // intermediate can drop large, magnified tiles on the second frame.
   const g = coastView.getContext('2d', { willReadFrequently: true })!;
   let previousScale = 0;
+  let previewLand = false;
   let cached: ReturnType<typeof terrainWindow> | undefined;
   coastView.addEventListener('contextrestored', () => { cached = undefined; });
   const ground = (c: CanvasRenderingContext2D, t: number, passengers: number[] = [], night=0, crew?:ReadonlySet<string>,sun=surfaceLight(12),moving=false) => {
@@ -884,6 +890,9 @@ function* buildHarbor() {
     const w = c.canvas.width,
       h = c.canvas.height;
     const available = !g.isContextLost?.();
+    // A shifted window may still contain preview pixels from an earlier
+    // eastern strip. Never carry them into the settled street view.
+    if(!moving && previewLand)cached=undefined;
     let crop=available ? terrainCrop(cached,view,w,h) : undefined;
     // A wheel step often lasts two frames. Compose it once at exact
     // viewport size. Only a pan beyond that crop needs a padded rebuild.
@@ -912,7 +921,7 @@ function* buildHarbor() {
       g.clearRect(0,0,area.width,area.height);
       g.setTransform(area.a,0,0,area.d,area.e,area.f);
       g.imageSmoothingEnabled = true;
-      paintLand(g);
+      previewLand=paintLand(g,moving) || (!!shift && previewLand);
       g.restore();
       cached = area;
       crop=terrainCrop(area,view,w,h);
@@ -923,7 +932,7 @@ function* buildHarbor() {
       c.resetTransform();
       c.drawImage(coastView,crop.x,crop.y,w,h,0,0,w,h);
       c.restore();
-    } else paintLand(c);
+    } else paintLand(c,moving);
     c.save();
     c.scale(2, 2);
 

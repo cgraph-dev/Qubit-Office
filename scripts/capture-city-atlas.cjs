@@ -1149,6 +1149,29 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         return frames;
       }
       if(rail){
+        // Eastern camera previews are allowed to simplify static terrain
+        // while moving. The first settled frame must recover vector detail.
+        for(const [x,y] of [[3200,-950],[3100,424],[5300,440]]){
+          const render=(scale,dx,moving)=>{
+            c.reset();
+            c.setTransform(scale,0,0,scale*town.groundPitch,
+              480-2*x*scale+dx,270-2*y*scale*town.groundPitch);
+            city.ground(c,4,[],0,undefined,undefined,moving);
+          };
+          const pixels=()=>c.getImageData(0,0,960,540).data;
+          render(1.5,0,false);
+          render(1.5,0,false);
+          const full=pixels();
+          render(.25,0,true);
+          render(1.5,300,true);
+          render(1.5,0,true);
+          render(1.5,0,false);
+          const settled=pixels();
+          let changed=0;
+          for(let k=0;k<full.length;k++)if(Math.abs(full[k]-settled[k])>12)changed++;
+          if(changed>full.length*.005)throw Error('Stale district preview at '+x+','+y+': '+changed);
+          frames['settled-'+x]=canvas.toDataURL();
+        }
         // At fixed time, the first render after a pan and the cached coast
         // must agree. Check the ground before any foreground sprites.
         for(const [x,y] of [...town.portals,...town.railLines.flatMap(l=>l.stops)]){
