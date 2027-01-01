@@ -3,7 +3,7 @@ const {chromium}=require('playwright-core');
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
  try{
  const page=await browser.newPage({viewport:{width:1440,height:910},serviceWorkers:'block'});
- page.on('pageerror',e=>console.error(e.message));
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{
    window.timings={};
    new PerformanceObserver(items=>{for(const t of items.getEntries())if(t.duration>80)console.log('task',Math.round(t.startTime),Math.round(t.duration))}).observe({type:'longtask',buffered:true});
@@ -29,5 +29,10 @@ const {chromium}=require('playwright-core');
    if(i===1 && process.env.CITY_FRAMES)await page.locator('.town-map').first().screenshot({path:process.env.CITY_FRAMES+'/warm.png'});
    if(i===3){const {profile}=await cdp.send('Profiler.stop');require('fs').writeFileSync(process.env.PROFILE,JSON.stringify(profile))}
  }
+ await page.waitForFunction(()=>performance.getEntriesByName('city-terrain-ready').length>0,null,{timeout:60000});
+ await page.waitForTimeout(500);
+ if(process.env.CITY_FRAMES)await page.locator('.town-map').first().screenshot({path:process.env.CITY_FRAMES+'/settled.png'});
+ if(errors.length)throw Error(errors.join('\n'));
+ console.log('Live terrain restored without page errors.');
  }finally{await browser.close()}
 })();
