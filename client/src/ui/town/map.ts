@@ -620,6 +620,7 @@ export function cityMap(
   let plates: DOMRect[] = [];
   function arrangeCaptions() {
     captionFrame = 0;
+    if (map.classList.contains('camera-moving')) return;
     const all=world.classList.contains('labels');
     const bounds = map.getBoundingClientRect();
     const bottom = bounds.bottom;
@@ -681,6 +682,7 @@ export function cityMap(
   type View = { scale: number; ox: number; oy: number };
   let painted: View | undefined, overviewFrame: View | undefined;
   let previewUntil = 0;
+  let lastRaster = -Infinity;
   // Scale the existing hit grid and canvas as a single layer. Reflowing
   // every percentage-positioned site for each wheel event stalls input.
   world.style.transformOrigin = fringe.style.transformOrigin = '0 0';
@@ -694,8 +696,11 @@ export function cityMap(
       else bottomInset=arrivalView.inset;
     }
     dirty = true;
-    const w = map.clientWidth,
-      h = map.clientHeight;
+    // ResizeObserver keeps the backing extent current. Reading layout on
+    // every pointer sample flushes unrelated feed and notification updates.
+    const reuse = gesture && !classic && painted;
+    const w = reuse ? canvas.width : map.clientWidth,
+      h = reuse ? canvas.height : map.clientHeight;
     if (w <= 0 || h <= 0) return;
     const fitScale = Math.min(w / extentW, h / (extentH * pitch));
     scale = fitScale * zoom;
@@ -717,14 +722,16 @@ export function cityMap(
       painted = overviewFrame = undefined;
     }
     if (fringe.width !== w) fringe.width = w;
-    if (fringe.height !== map.clientHeight) fringe.height = map.clientHeight;
+    if (fringe.height !== h) fringe.height = h;
     // A rapid zoom-out can expose almost the entire low-resolution
     // overview. Only reuse the last district frame for small gestures.
     if (!classic && gesture && painted && overviewFrame &&
-        scale >= painted.scale*.83 && scale <= painted.scale*1.35 &&
-        Math.abs(ox-painted.ox*scale/painted.scale) < w*.3 &&
-        Math.abs(oy-painted.oy*scale/painted.scale) < h*.3) {
-      previewUntil = performance.now() + 110;
+        scale >= painted.scale*.62 && scale <= painted.scale*1.7 &&
+        Math.abs(ox-painted.ox*scale/painted.scale) < w*.55 &&
+        Math.abs(oy-painted.oy*scale/painted.scale) < h*.55) {
+      // A stream of events must never indefinitely postpone a real frame.
+      // Let the compositor interpolate between live rasters only.
+      previewUntil = Math.min(performance.now() + 48, lastRaster + 67);
       const k = scale / painted.scale;
       world.style.transform = `translate(${ox}px,${oy}px) scale(${k})`;
       const dx = ox - painted.ox*k, dy = oy - painted.oy*k;
@@ -741,7 +748,7 @@ export function cityMap(
     map.classList.remove('camera-moving');
     queueCaptions();
     // Paint the outer islands once per viewport. The zoomed town covers this layer.
-    const key = [w, h, map.clientHeight, ctx.prefs.daylight, Math.floor(Date.now()/60000),currentWeather()].join('/');
+    const key = classic ? [w, h, ctx.prefs.daylight, Math.floor(Date.now()/60000),currentWeather()].join('/') : '';
     if (classic && key !== backdrop) {
       backdrop = key;
       const fit = Math.min(w / width, h / height);
@@ -2204,9 +2211,9 @@ export function cityMap(
     frame = requestAnimationFrame(render);
     // Continue the model behind a building, but never render a hidden city.
     if (map.hidden) previewUntil = 0;
-    const moving = previewUntil > now;
+    const moving = previewUntil > performance.now();
     const draw = !map.hidden && !moving;
-    if (document.hidden || !due(now, quiet.checked ? 1000 / 300 : moving ? 12 : !map.hidden ? 30 : 1000 / 75, !moving && (dirty || !!previewUntil))) return;
+    if (document.hidden || !due(now, quiet.checked ? 1000 / 300 : !map.hidden ? 30 : 1000 / 75, !moving && (dirty || !!previewUntil))) return;
     if (draw && map.classList.contains('camera-moving')) camera();
     const ambient = cityAmbient(ctx.prefs.daylight);
     const sunlight=surfaceLight(ambient.solar);
@@ -3669,6 +3676,7 @@ export function cityMap(
     dialogue.paint(captions, scale * labelScale, exclusions);
     c.restore();
     if (!classic) {
+      lastRaster = now;
       painted = { scale, ox, oy };
       if (!overviewFrame) {
         const outer = fringe.getContext('2d')!;

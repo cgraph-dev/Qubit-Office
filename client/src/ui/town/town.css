@@ -204,6 +204,8 @@
   color: #c3d6e5;
 }
 .town-map {
+  /* Changes to the camera and hit targets stay inside this viewport. */
+  contain: layout paint;
   position: relative;
   overflow: clip;
   touch-action: none;

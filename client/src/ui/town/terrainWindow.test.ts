@@ -1,0 +1,20 @@
+import { expect,it } from 'vitest';
+import { terrainCrop,terrainWindow } from './terrainWindow';
+
+const view={a:1.75,d:1.505,e:-180.25,f:807.75};
+const cache=terrainWindow(view,1440,910);
+it('reuses the static scene for pans in either direction at fractional zoom',()=>{
+  for(const dx of [-256,0,256])for(const dy of [-160,0,160]){
+    const target={...view,e:view.e+dx,f:view.f+dy};
+    const crop=terrainCrop(cache,target,1440,910)!;
+    expect(cache.e-crop.x).toBe(target.e);
+    expect(cache.f-crop.y).toBe(target.f);
+  }
+});
+it('never stretches or reveals a stale edge after a scale, extent or pitch change',()=>{
+  for(const change of [{a:2},{d:2},{e:view.e-257},{f:view.f+161}]){
+    expect(terrainCrop(cache,{...view,...change},1440,910)).toBeUndefined();
+  }
+  expect(terrainCrop(cache,view,2100,910)).toBeUndefined();
+  expect(terrainCrop(undefined,view,1440,910)).toBeUndefined();
+});

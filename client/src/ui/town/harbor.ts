@@ -1,3 +1,4 @@
+import { terrainCrop, terrainWindow } from './terrainWindow';
 import { surfaceLight } from '../../art/town/surfaceLight';
 import {paintFleetResident} from './fleetResidents';
 import {forestGate} from './forestCamp';
@@ -859,15 +860,15 @@ function* buildHarbor() {
     // rounded gravel ends tuck under the planks at both approaches.
     ctx.save();ctx.scale(2,2);resortBoardwalk(ctx);ctx.restore();
   }
-  // Resample the large coast once per settled camera. Keep the water behind
+  // Reuse the surrounding terrain while panning at the same scale. Keep the water behind
   // its transparent shoreline and all animated layers on their original clocks.
   const coastView = document.createElement('canvas');
   // Match groundTiles' software-backed canvases. On WebKit a GPU-backed
   // intermediate can drop large, magnified tiles on the second frame.
   const g = coastView.getContext('2d', { willReadFrequently: true })!;
-  let previous = '',
-    cached = '';
-  coastView.addEventListener('contextrestored', () => { cached = ''; });
+  let previousScale = 0;
+  let cached: ReturnType<typeof terrainWindow> | undefined;
+  coastView.addEventListener('contextrestored', () => { cached = undefined; });
   const ground = (c: CanvasRenderingContext2D, t: number, passengers: number[] = [], night=0, crew?:ReadonlySet<string>,sun=surfaceLight(12)) => {
     c.save();
     c.imageSmoothingEnabled = true;
@@ -880,23 +881,27 @@ function* buildHarbor() {
     const view = c.getTransform();
     const w = c.canvas.width,
       h = c.canvas.height;
-    const key = [w, h, view.a, view.d, view.e, view.f].join('/');
     const available = !g.isContextLost?.();
-    if (available && key === previous && cached !== key) {
-      if (coastView.width !== w) coastView.width = w;
-      if (coastView.height !== h) coastView.height = h;
+    let crop=available ? terrainCrop(cached,view,w,h) : undefined;
+    // Zoom bursts pass through many short-lived scales. Only expand the
+    // working set after a second request at the same magnification.
+    if (available && !crop && previousScale===view.a) {
+      const area=terrainWindow(view,w,h);
+      if (coastView.width !== area.width) coastView.width = area.width;
+      if (coastView.height !== area.height) coastView.height = area.height;
       g.resetTransform();
-      g.clearRect(0, 0, w, h);
-      g.setTransform(view);
+      g.clearRect(0,0,area.width,area.height);
+      g.setTransform(area.a,0,0,area.d,area.e,area.f);
       g.imageSmoothingEnabled = true;
       paintLand(g);
-      cached = key;
+      cached = area;
+      crop=terrainCrop(area,view,w,h);
     }
-    previous = key;
-    if (available && cached === key) {
+    previousScale=view.a;
+    if (crop) {
       c.save();
       c.resetTransform();
-      c.drawImage(coastView, 0, 0);
+      c.drawImage(coastView,crop.x,crop.y,w,h,0,0,w,h);
       c.restore();
     } else paintLand(c);
     c.save();
