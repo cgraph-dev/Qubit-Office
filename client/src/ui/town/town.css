@@ -1430,3 +1430,12 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
   backdrop-filter: none;
   background: linear-gradient(145deg,#172e42,#211a36 58%,#301b3d);
 }
+
+/* Waiting dots and the header glow animate painted shadows. Sample the
+   pulse in sync with the portrait animation instead of repainting every
+   waiting row on each display refresh while the city is open. */
+@media (prefers-reduced-motion: no-preference) {
+  .ui-root:has(> .town.overview[open]) :is(.ui-sidebar .ui-status-dot.is-waiting, .ui-counter--waiting.is-active) {
+    animation-timing-function: steps(4);
+  }
+}
