@@ -2107,6 +2107,7 @@ export function cityMap(
   }
   refreshSignals();
   function publishVisitors(idle: ReadonlyMap<string, AgentInfo>) {
+    const selectedId = follow.value;
     // Publish one marker per building after all arrivals and exits, including
     // when an interior is open. Never overwrite the badge once per occupant.
     visitorsAt.clear();
@@ -2117,15 +2118,15 @@ export function cityMap(
       const person = idle.get(id);
       if (!person) continue;
       if (w.outside && staysOutside(w.outside) && !w.exiting && !w.retreat) {
-        if (id === follow.value || !visitorsAt.has(w.outside)) visitorsAt.set(w.outside, id);
+        if (id === selectedId || !visitorsAt.has(w.outside)) visitorsAt.set(w.outside, id);
         const ids = yardGuests.get(w.outside) ?? [];
         ids.push(id);
         yardGuests.set(w.outside, ids);
       }
-      if (w.outside && (id === follow.value || !outside.has(w.outside))) outside.set(w.outside, person.name);
+      if (w.outside && (id === selectedId || !outside.has(w.outside))) outside.set(w.outside, person.name);
       if (!w.inside || !throughDoor(w, w.inside, clock, classic)) continue;
       const group = occupants.get(w.inside);
-      if (group && id === follow.value) group.unshift(id);
+      if (group && id === selectedId) group.unshift(id);
       else if (group) group.push(id);
       else occupants.set(w.inside, [id]);
     }
@@ -2138,9 +2139,9 @@ export function cityMap(
       const name = group && idle.get(group[0])!.name;
       const badge = group && group.length > 1 ? name + ' +' + (group.length - 1) : name;
       marker(b, 'visitor', badge);
-      const followingGuest = follow.value && (match?.partner === follow.value ||
-        group?.[0] === follow.value || visitorsAt.get(site) === follow.value);
-      const actor = followingGuest ? follow.value : match?.id ?? group?.[0] ?? visitorsAt.get(site);
+      const followingGuest = selectedId && (match?.partner === selectedId ||
+        group?.[0] === selectedId || visitorsAt.get(site) === selectedId);
+      const actor = followingGuest ? selectedId : match?.id ?? group?.[0] ?? visitorsAt.get(site);
       const visit = actor && visitAt(site, actor);
       let action: string | undefined;
       if (visit) {
@@ -2518,8 +2519,12 @@ export function cityMap(
     if(!classic){
       regular.activityRoster(clock,occupiedByAgent,activityPlayers,playing);
       outdoorChoices.length=regular.outdoor.size;
-      for(const id of activityPlayers.keys())
-        outdoorChoices.push({id,name:tr('Visitante')+' · '+outdoorProfiles.get(id)!.name});
+      const prefix = tr('Visitante') + ' · ';
+      for(const id of activityPlayers.keys()) {
+        const previous = roster[agents.length + outdoorChoices.length];
+        const name = prefix + outdoorProfiles.get(id)!.name;
+        outdoorChoices.push(previous?.id === id && previous.name === name ? previous : {id,name});
+      }
     }
     const rosterChanged =
       follow.options.length !== agents.length + outdoorChoices.length + 1 ||
@@ -2555,29 +2560,31 @@ export function cityMap(
         if(p){p.visits++;p.pause=clock+.5;}
       }
     }
+    const selectedId = follow.value;
     for(const id of toStadium){
       const p=crowd.get(id);
       if(!p||p.route.length)continue;
       toStadium.delete(id);
       if(idle.has(id)&&!returning(id)&&p.x===stadiumEntrance[0]&&p.y===stadiumEntrance[1]){
         stadium.join(id,clock);
-        if(follow.value===id)frameDestination({x:2*arena.x,y:2*arena.y,w:840,h:660},48);
+        if(selectedId===id)frameDestination({x:2*arena.x,y:2*arena.y,w:840,h:660},48);
       }
     }
-    footballOption.disabled=stadium.seats.size+toStadium.size>=2 || stadium.seats.has(follow.value)||toStadium.has(follow.value);
-    const followed = idle.get(follow.value);
+    const cannotJoin = stadium.seats.size+toStadium.size>=2 || stadium.seats.has(selectedId)||toStadium.has(selectedId);
+    if (footballOption.disabled !== cannotJoin) footballOption.disabled = cannotJoin;
+    const followed = idle.get(selectedId);
     if (outings.hidden === !!followed) outings.hidden = !followed;
     if (followed && outings.label !== followed.name) outings.label = followed.name;
     if (followed && !classic) {
       const occupied = Array.from(crowd.values()).flatMap((w) =>
-        w === crowd.get(follow.value) ? [] : (w.reservation ?? []),
+        w === crowd.get(selectedId) ? [] : (w.reservation ?? []),
       );
       const birdsFull = !chooseBench(birdWalks, occupied, seat, 0);
       if (birdsOption.disabled !== birdsFull) birdsOption.disabled = birdsFull;
       const full = !chooseBench(ridgeBenches, occupied, seat, 0);
       if (ridgeOption.disabled !== full) ridgeOption.disabled = full;
     }
-    const underway = rides.passengers.has(follow.value) || returning(follow.value);
+    const underway = rides.passengers.has(selectedId) || returning(selectedId);
     if (outings.disabled !== underway) outings.disabled = underway;
     const boarding = new Map<ReturnType<typeof walker>, readonly [number, number]>();
     for (const [id, j] of rides.passengers) {
@@ -2673,7 +2680,7 @@ export function cityMap(
     }
     const allActions = ctx.prefs.bubbles === 'all';
     function describe(id: string, text: string, x: number, head: number) {
-      const focused = follow.value === id;
+      const focused = selectedId === id;
       const alpha = actions.alpha(id, text, clock, allActions || focused);
       dialogue.add(text, x, head, false, focused, alpha);
     }
@@ -2686,7 +2693,7 @@ export function cityMap(
       matchScore=stadium.paint(c,clock,idle,activeFeet,streetScale,workout,seat?.stadium,regular.outdoor,ambient.night,picker?.open?picker.update:undefined,ambient.solar) ?? '';
       for(const [id,p] of activeFeet){
         const local=id.startsWith('resident/');
-        if(local && follow.value!==id)continue;
+        if(local && selectedId!==id)continue;
         const activity=p.warming?tr('Aquecimento'):tr('Jogando futebol');
         describe(id,[local?p.shirt:'',activity,matchScore].filter(Boolean).join(' · '),p.x,p.y-36/pitch);
       }
@@ -2694,7 +2701,7 @@ export function cityMap(
       // start tracking a runner from anywhere in the city.
       for(const runner of workout){
         activeFeet.set(runner.id,runner);
-        if(follow.value===runner.id){
+        if(selectedId===runner.id){
           const pace=tr('Raia {0} · Volta {1} · {2} km/h',[
             String(runner.index+1),String(runner.lap),String(Math.round(runner.speed*3.6))]);
           describe(runner.id,pace,runner.x,runner.y-36/pitch);
@@ -2736,7 +2743,7 @@ export function cityMap(
       if (!classic && !visibleActivity(lots[sport],ox,oy,scale,groundY,viewWidth,viewHeight)) continue;
       const say = (site: string, side: number, x: number, y: number) => {
         const actor = side < 0 ? game?.id : game?.partner;
-        dialogue.say(site, side, x, y, !!actor && actor === follow.value, programs.get(game?.id ?? "") ?? Math.floor((game?.start ?? 0) / activityDuration(sport)));
+        dialogue.say(site, side, x, y, !!actor && actor === selectedId, programs.get(game?.id ?? "") ?? Math.floor((game?.start ?? 0) / activityDuration(sport)));
       };
       // Visitors and resident opponents use independent rosters.
       const players = liveGame ? idle : game && !occupiedByAgent(sport) ? regular.players : nobody;
@@ -2753,7 +2760,7 @@ export function cityMap(
         }, ctx.prefs.bubbles !== 'none' && !quiet.checked && scale*w >= 280,activityScale(w,h,pitch),!classic);
         c.restore();
       }
-      const opponent=side.find(p=>p?.id===follow.value);
+      const opponent=side.find(p=>p?.id===selectedId);
       for (const id of [game?.id, game?.partner, opponent?.id]) {
         if (!id) continue;
         const feet = activeFeet.get(id);
@@ -2765,7 +2772,7 @@ export function cityMap(
           : sport === 'football' ? tr('Jogando futebol')
           : sport === 'pingpong' ? tr('Jogando pingue-pongue')
           : tr('Visitando {0}', [namesBySite.get(sport) ?? sport]);
-        const stats=follow.value===id ? result?.(id) : undefined;
+        const stats=selectedId===id ? result?.(id) : undefined;
         describe(id, stats ? activity+' · '+stats : activity, feet.x, feet.y - 31 / pitch);
       }
     }
@@ -2848,7 +2855,7 @@ export function cityMap(
     const riders=draw&&cyclists?cyclists(clock).filter(p=>regular.outdoor.has(crew[p.rider].id)):[];
     for(const rider of riders)activeFeet.set(crew[rider.rider].id,cyclistFeet(rider));
     if(draw&&!classic){
-      const id=follow.value;
+      const id=selectedId;
       const volley=registerVolleyResidents(clock,regular.outdoor,activeFeet,id);
       const tennis=registerTennisResidents(clock,regular.outdoor,activeFeet,id);
       registerYachtResidents(clock,regular.outdoor,activeFeet);
@@ -2891,7 +2898,7 @@ export function cityMap(
       if (left < viewWidth && top < viewHeight && left + w > 0 && top + h > 0)
         exclusions.push(new DOMRect(left - 3, top - 2, w + 6, h + 4));
     }
-    const trackedWalker = crowd.get(follow.value);
+    const trackedWalker = crowd.get(selectedId);
     const watch = trackedWalker ?? me;
     trace.reset();
     // A pin can uncover its own approach without hiding the walker behind
@@ -2992,7 +2999,7 @@ export function cityMap(
         const aboard=pin.dataset.aboard!==undefined;
         const fair=pin.dataset.site==='fair';
         const w = Math.max(12, (aboard?13:fair?15:20) * scale), h = Math.max(14, (aboard?13:fair?24:34) * scale);
-        if(fair||aboard)pin.style.zIndex=pin===hostPins.get(follow.value)?'4':'';
+        if(fair||aboard)pin.style.zIndex=pin===hostPins.get(selectedId)?'4':'';
         // A passing resident must not steal a door click. Keep keyboard
         // access and the portrait even when its transparent target overlaps.
         const blocked = (scale < .78 ? protectedPoints : doors).some(([a, b]) =>
@@ -3165,7 +3172,7 @@ export function cityMap(
         if (!draw || (trip?.line === throughTramLine && !tramWindow(clock,trip.seat ?? 0).visible)) continue;
         foreground(depthOf(p));
         describe(id, tr('Em viagem · {0}', [mode ?? tr('Transporte')]), p.x, p.y - (29 + 13 * labelScale) / pitch);
-        if ((!rail && trip?.service !== 'bus') || follow.value === id) {
+        if ((!rail && trip?.service !== 'bus') || selectedId === id) {
           caption((p===me ? visitor.identity().name : idle.get(id)!.name) + ' · ' + mode, p.x, p.y, true);
         }
         continue;
@@ -3589,7 +3596,7 @@ export function cityMap(
           : phase === 'alighting' ? tr('Desembarcando · {0}', [bus]) : bus;
         describe(id, status + ' → ' + (namesBySite.get(trip.destination) ?? trip.destination), x, head - 14 / pitch);
       }
-      const focused = !!a && follow.value === id;
+      const focused = !!a && selectedId === id;
       const habitat = outing && p.outside === 'zoo' && !p.exiting && !p.retreat ? zooTour(age) : undefined;
       if (outing && p.outside === 'zoo' && !p.exiting && !p.retreat) {
         if (outing.pose === 'use') {

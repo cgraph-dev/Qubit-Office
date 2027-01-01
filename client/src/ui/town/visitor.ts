@@ -142,7 +142,7 @@ export function visitorEditor(map: HTMLElement, seed: number, bag?:HTMLButtonEle
         ? visitorOffset(width, height, height - 22, clear)
         : { dx: 0, below: false };
       pin.classList.toggle('below', below);
-      const transform = 'translate(' + Math.round(x + dx - width / 2) + 'px,' + Math.round(y - height + (below ? 22 : 0)) + 'px)';
+      const transform = 'translate(' + Math.round(x + dx - width / 2) + 'px, ' + Math.round(y - height + (below ? 22 : 0)) + 'px)';
       if (pin.style.transform !== transform) pin.style.transform = transform;
       // Keep the edit chevron clickable without intercepting the chair underfoot.
       const hitHeight=(inStand ? 19 : height) + "px";
