@@ -684,6 +684,7 @@ export function cityMap(
   let previewUntil = 0, gestureUntil = 0;
   let lastRaster = -Infinity;
   let gridScale = 1;
+  let inputBounds: DOMRect | undefined;
   // Scale the existing hit grid and canvas as a single layer. Reflowing
   // every percentage-positioned site for each wheel event stalls input.
   world.style.transformOrigin = fringe.style.transformOrigin = '0 0';
@@ -754,6 +755,7 @@ export function cityMap(
       fringe.style.visibility = 'hidden';
     } else {
       gestureUntil = 0;
+      inputBounds = undefined;
       map.classList.remove('camera-moving');
       queueCaptions();
     }
@@ -807,12 +809,23 @@ export function cityMap(
     wheel = 0;
     factor = 1;
   }
+  // The world moves inside a stationary map. Reading the map bounds
+  // after each live paint forces layout of unrelated UI on the input path.
+  function invalidateBounds(event: Event) {
+    if (!(event.target instanceof Element) || event.target.contains(map)) inputBounds = undefined;
+  }
+  window.addEventListener('scroll',invalidateBounds,true);
+  window.addEventListener('resize',invalidateBounds);
+  function gestureBounds() {
+    if (!inputBounds || performance.now() >= gestureUntil) inputBounds = map.getBoundingClientRect();
+    return inputBounds;
+  }
   let wheelX = 0, wheelY = 0;
   function flushWheel() {
     if (!wheel) return;
     const change = factor;
     cancelWheel();
-    const bounds = map.getBoundingClientRect();
+    const bounds = gestureBounds();
     magnify(change, wheelX - bounds.left, wheelY - bounds.top, true);
   }
   function overview() {
@@ -1096,7 +1109,7 @@ export function cityMap(
       pointers.set(e.pointerId, [e.clientX, e.clientY]);
       if (before) {
         const [a, b] = Array.from(pointers.values()),
-          box = map.getBoundingClientRect();
+          box = gestureBounds();
         magnify(separation() / before, (a[0] + b[0]) / 2 - box.left, (a[1] + b[1]) / 2 - box.top, true);
         return;
       }
@@ -3891,6 +3904,8 @@ export function cityMap(
       cancelAnimationFrame(frame);
       cancelAnimationFrame(wheel);
       cancelAnimationFrame(captionFrame);
+      window.removeEventListener('scroll',invalidateBounds,true);
+      window.removeEventListener('resize',invalidateBounds);
       ro.disconnect();
       feedObserver.disconnect();
       window.clearTimeout(settleArrival);
