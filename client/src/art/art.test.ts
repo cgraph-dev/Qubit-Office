@@ -1,7 +1,7 @@
 // Testes das partes puras do módulo de arte (sem DOM): aparência, templates, personagens, móveis,
 // pisos, paredes, ícones, temas e os desenhos por quadro (com um contexto falso).
 import { describe, expect, it, vi } from 'vitest';
-import {characterSprite} from './index';
+import {avatarCanvas,characterSprite} from './index';
 import { ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_STYLES } from '../../../shared/appearance';
 import { FURNITURE, TILE, type Accessory, type Appearance, type Dir, type FloorKind, type FurnitureKind, type HairStyle, type HeldItem, type Pose, type ScreenMode, type TopStyle, type WallPattern } from './api';
 import { appearanceFromSeed, appearanceKey, editorConflict, editorOptions, fitToOptions } from './character/appearance';
@@ -948,4 +948,38 @@ it('shares equivalent walk frames but separates visible changes to the same acto
     const standing={...req,pose:'stand'} as const;
     expect(characterSprite(standing)).not.toBe(characterSprite({...standing,blink:true}));
   } finally { vi.unstubAllGlobals(); }
+});
+
+it('returns independent full-width avatar nodes for cards with the same appearance',()=>{
+  vi.stubGlobal('document',{createElement:()=>({getContext:()=>null})});
+  try {
+    for(const scale of [1,2,4]){
+      const first=avatarCanvas(42,{scale});
+      const second=avatarCanvas(42,{scale});
+      expect(second).not.toBe(first);
+      expect(first.width).toBe(CHAR_W*scale);
+      expect(first.height).toBe(first.width);
+    }
+  } finally { vi.unstubAllGlobals(); }
+});
+
+it('keeps seasonal hats independent of the hidden cap throughout the run cycle',()=>{
+  const base=appearanceFromSeed(42,{parts:{hairStyle:'wavy_3',accessory:'none'}});
+  for(const costume of ['witch','santa','pumpkin'] as const)for(const dir of ['down','left','up'] as const){
+    for(let frame=0;frame<POSE_FRAMES.run;frame++){
+      const draw=(accessory:Appearance['accessory'])=>renderCharacter({
+        dir,frame,pose:'run',costume,appearance:{...base,accessory}
+      }).buf;
+      const hat=draw('none');
+      expect(draw('cap_12').data).toEqual(hat.data);
+      expect(draw('beanie_1').data).toEqual(hat.data);
+      // The first row is reserved for the outline.
+      const tip={santa:0xcf3948,witch:0x533474,pumpkin:0x47754b}[costume];
+      const row=(y:number)=>Array.from({length:CHAR_W},(_,x)=>{
+        const i=4*(y*CHAR_W+x);
+        return hat.data[i]*65536+hat.data[i+1]*256+hat.data[i+2];
+      });
+      expect(row(0)).not.toContain(tip);
+    }
+  }
 });
