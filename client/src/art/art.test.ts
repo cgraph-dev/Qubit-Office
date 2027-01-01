@@ -2,7 +2,7 @@
 // pisos, paredes, ícones, temas e os desenhos por quadro (com um contexto falso).
 import { describe, expect, it, vi } from 'vitest';
 import {avatarCanvas,characterSprite} from './index';
-import { eyeStyles, ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_STYLES } from '../../../shared/appearance';
+import { skinDetails, eyeStyles, ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_STYLES } from '../../../shared/appearance';
 import { FURNITURE, TILE, type Accessory, type Appearance, type Dir, type FloorKind, type FurnitureKind, type HairStyle, type HeldItem, type Pose, type ScreenMode, type TopStyle, type WallPattern } from './api';
 import { appearanceFromSeed, appearanceKey, editorConflict, editorOptions, fitToOptions } from './character/appearance';
 import { HAIR, HEAD_BASE } from './character/hair';
@@ -1069,6 +1069,43 @@ describe('facial feature catalogue', () => {
       for(const blink of [true,false]){
         const {buf}=renderCharacter({appearance,pose:'stand',dir:'down',frame:0,seated:true,blink});
         for(const x of [9,14])expect(countColor(buf.crop(x,18,1,1),base.eyes),eyeStyle).toBe(blink?0:1);
+      }
+    }
+  });
+});
+
+describe('cheek detail placement', () => {
+  const base=appearanceFromSeed(42,{parts:{hairStyle:'buzz',eyeStyle:'round_2',
+    skin:'#d29874',facialHair:'none',accessory:'none',eyes:'#29557f'}});
+  function face(dir:Dir,skinDetail:Appearance['skinDetail']){
+    return renderCharacter({appearance:{...base,skinDetail},dir,pose:'talk',frame:0,seated:true}).buf;
+  }
+  it('keeps one-sided artwork on the same anatomical cheek when turning', () => {
+    for(const dir of ['left','right','down','up'] as const){
+      const plain=face(dir,'none');
+      for(const mark of skinDetails.slice(1)){
+        const version=Number(mark.split('_')[1]);
+        const hidden=dir==='up'||(dir==='left'&&[2,6].includes(version))
+          ||(dir==='right'&&[3,7].includes(version));
+        const buf=face(dir,mark);
+        const label=dir+'/'+mark;
+        expect(digest(buf.data)===digest(plain.data),label).toBe(hidden);
+        expect(digest(buf.crop(0,0,24,19).data),label).toBe(digest(plain.crop(0,0,24,19).data));
+        if(dir==='down'){
+          const unchanged=(x:number)=>digest(buf.crop(x,19,4,3).data)===digest(plain.crop(x,19,4,3).data);
+          expect(unchanged(6),label).toBe([3,7].includes(version));
+          expect(unchanged(14),label).toBe([2,6].includes(version));
+        }
+      }
+    }
+  });
+  it('leaves the speaking mouth and eyes clear when paired with glasses and a goatee', () => {
+    for(const skinDetail of skinDetails){
+      const appearance={...base,skinDetail,accessory:'glasses_1' as const,facialHair:'goatee_5' as const};
+      for(const dir of ['left','right','down'] as const){
+        const {buf}=renderCharacter({appearance,dir,pose:'talk',frame:0,seated:true});
+        expect(countColor(buf.crop(0,18,24,1),base.eyes)).toBe(dir==='down'?2:1);
+        expect(countColor(buf.crop(0,20,24,1),'#7a2e35')).toBe(2);
       }
     }
   });

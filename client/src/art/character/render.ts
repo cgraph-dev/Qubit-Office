@@ -663,7 +663,7 @@ function stampTpl(dc: Dc, tpl: Tpl, pal: Palette, dy: number, textured = false):
 // One head-local coordinate system for all directions, expressions and gear.
 // The template owns only the skin silhouette. Ink the eyes once after the
 // fringe, then fit open frames around the eyes. Mouth goes above the beard.
-function drawHead(dc:Dc){
+function drawHead(dc:Dc, facingRight=false){
   const {b,p,r,a}=dc;
   const tpl=HEAD_BASE[r.view];
   const x=HX+r.lean,y=HY+r.ub+r.hd;
@@ -693,7 +693,7 @@ function drawHead(dc:Dc){
     b.set(x+7,y+12,mid);
   }
   const mark=finish(a.skinDetail);
-  if(mark&&a.skinDetail)cheekArt(b,cut(a.skinDetail),mark,x,y,side,s);
+  if(mark&&a.skinDetail)cheekArt(b,cut(a.skinDetail),mark,x,y,side?(facingRight?'right':'left'):'down',s);
   drawFacialHair(dc);
   tailor(dc,'face');
   const mouth=x+(side?2:6);
@@ -1791,10 +1791,10 @@ function drawCostume(dc: Dc, costume: CharacterFrameRequest['costume']): void {
 }
 
 export function renderCharacter(req: CharacterFrameRequest): BufSprite {
-  if (req.dir === 'right') {
-    const left = renderCharacter({ ...req, dir: 'left' });
-    return { buf: left.buf.flipped(), ax: CHAR_W - left.ax, ay: left.ay };
-  }
+  // Keep the original direction through face composition. Only mirror
+  // the finished buffer so one-sided skin details stay on the same cheek.
+  const facingRight = req.dir === 'right';
+  if(facingRight)req={...req,dir:'left'};
   const view: HeadView = req.dir === 'up' ? 'up' : req.dir === 'down' ? 'down' : 'side';
   const b = new PixelBuf(CHAR_W, CHAR_H);
   const design = req.appearance;
@@ -1822,7 +1822,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
   if (ip && r.itemBehind) drawItem(dc, ip[0], ip[1]);
 
   const headStack = () => {
-    drawHead(dc);
+    drawHead(dc,facingRight);
     drawHair(dc, 'front');
     drawExpression(dc);
     if(req.pose==='sulk'&&view!=='up'){
@@ -1911,6 +1911,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
   if(!ip && r.mouth!=='wide' && req.pose!=='groom')modelLight(b);
   b.outline();
   if (!r.seated) b.shadow(CHAR_AX, CHAR_AY - 0.5, 6, 2, '#1c2034', 0.2);
+  if(facingRight)return {buf:b.flipped(),ax:CHAR_W-CHAR_AX,ay:CHAR_AY};
   return { buf: b, ax: CHAR_AX, ay: CHAR_AY };
 }
 

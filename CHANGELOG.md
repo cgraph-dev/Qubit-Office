@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Marcas de pele acompanham a bochecha correta ao virar. Sardas, rubor, cicatrizes, estrelas e pinturas agora seguem o contorno do rosto.
 - Os 40 estilos de olhos e 40 variações de pelos faciais agora usam desenhos próprios de frente e de perfil. Os óculos preservam a piscada em repouso.
 - Rostos ganham olhos mais legíveis, barba com volume e pelos espaçados. Óculos preservam as pálpebras e os adereços têm novos contornos no editor e na cidade.
 - Ajustamos o pente, o batom e os gestos de pedra, papel e tesoura para não cobrir os olhos ou cortar os dedos. O celular e o controle ganharam detalhes.

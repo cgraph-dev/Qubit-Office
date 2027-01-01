@@ -366,38 +366,66 @@ export function whiskerArt(b:PixelBuf,name:string,n:number,x:number,y:number,h:R
   }
 }
 
-// One drawing per cheek, read from temple to nose. The third row is
-// inset at the jaw. Reserve the central four columns for speech.
-const cheekMarks:Record<string,string[]> = {
-  freckles:['a.d./.a../..d.', 'd..h/.a../....', '.a.d/d.h./..a.', 'a.h./.d.a/...h',
-    'd.a./.h.d/..a.', 'h..a/.d../..h.', '.d.h/a.a./...d', 'a.da/.h../..ah'],
-  blush:['.ha./.aa./....','aa../.ah./...a','..ha/.aa./..a.', '.hha/.aaa/....',
-    'a.a./.a.a/....','ha../.aha/..a.','..ah/.haa/....','ahha/.aa./..a.'],
-  paint:['haa./.da./..d.', 'aahh/.aad/....', 'a.a./.a.a/..h.', 'aaad/.hh./..d.',
-    '.ha./.ahd/..a.', 'h.a./.ha./..ha','aa.h/.ada/...h','hada/.hah/..d.'],
-  scar:['...h/..a./.d..','ha../.d../..a.','..h./.ad./..d.', '...a/.ddh/..a.',
-    'd..h/.aa./..d.', 'ah../.da./..ah', '.h.h/.dad/..a.', 'h..a/.hd./..dh'],
-  star:['..h./.hah/..d.', '.h../hah./.d..','...h/..ha/...h', '.h.h/.aha/..h.',
-    'h.h./.hah/..a.', 'ah../hah./.ha.', '.h.a/.ahh/..h.', 'a.ha/.hhh/..a.'],
+// Follow the jaw inward on each row. The three rows contain 4, 3 and
+// 2 pixels respectively, clear of the eyelids and the widest smile.
+const cheekMarks:Record<string,string[][]> = {
+  freckles:[
+    ['a.d.','.a.','.d'],['d.a.','.d.','a.'],['.a.d','d.h','.a'],['a.hd','.da','.h'],
+    ['d..a','a.d','h.'],['h.da','d.a','.d'],['.d.h','a.a','d.'],['a.da','dha','.a'],
+  ],
+  blush:[
+    ['.ha.','aa.','..'],['haa.','aa.','a.'],['..ha','.aa','.a'],['.hha','aaa','a.'],
+    ['a.a.','a.a','..'],['ha..','aha','aa'],['..ah','haa','.h'],['ahha','aaa','aa'],
+  ],
+  paint:[
+    ['haa.','da.','d.'],['aahh','aad','..'],['a.a.','a.a','h.'],['aaad','hh.','d.'],
+    ['.ha.','ahd','a.'],['h.a.','ha.','ha'],['aa.h','ada','.h'],['hada','hah','d.'],
+  ],
+  scar:[
+    ['...h','.ad','d.'],['ha..','dh.','a.'],['..h.','.ad','dh'],['...a','ddh','a.'],
+    ['d..h','aa.','d.'],['ah..','da.','ah'],['.h.h','dad','a.'],['h..a','hd.','dh'],
+  ],
+  star:[
+    ['..a.','aha','a.'],['.ha.','aha','d.'],['...h','.ha','.h'],['.h.h','aha','h.'],
+    ['h.h.','hah','a.'],['ah..','hah','ha'],['.h.a','ahh','h.'],['a.ha','hhh','a.'],
+  ],
 };
-export function cheekArt(b:PixelBuf,name:string,n:number,x:number,y:number,side:boolean,skin:Ramp){
-  const tone=['#a93649','#dc6346','#734052','#ffbd56','#bc3676','#ff844a','#6342b4','#fcba61'][n-1];
-  const natural=name==='freckles'||name==='blush'||name==='scar';
-  const base=name==='freckles'?mix(skin.dd,'#51282b',.5):name==='blush'?mix('#e75158',tone,.28):tone;
-  const pal={a:mix(skin.base,base,natural?.59:.88),h:mix(natural?skin.lt:tone,'#fff7cd',natural?.35:.76),
-    d:mix(natural?skin.dd:tone,'#482338',.52)};
-  const rows=cheekMarks[name][n-1].split('/');
-  for(const sign of side?[1]:n===2||n===6?[-1]:n===3||n===7?[1]:[-1,1]){
-    rows.forEach((row,j)=>{
-      for(let i=0;i<4;i++){
-        const key=row[i];
-        if(key==='.'||(!side&&i<j))continue;
-        const u=side?7-i:sign<0?1+i:12-i;
-        b.set(x+u,y+12+j,pal[key as keyof typeof pal]);
+const pigments=['#db384b','#eb7136','#8545b2','#ffbd56','#d42a79','#ff844a','#297bc2','#fcba61'];
+
+// Sign in front view. Turning left exposes the cheek on the viewer's right.
+const markedSide=[0,-1,1,0,0,-1,1,0];
+export function cheekArt(b:PixelBuf,name:string,n:number,x:number,y:number,view:'down'|'left'|'right',skin:Ramp){
+  const rows=cheekMarks[name]?.[n-1];
+  if(!rows)return;
+  const side=markedSide[n-1];
+  const profile=view!=='down';
+  const near=view==='left'?1:-1;
+  if(profile&&side&&side!==near)return;
+  const tone=pigments[n-1];
+  const base=name==='freckles'?mix(skin.dd,'#51282b',.65)
+    :name==='scar'?mix(skin.dd,'#ac434d',.5)
+    :name==='blush'?mix('#e75158',tone,.28):tone;
+  const pal:Record<string,string>={
+    a:mix(skin.base,base,name==='blush'?.58:.88),
+    h:name==='freckles'?mix(skin.lt,'#f59655',.42)
+      :name==='blush'?mix(skin.lt,base,.31)
+      :mix(name==='scar'?skin.lt:tone,'#fff7cd',name==='scar'?.38:.86),
+    d:mix(base,'#301633',.56),
+  };
+  for(const sign of [-1,1]){
+    if((profile&&sign!==near)||(side&&sign!==side))continue;
+    for(let j=0;j<rows.length;j++){
+      const row=rows[j];
+      for(let i=0;i<row.length;i++){
+        if(row[i]==='.')continue;
+        const inset=i+j;
+        const u=profile?7-inset:sign<0?1+inset:12-inset;
+        b.set(x+u,y+12+j,pal[row[i]]);
       }
-    });
+    }
   }
 }
+
 // Continuous side profiles rather than applying a flat stripe to every shoe.
 const uppers:Record<string,string[]> = {
   boot:['.ddd.','.aha.','.bdb.','hbbbd','dggdd'],
