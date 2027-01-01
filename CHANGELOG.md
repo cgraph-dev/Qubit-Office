@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O aeroporto ganhou um pátio conectado à pista, luzes de taxiamento e sete aviões estacionados com iluminação dinâmica. Na posição 02, a asa do avião não cobre mais a cúpula. Os holofotes dos helicópteros acompanham as curvas, e as sombras dos barcos seguem o sol.
 - Atletas e bolas projetam sombras conforme o sol. Na chuva, as quadras de tênis e basquete refletem os atletas. A piscina ganhou brilhos em movimento, e as cabines de imprensa do estádio ganharam monitores e vidros detalhados.
 - No estádio, as sombras das arquibancadas e dos refletores acompanham o sol. A fachada sul ganhou bilheterias e corredores atrás dos vidros, e a entrada se reflete no piso molhado.
 - A ambulância, o caminhão dos bombeiros, o veículo de carga e o carro em pane ganharam sombras e reflexos na chuva. Os giroflex acompanham as curvas e os faróis se apagam ao estacionar.
