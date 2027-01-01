@@ -1,4 +1,4 @@
-import { readLand, storeLand } from './terrainPreview';
+import { detailTerrain, terrainBlocks, readLand, storeLand } from './terrainPreview';
 import { terrainCrop, terrainShift, terrainWindow } from './terrainWindow';
 import { surfaceLight } from '../../art/town/surfaceLight';
 import {paintFleetResident} from './fleetResidents';
@@ -871,7 +871,10 @@ function* buildHarbor(preview?:ImageBitmap, persist=false, streets?:ImageBitmap)
   let land=initial;
   let stopped=false;
   let timer=0;
+  const detail=detailTerrain(terrainBlocks(-2*margin.side,-2*margin.north,
+    width+4*margin.side,height+2*(margin.north+margin.south)),()=>{cached=undefined});
   function disposeForest(){
+    detail.close();
     stopped=true;
     clearTimeout(timer);
     streets?.close();
@@ -882,14 +885,22 @@ function* buildHarbor(preview?:ImageBitmap, persist=false, streets?:ImageBitmap)
   function paintLand(ctx: CanvasRenderingContext2D,moving=false) {
     if(!land){
       const m=ctx.getTransform();
-      // The core streets have their native raster even on the first frame.
-      if(m.a>0 && m.d>0 && -m.e/m.a>48 && -m.f/m.d>48 &&
-          (ctx.canvas.width-m.e)/m.a<4460 && (ctx.canvas.height-m.f)/m.d<1190){
-        paintShore(ctx);
-        paintCoast(ctx);
-        ctx.save();ctx.scale(2,2);roadPortals(ctx);ctx.restore();
-      }else if(preview){
+      const core=m.a>0 && m.d>0 && -m.e/m.a>48 && -m.f/m.d>48 &&
+          (ctx.canvas.width-m.e)/m.a<4460 && (ctx.canvas.height-m.f)/m.d<1190;
+      if(!core && preview){
         ctx.drawImage(preview,-2*margin.side,-2*margin.north,atlasWidth/atlasScale,atlasHeight/atlasScale);
+        detail.paint(ctx);
+      }
+      // A padded pan cache can straddle the city limits. Clip the native
+      // street pass to the actual intersection instead of demoting the view.
+      if(core || (m.e<ctx.canvas.width && m.f<ctx.canvas.height && m.e+4460*m.a>0 && m.f+1190*m.d>0)){
+        ctx.save();
+        if(!core){
+          ctx.beginPath();ctx.rect(48,48,4412,1142);ctx.clip();ctx.beginPath();
+        }else paintShore(ctx);
+        ctx.imageSmoothingEnabled=m.a<1.5;
+        paintCoast(ctx);
+        ctx.scale(2,2);roadPortals(ctx);ctx.restore();
       }
       return false;
     }
@@ -1147,6 +1158,13 @@ function* buildHarbor(preview?:ImageBitmap, persist=false, streets?:ImageBitmap)
     cars.push(...stationary);
     return cars;
   }
+  function bakeDetail(){
+    void detail.bake(c=>{
+      paintLand(c);
+      c.scale(2,2);
+      land?.drawTrees(c,0,surfaceLight(12));
+    }).catch(()=>{ /* The current session already has live terrain. */ });
+  }
   function warm(){
     if(stopped)return;
     const deadline=performance.now()+5;
@@ -1154,7 +1172,9 @@ function* buildHarbor(preview?:ImageBitmap, persist=false, streets?:ImageBitmap)
       const step=pending.next();
       if(step.done){
         land=step.value;
+        detail.release();
         performance.mark('city-terrain-ready');
+        bakeDetail();
         cached=undefined;
         preview?.close();
         preview=undefined;
@@ -1174,6 +1194,7 @@ function* buildHarbor(preview?:ImageBitmap, persist=false, streets?:ImageBitmap)
     g.scale(2,2);
     land.drawTrees(g,0,surfaceLight(12));
     storeLand('island',atlas);
+    bakeDetail();
   }
   if(persist)timer=window.setTimeout(preview?warm:save,preview?1000:0);
   return { ground, layers, arrows, vehicles, parking, passingCars, cyclists, disposeForest };

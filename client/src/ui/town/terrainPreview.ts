@@ -54,3 +54,109 @@ export function storeLand(surface:Surface,canvas:HTMLCanvasElement){
     });
   }catch{ /* Canvas export or storage may be disabled. */ }
 }
+
+// Stream only the districts the camera needs. The small island texture is
+// still useful at overview scale but should never replace a resident street.
+const span=1536;
+const gutter=1;
+const extent=span+2*gutter;
+type Block={x:number;y:number;id:string};
+export function terrainBlocks(left:number,top:number,width:number,height:number){
+  const blocks:Block[]=[];
+  for(let y=top;y<top+height;y+=span)
+    for(let x=left;x<left+width;x+=span)blocks.push({x,y,id:x+','+y});
+  return blocks;
+}
+
+export function detailTerrain(blocks:Block[],invalidate:()=>void){
+  const resident=new Map<string,ImageBitmap>();
+  const missing=new Set<string>();
+  const pending=new Set<string>();
+  let disposed=false;
+  let live=false;
+  let cache:Promise<Cache|undefined>|undefined;
+  const open=()=>cache??=(async()=>{
+    try{
+      const url=key('island');
+      if(!url)return;
+      const store=await caches.open('qubit-city-detail-v1');
+      for(const entry of await store.keys()){
+        if(!entry.url.startsWith(url+'&block='))await store.delete(entry);
+      }
+      return store;
+    }catch{return;}
+  })();
+  const address=(b:Block)=>key('island')+'&block='+b.id;
+  async function load(b:Block){
+    pending.add(b.id);
+    try{
+      const hit=await (await open())?.match(address(b));
+      if(!hit || disposed){missing.add(b.id);return}
+      const image=await createImageBitmap(await hit.blob());
+      if(live || disposed || image.width!==extent || image.height!==extent){
+        image.close();missing.add(b.id);return;
+      }
+      resident.set(b.id,image);
+      performance.mark("city-detail-loaded");
+      if(resident.size>12){
+        const first=resident.keys().next().value!;
+        resident.get(first)?.close();resident.delete(first);
+      }
+      invalidate();
+    }catch{missing.add(b.id)}
+    finally{pending.delete(b.id)}
+  }
+  return {
+    close(){
+      disposed=true;
+      this.release();
+    },
+    release(){
+      live=true;
+      for(const image of resident.values())image.close();
+      resident.clear();
+    },
+    paint(c:CanvasRenderingContext2D){
+      const {a,d,e,f}=c.getTransform();
+      if(disposed || a<.45 || d<=0)return;
+      const visible=blocks.filter(({x,y})=>x*a+e<c.canvas.width && (x+span)*a+e>0 &&
+        y*d+f<c.canvas.height && (y+span)*d+f>0);
+      if(visible.length>12)return;
+      for(const block of visible){
+        const {id,x,y}=block;
+        const image=resident.get(id);
+        if(!image){
+          if(!pending.has(id) && !missing.has(id))void load(block);
+          continue;
+        }
+        resident.delete(id);resident.set(id,image);
+        c.drawImage(image,gutter,gutter,span,span,x,y,span,span);
+      }
+    },
+    async bake(paint:(c:CanvasRenderingContext2D)=>void){
+      const store=await open();
+      if(!store || disposed)return;
+      const existing=new Set((await store.keys()).map(r=>r.url));
+      const tile=document.createElement('canvas');
+      tile.width=tile.height=extent;
+      const c=tile.getContext('2d',{willReadFrequently:true})!;
+      try{
+        // Fill the central waterfront and its adjoining districts first.
+        const distance=(b:Block)=>Math.hypot(b.x+span/2-2700,b.y+span/2-700);
+        for(const b of [...blocks].sort((a,b)=>distance(a)-distance(b))){
+          if(existing.has(address(b))&&!missing.has(b.id))continue;
+          await new Promise<void>(resolve=>{
+            if(window.requestIdleCallback)window.requestIdleCallback(()=>resolve(),{timeout:1000});
+            else setTimeout(resolve,80);
+          });
+          if(disposed)return;
+          c.resetTransform();c.clearRect(0,0,extent,extent);
+          c.save();c.translate(gutter-b.x,gutter-b.y);
+          paint(c);c.restore();
+          const blob=await new Promise<Blob|null>(resolve=>tile.toBlob(resolve));
+          if(blob&&!disposed)await store.put(address(b),new Response(blob));
+        }
+      }finally{tile.width=tile.height=0}
+    }
+  };
+}
