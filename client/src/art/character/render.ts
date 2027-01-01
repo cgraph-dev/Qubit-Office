@@ -836,23 +836,40 @@ const toppers=[
 ] as const;
 // Device shells attach to the band. Pendants hang from the earlobe.
 // Their highlights stay on the fittings and never touch a lens or pupil.
+// Outer hinge to nose, mirrored for the other eye. The central 3x3
+// opening belongs entirely to drawExpression, including during blinks.
+const frames=[
+  ['.......','..haam.','.m...d.','.d...d.','.m.....','..mmm..'],
+  ['.......','ghaamm.','ad...d.','.m...m.','.m...d.','.ammmd.'],
+  ['.......','.hhaam.','gm...d.','.m.....','.......','.......'],
+  ['..ggg..','.gmmmd.','hg...g.','.g...d.','.g.....','..ggg..'],
+  ['ha.....','dammmm.','.a...d.','.d...d.','.m.....','..mmd..'],
+  ['.......','.hhhaa.','am...m.','md...d.','ad...m.','.haaaa.'],
+  ['.......','hhhaaa.','ad...d.','m....m.','.g...g.','..mmm..'],
+  ['...g...','..hgg..','.m...m.','ag...g.','.m...m.','..mgm..'],
+  ['g....g.','ahaaam.','gm...d.','.d...m.','.a...g.','..ham..'],
+];
 const cups=[
-  ['.mm.','hhad','hamd','maad','.dd.'],
-  ['.mm.','hham','haad','maad','.dd.'],
-  ['.gg.','mhhd','hada','mggd','.dd.'],
-  ['.ma.','ahhm','hddm','ahhm','.dd.'],
-  ['hham','hggd','mgad','maad','mggd'],
-  ['.hm.','hamd','hagD','mamd','.dd.'],
-  ['h..h','ahha','mgad','mgad','.dd.'],
-  ['.gg.','hham','mgmd','hham','.dd.'],
-  ['.mm.','hggd','ghhg','maad','.gg.'],
+  ['.mm..','hhad.','hamd.','maad.','.dd..'],
+  ['.aaa.','hmmad','hammd','haamd','mmmad','.ddd.'],
+  ['..g..','.ghg.','ghdhg','.gag.','..m..'],
+  ['mmmmm','ahhhd','amdmd','amdmd','ahhhd','.ddd.'],
+  ['hhham','amgmd','amgmd','amgmd','amgmd','mmmmm'],
+  ['....h','.hhha','hamm.','hagD.','mamd.','.dd..'],
+  ['h...h','ah.ha','mahmm','mgagd','.amd.','..d..'],
+  ['.ggg.','hmmmd','amhad','ammmd','.ggg.'],
+  ['.hhh.','hgggd','gDhDg','maagd','.mgm.','..d..'],
 ];
 const pendants=[
-  ['.g.','gha','.m.'],
-  ['.g.','.h.','.a.','.d.'],['.g.','hah','.d.'],
-  ['.h.','g.g','g.g','.g.'],['.g.','.a.','hah','dad','.d.'],
-  ['.h.','ghg','a.a'],['.g.','.a.','ghg','.g.','.d.'],
-  ['.g.','hah','.d.','a.a','.h.'],['.h.','hah','aga','dad','.g.'],
+  ['..g..','.gha.','..m..'],
+  ['..g..','..a..','..g..','.hah.','..m..'],
+  ['..g..','.hah.','haDah','.mam.','..d..'],
+  ['..h..','.g.g.','g...g','g...g','.ggg.'],
+  ['..g..','..m..','..h..','.hah.','.aam.','..d..'],
+  ['..h..','.ggg.','ha.ah','m...m'],
+  ['..g..','.aaa.','..g..','ghDhg','..g..'],
+  ['..g..','.hah.','..m..','.g.g.','.a.a.','.h.h.'],
+  ['..h..','g...g','haDah','.dad.','..g..','..a..'],
 ];
 // Each crown has a distinct cut. The lowest seam ends above the brow.
 const crowns=[
@@ -907,19 +924,43 @@ function earwear(dc:Dc,n:number){
       b.stamp(['...hhhaaaaa...','..ammmmmmmmd..','.am........md.'],x,y+1,pal);
       for(const u of [x+1,x+12])b.rect(u,y+4,1,5,it.dk);
     }
-    for(const u of side?[7]:[-2,12]){
-      b.stamp(cups[n],x+u,y+8,pal);
-      if(n===5||n===8)b.set(x+u+1,y+10,pal.D);
+    // Attach the yokes to the band. Keep the inner shell outside the cheek.
+    const sockets=side?[7]:[1,12];
+    for(const u of sockets){
+      const outward=u===1?-1:1;
+      const hinge=x+u;
+      b.rect(hinge,y+6,1,3,n===2||n===7?pal.g:pal.m);
+      if(n===1||n===4||n===6){
+        b.rect(hinge+outward,y+5,1,4,pal.a);
+        b.set(hinge+outward,y+5,pal.h);
+      }
+      const shell=cups[n];
+      for(const [row,line] of shell.entries()){
+        for(let i=0;i<line.length;i++){
+          const key=line[i] as keyof typeof pal;
+          if(pal[key])b.set(hinge+outward*i,y+8+row,pal[key]);
+        }
+      }
+      if(n===4||n===7){
+        for(let i=1;i<=3;i++)b.set(hinge+outward*i,y+11-(dc.spark?i%2:0),pal.D);
+      }
     }
   }else{
     for(const u of side?[9]:[0,13]){
       const pendant=pendants[n];
-      const drop=x+u-1;
-      // Dark backing separates jewellery from both hair and bare skin.
-      for(let j=0;j<pendant.length;j++)for(let i=0;i<3;i++){
-        if(pendant[j][i]!=='.')b.set(drop+i,y+13+j,pal.d);
+      // Fixed stud with a moving lower link. The near side of a pendant
+      // must not cross the jaw when the character changes direction.
+      const outward=u===0?-1:1;
+      for(const [row,line] of pendant.entries()){
+        const swing=row>=3?dc.sway:0;
+        const cx=x+u+(row>0?outward:0)+swing;
+        for(let i=0;i<line.length;i++){
+          const key=line[i] as keyof typeof pal;
+          if(!pal[key])continue;
+          b.set(cx+i-2,y+13+row,pal.d);
+          b.set(cx+i-2,y+12+row,pal[key]);
+        }
       }
-      b.stamp(pendant,drop,y+12,pal);
       if(dc.spark&&pendant.length>3)b.set(x+u,y+12,'#fff7dd');
     }
   }
@@ -997,35 +1038,20 @@ function drawAccessory(dc: Dc): void {
       if(v==='up'){put(0,10,it.dk);put(13,10,it.dk);break}
       const rim=mix(it.base,'#161225',.56);
       const metal=edition===3||edition===7?'#ffc766':it.lt;
-      const square=edition===1||edition===5, open=edition===2||edition===6;
-      // One clear 3x3 aperture per eye. Keep the brows above the frame
-      // and the bridge out of the pupils, even while blinking.
+      const pal={d:rim,m:mix(rim,it.base,.4),a:it.base,g:'#ffce73',h:dc.spark?'#fff6dc':it.hi};
       for(const mid of v==='down'?[4,9]:[3]){
-        const outer=mid>6?1:-1;
-        const edge=mid+outer*2;
-        b.rect(ox+mid-1,oy+8,3,1,edition===7?metal:rim);
-        for(const sign of [-1,1]){
-          const u=mid+sign*2;
-          put(u,9,rim);
-          put(u,10,rim);
-          if(!open&&(sign===outer||v==='side'))put(u,11,edition===3?metal:rim);
-          if(square){put(u,8,it.base);put(u,12,rim)}
+        const direction=mid>6?-1:1;
+        const frame=frames[edition];
+        for(let j=0;j<frame.length;j++)for(let i=0;i<frame[j].length;i++){
+          const key=frame[j][i] as keyof typeof pal;
+          if(pal[key])put(mid+direction*(i-3),7+j,pal[key]);
         }
-        if(!open)b.rect(ox+mid-1,oy+12,3,1,edition===5?it.base:mix(rim,it.base,.4));
-        if(edition===4||edition===8){
-          put(edge,8,rim);
-          put(edge+outer,7,it.base);
-          put(edge+outer,8,edition===8?metal:rim);
-        }
-        if(edition===3)b.rect(ox+mid-1,oy+7,3,1,metal);
-        if(edition===6)b.rect(ox+mid-2,oy+8,5,1,it.base);
-        if(edition===7)put(mid,12,metal);
-        put(edge,9,dc.spark?'#fff6dc':metal);
-        put(mid-1,8,it.hi);
       }
       if(v==='side'){
         b.rect(ox+5,oy+10,4,1,rim);
         put(8,10,it.base);
+        put(6,10,metal);
+        if(edition===1||edition===5)b.rect(ox+5,oy+9,3,1,it.base);
       }else{
         for(const i of [1,12])put(i,10,it.base);
         for(const i of [6,7])put(i,9,metal);

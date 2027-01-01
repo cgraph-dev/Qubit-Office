@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Óculos ganharam armações de formatos diferentes. Os fones têm conchas próprias e os brincos compridos balançam com os passos.
 - Calças, shorts e saias ganharam costuras, barras e pregas que acompanham os passos e se ajustam ao sentar.
 - Calçados mantêm o desenho ao sentar e acompanham o movimento do pé durante as passadas. O modo Detalhe mostra a frente e o perfil de cada modelo.
 - Compare blusas, calças e calçados no personagem inteiro de quatro ângulos. As peças acompanham a pose escolhida e o modo Detalhe mostra cada item isolado. Os sete modelos básicos de blusa ganharam novos cortes.

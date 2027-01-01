@@ -1032,8 +1032,8 @@ describe('held object clearance', () => {
 
 describe('portrait accessory layers', () => {
   const base = appearanceFromSeed(42, {parts:{hairStyle:'short', accessory:'none', eyes:'#29557f'}});
-  it('preserves the full eye aperture under each clear frame for expressions and blinks', () => {
-    for(const accessory of ACCESSORIES.filter(v=>v.startsWith('glasses'))){
+  it('preserves the full eye aperture under clear frames and earwear for expressions and blinks', () => {
+    for(const accessory of ACCESSORIES.filter(v=>/^(glasses|headphones|earrings)/.test(v))){
       for(const dir of ['down','left','right'] as const) for(const blink of [false,true]){
         const request={dir, blink, pose:'stand' as const, seated:true, frame:0};
         const plain=renderCharacter({...request,appearance:base}).buf;
@@ -1043,6 +1043,24 @@ describe('portrait accessory layers', () => {
           expect(lens(worn),accessory+'/'+dir).toBe(lens(plain));
         }
       }
+    }
+  });
+  it('changes accessory geometry with the same dye in front and profile',()=>{
+    for(const dir of ['down','left'] as const)for(const family of ['glasses','headphones','earrings']){
+      const draw=(accessory:Appearance['accessory'])=>renderCharacter({
+        appearance:{...base,accessory,accessoryColor:'#168b9a'},pose:'stand',frame:0,dir,
+      }).buf.data;
+      const plain=draw('none');
+      const items=ACCESSORIES.filter(id=>id.startsWith(family));
+      const silhouettes=items.map(id=>{
+        const worn=draw(id);
+        const changed=[];
+        for(let i=0;i<plain.length;i+=4){
+          if(worn[i]!==plain[i]||worn[i+1]!==plain[i+1]||worn[i+2]!==plain[i+2])changed.push(i);
+        }
+        return changed.join(',');
+      });
+      expect(new Set(silhouettes).size,dir+' '+family).toBe(items.length);
     }
   });
   it('gives each accessory a distinct editor portrait with the same dye', () => {
