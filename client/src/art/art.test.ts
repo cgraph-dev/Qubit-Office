@@ -1195,3 +1195,15 @@ it('keeps the same light on the crown throughout a laugh',()=>{
   const crown=(frame:number)=>renderCharacter({appearance,pose:'laugh',dir:'down',frame}).buf.crop(4,2+frame,16,6);
   expect(digest(crown(0).data)).toBe(digest(crown(1).data));
 });
+
+it('separates the lower iris from the nose on all open eyes',()=>{
+  const base=appearanceFromSeed(42,{parts:{hairStyle:'side_part_3',facialHair:'mustache_8',
+    skin:'#d69f78',eyes:'#29557f',skinDetail:'none'}});
+  for(const eyeStyle of eyeStyles)for(const accessory of ['none','glasses_5'] as const){
+    const {buf}=renderCharacter({appearance:{...base,eyeStyle,accessory},dir:'down',pose:'stand',frame:0});
+    for(const [iris,inner] of [[9,10],[14,13]]){
+      expect(countColor(buf.crop(iris,13,1,1),base.eyes),eyeStyle).toBe(1);
+      expect(countColor(buf.crop(inner,13,1,1),base.skin),eyeStyle).toBe(1);
+    }
+  }
+});

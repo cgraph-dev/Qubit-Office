@@ -5,7 +5,7 @@ import { mix, type Ramp } from '../core/color';
 // is the fringe hem. Keep the saved IDs, but give each cut its own outline.
 const cuts:Record<string,string[]> = {
   short:['64332111222346/88765556677888','65433322211235/88666776655578','54321112234556/88777766666688','65322233222136/88765445567788'],
-  bob:['53221111111235/99777777777799','64321111122346/98876544556789','54322211112345/98766556677899','64221122112246/98877655667789'],
+  bob:['53221111111235/99777777777799','53211111222345/99766556667789','54322211112345/98766556677899','64221122112246/98877655667789'],
   wavy:['53211012211235/98766566787689','54321121012345/98787665456789','53211210121235/98767676767689','54211233211245/98876555667889'],
   long:['54321112222346/98765445677789','53221111112235/98777777777789','53211211211235/98766544556789','54322111122345/98765566556789'],
   curly:['43112012101134/98776677867689','52101210121025/98677767776789','41210121102124/98787676767879','53101233210135/98675666565789'],
@@ -13,7 +13,7 @@ const cuts:Record<string,string[]> = {
   bun:['65432100123456/88766556677788','54321000012345/88777777777788','52101222210125/88676544657688','64321100112346/88766544566788'],
   pigtails:['41012333321014/88777766777788','53221111112235/88765677656788','42110222201124/88767676767688','32112344321123/88765444456788'],
   ponytail:['65210011222346/88765445677788','54322111122345/88777766555588','53211100111235/88776555667788','64211233211246/88766544566788'],
-  side_part:['65443221110135/88777766554478','53101112233456/87655566777788','64322110112345/88777655667788','54211123432246/88765555667788'],
+  side_part:['65443221110135/88777766554478','53101112233456/87655566777788','54221111222345/98765455666789','54211123432246/88765555667788'],
 };
 // The same locks pass behind the jaw when facing the camera and over the
 // shoulders when facing away. Lengths are measured from the head anchor.
@@ -109,31 +109,29 @@ export function coiffure(b:PixelBuf,name:string,n:number,x:number,y:number,h:Ram
     }
   }
 }
-// Fixed iris and pupil anchors leave space for the lid and the reflected
-// sky. Read from the nose towards the temple, mirrored on the other eye.
-// One half of the face, read from nose to temple. Each style owns its
-// lid, sclera and lower rim together, so lashes cannot erase the pupil.
-// Columns 0..2 are always visible through the clear glasses.
+// From the nose towards the temple. The middle column carries a dark
+// pupil over the exact chosen iris. Keep the lash attached to the lid and
+// leave a skin pixel between the inner corner and the nose on the last row.
 const eyes:Record<string,string[][]>={
   soft:[
-    ['.bb.','wdh.','.ic.'],['..bd','wdh.','wic.'],['bb..','hdw.','.i..'],['.bbb','wdh.','wiw.'],
-    ['.bd.','hdc.','wi..'],['..db','wdhd','.iw.'],['.bb.','cdh.','wicb'],['bbbd','hdw.','.ic.'],
+    ['.bb.','hdw.','.i..'],['.bd.','wdh.','.i..'],['bb..','hdc.','.i..'],['.bbb','wdh.','.i..'],
+    ['.bd.','hdb.','.i..'],['.db.','wdh.','.ic.'],['.bb.','hdc.','.ic.'],['bbbd','hdw.','.i..'],
   ],
   sharp:[
-    ['.dd.','wdh.','.ic.'],['...d','wdhd','.ib.'],['.bdd','hdc.','.i..'],['.dbd','hdc.','wi..'],
-    ['.bd.','wdhd','.id.'],['..dd','hdwd','.ic.'],['...b','cdhd','wid.'],['.ddd','wdcd','.iw.'],
+    ['.ddb','wdh.','.i..'],['..dd','wdd.','.i..'],['.bdd','hdc.','.i..'],['.dbb','wdc.','.i..'],
+    ['.bd.','hdd.','.id.'],['..dd','hdd.','.ic.'],['..db','wdb.','.ic.'],['.ddd','cdd.','.i..'],
   ],
   round:[
-    ['.dd.','wdhd','wic.'],['.dd.','hdwd','.icd'],['.db.','hdcd','wiw.'],['bdd.','wdhd','cicb'],
-    ['.dd.','cdhd','wiwd'],['.dbd','hdwd','wic.'],['.dd.','wdcd','hidd'],['bddb','hdcd','wiwb'],
+    ['.dd.','hdw.','.ic.'],['.dd.','wdh.','.ib.'],['.dd.','wdh.','.i..'],['bdd.','wdh.','.ic.'],
+    ['.dd.','hdc.','.ib.'],['.db.','wdh.','.id.'],['.dd.','cdh.','.ic.'],['bddb','hdw.','.ic.'],
   ],
   sleepy:[
-    ['....','dddb','wiw.'],['...b','ddd.','.ic.'],['b...','bdd.','hic.'],['....','ddbd','.iwb'],
-    ['.bb.','wdd.','.ic.'],['...b','bddb','wi..'],['b...','ddd.','ciw.'],['..bb','dddb','.icd'],
+    ['....','dddb','.iw.'],['....','wdd.','.ic.'],['....','bdd.','.ib.'],['....','ddbd','.i..'],
+    ['.bb.','wdd.','.i..'],['..b.','bdd.','.ic.'],['b...','ddw.','.i..'],['..bb','wdd.','.ic.'],
   ],
   bold:[
-    ['dddd','wdhd','.iid'],['.ddd','hdcd','widd'],['ddb.','cdhd','.iid'],['bddd','hdwd','ciid'],
-    ['ddd.','hdcd','.id.'],['.ddd','wdhd','ciid'],['bddb','cdhd','wiid'],['dddd','hdcd','didd'],
+    ['dddd','hdd.','.ic.'],['.ddd','hdcd','.id.'],['ddb.','wdh.','.id.'],['bddd','hdd.','.ii.'],
+    ['ddd.','hdc.','.id.'],['.ddd','wdhd','.ii.'],['bddb','cdd.','.ii.'],['dddd','hddd','.id.'],
   ],
 };
 // Brow height relative to the pupil. Leave gaps for tapered and split ends.
@@ -141,9 +139,9 @@ const brows=['.22.','..32','23..','2332','.322','22.3','32.2','2222'];
 export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:number,iris:string,hair:Ramp,skin:Ramp,state: "open"|"closed"|"happy"|"half",profile:boolean,framed=false,sad=false){
   const rows=eyes[name]?.[n-1];
   if(!rows)return;
-  const light=mix(iris,'#a4e6ff',.38);
+  const light=mix(iris,'#a4e6ff',.24);
   const ink=mix(iris,'#100e28',.8);
-  const palette:Record<string,string>={b:mix(hair.dk,skin.dd,.32),d:ink,i:iris,c:light,h:mix(skin.lt,'#fffaf3',.88),w:mix(skin.lt,'#fff3de',.64)};
+  const palette:Record<string,string>={b:mix(hair.dk,skin.dd,.47),d:ink,i:iris,c:light,h:'#fff7e9',w:mix(skin.lt,'#fff3de',.42)};
   for(let i=0;i<4;i++){
     const u=x+dir*(i-1);
     const height=sad?'332.'[i]:brows[n-1][i];
@@ -159,18 +157,21 @@ export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:nu
     }
   }
   if(state==='open'){
-    if(!profile&&!framed&&name==='sharp')b.set(x+dir*3,y-1,ink);
+    // In profile the far corner is foreshortened towards the nose.
+    if(profile&&name==='sharp'&&!framed)b.set(x+dir*2,y-1,skin.dk);
     return;
   }
   if(state==='half'){
     b.rect(x-1,y,3,1,ink);
     b.set(x,y+1,iris);
   }else{
+    const lid=state==='happy'?y:y+1;
     b.set(x-dir,y+1,ink);
-    b.set(x,y+(state==='happy'?0:1),ink);
+    b.set(x,lid,ink);
     b.set(x+dir,y+1,ink);
+    if(state==='happy')b.set(x+dir,y,palette.b);
   }
-  if(name==='bold'||name==='sharp')b.set(x+2*dir,y,ink);
+  if(name==='bold'||name==='sharp')b.set(x+2*dir,y+Number(state==='closed'),ink);
 }
 
 // One light pass per cached pose, never a readback from the city canvas.
@@ -392,7 +393,7 @@ const facialCuts:Record<string,string[][]>={
   mustache:[
     ['...aha','..d...'],['..haaa','.ddaa.'],['...haa','...a..','...d..'],
     ['h..aha','ahha..','.dd...'],['....ah','....d.'],['..hhaa','..dda.','..d...'],
-    ['.ahhaa','d.....'],['...haa','..d...'],
+    ['.ahhaa','d.....'],['....ha','..da..'],
     ['.g..ha','.daaa.','..dd..'],['h..haa','ahah..','.dd...','..d...'],
   ],
   beard:[
@@ -411,7 +412,7 @@ const facialCuts:Record<string,string[][]>={
     ['....ha','....a.','....ad','....dd'],
     ['...aha','...a..','...aha','....dd'],
     ['......','......','....ha','....aa','.....a','.....d'],
-    ['....ha','...d..','....aa','....dd'],
+    ['......','...a..','...haa','....dd'],
     ['....hh','......','.....a','.....d'],
     ['...aha','...d..','....ha','...ada','...d.d'],
     ['..ahaa','.d....','...aaa','...hah','....dd'],

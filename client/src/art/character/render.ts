@@ -753,11 +753,14 @@ function drawExpression(dc:Dc){
   if(r.view==='up')return;
   const side=r.view==='side',x=HX+r.lean,y=HY+r.ub+r.hd;
   drawMouth(dc,x,y,side);
-  const ink=mix(p.hair.dd,'#241a31',.65);
+  const ink=mix(p.hair.dd,'#241a31',.82);
   const brow=mix(p.skin.dk,p.hair.dk,.64);
   const n=finish(a.eyeStyle);
   const framed=a.accessory==='glasses';
   const sad=r.mouth==='frown';
+  // A continuous strip of skin separates the hairline from the lids.
+  // Brows and the glasses brow bar are composited onto it afterwards.
+  for(const mid of side?[3]:[4,9])b.rect(x+mid-1,y+8,3,1,p.skin.base);
   // Re-establish the nose and upper cheek after the fringe. A narrow
   // highlight stays between the eyes, above the moustache and mouth.
   if(!side){
@@ -788,10 +791,10 @@ function drawExpression(dc:Dc){
     if(half)b.rect(u-1,y+10,3,1,ink);
     else{
       b.rect(u-1,y+9,3,1,ink);
-      b.set(u+(side?1:dir),y+10,'#fff6e2');
-      b.set(u+(side?-1:-dir),y+10,mix(p.skin.lt,'#fff7e3',.66));
+      b.set(u-dir,y+10,'#fff6e2');
+      b.set(u+dir,y+10,mix(p.skin.lt,'#fff7e3',.42));
       b.set(u,y+10,'#1d1826');
-      b.set(u+(side?1:dir),y+11,mix(a.eyes,'#a5e3fc',.37));
+      b.set(u+dir,y+11,mix(a.eyes,'#a5e3fc',.22));
     }
     b.set(u,y+11,half?ink:a.eyes);
   }
@@ -876,9 +879,9 @@ const frames=[
   ['.......','.hhaam.','gm...d.','.m.....','.......','.......'],
   ['..ggg..','.gmmmd.','hg...g.','.g...d.','.g.....','..ggg..'],
   ['ha.....','dammmm.','.a...d.','.d...d.','.m.....','..mmd..'],
-  ['.......','.hhmaa.','am...m.','md.....','.m.....','..maa..'],
+  ['.......','.ahmmm.','am...m.','md.....','.m.....','..dm...'],
   ['.......','hhhaaa.','ad...d.','m....m.','.g...g.','..mmm..'],
-  ['...g...','..hgg..','.m...m.','ag...g.','.m...m.','..mgm..'],
+  ['...g...','..hgg..','gm...m.','ag...g.','.m...m.','..mgm..'],
   ['g....g.','ahaaam.','gm...d.','.d...m.','.a...g.','..ham..'],
 ];
 const cups=[
@@ -1068,9 +1071,9 @@ function drawAccessory(dc: Dc): void {
   switch (a.accessory) {
     case 'glasses': {
       if(v==='up'){put(0,10,it.dk);put(13,10,it.dk);break}
-      const rim=mix(it.base,'#161225',.56);
+      const rim=mix(it.base,'#161225',.67);
       const metal=edition===3||edition===7?'#ffc766':it.lt;
-      const pal={d:rim,m:mix(rim,it.base,.4),a:it.base,g:'#ffce73',h:dc.spark?'#fff6dc':it.hi};
+      const pal={d:rim,m:mix(rim,it.base,.4),a:it.base,g:'#ffce73',h:dc.spark?mix(it.hi,'#fff6dc',.38):it.hi};
       for(const mid of v==='down'?[4,9]:[3]){
         const direction=mid>6?-1:1;
         const frame=frames[edition];
@@ -1078,7 +1081,7 @@ function drawAccessory(dc: Dc): void {
           const key=frame[j][i] as keyof typeof pal;
           // Only the bridge crosses the nose. A second inner rim on
           // either lens would join the two into a solid band.
-          if(v==='down'&&i===5&&j>=2)continue;
+          if(v==='down'&&i===5)continue;
           if(pal[key])put(mid+direction*(i-3),7+j,pal[key]);
         }
       }
