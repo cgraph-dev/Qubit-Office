@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O mapa mantém o movimento entre atualizações da câmera. Os avisos usam um brilho leve, o histórico de atividade respeita a posição de leitura e os trens fora da tela deixam de ser desenhados sem alterar a sinalização.
 - O mapa continua animado durante o arraste e o zoom. O terreno próximo é reaproveitado ao mover a câmera, e o histórico recolhido e os avisos comuns exigem menos trabalho do navegador.
 - As árvores do vale e da costa projetam sombras que acompanham o sol e o vento. A posição das copas respeita os jardins, as pontes e os estacionamentos. As trilhas ganharam bordas de cascalho e curvas alinhadas nos cruzamentos.
 - O aeroporto ganhou um pátio conectado à pista, luzes de taxiamento e sete aviões estacionados com iluminação dinâmica. Na posição 02, a asa do avião não cobre mais a cúpula. Os holofotes dos helicópteros acompanham as curvas, e as sombras dos barcos seguem o sol.
