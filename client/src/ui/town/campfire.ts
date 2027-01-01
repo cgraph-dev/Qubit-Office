@@ -1,3 +1,4 @@
+import {wet} from './wetPixels';
 import {lamp} from '../../art/town/lamp';
 import type {StreetLayer} from './frontage';
 
@@ -60,7 +61,7 @@ export function campfire(c:CanvasRenderingContext2D,x:number,y:number,t:number,n
     c.fillStyle=Math.sin(t*4+i)>.3?'#ffe786':'#e75423';
     c.fillRect(x,y,1.15,.85);
   }
-  for(let i=-1;i<=1;i++){
+  if(!wet(c,'fire',0,1,t,.63))for(let i=-1;i<=1;i++){
     c.save();
     c.translate(i*2.8,0);
     const h=13-Math.abs(i)*5+2*Math.sin(t*6+i);

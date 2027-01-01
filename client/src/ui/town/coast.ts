@@ -1,3 +1,4 @@
+import {wet} from './wetPixels';
 import { streetCover } from './trackedWalker';
 import { shelterOptics } from './streetOptics';
 import { maximumWind } from '../../art/town/wind';
@@ -1102,28 +1103,13 @@ export function* coast(
         glow(ctx,t,night){
           for(const [u,v] of lanterns)lamp(ctx,u*2,(v-7)*2,20,night*.68);
         },
-        paint(ctx, t) {
+        paint(ctx,t,_doors,night=0){
           ctx.save();
-          ctx.scale(2, 2);
-          for (let i = 0; i < 32; i++) {
-            const a = x - w / 2 + (i % 2 ? 39 : 109) + Math.sin(i * 3 + t * 0.8) * 17,
-              b = y - h + 21 + i * 4 + Math.cos(i + t) * 6;
-            ctx.globalAlpha = 0.55 + 0.4 * Math.sin(i + t * 2);
-            ctx.fillStyle = '#ffec6055';
-            ctx.fillRect(a - 1, b - 1, 3, 3);
-            ctx.fillStyle = '#fffa8a';
-            ctx.fillRect(a, b, 1.3, 1.3);
-          }
-          for (let i = 0; i < 8; i++) {
-            const a = x - w / 2 + 10 + ((i * 43 + Math.floor(t * 11)) % Math.max(32, w - 24));
-            const b = y - h + 12 + ((i * 29 + Math.floor(t * 7)) % Math.max(32, h - 24));
-            const pulse = .35 + .65 * (0.5 + 0.5 * Math.sin(t * 3.2 + i * 1.7));
-            ctx.globalAlpha = pulse;
-            ctx.fillStyle = '#fff59a';
-            ctx.fillRect(a, b, 1.5, 1.5);
-            ctx.globalAlpha = pulse * .32;
-            ctx.fillStyle = '#d9ff87';
-            ctx.beginPath(); ctx.arc(a + .75, b + .75, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.scale(2,2);
+          const light=.42+.58*night;
+          for(let row=0;row<2;row++){
+            wet(ctx,'fireflies',x-w*.23,y-h*(.52-row*.44),t+row*1.7,.88,light);
+            wet(ctx,'fireflies',x+w*.23,y-h*(.54-row*.44),t+row*1.3+.6,.86,light);
           }
           ctx.restore();
         },

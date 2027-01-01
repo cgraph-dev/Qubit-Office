@@ -1,6 +1,12 @@
-import { impactDebris } from './spellImpact';
+import {wet} from './wetPixels';
+import { impactDebris, impacts } from './spellImpact';
 import frames from '../../assets/spells/frames.json';
 import {contactTime, spellSeconds} from '../../audio/spells';
+
+const bursts = {
+  spark:'lightning', stone:'impact', ice:'ice', ember:'explosion', steel:'impact',
+  star:'sparkle', void:'lightning', leaf:'heal', feather:'sparkle', petal:'heal',
+} as const;
 
 const sheets = new Map<number,HTMLImageElement>();
 export function spellSheet(id:number) {
@@ -63,6 +69,13 @@ export function paintSpell(c:CanvasRenderingContext2D,id:number,color:string,
     c.imageSmoothingEnabled=false;
     c.drawImage(image,(frame%6)*w,Math.floor(frame/6)*h,w,h,
       anchorX-ox*scale,anchorY-oy*scale,w*scale,h*scale);
+  }
+  // The secondary burst follows the contact, after the primary flash.
+  if(!still&&hit>=.09){
+    const material=impacts[spec.name as keyof typeof impacts];
+    const burst=bursts[material];
+    const ground=burst==='ice'||burst==='heal'||burst==='explosion';
+    wet(c,burst,x,y+(ground?12:0),(hit-.09)*2.5,1.15,.85);
   }
   c.restore();
 }

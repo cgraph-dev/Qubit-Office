@@ -1,0 +1,69 @@
+{
+  "size": 80,
+  "cols": 16,
+  "clips": {
+    "fire": {
+      "start": 0,
+      "count": 38,
+      "ms": 1600,
+      "loop": true,
+      "y": 66
+    },
+    "fireflies": {
+      "start": 38,
+      "count": 64,
+      "ms": 4000,
+      "loop": true,
+      "y": 58
+    },
+    "bubbles": {
+      "start": 102,
+      "count": 65,
+      "ms": 3600,
+      "loop": true,
+      "y": 40
+    },
+    "impact": {
+      "start": 167,
+      "count": 15,
+      "ms": 640,
+      "loop": false,
+      "y": 40
+    },
+    "ice": {
+      "start": 182,
+      "count": 43,
+      "ms": 1800,
+      "loop": false,
+      "y": 40
+    },
+    "lightning": {
+      "start": 225,
+      "count": 26,
+      "ms": 860,
+      "loop": false,
+      "y": 40
+    },
+    "sparkle": {
+      "start": 251,
+      "count": 42,
+      "ms": 1750,
+      "loop": false,
+      "y": 40
+    },
+    "heal": {
+      "start": 293,
+      "count": 50,
+      "ms": 2100,
+      "loop": false,
+      "y": 40
+    },
+    "explosion": {
+      "start": 343,
+      "count": 35,
+      "ms": 1450,
+      "loop": false,
+      "y": 40
+    }
+  }
+}

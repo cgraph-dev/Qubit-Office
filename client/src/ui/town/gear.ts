@@ -1,3 +1,4 @@
+import {wet} from './wetPixels';
 import {weapon} from './arsenal';
 import {characterSprite, type appearanceFromSeed} from '../../art';
 import { familiars, familiar, companionMotion, type Facing } from './familiars';
@@ -104,6 +105,7 @@ export function visitorLoadout(){
       const {kind,tier}=equipment[item.index];
       if(kind===2||kind===4||kind===5){
         const tip=kind===2?-14-tier:kind===4?-10:-14;
+        if(!still)wet(c,'sparkle',0,tip,(time+tier*.3)%3.1,.46,.88);
         c.globalAlpha*=still?.7:.65+.3*Math.sin(time*5);
         c.fillStyle='#fffade';
         c.fillRect(-2,tip,5,1);

@@ -1,3 +1,4 @@
+import {wet} from './wetPixels';
 import { bayPalms } from './reservePlan';
 import { isLagoonPier, lagoonHalfWidth, lagoonPier, wetPosts, lightDeck } from './geography';
 import { windowFrame } from './windowFrame';
@@ -662,6 +663,7 @@ export function sea(c: C, t: number, active?:ReadonlySet<string>,night=0) {
       const f=(t*1.65+i*.37+index*.5)%1;
       if(i%2)r(u+d*f*.28,v-11*f*(1-f),1,1,'#ddffffbf');
     }
+    if(view.a>1)wet(c,'bubbles',x,y-3,t+index*.93,.25,.78);
     if(index)for(let j=0;j<3;j++){
       const f=(t*.86+j/3)%1;
       c.beginPath();c.ellipse(x+3*f,y+1+f*5,4+6*f,1+1.6*f,.19,0,Math.PI);
