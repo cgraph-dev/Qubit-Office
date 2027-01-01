@@ -2516,3 +2516,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Jaw and eyewear correction
 - 6c86aec4 adds a chin below the lips, narrows the inner rim, adjusts the fringe dye and shapes the two reported facial hair combinations. scripts/face-sheet.ts now includes the entire character. Compared both reported combinations in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioExpressions (fullbefore-pair.png and fullafter-pair.png).
 - 125 focused tests and type checks passed. After final mouth adjustments the 79 art tests, client build and 11,460-frame outfit check passed again. Fine facial details remain small at native resolution.
+
+### Eye and fringe pass
+- 30433fdf revises the 40 eye patterns and default eye, keeps the inner lower corner clear and changes the two reported hair and facial hair combinations. Compared scripts/face-sheet.ts --expressions at native scale and enlarged. Checked the walking profile in the editor. Local evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioEyes (base-pair.png, after-pair.png, native.png, afterwalk.png).
+- Fixed duplicate eye artwork and a shared front glasses outline found by tests. The final focused rerun passed 100 art and gear tests. The other three files passed 26 tests in the batch. Type checks, client build and 11,460 frames via scripts/check-outfit-pairs.ts passed. Some options remain difficult to distinguish in small profile thumbnails. No release matrix.
