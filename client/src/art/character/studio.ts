@@ -180,7 +180,7 @@ export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:nu
     const outer=rows[1][2],inner=rows[1][0];
     const sleepy=name==='sleepy';
     const wide=name==='bold'||name==='round';
-    const shadow=mix(iris,ink,.68);
+    const shadow=mix(iris,ink,.84);
     b.set(x,y,ink);
     b.set(x+dir,y,outer==='d'||wide?ink:shadow);
     b.set(x-dir,y,inner==='h'?palette.h:inner==='w'?palette.w:inner==='d'?shadow:palette[inner]);
