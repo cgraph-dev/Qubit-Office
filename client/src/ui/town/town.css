@@ -1439,3 +1439,16 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
     animation-timing-function: steps(4);
   }
 }
+
+/* Keep the scrollable notice stack below, never across, route buttons. */
+@media (min-width:1160px) and (min-height:521px) {
+  .ui-root.city-team-open:not(.has-drawer):has(> .town.overview[open]) .ui-toasts {
+    bottom: var(--gap);
+    width: var(--city-team-width);
+    max-height: min(212px, 24dvh);
+    transition: none;
+  }
+  .ui-root.city-team-open:not(.has-drawer):has(> .town.overview[open]) .city-team {
+    bottom: calc(var(--gap) + var(--crew-alert-space, 0px));
+  }
+}

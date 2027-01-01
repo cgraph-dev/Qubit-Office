@@ -140,7 +140,13 @@ const assert = require('node:assert/strict');
       assert.equal(await route.getAttribute('aria-label'),walk);
       if(process.env.CITY_FRAMES){
         await farm.scrollIntoViewIfNeeded();
-        await panel.screenshot({path:process.env.CITY_FRAMES+'/directory.png'});
+        await page.screenshot({path:process.env.CITY_FRAMES+'/directory.png'});
+        const notices=page.locator('.ui-toasts:not(:empty)');
+        if(await notices.isVisible()){
+          const teamBounds=await panel.boundingBox();
+          const alertBounds=await notices.boundingBox();
+          assert.ok(teamBounds.y+teamBounds.height<=alertBounds.y+1,'alerts cover destinations');
+        }
       }
       console.log(count,'previews decoded, filter and route mode retained controls');
       const sheet=panel.locator('.crew-sheet');

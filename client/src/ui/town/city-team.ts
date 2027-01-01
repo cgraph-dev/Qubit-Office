@@ -56,6 +56,14 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   const assigned=new Map<string,Member>();
   const root=ctx.root;
   const aside=h('aside',{class:'ui-panel city-team',attrs:{'aria-label':tr('Caixa de entrada')}});
+  // On wide screens notices share the right rail. Observe the stack
+  // itself, keeping the size update local to this panel.
+  const alerts=root.querySelector('.ui-toasts');
+  const alertSize=new ResizeObserver(([entry])=>{
+    const height=entry.borderBoxSize[0]?.blockSize ?? entry.target.getBoundingClientRect().height;
+    aside.style.setProperty('--crew-alert-space',entry.target.childElementCount?Math.ceil(height)+'px':'0px');
+  });
+  if(alerts)alertSize.observe(alerts,{box:'border-box'});
   const directoryBody=h('div',{class:'crew-body crew-directory'});
   const body=h('div',{class:'crew-body crew-content'});
   const heading=h('div',{class:'crew-sheet-head'});
@@ -1048,6 +1056,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       city.removeEventListener('team-member',openMember);
       city.removeEventListener('team-inbox',openInbox);
       window.removeEventListener('keydown',escape,true);window.removeEventListener('focus',focus);clearInterval(timer);queue.bind(null);composer.render(undefined);aside.remove();launch.remove();left.remove();
+      alertSize.disconnect();
       sidebar?.classList.remove('crew-room-open');
       root.classList.remove('city-team-open');
     }
