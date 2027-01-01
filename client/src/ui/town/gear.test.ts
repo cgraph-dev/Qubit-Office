@@ -9,8 +9,9 @@ it('restores valid gear, isolates dyes and rejects invalid equipment',()=>{
   expect(equipment).toHaveLength(25);
   const state=readGear('{"index":2,"dyes":["bogus","#ac9876"]}');
   expect(readGear('{"index":24,"pet":6}').pet).toBe(6);
-  expect(readGear('{"index":0,"pet":11}').pet).toBe(0);
+  expect(readGear('{"index":0,"pet":17}').pet).toBe(0);
   expect(state.index).toBe(2);
+  for(let pet=11;pet<=16;pet++)expect(readGear(JSON.stringify({index:1,pet})).pet).toBe(pet);
   expect(state.dyes[0]).toBe(equipment[0].color);
   expect(state.dyes[1]).toBe('#ac9876');
   expect(readGear('{"index":999}').index).toBe(0);

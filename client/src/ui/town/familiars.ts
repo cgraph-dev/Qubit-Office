@@ -11,6 +11,12 @@ export const familiars = [
   ['Bolt','#54d9fb'],
   ['Basil','#96d885'],
   ['Coral','#ff8876'],
+  ['Flint','#53d2bc'],
+  ['Honey','#ffcf54'],
+  ['Frost','#5b78ac'],
+  ['Bamboo','#f6eddb'],
+  ['Bandit','#afa9bd'],
+  ['Maple','#e5a56e'],
 ] as const;
 
 export type Facing = 'left'|'right'|'up'|'down';
@@ -36,14 +42,14 @@ export function companionMotion(){
   };
 }
 
-const shade=['','#b25b3c','#379ebf','#7754ab','#529552','#ad3742','#5a47a0','#cd729a','#36749c','#399376','#c94770'];
+const shade=['','#b25b3c','#379ebf','#7754ab','#529552','#ad3742','#5a47a0','#cd729a','#36749c','#399376','#c94770','#346785','#b76a31','#354368','#48425b','#645979','#965544'];
 const ink='#201d38',cream='#fff0ce',shine='#edffff',pink='#ff8d8a';
 export function familiar(c:CanvasRenderingContext2D,id:number,x:number,y:number,time:number,still:boolean,castAge=Infinity,walking=false,left=false){
   if(!id||!familiars[id])return;
   const a=familiars[id][1], dark=shade[id];
   const phase=still?0:time*6+id;
   const pulse=!still&&castAge>=0&&castAge<.54?Math.sin(Math.PI*castAge/.54):0;
-  const wing=id===3||id===6, flying=wing||id===2||id===8||id===10;
+  const wing=id===3||id===6||id===11, flying=wing||id===12||id===2||id===8||id===10;
   const hop=id===7||id===9||id===4;
   const stride=still||!walking?0:Math.sin(time*14);
   const lift=flying?5+Math.round(2*Math.sin(phase)):hop?Math.round(5*Math.max(0,stride)):Math.round(Math.abs(stride));
@@ -75,6 +81,22 @@ export function familiar(c:CanvasRenderingContext2D,id:number,x:number,y:number,
     box(dark,-10,-6,9,5);box(a,-9-Math.floor(w/2),-10+swish,w,8-swish);
     rect(cream,-8-Math.floor(w/2),-9+swish,w-2,2);
   }
+  if(id===15||id===11){
+    for(let i=0;i<5;i++){
+      const v=-5-i+Math.round(Math.sin(phase-i*.4)*2);
+      box(id===15&&i%2?ink:a,-7-i*2,v,5,5);
+      if(id===11&&i===4){
+        rect('#f97644',-14,v-3,3,5);rect('#ffec87',-13,v-2,1,3);
+      }
+    }
+  }
+  if(id===12){
+    for(const s of [-1,1]){
+      const v=-15+Math.round(Math.sin(phase*3)*3);
+      box('#87cdef',s*8-3,v,6,9);
+      rect(shine,s*8-1,v+1,2,4);
+    }
+  }
   if(wing){
     for(const s of [-1,1]){
       c.save();c.scale(s,1);
@@ -87,10 +109,13 @@ export function familiar(c:CanvasRenderingContext2D,id:number,x:number,y:number,
       c.restore();
     }
   }
+  if(id===13){
+    for(const s of [-1,1])box(dark,s*5-2,-8+Math.round(s*Math.sin(phase)),5,6);
+  }
   if(!flying){
     box(dark,-5,-9,10,8);
     rect(cream,-3,-6,6,4);
-    for(const s of [-1,1])box(id===5?dark:cream,s*(hop?4:3)-2,-4-(s*stride>.4&&!hop?2:0),5,4);
+    for(const s of [-1,1])box(id===13?"#f5ae45":id===5||id===14?dark:cream,s*(hop?4:3)-2,-4-(s*stride>.4&&!hop?2:0),5,4);
   }else if(id===10||id===2){
     for(let j=-2;j<=2;j++){
       const drift=still?0:Math.round(Math.sin(phase+j));
@@ -108,7 +133,25 @@ export function familiar(c:CanvasRenderingContext2D,id:number,x:number,y:number,
     for(const u of [-3,1])rect('#ffbb50',u,-2,2,2);
   }
   if(!still&&!walking&&Math.sin(phase*.5)>.5)c.translate(0,-1);
-  if(id===7){
+  if(id===12){
+    rect(ink,-4,-5,8,2);
+    for(const s of [-1,1]){
+      rect(ink,s*3,-18,1,4);rect(a,s*3-1,-19,3,2);
+    }
+  }else if(id===11||id===16){
+    for(const s of [-1,1]){
+      const base=s*4;
+      rect(ink,base-1,-20,3,7);
+      rect(id===11?cream:dark,base,-20,1,6);
+      if(id===16){
+        rect(dark,base+(s<0?-3:0),-18,4,2);
+        rect(dark,base+s*3,-20,1,3);
+        box(a,s*7-2,-15,5,4);
+      }
+    }
+  }else if(id===14||id===15){
+    for(const s of [-1,1])box(ink,s*5-3,-18,6,6);
+  }else if(id===7){
     const twitch=Math.sin(phase)>.85?2:0;
     box(cream,-6,-22+twitch,5,11);box(cream,1,-22,5,11);
     rect(a,-4,-20+twitch,2,6);rect(a,2,-20,2,6);
@@ -132,16 +175,27 @@ export function familiar(c:CanvasRenderingContext2D,id:number,x:number,y:number,
   if(id===1||id===5||id===7)rect(cream,-4,-8,8,3);
   if(id===1)for(const u of [-2,0,2])rect(dark,u,-14,1,2);
   if(id===10)for(const u of [-5,0,4])rect(cream,u,-13,2,1);
+  if(id===15)rect(ink,-6,-12,12,4);
+  if(id===11)for(const u of [-2,1])rect('#ffd369',u,-15,1,3);
+  if(id===13||id===14||id===15||id===16){
+    rect(cream,-3,-9,6,4);
+    for(const s of [-1,1]){
+      if(id===13||id===14)box(id===13?cream:ink,s*3-3,-13,6,6);
+      else rect(cream,s*4-1,-14,2,1);
+    }
+  }
   const blink=!still&&(time+id*.43)%3.1<.12;
   for(const s of [-1,1]){
     const u=s*(id===9?4:3)-1,v=id===9?-16:-11;
     if(id===9)box(a,u-2,v-2,6,7);
     if(id===3)box(cream,u-2,v-2,6,7);
-    rect(id===8?a:ink,u,v+(blink?2:0),2,blink?1:3);
+    rect(id===8?a:id===14||id===15?'#b8e4ff':ink,u,v+(blink?2:0),2,blink?1:3);
     if(!blink)rect(shine,u,v,1,1);
     if(id!==8)rect(pink,u,-8,2,1);
   }
-  if(id===9)rect(ink,-3,-10,6,1);
+  if(id===13){
+    rect('#ef8a3c',-2,-9,4,2);rect('#ffd255',-1,-7,2,1);
+  }else if(id===9)rect(ink,-3,-10,6,1);
   else if(id!==8)rect(id===3?'#ffc44f':ink,-1,-8,2,id===3?3:1);
   c.restore();
 }

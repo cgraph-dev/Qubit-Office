@@ -1403,7 +1403,7 @@ export function cityMap(
     return active;
   }
   function showBag(){
-    bag().show(visitor.look,quiet.checked,castNearby,()=>{dirty=true});
+    bag().show(visitor.look,quiet.checked,castNearby,()=>{dirty=true},inventory?.plume());
   }
   const visitor = visitorEditor(map, me.seed, gearButton(showBag));
   function locateVisitor(id: string, track = ctx.world.getOptions().followSelected) {
@@ -3622,9 +3622,8 @@ export function cityMap(
           const item=bag().selected();
           const showHand=!ride && (!gesture || beat>=(gesture.index?spellSeconds:.54)) && !resting && !trip && !p.inside && !outing;
           c.save();c.translate(x,y);
-          wear(c,item,p.dir,p.walk,clock,quiet.checked,beat,showHand);
+          wear(c,item,p.dir,p.walk,clock,quiet.checked,beat,showHand,inventory?.plume());
           c.restore();
-          if(!item.pet)inventory?.companion(c, x - 10, y - (resting ? 12 : 17), clock, quiet.checked);
         }
       }
       const head = y - (a ? 29 + 13 * labelScale : 29) / pitch;
@@ -3948,7 +3947,7 @@ export function cityMap(
       ctx.citySound?.('waypoint');
       return riding?'bike':'walk';
     },
-    visitorIdentity: () => ({...visitor.identity(),actions:cityActions(bag(),visitor.look,ctx)}),
+    visitorIdentity: () => ({...visitor.identity(),actions:cityActions(bag(),visitor.look,ctx,inventory?.plume())}),
     finishInOffice(done: () => void) {
       if (classic || quiet.checked || !crowd.size) return false;
       finishReturns = done;

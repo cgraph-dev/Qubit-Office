@@ -1,5 +1,6 @@
 import {characterSprite, type appearanceFromSeed} from '../../art';
 import { familiars, familiar, companionMotion, type Facing } from './familiars';
+import { phoenix } from './relics';
 import { spellSeconds } from '../../audio/spells';
 import { paintSpell, spellSheet } from './spells';
 import { tr } from '../../../../shared/i18n';
@@ -74,13 +75,25 @@ export function recallGear(state:GearState,slot:number){
 
 type C=CanvasRenderingContext2D;
 type Point={x:number;y:number};
+// Only an earned phoenix uses the default slot. False is the original gold
+// plumage and undefined is locked. Switching pets never mutates the relic pack.
+function drawPet(c:C,id:number,x:number,y:number,time:number,still:boolean,age:number,walking:boolean,left:boolean,plume?:boolean){
+  if(id)return familiar(c,id,x,y,time,still,age,walking,left);
+  if(plume===undefined)return;
+  c.save();
+  c.translate(x,y-9);
+  if(left)c.scale(-1,1);
+  phoenix(c,0,0,time,still,plume);
+  c.restore();
+}
+
 // Renderer supplies an upright canvas at the actor's painted feet.
 export function visitorLoadout(){
   const follow=companionMotion();
-  return (c:C,item:{index:number;color:string;pet:number},dir:Facing,walking:boolean,time:number,still:boolean,age:number,showHand:boolean)=>{
+  return (c:C,item:{index:number;color:string;pet:number},dir:Facing,walking:boolean,time:number,still:boolean,age:number,showHand:boolean,plume?:boolean)=>{
     const pet=follow(item.pet,dir,walking,time,still);
     if(showHand && item.index){
-      const side=dir==='left'?-1:dir==='right'?1:item.pet&&pet.left?-1:1;
+      const side=dir==='left'?-1:dir==='right'?1:(item.pet||plume!==undefined)&&pet.left?-1:1;
       const gait=walking&&!still?Math.sin(time*12):0;
       c.save();
       c.translate(side*8,-11+Math.round(gait));
@@ -97,7 +110,7 @@ export function visitorLoadout(){
       }
       c.restore();
     }
-    familiar(c,item.pet,pet.x,pet.y,time,still,age,walking,pet.left);
+    drawPet(c,item.pet,pet.x,pet.y,time,still,age,walking,pet.left,plume);
   };
 }
 
@@ -200,10 +213,12 @@ export function gearBag(scope:string) {
     persist();
     return true;
   }
-  function show(look:Look,quiet:boolean,use:()=>void,onChange?:()=>void){
+  function show(look:Look,quiet:boolean,use:()=>void,onChange?:()=>void,plume?:boolean){
       if(document.querySelector('dialog.gear-bag[open]'))return;
       const dlg=h('dialog',{class:'town-character gear-bag',attrs:{'aria-label':tr('Mochila')}});
       const spells=spellNames();
+      const petName=(i:number)=>familiars[i][0]||(plume===undefined?tr('Sem companheiro'):plume?tr('Fênix · Pluma azul'):tr('Fênix'));
+      const summary=h('span',{class:'gear-summary'});
       const grid=h('div',{class:'gear-grid'});
       const dye=h('input',{type:'color',attrs:{'aria-label':tr('Cor')}});
       const hex=h('input',{type:'text',attrs:{maxlength:7,pattern:'#[a-fA-F0-9]{6}','aria-label':'HEX'}});
@@ -214,6 +229,7 @@ export function gearBag(scope:string) {
       preview.height=144;
       const paint=preview.getContext('2d')!;
       let frame=0;
+      const wear=visitorLoadout();
       function demonstrate(){
         cancelAnimationFrame(frame);
         const start=performance.now();
@@ -222,13 +238,23 @@ export function gearBag(scope:string) {
           const age=Math.max(0,(now-start)/1000);
           const rest=reduced || age>=(state.index ? spellSeconds : .54);
           paint.clearRect(0,0,preview.width,preview.height);
-          const sprite=characterSprite({appearance:look,dir:'right',pose:'stand',frame:0});
+          const moving=rest&&!reduced&&age<2.6;
+          const sprite=characterSprite({appearance:look,dir:'right',pose:moving?'walk':'stand',frame:moving?Math.floor(age/.11)%12:0});
           paint.imageSmoothingEnabled=false;
-          paint.drawImage(sprite.canvas,48-sprite.ax,118-sprite.ay);
-          gearEffect(paint,state.index,state.dyes[state.index],{x:48,y:118},{x:96,y:115},1,
-            rest ? (state.index ? .38 : .21) : age, reduced);
-          familiar(paint,state.pet,23,122,age,reduced,age);
-          if(!rest) frame=requestAnimationFrame(draw);
+          paint.save();
+          if(rest){
+            paint.translate(88,114);
+            paint.scale(2,2);
+            paint.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);
+            wear(paint,selected(),'right',moving,age,reduced,Infinity,true,plume);
+          }else{
+            paint.drawImage(sprite.canvas,48-sprite.ax,118-sprite.ay);
+            gearEffect(paint,state.index,state.dyes[state.index],{x:48,y:118},{x:96,y:115},1,
+              age, reduced);
+            drawPet(paint,state.pet,23,122,age,reduced,age,false,false,plume);
+          }
+          paint.restore();
+          if(!rest||moving) frame=requestAnimationFrame(draw);
         };
         const sheet=spellSheet(state.index);
         if (sheet && !sheet.complete) {
@@ -246,11 +272,33 @@ export function gearBag(scope:string) {
         grid.append(card);
         return {card,icon};
       });
+      const filter=h('select',{attrs:{'aria-label':tr('Filtrar itens')}});
+      for(const name of [tr('Todos'),...kinds,tr('Varinha')])filter.append(h('option',{text:name}));
+      const search=h('input',{type:'search',attrs:{placeholder:tr('Buscar item ou feitiço'),'aria-label':tr('Buscar item ou feitiço')}});
+      const empty=h('p',{text:tr('Nenhum item encontrado')});
+      const normalize=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+      function filterItems(){
+        const query=normalize(search.value);
+        let count=0;
+        cards.forEach(({card},i)=>{
+          card.hidden=(filter.selectedIndex>0&&equipment[i].kind!==filter.selectedIndex-1)||
+            !normalize(card.getAttribute('aria-label')!).includes(query);
+          if(!card.hidden)count++;
+        });
+        empty.hidden=!!count;
+      }
+      filter.onchange=search.oninput=filterItems;
+      filterItems();
       const pets=h('div',{class:'gear-grid gear-pets'});
-      const choices=familiars.map(([name],i)=>{
+      const choices=familiars.map((_,i)=>{
         const icon=h('canvas');icon.width=40;icon.height=32;
-        familiar(icon.getContext('2d')!,i,20,29,0,true);
-        const choice=h('button',{type:'button',attrs:{'data-pet':String(i)}},icon,h('span',{text:name||tr('Companheiro padrão')}));
+        const ctx=icon.getContext('2d')!;
+        drawPet(ctx,i,20,29,0,true,Infinity,false,false,plume);
+        if(!i&&plume===undefined){
+          ctx.strokeStyle='#9f98b7';ctx.lineWidth=2;ctx.beginPath();
+          ctx.arc(20,16,9,0,2*Math.PI);ctx.moveTo(14,22);ctx.lineTo(26,10);ctx.stroke();
+        }
+        const choice=h('button',{type:'button',attrs:{'data-pet':String(i)}},icon,h('span',{text:petName(i)}));
         choice.onclick=()=>{state.pet=i;refresh(true)};
         pets.append(choice);
         return choice;
@@ -269,11 +317,12 @@ export function gearBag(scope:string) {
           const set=state.slots[i];
           btn.disabled=!set;
           btn.textContent=(i+1)+' · '+(set?equipment[set.index].name:'—');
-          btn.title=set?(familiars[set.pet][0]||tr('Companheiro padrão'))+' · '+set.color:'';
+          btn.title=set?petName(set.pet)+' · '+set.color:'';
           btn.style.borderLeftColor=set?.color??'';
           btn.setAttribute('aria-pressed',String(!!set&&set.index===state.index&&set.pet===state.pet&&set.color===state.dyes[state.index]));
         });
         choices.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===state.pet)));
+        summary.textContent=equipment[state.index].name+'  /  '+petName(state.pet);
         demonstrate();
         const temporary=save&&!persist();
         if(save)onChange?.();
@@ -293,8 +342,10 @@ export function gearBag(scope:string) {
       close.onclick=()=>dlg.close();
       const play=h('button',{type:'button',class:'ui-btn ui-btn--primary',text:tr('Usar')});
       play.onclick=()=>{dlg.close();use()};
-      dlg.append(h('section',{class:'ui-char'},h('strong',{text:tr('Mochila')},preview),
-        h('div',{class:'studio-color'},status,dye,hex),h('div',{class:'gear-scroll'},h('p',{text:tr('B abre a mochila. Use 1–4 para equipar um conjunto.')}),slots,pets,grid,
+      dlg.append(h('section',{class:'ui-char'},h('div',{class:'gear-head'},h('div',{},h('strong',{text:tr('Mochila')}),summary),preview),
+        h('div',{class:'studio-color'},status,dye,hex),h('div',{class:'gear-scroll'},h('p',{text:tr('B abre a mochila. Use 1–4 para equipar um conjunto.')}),slots,
+        h('h3',{text:tr('Companheiros')}),pets,
+        h('div',{class:'gear-filter'},filter,search),empty,grid,
         h('p',{text:tr('Use Ctrl direito ou clique com o botão direito para agir.')})),
         h('div',{class:'ui-char__actions'},play,close)));
       dlg.onclose=()=>{cancelAnimationFrame(frame);dlg.remove()};

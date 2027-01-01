@@ -12114,3 +12114,24 @@ dialog.gear-bag .gear-pets {grid-template-columns:repeat(auto-fit,minmax(min(78p
   box-shadow:0 -6px 0 -4px #251831,0 -8px 0 -4px #ffc978
 }
 .venue-pouch:is(:hover,:focus-visible) {outline:2px solid #89fff3;outline-offset:1px}
+
+.gear-head {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:linear-gradient(110deg,#35284e,#1b203a);border:1px solid #554f77;
+  padding:0 12px;border-radius:8px;margin-bottom:8px;
+}
+.gear-head strong {font:700 18px system-ui;color:#ffda8b}
+.gear-summary {display:block;font:600 13px/1.5 system-ui;color:#efeaff}
+.gear-scroll h3 {font:600 14px system-ui;color:#ffda8b;margin:14px 0 0}
+.gear-filter {display:grid;grid-template-columns:2fr 3fr;gap:6px}
+.gear-filter input,.gear-filter select {
+  color-scheme:dark;min-width:0;background:#17152b;border:1px solid #635880;
+  color:#faf4ff;border-radius:5px;font:500 13px system-ui;padding:8px;
+}
+.gear-grid button[hidden] {display:none}
+dialog.gear-bag .gear-grid:not(.gear-pets) {grid-template-columns:repeat(auto-fill,minmax(min(88px,100%),1fr))}
+@media(max-height:500px){
+  .gear-head {margin:0;padding:0 6px}
+  .gear-head>div {display:flex;align-items:center;gap:10px}
+  .gear-head strong {font-size:14px}
+}

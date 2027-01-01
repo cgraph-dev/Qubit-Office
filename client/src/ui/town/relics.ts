@@ -156,14 +156,13 @@ export function relics(tools: HTMLElement, isDemo: () => boolean, bag?:HTMLButto
       pack[kind] = Math.min(max, pack[kind] + 1);
       save();
     },
-    companion(c: CanvasRenderingContext2D, x: number, y: number, time: number, still: boolean) {
-      if (unlocked()) phoenix(c, x, y, time, still, pack.plume);
-    },
+    // A snapshot can outlive the outdoor map without retaining its DOM.
+    plume:()=>unlocked()?pack.plume:undefined,
   };
 }
 
 // Side view. Feet fold in during lift, wing and tail beats ease back into a perch.
-function phoenix(
+export function phoenix(
   c: CanvasRenderingContext2D,
   x: number,
   y: number,

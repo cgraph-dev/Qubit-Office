@@ -26,6 +26,25 @@ const frames=require('../client/src/assets/spells/frames.json');
     const editor=page.locator('dialog.town-character:not(.gear-bag)');
     await editor.locator('.gear-open').click();
     const bag=page.locator('.gear-bag');
+    assert.equal(await bag.locator('[data-pet]').count(),17);
+    const search=bag.locator('input[type=search]');
+    const filter=bag.locator('select');
+    const visible=bag.locator('[data-gear]:visible');
+    await filter.selectOption({index:6});
+    assert.equal(await visible.count(),4);
+    await search.fill('BLOOM');
+    assert.equal(await visible.count(),1);
+    assert.equal(await visible.getAttribute('data-gear'),'24');
+    await search.fill('unmatched');
+    assert.equal(await visible.count(),0);
+    await search.fill('');
+    await filter.selectOption({index:0});
+    assert.equal(await visible.count(),25);
+    for(let i=11;i<=16;i++){
+      await bag.locator('[data-pet="'+i+'"]').click();
+      assert.equal(await bag.locator('[data-pet][aria-pressed=true]').getAttribute('data-pet'),String(i));
+    }
+    await bag.locator('[data-pet="11"]').click();
     const check=(name,key)=>page.waitForFunction(([n,k])=>Object.entries(window.casts[k]??{}).some(
       ([url,frames])=>url.includes('/'+n+'-') && frames.size>=3),[name,key],{timeout:5000});
     for(const [i,{name}] of frames.entries()){

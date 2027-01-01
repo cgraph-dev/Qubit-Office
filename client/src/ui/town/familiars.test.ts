@@ -31,5 +31,5 @@ it('gives each companion a unique still and motion, with stable reduced motion',
     expect(pose(i,0,false)).not.toBe(pose(i,.24,false));
     expect(pose(i,1,false)).not.toBe(pose(i,1.12,false));
   }
-  expect(stills.size).toBe(10);
+  expect(stills.size).toBe(16);
 });
