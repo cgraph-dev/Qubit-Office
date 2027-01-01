@@ -3,7 +3,7 @@ import { equipment,readGear,recallGear } from './gear';
 import { cityAppearance } from './cityAppearance';
 import { renderCharacter,studioSample } from '../../art/character/render';
 import { editorOptions } from '../../art/character/appearance';
-import { parseAppearanceParts } from '../../../../shared/appearance';
+import { eyeStyles, parseAppearanceParts } from '../../../../shared/appearance';
 
 it('restores valid gear, isolates dyes and rejects invalid equipment',()=>{
   expect(equipment).toHaveLength(25);
@@ -118,7 +118,7 @@ it('keeps pupils visible through clear frames and closes both lids during blinks
 
 it('preserves the chosen brown iris through every open-eye tint and clear lens',()=>{
   const base=cityAppearance(42,{parts:{hairStyle:'buzz',eyes:'#4a2f22',accessory:'glasses_5'}});
-  for(const eyeStyle of editorOptions(base).eyeStyle){
+  for(const eyeStyle of eyeStyles){
     const {buf}=renderCharacter({appearance:{...base,eyeStyle},dir:'down',pose:'stand',frame:0});
     for(const x of [9,14]){
       const offset=4*(12*buf.w+x);
