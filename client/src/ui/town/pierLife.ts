@@ -1,3 +1,4 @@
+import {wet} from './wetPixels';
 import { beachPier, beachShore, fishingBay } from './geography';
 import { tools } from '../../world/render/drawingTools';
 
@@ -94,6 +95,10 @@ export function marketPools(c:C,t:number){
   for(const pool of shoals){
     for(let i=0;i<5;i++){
       const {x,y,angle}=shoalPoint(pool,i,t);
+      if(i===0||i===3){
+        const trail=shoalPoint(pool,i,t-.4);
+        wet(c,'bubbles',trail.x,trail.y,t+i*.7+pool.x*.03,.2,.79);
+      }
       c.save();c.translate(x,y);c.rotate(angle);
       oval(0,1,3.8,1.3,'#0a466b88');
       const tail=Math.sin(9*t+i)*.76;

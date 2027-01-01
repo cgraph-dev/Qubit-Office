@@ -2463,7 +2463,9 @@ export function cityMap(
         for(const i of [-16,12])c.fillRect(i,-10,4,5);
         c.restore();
       }
-      lightStreets(c, ambient.night, 'fixtures', currentWeather(), quiet.checked ? 0 : clock, lowFx);
+      const streetSky=currentWeather(),streetTime=quiet.checked?0:clock;
+      bankAndPuddles(c,stopBenches,streetSky==='rain',streetTime,ambient.night,lowFx);
+      lightStreets(c, ambient.night, 'fixtures', streetSky, streetTime, lowFx);
       dispatch(c, clock, false, incident,bypass,ambient.night,vehicleLight);
     }
     // Mark only the actual route returned by the pedestrian network.
@@ -2761,7 +2763,6 @@ export function cityMap(
         }
       }
     }
-    if (draw && !classic) bankAndPuddles(c,stopBenches,currentWeather() === 'rain',quiet.checked ? 0 : clock,ambient.night,sparse.getAttribute('aria-pressed') === 'true');
     if (draw && chapelPath) duskTrail(c, chapelPath.path, ambient.night, clock);
     const streetTheme = seasonalThemeFor(ctx.prefs.theme, new Date());
     for (const sport of activities) {

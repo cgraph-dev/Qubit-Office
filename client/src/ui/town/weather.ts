@@ -1,3 +1,4 @@
+import {wet} from './wetPixels';
 import {outdoorAmbient,sunlight} from '../../world/render/skyLight';
 
 import {
@@ -53,20 +54,37 @@ export function bankAndPuddles(c: CanvasRenderingContext2D, stops: readonly (rea
     const wave = Math.sin(i*1.6+t*2);
     c.fillRect(x+wave*3,1288+Math.cos(i+t*2)*2,6+3*wave,1.5);
   }
+  const view=c.getTransform();
   if (rain) for (const [x,y] of stops) {
+    const u=x*view.a+view.e,v=y*view.d+view.f;
+    if(u < -28*view.a || v < -18*view.d || u>c.canvas.width+22*view.a || v>c.canvas.height+36*view.d)continue;
     c.fillStyle='#284d765e';
     c.beginPath();
     c.ellipse(x+6,y+6,19,4,0,0,Math.PI*2);
     c.fill();
     c.fillStyle=night>.35 ? '#ffdb8780' : '#a6ebff9c';
     c.fillRect(x+14,y+5,4,2);
-    if(sparse)continue;
-    const phase = (t*1.6+Math.abs(x)/53)%1;
-    c.strokeStyle='rgba(199,238,255,'+(1-phase)*.75+')';
-    c.lineWidth=1;
-    c.beginPath();
-    c.ellipse(x+2,y+6,1+phase*9,.4+phase*2,0,0,Math.PI*2);
-    c.stroke();
+    if(sparse||view.a<.55)continue;
+    const time=t+Math.abs(x*.043+y*.081)%2;
+    // The puddle is a shallow mirror of the shelter, broken by two drops.
+    c.save();
+    c.clip();
+    for(let i=0;i<7;i++){
+      const drift=Math.sin(time*4+i*2.7);
+      c.fillStyle=i%3?'#97e3fd5e':night>.35?'#ffd88ea8':'#e0f6ff90';
+      c.fillRect(x-9+drift,y+2+i,5+drift,1);
+      c.fillRect(x+11-drift*2,y+2+i,7-drift,.85);
+    }
+    for(const offset of [-4,12]){
+      const phase=(time*1.6+(offset+4)*.03)%1;
+      c.strokeStyle='rgba(199,238,255,'+(1-phase)*.82+')';
+      c.lineWidth=.85;
+      c.beginPath();
+      c.ellipse(x+offset,y+6,1+phase*8,.4+phase*2,0,0,Math.PI*2);
+      c.stroke();
+    }
+    c.restore();
+    wet(c,'rain',x+6,y+6,time,.48,.9);
   }
   c.restore();
 }

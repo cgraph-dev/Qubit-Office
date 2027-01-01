@@ -1,3 +1,4 @@
+import {wet} from './wetPixels';
 import { lamp } from '../../art/town/lamp';
 import { seatedResident } from './outdoorCrew';
 import { skiPose, skiSpray, skiHull as hull, wakePair, castAt, fishingSpot } from './bayMotion';
@@ -25,6 +26,8 @@ export function paintSki(c:C,t:number,night:number){
     c.globalAlpha=1-f;
     for(const p of wakePair(t,f)){
       const drift=Math.sin(j*3+t*7)*f;
+      // Follow both historical wake curves through turns.
+      if(j===4||j===13)wet(c,'bubbles',p.x,p.y,t+j*.37+p.y*.01,.19,.85);
       oval(p.x,p.y+drift,3.8,1.9,'#52ded7');
       box(p.x-1.6,p.y+drift,3.2,1.1,foam);
     }
@@ -112,6 +115,7 @@ export function paintAngler(c:C,t:number,night:number){
       c.strokeStyle='rgba(169,255,255,'+(.78*(1-f))+')';c.lineWidth=.65;c.stroke();
     }
     reflection(c,x,water+2,t,night);
+    wet(c,'bubbles',x,water+2,t,.24,nibble);
   }
   if(catchHeight>0){
     c.save();c.translate(x,fishY);c.rotate(Math.sin(beat*14)*.42);
@@ -124,6 +128,7 @@ export function paintAngler(c:C,t:number,night:number){
   // Splash starts as the released fish reaches the surface.
   if(beat>=10.45 && beat<11.85){
     const f=(beat-10.45)/1.4;
+    wet(c,'bubbles',-19,water+1,f*3.6,.32,Math.sin(f*Math.PI));
     c.save();c.globalAlpha=1-f;
     c.beginPath();c.ellipse(-19,water,2+9*f,1+4*f,0,0,Math.PI*2);
     c.lineWidth=.85;c.strokeStyle=foam;c.stroke();
