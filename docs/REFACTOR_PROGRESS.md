@@ -2530,3 +2530,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - 90e9266d gives 40 facial hair options independent side patterns. 58ac8cba shows cheek, beard and accessory samples beside equipped portraits on phones and below them on desktop.
 - Compared scripts/traits-sheet.ts before and after. Checked the local Chrome editor at 1280×840 and 390×844, including mobile scroll and page changes. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioDetails (before.png, after.png, afterbeard.png, afteritems.png, afterscroll.png). The mobile panel still requires vertical scrolling.
 - 129 focused tests, type checks, the client build and 11,460 frames via scripts/check-outfit-pairs.ts passed. After revising inset height and mobile layout, reran the 83 art tests and client build successfully. No release matrix.
+
+### Wet Pixels and hairstyle turns
+- scripts/build-wet-pixels.py bakes 378 frames across nine cues with the source pinned in THIRD_PARTY_NOTICES.md. One lazy atlas supplies campfires, waterfall bubbles, fireflies, equipment, 24 spell reactions and companion casts. Existing simulation timing and interior layouts are unchanged.
+- Inspected before and after hair sheets from scripts/hair-sheet.ts, all nine clips in Chrome, four Gear Bag casts with Bolt and the running rear gallery at 1280×840 and 390×844. Local evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioHairTurn/ (before.png, after.png, effects.png, bag.png, afterrear.png, aftermobile.png).
+- 133 focused tests passed, both TypeScript projects and client build passed. scripts/check-outfit-pairs.ts covered 11,460 frames. No full matrix, outdoor scene-by-scene review or performance verdict.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As fogueiras, os vaga-lumes e as cascatas ganharam animações do Wet Pixels. Os companheiros reagem aos feitiços e agora dá para comparar os cortes de cabelo de costas e em movimento.
 - O editor mostra os acessórios separadamente e amplia as barbas e marcas do rosto sem esconder o personagem.
 - Barbas, bigodes e cavanhaques agora têm desenhos de perfil próprios, com espaço para o movimento da boca.
 - Compare os olhos em detalhe mesmo com óculos escuros. As opções de ângulo também viram o personagem na prévia principal.
