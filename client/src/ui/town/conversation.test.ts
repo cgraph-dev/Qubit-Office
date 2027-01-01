@@ -83,3 +83,26 @@ it('lifts speech clear of a projected gate without moving it to a different spea
     expect(roundRect).not.toHaveBeenCalled();
   }
 });
+
+it('reuses fitted dialogue until the font or available width changes', () => {
+  const measureText=vi.fn((text:string)=>({width:Array.from(text).length*9}));
+  const fillText=vi.fn();
+  const c=new Proxy({measureText,fillText},{
+    get:(obj,key)=>Reflect.get(obj,key) ?? (()=>{}),
+  }) as unknown as CanvasRenderingContext2D;
+  function paint(width:number,speech:boolean,x:number){
+    const dialogue=conversations(c,1,0,0,width,240,true);
+    dialogue.add('Conversation at the waterfront',x,110,speech);
+    dialogue.paint();
+    return fillText.mock.calls.at(-1)!;
+  }
+  const first=paint(420,true,90);
+  expect(first[0]).toMatch(/…$/);
+  measureText.mockClear();
+  const second=paint(420,true,220);
+  expect(second[0]).toBe(first[0]);
+  expect(second[1]).not.toBe(first[1]);
+  expect(measureText).not.toHaveBeenCalled();
+  expect(paint(120,true,90)[0].length).toBeLessThan(first[0].length);
+  expect(paint(420,false,90)[0].length).toBeGreaterThan(first[0].length);
+});

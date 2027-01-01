@@ -75,6 +75,39 @@ export function speaker(elapsed: number, beat = 2.6) {
   return elapsed < beat ? -1 : 1;
 }
 
+// A conversation can span hundreds of frames. Cache only the fitted string
+// and its width. Position, priority, obstruction tests and motion remain live.
+type FittedLine = { fitted:string; w:number };
+const lineCaches = new WeakMap<CanvasRenderingContext2D, Map<string,FittedLine>>();
+function fitLine(c:CanvasRenderingContext2D, text:string, speech:boolean, max:number) {
+  let lines = lineCaches.get(c);
+  if (!lines) {
+    lines = new Map();
+    lineCaches.set(c,lines);
+  }
+  const key = (speech ? 's' : 'a') + max + ':' + text;
+  const previous = lines.get(key);
+  if (previous) return previous;
+  c.font = speech ? SAY_FONT : BUBBLE_FONT;
+  let fitted = text;
+  let width = c.measureText(fitted).width;
+  if (width > max-30) {
+    const chars=Array.from(fitted);
+    let lo=0,hi=chars.length;
+    while(lo<hi){
+      const mid=Math.ceil((lo+hi)/2);
+      if(c.measureText(chars.slice(0,mid).join('')+'…').width<=max-30)lo=mid;
+      else hi=mid-1;
+    }
+    fitted=chars.slice(0,lo).join('')+'…';
+    width=c.measureText(fitted).width;
+  }
+  const result = {fitted,w:Math.min(max,Math.round(width+30))};
+  if (lines.size >= 256) lines.delete(lines.keys().next().value!);
+  lines.set(key,result);
+  return result;
+}
+
 // Draw after the scenery, outside the activity's clipping path. Keep the
 // speech tail over its speaker even when clamping the box against an edge.
 export function conversations(
@@ -119,23 +152,12 @@ export function conversations(
       const x = Math.round(bubble.x * scale);
       const speech=bubble.speech||bubble.priority===5;
       const h=Math.max(23,speech?SAY_H:BUBBLE_H);
-      c.font=speech?SAY_FONT:BUBBLE_FONT;
       let top=Math.round(bubble.y*groundY)-h-7;
-      const max=Math.min(width-8,speech?SAY_MAX_W:BUBBLE_MAX_W);
-      let fitted=bubble.text;
-      if(c.measureText(fitted).width>max-30){
-        const chars=Array.from(fitted);
-        let lo=0,hi=chars.length;
-        while(lo<hi){
-          const mid=Math.ceil((lo+hi)/2);
-          if(c.measureText(chars.slice(0,mid).join('')+'…').width<=max-30)lo=mid;
-          else hi=mid-1;
-        }
-        fitted=chars.slice(0,lo).join('')+'…';
-      }
-      const w=Math.min(max,Math.round(c.measureText(fitted).width+30));
       if (bubble.priority===5) top=Math.max(3-oy,top);
-      if (w < 14 || top + oy < 2) continue;
+      if (top + oy < 2) continue;
+      const max=Math.min(width-8,speech?SAY_MAX_W:BUBBLE_MAX_W);
+      if (max < 14) continue;
+      const {fitted,w}=fitLine(c,bubble.text,speech,max);
       const left = Math.round(Math.max(4 - ox, Math.min(width - w - 4 - ox, x - w / 2)));
       // Move up only far enough to clear the protected opening. Skip a
       // blocked line rather than attaching it to a distant speaker.
@@ -154,6 +176,7 @@ export function conversations(
       if (used.some(r => Math.abs(top-r.top)<34 && left<r.right+4 && left+w+4>r.left))
         continue;
       used.push({ left, top, right: left + w });
+      c.font=speech?SAY_FONT:BUBBLE_FONT;
       c.textAlign='left';
       const chat = speech || bubble.priority === 5;
       const mid = top+h/2;
