@@ -2454,3 +2454,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 
 - de22ca0d separates the front, back and side panels of studio tops. 59251f3f changes waist seams, shoe shapes, gallery sizing and toe-tap depth order. The first directional test caught the trim covering a loafer buckle. a6be400b reserves the hardware pixels, adds rear tabs and removes the lanyard from standalone top samples.
 - The client build, type checking and 96 focused checks in four files passed. Chrome selected jacket_3, pants_6 and loafer_2 in the mock city without page errors. Inspected the shoe editor and outfit sheets in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioCloth. scripts/outfit-sheet.ts pairs 40 tops, bottoms and shoes across five poses or directions plus three gallery samples per row entry. These are representative combinations.
+
+### 2027-01-01 — Facial features and earwear
+
+- 3d864dde updates individual cheek designs, preserves moustaches above speech and projects facial hair around the jaw in profile. fa818452 separates earring and headphone shapes, adjusts cap fittings and defines eyelid patterns. af0087b9 checks the raised head anchor. b40c697b moves highlights outward and adjusts contrast with skin tone.
+- scripts/traits-sheet.ts renders 170 choices in front, talking profile and laughing views. Local captures are in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioTraits. Inspected before.png, large.png and Chrome editor captures, then compared the final highlight correction in contrast.png. The sheet samples one base outfit.
+- Final client build, type checking and 97 tests in four focused files passed. Mock Chrome selected buzz, paint_3, round_4, mustache_4, headphones_6 and earrings_8 without page errors. Tested anchor preservation with individual features, not the entire cross-product.
