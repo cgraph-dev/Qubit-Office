@@ -2504,3 +2504,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Bottoms and seated cuts
 - 17d65d90 ties seams and cuffs to the moving leg, carries skirt folds through the stride and gives each garment family its own seated shape. Compared 16 styles in 12 poses/views each before and after with scripts/footwear-sheet.ts --bottoms. Reviewed Detail and a seated profile in the local Chrome editor. The shirt and boots still obscure much of the seated garment at thumbnail size.
 - Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioBottoms (before.png, after.png, afterdetail.png, afterseat.png). All 122 focused tests passed, including family comparisons for 14 triples with boots. Type checks and staged client build passed. scripts/check-outfit-pairs.ts rendered 11,460 frames. No full release matrix.
+
+### Clear frames, headphones and earrings
+- 676c4efc redrew 27 accessories. Compared 81 samples per sheet from scripts/accessory-sheet.ts with 27119c47 and inspected the local Chrome editor in walking profile. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioFrames (before.png, after.png, afterwalk.png).
+- Fixed duplicate pixel footprints for headphones and earrings found by the new same-dye comparison. All 123 focused tests passed, including eye clearance during blinks. Type checks and client build passed. scripts/check-outfit-pairs.ts rendered 11,460 frames. Small rim differences remain subtle at map scale. No release matrix.
