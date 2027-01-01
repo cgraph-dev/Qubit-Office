@@ -157,9 +157,9 @@ const brows=['.22.','..32','23..','2332','.322','22.3','32.2','2222'];
 export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:number,iris:string,hair:Ramp,skin:Ramp,state: "open"|"closed"|"happy"|"half",profile:boolean,framed=false,sad=false){
   const rows=eyes[name]?.[n-1];
   if(!rows)return;
-  const light=mix(iris,'#a4e6ff',.24);
-  const ink=mix(iris,'#100e28',.8);
-  const palette:Record<string,string>={b:mix(hair.dk,skin.dd,.47),d:ink,i:iris,c:light,h:'#fff7e9',w:mix(skin.lt,'#fff3de',.42)};
+  const light=mix(iris,'#a4e6ff',.34);
+  const ink=mix(iris,'#110e21',.91);
+  const palette:Record<string,string>={b:mix(hair.dk,skin.base,.42),d:ink,i:iris,c:light,h:mix(skin.lt,'#fff5dc',.72),w:mix(skin.lt,'#fff3de',.44)};
   for(let i=0;i<4;i++){
     const u=x+dir*(i-1);
     const height=sad?'332.'[i]:brows[n-1][i];
@@ -175,6 +175,21 @@ export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:nu
     }
   }
   if(state==='open'){
+    // Keep a connected pupil, with one warm corner and an iris below.
+    // The top silhouette and brow carry the style even on very pale skin.
+    const outer=rows[1][2],inner=rows[1][0];
+    const sleepy=name==='sleepy';
+    const wide=name==='bold'||name==='round';
+    const shadow=mix(iris,ink,.68);
+    b.set(x,y,ink);
+    b.set(x+dir,y,outer==='d'||wide?ink:shadow);
+    b.set(x-dir,y,inner==='h'?palette.h:inner==='w'?palette.w:inner==='d'?shadow:palette[inner]);
+    b.set(x,y+1,iris);
+    if(wide||outer==='c')b.set(x+dir,y+1,rows[2][2]==='d'?shadow:light);
+    if(!sleepy){
+      b.set(x,y-1,rows[0][1]==='b'?shadow:ink);
+      if(name==='round'||name==='soft')b.set(x+dir,y-1,mix(light,'#fff6ee',.46));
+    }
     // In profile the far corner is foreshortened towards the nose.
     if(profile&&name==='sharp'&&!framed)b.set(x+dir*2,y-1,skin.dk);
     return;

@@ -222,3 +222,18 @@ it('retains the cut below a cap from behind',()=>{
     expect(cuts.size).toBe(4);
   }
 });
+
+it('keeps a dark connected pupil for every style even with white iris dye',()=>{
+  const base=cityAppearance(42,{parts:{hairStyle:'buzz',accessory:'glasses_5',eyes:'#ffffff',skin:'#ffe2cc'}});
+  for(const eyeStyle of eyeStyles)for(const dir of ['down','left','right'] as const){
+    const {buf}=renderCharacter({appearance:{...base,eyeStyle},dir,pose:'stand',frame:0});
+    const dark=(x:number,y:number)=>{
+      const i=4*(y*buf.w+x);
+      return buf.data[i]+buf.data[i+1]+buf.data[i+2]<270 && buf.data[i+3]===255;
+    };
+    for(const x of dir==='down'?[9,14]:[dir==='left'?8:15]){
+      expect(dark(x,11),eyeStyle).toBe(true);
+      expect(dark(x,10)||dark(x-1,11)||dark(x+1,11),eyeStyle).toBe(true);
+    }
+  }
+});

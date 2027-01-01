@@ -673,10 +673,15 @@ function drawHead(dc:Dc, facingRight=false){
   b.stamp(tpl.rows,x+tpl.x,y+tpl.y,{s:s.base,S:s.dk,L:s.lt,r:s.dk});
   if(r.view==='up')return;
   const side=r.view==='side';
-  const blush=mix(s.base,p.blush,.68);
+  const blush=mix(s.base,'#e87965',.33);
   const mid=mix(s.base,s.dk,.54);
   // Round the jaw, taper the cheeks and carry the light over the bridge.
-  b.rect(x+(side?3:4),y+5,4,1,mix(s.base,s.lt,.55));
+  // Temple shade follows the face, independent of hair dye and headwear.
+  const warm=mix(s.base,'#ffe0b6',.18);
+  const temple=mix(s.dk,s.base,.46);
+  b.rect(x+(side?2:4),y+6,side?3:5,2,warm);
+  b.rect(x+(side?6:11),y+7,1,6,temple);
+  b.rect(x+(side?1:2),y+8,1,4,warm);
   b.rect(x+(side?3:4),y+14,side?6:5,1,mid);
   if(side){
     b.rect(x+1,y+11,1,2,s.lt);
@@ -692,7 +697,10 @@ function drawHead(dc:Dc, facingRight=false){
       b.set(x+edge,y+9,mid);
       b.set(x+edge,y+11,mid);
     }
+    b.rect(x+5,y+12,3,1,warm);
     b.set(x+7,y+12,mid);
+    b.set(x+9,y+13,temple);
+    b.set(x+3,y+13,warm);
   }
   // A tapered jaw separates the lip from the shirt, even during speech.
   // Leave the central collar and tie visible below the chin.
@@ -710,7 +718,7 @@ function drawHead(dc:Dc, facingRight=false){
 function drawMouth(dc:Dc,x:number,y:number,side:boolean){
   const {b,p,a,r}=dc;
   const u=x+(side?2:6),v=y+13;
-  const lip=mix(p.skin.dd,a.look==='f'?'#942e44':'#582939',.5);
+  const lip=mix(p.skin.dd,a.look==='f'?'#a4334f':'#722e37',.72);
   const shadow=mix(lip,'#2c142b',.64);
   const pal={d:shadow,o:p.mouthOpen,t:'#dd7980',s:'#a44755',l:lip};
   if(r.mouth==='wide'){
@@ -726,8 +734,10 @@ function drawMouth(dc:Dc,x:number,y:number,side:boolean){
   }else{
     b.rect(u,v,side?1:2,1,lip);
     if(!a.facialHair||a.facialHair==='none'){
-      b.set(u+(side?1:2),v,mix(lip,p.skin.base,.48));
-      b.set(u,v+1,p.skin.lt);
+      // Relaxed closed smile, with a warm lower lip, clear of the nose.
+      b.set(u+(side?1:2),v,mix(lip,p.skin.base,.24));
+      if(!side)b.set(u-1,v,mix(lip,p.skin.base,.53));
+      b.set(u,v+1,mix(p.skin.base,'#ffb298',.46));
     }
   }
 }
@@ -754,7 +764,7 @@ function drawExpression(dc:Dc){
   const side=r.view==='side',x=HX+r.lean,y=HY+r.ub+r.hd;
   drawMouth(dc,x,y,side);
   const ink=mix(p.hair.dd,'#241a31',.82);
-  const brow=mix(p.skin.dk,p.hair.dk,.64);
+  const brow=mix(p.hair.dk,p.skin.base,.38);
   const n=finish(a.eyeStyle);
   const framed=a.accessory==='glasses';
   const sad=r.mouth==='frown';
@@ -764,8 +774,8 @@ function drawExpression(dc:Dc){
   // Re-establish the nose and upper cheek after the fringe. A narrow
   // highlight stays between the eyes, above the moustache and mouth.
   if(!side){
-    b.set(x+6,y+11,p.skin.lt);
-    b.set(x+7,y+11,mix(p.skin.dd,p.skin.base,.42));
+    b.set(x+6,y+11,mix(p.skin.base,'#ffe7c0',.18));
+    b.set(x+7,y+11,mix(p.skin.dk,p.skin.base,.22));
   }
   for(const i of side?[3]:[4,9]){
     const u=x+i,dir=i===9?1:-1;
@@ -790,11 +800,13 @@ function drawExpression(dc:Dc){
     const half=r.eyes==='half';
     if(half)b.rect(u-1,y+10,3,1,ink);
     else{
-      b.rect(u-1,y+9,3,1,ink);
-      b.set(u-dir,y+10,'#fff6e2');
-      b.set(u+dir,y+10,mix(p.skin.lt,'#fff7e3',.42));
+      b.set(u,y+9,ink);
+      b.set(u+dir,y+9,mix(ink,p.skin.base,.23));
+      b.set(u-dir,y+9,mix(ink,p.skin.base,.42));
+      b.set(u-dir,y+10,mix(p.skin.lt,'#ffe9d5',.25));
+      b.set(u+dir,y+10,mix(p.skin.lt,'#fff4de',.65));
       b.set(u,y+10,'#1d1826');
-      b.set(u+dir,y+11,mix(a.eyes,'#a5e3fc',.22));
+      b.set(u+dir,y+11,mix(a.eyes,ink,.56));
     }
     b.set(u,y+11,half?ink:a.eyes);
   }
