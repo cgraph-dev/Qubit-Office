@@ -12183,7 +12183,7 @@ dialog.gear-bag .ui-char__actions {align-items:center;justify-content:space-betw
 dialog.character-studio {width:min(810px,96vw);max-width:96vw}
 .character-studio .ui-char {display:grid;grid-template-columns:220px minmax(0,1fr);align-items:start;gap:12px;padding:14px}
 .character-studio .ui-char>strong {grid-column:1/-1;margin:0}
-.character-studio .ui-char__top {display:grid;gap:12px;min-width:0;background:linear-gradient(145deg,#2c3457,#19162e 70%);padding:12px;position:sticky;top:0}
+.character-studio .ui-char__top {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;background:linear-gradient(145deg,#2c3457,#19162e 70%);padding:12px;position:sticky;top:0}
 .studio-stage {display:grid;justify-items:center;gap:10px;min-width:0}
 .character-studio .ui-char__preview {width:100%;image-rendering:pixelated;background:radial-gradient(ellipse 42% 6% at 50% 91%,#65dcc857,transparent),radial-gradient(ellipse,#366380,#15152e 76%)}
 .character-studio .ui-char__head {align-items:stretch}
@@ -12194,7 +12194,7 @@ dialog.character-studio {width:min(810px,96vw);max-width:96vw}
 .character-studio .ui-char__actions {grid-column:1/-1;border-top:1px solid #554f77;padding:10px 0 0;margin:0;position:sticky;bottom:0;background:#231d36}
 .character-studio .ui-char__actions button:last-child {margin-left:auto}
 .studio-gallery {grid-column:1/-1;min-width:0}
-.studio-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.studio-grid {display:grid;grid-template-rows:repeat(2,minmax(78px,auto));grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .studio-grid button,.studio-pages button {padding:4px 2px;background:linear-gradient(150deg,#352f50,#24213e);border:1px solid #574e76;border-radius:6px;color:#f6eeff;cursor:pointer;font:500 11px/1.2 system-ui}
 .studio-grid button {display:grid;justify-items:center;align-content:start;min-width:0;gap:3px;position:relative}
 .studio-grid button:disabled {opacity:.45;cursor:not-allowed}

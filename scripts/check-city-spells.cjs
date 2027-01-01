@@ -35,6 +35,7 @@ const frames=require('../client/src/assets/spells/frames.json');
     for(const [width,height] of [[390,844],[844,390],[1440,940]]){
       await page.setViewportSize({width,height});
       assert(await editor.evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.getBoundingClientRect().height<=innerHeight));
+      assert(await editor.locator(".ui-char__head").evaluate(d=>d.scrollWidth<=d.clientWidth+1),"name and controls must fit");
       if(process.env.CITY_FRAMES)await editor.screenshot({path:process.env.CITY_FRAMES+'/studio-'+width+'.png'});
     }
     await editor.locator('select[data-key=hairStyle]').selectOption('short');
