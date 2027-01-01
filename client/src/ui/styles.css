@@ -12077,3 +12077,5 @@ dialog.town-character {
 .gear-bag .studio-color {flex-wrap:wrap}
 .gear-bag .studio-color strong {margin-right:auto;color:#80ead6}
 .gear-bag p {font-size:12px;color:#cbc2e1}
+.gear-bag .ui-char>strong {display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.gear-preview {width:96px;height:auto;background:radial-gradient(ellipse,#39355b,transparent 70%)}

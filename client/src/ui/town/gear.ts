@@ -139,6 +139,26 @@ export function gearBag(isDemo:()=>boolean,use:()=>void) {
       const dye=h('input',{type:'color',attrs:{'aria-label':tr('Cor')}});
       const hex=h('input',{type:'text',attrs:{maxlength:7,pattern:'#[a-fA-F0-9]{6}','aria-label':'HEX'}});
       const status=h('strong');
+      // The editor can cover the player's position. Show the real gesture here too.
+      const preview=h('canvas',{class:'gear-preview',attrs:{'aria-hidden':'true'}});
+      preview.width=120;
+      preview.height=88;
+      const paint=preview.getContext('2d')!;
+      let frame=0;
+      function demonstrate(){
+        cancelAnimationFrame(frame);
+        const start=performance.now();
+        const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const draw=(now:number)=>{
+          const age=Math.max(0,(now-start)/1000);
+          const rest=reduced || age>=.54;
+          paint.clearRect(0,0,120,88);
+          gearEffect(paint,state.index,state.dyes[state.index],{x:33,y:64},{x:75,y:61},1,
+            rest ? .21 : age, reduced);
+          if(!rest) frame=requestAnimationFrame(draw);
+        };
+        draw(start);
+      }
       const cards=equipment.map((item,i)=>{
         const icon=h('canvas');icon.width=40;icon.height=32;
         const card=h('button',{type:'button',attrs:{'data-gear':String(i)}},icon,h('span',{text:item.name}));
@@ -147,6 +167,7 @@ export function gearBag(isDemo:()=>boolean,use:()=>void) {
         return {card,icon};
       });
       function refresh(save:boolean){
+        demonstrate();
         let temporary=false;
         if(save)try{localStorage.setItem(scope,JSON.stringify(state))}catch{temporary=true}
         status.textContent=equipment[state.index].name+(temporary?' · '+tr('Somente nesta sessão'):'');
@@ -165,11 +186,11 @@ export function gearBag(isDemo:()=>boolean,use:()=>void) {
       close.onclick=()=>dlg.close();
       const play=h('button',{type:'button',class:'ui-btn ui-btn--primary',text:tr('Usar')});
       play.onclick=()=>{dlg.close();use()};
-      dlg.append(h('section',{class:'ui-char'},h('strong',{text:tr('Mochila')}),
+      dlg.append(h('section',{class:'ui-char'},h('strong',{text:tr('Mochila')},preview),
         h('div',{class:'studio-color'},status,dye,hex),grid,
         h('p',{text:tr('Equipe um item e clique com o botão direito no mapa para usá-lo.')}),
         h('div',{class:'ui-char__actions'},play,close)));
-      dlg.onclose=()=>dlg.remove();
+      dlg.onclose=()=>{cancelAnimationFrame(frame);dlg.remove()};
       dlg.onkeydown=e=>e.stopPropagation();
       refresh(false);document.body.append(dlg);dlg.showModal();
     };
