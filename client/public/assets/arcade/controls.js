@@ -268,6 +268,11 @@ const notices = '.ui-toast,[data-sonner-toast],[data-radix-toast-root],[role=ale
 const freeCutIns = [];
 let stageCount = 0;
 const activeNotices = new Map();
+// A permission card can predate the map and stay open indefinitely.
+// Retire its stage too, leaving the original card and actions intact.
+document.addEventListener('city-overview', () => {
+  for (const card of activeNotices.keys()) if (card.matches('.ui-toast')) finishNotice(card);
+});
 function finishNotice(card) {
   const active = activeNotices.get(card);
   if (!active) return;

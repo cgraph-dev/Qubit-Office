@@ -732,6 +732,7 @@ function openHarbor(ctx: UiContext, prepared?: Awaited<ReturnType<typeof prepare
     insight.style.visibility = '';
 
     dialog.classList.toggle('overview', view === 'map');
+    if (view === 'map') document.dispatchEvent(new Event('city-overview'));
     dialog.classList.toggle('native-view', view === 'native');
     floor.hidden=view!=='native';
     if(view!=='native')team?.room('',view==='map');

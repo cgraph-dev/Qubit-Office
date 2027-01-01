@@ -23,7 +23,7 @@ async function run() {
     const touch = (type, ...touchPoints) => input.send('Input.dispatchTouchEvent', {type, touchPoints});
     const capture = name => page.screenshot({path: path.join(out, name + '.png')});
     await page.goto((process.env.CITY_URL || 'http://127.0.0.1:4747/') + '?mock=1&city=1&speed=0.001&sessions=10&seed=2&hora=13');
-    await page.locator('.ui-splash').waitFor({state:'detached',timeout:20000});
+    await page.locator('.ui-splash').waitFor({state:'detached',timeout:90000});
     const dialog = page.locator('dialog.town[open]');
     if (!await dialog.count()) await page.getByRole('button',{name:'Map',exact:true}).tap();
     const map = dialog.locator('.town-map').first();

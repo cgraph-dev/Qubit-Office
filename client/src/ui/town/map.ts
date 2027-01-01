@@ -1071,8 +1071,16 @@ export function cityMap(
         return;
       }
     }
-    if (!classic && e.pointerType === 'touch' && headquarters?.contains(e.target as Node)) {
-      holdTimer = window.setTimeout(holdTower, 450);
+    if (!classic && e.pointerType === 'touch' && headquarters) {
+      // Chrome can retarget a touch to an adjacent marker at island
+      // scale. Check the actual contact against the transformed HQ lot
+      // for long presses only. Ordinary taps keep their original target.
+      const rect = headquarters.getBoundingClientRect();
+      if (headquarters.contains(e.target as Node) ||
+          (e.clientX >= rect.left && e.clientX < rect.right &&
+           e.clientY >= rect.top && e.clientY < rect.bottom)) {
+        holdTimer = window.setTimeout(holdTower, 450);
+      }
     }
     drag = { x: e.clientX, y: e.clientY, cx, cy };
   };
