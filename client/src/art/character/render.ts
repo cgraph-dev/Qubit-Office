@@ -905,25 +905,21 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
   const n=finish(design.bottomStyle), u=side?9:8, v=24+r.ub, w=side?5:8;
   if(r.seated){
     lapArt(b,a.bottomStyle??'pants',n,side?8:u,side?v-1:v,p.bottom,p.acc,side);
+    // Only the lifted toe sits in front of the lap.
+    if(r.toeTap&&r.view==='down'){
+      b.rect(13,29,3,1,p.shoes.base);
+      b.set(13,29,p.shoes.lt);
+      footwear(dc,13,29,3);
+    }
+    return;
+  }
+  if(n){
+    waistDetail(b,a.bottomStyle??'pants',n,u,v,p.bottom,p.acc,r.view);
     return;
   }
   b.set(u+1,v,p.bottom.hi);
   b.rect(u+w-2,v+1,1,2,p.bottom.dk);
   b.set(u+w-3,v+1,p.bottom.lt);
-  if(n===1 || n===5)b.rect(u,v,w,1,p.bottom.dd);
-  if(n===2 || n===5)for(const i of [u,u+w-1])b.rect(i,v,1,3,p.acc.lt);
-  if(n===3 || n===6)for(const i of [u,u+w-2])b.rect(i,v+1,2,2,p.bottom.dd);
-  if(n===4 || n===6)b.rect(u,v+2,w,1,p.acc.base);
-  if(n===7)for(let i=0;i<w;i+=2)b.rect(u+i,v,1,3,p.bottom.dk);
-  if(n>=8){
-    for(let i=0;i<w;i++){
-      if(n===8 || n===11 || n===14)b.set(u+i,v+1,p.acc.lt);
-      if(n===9 || n===12 || n===14)b.set(u+i,v+(i%3),p.acc.base);
-      if(n>=10 && n!==14 && i%3===0)b.rect(u+i,v,1,3,p.bottom.dd);
-      if(n===13 && i%2===0)b.set(u+i,v+2,p.acc.hi);
-    }
-  }
-  if(n&&!side)waistDetail(b,a.bottomStyle??'pants',n,u,v,p.bottom,p.acc);
 }
 
 function drawHair(dc: Dc, layer: 'front' | 'back'): void {
@@ -1146,7 +1142,7 @@ function footwear(dc:Dc,x:number,y:number,width:number,dim=false) {
     if(kind==='skate'||kind==='runner')b.set(toe+(right?1:-1),y,kind==='skate'?p.shoes.base:trim);
     return;
   }
-  shoeProfile(b,cut(a.shoeStyle),n,right?x:x-1,y,width+1,dim?ramp(p.shoes.dk,.08):p.shoes,trim,right);
+  shoeProfile(b,cut(a.shoeStyle),n,right?x:x-1,y,dim?ramp(p.shoes.dk,.08):p.shoes,trim,right,dc.r.view);
 }
 
 function drawLegs(dc: Dc, garmentOnly = false): void {
@@ -1179,16 +1175,13 @@ function drawLegs(dc: Dc, garmentOnly = false): void {
       b.rect(8, 30, 3, 1, sh.base);
       b.set(8, 30, sh.lt);
       if (r.toeTap) {
-        // Ponta do pé direito no ar (o calcanhar fica no chão).
-        b.rect(13, 29, 3, 1, sh.base);
-        b.set(13, 29, sh.lt);
         b.set(14, 30, sh.dk);
       } else {
         b.rect(13, 30, 3, 1, sh.base);
         b.set(13, 30, sh.lt);
       }
       footwear(dc,8,30,3);
-      footwear(dc,13,r.toeTap?29:30,3);
+      if(!r.toeTap)footwear(dc,13,30,3);
     } else {
       const y0 = 24 + r.ub;
       b.rect(8, y0, 8, 2, pants.base);
@@ -1909,10 +1902,10 @@ export function studioSample(design:Appearance,key:string){
       for(let j=0;j<len;j++)sleeveStitch(b,finish(design.topStyle),j,len,x,y+j+1,p.top,p.acc);
     }
   }else if(key==='shoeStyle'){
-    for(const x of [7,13]){
-      b.rect(x,16,4,1,p.shoes.base);
-      b.rect(x,17,4,1,p.shoes.dk);
-      footwear(dc,x,16,4);
+    for(const x of [8,13]){
+      b.rect(x,16,3,1,p.shoes.base);
+      b.rect(x,17,3,1,p.shoes.dk);
+      footwear(dc,x,16,3);
     }
   }else if(key==='bottomStyle'){
     drawLegs(dc, true);

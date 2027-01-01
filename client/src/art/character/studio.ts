@@ -245,23 +245,55 @@ export function seams(b:PixelBuf,name:string,n:number,x:number,y:number,cloth:Ra
     b.set(x+1,y+4,accent.lt);b.set(x+6,y+4,accent.base);
   }
 }
-export function waistDetail(b:PixelBuf,name:string,n:number,x:number,y:number,p:Ramp,a:Ramp){
-  const pal={d:p.dd,h:p.hi,g:'#ffcf76',a:a.base};
-  b.stamp([trims[n-1]],x+1,y,pal);
+// One belt and one construction per edition. The outside seam wraps onto
+// the hip. No stripe crosses the gap between the legs during a stride.
+const pockets=[
+ ['ll..mm','md..md'],['a....a','a....a'],['hh..hh','dg..dg'],
+ ['.l..m.','mm..mm'],['ah..ha','.a..a.'],['ld..ld','gg..gg'],
+ ['md..md','ld..ld'],['aA..Aa','mm..mm'],['ha..ha','ad..ad'],
+ ['dg..dg','ld..ld'],['g....g','da..ad'],['.a..a.','ah..ha'],
+ ['hl..hl','mm..mm'],['aA..Aa','gh..hg'],
+];
+const hems=['ldm','add','dgm','aaa','aah','gdd','ldl','hah','ama','mgh','gdm','dam','hlm','hga'];
+export function waistDetail(b:PixelBuf,name:string,n:number,x:number,y:number,p:Ramp,a:Ramp,view:'up'|'down'|'side'){
+  const side=view==='side',back=view==='up';
+  const pal={d:p.dd,h:p.hi,g:'#ffcf76',a:a.base,A:a.hi,l:p.lt,m:p.dk};
+  const width=side?5:8;
+  b.rect(x,y,width,1,p.dk);
+  const belt=trims[n-1];
+  b.stamp([side?belt.slice(-2)+'d'+belt.slice(0,2):back?belt.slice(0,2)+'dd'+belt.slice(-2):belt],x+(side?0:1),y,pal);
   if(name==='skirt'){
-    const flare=[0,1,0,1,1,0,1,0,1,0,1,0,1,0][n-1];
-    b.rect(x-1-flare,y+3,10+2*flare,1,n%3?p.dk:a.lt);
-    if(n%3===0)b.rect(x-1,y+4,10,1,p.dd);
-    for(let i=0;i<10;i++)b.set(x+i-1,y+2,i%3===0?p.dd:i%3===1?p.lt:p.base);
-    if(n%2===0)b.rect(x-1,y+3,10,1,a.dk);
-  }else if(name==='shorts'){
-    if(n%3===1)for(const i of [-1,7])b.rect(x+i,y+1,2,2,p.lt);
-    for(const i of [0,5])b.rect(x+i,y+2,3,1,n%2?p.hi:a.dk);
-  }else{
-    if(n%3===0)for(const i of [0,5])b.rect(x+i,y+3,3,1,a.lt);
-    for(const i of [0,7])b.rect(x+i,y+1,1,3,n%2?p.lt:p.dk);
+    const flare=n%2===0?2:1;
+    const edge=x-flare;
+    const span=width+flare*2;
+    b.rect(x-1,y+1,width+2,2,p.base);
+    for(let i=0;i<span;i++){
+      const fold=(i+n)%3;
+      if(i>=flare&&i<span-flare)b.set(edge+i,y+1,fold===0?p.lt:p.base);
+      b.set(edge+i,y+2,fold===0?p.lt:fold===1?p.base:p.dk);
+      const hem=hems[n-1][i%3];
+      b.set(edge+i,y+3,pal[hem as keyof typeof pal]);
+    }
+    return;
   }
-  if([3,6,9,11].includes(n))for(const i of [-1,7])b.stamp(['hh','dg','dd'],x+i,y+1,pal);
+  const [flap,seam]=pockets[n-1];
+  if(side){
+    b.stamp([flap.slice(0,2),seam.slice(0,2)],x+2,y+1,pal);
+    if(name==='shorts')b.stamp([hems[n-1]],x+1,y+2,pal);
+    return;
+  }
+  for(const right of [false,true]){
+    const u=x+(right?5:0);
+    const start=right?4:0;
+    b.stamp([flap.slice(start,start+2),seam.slice(start,start+2)],u+Number(right),y+1,pal);
+    if(name==='shorts'){
+      const trim=hems[n-1];
+      b.stamp([right?trim.split('').reverse().join(''):trim],u,y+2,pal);
+    }
+    if(n===3||n===6||n===9||n===11){
+      b.stamp(['hl','dg','md'],u+(right?2:-1),y+1,pal);
+    }
+  }
 }
 // A half-profile follows the jaw from the outer cheek to the chin.
 // Negative offsets tuck the tips under the lip. Leave the mouth readable.
@@ -332,21 +364,40 @@ const uppers:Record<string,string[]> = {
   skate:['.....','..bb.','.habb','bbbba','adada'],
   loafer:['.....','.....','..gg.','hbbbd','ddd.d']
 };
-export function shoeProfile(b:PixelBuf,kind:string,n:number,x:number,y:number,width:number,p:Ramp,trim:string,reverse:boolean){
+// The camera sees the tongue from the front and a heel tab from behind.
+const toes:Record<string,string[]>={
+  boot:['.ddd','.hba','.agd','hbbd','ddgd'],
+  runner:['....','..a.','.hab','ahbd','aadd'],
+  sneaker:['....','.bbd','.hah','hbba','hhhh'],
+  skate:['....','....','.abd','bhha','adad'],
+  loafer:['....','....','..g.','hbbd','dd.d'],
+};
+const heels:Record<string,string[]>={
+  boot:['.ddd','.bab','.bad','dbbd','dddd'],
+  runner:['....','..a.','.hah','dbba','aadd'],
+  sneaker:['....','.bbd','.dad','hbbh','hhhh'],
+  skate:['....','....','.ddd','abba','adad'],
+  loafer:['....','....','....','dbbd','dd.d'],
+};
+const details=[
+  ['..h.','.a..'],['.aa.','a...'],['...h','..aa'],['.gg.','.g..'],
+  ['..a.','ah..'],['.g..','..ga'],['.ha.','a..h'],['...a','ah.a'],
+];
+export function shoeProfile(b:PixelBuf,kind:string,n:number,x:number,y:number,p:Ramp,trim:string,
+  reverse:boolean,view:'down'|'side'|'up'){
   const pal={d:p.dd,h:p.hi,b:p.base,g:'#ffcb71',a:trim};
-  const profile=uppers[kind];
-  if(!profile)return;
-  const at=(i:number)=>reverse?x+width-1-i:x+i;
-  for(let j=0;j<5;j++)for(let i=0;i<width;i++){
-    const ch=profile[j][Math.round(i*4/(width-1))];
+  const profile=(view==='side'?uppers:view==='up'?heels:toes)[kind];
+  const w=profile[0].length;
+  const at=(i:number)=>reverse?x+w-1-i:x+i;
+  for(let j=0;j<5;j++)for(let i=0;i<w;i++){
+    const ch=profile[j][i];
     if(ch!=='.')b.set(at(i),y+j-3,pal[ch as keyof typeof pal]);
   }
-  const stripe=['.ha.','aaad','hdha','agag','ahha','ggda','dhaa','adah'][n-1];
-  for(let i=0;i<width;i++){
-    const ch=stripe[Math.round(i*3/(width-1))];
-    if(ch!=='.')b.set(at(i),y+(n%2?0:1),pal[ch as keyof typeof pal]);
+  // The accent runs along the vamp, leaving tread and the heel intact.
+  for(let j=0;j<2;j++)for(let i=0;i<4;i++){
+    const ch=details[n-1][j][i];
+    if(ch!=='.')b.set(at(i+(w-4)),y+j-1,pal[ch as keyof typeof pal]);
   }
-  if(n>4)b.set(at(width-1),y-1,trim);
 }
 
 // Two-pixel fabric strips run along the posed shoulder-to-wrist path.

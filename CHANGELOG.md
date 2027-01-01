@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Roupas e calçados agora mostram gola, costuras, bolsos, biqueiras e calcanhares conforme a direção e a postura do personagem.
 - Os cortes do editor mantêm o comprimento de costas e sob bonés e gorros. Cachos, tranças e rabos de cavalo acompanham as passadas.
 - As sobrancelhas mantêm o estilo ao piscar. Os reflexos ficam nas armações e os óculos de sol têm lentes e hastes em todas as direções.
 - Olhos, bocas, barbas e óculos seguem a expressão e a direção do rosto, inclusive ao piscar e conversar.

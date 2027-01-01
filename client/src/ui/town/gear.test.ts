@@ -164,3 +164,28 @@ it('retains the chosen locks under headwear and clears the eyes through every st
     expect(cuts.size).toBe(12);
   }
 });
+
+it('keeps the raised toe in front of the seated garment',()=>{
+  const base=cityAppearance(42,{parts:{shoeStyle:'boot_2',shoes:'#882431'}});
+  const toe=(bottomStyle:'pants_3'|'skirt_4'|'shorts_2')=>{
+    const {buf}=renderCharacter({appearance:{...base,bottomStyle},dir:'down',pose:'sit',frame:3});
+    const i=4*(29*buf.w+13);
+    return buf.data.slice(i,i+12);
+  };
+  expect(toe('pants_3')).toEqual(toe('skirt_4'));
+  expect(toe('pants_3')).toEqual(toe('shorts_2'));
+});
+
+it('keeps front and rear construction separate for each studio garment and shoe',()=>{
+  const base=cityAppearance(42,{parts:{hairStyle:'buzz',accessory:'none',facialHair:'none',topAccent:'#cc6331'}});
+  for(const key of ['topStyle','shoeStyle'] as const){
+    for(const value of editorOptions(base)[key].slice(-40)){
+      const sample=(dir:'down'|'up')=>{
+        const {buf}=renderCharacter({appearance:{...base,[key]:value,lanyard:null},dir,pose:'stand',frame:0});
+        const [start,end]=key==='shoeStyle'?[26,31]:[16,22];
+        return buf.data.slice(4*start*buf.w,4*end*buf.w);
+      };
+      expect(sample('up'),value).not.toEqual(sample('down'));
+    }
+  }
+});
