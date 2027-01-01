@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os olhos ganharam contornos mais leves, e os brincos acompanham os passos sem cobrir o rosto. Na comparação de olhos, os óculos ficam só na prévia principal.
 - O cais do mercado e a margem da pesca aparecem nítidos enquanto a ilha carrega. As passarelas ganharam tábuas com veios e pregos, bolhas nos pilares e reflexos das luminárias à noite.
 - As pupilas permanecem visíveis mesmo com íris claras, e as barbas deixam a boca livre ao falar. A chuva acompanha as ruas, o mar reflete a luz do dia e os peixes e a moto aquática deixam rastros de bolhas.
 - As fogueiras, os vaga-lumes e as cascatas ganharam animações do Wet Pixels. Os companheiros reagem aos feitiços e agora dá para comparar os cortes de cabelo de costas e em movimento.

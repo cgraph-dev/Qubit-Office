@@ -2547,3 +2547,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - Added shared timber joints and grain, Wet Pixels piling bubbles and short lamp reflections inside the pools. No interior, navigation or agent scale edits.
 - Chrome on 4747, four fresh contexts at zoom 25. Inspected market and fishing pier before and after the terrain-ready mark, the jet ski and night lighting. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/nativePier/ (compare.png, angler-compare.png, views.png). Other districts still load progressively.
 - 157 focused tests passed across 14 files. Both TypeScript projects and client build passed. No island-wide performance or release verdict.
+
+### 2027-01-02 · Face and earwear readability
+- Adjusted the shared sprite renderer for brow and pupil contrast, nose clearance, cheek pigments, optical bridges, headphone shells and pendant swing. Preserved the 24 × 34 rig and saved parts. Eye comparison portraits hide eyewear while the live preview retains it.
+- 108 focused tests passed across art, gear and appearance movement, including optical bridge and walking cheek checks. The outfit sweep covered 59,409 pairs across 11,460 frames. Client build and TypeScript checks passed.
+- Inspected before/after sprite strips and the local Chrome editor on port 4747. Captures in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/facePass/ (comparison.png, finaleyes.png, finalprofile.png, finalitems.png). The sweep checks anchors, not individual aesthetic approval of every combination.
