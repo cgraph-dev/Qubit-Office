@@ -7,7 +7,14 @@ type TrailGroup={paths:readonly Line[],scale:number};
 // from that point would leave the branch cap protruding past its shoulder.
 export function trailEnds(paths:readonly Line[]){
   const ends=new Set<string>();
+  const seen=new Set<string>();
   for(const a of paths){
+    // Through routes can share an interior vertex without ending there.
+    for(let i=2;i<a.length-2;i+=2){
+      const key=a[i]+','+a[i+1];
+      if(seen.has(key))ends.add(key);
+      seen.add(key);
+    }
     ends.add(a[0]+','+a[1]);
     ends.add(a[a.length-2]+','+a[a.length-1]);
   }
@@ -28,13 +35,14 @@ export function joinedTrails(c:CanvasRenderingContext2D,groups:TrailGroup[]){
     for(const {shape,scale} of bands){c.lineWidth=width*scale;c.stroke(shape)}
   }
   c.save();c.translate(1,2);band(24,'#1f342948');c.restore();
-  for(const [width,color] of [[23,'#665234'],[21,'#c89a5f'],[19,'#f1cb85'],[16,'#d5a467'],[11,'#dfb374']] as const){
+  for(const [width,color] of [[23,'#665234'],[21,'#c89a5f'],[19,'#f1cb85'],[16,'#d5a467'],[13,'#c89459'],[11,'#dfb374'],[6,'#e5bb7c']] as const){
     band(width,color);
   }
   for(const {paths,scale:grainScale} of groups)for(const path of paths){
     // A shared segment must carry the same texture in either terrain cache.
     const grain=mulberry32(1728+path[0]*137+path[1]*977+path[2]*37+path[3]);
-    let x=path[0],y=path[1],next=0;
+    const chips=mulberry32(933+path[0]*137+path[1]*977);
+    let x=path[0],y=path[1],next=0,edge=5;
     function segment(u:number,v:number){
       const dx=u-x,dy=v-y,length=Math.hypot(dx,dy);
       // Keep grain spacing continuous across the short chords of a bend.
@@ -45,6 +53,17 @@ export function joinedTrails(c:CanvasRenderingContext2D,groups:TrailGroup[]){
         c.fillRect(x+(dx*next-dy*off)/length-w/2,y+(dy*next+dx*off)/length-.35,w,.7);
       }
       next-=length;
+      // Small embedded stones stay inside the gravel, even on narrow links.
+      for(;edge<length;edge+=6+chips()*10){
+        const off=(chips()<.5?-1:1)*(6.6+chips())*grainScale;
+        const u=x+(dx*edge-dy*off)/length,v=y+(dy*edge+dx*off)/length;
+        const w=(1.2+chips()*1.5)*grainScale;
+        c.fillStyle='#88573496';
+        c.fillRect(u-w/2,v,w,1.1*grainScale);
+        c.fillStyle='#ffdf9e';
+        c.fillRect(u-w/2,v-.45*grainScale,w*.73,.78*grainScale);
+      }
+      edge-=length;
       x=u;y=v;
     }
     traceBends(path,segment,(cx,cy,u,v)=>{

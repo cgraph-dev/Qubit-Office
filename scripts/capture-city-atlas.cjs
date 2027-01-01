@@ -202,6 +202,11 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         // Close views of the arts district and both station approaches.
         const views=[
           ['netEast',3476,-348,3],['netWest',3116,-348,3],['keeperCatch',3476,-348,3],
+          ['valleyTreeLight',1110,-48,2.4],['bluffTrailLight',260,-538,2.1],
+          ['riverTreeLight',1950,-275,1.9],['creekTreeLight',80,-76,2],
+          ['fairTreeLight',365,-186,1.6],['northShoreLight',-45,-322,1.6],
+          ['saddleTrailLight',1950,-644,2.1],['lodgePathLight',485,-810,2],
+          ['orchardRoadLight',1350,1192,2.4],['ridgeWoodLight',1180,-422,1.6],
           ['pressBoxLight',3406,-575,4],['trackLaneLight',3296,-208,1.25],
           ['matchFieldLight',3296,-348,.8],['tennisGameLight',4316,184,1.65],
           ['tennisFenceLight',4220,115,3.8],['tennisLineLight',4440,184,2.4],

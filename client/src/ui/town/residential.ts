@@ -225,10 +225,15 @@ export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
 }
 
 // Reserve enough space for both the building and a swaying tree crown.
-export function residentialPlot(x: number, y: number) {
-  if (y < -182 && x > -84 && x < 858 || x>242 && x<278 && y< -92) return true;
-  if (terraceGardens.some(([u,v,w,h]) => x >= u-5 && x <= u+w+5 && y >= v-5 && y <= v+h+5)) return true;
-  return y < 0 ? x >= 442 && x <= 838 && (y >= -88 || (x>=532 && x<=652 && y>=-144)) : residences.some(h => Math.abs(x-h.x) <= h.width/2+9 && y >= h.y-(h.height+h.upper)/groundPitch-6 && y <= h.y+32);
+// Project the entire moving crown across the boundary between the two
+// terrain caches. A tree rooted south of a garden can still hide its gate.
+export function residentialPlot(x:number,bottom:number,width=0,height=0) {
+  const left=x-width/2,right=x+width/2,top=bottom-height;
+  if(top< -182 && right> -84 && left<858 || right>242 && left<278 && top< -92)return true;
+  if(terraceGardens.some(([u,v,w,h])=>right>=u-5 && left<=u+w+5 && bottom>=v-5 && top<=v+h+5))return true;
+  if(top<0 && right>=442 && left<=838 && (bottom>=-88 || (right>=532 && left<=652 && bottom>=-144)))return true;
+  return bottom>=0 && residences.some(h=>Math.abs(x-h.x)<=(h.width+width)/2+9 &&
+    bottom>=h.y-(h.height+h.upper)/groundPitch-6 && top<=h.y+32);
 }
 
 const schemes = [

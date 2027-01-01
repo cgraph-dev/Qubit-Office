@@ -207,7 +207,7 @@ export function* coast(
       if(x<185 && y<320){
         if(!woodRoom(x,bottom,width,height))return;
       }
-      if (residentialPlot(x, y)) return;
+      if (residentialPlot(x,bottom,width,height)) return;
       if (pondFootprint(x,y)) return;
       // The trunk may be outside the fire ring while the crown hides a seat.
       if (Math.abs(x-woodsPit.x)<18+k*s.width/2 && y>campSeat[1]-12 && y-s.ay*k/groundPitch<woodsPit.y+16) return;
@@ -215,9 +215,9 @@ export function* coast(
       if (coversCrane(x,bottom,width,height)) return;
       if (coversTramDeck(x,bottom,width,height)) return;
       if (x > 2270 && y >= 76 && y - s.ay*k/groundPitch < 122) return;
-      if (x >= 2240 && [132,556].some(lane => y >= lane-14 && y-s.ay*k/groundPitch <= lane+14)) return;
-      if (x >= memorial.x - 3 && x <= memorial.x + memorial.w + 3 &&
-          y > memorial.y - 16 && y < memorial.y + memorial.h + s.ay * k / groundPitch) return;
+      if (x+width/2 >= 2240 && [132,556].some(lane => bottom >= lane-14 && top <= lane+14)) return;
+      if (x+width/2 >= memorial.x - 3 && x-width/2 <= memorial.x + memorial.w + 3 &&
+          bottom > memorial.y - 16 && top < memorial.y + memorial.h) return;
       // The tree base may clear a gate while its crown still masks the entrance.
       if (kind === 'pine' || kind === 'tree') {
         for (const [a, b] of [expanded.cemetery, expanded.castle]) {

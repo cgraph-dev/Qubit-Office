@@ -932,7 +932,7 @@ function* buildHarbor() {
     if(visible(4260,944,4520,1104))coveRipples(c,t,night);
     if(visible(3016,970,4136,1076))resortSurf(c,t,night);
     if(visible(3016,1044,4136,1080))pierReflections(c,t,night);
-    drawTrees(c,t);
+    drawTrees(c,t,sun);
     if (visible(455,-149,531,-74)) orchard(c,t);
     if (visible(650,-908,892,-632)) gondolas(c,t,night);
     if (visible(lodge.x-164,lodge.y-130,lodge.x+70,lodge.y+28)) alpineLife(c,t,night);

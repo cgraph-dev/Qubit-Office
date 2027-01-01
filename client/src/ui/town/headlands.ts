@@ -1,3 +1,5 @@
+import type { SurfaceLight } from '../../art/town/surfaceLight';
+import { paintForest } from './forestPaint';
 import { fairLook } from './fairResidents';
 import { bulb, spill, fairFloor, boardingDecks } from '../../art/town/fairLights';
 import { swingDeck, midway, returnLane, deckLeft, deckRight, transferLights } from '../../art/town/rides';
@@ -21,7 +23,7 @@ import { bridgeKerb } from './fireflyRiver';
 import { canopyClearance } from './canopyClearance';
 import { hillRoad, hillWalks } from './hillPlan';
 import { joinedTrails, stoneMouths, trailEnds, trailPath } from './ridgeTrail';
-import { forestFootprint, forestBounds, forestCacheBounds } from './forestBounds';
+import { forestFootprint, forestBounds, forestReach, forestCacheBounds } from './forestBounds';
 import { gardenFence, hedge, grove as plantGrove } from './gardenStreets';
 import { edgedWalk } from './walkEdges';
 import { gardenLights, orchardBays, valleyRear, valleyRows, valleyLanes, valleySeats } from './valley';
@@ -41,7 +43,7 @@ import { attractions } from '../../art/town/midway';
 import { fairground } from '../../art/town/greenway';
 import { cottagePaths, residentialPlot, residentialGround } from './residential';
 import { groundFinish } from '../../art/town/surfaces';
-import { bed, wind } from '../../art/town/horticulture';
+import { bed } from '../../art/town/horticulture';
 import { dryCoast, snowDepth, aridity } from './biomes';
 import { fairBays, ridgeBays, creekBays, creekLandings, ridgeFootpaths } from './ridge';
 import { cityWidth, roads, riverBridge } from './geography';
@@ -427,7 +429,7 @@ export function* headlands() {
     {path:trailPath(hillWalks),radius:11},
     {path:edges,radius:1,solid:true},
     {path:trail,radius:8},{path:new Path2D(hillRoad),radius:19},
-    {path:river,radius:14},{path:cascade,radius:28},{path:alpine,radius:12}
+    {path:river,radius:14},{path:cascade,radius:28},{path:alpine,radius:12},{path:pool,radius:4,solid:true}
   ]);
   // The scrub follows the bank rather than the rectangular map tile.
   // Reserve each grouping before the wind-animated forest is generated.
@@ -502,11 +504,11 @@ export function* headlands() {
       if (!frost && Math.abs(Math.sin(a * 2.3 + b)) < gap + clearing) continue;
       const canvas = s.canvas;
       if (a>1772 && a<1860 && b> -277 && b< -192) continue;
-      if (residentialPlot(a, b) || (a >= 246 && a <= 388 && b >= -86 && b <= -26)) continue;
+      if (residentialPlot(a,b+drop,width,height+drop) || (a+width/2 >= 246 && a-width/2 <= 388 && b+drop >= -86 && b-height <= -26)) continue;
       // Allow for the canopy above the final jittered foot, including both landings.
-      if (a >= 2240 && [132,556].some(lane => b >= lane-14 && b-height <= lane+14)) continue;
-      if (coversCrane(a,b,s.width*k,height)) continue;
-      if (coversTramDeck(a, b, s.width*k, s.ay*k/groundPitch)) continue;
+      if (a+width/2 >= 2240 && [132,556].some(lane => b+drop >= lane-14 && b-height <= lane+14)) continue;
+      if (coversCrane(a,b+drop,width,height+drop)) continue;
+      if (coversTramDeck(a,b+drop,width,height+drop)) continue;
       c.lineWidth = 48 + k * s.width;
       if (probe(north, px, py) || probe(north, px, py - height)) continue;
       c.lineWidth = 24 + k * s.width;
@@ -518,7 +520,7 @@ export function* headlands() {
         if (b> -340 && stand<.64) continue;
         if (b<=-340 && stand< -1.32) continue;
       }
-      if ((b< -440 || a>2300) && nearParking(a,b,s.width*k,height))continue;
+      if (nearParking(a,b+drop,width,height+drop))continue;
       if(!room(a,b+drop,width,height+drop))continue;
       if(a<20 && !clearLedges(a,b+drop,width,height+drop))continue;
       const density = canvas.width / s.width;
@@ -544,9 +546,10 @@ export function* headlands() {
       canvas.width*k,canvas.height*k);
   }
   const canopy = forestLayer(forest);
-  function drawTrees(ctx: CanvasRenderingContext2D, t: number) {
+  const reach=forestReach(forest);
+  function drawTrees(ctx: CanvasRenderingContext2D, t: number, sun:SurfaceLight) {
     const m = ctx.getTransform();
-    const {x0,x1,y0,y1}=forestBounds(ctx.canvas.width,ctx.canvas.height,m.a,m.d,m.e,m.f);
+    const {x0,x1,y0,y1}=forestBounds(ctx.canvas.width,ctx.canvas.height,m.a,m.d,m.e,m.f,reach);
     if (x0 > 20 && x1 < 2310 && y0 > 14) return;
     ctx.save();
     if (x1 > 164 && x0 < 452 && y0 < 0 && y1 > -96) {
@@ -560,23 +563,7 @@ export function* headlands() {
       ctx.restore();
       return;
     }
-    if (canopy.draw(ctx,m,t)) { ctx.restore(); return; }
-    // The trees are sorted by foot height. Skip the entire north forest
-    // when following a visitor at the shoreline.
-    let lo = 0, hi = forest.length;
-    while (lo < hi) {
-      const mid = (lo + hi) >>> 1;
-      if (forest[mid].y < y0) lo = mid + 1;
-      else hi = mid;
-    }
-    for (let i = lo; i < forest.length; i++) {
-      const { x, y, k, ax, ay, canvas } = forest[i];
-      if (y > y1) break;
-      if (y < y0 || x < x0 || x > x1) continue;
-      ctx.setTransform(m.a * k, 0, m.a * k * wind(x, y, t), m.a * k, m.e + x * m.a, m.f + y * m.d);
-      ctx.imageSmoothingEnabled = m.a < 3;
-      ctx.drawImage(canvas, -ax, -ay);
-    }
+    if (!canopy.draw(ctx,m,t,sun)) paintForest(ctx,forest,{x0,x1,y0,y1},m,t,sun);
     ctx.restore();
   }
   return { tile, drawTrees, disposeForest: canopy.dispose };

@@ -45,13 +45,12 @@ export function forestLayer(trees: Tree[]) {
       for (const bitmap of images.values()) bitmap.close();
     }
   }
-  function draw(c: CanvasRenderingContext2D, m: DOMMatrix, t: number) {
+  function draw(c: CanvasRenderingContext2D, m: DOMMatrix, t: number, sun:Frame['sun']) {
     if (disabled || m.a > 1 || typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap === 'undefined')
       return false;
     const { width, height } = c.canvas,
-      { a, d, e, f } = m,
-      smooth = c.imageSmoothingEnabled;
-    const key = [width, height, a, d, e, f, smooth].join('/');
+      { a, d, e, f } = m;
+    const key = [width, height, a, d, e, f, Math.round(sun.x*128), Math.round(sun.y*128), Math.round(sun.power*128)].join('/');
     if (previous !== key) {
       previous = key;
       return false;
@@ -59,7 +58,7 @@ export function forestLayer(trees: Tree[]) {
     if (!pending && !(last?.key === key && last.t === t)) {
       pending = true;
       if (!worker) void start();
-      else worker.postMessage({ key, t, width, height, a, d, e, f, smooth } satisfies Frame);
+      else worker.postMessage({ key, t, width, height, a, d, e, f, sun } satisfies Frame);
     }
     if (!last || last.key !== key || Math.abs(last.t - t) > 0.2) return false;
     c.resetTransform();

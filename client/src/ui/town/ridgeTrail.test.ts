@@ -39,3 +39,9 @@ it('carries paving through both legs of a bend and a mid-block junction',()=>{
   expect(mouths[1][3]).toBeCloseTo(8.8);
   expect(mouths[2]).toEqual([100,0,111,0]);
 });
+
+it('pins bends shared by two through routes without flattening unrelated bends',()=>{
+  const ends=trailEnds([[0,0,50,0,50,50,100,50],[12,24,50,0,80,-50]]);
+  expect(ends.has('50,0')).toBe(true);
+  expect(ends.has('50,50')).toBe(false);
+});

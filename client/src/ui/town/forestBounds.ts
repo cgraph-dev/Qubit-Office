@@ -10,19 +10,31 @@ export function forestFootprint(width:number,height:number,anchor:number,k:numbe
   };
 }
 
-// The forest is drawn upright. A crown rises by the horizontal scale even
-// when the camera foreshortens the ground. Include wind at both extremes.
-export function forestBounds(width:number,height:number,a:number,d:number,e:number,f:number){
-  const reach=1.14; // largest ridge tree
-  const side=Math.ceil((18+45*maximumWind)*reach)+1;
-  return {x0:-e/a-side,x1:(width-e)/a+side,
-    y0:(-f-4*reach*a)/d,y1:(height-f+46*reach*a)/d};
+export type ForestStamp={x:number;y:number;k:number;ax:number;ay:number;canvas:{width:number;height:number}};
+
+// Use the actual backing size and anchor, including asymmetric crowns.
+// SurfaceLight reaches .70 horizontally and .392 vertically at the horizon.
+export function forestReach(trees:readonly ForestStamp[]){
+  let side=0,rise=0,drop=0;
+  for(const {k,ax,ay,canvas:{width,height}} of trees){
+    const sway=maximumWind*Math.max(ay,height-ay);
+    side=Math.max(side,k*(Math.max(ax,width-ax)+sway),k*(ay*.70*.74+sway+Math.max(ax,width-ax)));
+    rise=Math.max(rise,k*ay);
+    drop=Math.max(drop,k*(height-ay),k*ay*.392*.84);
+  }
+  return {side,rise,drop};
+}
+
+export function forestBounds(width:number,height:number,a:number,d:number,e:number,f:number,
+  {side,rise,drop}:ReturnType<typeof forestReach>){
+  return {x0:(-e-1)/a-side,x1:(width-e+1)/a+side,
+    y0:(-f-1-drop*a)/d,y1:(height-f+1+rise*a)/d};
 }
 
 // A pitched overview is baked in ground coordinates. Its top edge must
 // include the upright height of the tallest crown, even beyond the land tile.
 export function forestCacheBounds(
-  trees:ReadonlyArray<{x:number;y:number;k:number;ax:number;ay:number;canvas:{width:number;height:number}}>,
+  trees:readonly ForestStamp[],
   pitch:number,
 ){
   let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;

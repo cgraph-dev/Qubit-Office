@@ -1,4 +1,4 @@
-import { forestFootprint, forestBounds, forestCacheBounds } from './forestBounds';
+import { forestFootprint, forestReach, forestBounds, forestCacheBounds } from './forestBounds';
 import { afterEach, expect, it, vi } from 'vitest';
 import { forestLayer } from './forestLayer';
 
@@ -26,18 +26,20 @@ it('keeps one job pending, rejects stale camera frames and releases images', () 
   } as unknown as CanvasRenderingContext2D;
   const m = { a: 0.5, d: 0.4, e: 0, f: 0 } as DOMMatrix;
   const layer = forestLayer([]);
-  expect(layer.draw(c, m, 1)).toBe(false);
-  expect(layer.draw(c, m, 1.02)).toBe(false);
-  expect(layer.draw(c, m, 1.04)).toBe(false);
-  expect(layer.draw(c, m, 1.06)).toBe(false);
+  const sun={x:.5,y:.3,power:1,wet:false};
+  expect(layer.draw(c, m, 1,sun)).toBe(false);
+  expect(layer.draw(c, m, 1.02,sun)).toBe(false);
+  expect(layer.draw(c, m, 1.04,sun)).toBe(false);
+  expect(layer.draw(c, m, 1.06,sun)).toBe(false);
   expect(postMessage).toHaveBeenCalledTimes(2);
   const image = { close: vi.fn() };
   worker.onmessage({ data: { ...postMessage.mock.calls[1][0], image } });
-  expect(layer.draw(c, m, 1.08)).toBe(true);
+  expect(layer.draw(c, m, 1.08,sun)).toBe(true);
   expect(drawImage).toHaveBeenCalledWith(image, 0, 0);
+  expect(layer.draw(c,m,1.08,{...sun,x:-.5})).toBe(false);
   m.e = 21;
-  expect(layer.draw(c, m, 1.1)).toBe(false);
-  expect(layer.draw(c, m, 1.12)).toBe(false);
+  expect(layer.draw(c, m, 1.1,sun)).toBe(false);
+  expect(layer.draw(c, m, 1.12,sun)).toBe(false);
   expect(drawImage).toHaveBeenCalledTimes(1);
   layer.dispose();
   expect(image.close).toHaveBeenCalledOnce();
@@ -45,7 +47,8 @@ it('keeps one job pending, rejects stale camera frames and releases images', () 
 });
 
 it('retains the full windblown crown when the trunk is below the screen',()=>{
-  const bounds=forestBounds(960,540,2,1.72,0,0);
+  const bounds=forestBounds(960,540,2,1.72,0,0,forestReach([{x:0,y:0,k:1.14,ax:18,ay:45,canvas:{width:36,height:48}}]));
+  expect(bounds.y0).toBeLessThan(-14);
   expect(bounds.y1).toBeGreaterThan(540/1.72+45*1.14/.86);
   expect(bounds.x1).toBeGreaterThan(480+1.14*(18+.044*45));
 });
