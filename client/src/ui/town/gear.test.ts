@@ -6,12 +6,14 @@ import { editorOptions } from '../../art/character/appearance';
 import { parseAppearanceParts } from '../../../../shared/appearance';
 
 it('restores valid gear, isolates dyes and rejects invalid equipment',()=>{
-  expect(equipment).toHaveLength(21);
+  expect(equipment).toHaveLength(25);
   const state=readGear('{"index":2,"dyes":["bogus","#ac9876"]}');
+  expect(readGear('{"index":24,"pet":6}').pet).toBe(6);
+  expect(readGear('{"index":0,"pet":7}').pet).toBe(0);
   expect(state.index).toBe(2);
   expect(state.dyes[0]).toBe(equipment[0].color);
   expect(state.dyes[1]).toBe('#ac9876');
-  expect(readGear('{"index":21}').index).toBe(0);
+  expect(readGear('{"index":999}').index).toBe(0);
 });
 
 it('caches identical looks and tracks changed part values',()=>{
@@ -47,8 +49,8 @@ import {SoundScheduler, DEFAULT_SOUND_SETTINGS} from '../../audio/scheduler';
 it('pairs each magic item with its own sheet and sound under social volume controls',()=>{
   expect(spellCue(0)).toBe('snap');
   expect(frames.length).toBe(equipment.length-1);
-  expect(new Set(frames.map(f=>f.name)).size).toBe(20);
-  expect(new Set(spellVoices.map(v=>v.join(','))).size).toBe(20);
+  expect(new Set(frames.map(f=>f.name)).size).toBe(24);
+  expect(new Set(spellVoices.map(v=>v.join(','))).size).toBe(24);
   const scheduler=new SoundScheduler();
   frames.forEach(({x,y,w,h},i)=>{
     expect(x>=0&&x<w&&y>=0&&y<h).toBe(true);

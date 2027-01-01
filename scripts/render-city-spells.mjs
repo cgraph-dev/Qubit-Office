@@ -29,6 +29,8 @@ const clips = [
   ['arcane/mana-burst', 0.34],
   ['shadow/dark-explosion', 0.32],
   ['holy/holy-pillar', 0.52],
+  ['nature/root-snare', 0.3], ['holy/feather-burst', 0.05],
+  ['lightning/thunderclap', 0.12], ['nature/healing-bloom', 0.5],
 ];
 const metadata=[];
 for (const [file,hit] of clips) {

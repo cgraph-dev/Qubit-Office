@@ -19,13 +19,13 @@ const assert = require('node:assert/strict');
     for(let i=0;i<8;i++){
       await tabs.nth(i).click();
       assert.ok(await editor.locator('select, [role=radiogroup]').count());
-      if(await editor.locator('select').count())assert.ok(await editor.locator('option').count()>=21);
+      if(await editor.locator('select').count())assert.ok(await editor.locator('option').count()>=41);
     }
     await tabs.nth(1).click();
     await editor.locator('select').selectOption('bob_3');
     await editor.locator('.gear-open').click();
     const bag=p.locator('.gear-bag');
-    assert.equal(await bag.locator('[data-gear]').count(),21);
+    assert.equal(await bag.locator('[data-gear]').count(),25);
     await bag.locator('[data-gear="10"]').click();
     await bag.locator('input[aria-label=HEX]').fill('#ee0099');
     await bag.locator('.ui-btn--primary').click();
@@ -49,7 +49,7 @@ const assert = require('node:assert/strict');
     assert.equal(await editor.locator('select').inputValue(),'jacket_3');
     assert.equal(await editor.locator('.studio-color input[type=text]').first().inputValue(),'#55a9ed');
     await editor.locator('.gear-open').click();
-    assert.equal(await p.locator('.gear-bag [aria-pressed=true]').getAttribute('data-gear'),'10');
+    assert.equal(await p.locator('.gear-bag [data-gear][aria-pressed=true]').getAttribute('data-gear'),'10');
     assert.equal(await p.locator('.gear-bag input[aria-label=HEX]').inputValue(),'#ee0099');
     await p.keyboard.press('Escape');
     await editor.locator('.ui-char__name').fill('Discard');

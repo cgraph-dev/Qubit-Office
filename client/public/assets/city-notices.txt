@@ -164,3 +164,7 @@ ice/frost-nova.js
 arcane/mana-burst.js
 shadow/dark-explosion.js
 holy/holy-pillar.js
+nature/root-snare.js
+holy/feather-burst.js
+lightning/thunderclap.js
+nature/healing-bloom.js

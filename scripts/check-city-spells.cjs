@@ -46,6 +46,6 @@ const frames=require('../client/src/assets/spells/frames.json');
     });
     await check(frames.at(-1).name,'world');
     assert.deepEqual(errors,[]);
-    console.log('20 animated spell previews, bag Use and map right-click passed.');
+    console.log('24 animated spell previews, bag Use and map right-click passed.');
   }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});
