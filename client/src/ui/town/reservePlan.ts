@@ -166,6 +166,7 @@ export const farmSections=[
   {x:bikeAxis,top:landing+32,bottom:1072},
   {x:bikeAxis,top:1104,bottom:turn-12},
 ];
+export const farmApproach=[farmAxis,landing,farmAxis,1300];
 export const produceWalk=[farmAxis,landing,farmAxis,768,756,768,756,764,988,764,988,768,farmLanding[1],768,farmLanding[1],farmRide[1],farmAxis,farmRide[1]];
 export const deltaTrails=[
   ...gardenWalks,
@@ -188,7 +189,7 @@ export const deltaTrails=[
   [1464,1144,1632,1216,1840,1184],
   [2256,1044,2304,928,2288,824,2344,736,2456,736],
   [2016,1044,2256,1044,2344,1148,2344,1184,2344,1280],
-  produceWalk,[farmAxis,landing,farmAxis,1300],
+  produceWalk,farmApproach,
 ];
 // Bank tangents follow the 48-unit inlet at the trail bridge and the
 // 21-unit outflow 30% along the first river curve. Only fills close the

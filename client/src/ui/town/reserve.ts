@@ -23,7 +23,7 @@ import { gull } from './seaLife';
 import { windowFrame } from './windowFrame';
 import { tools } from '../../world/render/drawingTools';
 import { gardenWalks, gardenCourt, marshGull, marshSpans, marshRoutes, harvestAisle, harvestWalks, farmStalls, orchardRows, orchardTrees, farmSections } from "./reservePlan";
-import { riverBands,produceWalk,millWalks,millFields,millRotor,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,tideBridges,bayPalms,bayPalmBounds,lagoonLights,deltaFences,villaBeds,villaGate,farmLights,deltaBays,bayStems,bayRoutes,bayLights,wakePoint,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
+import { farmApproach,farmRide,riverBands,produceWalk,millWalks,millFields,millRotor,farmMills as mills, valleyDecks, valleyOutflow,alpineBanks,alpineLake,tideBridges,bayPalms,bayPalmBounds,lagoonLights,deltaFences,villaBeds,villaGate,farmLights,deltaBays,bayStems,bayRoutes,bayLights,wakePoint,deltaTrails,deltaShore,lagoons,reedIslets,duckPosition,lagoonCircuits } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -334,6 +334,33 @@ function horticulture(c:C){
     mill(c,x,y);
   }
 }
+const marketRamp=[...produceWalk.slice(0,-4),produceWalk.at(-4)!,produceWalk[1]];
+function marketHedges(c:C){
+  // Leave the market ramp and both bends unobstructed. Plant along
+  // the bank rather than scattering shrubs across the transfer lanes.
+  for(const side of [-1,1]){
+    const x=(farmLanding[0]+farmLanding[1])/2+side*17;
+    hedge(c,x,beachShore+11,x,beachPier-12);
+    for(let y=beachShore+8;y<beachPier-13;y+=4){
+      c.fillStyle=side<0?'#ff8b89':'#ffce61';c.fillRect(x-1,y,2,1.8);
+      c.fillStyle='#fff4bc';c.fillRect(x,y-.5,1,1);
+    }
+  }
+}
+
+// This isolated peninsula is visible from both market rows. Render its
+// small native tile on demand while the rest of the delta is generating.
+export function marketBank(c:C){
+  meadowMaterial(c,new Path2D(deltaShore[1]));
+  c.save();
+  c.beginPath();
+  c.rect(700,beachShore-1,360,fairway.north-beachShore+1);
+  c.clip();
+  joinedTrails(c,[{paths:[farmRide,marketRamp,farmApproach],scale:.74}]);
+  c.restore();
+  marketHedges(c);
+}
+
 export function* buildDelta(){
   const tile=document.createElement('canvas');
   tile.width=3*2880;tile.height=3*1084;
@@ -348,7 +375,7 @@ export function* buildDelta(){
   const paths=deltaTrails.filter(p=>!gardenWalks.includes(p) && !bayRoutes.includes(p) && !marshRoutes.includes(p) && !harvestWalks.includes(p)).map(p=>{
     // Let the shoulder narrow inside the main trail before the turn.
     // The second walking column stays inside the gravel throughout.
-    if(p===produceWalk)return [...p.slice(0,-4),p.at(-4)!,p[1]];
+    if(p===produceWalk)return marketRamp;
     // Both walk cells share one surfaced approach, centred on the door.
     if(p===millWalks[2]||p===millWalks[3])return p.slice(0,4);
     return p;
@@ -453,16 +480,7 @@ export function* buildDelta(){
     gardenFence(c,x-14,x+14,y-7);
     for(const [u,v] of seatMarkers(x,y))marker(c,u,v);
   }
-  // Leave the market ramp and both bends unobstructed. Plant along
-  // the bank rather than scattering shrubs across the transfer lanes.
-  for(const side of [-1,1]){
-    const x=(farmLanding[0]+farmLanding[1])/2+side*17;
-    hedge(c,x,beachShore+11,x,beachPier-12);
-    for(let y=beachShore+8;y<beachPier-13;y+=4){
-      c.fillStyle=side<0?'#ff8b89':'#ffce61';c.fillRect(x-1,y,2,1.8);
-      c.fillStyle='#fff4bc';c.fillRect(x,y-.5,1,1);
-    }
-  }
+  marketHedges(c);
   // Orchard windbreaks line the farm lane between the quay and the mill.
   for(const x of [814,902])for(let y=854;y<1160;y+=22){
     if(Math.abs(y-1088)>26)plant(x,y,.81+Math.sin(y)*.1,false);

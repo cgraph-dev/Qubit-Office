@@ -28,7 +28,7 @@ import { stadiumTrails } from './stadiumPlan';
 import { cafePocket, cafeLeft, cafeWalk, cityBorders } from './gardenStreets';
 import { harborReturns, marinaBenches, benchGeometry, harborTrails } from './soundPlan';
 import { buildSailHarbor, sailHarborLife } from './sailHarbor';
-import { buildDelta, reserveLife, valleyReflections } from './reserve';
+import { marketBank, buildDelta, reserveLife, valleyReflections } from './reserve';
 import { deltaBenches,deltaTrails } from './reservePlan';
 import { hillWalks, hillCircuit, hillApproach } from './hillPlan';
 import { connectPond } from './koiCrossing';
@@ -882,13 +882,42 @@ function* buildHarbor(preview?:ImageBitmap, persist=false, streets?:ImageBitmap)
     land?.disposeForest();
   }
   const paintShore=shorelinePainter();
+  // Cut only the market inlet out of the preview so its baked shadows
+  // cannot bleed into open water underneath the native piling sprites.
+  const west=marinaExit.x-16,top=eastQuay.upper-16;
+  const span=eastQuay.x+16-west,depth=fairway.north+32-top;
+  const basin=new Path2D();
+  basin.rect(2*west,2*top,2*span,2*depth);
+  const outsideBasin=new Path2D(basin);
+  outsideBasin.rect(-2*margin.side,-2*margin.north,atlasWidth/atlasScale,atlasHeight/atlasScale);
+  let bank:HTMLCanvasElement|undefined;
   function paintLand(ctx: CanvasRenderingContext2D,moving=false) {
     if(!land){
       const m=ctx.getTransform();
       const {core,visible}=coastWindow(m,ctx.canvas.width,ctx.canvas.height,cityWidth,cityHeight);
       if(!core && preview){
+        const market=m.e+2*west*m.a<ctx.canvas.width && m.e+2*(west+span)*m.a>0 &&
+          m.f+2*top*m.d<ctx.canvas.height && m.f+2*(top+depth)*m.d>0;
+        ctx.save();
+        if(market)ctx.clip(outsideBasin,'evenodd');
         ctx.drawImage(preview,-2*margin.side,-2*margin.north,atlasWidth/atlasScale,atlasHeight/atlasScale);
         detail.paint(ctx);
+        ctx.restore();
+        if(market){
+          if(!bank){
+            bank=document.createElement('canvas');
+            bank.width=span*3;bank.height=depth*3;
+            const b=bank.getContext('2d')!;
+            b.scale(3,3);b.translate(-west,-top);
+            marketBank(b);
+          }
+          ctx.save();
+          ctx.clip(basin);
+          paintShore(ctx);
+          ctx.imageSmoothingEnabled=m.a<1.5;
+          ctx.drawImage(bank,2*west,2*top,2*span,2*depth);
+          ctx.restore();
+        }
       }
       // The coast bitmap already includes the quays, tidal pools, market
       // and estate pier. Its transparent pixels preserve the surrounding
@@ -1170,6 +1199,7 @@ function* buildHarbor(preview?:ImageBitmap, persist=false, streets?:ImageBitmap)
       const step=pending.next();
       if(step.done){
         land=step.value;
+        bank=undefined;
         detail.release();
         performance.mark('city-terrain-ready');
         if(isPackaged(preview))timer=window.setTimeout(save,0);
