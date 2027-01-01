@@ -1150,7 +1150,7 @@ function footwear(dc:Dc,x:number,y:number,width:number,dim=false) {
   }
 }
 
-function drawLegs(dc: Dc): void {
+function drawLegs(dc: Dc, garmentOnly = false): void {
   const { b, p, r, a } = dc;
   const pants = p.bottom;
   const sh = p.shoes;
@@ -1213,11 +1213,13 @@ function drawLegs(dc: Dc): void {
     const y1 = 28 + dyFoot;
     for (let y = top + 2; y <= y1; y++) {
       const isSkin = skinLeg && y >= top + 3;
+      if (garmentOnly && isSkin) break;
       const c = isSkin ? p.skin : pants;
       b.set(x, y, c.base);
       b.set(x + 1, y, c.base);
       b.set(x + 2, y, shadeRight ? c.dk : c.base);
     }
+    if (garmentOnly) return;
     // Sapato: duas linhas, ponta clara, sola escura.
     b.rect(x, y1 + 1, 3, 1, sh.base);
     b.set(x, y1 + 1, sh.hi);
@@ -1906,15 +1908,13 @@ export function studioSample(design:Appearance,key:string){
       b.set(x,y+1,p.top.hi);
     }
   }else if(key==='shoeStyle'){
-    for(const x of [6,14]){
+    for(const x of [7,13]){
       b.rect(x,16,4,1,p.shoes.base);
       b.rect(x,17,4,1,p.shoes.dk);
       footwear(dc,x,16,4);
     }
   }else if(key==='bottomStyle'){
-    drawLegs(dc);
-    for(let y=24+r.ub+(a.bottomStyle==='pants'?7:3);y<b.h;y++)
-      b.data.fill(0,y*b.w*4,(y+1)*b.w*4);
+    drawLegs(dc, true);
     tailor(dc,'waist');
   }else{
     if(key!=='accessory')a.accessory='none';
