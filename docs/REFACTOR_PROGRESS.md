@@ -2405,3 +2405,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### 2027-01-01 — Right-click only (f2ee9f17)
 - Supersedes earlier Right Ctrl and bag Use controls. Only right-click casts. Bag close and quick-set changes do not fire, Shift + right-click retains room actions, and changing scenes drops a lingering effect. No extra action button.
 - 476 focused tests, TypeScript, locale checks and both builds passed. Chrome checked inactive Right Ctrl and working right-click on the map, hotel, City Hall and HQ, plus 24 previews, reduced motion and non-casting bag close. 113 staged files matched localhost. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/rightClickOnly.
+
+### 2027-01-01 — City camera and crowd rendering (f85a0d9a)
+- Reused screen-space rows for label collisions, retaining the original first-hit order across 2,000 comparison queries. Reused the most recent sprite per appearance and skipped unchanged clamped camera gestures. Completed drags no longer suppress the next right-click.
+- 478 focused tests in 39 files, typecheck, translation inventories and both builds passed. 113 staged files matched localhost. Chrome exercised 24 previews, drag then right-click, reduced motion, visitor movement and right-click-only casting through hotel, City Hall and HQ.
+- Local evidence under ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/spriteCost includes before/after profile logs, CPU profiles and settled screenshots. With 60 mock sessions the three round means averaged 22.9 → 21.4 ms idle, 20.2 → 19.5 ms zoom and 28.9 → 26.6 ms pan. Panning reached a 66.6 ms frame after changes. These browser samples do not establish sustained 60 FPS or low-end hardware performance.
