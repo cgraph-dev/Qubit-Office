@@ -731,7 +731,9 @@ export function cityMap(
         Math.abs(oy-painted.oy*scale/painted.scale) < h*.55) {
       // A stream of events must never indefinitely postpone a real frame.
       // Let the compositor interpolate between live rasters only.
-      gestureUntil = performance.now() + 48;
+      // Allow a slow pointer stream to span a live redraw without
+      // rebuilding all label and hit geometry between samples.
+      gestureUntil = performance.now() + (drag || pointers.size > 1 ? 105 : 48);
       previewUntil = Math.min(gestureUntil, lastRaster + 67);
       const k = scale / painted.scale;
       world.style.transform = `translate(${ox}px,${oy}px) scale(${k})`;
@@ -1091,8 +1093,8 @@ export function cityMap(
     if (Math.hypot(dx, dy) > 5) {
       cancelHold();
       moved = true;
-      follow.value = '';
-      map.setPointerCapture(e.pointerId);
+      if (follow.value) follow.value = '';
+      if (!map.hasPointerCapture(e.pointerId)) map.setPointerCapture(e.pointerId);
       cx = drag.cx - dx / scale;
       cy = drag.cy - dy / groundY;
       camera(true);
@@ -2902,6 +2904,10 @@ export function cityMap(
     queueEntrances(walkers, busy, unqueued, queued);
     const booked = new Set(busy);
     for (const w of crowd.values()) if (w.destination || w.inside) booked.add(w.destination || w.inside);
+    // During a compositor preview these controls are hidden by CSS.
+    // Keep simulation, clipping and sprite painting live. The forced
+    // settling frame publishes the final hit boxes before showing them.
+    const deferPins = map.classList.contains('camera-moving');
     function positionPin(pin: HTMLButtonElement, x: number, y: number, compactLabel = false) {
         const aboard=pin.dataset.aboard!==undefined;
         const left = ox + x * scale, bottom = oy + y * groundY;
@@ -2910,6 +2916,7 @@ export function cityMap(
           hidePin(pin, true);
           return false;
         }
+        if (deferPins) return true;
         // The small cabins, swings and horses sit much closer than street pedestrians.
         const fair=pin.dataset.site==='fair';
         const w = Math.max(12, (aboard?13:fair?15:20) * scale), h = Math.max(14, (aboard?13:fair?24:34) * scale);
@@ -3057,7 +3064,7 @@ export function cityMap(
         if (c.globalAlpha > .1) reserveWalker(x + (entry?.dx ?? 0) * streetScale, y, entry?.rise);
         contact(c, 0, 0);
         c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
-        if (!pin.classList.contains('is-off-map')) {
+        if (deferPins || !pin.classList.contains('is-off-map')) {
           c.fillStyle = '#ffd163';
           c.fillRect(-3, -33, 7, 3);
           c.fillRect(-1, -35, 3, 7);

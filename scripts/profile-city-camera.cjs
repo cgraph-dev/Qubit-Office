@@ -40,10 +40,12 @@ const assert = require('node:assert/strict');
       await action();
       const {values,paints}=await page.evaluate(()=>{
         cancelAnimationFrame(window.frameId);
-        return {values:window.times.sort((a,b)=>a-b),paints:window.paints.length};
+        return {values:window.times.sort((a,b)=>a-b),paints:window.paints};
       });
-      assert.ok(values.length && paints, name+' produced no live frames');
-      console.log(name,values.length,'paints',paints,'mean/p95/max ms',...[values.reduce((a,b)=>a+b,0)/values.length,values[Math.floor(values.length*.95)],values.at(-1)].map(n=>n.toFixed(1)));
+      assert.ok(values.length && paints.length > 1, name+' produced no live frames');
+      console.log(name,values.length,'paints',paints.length,'mean/p95/max ms',...[values.reduce((a,b)=>a+b,0)/values.length,values[Math.floor(values.length*.95)],values.at(-1)].map(n=>n.toFixed(1)));
+      const gaps=paints.slice(1).map((t,i)=>t-paints[i]).sort((a,b)=>a-b);
+      console.log("canvas",name,"p95/max ms",gaps[Math.floor(gaps.length*.95)].toFixed(1),gaps.at(-1).toFixed(1));
     }
     for(let i=0;i<3;i++){
       await page.mouse.move(x,y);

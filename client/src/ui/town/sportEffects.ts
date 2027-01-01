@@ -5,6 +5,32 @@ export function scoreBoard(c: C, x: number, y: number, scores: readonly number[]
   c.save();
   c.translate(x, y);
   c.scale(scale, scale / pitch);
+  // Resolving fonts on a live map canvas can synchronously flush layout
+  // after a camera transform. Rasterize each score once on a detached canvas.
+  const key = scores[0] + '/' + scores[1];
+  let board = boards.get(key);
+  if (!board && typeof document !== 'undefined') {
+    const tile = document.createElement('canvas');
+    tile.width = 48 * density;
+    tile.height = 20 * density;
+    const brush = tile.getContext('2d');
+    if (brush) {
+      brush.setTransform(density, 0, 0, density, tile.width / 2, tile.height / 2);
+      paintScore(brush, scores);
+      if (boards.size >= 32) boards.delete(boards.keys().next().value!);
+      boards.set(key, tile);
+      board = tile;
+    }
+  }
+  if (board) c.drawImage(board, -24, -10, 48, 20);
+  else paintScore(c, scores);
+  c.restore();
+}
+
+const density = 4;
+const boards = new Map<string, HTMLCanvasElement>();
+
+function paintScore(c: C, scores: readonly number[]) {
   c.fillStyle = '#17203a';
   c.fillRect(-24, -10, 48, 20);
   c.font = 'bold 13px monospace';
@@ -15,7 +41,6 @@ export function scoreBoard(c: C, x: number, y: number, scores: readonly number[]
     c.fillRect(-23 + i * 24, -9, 22, 2);
     c.fillText(String(scores[i]), i ? 12 : -12, 2);
   }
-  c.restore();
 }
 
 // Taper the streak along the recent flight vector, even after a camera cut.
