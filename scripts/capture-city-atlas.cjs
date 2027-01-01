@@ -1152,13 +1152,22 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         // At fixed time, the first render after a pan and the cached coast
         // must agree. Check the ground before any foreground sprites.
         for(const [x,y] of [...town.portals,...town.railLines.flatMap(l=>l.stops)]){
-          function groundFrame(){
+          function groundFrame(dx=0,dy=0){
             c.reset();
-            c.setTransform(5,0,0,5*town.groundPitch,480-10*x,270-10*y*town.groundPitch);
+            c.setTransform(5,0,0,5*town.groundPitch,480-10*x+dx,270-10*y*town.groundPitch+dy);
             city.ground(c,4,[],0);
             return c.getImageData(0,0,960,540).data;
           }
-          const direct=groundFrame(),cached=groundFrame();
+          // Force a cold draw by changing scale, then leave the padded
+          // window in both axes and come back. The two shifted strips must
+          // meet the old land exactly, including the transparent shoreline.
+          c.reset();
+          c.scale(4,4);
+          city.ground(c,4,[],0,undefined,undefined,true);
+          const direct=groundFrame();
+          groundFrame();
+          groundFrame(285,-164);
+          const cached=groundFrame();
           let changed=0;
           for(let k=0;k<direct.length;k++)if(Math.abs(direct[k]-cached[k])>12)changed++;
           if(changed>direct.length*.005)throw Error('Settled terrain mismatch '+x+','+y+': '+changed);

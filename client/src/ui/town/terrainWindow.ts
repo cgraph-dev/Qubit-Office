@@ -14,3 +14,20 @@ export function terrainCrop(cache:ReturnType<typeof terrainWindow>|undefined,vie
   const x=Math.round(cache.e-view.e),y=Math.round(cache.f-view.f);
   if(x>=0 && y>=0 && x+w<=cache.width && y+h<=cache.height)return {x,y};
 }
+
+type Area = ReturnType<typeof terrainWindow>;
+
+// Preserve pixel phase across the join. A fractional shift would sample the
+// existing pixels again and move rounded tile boundaries in the fresh strips.
+export function terrainShift(previous:Area|undefined, next:Area){
+  if(!previous || previous.a!==next.a || previous.d!==next.d ||
+    previous.width!==next.width || previous.height!==next.height)return;
+  const dx=Math.round(next.e-previous.e),dy=Math.round(next.f-previous.f);
+  const width=next.width-Math.abs(dx),height=next.height-Math.abs(dy);
+  // A large jump isn't worth a bitmap copy and two extra clipping edges.
+  if(width<=0 || height<=0 || width*height<next.width*next.height/2)return;
+  return {
+    area:{...next,e:previous.e+dx,f:previous.f+dy},
+    dx,dy,x:Math.max(0,dx),y:Math.max(0,dy),width,height,
+  };
+}

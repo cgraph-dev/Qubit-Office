@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Ao arrastar o mapa, a cidade reaproveita o trecho de terreno que continua visível e desenha apenas as faixas novas.
 - O zoom reaproveita o terreno na mesma escala e mantém os alvos alinhados sem recalcular o tamanho de cada lote a cada quadro.
 - A lista de destinos reaproveita as miniaturas ao pesquisar ou alternar entre caminhada e bicicleta. Em telas largas, os avisos aparecem abaixo da lista para manter os botões de rota acessíveis.
 - O mapa atualiza o terreno mais cedo durante o zoom e o arraste. As mudanças de estado dos agentes não recalculam mais os estilos da cidade inteira ao abrir o painel da equipe.

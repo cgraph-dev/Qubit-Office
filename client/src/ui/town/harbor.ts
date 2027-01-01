@@ -1,4 +1,4 @@
-import { terrainCrop, terrainWindow } from './terrainWindow';
+import { terrainCrop, terrainShift, terrainWindow } from './terrainWindow';
 import { surfaceLight } from '../../art/town/surfaceLight';
 import {paintFleetResident} from './fleetResidents';
 import {forestGate} from './forestCamp';
@@ -888,14 +888,30 @@ function* buildHarbor() {
     // One-off overview renders can still paint straight into their target.
     const sameScale = previousScale === view.a;
     if (available && !crop && (moving || sameScale)) {
-      const area=terrainWindow(view,w,h,sameScale);
+      const target=terrainWindow(view,w,h,sameScale);
+      const shift=terrainShift(cached,target);
+      const area=shift?.area ?? target;
       if (coastView.width !== area.width) coastView.width = area.width;
       if (coastView.height !== area.height) coastView.height = area.height;
       g.resetTransform();
+      g.save();
+      if (shift) {
+        // Canvas snapshots the source before a self-copy. Replace transparent
+        // sea pixels too, otherwise the old coastline bleeds through the new one.
+        g.globalCompositeOperation='copy';
+        g.drawImage(coastView,shift.dx,shift.dy);
+        g.globalCompositeOperation='source-over';
+        g.beginPath();
+        g.rect(0,0,area.width,area.height);
+        g.rect(shift.x,shift.y,shift.width,shift.height);
+        g.clip('evenodd');
+        g.beginPath();
+      }
       g.clearRect(0,0,area.width,area.height);
       g.setTransform(area.a,0,0,area.d,area.e,area.f);
       g.imageSmoothingEnabled = true;
       paintLand(g);
+      g.restore();
       cached = area;
       crop=terrainCrop(area,view,w,h);
     }
