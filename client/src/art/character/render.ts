@@ -719,7 +719,7 @@ function drawExpression(dc:Dc){
   for(const i of side?[3]:[4,9]){
     const u=x+i,dir=i===9?1:-1;
     if(n&&a.eyeStyle){
-      irisArt(b,cut(a.eyeStyle),n,u,y+10,dir,a.eyes,p.hair,p.skin,r.eyes);
+      irisArt(b,cut(a.eyeStyle),n,u,y+10,dir,a.eyes,p.hair,p.skin,r.eyes,side);
       continue;
     }
     // Clear the same aperture in every expression, including blinks.

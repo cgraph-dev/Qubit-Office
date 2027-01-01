@@ -75,7 +75,7 @@ const eyes:Record<string,string[]>={
   bold:['bbb.','dddd','whid','.cid'],
 };
 const brows=['.bb.','..bb','bbb.','b..b','.bbb','bb..','b.b.','bbbb'];
-export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:number,iris:string,hair:Ramp,skin:Ramp,state: "open"|"closed"|"happy"|"half"="open"){
+export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:number,iris:string,hair:Ramp,skin:Ramp,state: "open"|"closed"|"happy"|"half",profile:boolean){
   const rows=eyes[name];
   if(!rows)return;
   const light=mix(iris,['#fcdd9e','#b3ffa6','#aeceff','#fbace1','#7dfbe7','#fea264','#cb92ff','#a2ec5c'][n-1],.23);
@@ -104,7 +104,7 @@ export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:nu
     if(name==='bold'||name==='sharp')b.set(outer+dir,y,ink);
     return;
   }
-  if(name==='sharp'||name==='bold')b.set(x+dir*3,y-1,palette.d);
+  if(!profile&&(name==='sharp'||name==='bold'))b.set(x+dir*3,y-1,palette.d);
   if(name==='round')b.set(x+dir,y+1,light);
   if(name==='soft')b.set(x+dir*2,y+1,skin.lt);
   if(n===2||n===6)b.set(x+2*dir,y-1,palette.d);
