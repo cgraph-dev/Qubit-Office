@@ -721,6 +721,12 @@ function drawMouth(dc:Dc,x:number,y:number,side:boolean){
   const lip=mix(p.skin.dd,a.look==='f'?'#a4334f':'#722e37',.72);
   const shadow=mix(lip,'#2c142b',.64);
   const pal={d:shadow,o:p.mouthOpen,t:'#dd7980',s:'#a44755',l:lip};
+  if(a.facialHair && a.facialHair!=='none'){
+    // Preserve a small skin break under every beard, including dyed ones.
+    const chin=mix(p.skin.base,p.skin.dk,.26);
+    b.rect(u-1,v,side?3:4,1,chin);
+    b.rect(u,v+1,side?1:2,1,mix(p.skin.base,'#e99880',.24));
+  }
   if(r.mouth==='wide'){
     b.stamp(side?['doo','.os']:['oooo','.ts.'],u-1,v,pal);
   }else if(r.mouth==='open'){
@@ -832,13 +838,17 @@ function drawFacialHair(dc: Dc): void {
   }
   if (r.view === 'down') {
     if (style === 'beard') {
-      for (const cx of [1, 12]) for (const cy of [10, 11]) put(cx, cy, cd);
-      for (let cx = 1; cx <= 12; cx++) put(cx, 12, cx > 9 ? cd : c);
-      for (let cx = 2; cx <= 11; cx++) if (cx < 6 || cx > 7) put(cx, 13, cx > 9 ? cd : c);
-      for (let cx = 3; cx <= 10; cx++) put(cx, 14, cd);
-      for(const i of [3,10])put(i,12,p.skin.dk);
-      for(const i of [5,8])put(i,13,p.hair.lt);
-      b.stamp(['dahamd','.dddd.'],ox+4,oy+14,{d:p.hair.dd,a:c,h:p.hair.lt});
+      // Split the beard at the cheekbones. Keep the lip opening centred
+      // between the sideburns even when the hair and skin have similar values.
+      b.stamp([
+        'm..........d',
+        'a..........d',
+        'ma..ammd..md',
+        '.ham....amd.',
+        '..aha..amd..',
+        '...maammd...',
+        '....dddd....',
+      ],ox+1,oy+10,{a:c,m:cd,d:p.hair.dd,h:p.hair.lt});
     } else if (style === 'mustache') {
       b.stamp(['.haad.','d....d'],ox+4,oy+12,{h:p.hair.lt,a:c,d:cd});
     } else if (style === 'goatee') {
@@ -848,13 +858,15 @@ function drawFacialHair(dc: Dc): void {
     }
   } else {
     if (style === 'beard') {
-      for (const cy of [10, 11]) put(7, cy, cd);
-      for (let cx = 1; cx <= 8; cx++) put(cx, 12, c);
-      for (let cx = 1; cx <= 8; cx++) if (cx !== 2) put(cx, 13, cx > 5 ? cd : c);
-      for (let cx = 2; cx <= 8; cx++) put(cx, 14, cd);
-      put(4,12,p.skin.dk);
-      put(3,14,p.hair.lt);
-      b.rect(ox+2,oy+15,4,1,p.hair.dd);
+      b.stamp([
+        '......d.',
+        '......m.',
+        'aa...amd',
+        'm...hamd',
+        '.a.hamd.',
+        '..ammd..',
+        '...dd...',
+      ],ox+1,oy+10,{a:c,m:cd,d:p.hair.dd,h:p.hair.lt});
     } else if (style === 'mustache') {
       put(1, 12, c);
       put(2, 12, c);
