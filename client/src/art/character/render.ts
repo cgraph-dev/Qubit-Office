@@ -747,9 +747,10 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
     const mark=finish(a.skinDetail);
     if(mark && a.skinDetail){
       const shape=cut(a.skinDetail);
-      const pigment=mix(p.skin.base, ['#ab473c','#f99781','#8f554c','#ffe1b3'][mark-1],.78);
+      const pigment=mix(p.skin.base, ['#ab473c','#f99781','#8f554c','#ffe1b3','#9e3366','#c67842','#594790','#fcba61'][mark-1],.78);
       for(const i of side?[4]:[1,10]){
         const u=x+i, v=y+12;
+        if(mark>4)b.set(u+1,v+2,pigment);
         switch(shape){
           case 'freckles': b.set(u,v,pigment); b.set(u+2,v,pigment);b.set(u+1,v+1,pigment);break;
           case 'blush': b.rect(u,v,3,1,pigment);break;
@@ -768,8 +769,9 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
         const iris=finish(a.eyeStyle);
         if(iris && a.eyeStyle){
           const u=x+i,v=y+10,wing=i===9?1:-1;
-          const tint=mix(a.eyes,['#fcdd9e','#b3ffa6','#aeceff','#fbace1'][iris-1],.48);
+          const tint=mix(a.eyes,['#fcdd9e','#b3ffa6','#aeceff','#fbace1','#7dfbe7','#fea264','#cb92ff','#a2ec5c'][iris-1],.48);
           b.set(u,v+1,tint);
+          if(iris>4)b.set(u+wing,v-2,p.hair.base);
           switch(cut(a.eyeStyle)){
             case 'soft': b.set(u-wing,v,p.skin.hi); b.set(u+wing,v,p.hair.dk);break;
             case 'sharp': b.set(u+wing,v-1,p.eyeTop);b.set(u-wing,v,p.eyeTop);break;
@@ -787,6 +789,14 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
       if(n===1 || n===4) b.rect(center-w,y+12,2*w+2,1,p.hair.dk);
       if(n===2 || n===4) for(const i of [center-w-1,center+w+2]) b.rect(i,y+11,1,3,p.hair.base);
       if(n>=3) b.rect(center-1,y+14,side?2:4,2,p.hair.dk);
+      if(n>=6){
+        const edge=n===6?1:n===7?2:3;
+        for(const sign of [-1,1]){
+          b.rect(center+(sign<0?-w:w+1),y+13,1,edge,p.hair.dd);
+          if(n>=8)b.rect(center+(sign<0?-w-1:w+2),y+11,1,n-7,p.hair.lt);
+        }
+        b.rect(center,y+14,2,1,p.hair.base);
+      }
       if(n===5) for(let j=0;j<3;j++) b.rect(center-2+j,y+14+j,6-j*2,1,j===2?p.hair.dd:p.hair.base);
       b.set(center-w,y+12,p.hair.lt);
     }
@@ -794,6 +804,13 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
   }
   if(part==='head'){
     const n=finish(design.accessory), it=p.item;
+    if(n>=5){
+      const hat=a.accessory==='cap'||a.accessory==='beanie';
+      const specs=a.accessory==='glasses';
+      const motif=[['.h.','hah','.d.'],['hhh','.d.','a.a'],['h.h','aaa','d.d'],['..h','.a.','d..']][n-5];
+      if(!specs || !back)for(const i of hat?[5]:specs?(side?[1]:[2,9]):side?[7]:[0,11])
+        b.stamp(motif,x+i,y+(hat?3:specs?9:11),{a:it.base,h:it.hi,d:it.dk});
+    }
     if(a.accessory==='glasses' || a.accessory==='sunglasses'){
       if(!back) for(const i of side?[2]:[3,8]){
         b.set(x+i+(dc.spark?1:0),y+10,glint);
@@ -822,6 +839,10 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
     b.rect(u,v+1,1,3,p.top.hi);
     b.rect(u+w-2,v+4,2,1,p.top.dk);
     b.set(u+1,v+4,p.top.lt);
+    if(n>=5){
+      const motif=[['h...h','.a.a.','..a..','..d..'],['a.h.a','a.h.a','a.h.a','d.h.d'],['..h..','.aaa.','..a..','.d.d.'],['..hhh','.a...','a.aaa','..d..']][n-5];
+      b.stamp(motif,u+1,v+1,{a:p.acc.base,h:p.acc.hi,d:p.top.dd});
+    }
     if(n===1)for(let i=0;i<w;i++)b.set(u+i,v+Math.floor(i/2)+1,p.acc.lt);
     if(n===2)for(const j of [2,4])b.rect(u,v+j,w,1,j===2?p.acc.hi:p.acc.base);
     if(n===3)for(const i of [1,w-3])b.stamp(['oo','hd','dd'],u+i,v+2,{o:p.acc.base,h:glint,d:p.top.dd});
@@ -836,6 +857,14 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
   if(n===3 || n===6)for(const i of [u,u+w-2])b.rect(i,v+1,2,2,p.bottom.dd);
   if(n===4 || n===6)b.rect(u,v+2,w,1,p.acc.base);
   if(n===7)for(let i=0;i<w;i+=2)b.rect(u+i,v,1,3,p.bottom.dk);
+  if(n>=8){
+    for(let i=0;i<w;i++){
+      if(n===8 || n===11 || n===14)b.set(u+i,v+1,p.acc.lt);
+      if(n===9 || n===12 || n===14)b.set(u+i,v+(i%3),p.acc.base);
+      if(n>=10 && n!==14 && i%3===0)b.rect(u+i,v,1,3,p.bottom.dd);
+      if(n===13 && i%2===0)b.set(u+i,v+2,p.acc.hi);
+    }
+  }
   if(n&&!back)b.rect(u+(side?0:3),v,2,1,'#f3bf72');
 }
 
@@ -1041,8 +1070,9 @@ function footwear(dc:Dc,x:number,y:number,width:number,dim=false) {
   const {a,p,b}=dc;
   const n=finish(a.shoeStyle);
   if(!n||!a.shoeStyle)return;
-  const trim=mix(p.shoes.base,['#f9e3ae','#62e1b5','#aac5ff','#fa789c'][n-1],dim ? .44 : .78);
+  const trim=mix(p.shoes.base,['#f9e3ae','#62e1b5','#aac5ff','#fa789c','#4ee5eb','#ff914e','#ce87ff','#bfef73'][n-1],dim ? .44 : .78);
   const end=x+width-1;
+  if(n>4)b.set(x,y-1,p.shoes.hi);
   switch(cut(a.shoeStyle)){
     case 'boot': b.rect(x,y-2,width,2,p.shoes.dk);b.rect(x,y-2,width,1,trim);break;
     case 'skate': b.rect(x,y+1,width,1,trim);b.set(end,y-1,p.shoes.base);break;

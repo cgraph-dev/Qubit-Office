@@ -111,7 +111,7 @@ export function styleLabel(key: PartKey, value: string): string {
     bottomStyle: [tr('Cinto'), tr('Listras'), 'Cargo', tr('Barra'), 'Sprint', 'Trek', tr('Pregas')],
   };
   const n = finish(value);
-  return n ? name + ' · ' + editions[key as keyof typeof editions]?.[n-1] : name;
+  return n ? name + ' · ' + (editions[key as keyof typeof editions]?.[n-1] ?? ['Iris','Prism','Aurora','Halo','Vesper','Lyra','Astra','Comet','Flare','Zenith'][n-5]) : name;
 }
 
 /** A linha aparece com esta aparência? (sem acessório, não há cor de acessório para escolher) */

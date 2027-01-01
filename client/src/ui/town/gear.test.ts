@@ -23,10 +23,10 @@ it('caches identical looks and tracks changed part values',()=>{
 });
 
 for (const key of ['skinDetail','shoeStyle','eyeStyle','hairStyle','facialHair','topStyle','bottomStyle','accessory'] as const) {
-  it('renders 20 distinct additions for '+key,()=>{
+  it('renders 40 distinct additions for '+key,()=>{
     const base=cityAppearance(42,{parts:{accessory:'none',hairStyle:'short',facialHair:'none',topAccent:'#cc6331'}});
     const seen=new Map<string,string>();
-    for(const value of editorOptions(base)[key].slice(-20)){
+    for(const value of editorOptions(base)[key].slice(-40)){
       const parts={[key]:value};
       expect(parseAppearanceParts(parts)).toEqual(parts);
       const signature=(['down','left','up','right'] as const).map(dir=>{
@@ -36,7 +36,7 @@ for (const key of ['skinDetail','shoeStyle','eyeStyle','hairStyle','facialHair',
       expect(seen.get(signature),value).toBeUndefined();
       seen.set(signature,value);
     }
-    expect(seen.size).toBe(20);
+    expect(seen.size).toBe(40);
   });
 }
 
