@@ -3,7 +3,7 @@ import { lamp } from './lamplight';
 import { streetRoute, type StreetPoint } from './diversions';
 import { bays, parkedDepth, serviceLots, type ServiceSite as Site } from './serviceDoors';
 import { groundPitch } from '../../art/town/projection';
-import { roadVehicle } from './vehicles';
+import { serviceVehicle, type fleetLight } from './vehicles';
 type C = CanvasRenderingContext2D;
 type Point = readonly [number, number];
 function parked(id: Site): Point {
@@ -379,7 +379,7 @@ export function dispatchAt(id: Site, t: number, incident: Incident | null = insp
   };
 }
 
-function response(c: C, t: number, stop: number, leak: boolean) {
+function response(c: C, t: number, stop: number, leak: boolean, night:number, light?:ReturnType<typeof fleetLight>) {
   const [hx, hy] = hydrant.path[hydrant.path.length - 1];
   c.save();
   c.translate(hx - 26, hy - 15);
@@ -415,7 +415,7 @@ function response(c: C, t: number, stop: number, leak: boolean) {
   }
   // Fade the recovered car at the curb before the next crosswalk.
   // Stay parked through the fade so the car never slides into the turn.
-  roadVehicle(c, 2, Math.PI, 0, true);
+  serviceVehicle(c, {model:2,angle:Math.PI,braking:true,parked:true}, 0, t, night, light);
   const heat = 1 - clamp((stop - 1) / 3);
   for (let i = 0; i < 7; i++) {
     const u = (t * 0.8 + i / 7) % 1;
@@ -453,12 +453,12 @@ export function transferAt(t:number) {
   return {x:224+(receivingBay.x-14-224)*pickup,y:660,loaded:call>=3 && call<6};
 }
 
-export function dispatch(c: C, t: number, foreground: boolean, incident: Incident | null,bypass=false) {
+export function dispatch(c: C, t: number, foreground: boolean, incident: Incident | null,bypass=false,night=0,light?:ReturnType<typeof fleetLight>) {
   c.save();
   c.scale(2, 2);
   for (const id of ['fire', 'depot'] as const) {
     const { x, y, lift, angle, progress, stop, returning, call } = dispatchAt(id, t, incident,bypass);
-    if (id === 'fire' && !foreground && call !== 'prison') response(c, t, stop, call === 'hydrant');
+    if (id === 'fire' && !foreground && call !== 'prison') response(c, t, stop, call === 'hydrant', night, light);
     if (!foreground) {
       const gate = serviceGate(id, t, incident,bypass);
       c.save();
@@ -524,11 +524,10 @@ export function dispatch(c: C, t: number, foreground: boolean, incident: Inciden
       c.clip();
     }
     c.translate(x, y);
-    roadVehicle(c, bay.vehicle, angle, progress * 110, progress === 1 || returning);
-    if (id === 'fire') {
-      c.fillStyle = Math.sin(t * 17) > 0 ? '#90e3ff' : '#fff79c';
-      c.fillRect(-2, -9, 4, 2);
-    }
+    serviceVehicle(c, {
+      model:bay.vehicle, angle, braking:progress===1 || returning,
+      parked:!progress || (id==='depot' && progress===1),
+    }, progress*110, t, night, light);
     c.restore();
   }
   c.restore();

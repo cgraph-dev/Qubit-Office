@@ -1,5 +1,5 @@
 import { tools } from '../../world/render/drawingTools';
-import { roadVehicle } from './vehicles';
+import { serviceVehicle, type fleetLight } from './vehicles';
 
 const smooth = (value: number) => {
   const u = Math.min(1, Math.max(0, value));
@@ -25,7 +25,7 @@ export function ambulanceAt(clock: number) {
   };
 }
 
-export function ambulance(c: CanvasRenderingContext2D, clock: number, p: ReturnType<typeof ambulanceAt>) {
+export function ambulance(c: CanvasRenderingContext2D, clock: number, p: ReturnType<typeof ambulanceAt>, night=0, light?:ReturnType<typeof fleetLight>) {
   const ink = '#182a42', ice = '#f2faff', coral = '#da4142';
   const { box } = tools(c);
   c.save();
@@ -46,13 +46,12 @@ export function ambulance(c: CanvasRenderingContext2D, clock: number, p: ReturnT
   for (let i = 0; i < 4; i++) box(-18 + i, 10 + i, 1, 8 - i * 2, '#ffd580');
   c.save();
   c.translate(p.x, p.y);
-  roadVehicle(c, 10, Math.PI, p.x, !p.moving);
+  serviceVehicle(c, {model:10,angle:Math.PI,braking:!p.moving,parked:!p.moving}, p.x, clock, night, light);
   if (p.hatch) {
     box(11, -6, 1, 7, ink);
     box(11, -6, 6 * p.hatch, 1, ice);
     box(11, 1, 5 * p.hatch, 1, '#bec6d6');
   }
-  if (p.moving) box(-6, -8, 2, 1.5, Math.sin(clock * 10) > 0 ? '#aef7ff' : '#ffc072');
   c.restore();
 
   if (p.visible) {

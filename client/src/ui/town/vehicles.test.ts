@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { streetTraffic, turnSignal } from './vehicles';
+import { serviceBeacon, vehicleFootprint, vehicleBearing, streetTraffic, turnSignal } from './vehicles';
 
 it('orders scheduled and ambient vehicles by depth in both directions without changing route positions', () => {
   const taxi = { x: 1900, y: 757, index: 88, angle: 0.5, model: 0, braking: false };
@@ -45,5 +45,20 @@ it('keeps projected headlights on the cached vehicle axis through both mirrored 
     const b=vehicleBearing(a);
     expect(Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))).toBeLessThanOrEqual(Math.PI/fleetArt.headings+1e-8);
     expect(Math.sin(b*fleetArt.headings)).toBeCloseTo(0);
+  }
+});
+
+it('matches service bay dimensions and keeps both flashers on the turning roof bar', () => {
+  expect(vehicleFootprint(2,false)).toEqual({length:19.5,width:8});
+  for (const model of [6,10]) {
+    expect(vehicleFootprint(model,false)).toEqual({length:24,width:8.5});
+    for (let i=0;i<64;i++) {
+      const angle=i*Math.PI/32, heading=vehicleBearing(angle);
+      const left=serviceBeacon(model,angle,-1), right=serviceBeacon(model,angle,1);
+      const along=(model===6 ? 21.5 : 19)/4;
+      expect((left.x+right.x)/2).toBeCloseTo(along*Math.cos(heading));
+      expect((left.y+right.y)/2).toBeCloseTo(along*Math.sin(heading)*.86-9*.68);
+      expect(Math.hypot(left.x-right.x,(left.y-right.y)/.86)).toBeCloseTo(3);
+    }
   }
 });

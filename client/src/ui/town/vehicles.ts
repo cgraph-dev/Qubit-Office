@@ -132,10 +132,10 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
     van = k === 3 || k === 6 || medical,
     taxi = k === 0;
   // Keep the smaller parked and service vehicles aligned to their own bays.
-  const dimensions = fleetDimensions(k);
-  const a = city ? dimensions.length / (2 * modelScale(k)) :
-    bus || limo ? 55 : van ? 48 : k === 4 ? 33 : 39;
-  const b = city ? dimensions.width / (2 * modelScale(k)) : bus ? 18 : van ? 17 : 16;
+  const dimensions = vehicleFootprint(k, city);
+  const scale = city ? modelScale(k) : .25;
+  const a = dimensions.length / (2 * scale);
+  const b = dimensions.width / (2 * scale);
   const body = paints[k];
   const front = step > 0;
   const e = front ? 1 : -1;
@@ -524,26 +524,42 @@ export function paintVehicle(c: C, v: StreetVehicle|Rider, night=0, light?:Retur
   c.translate(v.x, v.y);
   const scale=2*(v.scale??1);
   c.scale(scale,scale);
+  paintBody(c,v,(v.distance ?? v.index)/2,night,light,true);
+  c.restore();
+}
+
+export function vehicleFootprint(model:number, city:boolean) {
+  if (city) return fleetDimensions(model);
+  const van = model === 3 || model === 6 || model === 10;
+  return {
+    length: (model === 5 || model === 9 ? 55 : van ? 48 : model === 4 ? 33 : 39) / 2,
+    width: (model === 5 ? 18 : van ? 17 : 16) / 2,
+  };
+}
+
+type Body = Pick<StreetVehicle, 'angle'|'model'|'braking'|'parked'|'signal'|'bus'>;
+type Lighting = ReturnType<typeof fleetLight>;
+
+function paintBody(c:C,v:Body,phase:number,night:number,light:Lighting|undefined,city:boolean) {
   const angle=vehicleBearing(v.angle);
-  const vehicle=fleetDimensions(v.model);
+  const vehicle=vehicleFootprint(v.model,city);
   const reach=vehicle.length/2,beam=vehicle.width/2;
   c.save();
   const power=light?.power??1-night;
   c.translate((light?.dx??2)*power,1+power);
   c.scale(1,.86);c.rotate(angle);
   c.fillStyle='#111730';
-  c.globalAlpha=.19+.26*power;
+  c.globalAlpha*=.19+.26*power;
   c.beginPath();c.roundRect(-reach-1,-beam-1,2*reach+2,2*beam+2,3);c.fill();
   c.restore();
-  const phase=(v.distance ?? v.index)/2;
   if(light?.wet){
     c.save();
     const depth=.86*(Math.abs(Math.sin(angle))*reach+Math.abs(Math.cos(angle))*beam);
     // Anchor the inverted body at the nearest tyre. Compress the image
     // inside parking bays so the reflection stops before the next aisle.
-    const stretch=v.parked ? .19 : .35;
-    c.translate(0,depth*(1+stretch));c.scale(1,-stretch);c.globalAlpha=.23;
-    roadVehicle(c,v.model,v.angle,phase,v.braking,true,v.signal,v.bus?.seats);
+    const stretch=!city || v.parked ? .19 : .35;
+    c.translate(0,depth*(1+stretch));c.scale(1,-stretch);c.globalAlpha*=.23;
+    roadVehicle(c,v.model,v.angle,phase,v.braking,city,v.signal,v.bus?.seats);
     c.restore();
   }
   if(!v.parked&&night>.02){
@@ -553,11 +569,14 @@ export function paintVehicle(c: C, v: StreetVehicle|Rider, night=0, light?:Retur
 
     c.translate(reach-1,0);
     c.globalCompositeOperation='screen';
-    c.globalAlpha=night;
+    c.globalAlpha*=night;
     for(const side of [-1,1]){
       c.save();
       c.translate(0,side * vehicle.width * .34);
+      c.save();
+      if (!city) c.scale(.55,.65);
       headlights(c);
+      c.restore();
       c.fillStyle='#fff7bd70';c.fillRect(1,-.6,light?.wet?14:5,1.2);
       c.fillStyle=v.braking?'#ff3e47bd':'#f53a5040';
       c.fillRect(-2*reach-5,-.75,6,1.5);
@@ -567,6 +586,38 @@ export function paintVehicle(c: C, v: StreetVehicle|Rider, night=0, light?:Retur
     }
     c.restore();
   }
-  roadVehicle(c, v.model, v.angle, phase, v.braking, true, v.signal, v.bus?.seats);
+  roadVehicle(c, v.model, v.angle, phase, v.braking, city, v.signal, v.bus?.seats);
+}
+
+// Project both halves of the roof bar in the cached sprite's pre-mirror space.
+export function serviceBeacon(model:number, angle:number, side:number) {
+  const theta = spriteStep(angle) * Math.PI / (2 * bearings);
+  const along = model === 6 ? 21.5 : 19;
+  const across = 6 * side;
+  return {
+    x: (along*Math.cos(theta) - across*Math.sin(theta)) * (Math.cos(angle)<0 ? -.25 : .25),
+    y: ((along*Math.sin(theta) + across*Math.cos(theta))*.86 - 36*.68)*.25,
+  };
+}
+
+export function serviceVehicle(c:C, v:Body, phase:number, t:number, night:number, light?:Lighting) {
+  paintBody(c,v,phase,night,light,false);
+  if (v.parked || (v.model !== 6 && v.model !== 10)) return;
+  const side = Math.sin(t*17)>0 ? 1 : -1;
+  const {x,y} = serviceBeacon(v.model,v.angle,side);
+  const hue = side<0 ? 'ice' : v.model===6 ? 'amber' : 'rose';
+  c.save();
+  c.globalCompositeOperation='screen';
+  lamp(c,x,y,5+night*4,.55+night*.45,hue);
+  c.fillStyle=side<0?'#abfaff':v.model===6?'#ffcf55':'#ff7167';
+  c.fillRect(x-1,y-.65,2,1.3);
+  if (light?.wet) {
+    const roadY = y + 36*.68*.25 + 4;
+    c.globalAlpha *= .27+.45*night;
+    for (let i=0;i<4;i++) {
+      c.fillRect(x-2+i*.4,roadY+i*1.3,4-i,.7);
+      c.globalAlpha *= .74;
+    }
+  }
   c.restore();
 }

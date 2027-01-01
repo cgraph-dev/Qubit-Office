@@ -118,7 +118,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         town.prepareLights(c); city.ground(c,time,[0,0,seats],night); landings(c,night,sky==="rain",time,false);
         town.paintStreetOptics(c,groundPasses,hour,time);const sunlight=town.fleetLight(hour);
         match.paint(c,time,match===arenaGame?new Map():new Map([['guest',{id:'guest',name:'Guest',seed:782}]]),new Map(),1,undefined,undefined,undefined,night);
-        lightStreets(c,night,"fixtures",sky==="rain",time); town.dispatch(c,time,false,undefined,true);
+        lightStreets(c,night,"fixtures",sky==="rain",time); town.dispatch(c,time,false,undefined,true,night,sunlight);
         for(const id of ['farm','garden','park','court','pool','football','beach','marina','pingpong']){
           const m=c.getTransform();
           if(!town.visibleActivity(lots[id],m.e,m.f,m.a,m.d,canvas.width,canvas.height))continue;
@@ -170,7 +170,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         }
         while(i<cars.length)town.paintVehicle(c,cars[i++],night,sunlight);
         while(birds.length) birds.shift().paint(); town.shoreFlock(c,time,false);town.flights(c,time,night);town.trailGate(c,time,night,true);
-        town.dispatch(c,time,true,undefined,true);
+        town.dispatch(c,time,true,undefined,true,night,sunlight);
         town.flurries(c,time);
         lightCity(c,'auto',ambient,time,null,true,mask,cutouts);
         town.sky(c,time,width,height);
@@ -419,6 +419,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           ['upperForestJoin',2038,-1016,1.66],['lowerForestJoin',2016,-561,1.65],['airportVerge',2564,-735,1.62],
           ['saddlePaving',2540,-468,2.4],['saddleFork',2456,-808,2.2],['saddleBend',2296,-492,1.3],
           ['inletDetail',2376,-71,2.7],
+          ['ambulanceLight',787,275,4],['fireRunLight',1288,700,3],
+          ['depotRunLight',248,632,3],['responseLight',1167,591,3],
           ['hospitalAccess',810,280,2.4],
           ['serviceMerge',1272,618,2.25],['prisonEntry',994,639,1.8],
           ['tvCorner',2216,220,1.58],['workshop',148,552,1.36],['fireHall',1216,644,1.62],
@@ -532,7 +534,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         }
         for(const [name,x,y,z] of views){
           if(selectedViews.length && !selectedViews.includes(name))continue;
-          for(const [label,hour,t] of [['day',12,1],['night',22,4]]){
+          for(const [label,hour,defaultTime] of [['day',12,1],['night',22,4]]){
+            const t=({ambulanceLight:1.55,fireRunLight:4,depotRunLight:3.75,responseLight:13.6})[name]??defaultTime;
             if(name.endsWith('Parking')||name==='airportWest'||name==='cityCourt')city.parking.advance(3,[]);
             c.reset();paint(x,y,t,'none',hour,z);
             frames[name+'-'+label]=canvas.toDataURL();

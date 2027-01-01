@@ -1,3 +1,4 @@
+import { fleetLight } from './vehicles';
 import type { StreetExtent } from './streetVisibility';
 import type { Occluder } from './trackedWalker';
 import { deckSlope } from '../../art/town/deckSlope';
@@ -176,7 +177,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     reveal: rise && !['tower','tech','police'].includes(id) ? p => behindUpperFloors(id,cx,base,w,h,p)
       ? compact ??= frontage(id,cx,base,w,h,0) : undefined : undefined,
     y,
-    paint(c, t, openings, night = 0, drill = -1, visitors, _age, theme = "none", fireLift, bypass) {
+    paint(c, t, openings, night = 0, drill = -1, visitors, _age, theme = "none", fireLift, bypass, hour=12) {
       const m = c.getTransform();
       if (
         left * m.a + m.e > c.canvas.width ||
@@ -303,7 +304,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       if (drillPose) {
         c.save();
         c.translate(x, y);
-        ambulance(c, t, drillPose);
+        ambulance(c, t, drillPose, night, fleetLight(hour));
         c.restore();
       }
     },

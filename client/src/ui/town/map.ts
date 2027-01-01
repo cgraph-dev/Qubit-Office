@@ -2207,6 +2207,7 @@ export function cityMap(
     if (document.hidden || !due(now, quiet.checked ? 1000 / 300 : moving ? 12 : !map.hidden ? 30 : 1000 / 75, !moving && (dirty || !!previewUntil))) return;
     if (draw && map.classList.contains('camera-moving')) camera();
     const ambient = cityAmbient(ctx.prefs.daylight);
+    const vehicleLight=fleetLight(ambient.solar);
     const dt = Math.min(quiet.checked ? 0.35 : 0.25, Math.max(0, now - last) / 1000);
     last = now;
     inventory?.sync();
@@ -2322,7 +2323,7 @@ export function cityMap(
         c.restore();
       }
       lightStreets(c, ambient.night, 'fixtures', currentWeather() === 'rain', quiet.checked ? 0 : clock, lowFx);
-      dispatch(c, clock, false, incident,bypass);
+      dispatch(c, clock, false, incident,bypass,ambient.night,vehicleLight);
     }
     // Mark only the actual route returned by the pedestrian network.
     if (draw && me.route.length) {
@@ -2777,7 +2778,6 @@ export function cityMap(
       }
     }
     if(draw&&!classic)for(const p of waterCrew(clock))if(regular.outdoor.has(p.id))activeFeet.set(p.id,p);
-    const vehicleLight=fleetLight(ambient.solar);
     const traffic = draw && passingCars ? streetTraffic(passingCars(), scheduled, {
       left: -ox / scale, top: -oy / groundY,
       right: (canvas.width - ox) / scale, bottom: (canvas.height - oy) / groundY,
@@ -3576,7 +3576,7 @@ export function cityMap(
     if (!classic && ox+264*scale>0 && ox+180*scale<canvas.width &&
         oy+358*groundY>0 && oy+300*groundY<canvas.height)
       trailGate(c, clock, ambient.night, true);
-    if (!classic) dispatch(c, clock, true, incident,bypass);
+    if (!classic) dispatch(c, clock, true, incident,bypass,ambient.night,vehicleLight);
     if (!classic && !lowFx) cityEffects(c, clock, quiet.checked);
     if (!classic) {
       shoreFlock(c, clock, false);
