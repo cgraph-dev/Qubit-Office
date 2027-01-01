@@ -2520,3 +2520,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Eye and fringe pass
 - 30433fdf revises the 40 eye patterns and default eye, keeps the inner lower corner clear and changes the two reported hair and facial hair combinations. Compared scripts/face-sheet.ts --expressions at native scale and enlarged. Checked the walking profile in the editor. Local evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioEyes (base-pair.png, after-pair.png, native.png, afterwalk.png).
 - Fixed duplicate eye artwork and a shared front glasses outline found by tests. The final focused rerun passed 100 art and gear tests. The other three files passed 26 tests in the batch. Type checks, client build and 11,460 frames via scripts/check-outfit-pairs.ts passed. Some options remain difficult to distinguish in small profile thumbnails. No release matrix.
+
+### Eye comparisons and model rotation
+- bfa0c8ce pairs the equipped portrait with a fixed front eye sample without accessories. The angle selector turns the model too. When rotating the model away, facial options use Detail because the eyes are hidden.
+- Checked the local Chrome editor at 1280×840 and 390×844. No horizontal overflow in either gallery. The phone dialog still scrolls vertically. Local captures in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioGallery (afterleft.png, aftermobile.png, afterdetail.png).
+- All 127 focused tests passed, including distinct strips for all 41 eye styles with and without sunglasses. Type checks and client build passed. No full release matrix.
