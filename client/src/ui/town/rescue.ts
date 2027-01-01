@@ -1,8 +1,10 @@
+import { lamp } from '../../art/town/lamp';
+import { surfaceLight } from '../../art/town/surfaceLight';
 import { civicFootprint } from './blockDepth';
 import { tools } from '../../world/render/drawingTools';
 import { shoreActivity } from './expansion';
 import { scenePerson } from './scenePeople';
-import { downwash } from './airEffects';
+import { downwash, noseSocket, searchLight, rotorShade } from './airEffects';
 import { frontageWidth, groundPitch } from '../../art/town/projection';
 
 type Sites = { hospital: readonly number[]; beach: readonly number[] };
@@ -52,7 +54,7 @@ function oval(c: C, x: number, y: number, w: number, h: number, color: string) {
   c.fill();
 }
 
-function airframe(c: C, flight: ReturnType<typeof rescueFlight>) {
+function airframe(c: C, flight: ReturnType<typeof rescueFlight>,night:number) {
   const { t, rotor, cruise, spin, unloading, beach } = flight;
   const { box } = tools(c);
   const panel = (color: string, ...pts: number[]) => {
@@ -110,6 +112,8 @@ function airframe(c: C, flight: ReturnType<typeof rescueFlight>) {
   box(20, -14, 4, 3, '#fff269');
   box(-13, -35, 4, 3, rotor && t % 1 < 0.2 ? '#ffeb91' : red);
 
+  lamp(c,22,-12.5,12,night*.8,'ice');
+  lamp(c,-11,-33.5,12,night*rotor*(t%1<.2?1:.32),'rose');
   // The spinning disc stays level across the turn. Keep a crisp yellow tip.
   oval(c, 0, -38, 45, 5, 'rgba(207,239,254,' + rotor * 0.27 + ')');
   const angle = spin * Math.PI * 4;
@@ -123,7 +127,7 @@ function airframe(c: C, flight: ReturnType<typeof rescueFlight>) {
   c.restore();
 }
 
-export function rescue(c: C, clock: number, sites: Sites) {
+export function rescue(c: C, clock: number, sites: Sites,night=0,sun=surfaceLight(12)) {
   const flight = rescueFlight(clock, sites);
   const { t, x, y, targetX, targetY, altitude, cable, unloading, beach } = flight;
   const patient = beach ? 'swimmer' : 'climber';
@@ -145,17 +149,12 @@ export function rescue(c: C, clock: number, sites: Sites) {
   }
   if (visible(x, y)) {
     const { shadow } = flight;
-    oval(c, shadow.x, shadow.y, 23, 6, 'rgba(17,35,69,' + shadow.alpha + ')');
+    rotorShade(c,x,y,altitude,flight.spin*Math.PI*4,45,sun,shadow.alpha);
     downwash(c, x, y, t, smooth(t - 10) * smooth(19 - t), beach ? '#ffe4a3' : '#f1fbff');
     c.translate(x, y - altitude);
     if (t >= 11 && t < 18) {
-      c.beginPath();
-      c.moveTo(20, -12);
-      c.lineTo(-22, altitude);
-      c.lineTo(24, altitude);
-      c.fillStyle = '#fff4aa36';
-      c.fill();
-      oval(c, 1, altitude, 23, 5, '#ffefac50');
+      const face=t>17.5?-1:1;
+      searchLight(c,noseSocket(face,flight.cruise*.075,22),0,altitude,night);
       const feet = -6 + (altitude + 6) * cable;
       c.fillStyle = ink;
       c.fillRect(-1, -20, 2, Math.max(0, feet + 5));
@@ -169,7 +168,7 @@ export function rescue(c: C, clock: number, sites: Sites) {
         c.restore();
       }
     }
-    airframe(c, flight);
+    airframe(c, flight,night);
     if (t >= 27 && t < 31) {
       c.globalAlpha *= smooth((t - 27) * 3) * smooth(31 - t);
       c.translate(-55 * unloading, 5);

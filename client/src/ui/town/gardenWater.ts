@@ -1,3 +1,4 @@
+import { surfaceLight } from '../../art/town/surfaceLight';
 import {marinaSeats,seatPose,type MarinaSeat} from './marinaResidents';
 import { model, sailings, vessel, vesselWater } from './harborFleet';
 import {deckhand,rentalPair,rescueFlash} from './marinaCrew';
@@ -185,7 +186,7 @@ export function waterFeatures():StreetLayer[]{
   }
   const launch = sailings.find(({kind})=>kind==='launch')!;
   const launchScale=.38;
-  function drawLaunch(g:C,t:number,night:number,lightPass=false){
+  function drawLaunch(g:C,t:number,night:number,lightPass=false,hour=12){
     const {x,y,heading}=marinaLaunch(t);
     const m=g.getTransform();
     if ((x+52)*2*m.a+m.e<0 || (x-52)*2*m.a+m.e>g.canvas.width ||
@@ -217,7 +218,7 @@ export function waterFeatures():StreetLayer[]{
     g.translate(x,y);
     g.scale(launchScale,launchScale);
     if(!lightPass){
-      vesselWater(g,launch,heading,t,night,1);
+      vesselWater(g,launch,heading,t,night,1,surfaceLight(hour));
       vessel(g,launch,heading,t,night);
     }else{
       const at=model(heading);
@@ -228,7 +229,7 @@ export function waterFeatures():StreetLayer[]{
     }
     g.restore();
   }
-  layers.push({y:fairway[1]*2,paint:(g,t,_doors,night=0)=>drawLaunch(g,t,night),
+  layers.push({y:fairway[1]*2,paint:(g,t,_doors,night=0,_drill,_visitors,_age,_theme,_lift,_bypass,hour)=>drawLaunch(g,t,night,false,hour),
     glow:(g,t,n)=>{if(n>0)drawLaunch(g,t,n,true);}});
 
   // Small lateral marks pick out the passage under the bridges.

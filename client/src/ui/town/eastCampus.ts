@@ -1,3 +1,4 @@
+import { surfaceLight } from '../../art/town/surfaceLight';
 import { lamp } from '../../art/town/lamp';
 import { capeLookout, channelSpan } from './stadiumPlan';
 import { deckRadius, deckLandings, deckBounds } from './deckProfile';
@@ -299,6 +300,13 @@ function arenaVerge(c:C){
   c.restore();
 }
 
+const aprons=[[2740,386],[3236,588]] as const;
+export const northStands=aprons.flatMap(([x,w])=>{
+  const centres:number[]=[];
+  for(let j=x+60;j<x+w-50;j+=130)centres.push(j);
+  return centres;
+});
+
 function airfield(c:C){
   const {box}=tools(c);
   c.save();
@@ -306,22 +314,31 @@ function airfield(c:C){
   const links=new Path2D(airside);
   c.lineWidth=34;c.strokeStyle=asphalt(c);c.stroke(links);
   c.strokeStyle='#e7ae54';c.lineWidth=1.6;c.stroke(links);
-  for(const [x,w] of [[2740,386],[3236,588]]){
+  for(const [x,w] of aprons){
     c.fillStyle=asphalt(c);c.fillRect(x,-395,w,146);
     for(let j=x+60;j<x+w-50;j+=130){
       c.strokeStyle='#e3b958';c.lineWidth=1.5;c.strokeRect(j-50,-379,100,111);
       box(j,-279,1,25,white);
-      jet(c,j,-323,-Math.PI/2,1.36,0);
+
     }
   }
   // The compact field shares one stand row and one transfer lane.
   c.font='bold 8px sans-serif';c.textAlign='center';
-  let stand=0;
-  for(const [x,w] of [[2740,386],[3236,588]]){
-    for(let j=x+60;j<x+w-50;j+=130){
-      box(j-47,-372,24,12,ink);c.fillStyle='#ffde89';
-      c.fillText('B'+(++stand),j-35,-363);
-      box(j-1,-254,2,30,'#e7ae54');
+  for(const [index,j] of northStands.entries()){
+    box(j-47,-372,24,12,ink);c.fillStyle='#ffde89';
+    c.fillText('B'+(index+1),j-35,-363);
+    box(j-1,-254,2,30,'#e7ae54');
+    // Keep service carts and wheel stops inside the marked stand.
+    for(const d of [-1,1]){
+      box(j+d*14-3,-324,6,2,'#192a42');
+      box(j+d*14-2,-324,4,1,'#ffc45c');
+    }
+    const u=j+34;
+    for(let i=0;i<2;i++){
+      const v=-296+i*12;
+      box(u-1,v+2,11,10,'#192a425e');
+      box(u,v,9,10,ink);box(u+1,v+1,7,8,'#afc7d8');
+      box(u+1,v+1,7,2,'#fff2c9');box(u+2,v+5,5,2,'#d78445');
     }
   }
   box(2680,-226,1208,2,'#e7ae54');
@@ -335,6 +352,11 @@ function airfield(c:C){
   for(let u=2670;u<3930;u+=42)box(u,-439,23,2,white);
   c.font='bold 17px sans-serif';c.fillStyle=white;c.textAlign='center';
   c.fillText('09L',2638,-432);c.fillText('27R',3930,-432);
+  for(const x of taxiways){
+    box(x-17,-412,34,8,'#4d596c');
+    for(let i=0;i<5;i++)box(x-.75,-434+i*6,1.5,3.8,'#e7ae54');
+    for(const d of [-1,1])box(x+16*d,-412,1,7,white);
+  }
   c.restore();
 }
 
@@ -657,7 +679,44 @@ function lakePark(c:C){
   c.restore();
 }
 
+// Same transform as the cached paint and markings. Keep the aircraft
+// live so the apron can change with weather without rebuilding land tiles.
+function apronLife(c:C,t:number,night:number,hour:number){
+  const view=c.getTransform();
+  if(view.f+airfieldTop*view.d>c.canvas.height||view.f+terminalY*view.d<0||
+    view.e+(terminalGate-terminalSpan/2)*view.a>c.canvas.width||
+    view.e+(terminalGate+terminalSpan/2)*view.a<0)return;
+  const sun=surfaceLight(hour);
+  c.save();
+  c.translate(terminalGate,terminalY);c.scale(airfieldScale,airfieldScale);
+  c.translate(-terminalGate,runwayShift-16);
+  const m=c.getTransform();
+  for(const j of northStands){
+    if(m.e+(j+60)*m.a<0||m.e+(j-60)*m.a>c.canvas.width)continue;
+    jet(c,j,-323,-Math.PI/2,1.36,0,-1,t,night,sun,true);
+  }
+  if(night>.01){
+    c.globalCompositeOperation='screen';
+    const mark=(x:number,y:number,d:number)=>{
+      if(x*m.a+m.e<-18||x*m.a+m.e>c.canvas.width+18)return;
+      lamp(c,x,y,9,night*.78,'ice');
+      if(!sun.wet)return;
+      c.save();c.fillStyle='#99e7ff';
+      for(let j=0;j<6;j++){
+        c.globalAlpha=night*(6-j)*.092;
+        c.fillRect(x-2+Math.sin(j*3+x+t*4),y+d*(2+j*1.6),4-j*.4,1);
+      }
+      c.restore();
+    };
+    for(let u=2592;u<3980;u+=28)for(const d of [-1,1])mark(u+2.5,-438+d*30,-d);
+    for(const x of taxiways)for(let y=-393;y<taxiEnd;y+=24)
+      if(Math.abs(y+225)>18)for(const d of [-1,1])mark(x+15*d,y,1);
+  }
+  c.restore();
+}
+
 export function raceDay(c:C,t:number,night:number,outdoor?:ReadonlySet<string>,hour=12){
+  apronLife(c,t,night,hour);
   channelLights(c,t,night);
   stadiumLife(c,t,night);
   tennisLife(c,t,night,outdoor,hour);

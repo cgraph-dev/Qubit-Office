@@ -1,8 +1,10 @@
+import { lamp } from '../../art/town/lamp';
+import { surfaceLight } from '../../art/town/surfaceLight';
 import { civicFootprint } from './blockDepth';
 import { patrolPadRise } from './districtRoofs';
 import { tools } from '../../world/render/drawingTools';
 import { scenePerson } from './scenePeople';
-import { downwash } from './airEffects';
+import { downwash, noseSocket, searchLight, rotorShade } from './airEffects';
 import { setback } from '../../art/town/forecourt';
 import { frontageWidth, groundPitch } from '../../art/town/projection';
 
@@ -78,7 +80,7 @@ function oval(c: C, x: number, y: number, w: number, h: number, color: string) {
   c.fill();
 }
 
-function helicopter(c: C, f: ReturnType<typeof policeFlight>) {
+function helicopter(c: C, f: ReturnType<typeof policeFlight>,night:number) {
   const { box } = tools(c);
   const panel = (col: string, ...points: number[]) => {
     c.beginPath();
@@ -139,6 +141,8 @@ function helicopter(c: C, f: ReturnType<typeof policeFlight>) {
   panel(gold, u + 4, -17, u + 12, -17, u + 11, -11, u + 8, -9, u + 5, -11);
   box(22, -14, 4, 3, '#fff2a1');
   box(0, -36, 6, 3, f.rotor && f.t % 1 < 0.5 ? '#ff6369' : '#59cdff');
+  lamp(c,24,-12.5,12,night*.78,'ice');
+  lamp(c,3,-34.5,11,night*f.rotor,f.t%1<.5?'rose':'ice');
   oval(c, 0, -39, 50, 5, 'rgba(188,233,255,' + f.rotor * 0.3 + ')');
   for (const phase of [0, Math.PI / 2]) {
     const a = f.spin * Math.PI * 3 + phase;
@@ -171,7 +175,7 @@ function walker(c: C, x: number, y: number, officer: boolean, t: number, alpha: 
   c.restore();
 }
 
-export function policePatrol(c: C, clock: number, sites: Sites, roof: number, padHidden=false) {
+export function policePatrol(c: C, clock: number, sites: Sites, roof: number, padHidden=false,night=0,sun=surfaceLight(12)) {
   const f = policeFlight(clock, sites, roof);
   const { t, x, y, altitude } = f;
   // A tracked walker can temporarily collapse the upper storeys.
@@ -188,20 +192,16 @@ export function policePatrol(c: C, clock: number, sites: Sites, roof: number, pa
   c.save();
   c.scale(1, 1 / groundPitch);
   if (visible(x, y)) {
-    oval(c, x + altitude * 0.15, y, 29, 5, '#11203366');
+    rotorShade(c,x,y,altitude,f.spin*Math.PI*3,49,sun,.48-altitude*.002);
     downwash(c, x, y, t, ease(t - 18) * ease(27 - t), '#e4d7b1');
     if (t > 16 && t < 20) {
-      c.fillStyle = '#ffee9944';
-      c.beginPath();
-      c.moveTo(x + 19, y - altitude - 12);
-      c.lineTo(runnerX - 18, runnerY);
-      c.lineTo(runnerX + 18, runnerY);
-      c.fill();
-      oval(c, runnerX, runnerY, 18, 5, '#fff29166');
+      const face=-Math.cos(f.turn*Math.PI);
+      const socket=noseSocket(face<0?-1:1,f.bankAngle*face,24);
+      searchLight(c,{x:x+socket.x,y:y-altitude+socket.y},runnerX,runnerY,night);
     }
     c.save();
     c.translate(x, y - altitude);
-    helicopter(c, f);
+    helicopter(c, f,night);
     c.restore();
   }
   if (f.bank && visible(f.bankX, f.bankY)) {

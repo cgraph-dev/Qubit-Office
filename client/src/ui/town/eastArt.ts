@@ -244,6 +244,14 @@ function terminal(c: C) {
     box(x, 50, 2, 19, '#e0eddf');
     box(x + 3, 50, 1, 19, '#e06150');
   }
+  // Join the stands to the runway before painting the lead-in curves.
+  // Leave the terminal roof and service road in front of this pavement.
+  box(179,49,264,22,'#697380');
+  for(let x=179;x<443;x+=11)box(x,49,.32,22,'#45576a');
+  for(const y of [59,69])box(179,y,264,.36,'#45576a');
+  box(179,69,264,1,ivory);
+  box(243,45,138,4,'#54596c');
+  for(const x of [243,380])box(x,45,1,4,'#f8ce68');
   // Three stands face the runway, connected by a striped service lane.
   for (let i = 0; i < 3; i++) {
     const u = 213 + 98 * i;

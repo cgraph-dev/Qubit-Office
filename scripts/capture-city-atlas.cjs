@@ -29,8 +29,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {labPlatform,hallPlatform} from './commercialPlan';
     export {venueStop} from './entertainmentBlock';
     export {roadTransit,shelters} from './transit';
-    export {policePatrol} from './policeFlight';
-    export {rescue} from './rescue';
+    export {policePatrol,policeFlight} from './policeFlight';
+    export {rescue,rescueFlight} from './rescue';
     export {wayfinder} from './wayfinder';
     export {beachSand,pierOutline,duneShades,lookoutSeats} from './southBeachPlan';
     export {spans} from './tideGates';
@@ -59,7 +59,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {groundPitch} from '../../art/town/projection';
     export {fleetLight,streetTraffic,paintVehicle} from './vehicles';
     export {sky} from './sky';
-    export {fly} from '../../art/town/flight';
+    export {surfaceLight} from '../../art/town/surfaceLight';
+    export {fly,flight} from '../../art/town/flight';
     export {streetProp} from './streetProps';
     export {flurries} from './highlands';
     export {streetLighting} from './nightNetwork';
@@ -117,7 +118,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         c.save();
         const riders=trips.filter(j=>town.journeyPhase(j,time)==='riding');
         const seats=riders.reduce((mask,j)=>mask|(1<<j.seat),0);
-        town.prepareLights(c); city.ground(c,time,[0,0,seats],night); landings(c,night,sky==="rain",time,false);
+        const sun=town.surfaceLight(hour);
+        town.prepareLights(c); city.ground(c,time,[0,0,seats],night,undefined,sun); landings(c,night,sky==="rain",time,false);
         town.paintStreetOptics(c,groundPasses,hour,time);const sunlight=town.fleetLight(hour);
         match.paint(c,time,match===arenaGame?new Map():new Map([['guest',{id:'guest',name:'Guest',seed:782}]]),new Map(),1,undefined,undefined,undefined,night,undefined,hour);
         lightStreets(c,night,"fixtures",sky==="rain",time); town.dispatch(c,time,false,undefined,true,night,sunlight);
@@ -176,11 +178,11 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         town.flurries(c,time);
         lightCity(c,'auto',ambient,time,null,true,mask,cutouts);
         town.sky(c,time,width,height);
-        if(civic||services){
-          town.policePatrol(c,time,lots,town.policeHeight);
-          town.rescue(c,time,lots);
+        if(civic||services||selectedViews.some(id=>/PadLight|PickupLight/.test(id))){
+          town.policePatrol(c,time,lots,town.policeHeight,false,night,sun);
+          town.rescue(c,time,lots,night,sun);
         }
-        town.fly(c,time,lots.airport,width,night);
+        town.fly(c,time,lots.airport,width,night,undefined,sun);
         town.weather(c,sky,time,false);
         c.restore();
       }
@@ -513,6 +515,39 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           for(const [x,y] of [[5200,1690],[5270,1616],[5970,642]])
             if(probe.isPointInPath(sand,x,y)||probe.isPointInPath(pier,x,y))throw Error('Beach extends into open water');
         }
+        const airTimes={northApronLight:1,eastApronLight:2,northTaxiLight:3,soundHullLight:0,
+          riverBoatLight:town.launchTime(2396,352)};
+        views.push(['northApronLight',2916,-1228,2.7],['eastApronLight',3590,-1228,1.3],
+          ['northTaxiLight',3205,-1308,2],['soundHullLight',3343,1272,3.8],['riverBoatLight',2396,352,4]);
+        for(const [name,time,isRescue] of [['medicalPadLight',1,true],['patrolPadLight',1,false],
+          ['bankPickupLight',17.6,false],['sandPickupLight',46,true]]){
+          const pose=isRescue?town.rescueFlight(time,lots):town.policeFlight(time,lots,town.policeHeight);
+          airTimes[name]=time;
+          views.push([name,pose.x/2,(pose.y-pose.altitude/2-20)/(2*town.groundPitch),3.1]);
+        }
+        for(const kind of ['ferry','tug']){
+          const route=town.sailings.find(r=>r.kind===kind);
+          const time=route.period*1.24-route.offset;
+          const {x,y}=town.sailingAt(route,time);
+          airTimes[kind+'Light']=time;views.push([kind+'Light',x,y-14,4]);
+        }
+        if(selectedViews.some(name=>['touchdownLight','gateJetLight','gateExitLight','gateArrivalLight'].includes(name))){
+          const [cx,,span]=lots.airport;
+          const middle=((cx-span/2)/(span/544)+192)/96;
+          for(let t=middle;t<180;t+=.1){
+            const pose=town.flight(t,lots.airport,width);
+            if(t!==middle && pose.serviceTime<2)continue;
+            const name=t===middle?'touchdownLight':'gateJetLight';
+            airTimes[name]=t;views.push([name,pose.x/2,pose.y/2,1.65]);
+            if(t!==middle){
+              for(const [key,dt] of [['gateArrivalLight',-3.1],['gateExitLight',5.9]]){
+                airTimes[key]=t+dt;
+                views.push([key,pose.x/2,pose.y/2,1.45]);
+              }
+              break;
+            }
+          }
+        }
         const pickups=views.filter(([name])=>selectedViews.includes(name)&&
           ['lakeAxis','lakeCourtWest','lakeCourtEast','westParking','eastParking','peakParking','cityCourt','airportWest','studioParking','clubParking'].includes(name));
         if(pickups.length){
@@ -544,7 +579,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         for(const [name,x,y,z] of views){
           if(selectedViews.length && !selectedViews.includes(name))continue;
           for(const [label,hour,defaultTime] of [['day',12,1],['night',22,4]]){
-            const t=({ambulanceLight:1.55,fireRunLight:4,depotRunLight:3.75,responseLight:13.6})[name]??defaultTime;
+            const t=airTimes[name]??({ambulanceLight:1.55,fireRunLight:4,depotRunLight:3.75,responseLight:13.6})[name]??defaultTime;
             if(name.endsWith('Parking')||name==='airportWest'||name==='cityCourt')city.parking.advance(3,[]);
             c.reset();paint(x,y,t,'none',hour,z);
             frames[name+'-'+label]=canvas.toDataURL();

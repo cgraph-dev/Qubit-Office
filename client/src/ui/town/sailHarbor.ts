@@ -1,3 +1,4 @@
+import { surfaceLight } from '../../art/town/surfaceLight';
 import {track} from './streetTrack';
 import {trailLantern,floweringBack,marker,seatMarkers,seatScale,seatWalk} from './benchVerge';
 import { beaconShoals, clubShoals } from './gardenCoast';
@@ -413,7 +414,7 @@ function openWater(){
 }
 
 // Each slip keeps its livery through the voyage, including the return turn.
-export function sailHarborLife(c:C,t:number,night:number,active?:ReadonlySet<string>){
+export function sailHarborLife(c:C,t:number,night:number,active?:ReadonlySet<string>,sun=surfaceLight(12)){
   const {box}=tools(c);
   // Broken reflections in the sheltered water between slips. Leave
   // the dock approaches alone where the deck runs over dry ground.
@@ -495,7 +496,7 @@ export function sailHarborLife(c:C,t:number,night:number,active?:ReadonlySet<str
     }
     c.globalAlpha=1;
     c.translate(boat.x,level);
-    vesselWater(c,soundFleet[index].route,angle,t,night,scale);
+    vesselWater(c,soundFleet[index].route,angle,t,night,scale,sun);
     c.restore();
   }
   fleet.sort((a,b)=>a.level-b.level);

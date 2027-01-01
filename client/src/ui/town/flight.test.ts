@@ -51,3 +51,41 @@ for (const city of [harbor, classic]) {
     }
   });
 }
+
+it('keeps seven parked airframes inside their marked stands and clear of taxi lanes',async()=>{
+  const {northStands}=await import('./eastCampus');
+  const {taxiways}=await import('./terminalPlan');
+  expect(northStands).toHaveLength(7);
+  for(const [i,x] of northStands.entries()){
+    if(i)expect(x-northStands[i-1]).toBeGreaterThan(2*23*1.36);
+    for(const lane of taxiways)expect(Math.abs(x-lane)).toBeGreaterThan(17+23*1.36);
+  }
+});
+
+it('projects light in world space with weather attenuation and no sun after dark',async()=>{
+  const {surfaceLight}=await import('../../art/town/surfaceLight');
+  expect(surfaceLight(8,'').x).toBeGreaterThan(0);
+  expect(surfaceLight(16,'').x).toBeLessThan(0);
+  expect(surfaceLight(22,'').power).toBe(0);
+  expect(surfaceLight(12,'rain').wet).toBe(true);
+  expect(surfaceLight(12,'rain').power).toBeLessThan(surfaceLight(12,'').power);
+});
+
+it('attaches both search cones to the mirrored nose during banked turns',async()=>{
+  const {noseSocket}=await import('./airEffects');
+  for(const x of [22,24])for(const a of [-.08,0,.08]){
+    const left=noseSocket(-1,a,x),right=noseSocket(1,a,x);
+    expect(left.x).toBe(-right.x);
+    expect(left.y).toBe(right.y);
+    expect(Math.hypot(left.x,left.y)).toBeCloseTo(Math.hypot(x,12.5));
+  }
+});
+
+it('keeps the aircraft clear of the terminal crown and stand number at the stop',async()=>{
+  const {standMarker}=await import('./eastLots');
+  const airport=harbor.lots.airport;
+  const [,,width,height]=airport;
+  const p=Array.from({length:180},(_,i)=>flight(i,airport,harbor.width)).find(p=>p.serviceTime>=0)!;
+  expect(50+23*p.scale/(height/132)).toBeLessThan(63);
+  expect(311+35*p.scale/(width/544)).toBeLessThan(standMarker(1)-6);
+});

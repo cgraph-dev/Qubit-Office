@@ -1,3 +1,4 @@
+import { surfaceLight } from '../../art/town/surfaceLight';
 import {paintFleetResident} from './fleetResidents';
 import {forestGate} from './forestCamp';
 import {seatLighting} from './benchVerge';
@@ -867,13 +868,13 @@ function* buildHarbor() {
   let previous = '',
     cached = '';
   coastView.addEventListener('contextrestored', () => { cached = ''; });
-  const ground = (c: CanvasRenderingContext2D, t: number, passengers: number[] = [], night=0, crew?:ReadonlySet<string>) => {
+  const ground = (c: CanvasRenderingContext2D, t: number, passengers: number[] = [], night=0, crew?:ReadonlySet<string>,sun=surfaceLight(12)) => {
     c.save();
     c.imageSmoothingEnabled = true;
     c.save();
     c.scale(2, 2);
     water(c, t);
-    const paintHulls=harborFleet(c,t,night,paintFleetResident,crew);
+    const paintHulls=harborFleet(c,t,night,paintFleetResident,crew,sun);
 
     c.restore();
     const view = c.getTransform();
@@ -951,7 +952,7 @@ function* buildHarbor() {
 
     sea(c, t,crew,night);
     if(visible(2330,660,2490,1310))paintLifts(c,t,night);
-    if(visible(3220,1200,3964,1690))sailHarborLife(c,t,night,crew);
+    if(visible(3220,1200,3964,1690))sailHarborLife(c,t,night,crew,sun);
     if(visible(170,812,2840,1650))reserveLife(c,t,false,night);
     if (visible(springSite.x-14, springSite.y-18, springSite.x+14, springSite.y+18)) cascade(c, t);
     c.save();

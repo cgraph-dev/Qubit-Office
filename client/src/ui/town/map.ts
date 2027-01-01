@@ -1,3 +1,4 @@
+import { surfaceLight } from '../../art/town/surfaceLight';
 import {fleetIds,registerFleetResidents,underDeck} from './fleetResidents';
 import {yachtCrew,registerYachtResidents} from './yacht';
 import {soundFleet,registerSoundResidents} from './soundResidents';
@@ -2208,6 +2209,7 @@ export function cityMap(
     if (document.hidden || !due(now, quiet.checked ? 1000 / 300 : moving ? 12 : !map.hidden ? 30 : 1000 / 75, !moving && (dirty || !!previewUntil))) return;
     if (draw && map.classList.contains('camera-moving')) camera();
     const ambient = cityAmbient(ctx.prefs.daylight);
+    const sunlight=surfaceLight(ambient.solar);
     const vehicleLight=fleetLight(ambient.solar);
     const dt = Math.min(quiet.checked ? 0.35 : 0.25, Math.max(0, now - last) / 1000);
     last = now;
@@ -2289,7 +2291,7 @@ export function cityMap(
         manifests.set(trip.line, riders);
       }
       prepareLights(c);
-      terrain(c, clock, [lines.length, lines.length+1, throughTramLine].map(line => manifests.get(line)?.mask ?? 0), ambient.night,regular.outdoor);
+      terrain(c, clock, [lines.length, lines.length+1, throughTramLine].map(line => manifests.get(line)?.mask ?? 0), ambient.night,regular.outdoor,sunlight);
       if(groundPasses.length)paintStreetOptics(c,groundPasses,ambient.solar,quiet.checked || lowFx ? 0 : clock);
       lightLandings(c, ambient.night, currentWeather() === 'rain', quiet.checked ? 0 : clock, lowFx);
     }
@@ -3591,10 +3593,10 @@ export function cityMap(
     // Finish ground illumination before the airborne pass. Ground fixtures
     // must never screen-blend over an aircraft or its navigation lights.
     sky(c, clock, width, height);
-    if (!classic) policePatrol(c, quiet.checked ? 0 : clock, lots, bay.policeHeight, patrolPadHidden);
-    if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });
+    if (!classic) policePatrol(c, quiet.checked ? 0 : clock, lots, bay.policeHeight, patrolPadHidden,ambient.night,sunlight);
+    if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach },ambient.night,sunlight);
     // Airliners pass above the rescue and patrol helicopters.
-    fly(c, clock, lots.airport, width, ambient.night, airliner);
+    fly(c, clock, lots.airport, width, ambient.night, airliner,sunlight);
     seasonalSky(c,streetTheme,quiet.checked ? 0 : clock,lowFx,ambient.night);
     const skyMode=currentWeather();
     weather(c, skyMode, clock, quiet.checked, lowFx);
@@ -3680,7 +3682,7 @@ export function cityMap(
           const y = (canvas.height - extentH * fit * pitch) / 2 + top * fit * pitch;
           outer.save();
           outer.setTransform(fit, 0, 0, fit * pitch, x, y);
-          terrain(outer, clock, [], ambient.night,regular.outdoor);
+          terrain(outer, clock, [], ambient.night,regular.outdoor,sunlight);
           lightLandings(outer, ambient.night, false, 0, true);
           cityLight(outer, ctx.prefs.daylight, ambient);
           outer.restore();

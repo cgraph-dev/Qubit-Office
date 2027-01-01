@@ -1,3 +1,4 @@
+import { surfaceLight } from '../../art/town/surfaceLight';
 import {lamp} from '../../art/town/lamp';
 import {channelBuoys,marker} from './seaLife';
 import {fairway} from './harborChannel';
@@ -145,19 +146,32 @@ function painter(c: C, angle: number) {
 }
 
 // Paint in world axes so reflected lights ripple down the screen through turns.
-export function vesselWater(c:C,route:Hull,angle:number,t:number,night:number,scale:number){
+export function vesselWater(c:C,route:Hull,angle:number,t:number,night:number,scale:number,sun=surfaceLight(12)){
   c.save();
   const at=model(angle);
   // Broken reflections stay below the waterline. Navigation lights turn
   // with the hull and the central wake follows the previous stern samples.
-  c.globalAlpha=.27;
+  const height=route.kind==='ferry'?18:route.kind==='tug'?13:8;
+  const dx=height*scale*sun.x*sun.power,dy=height*scale*sun.y*sun.power;
+  c.globalAlpha=.21+.15*sun.power;
   c.fillStyle='#0c243d';
   c.beginPath();
   for(const [u,v] of outline){
     const [a,b]=at(u,v);
-    c.lineTo(a*scale+2,b*scale+3);
+    c.lineTo(a*scale+dx,b*scale+2+dy);
   }
   c.closePath();c.fill();
+  // The near rail catches short glints on the sun-facing side only.
+  if(sun.power>.03){
+    const litSide=Math.cos(angle)*sun.y-Math.sin(angle)*sun.x>0?-1:1;
+    c.fillStyle='#ccffff';
+    for(let i=0;i<11;i++){
+      const [u,v]=at(-20+i*3.6,litSide*9);
+      const wave=Math.cos(t*2.7+route.offset+i*1.7);
+      c.globalAlpha=sun.power*(.4+.32*wave);
+      c.fillRect((u-1)*scale,(v+wave)*scale,2.4*scale,.8*scale);
+    }
+  }
   // Reflect the coloured topsides in broken bands below the near rail.
   const side=Math.cos(angle)>=0?1:-1;
   for(let i=0;i<13;i++){
@@ -350,7 +364,7 @@ export function vessel(c: C, route: Hull, angle: number, t: number,night=0,
 
 export function harborFleet(c: C, t: number,night=0,
     pilot?:(c:C,index:number,p:ReturnType<typeof fleetPose>,time:number,active?:ReadonlySet<string>)=>void,
-    active?:ReadonlySet<string>) {
+    active?:ReadonlySet<string>,sun=surfaceLight(12)) {
   const view = c.getTransform();
   const boats=sailings.map((route,index)=>({route,index,...fleetPose(route,t)})).sort((a,b)=>a.y-b.y)
     .filter(({x,y})=> (x+115)*view.a+view.e>=0 && (x-115)*view.a+view.e<=c.canvas.width &&
@@ -373,7 +387,7 @@ export function harborFleet(c: C, t: number,night=0,
     c.globalAlpha = 1;
     c.save();
     c.translate(x,y);
-    vesselWater(c,route,angle,t,night,scale);
+    vesselWater(c,route,angle,t,night,scale,sun);
     c.restore();
   }
   // The opaque coast covers foam and reflections. Reuse these exact poses

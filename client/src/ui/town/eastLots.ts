@@ -177,7 +177,7 @@ export function terminalPlaza() {
 
 // Artwork-space panels, shared by the brush and the caption layout.
 export const storefronts = [11,98] as const;
-export const standMarker = (i:number) => 213 + 98*i - (i===1 ? 17 : 24);
+export const standMarker = (i:number) => 213 + 98*i + (i===1 ? 27 : -24);
 
 export function eastSignBounds(id:string) {
   const signs: {x:number;y:number;width:number;height:number}[] = [];
