@@ -1,7 +1,7 @@
 // Peças do personagem (pele, cabelo e estilo, olhos, roupa, calça, sapato, acessório, barba) com a prévia de corpo
 // inteiro: o miolo do editor de personagem, usado na gaveta do agente (character-editor.ts) e no personagem do Qubit Office
 // World (world/settings-world.ts). Quem usa guarda o nome, salva e decide o que mandar; aqui só se escolhe a aparência.
-import { studioEyeStrip, studioSample, POSE_DURATION, POSE_FRAMES } from '../art/character/render';
+import { studioCheeks, studioEyeStrip, studioSample, POSE_DURATION, POSE_FRAMES } from '../art/character/render';
 import { PART_KEYS, finish, type PartKey } from '../../../shared/appearance';
 import { characterSprite, editorConflict, editorOptions } from '../art';
 import type { Appearance } from '../art/api';
@@ -198,7 +198,7 @@ export class AppearanceFields {
     const next=h('button',{type:'button',text:'›',attrs:{'aria-label':tr('Próximo')}});
     const view=h('div',{class:'studio-gallery'},grid,h('div',{class:'studio-pages'},prev,count,next));
     const facial=['hairStyle','eyeStyle','skinDetail','facialHair','accessory'].includes(key);
-    const eyes=key==='eyeStyle';
+    const comparison=['eyeStyle','facialHair','skinDetail','accessory'].includes(key);
     const currentView=()=>{
       const direction=directions[this.direction];
       // The rear view has no facial features to compare.
@@ -237,18 +237,32 @@ export class AppearanceFields {
         const canvas=h('canvas',{attrs:{'aria-hidden':'true'}});
         const appearance={...a,[key]:option.value};
         const mode=option.disabled?'detail':currentView();
-        const portraitHeight=eyes?66:facial?88:102;
+        const portraitHeight=comparison?66:facial?88:102;
         canvas.width=facial?96:72;
         canvas.height=portraitHeight;
         const ctx=canvas.getContext('2d');
-        const sample=mode==='detail'||eyes?studioSample(appearance,key):undefined;
-        const eyesCanvas=eyes?h('canvas',{class:'studio-eye-strip',attrs:{'aria-hidden':'true'}}):null;
-        if(eyesCanvas&&sample){
-          const strip=studioEyeStrip(sample);
-          eyesCanvas.width=strip.w*7;
-          eyesCanvas.height=strip.h*7;
-          const eyeContext=eyesCanvas.getContext('2d');
-          if(eyeContext)drawPixels(eyeContext,strip,0,eyesCanvas.height);
+        const item=key==='accessory';
+        const sample=mode==='detail'||(comparison&&!item)?studioSample(appearance,key):undefined;
+        const inset=comparison?h('canvas',{class:'studio-inset',attrs:{'aria-hidden':'true'}}):null;
+        if(inset){
+          inset.width=84;
+          inset.height=54;
+          const g=inset.getContext('2d');
+          if(g&&item){
+            const isolated=studioSample(appearance,key,true);
+            const box=isolated.bounds();
+            if(box){
+              drawPixels(g,isolated.crop(box.x,box.y,box.w,box.h),0,inset.height);
+            }else{
+              // The unequipped option has no sprite.
+              g.fillStyle='#ada6cc';
+              g.fillRect(34,26,16,2);
+            }
+          }else if(g&&sample){
+            const strip=key==='eyeStyle'?studioEyeStrip(sample):studioCheeks(sample,key==='facialHair');
+            inset.height=strip.h*Math.floor(inset.width/strip.w);
+            drawPixels(g,strip,0,inset.height);
+          }
         }
         if(ctx&&mode==='detail'&&sample){
           const box=sample.bounds();
@@ -264,14 +278,14 @@ export class AppearanceFields {
             const sprite=characterSprite({appearance,dir:mode,
               pose:facial?'stand':this.pose,frame:facial?0:this.frame});
             ctx.clearRect(0,0,canvas.width,portraitHeight);
-            const width=eyes?72:canvas.width;
+            const width=comparison?72:canvas.width;
             ctx.drawImage(sprite.canvas,0,0,24,facial?22:34,(canvas.width-width)/2,0,width,portraitHeight);
           };
           render();
           if(!facial)frames.push(render);
         }
         const tile=h('button',{type:'button',title:option.text,attrs:{'aria-pressed':String(option.selected)}},
-          canvas,eyesCanvas,h('span',{text:styleLabel(key,option.value)}));
+          canvas,inset,h('span',{text:styleLabel(key,option.value)}));
         tile.disabled=option.disabled;
         // Try the cut on the live model without changing the saved selection.
         const tryOn=()=>{

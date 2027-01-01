@@ -1235,3 +1235,16 @@ it('keeps beard profiles distinct with the mouth open and preserves speech in bo
     }
   }
 });
+
+it('isolates accessory artwork from the wearer on every comparison card',()=>{
+  const base=appearanceFromSeed(42,{parts:{hairStyle:'buzz',accessoryColor:'#257f8d'}});
+  const seen=new Set<string>();
+  for(const accessory of ACCESSORIES){
+    const sample=studioSample({...base,accessory},'accessory',true);
+    expect(Boolean(sample.bounds()),accessory).toBe(accessory!=='none');
+    const changed=studioSample({...base,accessory,skin:'#ffe2cc',hairStyle:'long_2',facialHair:'beard_9'},'accessory',true);
+    expect(digest(changed.data),accessory).toBe(digest(sample.data));
+    seen.add(digest(sample.data));
+  }
+  expect(seen.size).toBe(ACCESSORIES.length);
+});

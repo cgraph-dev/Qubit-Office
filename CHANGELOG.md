@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O editor mostra os acessórios separadamente e amplia as barbas e marcas do rosto sem esconder o personagem.
 - Barbas, bigodes e cavanhaques agora têm desenhos de perfil próprios, com espaço para o movimento da boca.
 - Compare os olhos em detalhe mesmo com óculos escuros. As opções de ângulo também viram o personagem na prévia principal.
 - Os olhos ganharam pupilas mais nítidas, reflexos menores e espaço entre a íris e o nariz. As sobrancelhas ficam separadas da franja.

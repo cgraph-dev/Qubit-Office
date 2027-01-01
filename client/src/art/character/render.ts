@@ -1755,7 +1755,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
 // Compose a dressing-room sample from the same parts as the rig. No fixed
 // crop of an equipped character, so hair, glasses and held props cannot
 // conceal the selected feature. The large preview retains the entire outfit.
-export function studioSample(design:Appearance,key:string){
+export function studioSample(design:Appearance,key:string,isolatedItem=false){
   const b=new PixelBuf(CHAR_W,CHAR_H);
   const a={...design,hairStyle:cut(design.hairStyle),accessory:cut(design.accessory),
     facialHair:cut(design.facialHair??'none'),bottomStyle:cut(design.bottomStyle??'pants'),topStyle:cut(design.topStyle)};
@@ -1764,7 +1764,10 @@ export function studioSample(design:Appearance,key:string){
   const p=paletteOf(a);
   const covered=key==='accessory'&&(a.accessory==='cap'||a.accessory==='beanie');
   const dc:Dc={a,b,design,p,r,sway:0,spark:false,covered};
-  if(key==='topStyle'){
+  if(isolatedItem&&key==='accessory'){
+    drawAccessory(dc);
+    tailor(dc,'head');
+  }else if(key==='topStyle'){
     drawTorso({...dc,a:{...a,lanyard:null}});
     for(const side of [0,1]){
       const x=side?16:6,y=17+r.ub;
@@ -1811,4 +1814,10 @@ export function studioSample(design:Appearance,key:string){
 // The wearer above the strip can turn or wear shades without hiding the cut.
 export function studioEyeStrip(sample:PixelBuf):PixelBuf{
   return sample.crop(HX+1,HY+6,12,7);
+}
+
+// Keep the entire jaw including the longest forked beard and its outline.
+// Skin marks have their own smaller region, aligned to the same cheeks.
+export function studioCheeks(sample:PixelBuf,beard:boolean):PixelBuf{
+  return sample.crop(HX,HY+7,14,beard?12:10);
 }
