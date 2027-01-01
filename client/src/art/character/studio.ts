@@ -127,15 +127,15 @@ const lashes=[
   ['....','..h.','..w.'],['...d','..c.','...c'],
   ['w...','..c.','c...'],['...b','..c.','...d'],
 ];
-export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:number,iris:string,hair:Ramp,skin:Ramp,state: "open"|"closed"|"happy"|"half",profile:boolean){
+export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:number,iris:string,hair:Ramp,skin:Ramp,state: "open"|"closed"|"happy"|"half",profile:boolean,framed=false){
   const rows=eyes[name];
   if(!rows)return;
   const light=mix(iris,['#fcdd9e','#b3ffa6','#aeceff','#fbace1','#7dfbe7','#fea264','#cb92ff','#a2ec5c'][n-1],.23);
   const ink=mix(iris,'#100e28',.8);
-  const palette:Record<string,string>={b:mix(hair.dk,skin.dd,.32),d:ink,i:iris,c:light,h:mix(skin.lt,'#fffaf3',.73),w:mix(skin.lt,'#f1e7db',.32)};
+  const palette:Record<string,string>={b:mix(hair.dk,skin.dd,.32),d:ink,i:iris,c:light,h:mix(skin.lt,'#fffaf3',.73),w:mix(skin.lt,'#fff3de',.64)};
   for(let i=0;i<4;i++){
     const u=x+dir*(i-1);
-    if(brows[n-1][i]==='b')b.set(u,y-2,palette.b);
+    if(brows[n-1][i]==='b')b.set(u,y-(framed?3:2),palette.b);
     for(let j=0;j<3;j++){
       const overlay=lashes[n-1][j][i];
       const key=overlay==='.'?rows[j][i]:overlay;

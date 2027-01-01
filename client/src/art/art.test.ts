@@ -6,7 +6,7 @@ import { ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_ST
 import { FURNITURE, TILE, type Accessory, type Appearance, type Dir, type FloorKind, type FurnitureKind, type HairStyle, type HeldItem, type Pose, type ScreenMode, type TopStyle, type WallPattern } from './api';
 import { appearanceFromSeed, appearanceKey, editorConflict, editorOptions, fitToOptions } from './character/appearance';
 import { HAIR, HEAD_BASE } from './character/hair';
-import { CHAR_AX, CHAR_AY, CHAR_H, CHAR_W, POSE_DURATION, POSE_FRAMES, isSeated, renderCharacter } from './character/render';
+import { studioSample, CHAR_AX, CHAR_AY, CHAR_H, CHAR_W, POSE_DURATION, POSE_FRAMES, isSeated, renderCharacter } from './character/render';
 import { PixelBuf } from './core/pixbuf';
 import type { BufSprite } from './core/sprite';
 import { drawBoard, drawClock, drawScreen, drawWindowView } from './dynamic';
@@ -1027,5 +1027,26 @@ describe('held object clearance', () => {
       const box = renderCharacter({appearance, pose:'walk', dir, frame:0, held:'box'});
       expect(countColor(box.buf.crop(dir === 'left' ? 0 : 18, 0, 6, CHAR_H), '#e8d3a8')).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('portrait accessory layers', () => {
+  const base = appearanceFromSeed(42, {parts:{hairStyle:'short', accessory:'none', eyes:'#29557f'}});
+  it('preserves the full eye aperture under each clear frame for expressions and blinks', () => {
+    for(const accessory of ACCESSORIES.filter(v=>v.startsWith('glasses'))){
+      for(const dir of ['down','left','right'] as const) for(const blink of [false,true]){
+        const request={dir, blink, pose:'talk' as const, seated:true, frame:0};
+        const plain=renderCharacter({...request,appearance:base}).buf;
+        const worn=renderCharacter({...request,appearance:{...base,accessory}}).buf;
+        for(const x of dir==='down'?[9,14]:[dir==='left'?8:15]){
+          const lens=(b:PixelBuf)=>digest(b.crop(x-1,16,3,3).data);
+          expect(lens(worn),accessory+'/'+dir).toBe(lens(plain));
+        }
+      }
+    }
+  });
+  it('gives each accessory a distinct editor portrait with the same dye', () => {
+    const samples=ACCESSORIES.map(accessory=>digest(studioSample({...base,accessory},'accessory').data));
+    expect(new Set(samples).size).toBe(ACCESSORIES.length);
   });
 });
