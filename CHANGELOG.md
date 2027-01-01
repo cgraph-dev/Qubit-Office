@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Ajustamos braços, copos, raquetes e pipoca para preservar o rosto durante as ações. Encomendas, livros, papéis e notebooks ganham volume de perfil.
 - Retratos exibem a cabeça inteira e os adereços. Chapéus festivos substituem bonés e gorros sem esconder o rosto.
 - Novos contornos para sardas, maquiagem e barbas de perfil. Fones e brincos ganham desenhos próprios e os olhos mantêm a cor escolhida.
 - Roupas e calçados agora mostram gola, costuras, bolsos, biqueiras e calcanhares conforme a direção e a postura do personagem.

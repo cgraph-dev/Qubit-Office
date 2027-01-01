@@ -983,3 +983,30 @@ it('keeps seasonal hats independent of the hidden cap throughout the run cycle',
     }
   }
 });
+
+describe('held object clearance', () => {
+  const appearance = appearanceFromSeed(42, { parts: {
+    eyes: '#29557f', eyeStyle: 'round_2', accessory: 'glasses_5', hairStyle: 'wavy_4',
+  } });
+  it('keeps both lenses and visible irises clear through each hand motion', () => {
+    const actions = [['drink','coffee'], ['drink','water'], ['play','paddle'],
+      ['raise_hand','none'], ['wait','popcorn']] as const;
+    for (const [pose, held] of actions) for (const dir of ['down','left','right'] as const) {
+      for (const seated of [true,false]) for (const frame of [0,1]) {
+        const {buf} = renderCharacter({appearance, pose, held, dir, frame, seated});
+        expect(countColor(buf, '#29557f'), [pose,held,dir,seated,frame].join('/'))
+          .toBeGreaterThanOrEqual(dir === 'down' ? 2 : 1);
+      }
+    }
+  });
+  it('keeps coffee at lip height and the parcel outside the torso', () => {
+    for (const seated of [true,false]) {
+      const cup = renderCharacter({appearance, pose:'drink', dir:'down', frame:1, held:'coffee', seated});
+      expect(countColor(cup.buf.crop(11, 16 + (seated ? 4 : 0), 4, 1), '#6b4226')).toBe(2);
+    }
+    for (const dir of ['left','right'] as const) {
+      const box = renderCharacter({appearance, pose:'walk', dir, frame:0, held:'box'});
+      expect(countColor(box.buf.crop(dir === 'left' ? 0 : 18, 0, 6, CHAR_H), '#e8d3a8')).toBeGreaterThan(0);
+    }
+  });
+});

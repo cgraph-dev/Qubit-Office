@@ -244,7 +244,7 @@ function makeRig(req: CharacterFrameRequest, view: HeadView): Rig {
     case 'raise_hand': {
       const wave = f === 1 ? 1 : 0;
       if (side) {
-        rig.armB = arm([10, 18], [4, 14], [3 - wave, 6]);
+        rig.armB = arm([10, 18], [5, 17], [2, 14], [2 - wave, 6 + wave]);
       } else {
         rig.armB = arm([16, 18], [19, 14], [19 + wave, 7 + wave]);
       }
@@ -266,11 +266,11 @@ function makeRig(req: CharacterFrameRequest, view: HeadView): Rig {
       rig.mouth = view === 'down' ? 'open' : 'none';
       if (f === 1) rig.ub -= 1;
       if (side) {
-        rig.armB = arm([10, 18], [5, 13], [5, f === 0 ? 4 : 3]);
+        rig.armB = arm([10, 18], [5, 17], [2, 13], [2, f === 0 ? 4 : 3]);
         rig.armA = arm([12, 18], [17, 12], [16, f === 0 ? 4 : 3]);
       } else {
-        rig.armA = arm([6, 18], [4, 13], f === 0 ? [5, 5] : [4, 4]);
-        rig.armB = arm([16, 18], [18, 13], f === 0 ? [17, 5] : [18, 4]);
+        rig.armA = arm([6, 18], [3, 14], f === 0 ? [3, 5] : [2, 4]);
+        rig.armB = arm([16, 18], [19, 14], f === 0 ? [19, 5] : [20, 4]);
       }
       break;
     case 'read': {
@@ -281,7 +281,7 @@ function makeRig(req: CharacterFrameRequest, view: HeadView): Rig {
     case 'play':
       rig.held = 'paddle';
       if (side) {
-        rig.armB = f === 0 ? arm([10, 18], [13, 20], [15, 18]) : arm([10, 18], [8, 19], [5, 18]);
+        rig.armB = f === 0 ? arm([10, 18], [13, 21], [15, 20]) : arm([10, 18], [6, 20], [3, 18]);
       } else {
         rig.armB = f === 0 ? arm([16, 18], [18, 20], [19, 18]) : arm([16, 18], [18, 17], [19, 14]);
       }
@@ -299,8 +299,8 @@ function makeRig(req: CharacterFrameRequest, view: HeadView): Rig {
     case 'drink': {
       if (held === 'none') rig.held = 'coffee';
       const up = f === 1;
-      if (side) rig.armB = up ? arm([10, 18], [8, 19], [6, 15]) : arm([10, 18], [10, 21], [8, 21]);
-      else if (view === 'down') rig.armB = up ? arm([16, 18], [16, 19], [13, 15]) : arm([16, 18], [17, 21], [16, 21]);
+      if (side) rig.armB = up ? arm([10, 18], [9, 21], [7, 19]) : arm([10, 18], [10, 21], [8, 21]);
+      else if (view === 'down') rig.armB = up ? arm([16, 18], [17, 21], [14, 19]) : arm([16, 18], [17, 21], [16, 21]);
       else rig.armB = up ? arm([16, 18], [18, 17], [16, 14]) : arm([16, 18], [17, 21], [16, 21]);
       break;
     }
@@ -375,9 +375,9 @@ function waitRig(rig: Rig, view: HeadView, f: number, held: HeldItem): void {
       // balde (mastigando, boca aberta) até a boca (cobrindo-a, com uma pipoca entre os dedos).
       rig.itemAt = [9, 17];
       rig.armA = arm([6, 18], [6, 21], [9, 21]);
-      rig.armB = eat ? arm([16, 18], [17, 19], [11, 15]) : arm([16, 18], [16, 20], [15, 20]);
+      rig.armB = eat ? arm([16, 18], [17, 20], [12, 17]) : arm([16, 18], [16, 20], [15, 20]);
       rig.mouth = eat ? 'none' : 'open';
-      if (eat) rig.kernelAt = [11, 14];
+      if (eat) rig.kernelAt = [11, 16];
     } else if (view === 'up') {
       // De costas: balde ao lado do quadril esquerdo; o braço esquerdo mergulha nele e leva à boca
       // (a mão some atrás da cabeça, o cotovelo aparece para fora).
@@ -388,9 +388,9 @@ function waitRig(rig: Rig, view: HeadView, f: number, held: HeldItem): void {
       // Perfil (virado à esquerda): balde no colo, à frente da barriga.
       rig.itemAt = [3, 18];
       rig.armA = arm([12, 18], [12, 21], [8, 22]);
-      rig.armB = eat ? arm([10, 18], [9, 21], [5, 16]) : arm([10, 18], [10, 21], [6, 19]);
+      rig.armB = eat ? arm([10, 18], [9, 21], [6, 17]) : arm([10, 18], [10, 21], [6, 19]);
       rig.mouth = eat ? 'none' : 'open';
-      if (eat) rig.kernelAt = [5, 15];
+      if (eat) rig.kernelAt = [6, 15];
     }
     return;
   }
@@ -435,7 +435,7 @@ function cheerRig(rig: Rig, view: HeadView, f: number): void {
   // Punhos acima do topo da cabeça: sentado de costas (sofá diante da TV) só a cabeça e as mãos
   // passam do encosto.
   if (view === 'side') {
-    rig.armB = jump ? arm([10, 18], [5, 13], [3, 3]) : arm([10, 18], [6, 13], [4, 4]);
+    rig.armB = arm([10, 18], [5, 17], [2, 13], jump ? [1, 3] : [2, 4]);
     rig.armA = jump ? arm([12, 18], [17, 12], [18, 2]) : arm([12, 18], [16, 12], [17, 3]);
     return;
   }
@@ -1503,8 +1503,8 @@ function drawLanyard(dc: Dc): void {
 
 // ----- itens segurados
 
-const MUG: readonly string[] = ['wwwo', 'cccw', 'rrrh', 'wwwh', 'www.'];
-const CUP: readonly string[] = ['bbb', 'www', 'www', '.w.'];
+const MUG: readonly string[] = ['wccw', 'wwhh', 'rrdh', 'wwh.', 'hhb.'];
+const CUP: readonly string[] = ['www', 'wbd', 'wbd', '.d.'];
 
 function drawItem(dc: Dc, x: number, y: number): void {
   const { b, r } = dc;
@@ -1512,15 +1512,14 @@ function drawItem(dc: Dc, x: number, y: number): void {
   const side = r.view === 'side';
   switch (it) {
     case 'coffee':
-      b.stamp(MUG, x, y, { w: '#f4f2ee', c: '#6b4226', r: '#e2604f', h: '#cfcac0', o: '#f4f2ee' }, side);
+      b.stamp(MUG, x, y, { w: '#f4f2ee', c: '#6b4226', r: '#e2604f', h: '#cfcac0', d: '#af4643', b: '#9e938c' });
       break;
     case 'water':
-      b.stamp(CUP, x, y, { b: '#9ad4f5', w: '#eef6fb' });
+      b.stamp(CUP, x, y, { b: '#9ad4f5', w: '#eef6fb', d: '#429dcf' });
       break;
     case 'papers':
       if (side) {
-        b.rect(x, y, 2, 6, '#f6f4ee');
-        b.vline(x + 1, y, y + 5, '#d9d5cb');
+        b.stamp(['.ww','wws','wis','wws','wis','ss.'], x, y, { w: '#f6f4ee', s: '#d9d5cb', i: '#a6b0c0' });
       } else {
         b.rect(x + 1, y - 1, 6, 6, '#e7e3d8');
         b.rect(x, y, 6, 6, '#f8f6f0');
@@ -1529,8 +1528,7 @@ function drawItem(dc: Dc, x: number, y: number): void {
       break;
     case 'book':
       if (side) {
-        b.rect(x, y, 2, 6, '#3f63a8');
-        b.vline(x + 1, y + 1, y + 4, '#f2efe6');
+        b.stamp(['bbb','gpw','bpw','bpw','gpw','bbb'], x, y, { b: '#3f63a8', g: '#f2c14e', p: '#cfc8b8', w: '#f2efe6' });
       } else if (r.view === 'down' && r.twoHands) {
         // Livro aberto diante do peito.
         b.rect(x, y, 8, 5, '#f6f3ea');
@@ -1549,8 +1547,7 @@ function drawItem(dc: Dc, x: number, y: number): void {
       break;
     case 'laptop':
       if (side) {
-        b.rect(x, y, 2, 7, '#aeb6c2');
-        b.vline(x, y, y + 6, '#d3d8df');
+        b.stamp(['.ww','wmd','wmd','wld','wmd','wmd','ddd'], x, y, { w: '#d3d8df', m: '#aeb6c2', l: '#eef1f5', d: '#68778b' });
       } else {
         b.rect(x, y, 8, 5, '#b9c0cb');
         b.hline(x, x + 7, y, '#d9dee5');
@@ -1565,6 +1562,8 @@ function drawItem(dc: Dc, x: number, y: number): void {
       b.hline(x, x + w - 1, y + 6, '#a87b45');
       b.rect(x + Math.floor(w / 2) - 1, y, 2, 7, '#e8d3a8');
       b.vline(x + w - 1, y + 1, y + 5, '#b3854d');
+      b.rect(x + (side ? 0 : 1), y + 1, 2, 2, '#fff0d6');
+      b.set(x + (side ? 1 : 2), y + 2, '#685041');
       break;
     }
     case 'paddle':
@@ -1712,7 +1711,11 @@ function itemPos(dc: Dc): Pt | null {
   const hy = hand[1] + r.ub;
   if (GESTURES.has(it)) return [hx, hy];
   if (r.twoHands) {
-    if (r.view === 'side') return [hx - 2, hy - 3];
+    if (r.view === 'side') {
+      // The near hand grips the trailing edge, so deeper objects project forward.
+      const reach = it === 'box' ? 5 : it === 'phone' ? 2 : 3;
+      return [hx - reach, hy - 3];
+    }
     const y = 18 + r.ub + 1;
     if (it === 'phone') return [10, y];
     if (it === 'box') return [7, y];
@@ -1722,11 +1725,12 @@ function itemPos(dc: Dc): Pt | null {
   }
   switch (it) {
     case 'coffee':
-      return r.view === 'side' ? [hx - 3, hy - 3] : [hx, hy - 3];
+      // The handle meets the thumb. Keep the rim at lip height during a sip.
+      return [hx - 3, hy - 3];
     case 'water':
-      return r.view === 'side' ? [hx - 2, hy - 3] : [hx, hy - 3];
+      return [hx - 2, hy - 3];
     case 'paddle':
-      return r.view === 'side' ? [hx - 2, hy - 5] : [hx + 1, hy - 4];
+      return r.view === 'side' ? [hx - 2, hy - 5] : [hx - 1, hy - 5];
     case 'popcorn':
       // Segurado pela lateral do balde (a mão fica na borda de trás/esquerda).
       return r.view === 'side' ? [hx - 5, hy - 4] : [hx + 1, hy - 4];
@@ -1870,8 +1874,9 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
     }
     const raisedHigh = (arm: Arm) => arm.pts[arm.pts.length - 1][1] < 16;
     if (r.crossFront === null && !armsBehindHead) {
-      if (!raisedHigh(r.armA)) drawArm(dc, r.armA, sr, sleeve);
-      if (!raisedHigh(r.armB) && !(ip && !r.itemBehind && r.twoHands)) drawArm(dc, r.armB, sr, sleeve);
+      const gripping = ip && !r.itemBehind && r.twoHands;
+      if (!raisedHigh(r.armA) && !gripping) drawArm(dc, r.armA, sr, sleeve);
+      if (!raisedHigh(r.armB) && !gripping) drawArm(dc, r.armB, sr, sleeve);
     }
     headStack();
     // Braços cruzados por cima do cabelo comprido que cai no peito (a mão que bate fica visível).
