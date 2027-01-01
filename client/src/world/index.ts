@@ -114,12 +114,13 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   let snap: {id?:string; point?:{x:number;y:number}; start:number; reply:string; answered:boolean} | undefined;
   let snapTurn = 0;
   let actions:CityActions|undefined;
+  let frameArrival=false;
   let unbindOffice:(()=>void)|undefined;
   function leaveOffice(){
     if(!unbindOffice)return;
     unbindOffice();unbindOffice=undefined;
     sim.setVisitor(null,Date.now());
-    actions=undefined;snap=undefined;
+    actions=undefined;snap=undefined;frameArrival=false;
     if(camera.follow===VISITOR_ID)camera.follow=null;
   }
   let hover: string | null = null;
@@ -513,6 +514,16 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
         restoreVenue();
         if(now-lastSave>3000){saveVenue();lastSave=now;}
       }
+      // Frame once after layout and checkpoint restoration. Manual zoom
+      // and pan after entry still win.
+      if(frameArrival && sim.visitor && framed && !covered){
+        frameArrival=false;
+        camera.stop();
+        camera.zoom=Math.max(camera.zoom,camera.snapZoom(2));
+        const center=camera.centerFor(sim.visitor.x,sim.visitor.y-12,camera.zoom);
+        camera.x=center.x;camera.y=center.y;camera.clamp();
+        followVisitor();
+      }
       // visita: andando pelo teclado, a câmera vai junto
       if ((visitMode || unbindOffice) && sim.visitor && (sim.visitorIntent.dx || sim.visitorIntent.dy) && camera.follow !== VISITOR_ID) followVisitor();
       const followCh = camera.follow ? sim.person(camera.follow) : undefined;
@@ -646,7 +657,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     raf = requestAnimationFrame(loop);
   };
 
-  // Botão direito numa sala (ou num agente dentro dela): a UI oferece renomear a sala.
+  // Shift + right-click keeps room renaming accessible during a visit.
   function cast(id?:string,aim?:{x:number;y:number}){
     const actor=sim.visitor;
     if(!actor||sim.visitorBusy||playback||covered||suspended)return;
@@ -834,7 +845,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       unbindOffice=bind(canvas,{setIntent(intent){sim.visitorIntent={...intent}}});
       canvas.tabIndex=0;
       canvas.focus({preventScroll:true});
-      followVisitor();wake();
+      frameArrival=true;wake();
     },
     setCovered: (on) => { if(on)leaveOffice();covered = on; },
     pauseTownVisitors: () => sim.pauseTownVisitors(),
@@ -896,14 +907,13 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       setVisitor: (me) => {
         if (!visitMode) return;
         actions=me?.actions;
-        if(actions)followVisitor();
+        frameArrival=!!actions;
         if(memory) {
           const identity=JSON.stringify(me && {...me,actions:undefined});
           if(memory.visitor===identity && sim.visitor) return;
           memory.visitor=identity;
         }
         sim.setVisitor(me ? visitorInfo(me, Date.now()) : null, Date.now());
-        if(actions)followVisitor();
       },
       setIntent: (intent) => {
         sim.visitorIntent = visitMode ? { ...intent } : { ...NO_INTENT };

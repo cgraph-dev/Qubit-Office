@@ -62,8 +62,9 @@ export const BOTTOM_STYLES = [...BASE_BOTTOM_STYLES,
 ] as const;
 
 // Studio finishes preserve the original rig and deterministic seed catalog.
-export function cut<T extends string>(value:T): T extends `${infer B}_${number}` ? B : T {
-  return value.replace(/_\d+$/, '') as T extends `${infer B}_${number}` ? B : T;
+type BaseCut<T extends string> = T extends `${infer A}_${infer B}_${number}` ? `${A}_${B}` : T extends `${infer B}_${number}` ? B : T;
+export function cut<T extends string>(value:T): BaseCut<T> {
+  return value.replace(/_\d+$/, '') as BaseCut<T>;
 }
 export function finish(value?:string) {
   return Number(value?.match(/_(\d+)$/)?.[1] ?? 0);

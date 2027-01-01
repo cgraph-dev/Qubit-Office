@@ -12079,3 +12079,6 @@ dialog.town-character {
 .gear-bag p {font-size:12px;color:#cbc2e1}
 .gear-bag .ui-char>strong {display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
 .gear-preview {width:min(45%,154px);image-rendering:pixelated;height:auto;background:radial-gradient(ellipse,#39355b,transparent 70%)}
+dialog.town-character.gear-bag {width:min(670px,95vw)}
+.gear-bag .gear-pets {grid-template-columns:repeat(auto-fit,minmax(min(75px,100%),1fr));border-bottom:1px solid #554f77;padding-bottom:12px}
+.gear-bag .gear-pets canvas {width:60px}

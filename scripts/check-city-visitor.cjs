@@ -74,8 +74,12 @@ const assert = require('node:assert/strict');
         return draw.call(this,text,x,y,...args);
       };
     });
+    await pin.focus();
+    await p.keyboard.press('ControlRight');
+    await p.locator('.town-map[data-gesture=gear]').waitFor();
     const room = p.locator('canvas.town-native');
     for (const venue of ['hotel', 'hall','hotel','tower']) {
+      console.log('enter',venue);
       await p.evaluate(() => window.lastRin = null);
       await p.locator('button[data-place='+venue+']').evaluate(el=>el.click());
       const surface=venue==='tower'?p.locator('#world'):room;
@@ -88,12 +92,18 @@ const assert = require('node:assert/strict');
       for(const ctrl of [true,false]){
         await p.evaluate(()=>window.effect=false);
         if(ctrl)await p.keyboard.press('ControlRight');
-        else await surface.click({button:'right',position:{x:120,y:110}});
+        else await surface.click({button:'right',position:venue==='tower'?{x:670,y:380}:{x:120,y:110}});
         await p.waitForFunction(()=>window.effect);
         if(ctrl && process.env.CITY_FRAMES)await p.screenshot({path:process.env.CITY_FRAMES+'/'+venue+'.png'});
         await p.waitForTimeout(1200);
       }
-      if(venue==='tower')break;
+      if(venue==='tower'){
+        const start=await p.evaluate(()=>window.qubitOffice.world.debug.sim.visitor.x);
+        await p.keyboard.down('d');
+        try{await p.waitForFunction(x=>Math.abs(window.qubitOffice.world.debug.sim.visitor.x-x)>4,start)}
+        finally{await p.keyboard.up('d')}
+        break;
+      }
       const old = await p.evaluate(() => window.lastRin);
       await p.keyboard.down('d');
       try {
