@@ -2970,15 +2970,15 @@ export function cityMap(
     // settling frame publishes the final hit boxes before showing them.
     const deferPins = map.classList.contains('camera-moving');
     function positionPin(pin: HTMLButtonElement, x: number, y: number, compactLabel = false) {
-        const aboard=pin.dataset.aboard!==undefined;
         const left = ox + x * scale, bottom = oy + y * groundY;
-        if ((pin.dataset.skipper==='fleet' && underDeck(x,y)) ||
-            left < 0 || bottom < 0 || left > viewWidth || bottom > viewHeight) {
+        if (left < 0 || bottom < 0 || left > viewWidth || bottom > viewHeight ||
+            (pin.dataset.skipper==='fleet' && underDeck(x,y))) {
           hidePin(pin, true);
           return false;
         }
         if (deferPins) return true;
         // The small cabins, swings and horses sit much closer than street pedestrians.
+        const aboard=pin.dataset.aboard!==undefined;
         const fair=pin.dataset.site==='fair';
         const w = Math.max(12, (aboard?13:fair?15:20) * scale), h = Math.max(14, (aboard?13:fair?24:34) * scale);
         if(fair||aboard)pin.style.zIndex=pin===hostPins.get(follow.value)?'4':'';
@@ -3469,77 +3469,84 @@ export function cityMap(
         const mode=ride ? ride.ride ? "cycling" : "pushing" : p.walk ? "walking" : "idle";
         if(map.dataset.travel!==mode)map.dataset.travel=mode;
       }
-      const sprite = characterSprite({
-        appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
-        held: errand ? errand.held : carrying ?? outing?.held,
-        dir: ride ? (ride.vertical ? ride.dir<0?'up':'down' : ride.dir<0?'left':'right') : spot?.stadium ? grandstand[spot.stadium-1].dir : swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? singleFacing.get(resting) ?? 'down' : p.dir),
-        seated: lane!==undefined || !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait',
-        pose: lane!==undefined ? 'sit' : swing || react || (hello && !quiet.checked) ? 'raise_hand' : errand ? errand.pose : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
-        frame: stairs?.frame ?? (p.walk ? strideFrame(p) : Math.floor(clock * (outing?.pose === 'walk' ? 9 : 2))),
-      });
       const exitOffset = resting ? 0 : marinaExit.offset(p);
       const x = verticalRide && lane!==undefined ? lane : resting
           ? resting[0] + (spot?.side ?? 0) * benchGeometry(resting).offset
           : Math.round(p.x + exitOffset + (classic ? 0 : crossingOffset(p)) + (outing?.x ?? doorstep?.x ?? 0) + (phase === 'waiting' && !yacht ? p.curbOffset : 0)),
         y = (verticalRide ? undefined : lane) ?? resting?.[1] ?? Math.round(depthOf(p) + (phase === 'waiting' && yacht ? pierOffset(trip, p.curbOffset) : 0) + (outing?.y ?? doorstep?.y ?? 0) - (stairs ? stairs.rise / pitch : entry * 10));
+      // Skip only sprite construction and paint. Keep dialogue, activity
+      // timers, tracked walkers and the live directory independent of view.
+      const pad = 80 * streetScale * scale;
+      const screenX = ox + x * scale, screenY = oy + y * groundY;
       c.save();
-      if(crossingDoor && trip?.line===throughTramLine && (phase==='boarding'?trip.from:trip.to)===3)
-        clipBeachBoarding(c);
-      c.globalAlpha = opacity;
-      {
-        const size = streetScale;
-        c.translate(x, y);
-        c.scale(size, size / pitch);
-        c.translate(-x, -y);
-        c.imageSmoothingEnabled = scale < 1;
-      }
-      if(!ride)contact(c, x, y);
-      if (outing?.pose === 'wait' && p.outside === 'forest') {
-        c.fillStyle = '#ffdeaa';
-        c.fillRect(x - 15, y - 4, 30, 9);
-        c.fillStyle = '#c13e50';
-        for (let i = 0; i < 10; i++)
-          for (let j = 0; j < 3; j++) if ((i + j) % 2) c.fillRect(x - 15 + i * 3, y - 4 + j * 3, 3, 3);
-      }
-      if (p.outside === 'cemetery' && outing?.pose === 'raise_hand') {
-        if (outing.x === 44 && outing.y === 60) {
-          for (let i = -2; i <= 2; i++) {
-            c.fillStyle = '#45804a';
-            c.fillRect(x+3*i,y-10,2,8);
-            c.fillStyle = i%2 ? '#ff78ae' : '#fff3b1';
-            c.fillRect(x+3*i-1,y-12+i*i,4,4);
+      if (classic || p === me || p === watch ||
+          (screenX >= -pad && screenX <= viewWidth + pad && screenY >= -pad && screenY <= viewHeight + pad)) {
+        const sprite = characterSprite({
+          appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
+          held: errand ? errand.held : carrying ?? outing?.held,
+          dir: ride ? (ride.vertical ? ride.dir<0?'up':'down' : ride.dir<0?'left':'right') : spot?.stadium ? grandstand[spot.stadium-1].dir : swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? singleFacing.get(resting) ?? 'down' : p.dir),
+          seated: lane!==undefined || !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait',
+          pose: lane!==undefined ? 'sit' : swing || react || (hello && !quiet.checked) ? 'raise_hand' : errand ? errand.pose : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
+          frame: stairs?.frame ?? (p.walk ? strideFrame(p) : Math.floor(clock * (outing?.pose === 'walk' ? 9 : 2))),
+        });
+        if(crossingDoor && trip?.line===throughTramLine && (phase==='boarding'?trip.from:trip.to)===3)
+          clipBeachBoarding(c);
+        c.globalAlpha = opacity;
+        {
+          const size = streetScale;
+          c.translate(x, y);
+          c.scale(size, size / pitch);
+          c.translate(-x, -y);
+          c.imageSmoothingEnabled = scale < 1;
+        }
+        if(!ride)contact(c, x, y);
+        if (outing?.pose === 'wait' && p.outside === 'forest') {
+          c.fillStyle = '#ffdeaa';
+          c.fillRect(x - 15, y - 4, 30, 9);
+          c.fillStyle = '#c13e50';
+          for (let i = 0; i < 10; i++)
+            for (let j = 0; j < 3; j++) if ((i + j) % 2) c.fillRect(x - 15 + i * 3, y - 4 + j * 3, 3, 3);
+        }
+        if (p.outside === 'cemetery' && outing?.pose === 'raise_hand') {
+          if (outing.x === 44 && outing.y === 60) {
+            for (let i = -2; i <= 2; i++) {
+              c.fillStyle = '#45804a';
+              c.fillRect(x+3*i,y-10,2,8);
+              c.fillStyle = i%2 ? '#ff78ae' : '#fff3b1';
+              c.fillRect(x+3*i-1,y-12+i*i,4,4);
+            }
+          }
+          for (let i = 0; i < 6; i++) {
+            c.fillStyle = i % 2 ? '#ffcd72' : '#fff5dc';
+            c.fillRect(x + 6 + i, y - 4 - (i % 3) * 1.5, 2, 2);
           }
         }
-        for (let i = 0; i < 6; i++) {
-          c.fillStyle = i % 2 ? '#ffcd72' : '#fff5dc';
-          c.fillRect(x + 6 + i, y - 4 - (i % 3) * 1.5, 2, 2);
+        if(ride && riderOffset){
+          const seat=riderOffset;
+          c.save();c.translate(x,y);
+          drawBicycle(c,ride,ambient.night,vehicleLight,()=>c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay));
+          c.restore();
+          if(opacity>.1)reserveWalker(x+seat.x,y,-seat.y);
+          if(!classic && p===watch)trace.follow(sprite,x+seat.x,y,opacity,-seat.y);
+        }else{
+          if(opacity>.1)reserveWalker(x,y);
+          if(!classic && p===watch)trace.follow(sprite,x,y,opacity);
+          c.drawImage(sprite.canvas,x-sprite.ax,y-sprite.ay);
         }
-      }
-      if(ride && riderOffset){
-        const seat=riderOffset;
-        c.save();c.translate(x,y);
-        drawBicycle(c,ride,ambient.night,vehicleLight,()=>c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay));
-        c.restore();
-        if(opacity>.1)reserveWalker(x+seat.x,y,-seat.y);
-        if(!classic && p===watch)trace.follow(sprite,x+seat.x,y,opacity,-seat.y);
-      }else{
-        if(opacity>.1)reserveWalker(x,y);
-        if(!classic && p===watch)trace.follow(sprite,x,y,opacity);
-        c.drawImage(sprite.canvas,x-sprite.ax,y-sprite.ay);
-      }
-      if (typeof photo==='number' && photo>1 && photo<3) {
-        c.fillStyle='#24304c';
-        c.fillRect(x+5,y-23,9,7);
-        c.fillStyle='#86cfff';
-        c.fillRect(x+6,y-22,7,5);
-        if(photo>2 && photo<2.2){
-          c.fillStyle='#fff9b4';
-          c.fillRect(x+4,y-27,10,2);
-          c.fillRect(x+8,y-31,2,10);
+        if (typeof photo==='number' && photo>1 && photo<3) {
+          c.fillStyle='#24304c';
+          c.fillRect(x+5,y-23,9,7);
+          c.fillStyle='#86cfff';
+          c.fillRect(x+6,y-22,7,5);
+          if(photo>2 && photo<2.2){
+            c.fillStyle='#fff9b4';
+            c.fillRect(x+4,y-27,10,2);
+            c.fillRect(x+8,y-31,2,10);
+          }
         }
+        if (p !== me && !p.inside) paintStoryCargo(c, x, y, stories.cargo(id), delivery === 1 && !received, p.dir, p.walk, clock);
+        if (p === me) inventory?.companion(c, x - 10, y - (resting ? 12 : 17), clock, quiet.checked);
       }
-      if (p !== me && !p.inside) paintStoryCargo(c, x, y, stories.cargo(id), delivery === 1 && !received, p.dir, p.walk, clock);
-      if (p === me) inventory?.companion(c, x - 10, y - (resting ? 12 : 17), clock, quiet.checked);
       const head = y - (a ? 29 + 13 * labelScale : 29) / pitch;
       if(p===me && spot?.stadium){
         if(viewedSeat!==spot){

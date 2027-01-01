@@ -206,7 +206,19 @@ export function traffic<T extends Point>(
         stops.push({ index: reverse ? points.length - 1 - k : k, zebra });
       }
     }
-    return { stops, length: points.length, points, reverse };
+    // Bound blocks of real lane samples, including detours. Reject whole
+    // blocks only when no point can fall within the service tolerance.
+    const blocks = [];
+    for (let k = 0; k < points.length; k += 16) {
+      let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+      for (let i=k; i<Math.min(k+16,points.length); i++) {
+        const {x,y} = points[i];
+        left = Math.min(left,x); right = Math.max(right,x);
+        top = Math.min(top,y); bottom = Math.max(bottom,y);
+      }
+      blocks.push({left:left-7,right:right+7,top:top-7,bottom:bottom+7});
+    }
+    return { stops, length: points.length, points, reverse, blocks };
   }
   const quay = waterfront && lane(waterfront, false);
   // Pick a route on the shared straight, before the front axle begins to turn.
@@ -365,15 +377,26 @@ export function traffic<T extends Point>(
       let nearest = 7 * 7;
       let ahead = 0;
       const dir = reverse ? -1 : 1;
-      for (let d = 0; d <= 120; d++) {
-        const index = (start + dir * d + length) % length;
-        const p = points[index];
-        const distance = (x - p.x) ** 2 + (y - p.y) ** 2;
-        if (distance >= nearest) continue;
-        const q = points[(index + dir + length) % length];
-        if (Math.cos(Math.atan2(q.y - p.y, q.x - p.x) - bus.angle) < 0.75) continue;
-        nearest = distance;
-        ahead = d;
+      let index = start;
+      for (let d = 0; d <= 120;) {
+        const block = car.lane.blocks[index >> 4];
+        const count = reverse ? (index & 15) + 1 : Math.min(16 - (index & 15), length - index);
+        if (x >= block.left && x <= block.right && y >= block.top && y <= block.bottom) {
+          for (let n=0; n<count && d+n<=120; n++) {
+            const i = index + n * dir;
+            const p = points[i];
+            const distance = (x - p.x) ** 2 + (y - p.y) ** 2;
+            if (distance >= nearest) continue;
+            const q = points[(i + dir + length) % length];
+            if (Math.cos(Math.atan2(q.y - p.y, q.x - p.x) - bus.angle) < 0.75) continue;
+            nearest = distance;
+            ahead = d+n;
+          }
+        }
+        d += count;
+        index += count * dir;
+        if (index < 0) index = length-1;
+        else if (index === length) index = 0;
       }
       if (ahead > 0) gap = Math.min(gap, ahead - car.position % 1);
     }

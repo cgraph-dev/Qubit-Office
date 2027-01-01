@@ -21,8 +21,10 @@ it('culls distant reflections without constructing the building canvases',()=>{
   const layers=[...campusBuildings(),...marinaFronts(),...resortLights()];
   const passes=layers.flatMap(l=>l.groundPass?[l.groundPass]:[]);
   expect(passes).toHaveLength(6+seafront.length);
-  const c={canvas:{width:480,height:240},getTransform:()=>({a:1,d:.86,e:0,f:0})};
+  let reads=0;
+  const c={canvas:{width:480,height:240},getTransform:()=>{reads++;return {a:1,d:.86,e:0,f:0}}};
   paintStreetOptics(c as CanvasRenderingContext2D,passes,12,0,'rain');
+  expect(reads).toBe(1);
 });
 
 it('sorts market roofs, lamps, shade and trays from the same world anchor',async()=>{

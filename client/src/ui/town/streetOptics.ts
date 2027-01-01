@@ -3,7 +3,7 @@ import { currentWeather } from '../../world/climate';
 
 type Light = ReturnType<typeof skyLight>;
 type C = CanvasRenderingContext2D;
-export type GroundPass = (c:C, light:Light, rain:boolean, t:number)=>void;
+export type GroundPass = (c:C, light:Light, rain:boolean, t:number, view?:DOMMatrix)=>void;
 
 // The mask is the same stepped section used to reveal a followed agent.
 // Keep the sun's projected length short enough for the compressed street plan.
@@ -45,8 +45,8 @@ export function streetOptics(x:number,y:number,width:number,h:number,tiers:reado
   const apron=source?.apron??40;
   // Keep the outside corners transparent. A continuous opaque backing
   // would leave a rectangular patch under stepped or recessed elevations.
-  return (c,light,rain,t)=>{
-    const m=c.getTransform(), px=m.e+x*m.a,py=m.f+y*m.d;
+  return (c,light,rain,t,m=c.getTransform())=>{
+    const px=m.e+x*m.a,py=m.f+y*m.d;
     if(px+(width+64)*m.a<0||px-(width+64)*m.a>c.canvas.width||
        py+62*m.d<0||py-64*m.d>c.canvas.height)return;
     c.save();
@@ -84,13 +84,15 @@ export function streetOptics(x:number,y:number,width:number,h:number,tiers:reado
     if(m.a>.23){
       mirror??=reflectedFace(sprite,width,pad,source);
       const stretch=Math.min(1.26,(apron-2)/30);
-      const radius=Math.min(24,width*.75,apron-4);
-      const spill=c.createRadialGradient(0,4,0,0,4,radius);
-      spill.addColorStop(0,'#ffb551');spill.addColorStop(1,'#ffcd7000');
-      c.globalCompositeOperation='screen';
-      c.globalAlpha=.35*dusk;
-      c.fillStyle=spill;c.fillRect(-radius,0,2*radius,radius+4);
-      c.globalCompositeOperation='source-over';
+      if(dusk>0){
+        const radius=Math.min(24,width*.75,apron-4);
+        const spill=c.createRadialGradient(0,4,0,0,4,radius);
+        spill.addColorStop(0,'#ffb551');spill.addColorStop(1,'#ffcd7000');
+        c.globalCompositeOperation='screen';
+        c.globalAlpha=.35*dusk;
+        c.fillStyle=spill;c.fillRect(-radius,0,2*radius,radius+4);
+        c.globalCompositeOperation='source-over';
+      }
       for(let j=0;j<(rain?30:10);j+=2){
         c.globalAlpha=rain ? .58*(1-j/30)**1.15:(.11+.08*dusk)*(1-j/10);
         const shift=Math.sin(j*4+x+t*2.7)*(.3+j*.08);
@@ -103,7 +105,8 @@ export function streetOptics(x:number,y:number,width:number,h:number,tiers:reado
 
 export function paintStreetOptics(c:C,passes:GroundPass[],solar:number,t:number,weather=currentWeather()){
   const light=skyLight(solar,weather);
-  for(const paint of passes)paint(c,light,weather==='rain',t);
+  const view=c.getTransform();
+  for(const paint of passes)paint(c,light,weather==='rain',t,view);
 }
 
 // Small open structures need the actual silhouette. A solid tower footprint
@@ -130,8 +133,8 @@ function shadeOf(image:HTMLCanvasElement){
 // fixed even when the sun crosses the roof at noon.
 export function shelterOptics(x:number,y:number,width:number,height:number,apron:number,
   shell:()=>HTMLCanvasElement,below=0):GroundPass {
-  return (c,light,rain,t)=>{
-    const m=c.getTransform(),px=m.e+x*m.a,py=m.f+y*m.d;
+  return (c,light,rain,t,m=c.getTransform())=>{
+    const px=m.e+x*m.a,py=m.f+y*m.d;
     const reach=width/2+56;
     if(px+reach*m.a<0||px-reach*m.a>c.canvas.width||py+40*m.d<0||py-2*m.d>c.canvas.height)return;
     const image=shell();
