@@ -1,4 +1,4 @@
-import {wet} from './wetPixels';
+import {reactionFx} from './wetPixels';
 import { impactDebris, impacts } from './spellImpact';
 import frames from '../../assets/spells/frames.json';
 import {contactTime, spellSeconds} from '../../audio/spells';
@@ -75,7 +75,7 @@ export function paintSpell(c:CanvasRenderingContext2D,id:number,color:string,
     const material=impacts[spec.name as keyof typeof impacts];
     const burst=bursts[material];
     const ground=burst==='ice'||burst==='heal'||burst==='explosion';
-    wet(c,burst,x,y+(ground?12:0),(hit-.09)*2.5,1.15,.85);
+    reactionFx(c,burst,x,y+(ground?12:0),hit-.09,spellSeconds-contactTime-.09,1.15);
   }
   c.restore();
 }

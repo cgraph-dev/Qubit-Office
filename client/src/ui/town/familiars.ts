@@ -1,3 +1,4 @@
+import {reactionFx,type Effect} from './wetPixels';
 // Grids are anchored at the paws so the same sprite can travel between scenes.
 export const familiars = [
   ['','#000000'],
@@ -44,6 +45,12 @@ export function companionMotion(){
 
 const shade=['','#b25b3c','#379ebf','#7754ab','#529552','#ad3742','#5a47a0','#cd729a','#36749c','#399376','#c94770','#346785','#b76a31','#354368','#48425b','#645979','#965544'];
 const ink='#201d38',cream='#fff0ce',shine='#edffff',pink='#ff8d8a';
+// Keep the cast behind the pet and offset from its eyes, even on a turn.
+const affinities = [
+  'explosion','sparkle','lightning','sparkle','heal','explosion','lightning',
+  'sparkle','lightning','heal','bubbles','lightning','sparkle','ice','heal','impact','heal',
+] as const satisfies readonly Effect[];
+
 export function familiar(c:CanvasRenderingContext2D,id:number,x:number,y:number,time:number,still:boolean,castAge=Infinity,walking=false,left=false){
   if(!id||!familiars[id])return;
   const a=familiars[id][1], dark=shade[id];
@@ -68,13 +75,8 @@ export function familiar(c:CanvasRenderingContext2D,id:number,x:number,y:number,
   rect('#10143545',-radius+2,-1,radius*2-4,1);
   c.translate(0,-lift-Math.round(4*pulse));
   if(pulse>0){
-    c.save();c.globalAlpha*=pulse;
-    for(let i=0;i<6;i++){
-      const angle=i*Math.PI/3+castAge*2,r=10+castAge*16;
-      const u=Math.round(Math.cos(angle)*r),v=Math.round(Math.sin(angle)*r)-9;
-      rect(a,u-1,v,3,1);rect(shine,u,v-1,1,3);
-    }
-    c.restore();
+    const effect=affinities[id];
+    reactionFx(c,effect,-7,flying?-6:-2,castAge,.54,effect==='bubbles'?.46:.82);
   }
   if(id===1||id===5){
     const swish=Math.round(2*Math.sin(phase)),w=id===5?7:4;

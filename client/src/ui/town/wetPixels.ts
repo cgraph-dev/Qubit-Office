@@ -31,3 +31,11 @@ export function wet(c:CanvasRenderingContext2D,effect:Effect,x:number,y:number,
   c.restore();
   return true;
 }
+
+// One complete cue per action, regardless of the authored frame count.
+export function reactionFx(c:CanvasRenderingContext2D,effect:Effect,x:number,y:number,
+  age:number,duration:number,scale:number){
+  if(age<0||age>=duration)return;
+  const phase=age/duration;
+  wet(c,effect,x,y,phase*atlas.clips[effect].ms/1000,scale,Math.min(.9,(1-phase)*5));
+}

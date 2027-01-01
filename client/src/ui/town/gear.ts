@@ -1,4 +1,4 @@
-import {wet} from './wetPixels';
+import {wet,reactionFx} from './wetPixels';
 import {weapon} from './arsenal';
 import {characterSprite, type appearanceFromSeed} from '../../art';
 import { familiars, familiar, companionMotion, type Facing } from './familiars';
@@ -85,6 +85,7 @@ function drawPet(c:C,id:number,x:number,y:number,time:number,still:boolean,age:n
   c.save();
   c.translate(x,y-9);
   if(left)c.scale(-1,1);
+  if(!still)reactionFx(c,plume?'lightning':'explosion',-7,4,age,.54,.8);
   phoenix(c,0,0,time,still,plume);
   c.restore();
 }
