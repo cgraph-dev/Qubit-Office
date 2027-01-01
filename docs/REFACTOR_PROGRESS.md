@@ -2380,3 +2380,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - Added Mochi, Bolt, Basil and Coral after the six existing pet IDs. Companions respond to each cast using its clock and honor reduced motion.
 - 469 focused tests passed including an isolated PUT and snapshot round trip for all eight expanded project character categories. The live Office process was left running to protect existing sessions. TypeScript, locale coverage, builds and 113 served-file comparisons passed.
 - Chrome evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/paintedActions/ includes pass.log and hit.png for a moving Right Ctrl interaction with a demo shell worker, visitor.log and tower.png for persisted Coral and indoor controls, and casts.log and bag.png for 24 animated spells.
+
+### Local quick sets and indoor gear
+- B opens the local bag on a focused city surface. Number keys 1–4 recall an occupied slot. Each slot snapshots the item, dye and companion. A cast keeps its original effect and cooldown even if a different item is selected. Demo and local storage stay separate.
+- Added a player sprite to the preview and shared the bag with HQ, venue and activity walkers. The outdoor map can be disposed without keeping its use callback attached to the HQ visitor.
+- TypeScript, 470 focused tests, locale coverage and both builds passed. Compared 113 staged files against localhost. The backend build is on disk only.
+- Chrome verified saved slot recall after reload, changing gear in City Hall and HQ, focus restoration, both action inputs, movement and 24 spell previews. Local evidence under ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/quickSets/ includes sets.png, visitor.log, pass.log and casts.log.

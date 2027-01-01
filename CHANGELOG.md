@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A tecla B abre a mochila no mapa, no QG e nos interiores. Salve até quatro conjuntos de item, cor e companheiro e alterne entre eles com as teclas 1 a 4.
 - Mochi, Bolt, Basil e Coral chegam à mochila. Os companheiros reagem aos feitiços. Os golpes usam a posição visível dos personagens e ficam no ponto do lançamento.
 - O personagem entra no QG e nos prédios com o equipamento da mochila. Ctrl direito ou clique direito ativa a ação. Há seis novos companheiros, quatro varinhas e vinte opções extras em cada uma das oito categorias de aparência.
 - Arrastar o mapa de volta ao ponto inicial recupera os últimos cinco pixels. Nomes, marcadores e partículas fora da tela exigem menos trabalho.
