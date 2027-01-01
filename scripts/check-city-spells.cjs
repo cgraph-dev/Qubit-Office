@@ -28,12 +28,29 @@ const frames=require('../client/src/assets/spells/frames.json');
     if(process.env.CITY_FRAMES){
       for(const [index,name] of ['skin','hair','beard','eyes','top','bottom','shoes','accessory'].entries()){
         await tabs.nth(index).click();
-        const select=editor.locator('select');
+        const select=editor.locator('select[data-key]');
         await select.selectOption({index:8});
         await editor.screenshot({path:process.env.CITY_FRAMES+'/'+name+'.png'});
       }
     }
     await tabs.nth(1).click();
+    const preview=editor.locator('.ui-char__preview');
+    const snapshot=()=>preview.evaluate(c=>c.toDataURL());
+    const before=await snapshot();
+    const selected=await editor.locator('select[data-key]').inputValue();
+    const option=editor.locator('.studio-grid button:enabled[aria-pressed=false]').first();
+    await option.hover();
+    assert.notEqual(await snapshot(),before);
+    assert.equal(await editor.locator('select[data-key]').inputValue(),selected);
+    await preview.hover();
+    assert.equal(await snapshot(),before);
+    for(const pose of ['walk','run','sit','sulk']){
+      await editor.locator('[data-pose='+pose+']').click();
+      assert.notEqual(await snapshot(),before);
+      if(process.env.CITY_FRAMES)await editor.screenshot({path:process.env.CITY_FRAMES+'/pose-'+pose+'.png'});
+      await editor.locator('[data-pose=stand]').click();
+      assert.equal(await snapshot(),before);
+    }
     const pages=editor.locator('.studio-pages button');
     await pages.last().click();
     const tile=editor.locator('.studio-grid button:enabled').first();

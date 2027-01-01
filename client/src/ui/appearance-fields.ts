@@ -1,7 +1,7 @@
 // Peças do personagem (pele, cabelo e estilo, olhos, roupa, calça, sapato, acessório, barba) com a prévia de corpo
 // inteiro: o miolo do editor de personagem, usado na gaveta do agente (character-editor.ts) e no personagem do Qubit Office
 // World (world/settings-world.ts). Quem usa guarda o nome, salva e decide o que mandar; aqui só se escolhe a aparência.
-import { studioSample } from '../art/character/render';
+import { studioSample, POSE_DURATION, POSE_FRAMES } from '../art/character/render';
 import { PART_KEYS, finish, type PartKey } from '../../../shared/appearance';
 import { characterSprite, editorConflict, editorOptions } from '../art';
 import type { Appearance } from '../art/api';
@@ -32,6 +32,8 @@ export class AppearanceFields {
   /** Troca a aparência inteira (começo da edição, "Sortear") e redesenha. */
   set(a: Appearance): void {
     this.draft = a;
+    this.trying=undefined;
+    this.perform('stand');
     this.paint();
   }
 
@@ -40,6 +42,25 @@ export class AppearanceFields {
   private refreshGallery?: () => void;
   private direction = 0;
   private animation?: number;
+  private pose: 'stand'|'walk'|'run'|'sit'|'sulk'='stand';
+  private frame=0;
+  private trying?: Appearance;
+
+  private perform(pose:AppearanceFields['pose']){
+    window.clearInterval(this.animation);
+    this.pose=pose;
+    this.frame=0;
+    for(const button of this.controls.querySelectorAll<HTMLButtonElement>('[data-pose]'))
+      button.setAttribute('aria-pressed',String(button.dataset.pose===pose));
+    if(this.draft)this.drawPreview(this.draft);
+    if(pose==='stand'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+    const end=POSE_FRAMES[pose]*(pose==='walk'||pose==='run'?4:2);
+    this.animation=window.setInterval(()=>{
+      if(!this.draft||!this.preview.isConnected||this.preview.closest('dialog:not([open])')||++this.frame>=end){
+        this.perform('stand');
+      }else this.drawPreview(this.draft);
+    },POSE_DURATION[pose]);
+  }
 
   private pick(key: PartKey, value: string): void {
     if (!this.draft) return;
@@ -51,6 +72,7 @@ export class AppearanceFields {
   paint(focusKey?: PartKey): void {
     const a = this.draft;
     if (!a) return;
+    this.trying=undefined;
     this.drawPreview(a);
     const options = editorOptions(a);
     const active = EDITOR_GROUPS[this.section];
@@ -65,20 +87,16 @@ export class AppearanceFields {
       this.direction = (this.direction + by + 4)%4;
       if(this.draft)this.drawPreview(this.draft);
     };
-    const walk = () => {
-      window.clearInterval(this.animation);
-      let frame=0;
-      this.animation=window.setInterval(()=>{
-        if(!this.draft || !this.preview.isConnected || ++frame>24){
-          window.clearInterval(this.animation);
-          if(this.draft)this.drawPreview(this.draft);
-        } else this.drawPreview(this.draft,frame);
-      },60);
-    };
+    const action=(pose:AppearanceFields['pose'],label:string)=>h('button',{
+      type:'button',text:label,attrs:{'data-pose':pose,'aria-pressed':String(this.pose===pose)},
+      on:{click:()=>this.perform(this.pose===pose?'stand':pose)},
+    });
     this.controls.replaceChildren(
       h('button',{type:'button',text:'↶',title:tr('Girar à esquerda'),on:{click:()=>rotate(-1)}}),
-      h('button',{type:'button',text:'▶ '+tr('Caminhar'),on:{click:walk}}),
-      h('button',{type:'button',text:'↷',title:tr('Girar à direita'),on:{click:()=>rotate(1)}}));
+      action('stand',tr('Em pé')),
+      h('button',{type:'button',text:'↷',title:tr('Girar à direita'),on:{click:()=>rotate(1)}}),
+      h('div',{class:'studio-poses'},action('walk',tr('Caminhar')),action('run',tr('Correr')),
+        action('sit',tr('Sentar-se')),action('sulk',tr('Chorar'))));
     this.refreshGallery=undefined;
     this.groups.replaceChildren(...(this.controls.parentElement && this.controls.parentElement!==this.groups ? [] : [this.controls]),tabs,
       h('fieldset',{class:'ui-char__group'},h('legend',{text:active.title}),
@@ -176,6 +194,20 @@ export class AppearanceFields {
         const tile=h('button',{type:'button',title:option.text,attrs:{'aria-pressed':String(option.selected)}},
           canvas,h('span',{text:styleLabel(key,option.value)}));
         tile.disabled=option.disabled;
+        // Try the cut on the live model without changing the saved selection.
+        const tryOn=()=>{
+          if(!this.draft||tile.disabled)return;
+          this.trying=option.value===this.draft[key]?undefined:{...this.draft,[key]:option.value};
+          this.drawPreview(this.draft);
+        };
+        const restore=()=>{
+          this.trying=undefined;
+          if(this.draft)this.drawPreview(this.draft);
+        };
+        tile.onpointerenter=e=>{if(e.pointerType==='mouse')tryOn()};
+        tile.onpointerleave=restore;
+        tile.onfocus=tryOn;
+        tile.onblur=restore;
         tile.onclick=()=>{
           this.pick(key,option.value);
           this.groups.querySelector<HTMLElement>('.studio-grid [aria-pressed=true]')?.focus({preventScroll:true});
@@ -203,16 +235,26 @@ export class AppearanceFields {
     }
   }
 
-  private drawPreview(a: Appearance, frame=0): void {
+  private drawPreview(a: Appearance): void {
     try {
-      const s = characterSprite({ appearance: a, dir: (['down','left','up','right'] as const)[this.direction], pose: frame?'walk':'stand', frame });
+      const s = characterSprite({ appearance: this.trying??a, dir: (['down','left','up','right'] as const)[this.direction], pose: this.pose, frame:this.frame });
       const c = this.preview;
-      c.width = s.canvas.width * PREVIEW_SCALE;
-      c.height = s.canvas.height * PREVIEW_SCALE;
+      if(c.width!==s.canvas.width * PREVIEW_SCALE)c.width = s.canvas.width * PREVIEW_SCALE;
+      if(c.height!==s.canvas.height * PREVIEW_SCALE)c.height = s.canvas.height * PREVIEW_SCALE;
       const g = c.getContext('2d');
       if (!g) return;
       g.imageSmoothingEnabled = false;
       g.clearRect(0, 0, c.width, c.height);
+      if(this.pose==='sit'){
+        // Chair is a preview prop. The same seated sprite fits in-game chairs.
+        g.save();
+        g.scale(PREVIEW_SCALE,PREVIEW_SCALE);
+        g.fillStyle='#191932';g.fillRect(4,17,16,13);
+        g.fillStyle='#547490';g.fillRect(5,18,14,9);
+        g.fillStyle='#b78454';g.fillRect(4,27,16,2);
+        for(const x of [5,17])g.fillRect(x,29,2,4);
+        g.restore();
+      }
       g.drawImage(s.canvas, 0, 0, c.width, c.height);
     } catch (err) {
       // A arte ainda pode estar em construção: o editor continua utilizável sem a prévia.
