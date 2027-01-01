@@ -64,9 +64,16 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   let terminal:ReturnType<typeof visitorConsole>|undefined;
   let drawerKey='',directoryKey='',filterValue='',version=0;
   let opener:HTMLElement|null=null;
+  // Keep the layout state on the panel itself. A relational selector
+  // with a wildcard sibling target invalidates the entire UI on unrelated
+  // status updates, including while the camera is being dragged.
+  function showSheet(open:boolean){
+    sheet.hidden=!open;
+    aside.classList.toggle('crew-sheet-open',open);
+  }
   function closePanel(){
     if(tab==='terminal'){tab='inbox';render();body.querySelector<HTMLElement>('.crew-profile .crew-actions button:last-child')?.focus();return;}
-    tab='buildings';sheet.hidden=true;queue.bind(null);
+    tab='buildings';showSheet(false);queue.bind(null);
     for(const child of tabs.children)child.setAttribute('aria-pressed',String(child.getAttribute('data-panel')==='buildings'));
     if(opener?.isConnected)opener.focus({preventScroll:true});
     else tabs.querySelector<HTMLElement>('[data-panel="'+(opener?.dataset.panel??'buildings')+'"]')?.focus({preventScroll:true});
@@ -887,7 +894,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       b.title=name;
       b.prepend(cityBadge(id));b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);
     }
-    if(tab==='buildings'){sheet.hidden=true;return;}
+    if(tab==='buildings'){showSheet(false);return;}
     if(tab==='inbox'&&!directory().has(person))person=directory().keys().next().value??'';
     const who=tab==='terminal'||tab==='inbox'?directory().get(person):undefined;
     const name=tab==='executive'?'CEO · Council & dispatch':tab==='terminal'?'Terminal · '+(who?.name??'Visitor'):tab==='inbox'&&!group&&who?'Agent · '+who.name:panels.find(x=>x[0]===tab)?.[1]??tab;
@@ -895,7 +902,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     const switched=drawerKey!==nextKey||sheet.hidden;
     const retain=drawerKey===nextKey&&['reports','saas','store','workspace','paper','terminal','library'].includes(tab)&&body.childElementCount>0;
     drawerKey=nextKey;
-    sheet.hidden=false;sheet.dataset.panel=tab;sheet.setAttribute('aria-label',name);
+    showSheet(true);sheet.dataset.panel=tab;sheet.setAttribute('aria-label',name);
     const close=btn('×',()=>{tab='buildings';closePanel();});
     close.setAttribute('aria-label','Close panel');
     const expand=btn('⛶',()=>{sheet.classList.toggle('is-wide');expand.setAttribute('aria-pressed',String(sheet.classList.contains('is-wide')));});
@@ -1008,7 +1015,9 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     room(id:string,visible:boolean){
       if(id!==place){threadSite='';prior='';query='';}
       place=id;syncTeam();roomStory();
-      left.hidden=!id||!visible;signature='';
+      left.hidden=!id||!visible;
+      sidebar?.classList.toggle('crew-room-open',!left.hidden);
+      signature='';
       if(visible)refreshLeft();
       aside.hidden=!visible||!root.classList.contains('city-team-open');
       if(aside.hidden)queue.bind(null);
@@ -1021,6 +1030,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       city.removeEventListener('team-member',openMember);
       city.removeEventListener('team-inbox',openInbox);
       window.removeEventListener('keydown',escape,true);window.removeEventListener('focus',focus);clearInterval(timer);queue.bind(null);composer.render(undefined);aside.remove();launch.remove();left.remove();
+      sidebar?.classList.remove('crew-room-open');
       root.classList.remove('city-team-open');
     }
   };
