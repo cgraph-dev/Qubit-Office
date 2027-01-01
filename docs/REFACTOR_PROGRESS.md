@@ -2281,3 +2281,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Service vehicle lighting
 - Shared traffic shadows, night beams and compressed rain reflections with dispatch and hospital vehicles at their existing bay scale. Emergency flashes follow the mirrored roof bars. The roadside car and its shadow fade together.
 - Checked both bar positions over 64 headings per emergency model. Client build, type checks and 195 tests across 16 focused files passed. Reviewed 36 Chromium frames across ambulanceLight, fireRunLight, depotRunLight and responseLight. Day, night and wet-night comparison at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/streetLight/comparison.jpg. Local index and 86 bundle files matched port 4747. No release verdict.
+
+### Stadium exterior and concourse
+- Replaced the fixed bowl shadow with solar projection outside the plinth. The four mast shadows reverse direction across the day. The south arcade shares its painted ticket windows and entrance with a rain-only reflection cache.
+- Client build, TypeScript and 290 tests in 21 focused files passed. Reviewed 38 Chromium frames covering the entrance, east bays, mast, bend and press gallery. Morning, afternoon and rainy night comparison at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/stadiumGlass/comparison.jpg. Local index and 86 assets matched port 4747. No release verdict.
