@@ -1110,3 +1110,16 @@ describe('cheek detail placement', () => {
     }
   });
 });
+
+it('keeps the seven basic garments distinct across outfit views and poses', () => {
+  const appearance=appearanceFromSeed(42,{parts:{hairStyle:'buzz',accessory:'none',facialHair:'none',
+    top:'#167a90',topAccent:'#eda044'}});
+  for(const dir of DIRS)for(const pose of ['stand','walk','run','sit'] as const){
+    const cuts=new Set<string>();
+    for(const topStyle of TOP_STYLES.filter(style=>!/_\d+$/.test(style))){
+      const {buf}=renderCharacter({appearance:{...appearance,topStyle},pose,dir,frame:1});
+      cuts.add(digest(buf.data));
+    }
+    expect(cuts.size,dir+'/'+pose).toBe(7);
+  }
+});

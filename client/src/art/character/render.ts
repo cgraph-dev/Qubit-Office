@@ -925,7 +925,7 @@ function earwear(dc:Dc,n:number){
   }
 }
 
-function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
+function tailor(dc:Dc, part:'head'|'face'|'waist') {
   const {a,b,p,r,design}=dc;
   const side=r.view==='side', back=r.view==='up';
   const x=HX+r.lean, y=HY+r.ub+r.hd;
@@ -948,15 +948,6 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
       if(dc.spark)b.set(u+10,v+3,it.lt);
       return;
     }
-    return;
-  }
-  if(part==='chest'){
-    const u=8+r.lean, v=18+r.ub, w=side?7:8;
-    b.rect(u,v+1,1,3,p.top.hi);
-    b.rect(u+w-2,v+4,2,1,p.top.dk);
-    b.set(u+1,v+4,p.top.lt);
-    b.rect(u+1,v+5,w-2,1,mix(p.top.base,p.top.dk,.48));
-    b.set(u+w-2,v+2,p.top.lt);
     return;
   }
   const n=finish(design.bottomStyle), u=side?9:8, v=24+r.ub, w=side?5:8;
@@ -1305,163 +1296,9 @@ function drawLegsSide(dc: Dc, pants: Ramp, sh: Ramp, skinLeg: boolean): void {
 }
 
 function drawTorso(dc: Dc): void {
-  const { b, p, r, a } = dc;
-  const y = 18 + r.ub;
-  const t = p.top;
-  const ac = p.acc;
-  const lx = r.lean;
-  const edition=finish(dc.design.topStyle);
-  if(edition){
-    seams(b,a.topStyle,edition,8+lx,y,t,ac,r.view);
-    drawLanyard(dc);
-    return;
-  }
-  if (r.view === 'side') {
-    // Tronco de perfil (x 8..14), frente à esquerda.
-    b.rect(8 + lx, y, 7, 6, t.base);
-    for (let yy = y; yy < y + 6; yy++) {
-      b.set(8 + lx, yy, t.lt);
-      b.set(14 + lx, yy, t.dk);
-    }
-    b.rect(8 + lx, y + 5, 7, 1, t.dk);
-    switch (a.topStyle) {
-      case 'hoodie':
-        b.rect(12 + lx, y - 1, 3, 2, t.dk);
-        b.set(13 + lx, y - 1, t.base);
-        b.set(9 + lx, y + 1, ac.base);
-        b.set(9 + lx, y + 2, ac.base);
-        b.rect(9 + lx, y + 4, 4, 1, t.dk);
-        break;
-      case 'shirt_tie':
-        b.set(9 + lx, y, t.hi);
-        b.set(10 + lx, y, t.hi);
-        for (let yy = y + 1; yy <= y + 4; yy++) b.set(9 + lx, yy, ac.base);
-        b.set(9 + lx, y, ac.dk);
-        break;
-      case 'jacket':
-        b.set(9 + lx, y + 1, ac.base);
-        b.set(9 + lx, y + 2, ac.base);
-        b.set(9 + lx, y + 3, ac.base);
-        b.set(10 + lx, y, t.hi);
-        break;
-      case 'sweater':
-        b.rect(9 + lx, y + 2, 6, 1, ac.base);
-        b.rect(9 + lx, y + 5, 6, 1, t.dd);
-        break;
-      case 'polo':
-        b.set(10 + lx, y, ac.base);
-        b.set(11 + lx, y, ac.base);
-        break;
-      case 'blouse':
-        b.set(9 + lx, y, ac.lt);
-        b.set(10 + lx, y, ac.lt);
-        b.set(9 + lx, y + 2, ac.base);
-        b.rect(8 + lx, y + 5, 7, 1, t.dk);
-        break;
-      case 'tshirt':
-        b.set(9 + lx, y + 2, ac.base);
-        break;
-    }
-    tailor(dc,'chest');
-    drawLanyard(dc);
-    return;
-  }
-  // Frente / costas: x 8..15.
-  b.rect(8, y, 8, 6, t.base);
-  for (let yy = y; yy < y + 6; yy++) {
-    b.set(8, yy, t.lt);
-    b.set(15, yy, t.dk);
-  }
-  b.rect(8, y + 5, 8, 1, t.dk);
-  b.set(8, y + 5, t.base);
-  const front = r.view === 'down';
-  switch (a.topStyle) {
-    case 'tshirt':
-      b.rect(10, y, 4, 1, t.dk);
-      if (front) {
-        b.rect(10, y + 2, 2, 2, ac.base);
-        b.set(11, y + 3, ac.dk);
-      }
-      break;
-    case 'hoodie':
-      if (front) {
-        b.rect(9, y, 6, 1, t.dk);
-        b.set(9, y, t.lt);
-        b.set(10, y + 1, ac.lt);
-        b.set(10, y + 2, ac.base);
-        b.set(13, y + 1, ac.lt);
-        b.set(13, y + 2, ac.base);
-        b.rect(9, y + 3, 6, 2, t.dk);
-        b.rect(10, y + 3, 4, 1, t.base);
-      } else {
-        b.rect(9, y, 6, 3, t.dk);
-        b.rect(10, y, 4, 2, t.dd);
-        b.rect(10, y, 4, 1, t.dk);
-      }
-      b.rect(8, y + 5, 8, 1, t.dd);
-      break;
-    case 'shirt_tie':
-      if (front) {
-        b.set(9, y, t.hi);
-        b.set(10, y, t.hi);
-        b.set(13, y, t.hi);
-        b.set(14, y, t.hi);
-        b.set(11, y, ac.lt);
-        b.set(12, y, ac.base);
-        for (let yy = y + 1; yy <= y + 4; yy++) {
-          b.set(11, yy, ac.base);
-          b.set(12, yy, ac.dk);
-        }
-        b.set(11, y + 5, ac.dk);
-      } else {
-        b.rect(9, y, 6, 1, t.hi);
-      }
-      break;
-    case 'sweater':
-      if (front) b.rect(10, y, 4, 1, t.dd);
-      b.rect(8, y + 2, 8, 1, ac.base);
-      b.set(15, y + 2, ac.dk);
-      b.rect(8, y + 5, 8, 1, t.dd);
-      break;
-    case 'jacket':
-      if (front) {
-        b.rect(10, y, 4, 6, ac.base);
-        b.set(13, y, ac.dk);
-        for (let yy = y; yy < y + 6; yy++) b.set(13, yy, ac.dk);
-        b.set(10, y, t.hi);
-        b.set(13, y, t.lt);
-        b.set(10, y + 1, t.lt);
-        b.set(13, y + 1, t.base);
-      } else {
-        b.vline(11, y + 1, y + 5, t.dk);
-        b.rect(9, y, 6, 1, t.lt);
-      }
-      break;
-    case 'blouse':
-      if (front) {
-        b.rect(9, y, 6, 1, ac.lt);
-        b.set(11, y + 1, ac.lt);
-        b.set(12, y + 1, ac.base);
-        b.set(11, y + 3, ac.dk);
-      } else b.rect(9, y, 6, 1, ac.base);
-      b.rect(7, y + 5, 10, 1, t.dk);
-      b.set(7, y + 5, t.base);
-      break;
-    case 'polo':
-      if (front) {
-        b.set(9, y, ac.lt);
-        b.set(10, y, ac.base);
-        b.set(13, y, ac.base);
-        b.set(14, y, ac.dk);
-        b.set(11, y, t.dk);
-        b.set(12, y, t.dk);
-        b.set(11, y + 1, t.dk);
-        b.set(11, y + 2, ac.lt);
-      } else b.rect(9, y, 6, 1, ac.base);
-      break;
-  }
-  tailor(dc,'chest');
-    drawLanyard(dc);
+  const {b,p,r,a}=dc;
+  seams(b,a.topStyle,finish(dc.design.topStyle),8+r.lean,18+r.ub,p.top,p.acc,r.view);
+  drawLanyard(dc);
 }
 
 function drawLanyard(dc: Dc): void {

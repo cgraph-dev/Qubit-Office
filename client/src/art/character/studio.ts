@@ -193,6 +193,26 @@ export function modelLight(b:PixelBuf){
 
 // Eight columns across the chest. A garment owns the entire cloth panel,
 // including the negative space around lapels and the back of the collar.
+// Unpatterned garments still have construction details. Leave the base
+// fabric visible through the dots so dark dyes keep their folds.
+const basics:Record<string,string[]>={
+  tshirt:['..mddm..','...mm...','.Aa.....','.ad.....','.....mm.','.mmmmmm.'],
+  hoodie:['lddaaddm','dlh..Amd','..a..a..','..llll..','.lmbbmd.','mdmddmdm'],
+  shirt_tie:['.llAall.','..lmal..','.m.aa.m.','...aD...','...aD...','mmmDmmmm'],
+  sweater:['.mddddm.','..mmmm..','AaaAAaaa','maammaam','.m....m.','mdmdmdmd'],
+  jacket:['lldaadlm','.ldaAdm.','..lddm..','lm.gdmml','.d.dd.d.','mmmddmmm'],
+  blouse:['.Ah..hA.','..AaaA..','...g....','...D....','.m.g..m.','daaaaamd'],
+  polo:['.Aaddaa.','..admA..','...g.Aa.','...d.mm.','.m....m.','mmmmmmmd'],
+};
+const profiles:Record<string,string[]>={
+  tshirt:['lm.....','m......','a......','D......','....m..','mmmmmmm'],
+  hoodie:['m...llm','A....mm','a.....d','..ll...','mmd....','mdmdmdm'],
+  shirt_tie:['la.....','al.....','Dm.....','a......','D......','mmmmmmm'],
+  sweater:['md.....','m......','Aaaaaam','aammamm','....m..','mdmdmdm'],
+  jacket:['la.....','da.....','ld.....','g...lm.','d....d.','dmmmmmm'],
+  blouse:['hA.....','a......','g......','.......','...m...','daaaamd'],
+  polo:['ha.....','Aa.....','dg.....','m......','...m...','mmmmmmm'],
+};
 const panels=[
   ['Aa....','.Aa...','..Aa..','...Aa.','....Aa'],
   ['......','aaaaaa','......','hhhhhh','......'],
@@ -211,6 +231,8 @@ const collars:Record<string,string[]>={
   tshirt:['..mddm..','...mm...'],
 };
 const backs:Record<string,string[]>={
+  shirt_tie:['.llllll.','..mmmm..','...m....','...m....'],
+  blouse:['.aaaaaa.','..m..m..','...g....','........','........','daaaaamd'],
   jacket:['.lddddm.','llmmmmmm','.d....d.'],
   hoodie:['.mmmmmm.','.lddddm.','..lbbm..','...dm...'],
   sweater:['.mdmdmd.'],
@@ -224,12 +246,19 @@ const trims=[
 export function seams(b:PixelBuf,name:string,n:number,x:number,y:number,cloth:Ramp,accent:Ramp,view:'up'|'down'|'side'){
   const side=view==='side',back=view==='up';
   const w=side?7:8;
-  const pal={A:accent.lt,a:accent.base,h:accent.hi,d:cloth.dd,g:'#ffc666',
+  const pal={A:accent.lt,a:accent.base,D:accent.dk,h:accent.hi,d:cloth.dd,g:'#ffc666',
     b:cloth.base,m:cloth.dk,l:cloth.lt};
   b.rect(x,y,w,6,cloth.base);
   b.rect(x,y,1,5,cloth.lt);
   b.rect(x+w-1,y,1,6,cloth.dk);
   b.rect(x,y+5,w,1,cloth.dk);
+  if(!n){
+    const patch=side?profiles[name]:back?backs[name]:basics[name];
+    if(patch)b.stamp(patch,x,y,pal);
+    if(side&&name==='hoodie')b.stamp(['.llm','lbmm','.mdd'],x+4,y-1,pal);
+    if(back&&name==='sweater')b.stamp(['AaaAAaaa','maammaam','........','mdmdmdmd'],x,y+2,pal);
+    return;
+  }
   const pattern=panels[n-1];
   if(side){
     // Wrap the outside columns around the side seam. Plackets stay at
