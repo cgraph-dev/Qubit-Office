@@ -63,3 +63,28 @@ it('centres each beach exposure on its net and keeps fixtures clear of the runne
     }
   }
 });
+
+it('projects from planted feet and fades the solar shadow after sunset',async()=>{
+  const {sportSun,playerShadows}=await import('./sportLighting');
+  const feet:number[][]=[],angles:number[]=[];
+  const noop=()=>{};
+  const ctx={save:noop,restore:noop,translate:(...args:number[])=>feet.push(args),
+    rotate:(angle:number)=>angles.push(angle),scale:noop,beginPath:noop,
+    ellipse:noop,moveTo:noop,fill:noop,globalAlpha:1};
+  for(const hour of [8,16,22]){
+    playerShadows(ctx as unknown as CanvasRenderingContext2D,[],0,32,49,.5,150,sportSun(hour));
+  }
+  expect(feet).toEqual([[32,49],[32,49]]);
+  expect(Math.cos(angles[0])).toBeGreaterThan(0);
+  expect(Math.cos(angles[1])).toBeLessThan(0);
+});
+
+it('compresses the wet reflection below the foot pivot and separates it on a jump',async()=>{
+  const {courtMirror}=await import('./sportLighting');
+  const operations:number[][]=[];
+  const record=(...args:number[])=>operations.push(args);
+  const c={save(){},restore(){},translate:record,scale:record,globalAlpha:1,
+    drawImage:(_canvas:unknown,...args:number[])=>record(...args)};
+  courtMirror(c as unknown as CanvasRenderingContext2D,{canvas:{} as HTMLCanvasElement,ax:7,ay:28},4,80,.5,.8,10);
+  expect(operations).toEqual([[4,83.2],[.5,expect.closeTo(-.2,12)],[-7,-28]]);
+});

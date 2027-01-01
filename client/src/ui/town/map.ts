@@ -2598,7 +2598,7 @@ export function cityMap(
     if(!seat?.stadium)viewedSeat=undefined;
     if(draw && !classic){
       const workout=trackResidents(clock,regular.outdoor);
-      matchScore=stadium.paint(c,clock,idle,activeFeet,streetScale,workout,seat?.stadium,regular.outdoor,ambient.night,picker?.open?picker.update:undefined) ?? '';
+      matchScore=stadium.paint(c,clock,idle,activeFeet,streetScale,workout,seat?.stadium,regular.outdoor,ambient.night,picker?.open?picker.update:undefined,ambient.solar) ?? '';
       for(const [id,p] of activeFeet){
         const local=id.startsWith('resident/');
         if(local && follow.value!==id)continue;

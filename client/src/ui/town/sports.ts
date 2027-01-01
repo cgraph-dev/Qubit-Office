@@ -1,4 +1,4 @@
-import { board, courtBanks, playerShadows } from './sportLighting';
+import { board, courtBanks, playerShadows, sportSun, courtMirror, courtWash } from './sportLighting';
 import { shopWindow } from './facadeGlass';
 import { floodColumns, floodFeet, bulbRise } from './sportGeometry';
 import { groundFinish } from '../../art/town/surfaces';
@@ -485,6 +485,7 @@ export function sports(
   night = 0,
   reportScore?: (scores:readonly number[])=>void,
   schoolSide:readonly (AgentInfo|undefined)[] = [],
+  hour=12,
 ) {
   if (!onMap) c.clearRect(0, 0, 384, 304);
   c.save();
@@ -492,6 +493,11 @@ export function sports(
   c.roundRect(0, 0, 384, 304, 28);
   c.clip();
   c.drawImage(grounds(football,onMap), 0, 0);
+  const sun=onMap?sportSun(hour):undefined;
+  if(sun){
+    const edge=football?106:83;
+    courtWash(c,courtBanks,night,sun.wet&&!football,edge,26,384-edge*2,252,t);
+  }
   if(football && onMap) stadiumGates(c,t,night);
   if(!onMap)c.restore();
 
@@ -534,7 +540,10 @@ export function sports(
       seated: pose === 'talk' || pose === 'sit',
       frame: Math.floor((t * (football ? 1120 : 1000)) / poseFrameDuration(pose)),
     });
-    if(onMap && pose!=='sit')playerShadows(c,courtBanks,night,x,y,scale);
+    if(sun && pose!=='sit'){
+      playerShadows(c,courtBanks,night,x,y,scale,400,sun);
+      if(!football && sun.wet)courtMirror(c,s,x,y,scale,pitch,j);
+    }
     c.fillStyle = '#21233b52';
     c.beginPath();
     c.ellipse(x, y, 7 * scale, 2 * scale, 0, 0, Math.PI * 2);

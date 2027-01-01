@@ -751,7 +751,7 @@ export function outdoorsScene(
       for(let y=60;y<197;y+=8)r(30,y,324,1,'#bcf9ff30');
       for(let x=32;x<354;x+=8)r(x,59,1,138,'#bdfaff28');
       r(30,59,324,5,'#123b6a60');
-      poolReflections(c,t,ambientAt(cityHour).night);
+      poolReflections(c,t,ambientAt(cityHour).night,cityHour);
       for(let j=0;j<4;j++){
         const mid=76+j*34;
         r(46,mid,292,2,'#0e578b');

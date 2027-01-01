@@ -1,4 +1,4 @@
-import { playerShadows, tennisBanks, tennisBoard } from './sportLighting';
+import { courtMirror, courtWash, sportSun, playerShadows, tennisBanks, tennisBoard } from './sportLighting';
 import { courtFrame, tennisPairs, tennisPoints } from './tennisSquads';
 import { characterSprite } from '../../art';
 import { groundPitch } from '../../art/town/projection';
@@ -59,7 +59,7 @@ export function tennis(c:C){
       for(let y=north+12;y<south;y+=22)box(u-1.4,y-4,2.8,5,ink);
     }
     mesh(c,l+1,r-1,north+4,8);
-    box(l+5,mid+1,2*half-9,3,'#102a4459');
+
 
     mesh(c,l+1,x-10,south,8);
     mesh(c,x+10,r-1,south,8);
@@ -82,10 +82,13 @@ export function tennis(c:C){
     for(const d of [-1,1])bed(c,x+d*25-10,south+7,20,(i+2)%4);
   }
   for(const [x,y] of tennisLights){
-    box(x-1,y-12,2,13,ink);
-    box(x-3,y-14,6,5,ink);
-    box(x-2,y-13,4,2,'#fff5cb');
+    box(x-2,y-1,4,2,ink);
+    box(x-1,y-12,2,12,ink);
+    box(x-.8,y-10,.6,9,'#94bfce');
+    box(x-3,y-15,6,6,ink);
     box(x-3,y-15,6,1,'#94bfce');
+    for(const dx of [-2.4,-.6,1.2])for(const dy of [-13.5,-11.6])
+      box(x+dx,y+dy,1.25,1.4,'#e1faff');
   }
   c.restore();
 }
@@ -135,19 +138,44 @@ export function courtLights(c:C,night:number){
 
 // Local competitors share city poses and scale. Never register synthetic
 // office sessions for the public matches.
-export function tennisLife(c:C,t:number,night=0,outdoor?:ReadonlySet<string>){
+export function tennisLife(c:C,t:number,night=0,outdoor?:ReadonlySet<string>,hour=12){
   const m=c.getTransform();
   if(m.f+(north-14)*m.d>c.canvas.height||m.f+(south+4)*m.d<0)return;
+  const sun=sportSun(hour);
   for(const [index,cx] of tennisCentres.entries()){
     if(m.e+(cx-half)*m.a>c.canvas.width||m.e+(cx+half)*m.a<0)continue;
     const match=courtFrame(index,t);
     c.save();c.translate(cx,mid);
     const {box,oval}=tools(c);
-    for(const p of match.players)playerShadows(c,tennisBanks[index],night,p.x,p.y,.5);
+    const banks=tennisBanks[index];
+    const pair=tennisPairs[index];
+    const players=match.players.map((p,i)=>{
+      const {id,look,reserve}=pair[i];
+      return characterSprite({appearance:outdoor&&!outdoor.has(id)?reserve:look,
+        dir:p.heading<0?'up':'down',pose:p.swing?'use':p.walking?'walk':p.run?'run':'stand',frame:Math.floor(t*9)%4});
+    });
+    courtWash(c,banks,night,sun.wet,2-half,north-mid+2,half*2-4,south-north-4,t);
+    c.save();
+    c.beginPath();c.rect(2-half,north-mid+2,half*2-4,south-north-4);c.clip();
+    if(sun.wet){
+      c.save();c.scale(1,-.48);c.globalAlpha=.28;
+      mesh(c,5-half,half-5,0,5,true);c.restore();
+      for(const [i,p] of match.players.entries())courtMirror(c,players[i],p.x,p.y,.5,groundPitch);
+    }
+    // Project the net tape and posts from their feet, below both competitors.
+    c.save();c.globalAlpha=.18+.31*sun.power;
+    const dx=sun.dx*sun.power/5,dy=1+sun.dy*sun.power/5;
+    c.transform(1,0,dx,dy,0,0);
+    box(5-half,0,half*2-10,1,'#11294164');
+    box(5-half,.8,half*2-10,.35,ink);
+    for(const d of [-1,1])box(d*(half-5)-1,0,2,1.5,ink);
+    c.restore();
+    for(const p of match.players)playerShadows(c,banks,night,p.x,p.y,.5,150,sun);
+    if(match.visible)oval(match.x+sun.dx*sun.power*match.z/15,match.y+sun.dy*sun.power*match.z/15,1.8,.85,'#0b21399c');
+    c.restore();
     // Mount the board on the rear fence, clear of the service run-up.
     c.fillStyle=ink;c.fillRect(tennisBoard.x,tennisBoard.y,tennisBoard.w,tennisBoard.h);
     c.font='bold 6px monospace';c.textAlign='center';c.textBaseline='middle';
-    const pair=tennisPairs[index];
     for(const [i,member] of pair.entries()){
       const {color}=member,d=i?1:-1;
       box(d*14-13,tennisBoard.y,26,1,color);
@@ -164,9 +192,7 @@ export function tennisLife(c:C,t:number,night=0,outdoor?:ReadonlySet<string>){
     for(const i of match.players[0].y<=match.players[1].y?[0,1]:[1,0]){
       const p=match.players[i];
       if(!net&&p.y>=0){drawNet();net=true;}
-      const {color,id,look,reserve}=pair[i];
-      const sprite=characterSprite({appearance:outdoor&&!outdoor.has(id)?reserve:look,
-        dir:p.heading<0?'up':'down',pose:p.swing?'use':p.walking?'walk':p.run?'run':'stand',frame:Math.floor(t*9)%4});
+      const {color}=pair[i],sprite=players[i];
       oval(p.x+1,p.y,5,1.8,'#10273782');
       c.save();c.translate(p.x,p.y);c.scale(.5,.5/groundPitch);
       c.imageSmoothingEnabled=false;c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);c.restore();
@@ -185,7 +211,7 @@ export function tennisLife(c:C,t:number,night=0,outdoor?:ReadonlySet<string>){
     if(!net)drawNet();
     if(match.visible){
       const {x,y,z,bounce}=match;
-      oval(x+1,y,1.8,.85,'#0b21399c');
+
       if(bounce>=0&&bounce<.16){
         const [u,v]=match.landing;
         c.save();c.globalAlpha*=1-bounce/.16;

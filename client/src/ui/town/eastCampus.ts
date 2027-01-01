@@ -657,10 +657,10 @@ function lakePark(c:C){
   c.restore();
 }
 
-export function raceDay(c:C,t:number,night:number,outdoor?:ReadonlySet<string>){
+export function raceDay(c:C,t:number,night:number,outdoor?:ReadonlySet<string>,hour=12){
   channelLights(c,t,night);
   stadiumLife(c,t,night);
-  tennisLife(c,t,night,outdoor);
+  tennisLife(c,t,night,outdoor,hour);
   courtLights(c,night);
   if(night>0)for(const [x,y] of capeLookout.lamps)lamp(c,x,y-6,17,night*.78);
   const m=c.getTransform();

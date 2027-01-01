@@ -119,7 +119,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         const seats=riders.reduce((mask,j)=>mask|(1<<j.seat),0);
         town.prepareLights(c); city.ground(c,time,[0,0,seats],night); landings(c,night,sky==="rain",time,false);
         town.paintStreetOptics(c,groundPasses,hour,time);const sunlight=town.fleetLight(hour);
-        match.paint(c,time,match===arenaGame?new Map():new Map([['guest',{id:'guest',name:'Guest',seed:782}]]),new Map(),1,undefined,undefined,undefined,night);
+        match.paint(c,time,match===arenaGame?new Map():new Map([['guest',{id:'guest',name:'Guest',seed:782}]]),new Map(),1,undefined,undefined,undefined,night,undefined,hour);
         lightStreets(c,night,"fixtures",sky==="rain",time); town.dispatch(c,time,false,undefined,true,night,sunlight);
         for(const id of ['farm','garden','park','court','pool','football','beach','marina','pingpong']){
           const m=c.getTransform();
@@ -200,6 +200,11 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         // Close views of the arts district and both station approaches.
         const views=[
           ['netEast',3476,-348,3],['netWest',3116,-348,3],['keeperCatch',3476,-348,3],
+          ['pressBoxLight',3406,-575,4],['trackLaneLight',3296,-208,1.25],
+          ['matchFieldLight',3296,-348,.8],['tennisGameLight',4316,184,1.65],
+          ['tennisFenceLight',4220,115,3.8],['tennisLineLight',4440,184,2.4],
+          ['basketLight',3556,606,1.55],['schoolFieldLight',3764,606,1.55],
+          ['swimLight',3980,608,1.65],['sandGameLight',4904,1308,1.55],
           ['stadiumGateLight',3296,-119,3.8],['stadiumBaysLight',3394,-120,3.6],
           ['stadiumTurnLight',3650,-308,1.3],['stadiumMastLight',3565,-129,2.7],
           ['cornerFlag',3476,-467,3],['stadiumWestLamp',3027,-541,2.1],['stadiumPress',3296,-575,1.9],

@@ -1,4 +1,4 @@
-import { playerShadows } from './sportLighting';
+import { playerShadows, sportSun } from './sportLighting';
 import { transferPaths, type TransferStep } from './stadiumTransfer';
 import { paintCrowd } from './stadiumCrowd';
 import { footballNames, trackNames } from '../../../../shared/residents';
@@ -328,7 +328,7 @@ export function stadiumGame(){
     const previous=remember(now);
     seats.delete(id);origins.delete(side);change(now,previous);
   }
-  function paint(c:CanvasRenderingContext2D,now:number,idle:Map<string,AgentInfo>,feet:Map<string,Point & {shirt?:string;warming?:boolean}>,scale:number,workout=trackResidents(now),visitorSeat?:number,active?:ReadonlySet<string>,night=0,preview?:(now:number,game:ReturnType<typeof scene>)=>void){
+  function paint(c:CanvasRenderingContext2D,now:number,idle:Map<string,AgentInfo>,feet:Map<string,Point & {shirt?:string;warming?:boolean}>,scale:number,workout=trackResidents(now),visitorSeat?:number,active?:ReadonlySet<string>,night=0,preview?:(now:number,game:ReturnType<typeof scene>)=>void,hour=12){
     const snapshot=scene(now,active);
     preview?.(now,snapshot);
     const {frame,cast}=snapshot;
@@ -340,13 +340,18 @@ export function stadiumGame(){
     const view=c.getTransform();
     if((centre.x-820)*view.a+view.e>c.canvas.width||(centre.x+820)*view.a+view.e<0||
        (centre.y-500)*view.d+view.f>c.canvas.height||(centre.y+520)*view.d+view.f<0)return;
+    const sun=sportSun(hour);
     fieldLighting(c,night);
     paintCrowd(c,frame,visitorSeat);
     c.save();
     cornerFlags(c,now);
     // Complete the ground pass before drawing any kit or runner.
-    for(const p of cast)if(!p.officeId||idle.has(p.officeId))playerShadows(c,stadiumLamps,night,p.x,p.y,1,1000);
-    for(const runner of workout)playerShadows(c,stadiumLamps,night,runner.x,runner.y,1,1000);
+    for(const p of cast)if(!p.officeId||idle.has(p.officeId))playerShadows(c,stadiumLamps,night,p.x,p.y,1,1000,sun);
+    for(const runner of workout)playerShadows(c,stadiumLamps,night,runner.x,runner.y,1,1000,sun);
+    if(frame.live){
+      const lift=frame.lift;
+      c.fillStyle='#18254177';c.beginPath();c.ellipse(frame.ball.x+sun.dx*sun.power*lift/30,frame.ball.y+sun.dy*sun.power*lift/30,6-lift*.09,2,0,0,7);c.fill();
+    }
     // Use the same character proportions as the footballers and keep
     // the foot pivot on the lane, independent of the canvas pitch.
     for(const runner of workout){
@@ -396,7 +401,7 @@ export function stadiumGame(){
     if(frame.live){
       const lift=frame.lift;
       c.save();
-      c.fillStyle='#18254177';c.beginPath();c.ellipse(frame.ball.x+2,frame.ball.y+4,6-lift*.09,2,0,0,7);c.fill();
+
       c.translate(frame.ball.x,frame.ball.y-lift/groundPitch);
       c.scale(1,1/groundPitch);
       c.rotate((frame.ball.x-centre.x)/5);

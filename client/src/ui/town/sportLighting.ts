@@ -1,3 +1,6 @@
+import { skyLight } from '../../world/render/skyLight';
+import { currentWeather } from '../../world/climate';
+import { castVector } from './streetOptics';
 import { groundPitch } from '../../art/town/projection';
 import { volleyCourts, volleyLayout, volleySize } from './southBeachPlan';
 import { laneCentres } from './swimHeat';
@@ -73,7 +76,65 @@ export function sportExposure(lots:Record<string,number[]>){
   };
 }
 
-export function playerShadows(c:C,lights:Light[],night:number,x:number,y:number,size:number,reach=400){
+// Compute once per venue. Size is the local scale of a 30-unit city actor.
+export function sportSun(hour:number){
+  const weather=currentWeather();
+  const sky=skyLight(hour,weather);
+  const [dx,dy]=castVector(sky,30);
+  return {dx,dy,power:sky.power,wet:weather==='rain'};
+}
+type Sun=ReturnType<typeof sportSun>;
+
+export function courtWash(c:C,banks:Light[],night:number,wet:boolean,
+  x:number,y:number,w:number,h:number,t:number){
+  if(night<.01&&!wet)return;
+  c.save();
+  c.beginPath();c.rect(x,y,w,h);c.clip();
+  c.globalCompositeOperation='screen';
+  const radius=Math.min(w*.74,h*.54);
+  for(const light of banks){
+    const u=light.x+(x+w/2-light.x)*.46;
+    const v=light.y+(y+h/2-light.y)*.4;
+    const beam=c.createRadialGradient(u,v,0,u,v,radius);
+    beam.addColorStop(0,'#dbffff');beam.addColorStop(.52,'#75cde6');beam.addColorStop(1,'#4689ce00');
+    c.globalAlpha=night*.19+(wet?.055:0);
+    c.fillStyle=beam;c.fillRect(u-radius,v-radius,radius*2,radius*2);
+    if(!wet)continue;
+    const stride=w/80;
+    c.fillStyle='#bcf6ff';
+    for(let i=0;i<16;i++){
+      const q=i/16;
+      const dx=Math.sin(i*11+light.x+t*3)*stride;
+      c.globalAlpha=(.16+.38*night)*(1-q);
+      c.fillRect(light.x+(u-light.x)*q+dx-stride,light.y+(v-light.y)*q,2*stride,stride*.55);
+    }
+  }
+  c.restore();
+}
+
+export function courtMirror(c:C,sprite:{canvas:HTMLCanvasElement;ax:number;ay:number},
+  x:number,y:number,size:number,pitch:number,jump=0){
+  c.save();
+  c.translate(x,y+jump*.32);c.scale(size,-size*.32/pitch);
+  c.globalAlpha*=.24;
+  c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);
+  c.restore();
+}
+
+export function playerShadows(c:C,lights:Light[],night:number,x:number,y:number,size:number,reach=400,sun?:Sun){
+  if(sun && sun.power>.01){
+    const {dx,dy}=sun;
+    const angle=Math.atan2(dy,dx);
+    const length=Math.hypot(dx,dy);
+    c.save();c.translate(x,y);c.rotate(angle);c.scale(size,size);
+    c.globalAlpha*=.33*sun.power;
+    c.fillStyle='#122139';
+    c.beginPath();
+    c.ellipse(length*.39,0,length*.53,4.2,0,0,Math.PI*2);
+    c.moveTo(length+3.8,0);
+    c.ellipse(length,0,3.8,3.6,0,0,Math.PI*2);
+    c.fill();c.restore();
+  }
   if(night<=.01)return;
   c.save();
   const opacity=c.globalAlpha;
@@ -91,10 +152,29 @@ export function playerShadows(c:C,lights:Light[],night:number,x:number,y:number,
 }
 
 // Pool illumination sits under lane markers, ropes, swimmers and timing gear.
-export function poolReflections(c:C,t:number,night:number){
+export function poolReflections(c:C,t:number,night:number,hour=12){
   c.save();
   c.beginPath();c.rect(basin.x,basin.y,basin.w,basin.h);c.clip();
   c.globalCompositeOperation='screen';
+  const sun=sportSun(hour);
+  // Project the two ladder rails onto the submerged tiles. Refraction
+  // displaces successive strips while the tops stay on the coping.
+  c.globalCompositeOperation='source-over';
+  c.fillStyle='#123750';
+  for(const x of [64,320])for(const side of [-6,6]){
+    for(let i=0;i<12;i++){
+      c.globalAlpha=(.14+sun.power*.32)*(1-i/15);
+      c.fillRect(x+side-2+i*sun.dx*.045+Math.sin(t*3+i)*i*.09,59+i*1.6,4,1.8);
+    }
+  }
+  c.globalCompositeOperation='screen';
+  c.fillStyle='#cbffff';
+  for(let i=0;i<52;i++){
+    const u=basin.x+((i*71+t*4)%basin.w);
+    const v=basin.y+((i*41)%basin.h);
+    c.globalAlpha=(.09+.23*sun.power+.14*night)*(.5+.5*Math.sin(t*2+i));
+    for(let j=0;j<5;j++)c.fillRect(u+2*j,v+1.6*Math.sin(t*2+i+j*.73),2.2,1.1);
+  }
   for(const {x,y} of underwater){
     const dir=x<192?1:-1;
     c.save();c.translate(x,y);c.scale(dir,1);

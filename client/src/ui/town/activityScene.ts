@@ -148,6 +148,7 @@ export function paintActivity(
     ambientAt(cityHour).night,
     current=>{score=current;},
     activitySide,
+    cityHour,
   );
   c.restore();
   if(!classic)return (_id:string)=>score?.join(' – ');

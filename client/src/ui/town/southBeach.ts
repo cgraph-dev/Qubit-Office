@@ -13,7 +13,7 @@ import { lamp } from '../../art/town/lamp';
 import { volleyball } from './volleyball';
 import { mulberry32 } from '../../../../shared/hash';
 import { bed } from '../../art/town/horticulture';
-import { playerShadows } from './sportLighting';
+import { playerShadows, sportSun } from './sportLighting';
 import { cafeAisle, marketLanding, volleyBanks, volleySize, volleySessions } from './southBeachPlan';
 import { tools } from '../../world/render/drawingTools';
 import { jetty, jettyBoards, jettyPosts, pierLantern } from './gardenWater';
@@ -802,7 +802,8 @@ export function coastalWaves(c:C,t:number){
   c.restore();
 }
 
-export function southBeachLife(c:C,t:number,night:number,outdoor?:ReadonlySet<string>){
+export function southBeachLife(c:C,t:number,night:number,outdoor?:ReadonlySet<string>,hour=12){
+  const sun=sportSun(hour);
   const view=c.getTransform();
   if(!visible(c,0))return;
   if(visible(c,1200)){
@@ -845,7 +846,7 @@ export function southBeachLife(c:C,t:number,night:number,outdoor?:ReadonlySet<st
       c.save();
       c.translate(originX,originY);c.scale(1/scaleX,1);
       const px=(u-originX)*scaleX,py=groundY-originY;
-      playerShadows(c,volleyBanks,night,px,py,.54,95);
+      playerShadows(c,volleyBanks,night,px,py,.54,95,sun);
       c.fillStyle='#65343255';
       c.beginPath();c.ellipse(px+1,py,4,1.5,0,0,Math.PI*2);c.fill();
       c.restore();

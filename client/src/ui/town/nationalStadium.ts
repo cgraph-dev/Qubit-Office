@@ -124,9 +124,22 @@ function pressGallery(c:C){
     const top=-562-level*8;
     box(x,top,bay+.4,-532-top,navy);
     windowFrame(c,'tower',x+2,top+9,bay-4,-543-top,(u,v,w,h)=>{
-      box(u,v,w,h,'#274361');box(u,v,w,h*.46,'#68abc1');
-      box(u+w*.16,v,3,h,'#c7ffff66');
-      box(u+1,v+h-5,w-2,3,i%3?'#e7ab65':'#96dce5');
+      c.save();c.beginPath();c.rect(u,v,w,h);c.clip();
+      const pane=c.createLinearGradient(0,v,0,v+h);
+      pane.addColorStop(0,'#83c2d6');pane.addColorStop(.58,'#325571');pane.addColorStop(1,'#152c46');
+      c.fillStyle=pane;c.fillRect(u,v,w,h);
+      box(u+2,v+2,w-4,1,'#fcebb4');
+      const desk=v+h-4;
+      for(const k of [0,1]){
+        const left=u+2+k*w/2;
+        box(left+3,desk-3,2,3,navy);
+        box(left,desk-7,8,5,navy);
+        box(left+1,desk-6,6,3,(i+k)%3?'#5fbac7':'#ffc377');
+        box(left+1,desk-6,3,1,white);
+      }
+      box(u,desk,w,4,'#70454c');box(u,desk,w,1.4,'#efbd76');
+      c.translate(u+8+(i+10)%3*4,v);c.transform(1,0,-.42,1,0,0);
+      box(0,0,4,h,'#c7ffff66');box(6,0,1,h,'#dbfbff88');c.restore();
     });
     box(x,top,3,-532-top,'#8ab2bd');
     box(x,top,1,-532-top,white);
