@@ -295,41 +295,85 @@ const pockets=[
  ['hl..hl','mm..mm'],['aA..Aa','gh..hg'],
 ];
 const hems=['ldm','add','dgm','aaa','aah','gdd','ldl','hah','ama','mgh','gdm','dam','hlm','hga'];
-export function waistDetail(b:PixelBuf,name:string,n:number,x:number,y:number,p:Ramp,a:Ramp,view:'up'|'down'|'side'){
+// Row offsets from the waistband. The knee and the cuff move with the leg.
+const shortLengths=[2,3,2,3,2,2,3,3,2,3,2,3,2,3];
+export function clothEnd(kind:string,n:number){
+  return kind==='shorts'?shortLengths[n]:kind==='skirt'?2:Infinity;
+}
+export function legTrim(b:PixelBuf,x:number,y:number,row:number,left:number,end:number,
+  n:number,p:Ramp,a:Ramp,mirror:boolean,far=false){
+  const outer=mirror?x+2:x;
+  if(row===end){
+    const trim=hems[n-1]??'llm';
+    const pal={d:p.dd,h:p.hi,g:'#ffcf76',a:a.base,l:p.lt,m:p.dk};
+    for(let i=0;i<3;i++){
+      const ink=pal[trim[i] as keyof typeof pal];
+      b.set(mirror?x+2-i:x+i,y,far?p.dk:ink);
+    }
+    return;
+  }
+  if(left===0&&end===Infinity){
+    b.rect(x,y,3,1,p.dd);
+    b.set(x+1,y,n===4||n===8?p.hi:p.dk);
+  }else if(n===2||n===4||n===8||n===11){
+    b.set(outer,y,far?p.dd:n===11?'#ffcf76':a.base);
+  }else if((n===3||n===6||n===9||n===14)&&left===2){
+    b.rect(x,y,3,1,p.dk);
+    b.set(x+1,y,n===14?a.base:p.lt);
+  }else if(left===1&&(n===5||n===7||n===12)){
+    b.rect(x,y,3,1,n===5?a.base:p.lt);
+  }else{
+    b.set(outer,y,p.lt);
+    if(row===3)b.set(x+1,y,p.dk);
+  }
+}
+
+// Radius, drop and pleat pitch at the hem. The waist stays on the hips.
+const skirts=[
+  [1,3,4],[2,3,3],[1,2,2],[2,3,4],[1,3,3],[2,2,3],[1,3,2],
+  [2,3,5],[1,2,4],[2,3,2],[1,3,5],[2,2,4],[1,3,4],[2,3,3],
+];
+export function waistDetail(b:PixelBuf,name:string,n:number,x:number,y:number,p:Ramp,a:Ramp,view:'up'|'down'|'side',sway:number){
   const side=view==='side',back=view==='up';
   const pal={d:p.dd,h:p.hi,g:'#ffcf76',a:a.base,A:a.hi,l:p.lt,m:p.dk};
   const width=side?5:8;
   b.rect(x,y,width,1,p.dk);
-  const belt=trims[n-1];
+  const belt=trims[n-1]??'llmmdm';
   b.stamp([side?belt.slice(-2)+'d'+belt.slice(0,2):back?belt.slice(0,2)+'dd'+belt.slice(-2):belt],x+(side?0:1),y,pal);
   if(name==='skirt'){
-    const flare=n%2===0?2:1;
-    const edge=x-flare;
-    const span=width+flare*2;
-    b.rect(x-1,y+1,width+2,2,p.base);
-    for(let i=0;i<span;i++){
-      const fold=(i+n)%3;
-      if(i>=flare&&i<span-flare)b.set(edge+i,y+1,fold===0?p.lt:p.base);
-      b.set(edge+i,y+2,fold===0?p.lt:fold===1?p.base:p.dk);
-      const hem=hems[n-1][i%3];
-      b.set(edge+i,y+3,pal[hem as keyof typeof pal]);
+    const [flare,drop,pitch]=skirts[n];
+    const trim=hems[n-1]??'mmd';
+    for(let row=1;row<=drop;row++){
+      const spread=Math.round(flare*row/drop);
+      const shift=row===drop?sway:0;
+      const span=width+spread*2;
+      for(let i=0;i<span;i++){
+        const fold=(i-spread+n+pitch)%pitch;
+        const cloth=fold===0?p.lt:fold===pitch-1?p.dk:p.base;
+        const hem=pal[trim[i%3] as keyof typeof pal];
+        b.set(x-spread+shift+i,y+row,i===span-1?p.dd:row===drop?hem:cloth);
+      }
     }
     return;
   }
+  if(!n){
+    b.set(x+1,y,p.hi);
+    b.set(x+width-2,y+1,p.dk);
+    b.set(x+width-3,y+1,p.lt);
+    return;
+  }
   const [flap,seam]=pockets[n-1];
+  // Profile pockets stop at the hip. The next row belongs to the moving leg.
   if(side){
-    b.stamp([flap.slice(0,2),seam.slice(0,2)],x+2,y+1,pal);
-    if(name==='shorts')b.stamp([hems[n-1]],x+1,y+2,pal);
+    b.stamp([flap.slice(0,2)],x+2,y+1,pal);
     return;
   }
   for(const right of [false,true]){
     const u=x+(right?5:0);
     const start=right?4:0;
-    b.stamp([flap.slice(start,start+2),seam.slice(start,start+2)],u+Number(right),y+1,pal);
-    if(name==='shorts'){
-      const trim=hems[n-1];
-      b.stamp([right?trim.split('').reverse().join(''):trim],u,y+2,pal);
-    }
+    const patch=[flap.slice(start,start+2)];
+    if(name==='pants')patch.push(seam.slice(start,start+2));
+    b.stamp(patch,u+Number(right),y+1,pal);
     if(n===3||n===6||n===9||n===11){
       b.stamp(['hl','dg','md'],u+(right?2:-1),y+1,pal);
     }
@@ -549,20 +593,29 @@ export function sleeveStitch(b:PixelBuf,n:number,index:number,len:number,x:numbe
 
 // Fold the design over a seated knee rather than repainting standing legs.
 export function lapArt(b:PixelBuf,kind:string,n:number,x:number,y:number,p:Ramp,a:Ramp,side:boolean){
-  if(!n)return;
-  const pal={d:p.dd,h:p.hi,g:'#ffcf76',a:a.base};
-  const width=side?5:8;
-  // In profile the lower torso covers the belt. Carry its stitching
-  // onto the exposed hip, behind the boot and below the shirt hem.
-  if(!side)b.stamp([trims[n-1]],x+1,y,pal);
+  const pal={d:p.dd,h:p.hi,g:'#ffcf76',a:a.base,l:p.lt,m:p.dk};
+  const belt=trims[n-1]??'llmmdm';
+  const row=side?y+1:y;
   if(kind==='skirt'){
-    b.rect(x-1,y+1,width+2,1,p.dk);
-    for(let i=0;i<width;i+=2)b.set(x+i,y+1,n%2?p.lt:a.lt);
+    const [flare,,pitch]=skirts[n];
+    const edge=x-flare;
+    const span=side?6+flare:8+flare*2;
+    const trim=hems[n-1]??'mmd';
+    for(let i=0;i<span;i++){
+      const fold=(i+n)%pitch;
+      b.set(edge+i,row,fold===0?p.hi:fold===1?p.dk:p.base);
+      b.set(edge+i,row+1,pal[trim[i%3] as keyof typeof pal]);
+    }
   }else if(kind==='shorts'){
-    for(const i of side?[0]:[0,5])b.rect(x+i,y+1,3,1,n%2?p.hi:a.lt);
+    // Rolled fabric ends before the knee, including in profile.
+    b.rect(x-1,row,1,2,p.lt);
+    if(!side)b.rect(x+8,row,1,2,p.dk);
+    b.rect(x+(side?1:3),row+1,2,1,p.dd);
+    b.stamp([hems[n-1]??'llm'],x+(side?2:3),row,pal);
   }else{
-    b.set(x,y+1,p.lt);b.set(x+width-1,y+1,n%2?p.dd:a.base);
+    b.set(x+(side?2:3),row+1,p.dd);
+    b.set(x+4,row+1,n%2?p.lt:p.base);
+    if(side)b.stamp([belt.slice(1,5)],x+2,row,pal);
+    else b.stamp([belt],x+1,row,pal);
   }
-  if(side)b.stamp([trims[n-1].slice(1,5)],x+2,y+1,pal);
-  if(n===3||n===6||n===9)b.set(x+(side?4:1),y+1,pal.g);
 }

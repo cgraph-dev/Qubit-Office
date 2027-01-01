@@ -1,7 +1,7 @@
 // Renderização procedural dos personagens chibi (puro: desenha num PixelBuf).
 // Folha de 24x34 px com âncora (12, 31) no centro dos pés. Em pé: cabelo a partir de y≈5,
 // cabeça y 7–17, tronco 18–23, calça 24–28, sapatos 29–30. Sentado: tronco/cabeça 4px abaixo.
-import { coiffure, irisArt, modelLight, seams, waistDetail, shoeProfile, sleeveStitch, lapArt, cheekArt, whiskerArt } from './studio';
+import { coiffure, irisArt, modelLight, seams, clothEnd, legTrim, waistDetail, shoeProfile, sleeveStitch, lapArt, cheekArt, whiskerArt } from './studio';
 import { cut, finish } from '../../../../shared/appearance';
 import type { Appearance, CharacterFrameRequest, HeldItem, Pose } from '../api';
 import { mix, ramp, shade, type Ramp } from '../core/color';
@@ -950,7 +950,7 @@ function tailor(dc:Dc, part:'head'|'face'|'waist') {
     }
     return;
   }
-  const n=finish(design.bottomStyle), u=side?9:8, v=24+r.ub, w=side?5:8;
+  const n=finish(design.bottomStyle), u=side?9:8, v=24+r.ub;
   if(r.seated){
     lapArt(b,a.bottomStyle??'pants',n,side?8:u,side?v-1:v,p.bottom,p.acc,side);
     // Finish both shoes after lap trim, keeping the far foot behind
@@ -965,13 +965,7 @@ function tailor(dc:Dc, part:'head'|'face'|'waist') {
     }
     return;
   }
-  if(n){
-    waistDetail(b,a.bottomStyle??'pants',n,u,v,p.bottom,p.acc,r.view);
-    return;
-  }
-  b.set(u+1,v,p.bottom.hi);
-  b.rect(u+w-2,v+1,1,2,p.bottom.dk);
-  b.set(u+w-3,v+1,p.bottom.lt);
+  waistDetail(b,a.bottomStyle??'pants',n,u,v,p.bottom,p.acc,r.view,dc.sway);
 }
 
 function drawHair(dc: Dc, layer: 'front' | 'back'): void {
@@ -1175,22 +1169,18 @@ function drawLegs(dc: Dc, garmentOnly = false): void {
   b.rect(8, top, 8, 2, pants.base);
   b.set(15, top, pants.dk);
   b.set(15, top + 1, pants.dk);
-  if (style === 'skirt') {
-    b.rect(7, top + 2, 10, 1, pants.base);
-    b.set(16, top + 2, pants.dk);
-    b.rect(8, top + 2, 1, 1, pants.lt);
-    b.set(11, top + 1, pants.dk);
-    b.set(12, top + 2, pants.dk);
-  }
+  const edition=finish(dc.design.bottomStyle);
+  const end=clothEnd(style,edition);
   const leg = (x: number, dyFoot: number, shadeRight: boolean) => {
     const y1 = 28 + dyFoot;
     for (let y = top + 2; y <= y1; y++) {
-      const isSkin = skinLeg && y >= top + 3;
+      const isSkin = y-top>end;
       if (garmentOnly && isSkin) break;
       const c = isSkin ? p.skin : pants;
       b.set(x, y, c.base);
       b.set(x + 1, y, c.base);
       b.set(x + 2, y, shadeRight ? c.dk : c.base);
+      if(!isSkin&&style!=='skirt')legTrim(b,x,y,y-top,y1-y,end,edition,pants,p.acc,x===13);
     }
     if (garmentOnly) return;
     footwear(dc,x,y1+2);
@@ -1199,10 +1189,7 @@ function drawLegs(dc: Dc, garmentOnly = false): void {
   const b1 = r.view === 'up' ? r.legA.dy : r.legB.dy;
   leg(8, a1, true);
   leg(13, b1, true);
-  if (!skinLeg || style === 'shorts') {
-    b.set(10, top + 2, pants.dk);
-    b.set(13, top + 2, pants.base);
-  }
+
 }
 
 function drawLegsSide(dc: Dc, pants: Ramp, skinLeg: boolean): void {
@@ -1224,11 +1211,8 @@ function drawLegsSide(dc: Dc, pants: Ramp, skinLeg: boolean): void {
   b.set(9, top, pants.lt);
   b.set(13, top, pants.dk);
   b.set(13, top + 1, pants.dk);
-  if (style === 'skirt') {
-    b.rect(8, top + 1, 7, 2, pants.base);
-    b.set(8, top + 1, pants.lt);
-    b.set(14, top + 2, pants.dk);
-  }
+  const edition=finish(dc.design.bottomStyle);
+  const end=clothEnd(style,edition);
   const leg = (dx: number, lift: number, dim: boolean) => {
     // Perna de 3px do quadril (x≈11) ao pé deslocado `dx`.
     const pc = dim ? ramp(pants.dk, 0.07) : pants;
@@ -1238,10 +1222,11 @@ function drawLegsSide(dc: Dc, pants: Ramp, skinLeg: boolean): void {
     for (let y = y0; y <= y1; y++) {
       const tt = (y - y0) / Math.max(1, y1 - y0);
       const x = Math.round(10 + dx * tt - (lift>0 ? 1.5*4*tt*(1-tt) : 0));
-      const c = skinLeg && y >= top + 3 ? sc : pc;
+      const c = y-top>end ? sc : pc;
       b.set(x, y, c.lt);
       b.set(x + 1, y, c.base);
       b.set(x + 2, y, c.dk);
+      if(y-top<=end&&style!=='skirt')legTrim(b,x,y,y-top,y1-y,end,edition,pc,p.acc,true,dim);
     }
     const fx = Math.round(10 + dx);
     const roll=lift>0&&dx>0?'heelUp':dx<=-3&&lift===0?'toeUp':'flat';

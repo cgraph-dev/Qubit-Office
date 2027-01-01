@@ -1141,3 +1141,19 @@ describe('seated footwear',()=>{
     });
   }
 });
+
+it('keeps trousers, shorts and skirts distinct through seated taps and strides',()=>{
+  const base=appearanceFromSeed(42,{parts:{hairStyle:'short',accessory:'none',shoeStyle:'boot_1'}});
+  for(const dir of ['down','left','right'] as const){
+    for(const [pose,frame] of [['sit',0],['sit',3],['walk',1],['run',5]] as const){
+      for(let i=0;i+2<BOTTOM_STYLES.length;i+=3){
+        const cuts=BOTTOM_STYLES.slice(i,i+3);
+        const pixels=cuts.map(bottomStyle=>{
+          const {buf}=renderCharacter({appearance:{...base,bottomStyle},dir,pose,frame});
+          return digest(buf.data.slice(20*CHAR_W*4));
+        });
+        expect(new Set(pixels).size,dir+' '+pose+' '+frame+' '+cuts.join('/')).toBe(3);
+      }
+    }
+  }
+});

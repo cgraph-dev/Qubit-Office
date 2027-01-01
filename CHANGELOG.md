@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Calças, shorts e saias ganharam costuras, barras e pregas que acompanham os passos e se ajustam ao sentar.
 - Calçados mantêm o desenho ao sentar e acompanham o movimento do pé durante as passadas. O modo Detalhe mostra a frente e o perfil de cada modelo.
 - Compare blusas, calças e calçados no personagem inteiro de quatro ângulos. As peças acompanham a pose escolhida e o modo Detalhe mostra cada item isolado. Os sete modelos básicos de blusa ganharam novos cortes.
 - O editor mostra cabelo, rosto e acessórios no personagem atual de frente e dos dois lados. A opção Detalhe isola cada peça para comparação.
