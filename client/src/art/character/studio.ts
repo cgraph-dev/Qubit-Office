@@ -36,7 +36,7 @@ const napes:Record<string,number[][]>={
   side_part:[[10,11,12,13,13,13,13],[9,10,10,11,12,12,12],[10,10,11,12,13,14,14],[9,10,10,11,11,12,11]],
   bun:[[9,10,11,12,12,12,11],[9,9,10,11,12,12,13],[9,10,11,11,12,11,11],[10,11,12,12,11,11,10]],
 };
-const profiles:Record<string,number[]>={
+const hairProfiles:Record<string,number[]>={
   short:[9,9,10,11,12,12,11], spiky:[9,10,9,12,11,13,10],
   side_part:[9,9,10,12,13,13,12], bun:[9,9,10,11,12,11,10],
   ponytail:[9,9,10,11,11,10,9], pigtails:[9,10,11,12,11,11,10],
@@ -64,7 +64,7 @@ export function coiffure(b:PixelBuf,name:string,n:number,x:number,y:number,h:Ram
   if(layer==='front'){
     const [top,hem]=cut.split('/');
     const nape=napes[name]?.[n-1]??undercut;
-    const profile=profiles[name]??behindEar;
+    const profile=hairProfiles[name]??behindEar;
     for(let i=0;i<14;i++){
       const u=side?Math.min(13,i+2):back?13-i:i;
       const edge=covered?5:side&&i>10?Number(top[i]):Number(top[u]);
