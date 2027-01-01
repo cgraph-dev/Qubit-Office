@@ -380,8 +380,8 @@ export function waistDetail(b:PixelBuf,name:string,n:number,x:number,y:number,p:
     }
   }
 }
-// Six columns from sideburn to chin. Each cut has its own negative
-// space around the mouth. In profile the final column meets the near lip.
+// Six columns from sideburn to chin. Front patterns mirror at the
+// center of the face and leave room for the mouth.
 const facialCuts:Record<string,string[][]>={
   stubble:[
     ['s.s...','.s.s..','..s.s.'],['s.....','ss....','..s.s.'],
@@ -421,22 +421,62 @@ const facialCuts:Record<string,string[][]>={
     ['.h.aha','.ada..','....ha','....aa','....da','.....d'],
   ],
 };
+// Profile runs from the lip towards the ear, starting at head column 1.
+// Rows 13 and 14 leave columns 2 and 3 for speech. The far side is
+// hidden by the nose, so a curled tip can project in front of the lip.
+const profileCuts:Record<string,string[][]>={
+  mustache:[
+    ['haa.','...d'],['haaa.','...dd'],['.haa','...a','...d'],
+    ['ha..h','...ad'],['.ah'],['hhaa','...da','....d'],
+    ['haaa.h','...ad'],['.haa.','...da'],
+    ['haag','...d','...d'],['haa..h','...aha','...dd'],
+  ],
+  beard:[
+    ['......a','.....ha','..haaa.','..ddd..'],
+    ['.aa..ah','....aaa','..ahaa.','.daad..','..dd...'],
+    ['.ha...a','...a..a','..ahaa.','.aaad..','.aad...','..d....'],
+    ['.....ha','....aha','..ahaaa','.hhaad.','.dddd..'],
+    ['.ha.','...a','..aha','.aad','..dd'],
+    ['......a','.....ah','...ahaa','..aha..','..d....'],
+    ['.aa..ha','...a.ah','..ahaaa','.haaad.','.adda..','.d.d...'],
+    ['......a','.....a.','...aaa.','..dddd.'],
+    ['.ha...a','...a.aa','..ahaa.','.agad..','..ad...','..d....'],
+    ['.aa..ah','....aaa','..ahaaa','.haaad.','.aaad..','.ddd...'],
+  ],
+  goatee:[
+    ['.ha','...a','..ah','..dd'],['haa','...d','..ha','.dd.'],
+    ['...','...','..h','.aa','.a.','.d.'],['....','...a','..ha','.ddd'],
+    ['.hh','...','..a','..d'],['haa','...d','..ah','.ada','.d.d'],
+    ['haaa','....d','..aaa','.hah.','.dd..'],['....','...a','..ha','..ad.'],
+    ['.ha','...','..a','.ag','..d'],['ha..h','...ad','..aa','.ada','.aa.','..d.'],
+  ],
+  stubble:[
+    ['....s.s','...s.s.','..s.s..'],['......s','.....ss','...s.s.'],
+    ['.sss','...s','..s.s'],['.....ss','....ss.','..ssss.'],
+    ['.ss','...s','..ss'],['..s.s.s','...s.s.','..ss.s.'],
+    ['.s...ss','....sss','..s.s..'],['....','...s','..sss'],
+    ['.sss.s','....s.','..s.ss'],['.ss.sss','...ss.s','..ssss.'],
+  ],
+};
 export function whiskerArt(b:PixelBuf,name:string,n:number,x:number,y:number,h:Ramp,skin:Ramp,profile:boolean){
   const rows=facialCuts[name]?.[n-1];
   if(!rows)return;
   const shade=mix(h.dd,'#211624',.35);
   const bristle=mix(skin.base,h.dk,.62);
+  if(profile){
+    b.stamp(profileCuts[name][n-1],x+1,y+12,{a:h.base,h:h.lt,d:shade,g:'#ffd379',s:bristle});
+    return;
+  }
   for(const sign of [-1,1]){
     const pal:Record<string,string>={a:sign<0?h.base:h.dk,h:sign<0?h.lt:h.base,d:shade,g:'#ffd379',s:bristle};
     for(let j=0;j<rows.length;j++){
       for(let i=0;i<6;i++){
         const key=rows[j][i];
         if(key==='.')continue;
-        const u=profile?7-i:sign<0?i+1:12-i;
+        const u=sign<0?i+1:12-i;
         b.set(x+u,y+12+j,pal[key]);
       }
     }
-    if(profile)break;
   }
 }
 

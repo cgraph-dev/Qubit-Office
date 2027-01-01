@@ -1220,3 +1220,18 @@ it('keeps every brow and iris distinct in the comparison strip under dark glasse
   }
   expect(styles.size).toBe(eyeStyles.length);
 });
+
+it('keeps beard profiles distinct with the mouth open and preserves speech in both directions',()=>{
+  const base=appearanceFromSeed(42,{parts:{hairStyle:'buzz',hair:'#483044',accessory:'none',skinDetail:'none'}});
+  for(const dir of ['left','right'] as const){
+    const cuts=new Map<string,string>();
+    for(const facialHair of FACIAL_HAIR.slice(-40)){
+      const {buf}=renderCharacter({appearance:{...base,facialHair},dir,pose:'talk',frame:0,seated:true});
+      const jaw=buf.crop(dir==='left'?6:11,19,7,6);
+      expect(countColor(jaw,'#7a2e35'),facialHair).toBe(2);
+      const signature=digest(jaw.data);
+      expect(cuts.get(signature),facialHair).toBeUndefined();
+      cuts.set(signature,facialHair);
+    }
+  }
+});
