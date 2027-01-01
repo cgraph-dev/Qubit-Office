@@ -59,7 +59,7 @@ const furnCache = new Cache<FurnitureSprites>(4000);
 const tileCache = new Cache<HTMLCanvasElement>(2000);
 const floorCache = new Cache<HTMLCanvasElement>(1500);
 const iconCache = new Cache<Sprite>(64);
-const avatarCache = new Cache<HTMLCanvasElement>(2000);
+const avatarCache = new Cache<PixelBuf>(2000);
 const rugCache = new Cache<HTMLCanvasElement>(512);
 
 const appearanceKeys = new WeakMap<Appearance, string>();
@@ -112,10 +112,10 @@ export function characterSprite(req: CharacterFrameRequest): Sprite {
 export function avatarCanvas(seed: number, opts: { look?: 'f' | 'm'; sub?: boolean; scale?: number; parts?: AppearanceParts } = {}): HTMLCanvasElement {
   const scale = Math.max(1, Math.round(opts.scale ?? 3));
   const key = `${seed}|${opts.look ?? '-'}|${opts.sub ? 1 : 0}|${scale}|${partsKey(opts.parts)}`;
-  return avatarCache.get(key, () => {
+  const portrait = avatarCache.get(key, () => {
     const s = renderCharacter({ appearance: appearanceFromSeedPure(seed, opts), dir: 'down', pose: 'stand', frame: 0 });
-    // Busto: cabeça + ombros (20x20 a partir do topo do cabelo).
-    const crop = s.buf.crop(2, 2, CHAR_W - 4, 20);
+    // Include the full crown and both ear ornaments, even on wide cuts.
+    const crop = s.buf.crop(0, 0, CHAR_W, CHAR_W);
     const out = new PixelBuf(crop.w * scale, crop.h * scale);
     for (let y = 0; y < out.h; y++) {
       for (let x = 0; x < out.w; x++) {
@@ -127,8 +127,10 @@ export function avatarCanvas(seed: number, opts: { look?: 'f' | 'm'; sub?: boole
         out.data[di + 3] = crop.data[si + 3];
       }
     }
-    return toCanvas(out);
+    return out;
   });
+  // A DOM canvas can only belong to one card. Share pixels, never the node.
+  return toCanvas(portrait);
 }
 
 
