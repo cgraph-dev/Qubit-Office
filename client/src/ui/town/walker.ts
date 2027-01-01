@@ -47,7 +47,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
     }
     const point=aim??{x:origin.x+(dir==='left'?-40:dir==='right'?40:0),y:origin.y-16+(dir==='up'?-40:dir==='down'?40:0)};
     swing={from:origin,...(best??swingPoint(origin,point,1)),hit:!!best,at};
-    actions?.play();
+    actions?.play(swing.x-origin.x,swing.y-origin.y);
   }
   stage.addEventListener('contextmenu',e=>{
     e.preventDefault();
@@ -158,9 +158,10 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
         const age=(performance.now()-swing.at)/1000;
         if(age>(actions?.duration??.54)) swing=undefined;
         else if(actions){
-          c.save();c.translate(swing.from.x,swing.from.y);
-          actions.draw(c,swing.x-swing.from.x,swing.y-swing.from.y,age,reduced.checked);c.restore();
-          if(swing.hit&&!reduced.checked&&age>.2)tears(c,swing,1,age);
+          const release=actions.magic?swing.from:painted;
+          c.save();c.translate(release.x,release.y);
+          actions.draw(c,swing.x-release.x,swing.y-release.y,age,reduced.checked);c.restore();
+          if(swing.hit&&!actions.magic&&!reduced.checked&&age>.2)tears(c,swing,1,age);
         }
         else ribbonWhip(c,swing.from,swing,1,age,reduced.checked);
       }

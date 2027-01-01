@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As armas acompanham a mão durante o movimento. Os feitiços ganharam efeitos próprios de impacto e a mochila exibe uma prévia estática com movimento reduzido.
 - A mochila agora permite filtrar itens, buscar feitiços e experimentar seis novos companheiros. A fênix desbloqueada também acompanha você nos interiores.
 - Os dez companheiros ganharam movimentos próprios e contornam os pés ao mudar de lado. No QG, os itens acompanham o personagem atrás dos móveis.
 - A mochila ganhou um botão no QG e nas salas da cidade. A lista rola entre a prévia e os controles para manter a última peça acessível.

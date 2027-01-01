@@ -1,7 +1,7 @@
 import {characterSprite, type appearanceFromSeed} from '../../art';
 import { familiars, familiar, companionMotion, type Facing } from './familiars';
 import { phoenix } from './relics';
-import { spellSeconds } from '../../audio/spells';
+import { contactTime, spellSeconds } from '../../audio/spells';
 import { paintSpell, spellSheet } from './spells';
 import { tr } from '../../../../shared/i18n';
 import { ribbonWhip } from '../../art/town/gesture';
@@ -176,6 +176,25 @@ export function handheld(c:C,index:number,color:string) {
   for(let i=0;i<tier+1;i++)c.fillRect(-2+i,-2,1,1);
 }
 
+// Paint in upright character coordinates. The hand follows the live sprite
+// even when the release point and impact are already fixed in the world.
+export function castHand(c:C,index:number,color:string,dx:number,dy:number,age:number,still:boolean){
+  if(!index||age<0||age>=spellSeconds)return;
+  const side=dx<0?-1:1;
+  const {kind}=equipment[index];
+  const aim=Math.atan2(dy+3,Math.max(1,Math.abs(dx)-7));
+  const wind=still?0:Math.max(0,1-age/contactTime);
+  const settle=still?0:Math.min(1,Math.max(0,(age-.42)/.38));
+  const recoil=kind===3&&!still?Math.max(0,1-Math.abs(age-contactTime)/.11):0;
+  const swing=kind===1?2.1:kind===3?.24:1.15;
+  c.save();
+  c.translate(side*(7-3*recoil+settle),-17+6*settle);
+  c.scale(side*.76,.76);
+  c.rotate((Math.PI/2+aim-wind*wind*swing-recoil*.25)*(1-settle)+.56*settle);
+  handheld(c,index,color);
+  c.restore();
+}
+
 // Local emotes share the existing reach and reaction window. Never modify agents.
 export function gearEffect(c:C,index:number,color:string,from:Point,to:Point,pitch:number,age:number,still:boolean){
   if(!index)return ribbonWhip(c,from,to,pitch,age,still,color);
@@ -185,11 +204,6 @@ export function gearEffect(c:C,index:number,color:string,from:Point,to:Point,pit
   c.save();
   c.translate(from.x+7*dir,from.y-19/pitch);
   c.scale(dir,1/pitch);
-  c.save();
-  const cast=still ? 0 : Math.max(0,1-age/.38);
-  c.rotate(Math.PI/2+Math.atan2(y,x)-cast*1.35);
-  handheld(c,index,color);
-  c.restore();
   paintSpell(c,index,color,x,y,age,still);
   c.restore();
 }
@@ -236,7 +250,7 @@ export function gearBag(scope:string) {
         const reduced=quiet || matchMedia('(prefers-reduced-motion: reduce)').matches;
         const draw=(now:number)=>{
           const age=Math.max(0,(now-start)/1000);
-          const rest=reduced || age>=(state.index ? spellSeconds : .54);
+          const rest=!reduced && age>=(state.index ? spellSeconds : .54);
           paint.clearRect(0,0,preview.width,preview.height);
           const moving=rest&&!reduced&&age<2.6;
           const sprite=characterSprite({appearance:look,dir:'right',pose:moving?'walk':'stand',frame:moving?Math.floor(age/.11)%12:0});
@@ -249,12 +263,15 @@ export function gearBag(scope:string) {
             wear(paint,selected(),'right',moving,age,reduced,Infinity,true,plume);
           }else{
             paint.drawImage(sprite.canvas,48-sprite.ax,118-sprite.ay);
-            gearEffect(paint,state.index,state.dyes[state.index],{x:48,y:118},{x:96,y:115},1,
-              age, reduced);
+            const sample=reduced?(state.index?contactTime+.08:.21):age;
+            paint.save();paint.translate(48,118);
+            castHand(paint,state.index,state.dyes[state.index],48,-3,sample,reduced);
+            paint.restore();
+            gearEffect(paint,state.index,state.dyes[state.index],{x:48,y:118},{x:96,y:115},1,sample,reduced);
             drawPet(paint,state.pet,23,122,age,reduced,age,false,false,plume);
           }
           paint.restore();
-          if(!rest||moving) frame=requestAnimationFrame(draw);
+          if(!reduced&&(!rest||moving)) frame=requestAnimationFrame(draw);
         };
         const sheet=spellSheet(state.index);
         if (sheet && !sheet.complete) {

@@ -1,3 +1,4 @@
+import { impactDebris } from './spellImpact';
 import frames from '../../assets/spells/frames.json';
 import {contactTime, spellSeconds} from '../../audio/spells';
 
@@ -20,10 +21,10 @@ export function spellSheet(id:number) {
 export function paintSpell(c:CanvasRenderingContext2D,id:number,color:string,
   x:number,y:number,age:number,still:boolean) {
   const spec=frames[id-1];
-  const image=spellSheet(id);
   if (!spec || age<0 || age>=spellSeconds) return;
-  const time=still ? .38 : age;
-  const frame=Math.floor(30*time/spellSeconds);
+  const image=spellSheet(id);
+  const time=still ? contactTime+.08 : age;
+  const frame=Math.min(29,Math.floor(30*time/spellSeconds));
   const hit=time-contactTime;
   const fade=Math.min(1,(spellSeconds-time)*5);
   const travel=Math.min(1,time/contactTime);
@@ -45,27 +46,11 @@ export function paintSpell(c:CanvasRenderingContext2D,id:number,color:string,
     c.fillRect(x*u-1,y*u-altitude-1,3-j*.25,3-j*.25);
   }
   c.globalCompositeOperation='source-over';
-  // Shallow fissures and ballistic fragments are local VFX only. No collision
-  // or world mutation, and no extra terrain buffers left after a cast.
   if(hit>=0&&!still){
     c.save();
-    c.translate(x,y);
-    for(let i=0;i<12;i++){
-      const angle=i*2.4+id;
-      const dx=Math.cos(angle),dy=Math.sin(angle)*.42;
-      const d=(10+(i*7)%17)*Math.min(1,hit*8);
-      if(i%2===0){
-        c.strokeStyle='#352341a8';
-        c.beginPath();c.moveTo(0,0);c.lineTo(dx*d*.45+2,dy*d*.55-1);c.lineTo(dx*d,dy*d);c.stroke();
-      }
-      const u=hit/(.36+.07*(i%5));
-      if(u>=1)continue;
-      const px=dx*d*u,py=dy*d*u;
-      c.fillStyle='#241f3650';c.fillRect(px,py,3,1);
-      const high=py-4*u*(1-u)*(8+i%4*4);
-      c.fillStyle=i%3?'#443650':color;c.fillRect(px,high,3,3);
-      c.fillStyle=i%3?color:'#fff1d2';c.fillRect(px,high,2,1);
-    }
+    // The effect origin is the torso. Ground effects need to land at the feet.
+    c.translate(x,y+16);
+    impactDebris(c,spec.name,color,hit,id);
     c.restore();
   }
   if(image?.complete&&image.naturalWidth){

@@ -1,6 +1,6 @@
 import { actionKey, gearKey } from '../../world/actionKey';
 import { cityActions } from './cityActions';
-import { spellCue, spellSeconds } from '../../audio/spells';
+import { contactTime, spellCue, spellSeconds } from '../../audio/spells';
 import { cityAppearance as appearanceFromSeed } from './cityAppearance';
 import { surfaceLight } from '../../art/town/surfaceLight';
 import {fleetIds,registerFleetResidents,underDeck} from './fleetResidents';
@@ -88,7 +88,7 @@ import { programme, stayLength, venueSequence } from './venueLife';
 import { nextAddress, beachAt, volleyDuration } from './idle';
 import { repertoire } from './repertoire';
 import { wetFooting } from './airEffects';
-import { gearBag, gearButton, gearEffect, visitorLoadout } from './gear';
+import { castHand, gearBag, gearButton, gearEffect, visitorLoadout } from './gear';
 import { visitorEditor } from './visitor';
 import { memorial } from './sanctuary';
 import { residences } from './residential';
@@ -3524,7 +3524,7 @@ export function cityMap(
       }
       const beat = gesture ? (now - gesture.start) / 1000 : 1;
       const swing = p === me && gesture && beat < 0.32 && !quiet.checked;
-      const react = !!gesture?.id && id === gesture.id && beat > 0.18 && beat < 0.46 && !quiet.checked;
+      const react = !!gesture?.id && id === gesture.id && beat > (gesture.index?contactTime:.18) && beat < (gesture.index?contactTime+.28:.46) && !quiet.checked;
       const delivery = parcels?.step(id) ?? -1;
       const received = delivery === 1 && (p.coffee?.handedOver || (p.outside === 'cafe' && p.exiting));
       const carrying = received || delivery === 2 ? 'papers' : delivery === 1 ? 'box' : undefined;
@@ -3623,6 +3623,8 @@ export function cityMap(
           const showHand=!ride && (!gesture || beat>=(gesture.index?spellSeconds:.54)) && !resting && !trip && !p.inside && !outing;
           c.save();c.translate(x,y);
           wear(c,item,p.dir,p.walk,clock,quiet.checked,beat,showHand,inventory?.plume());
+          if(gesture?.index)castHand(c,gesture.index,gesture.color,
+            gesture.point.x-gesture.from.x,(gesture.point.y-gesture.from.y)*pitch,beat,quiet.checked);
           c.restore();
         }
       }
@@ -3781,9 +3783,9 @@ export function cityMap(
         gesture = undefined;
         delete map.dataset.gesture;
       } else {
-        gearEffect(c,gesture.index,gesture.color,gesture.from,gesture.point,pitch,age,quiet.checked);
+        gearEffect(c,gesture.index,gesture.color,gesture.index?gesture.from:origin,gesture.point,pitch,age,quiet.checked);
         if(!gesture.index && gesture.facade && !quiet.checked)facadeFlash(c,gesture.point,pitch,age);
-        if(target && gesture.id && age>(gesture.index ? .3 : .18)){
+        if(target && gesture.id && age>(gesture.index ? contactTime : .18)){
           if(!gesture.index && !quiet.checked)tears(c,target,pitch,age);
           if (gesture.call && age < 1.15) dialogue.add(gesture.call,origin.x,origin.y-44/pitch,true,true,1,true);
           if (!gesture.call || age > .85) dialogue.add(gesture.reply,target.x,target.y-48/pitch,true,true,Math.min(1,(2.2-age)*4),true);

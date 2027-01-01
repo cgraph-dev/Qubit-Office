@@ -66,7 +66,8 @@ export interface SoundCue {
 export interface CityActions {
   gear(slot:number,quiet:boolean,use:()=>void):boolean;
   duration:number;
-  play():void;
+  readonly magic:boolean;
+  play(dx:number,dy:number):void;
   draw(c:CanvasRenderingContext2D,x:number,y:number,age:number,still:boolean):void;
   wear(c:CanvasRenderingContext2D,now:number,still:boolean,castAge:number,dir:'left'|'right'|'up'|'down',walking:boolean):void;
 }

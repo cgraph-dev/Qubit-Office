@@ -556,7 +556,8 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
           const actor = sim.visitor;
           // Range was validated on input. Walking away must not erase a hit
           // mid-animation or drag a spell along behind a moving agent.
-          const origin=snap.origin;
+          const origin=actions&&!actions.magic
+            ? paintedFeet(renderer.heads.get(VISITOR_ID))??snap.origin : snap.origin;
           const other=snap.point;
           const age = (performance.now()-snap.start)/1000;
           if (!actor || !other || playback || age >= 2 || (snap.id && !sim.chars.has(snap.id))) snap = undefined;
@@ -569,7 +570,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
             const quiet = reducedMotion();
             if(actions)actions.draw(view,target.x,target.y,age,quiet);
             else ribbonWhip(view,{x:0,y:0},target,1,age,quiet);
-            if (snap.id && !quiet && age>.18 && renderer.heads.get(snap.id)?.visible){
+            if (snap.id && !actions?.magic && !quiet && age>.18 && renderer.heads.get(snap.id)?.visible){
               const receiver=renderer.heads.get(snap.id)!;
               tears(view,{x:receiver.x-origin.x,y:receiver.feetY-origin.y},1,age);
             }
@@ -682,7 +683,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       snap={origin,point,start,reply:'',answered:true};
     }
     lastInputAt=start;
-    if(actions)actions.play();
+    if(actions)actions.play(snap.point.x-origin.x,snap.point.y-origin.y);
     else soundCbs.forEach(cb=>cb({kind:'snap',gain:.75,pan:0}));
     wake();
   }
