@@ -617,6 +617,7 @@ function drawCrossedArms(dc: Dc, sleeveCol: Ramp, sleeve: number, fingersUp: boo
 interface Dc {
   design: Appearance;
   spark: boolean;
+  covered: boolean;
   sway: number;
   b: PixelBuf;
   a: Appearance;
@@ -637,12 +638,13 @@ function stampTpl(dc: Dc, tpl: Tpl, pal: Palette, dy: number, textured = false):
   const { b } = dc;
   const ox = HX + tpl.x + dc.r.lean;
   const oy = HY + tpl.y + dy;
+  const first=dc.covered?Math.max(0,5-tpl.y):0;
   if (!textured) {
-    b.stamp(tpl.rows, ox, oy, pal);
+    b.stamp(first?tpl.rows.slice(first):tpl.rows, ox, oy+first, pal);
     return;
   }
   // Textura de cachos: pontilhado determinístico nas áreas de base.
-  for (let r = 0; r < tpl.rows.length; r++) {
+  for (let r = first; r < tpl.rows.length; r++) {
     const row = tpl.rows[r];
     for (let i = 0; i < row.length; i++) {
       let ch = row[i];
@@ -936,9 +938,9 @@ function drawHair(dc: Dc, layer: 'front' | 'back'): void {
   const style = cut(dc.a.hairStyle);
   const n=finish(dc.design.hairStyle);
   if(n){
-    const {r,a}=dc;
+    const {r}=dc;
     coiffure(dc.b,style,n,HX+r.lean,HY+r.ub+r.hd,dc.p.hair,r.view==='side',r.view==='up',
-      dc.sway,layer,a.accessory==='cap'||a.accessory==='beanie');
+      dc.sway,layer,dc.covered);
     return;
   }
   const tpl=HAIR[style]?.[dc.r.view]?.[layer];
@@ -1744,36 +1746,41 @@ function itemPos(dc: Dc): Pt | null {
 // ---------------------------------------------------------------- composição
 
 /** Usa o mesmo rig da cabeça para acompanhar quique, cochilo e poses sentadas. */
+// Each seasonal hat occupies the same seven rows above the eyebrows.
+// The brim follows the head, leaving the full eye aperture available.
+const holidayHats={
+  santa:[
+    '....rrrrrr....','...rhhrrrrdww.','..rhrrrrrddwww','.rhrrrrrrdd.ww',
+    '.rrrrrrrrrddd.','wwwwwwwwwwwwww','wssssssssssssw',
+  ],
+  witch:[
+    '......ppp.....','.....php......','....phppp.....','...phppppd....',
+    '..ppggggggd...','.dddddddddddd.','dddddddddddddd',
+  ],
+  pumpkin:[
+    '......gg......','.....oggoo....','...ohoooood...','..ohoodohood..',
+    '.ohooodoohood.','.ooooddoooood.','..dddddddddd..',
+  ],
+};
+const holidayColors={
+  santa:{r:'#cf3948',d:'#8e2239',h:'#fa6a61',w:'#fff6e2',s:'#d9d4db'},
+  witch:{p:'#533474',h:'#9166ab',d:'#30213f',g:'#f0af52'},
+  pumpkin:{o:'#e27b27',h:'#ffb95a',d:'#98402b',g:'#47754b'},
+};
 function drawCostume(dc: Dc, costume: CharacterFrameRequest['costume']): void {
-  if (!costume) return;
-  const { b, r } = dc;
-  const x = HX + r.lean;
-  const y = HY + r.ub + r.hd;
-  if (costume === 'santa') {
-    b.rect(x + 2, y, 9, 4, '#c93945');
-    b.rect(x + 4, y - 2, 5, 2, '#e95452');
-    b.rect(x + 9, y - 1, 3, 3, '#a82436');
-    b.rect(x + 11, y + 1, 3, 3, '#fff3d9');
-    b.rect(x + 1, y + 4, 11, 2, '#fff3d9');
-    b.hline(x + 2, x + 10, y + 5, '#ddd9cb');
-  } else if (costume === 'witch') {
-    b.rect(x + 6, y - 2, 2, 2, '#50336f');
-    b.rect(x + 5, y, 4, 2, '#69428e');
-    b.rect(x + 3, y + 2, 7, 3, '#50336f');
-    b.hline(x + 3, x + 9, y + 4, '#e9a548');
-    b.rect(x - 1, y + 5, 15, 2, '#372641');
-    b.set(x + 7, y + 4, '#ffe0a3');
-  } else if (costume === 'pumpkin') {
-    b.rect(x + 6, y - 2, 2, 3, '#47754b');
-    b.rect(x + 2, y + 1, 10, 4, '#ed963c');
-    b.rect(x + 1, y + 2, 12, 3, '#dc792e');
-    b.vline(x + 4, y + 1, y + 4, '#f9ae48');
-    b.vline(x + 8, y + 1, y + 4, '#f9ae48');
-    b.hline(x + 2, x + 11, y + 5, '#8d4930');
-  } else {
-    // Gola da capa: rosto e crachá continuam visíveis.
-    b.rect(x, y + 12, 2, 5, '#702743');
-    b.rect(x + 12, y + 12, 2, 5, '#702743');
+  if(!costume)return;
+  const {b,r}=dc;
+  const x=HX+r.lean,y=HY+r.ub+r.hd;
+  if(costume==='vampire'){
+    // Keep the collar below the jaw, including the speaking side profile.
+    for(const i of [0,12])b.stamp(['.h','ar','ar','dr'],x+i,y+14,{h:'#ce5665',a:'#902c4e',d:'#411933',r:'#702743'});
+    return;
+  }
+  const top=Math.max(1,y);
+  b.stamp(holidayHats[costume],x,top,holidayColors[costume]);
+  if(costume==='witch'){
+    b.rect(x-1,top+6,16,1,'#30213f');
+    if(r.view!=='up')b.set(x+(r.view==='side'?4:7),top+4,'#fff1b1');
   }
 }
 
@@ -1791,7 +1798,10 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
   // the head instead of swinging into the face.
   const moving=req.pose==='walk'||req.pose==='run';
   const sway=moving?(view==='side'?[0,0,1,1,0,0,1,1]:[0,1,1,0,0,-1,-1,0])[req.frame&7]:0;
-  const dc: Dc = { b, a, design, sway, spark: (req.pose==='walk'||req.pose==='run') ? (req.frame&2)!==0 : !!(req.frame % 2), p: paletteOf(design), r: makeRig(req, view) };
+  const seasonal=!!req.costume&&req.costume!=='vampire';
+  const hat=a.accessory==='cap'||a.accessory==='beanie';
+  const hideAccessory=seasonal&&(hat||a.accessory==='bow');
+  const dc: Dc = { b, a, design, sway, covered:seasonal||hat, spark: (req.pose==='walk'||req.pose==='run') ? (req.frame&2)!==0 : !!(req.frame % 2), p: paletteOf(design), r: makeRig(req, view) };
   const r = dc.r;
   const sleeve = sleeveLength(a);
   const sr = dc.p.top;
@@ -1817,8 +1827,10 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
         if(req.frame%2&&i!==3)b.set(x+1,y+4,'#80e2ff');
       }
     }
-    drawAccessory(dc);
-    tailor(dc,'head');
+    if(!hideAccessory){
+      drawAccessory(dc);
+      tailor(dc,'head');
+    }
     drawCostume(dc, req.costume);
   };
 
@@ -1905,7 +1917,8 @@ export function studioSample(design:Appearance,key:string){
   const r=makeRig({appearance:design,dir:'down',pose:'stand',frame:0},'down');
   r.ub=0;
   const p=paletteOf(a);
-  const dc:Dc={a,b,design,p,r,sway:0,spark:false};
+  const covered=key==='accessory'&&(a.accessory==='cap'||a.accessory==='beanie');
+  const dc:Dc={a,b,design,p,r,sway:0,spark:false,covered};
   if(key==='topStyle'){
     drawTorso({...dc,a:{...a,lanyard:null}});
     for(const side of [0,1]){
