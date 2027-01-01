@@ -60,13 +60,21 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
   });
   const positions = new Map<string, { pos: number; dir: Dir }>();
   const route: number[] = [];
-  let fromPos=0,moveAt=-Infinity;
+  let from:Feet={x:0,y:0}, moveAt=-Infinity, duration=0, running=false;
+  let distance=0;
+  const point=(cell:number)=>({x:cell%stride*4,y:Math.floor(cell/stride)*4});
+  function beginMove(now:number,ms:number,sprint=false){
+    from=painted??point(pos);
+    moveAt=now;
+    duration=ms;
+    running=sprint;
+  }
   stage.tabIndex = 0;
   stage.setAttribute('role', 'group');
   stage.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowDown ArrowUp W A S D');
   function step(next: number) {
     const delta = next - pos;
-    fromPos=pos;moveAt=performance.now();
+
     dir = delta === 1 ? 'right' : delta === -1 ? 'left' : delta > 0 ? 'down' : 'up';
     pos = next;
     positions.set(key, {pos, dir});
@@ -78,8 +86,10 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
     if (!delta || e.ctrlKey || e.metaKey || e.altKey || !appearance) return;
     e.preventDefault();
     route.length = 0;
+    const now=performance.now();
+    beginMove(now,e.shiftKey?95:110,e.shiftKey);
     for (let i = 0; i < (e.shiftKey ? 4 : 2) && tiles.has(pos + delta); i++) step(pos + delta);
-    last = performance.now();
+    last = now;
   });
   return {
     clear() { positions.clear(); },
@@ -88,14 +98,14 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
       key = '';
       appearance = undefined;
       route.length = 0;
-      fromPos=0;moveAt=-Infinity;
+      distance=0;moveAt=-Infinity;
       delete stage.dataset.feet;
     },
     changed(id: string) { return key !== id; },
     enter(place: string, identity: () => Identity, id = place, row?: Workroom, available?: Set<number>) {
       if (key === id) return;
       key = id;
-      swing=undefined;targets=[];painted=undefined;moveAt=-Infinity;
+      swing=undefined;targets=[];painted=undefined;distance=0;moveAt=-Infinity;
       tiles = available ?? pavementFor(place, row);
       const saved = positions.get(id);
       pos = saved && tiles.has(saved.pos) ? saved.pos : closest(tiles, 192, stage.height - 10);
@@ -124,22 +134,30 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
       if (!appearance) return;
       const now = performance.now();
       let count = reduced.checked ? route.length : Math.min(4, Math.floor((now - last) / 50));
-      while (route.length && count-- > 0) {
+      if(route.length && count>0){
+        // Keep the last waypoint as the interpolation origin on catch-up,
+        // so delayed frames never draw a diagonal through a room corner.
+        while(route.length && count>1){
+          step(route.pop()!);
+          last+=50;
+          count--;
+          painted=point(pos);
+        }
+        beginMove(last+50,50);
         step(route.pop()!);
-        last += 50;
+        last+=50;
       }
-      const walking = !reduced.checked && (route.length > 0 || now - last < 100);
+      const progress=reduced.checked||!duration?1:Math.min(1,Math.max(0,(now-moveAt)/duration));
+      const to=point(pos);
+      const x=from.x+(to.x-from.x)*progress,y=from.y+(to.y-from.y)*progress;
+      const travel=painted?Math.hypot(x-painted.x,y-painted.y):0;
+      const walking=!reduced.checked && (travel>.01 || route.length>0 || progress<1 && (from.x!==to.x||from.y!==to.y));
+      if(walking)distance+=travel;
       const sprite = characterSprite({
-        appearance,
-        dir,
-        pose: walking ? 'walk' : 'stand',
-        frame: walking ? Math.floor(now / 110) : 0,
+        appearance,dir,
+        pose: walking ? running?'run':'walk' : 'stand',
+        frame: walking ? Math.floor(distance/(running?3:2.2)) : 0,
       });
-      const progress=reduced.checked?1:Math.min(1,Math.max(0,(now-moveAt)/180));
-      const eased=progress*progress*(3-2*progress);
-      const fromX=(fromPos%stride)*4,fromY=Math.floor(fromPos/stride)*4;
-      const toX=(pos%stride)*4,toY=Math.floor(pos/stride)*4;
-      const x=fromX+(toX-fromX)*eased,y=fromY+(toY-fromY)*eased;
       c.save();
       c.imageSmoothingEnabled = false;
       painted={x,y};

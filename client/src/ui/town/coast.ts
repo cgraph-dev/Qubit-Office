@@ -133,11 +133,12 @@ export function* coast(
   const woodRoom=canopyClearance(c,[
     {path:water,radius:18},{path:clearing,radius:8},{path:campEdge,radius:1,solid:true},
   ],plantingMask);
-  const probe = terrainProbe(c);
+  // Road furniture and canopies share one transform and clearance cache.
+  // The conservative band still delegates borderline positions to Canvas.
   const blocksRoad=roadClearance(centerlines);
   function near(path: Path2D, x: number, y: number, width: number) {
     c.lineWidth = width;
-    return probe(path, x * 3, y * 3);
+    return plantingMask(path, x * 3, y * 3);
   }
 
   const aprons = (['depot', 'fire'] as const).map((id) => {
