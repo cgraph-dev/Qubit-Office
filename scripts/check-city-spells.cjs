@@ -34,6 +34,7 @@ const frames=require('../client/src/assets/spells/frames.json');
       }
     }
     await tabs.nth(1).click();
+    {
     const preview=editor.locator('.ui-char__preview');
     const snapshot=()=>preview.evaluate(c=>c.toDataURL());
     const before=await snapshot();
@@ -50,6 +51,7 @@ const frames=require('../client/src/assets/spells/frames.json');
       if(process.env.CITY_FRAMES)await editor.screenshot({path:process.env.CITY_FRAMES+'/pose-'+pose+'.png'});
       await editor.locator('[data-pose=stand]').click();
       assert.equal(await snapshot(),before);
+    }
     }
     const pages=editor.locator('.studio-pages button');
     await pages.last().click();
