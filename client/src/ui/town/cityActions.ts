@@ -12,9 +12,9 @@ export function cityActions(item:ReturnType<ReturnType<typeof gearBag>['selected
     draw(c,x,y,age,still){
       gearEffect(c,index,color,{x:0,y:0},{x,y},1,age,still);
     },
-    wear(c,now,still,casting){
-      familiar(c,pet,-17,0,now/1000,still);
-      if(!casting && index){
+    wear(c,now,still,age){
+      familiar(c,pet,-17,0,now/1000,still,age);
+      if(age>=spellSeconds && index){
         c.save();c.translate(8,-13);c.rotate(.55);
         handheld(c,index,color);c.restore();
       }

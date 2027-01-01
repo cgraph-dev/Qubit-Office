@@ -148,7 +148,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
       c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
       if(actions){
         c.save();c.translate(x,y);
-        actions.wear(c,now,reduced.checked,!!swing);c.restore();
+        actions.wear(c,now,reduced.checked,swing?(now-swing.at)/1000:Infinity);c.restore();
       }
       if(swing) {
         const age=(performance.now()-swing.at)/1000;

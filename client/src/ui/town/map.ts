@@ -3624,7 +3624,7 @@ export function cityMap(
           const pet=bag.selected().pet;
           if(pet){
             c.save();c.translate(x-18,y);c.scale(1,1/pitch);
-            familiar(c,pet,0,0,clock,quiet.checked);c.restore();
+            familiar(c,pet,0,0,clock,quiet.checked,beat);c.restore();
           }else inventory?.companion(c, x - 10, y - (resting ? 12 : 17), clock, quiet.checked);
         }
       }

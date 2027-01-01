@@ -550,7 +550,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
           const z=camera.zoom*viewDpr;
           view.save();
           view.setTransform(z,0,0,z,pos.x*viewDpr,pos.y*viewDpr);
-          actions.wear(view,performance.now(),reducedMotion(),!!snap && performance.now()-snap.start<actions.duration*1000);
+          actions.wear(view,performance.now(),reducedMotion(),snap?(performance.now()-snap.start)/1000:Infinity);
           view.restore();
         }
         if (snap) {

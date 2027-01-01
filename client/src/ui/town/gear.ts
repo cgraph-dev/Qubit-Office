@@ -174,7 +174,7 @@ export function gearBag(isDemo:()=>boolean,use:()=>void,quiet:()=>boolean) {
           paint.clearRect(0,0,preview.width,preview.height);
           gearEffect(paint,state.index,state.dyes[state.index],{x:48,y:118},{x:96,y:115},1,
             rest ? (state.index ? .38 : .21) : age, reduced);
-          familiar(paint,state.pet,23,122,age,reduced);
+          familiar(paint,state.pet,23,122,age,reduced,age);
           if(!rest) frame=requestAnimationFrame(draw);
         };
         const sheet=spellSheet(state.index);
