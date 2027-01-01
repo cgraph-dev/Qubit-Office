@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O queixo separa a boca da gola e a ponte dos óculos deixa o nariz visível.
 - As expressões de fala, riso e choro ganharam novos movimentos de boca e sobrancelhas. A mão enxuga a bochecha sem cobrir os óculos e a iluminação permanece estável durante o riso.
 - Óculos ganharam armações de formatos diferentes. Os fones têm conchas próprias e os brincos compridos balançam com os passos.
 - Calças, shorts e saias ganharam costuras, barras e pregas que acompanham os passos e se ajustam ao sentar.

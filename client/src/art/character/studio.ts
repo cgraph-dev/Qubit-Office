@@ -43,7 +43,7 @@ export function coiffure(b:PixelBuf,name:string,n:number,x:number,y:number,h:Ram
   const colors=[shadow,h.dk,h.base,h.lt,sheen];
   const tips=colors.map(c=>mix(c,tone,.74));
   const dyed=(u:number,j:number,length:number,cord:number)=>
-    n===1?u===4||u===5&&j<5:n===2?j>=length-1:n===3?cord===2&&j<6:u>7;
+    n===1?u===4||u===5&&j<5:n===2?j>=length-1&&(length>=9||u%4===0):n===3?cord===2&&j<6:u>7;
 
   if(layer==='front'){
     const [top,hem]=cut.split('/');
@@ -120,7 +120,7 @@ const eyes:Record<string,string[][]>={
     ['.bd.','hdc.','wi..'],['..db','wdhd','.iw.'],['.bb.','cdh.','wicb'],['bbbd','hdw.','.ic.'],
   ],
   sharp:[
-    ['..dd','.dhd','wi..'],['...d','wdhd','.ib.'],['.bdd','hdc.','.i..'],['..bd','cdhd','wi..'],
+    ['.dd.','wdh.','.ic.'],['...d','wdhd','.ib.'],['.bdd','hdc.','.i..'],['.dbd','hdc.','wi..'],
     ['.bd.','wdhd','.id.'],['..dd','hdwd','.ic.'],['...b','cdhd','wid.'],['.ddd','wdcd','.iw.'],
   ],
   round:[
@@ -392,7 +392,7 @@ const facialCuts:Record<string,string[][]>={
   mustache:[
     ['...aha','..d...'],['..haaa','.ddaa.'],['...haa','...a..','...d..'],
     ['h..aha','ahha..','.dd...'],['....ah','....d.'],['..hhaa','..dda.','..d...'],
-    ['.ahhaa','d.....'],['...aha','...da.','....d.'],
+    ['.ahhaa','d.....'],['...haa','..d...'],
     ['.g..ha','.daaa.','..dd..'],['h..haa','ahah..','.dd...','..d...'],
   ],
   beard:[
@@ -411,7 +411,7 @@ const facialCuts:Record<string,string[][]>={
     ['....ha','....a.','....ad','....dd'],
     ['...aha','...a..','...aha','....dd'],
     ['......','......','....ha','....aa','.....a','.....d'],
-    ['..hhaa','..d.a.','....aa','...ddd'],
+    ['....ha','...d..','....aa','....dd'],
     ['....hh','......','.....a','.....d'],
     ['...aha','...d..','....ha','...ada','...d.d'],
     ['..ahaa','.d....','...aaa','...hah','....dd'],

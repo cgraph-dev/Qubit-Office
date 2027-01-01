@@ -694,6 +694,11 @@ function drawHead(dc:Dc, facingRight=false){
     }
     b.set(x+7,y+12,mid);
   }
+  // A tapered jaw separates the lip from the shirt, even during speech.
+  // Leave the central collar and tie visible below the chin.
+  const jaw={s:s.base,m:mid,d:s.dk};
+  if(side)b.stamp(['.ssmmmd','..mmd..'],x+2,y+15,jaw);
+  else b.stamp(['mssssmmd','..mmdd..'],x+3,y+15,jaw);
   const mark=finish(a.skinDetail);
   if(mark&&a.skinDetail)cheekArt(b,cut(a.skinDetail),mark,x,y,side?(facingRight?'right':'left'):'down',s);
   drawFacialHair(dc);
@@ -707,14 +712,14 @@ function drawMouth(dc:Dc,x:number,y:number,side:boolean){
   const u=x+(side?2:6),v=y+13;
   const lip=mix(p.skin.dd,a.look==='f'?'#942e44':'#582939',.5);
   const shadow=mix(lip,'#2c142b',.64);
-  const pal={d:shadow,o:p.mouthOpen,t:'#f28d89',s:'#c24c60',w:'#fff1d2',l:lip};
+  const pal={d:shadow,o:p.mouthOpen,t:'#dd7980',s:'#a44755',l:lip};
   if(r.mouth==='wide'){
-    b.stamp(side?['doo','ots']:['dowwod','.otto.'],u-(side?1:2),v,pal);
+    b.stamp(side?['doo','.os']:['oooo','.ts.'],u-1,v,pal);
   }else if(r.mouth==='open'){
     if(r.eyes==='happy'){
       b.stamp(side?['oo','ts']:['dood','.ts.'],u-(side?0:1),v,pal);
     }else{
-      b.stamp(side?['ood','st.']:['dood','.st.'],u-Number(!side),v,pal);
+      b.stamp(side?['oo','s.']:['oo','sd'],u,v,pal);
     }
   }else if(r.mouth==='frown'){
     b.stamp(side?['.ld','d..']:['.dd.','l..l'],u-1,v,pal);
@@ -871,7 +876,7 @@ const frames=[
   ['.......','.hhaam.','gm...d.','.m.....','.......','.......'],
   ['..ggg..','.gmmmd.','hg...g.','.g...d.','.g.....','..ggg..'],
   ['ha.....','dammmm.','.a...d.','.d...d.','.m.....','..mmd..'],
-  ['.......','.hhhaa.','am...m.','md...d.','ad...m.','.haaaa.'],
+  ['.......','.hhmaa.','am...m.','md.....','.m.....','..maa..'],
   ['.......','hhhaaa.','ad...d.','m....m.','.g...g.','..mmm..'],
   ['...g...','..hgg..','.m...m.','ag...g.','.m...m.','..mgm..'],
   ['g....g.','ahaaam.','gm...d.','.d...m.','.a...g.','..ham..'],
@@ -1071,6 +1076,9 @@ function drawAccessory(dc: Dc): void {
         const frame=frames[edition];
         for(let j=0;j<frame.length;j++)for(let i=0;i<frame[j].length;i++){
           const key=frame[j][i] as keyof typeof pal;
+          // Only the bridge crosses the nose. A second inner rim on
+          // either lens would join the two into a solid band.
+          if(v==='down'&&i===5&&j>=2)continue;
           if(pal[key])put(mid+direction*(i-3),7+j,pal[key]);
         }
       }
@@ -1081,7 +1089,7 @@ function drawAccessory(dc: Dc): void {
         if(edition===1||edition===5)b.rect(ox+5,oy+9,3,1,it.base);
       }else{
         for(const i of [1,12])put(i,10,it.base);
-        for(const i of [6,7])put(i,9,metal);
+        for(const i of [6,7])put(i,9,rim);
       }
       break;
     }

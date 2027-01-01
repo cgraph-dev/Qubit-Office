@@ -14,15 +14,15 @@ const outfits=[
 ] as const;
 const expressions=process.argv.includes('--expressions');
 const poses=expressions?(['talk','talk','laugh','laugh','sulk','sulk','talk','laugh','laugh','sulk','sulk'] as const):['stand','stand','talk','laugh','sulk','stand','talk','stand'] as const;
-const w=24*poses.length,h=24*outfits.length;
+const w=24*poses.length,h=36*outfits.length;
 const img=Buffer.alloc(w*h*3);
 for(const [row,parts] of outfits.entries())for(const [i,pose] of poses.entries()){
  const appearance={...appearanceFromSeed(row+35),...parts,hair:'#423042',eyes:'#29557f',accessoryColor:'#598793'};
  const {buf:b}=renderCharacter({appearance,pose,frame:expressions?Number([1,3,5,8,10].includes(i)):0,
    dir:expressions?(i<6?'down':'left'):i<5?'down':i===7?'right':'left',blink:!expressions&&i===1});
- for(let y=0;y<24;y++)for(let x=0;x<24;x++)for(let k=0;k<3;k++){
+ for(let y=0;y<34;y++)for(let x=0;x<24;x++)for(let k=0;k<3;k++){
    const j=4*(y*24+x);
-   img[3*((row*24+y)*w+24*i+x)+k]=b.data[j+3]?b.data[j+k]:[55,52,84][k];
+   img[3*((row*36+y)*w+24*i+x)+k]=b.data[j+3]?b.data[j+k]:[55,52,84][k];
  }
 }
 writeFileSync((process.env.CITY_FRAMES??'.')+(expressions?'/expressions.ppm':'/faces.ppm'),Buffer.concat([Buffer.from('P6\n'+w+' '+h+'\n255\n'),img]));
