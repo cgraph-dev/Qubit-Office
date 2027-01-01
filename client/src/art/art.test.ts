@@ -1175,3 +1175,23 @@ it('keeps trousers, shorts and skirts distinct through seated taps and strides',
     }
   }
 });
+
+it('keeps the falling tear off the profile frown and below eyewear',()=>{
+  const base=appearanceFromSeed(42,{parts:{hairStyle:'buzz',facialHair:'beard_9',eyeStyle:'round_3'}});
+  for(const accessory of ['none','glasses_5','sunglasses'] as const){
+    for(const dir of ['left','right'] as const)for(const frame of [0,1]){
+      const {buf}=renderCharacter({appearance:{...base,accessory},pose:'sulk',dir,frame});
+      const y=5+frame;
+      const mouth=buf.crop(dir==='left'?5:16,y+13,3,2);
+      for(const color of ['#70d6ff','#e4faff','#338bce'])expect(countColor(mouth,color)).toBe(0);
+      const drop=buf.crop(dir==='left'?9:14,y+(accessory==='none'?12:13),1,2);
+      expect(countColor(drop,'#70d6ff'),dir+'/'+accessory+'/'+frame).toBe(1);
+    }
+  }
+});
+
+it('keeps the same light on the crown throughout a laugh',()=>{
+  const appearance=appearanceFromSeed(42,{parts:{hairStyle:'buzz',accessory:'none'}});
+  const crown=(frame:number)=>renderCharacter({appearance,pose:'laugh',dir:'down',frame}).buf.crop(4,2+frame,16,6);
+  expect(digest(crown(0).data)).toBe(digest(crown(1).data));
+});

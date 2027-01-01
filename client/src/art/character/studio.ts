@@ -138,7 +138,7 @@ const eyes:Record<string,string[][]>={
 };
 // Brow height relative to the pupil. Leave gaps for tapered and split ends.
 const brows=['.22.','..32','23..','2332','.322','22.3','32.2','2222'];
-export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:number,iris:string,hair:Ramp,skin:Ramp,state: "open"|"closed"|"happy"|"half",profile:boolean,framed=false){
+export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:number,iris:string,hair:Ramp,skin:Ramp,state: "open"|"closed"|"happy"|"half",profile:boolean,framed=false,sad=false){
   const rows=eyes[name]?.[n-1];
   if(!rows)return;
   const light=mix(iris,'#a4e6ff',.38);
@@ -146,7 +146,7 @@ export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:nu
   const palette:Record<string,string>={b:mix(hair.dk,skin.dd,.32),d:ink,i:iris,c:light,h:mix(skin.lt,'#fffaf3',.88),w:mix(skin.lt,'#fff3de',.64)};
   for(let i=0;i<4;i++){
     const u=x+dir*(i-1);
-    const height=brows[n-1][i];
+    const height=sad?'332.'[i]:brows[n-1][i];
     if(height!=='.'){
       const lift=state==='happy'&&i<2?1:0;
       const top=y-Number(height)-Number(framed)-lift;

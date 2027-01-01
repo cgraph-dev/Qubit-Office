@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As expressões de fala, riso e choro ganharam novos movimentos de boca e sobrancelhas. A mão enxuga a bochecha sem cobrir os óculos e a iluminação permanece estável durante o riso.
 - Óculos ganharam armações de formatos diferentes. Os fones têm conchas próprias e os brincos compridos balançam com os passos.
 - Calças, shorts e saias ganharam costuras, barras e pregas que acompanham os passos e se ajustam ao sentar.
 - Calçados mantêm o desenho ao sentar e acompanham o movimento do pé durante as passadas. O modo Detalhe mostra a frente e o perfil de cada modelo.

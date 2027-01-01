@@ -566,11 +566,13 @@ function sulkRig(rig: Rig, view: HeadView, f: number): void {
   if (!rig.seated) rig.ub += 1;
   if (view === 'side') {
     rig.lean = -1;
-    rig.armB = arm([10, 18], [10, 22]);
+    // The bowed head puts the near cheek at shoulder height.
+    // Let the sleeve hang behind the tear instead of painting over it.
+    rig.armB = arm([12, 18], [12, 20], [11, 22]);
     rig.armA = arm([12, 18], [12, 22]);
     return;
   }
-  rig.armA = f && view==='down'?arm([6,18],[5,20],[8,16]):arm([6, 18], [7, 22]);
+  rig.armA = f && view==='down'?arm([6,18],[4,21],[7,18]):arm([6, 18], [7, 22]);
   rig.armB = arm([16, 18], [15, 22]);
 }
 
@@ -696,24 +698,47 @@ function drawHead(dc:Dc, facingRight=false){
   if(mark&&a.skinDetail)cheekArt(b,cut(a.skinDetail),mark,x,y,side?(facingRight?'right':'left'):'down',s);
   drawFacialHair(dc);
   tailor(dc,'face');
-  const mouth=x+(side?2:6);
-  const lip=mix(s.dd,a.look==='f'?'#942e44':'#582939',.5);
-  // The lip owns row 13. Preserve the moustache above it and the
-  // chin below it unless an open mouth actually occupies that pixel.
-  const gap=r.mouth==='wide'?4:side?1:2;
-  const start=mouth-(gap===4?1:0);
-  if(r.mouth==='wide'||r.mouth==='open'){
-    b.rect(start,y+13,side?2:gap,1,p.mouthOpen);
-    b.rect(mouth,y+14,side?1:2,1,'#da7773');
-  }else{
-    b.rect(mouth,y+13,gap,1,lip);
-    if(r.mouth==='none'&&(!a.facialHair||a.facialHair==='none')){
-      b.set(mouth+gap,y+13,mix(lip,s.base,.48));
-      b.set(mouth,y+14,s.lt);
+}
+
+// Ink the lips after the fringe and beard. Reserve row 12 for moustaches
+// and lens rims. Both open shapes stay inside the jaw in profile.
+function drawMouth(dc:Dc,x:number,y:number,side:boolean){
+  const {b,p,a,r}=dc;
+  const u=x+(side?2:6),v=y+13;
+  const lip=mix(p.skin.dd,a.look==='f'?'#942e44':'#582939',.5);
+  const shadow=mix(lip,'#2c142b',.64);
+  const pal={d:shadow,o:p.mouthOpen,t:'#f28d89',s:'#c24c60',w:'#fff1d2',l:lip};
+  if(r.mouth==='wide'){
+    b.stamp(side?['doo','ots']:['dowwod','.otto.'],u-(side?1:2),v,pal);
+  }else if(r.mouth==='open'){
+    if(r.eyes==='happy'){
+      b.stamp(side?['oo','ts']:['dood','.ts.'],u-(side?0:1),v,pal);
+    }else{
+      b.stamp(side?['ood','st.']:['dood','.st.'],u-Number(!side),v,pal);
     }
-    if(r.mouth==='frown'){
-      if(!side)b.set(mouth-1,y+14,lip);
-      b.set(mouth+gap,y+14,lip);
+  }else if(r.mouth==='frown'){
+    b.stamp(side?['.ld','d..']:['.dd.','l..l'],u-1,v,pal);
+  }else{
+    b.rect(u,v,side?1:2,1,lip);
+    if(!a.facialHair||a.facialHair==='none'){
+      b.set(u+(side?1:2),v,mix(lip,p.skin.base,.48));
+      b.set(u,v+1,p.skin.lt);
+    }
+  }
+}
+
+function drawTears(dc:Dc){
+  const {b,r,a}=dc;
+  if(r.view==='up')return;
+  const side=r.view==='side';
+  const rim=a.accessory==='glasses'||a.accessory==='sunglasses';
+  const x=HX+r.lean,y=HY+r.ub+r.hd+(rim?13:12);
+  const pal={h:'#e4faff',a:'#70d6ff',d:'#338bce'};
+  for(const col of side?[5]:[3,10]){
+    if(r.eyes==='half'){
+      b.stamp(['h','a'],x+col,y,pal);
+    }else if(side||col===10){
+      b.stamp(['a','h','d','.','a'],x+col,y,pal);
     }
   }
 }
@@ -722,10 +747,12 @@ function drawExpression(dc:Dc){
   const {b,p,r,a}=dc;
   if(r.view==='up')return;
   const side=r.view==='side',x=HX+r.lean,y=HY+r.ub+r.hd;
+  drawMouth(dc,x,y,side);
   const ink=mix(p.hair.dd,'#241a31',.65);
   const brow=mix(p.skin.dk,p.hair.dk,.64);
   const n=finish(a.eyeStyle);
   const framed=a.accessory==='glasses';
+  const sad=r.mouth==='frown';
   // Re-establish the nose and upper cheek after the fringe. A narrow
   // highlight stays between the eyes, above the moustache and mouth.
   if(!side){
@@ -735,14 +762,14 @@ function drawExpression(dc:Dc){
   for(const i of side?[3]:[4,9]){
     const u=x+i,dir=i===9?1:-1;
     if(n&&a.eyeStyle){
-      irisArt(b,cut(a.eyeStyle),n,u,y+10,dir,a.eyes,p.hair,p.skin,r.eyes,side,framed);
+      irisArt(b,cut(a.eyeStyle),n,u,y+10,dir,a.eyes,p.hair,p.skin,r.eyes,side,framed,sad);
       continue;
     }
     // Clear the same aperture in every expression, including blinks.
     b.rect(u-1,y+9,3,3,p.skin.base);
     const top=y+(framed?7:8);
-    b.set(u,top,brow);
-    b.set(u+dir,top+(r.mouth==='frown'?1:0),brow);
+    b.set(u,top-Number(sad),brow);
+    b.set(u+dir,top,brow);
     if(r.eyes==='happy')b.set(u-dir,top,brow);
     if(r.eyes==='happy'||r.eyes==='closed'){
       b.set(u,y+(r.eyes==='happy'?10:11),ink);
@@ -1629,14 +1656,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
     drawHead(dc,facingRight);
     drawHair(dc, 'front');
     drawExpression(dc);
-    if(req.pose==='sulk'&&view!=='up'){
-      for(const i of view==='side'?[3]:[3,10]){
-        const x=HX+r.lean+i,y=HY+r.ub+r.hd+(a.accessory==='glasses'?13:12);
-        b.rect(x,y,1,req.frame%2?3:1,'#61c5ed');
-        b.set(x,y+(req.frame%2?2:0),'#e4faff');
-        if(req.frame%2&&i!==3)b.set(x+1,y+4,'#80e2ff');
-      }
-    }
+    if(req.pose==='sulk')drawTears(dc);
     if(!hideAccessory){
       drawAccessory(dc);
       tailor(dc,'head');
@@ -1678,10 +1698,12 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
       drawArm(dc, r.armA, sr, sleeve);
       drawArm(dc, r.armB, sr, sleeve);
     }
+    // On the wipe frame the fingertips meet the cheek below the lens.
+    const wiping=req.pose==='sulk'&&view==='down'&&r.eyes==='closed';
     const raisedHigh = (arm: Arm) => arm.pts[arm.pts.length - 1][1] < 16;
     if (r.crossFront === null && !armsBehindHead) {
       const gripping = ip && !r.itemBehind && r.twoHands;
-      if (!raisedHigh(r.armA) && !gripping) drawArm(dc, r.armA, sr, sleeve);
+      if (!wiping && !raisedHigh(r.armA) && !gripping) drawArm(dc, r.armA, sr, sleeve);
       if (!raisedHigh(r.armB) && !gripping) drawArm(dc, r.armB, sr, sleeve);
     }
     headStack();
@@ -1696,7 +1718,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
       }
     }
     if (!armsBehindHead && r.crossFront === null) {
-      if (raisedHigh(r.armA)) drawArm(dc, r.armA, sr, sleeve);
+      if (wiping || raisedHigh(r.armA)) drawArm(dc, r.armA, sr, sleeve);
       if (raisedHigh(r.armB)) drawArm(dc, r.armB, sr, sleeve);
     }
   }
@@ -1712,7 +1734,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
   }
 
   // Keep the hand-painted colours on tiny props and expressive mouths.
-  if(!ip && r.mouth!=='wide' && req.pose!=='groom')modelLight(b);
+  if(!ip && req.pose!=='groom')modelLight(b);
   b.outline();
   if (!r.seated) b.shadow(CHAR_AX, CHAR_AY - 0.5, 6, 2, '#1c2034', 0.2);
   if(facingRight)return {buf:b.flipped(),ax:CHAR_W-CHAR_AX,ay:CHAR_AY};
