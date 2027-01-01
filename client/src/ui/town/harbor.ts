@@ -869,7 +869,7 @@ function* buildHarbor() {
   let previousScale = 0;
   let cached: ReturnType<typeof terrainWindow> | undefined;
   coastView.addEventListener('contextrestored', () => { cached = undefined; });
-  const ground = (c: CanvasRenderingContext2D, t: number, passengers: number[] = [], night=0, crew?:ReadonlySet<string>,sun=surfaceLight(12)) => {
+  const ground = (c: CanvasRenderingContext2D, t: number, passengers: number[] = [], night=0, crew?:ReadonlySet<string>,sun=surfaceLight(12),moving=false) => {
     c.save();
     c.imageSmoothingEnabled = true;
     c.save();
@@ -883,10 +883,12 @@ function* buildHarbor() {
       h = c.canvas.height;
     const available = !g.isContextLost?.();
     let crop=available ? terrainCrop(cached,view,w,h) : undefined;
-    // Zoom bursts pass through many short-lived scales. Only expand the
-    // working set after a second request at the same magnification.
-    if (available && !crop && previousScale===view.a) {
-      const area=terrainWindow(view,w,h);
+    // A wheel step often lasts two frames. Compose it once at exact
+    // viewport size. Only a pan beyond that crop needs a padded rebuild.
+    // One-off overview renders can still paint straight into their target.
+    const sameScale = previousScale === view.a;
+    if (available && !crop && (moving || sameScale)) {
+      const area=terrainWindow(view,w,h,sameScale);
       if (coastView.width !== area.width) coastView.width = area.width;
       if (coastView.height !== area.height) coastView.height = area.height;
       g.resetTransform();

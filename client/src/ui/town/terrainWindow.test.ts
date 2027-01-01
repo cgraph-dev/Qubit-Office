@@ -18,3 +18,13 @@ it('never stretches or reveals a stale edge after a scale, extent or pitch chang
   expect(terrainCrop(cache,view,2100,910)).toBeUndefined();
   expect(terrainCrop(undefined,view,1440,910)).toBeUndefined();
 });
+it('reuses a wheel frame exactly and expands only on a real pan',()=>{
+  const step=terrainWindow(view,708,846,false);
+  expect(step).toEqual({...view,width:708,height:846});
+  expect(terrainCrop(step,view,708,846)).toEqual({x:0,y:0});
+  expect(terrainCrop(step,view,709,846)).toBeUndefined();
+  expect(terrainCrop(step,{...view,a:1.76},708,846)).toBeUndefined();
+  const pan={...view,e:view.e+1};
+  expect(terrainCrop(step,pan,708,846)).toBeUndefined();
+  expect(terrainCrop(terrainWindow(pan,708,846),view,708,846)).toEqual({x:178,y:160});
+});

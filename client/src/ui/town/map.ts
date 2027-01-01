@@ -683,6 +683,7 @@ export function cityMap(
   let painted: View | undefined, overviewFrame: View | undefined;
   let previewUntil = 0, gestureUntil = 0;
   let lastRaster = -Infinity;
+  let gridScale = 1;
   // Scale the existing hit grid and canvas as a single layer. Reflowing
   // every percentage-positioned site for each wheel event stalls input.
   world.style.transformOrigin = fringe.style.transformOrigin = '0 0';
@@ -735,7 +736,7 @@ export function cityMap(
       gestureUntil = performance.now() + 105;
       previewUntil = Math.min(gestureUntil, lastRaster + 46);
       const k = scale / painted.scale;
-      world.style.transform = `translate(${ox}px,${oy}px) scale(${k})`;
+      world.style.transform = `translate(${ox}px,${oy}px) scale(${scale/gridScale})`;
       const dx = ox - painted.ox*k, dy = oy - painted.oy*k;
       const covered = dx <= 0 && dy <= 0 && dx + w*k >= w && dy + h*k >= h;
       fringe.style.visibility = covered ? 'hidden' : '';
@@ -765,20 +766,26 @@ export function cityMap(
       outskirts(outer, (w - width * fit) / 2, (h - height * fit) / 2, width * fit, height * fit);
       cityLight(outer, ctx.prefs.daylight);
     }
-    Object.assign(world.style, {
-      width: width * scale + 'px',
-      height: height * groundY + 'px',
-      transform: 'translate(' + ox + 'px,' + oy + 'px)',
-    });
-    world.classList.toggle('close-up', scale >= 0.78);
+    // During a live redraw leave the percentage-positioned site grid
+    // at its settled size. Its parent scales to the current camera and
+    // the freshly rasterized canvas cancels that transform pixel for pixel.
+    if (!gestureUntil || classic) {
+      gridScale = scale;
+      world.style.width = width * scale + 'px';
+      world.style.height = height * groundY + 'px';
+      world.classList.toggle('close-up', scale >= 0.78);
+    }
+    const ratio = scale / gridScale;
+    world.style.transform = `translate(${ox}px,${oy}px)` + (ratio === 1 ? '' : ` scale(${ratio})`);
     if (!classic) {
-      // Rasterize only the visible district at street scale.
       if (canvas.width !== w) canvas.width = w;
       if (canvas.height !== h) canvas.height = h;
       Object.assign(canvas.style, {
         position: 'absolute',
-        left: -ox + 'px',
-        top: -oy + 'px',
+        left: '0',
+        top: '0',
+        transformOrigin: '0 0',
+        transform: `scale(${1/ratio}) translate(${-ox}px,${-oy}px)`,
         width: w + 'px',
         height: h + 'px',
       });
@@ -2317,7 +2324,7 @@ export function cityMap(
         manifests.set(trip.line, riders);
       }
       prepareLights(c);
-      terrain(c, clock, [lines.length, lines.length+1, throughTramLine].map(line => manifests.get(line)?.mask ?? 0), ambient.night,regular.outdoor,sunlight);
+      terrain(c, clock, [lines.length, lines.length+1, throughTramLine].map(line => manifests.get(line)?.mask ?? 0), ambient.night,regular.outdoor,sunlight,gestureUntil > 0);
       if(groundPasses.length)paintStreetOptics(c,groundPasses,ambient.solar,quiet.checked || lowFx ? 0 : clock);
       lightLandings(c, ambient.night, currentWeather() === 'rain', quiet.checked ? 0 : clock, lowFx);
     }

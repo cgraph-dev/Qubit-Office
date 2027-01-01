@@ -89,6 +89,35 @@ const assert = require('node:assert/strict');
     assert.equal(await map.evaluate(el=>el.classList.contains('camera-moving')),false);
     // Verify the actual scrollport after the timed samples. Do not mix
     // test-forced layout or screenshots into the camera profile.
+    if(process.env.CHECK_GRID){
+      await map.evaluate(el=>{
+        const canvas=el.querySelector('.town-terrain > canvas');
+        const c=canvas.getContext('2d'),clear=c.clearRect;
+        const world=canvas.parentElement;
+        window.gridErrors=[];
+        c.clearRect=function(...args){
+          const rect=canvas.getBoundingClientRect(),box=el.getBoundingClientRect();
+          const grid=world.getBoundingClientRect(),view=this.getTransform();
+          window.gridErrors.push({
+            live:el.classList.contains('camera-moving'),
+            error:Math.max(Math.abs(rect.left-box.left),Math.abs(rect.top-box.top),
+              Math.abs(rect.width-canvas.width),Math.abs(rect.height-canvas.height),
+              Math.abs(grid.left-box.left-view.e),Math.abs(grid.top-box.top-view.f)),
+          });
+          return clear.apply(this,args);
+        };
+      });
+      for(const delta of [-100,-100,100,100]){
+        await page.mouse.wheel(0,delta);
+        await page.waitForTimeout(65);
+      }
+      await page.waitForTimeout(300);
+      const samples=await page.evaluate(()=>window.gridErrors);
+      assert.ok(samples.some(s=>s.live) && samples.at(-1)?.live===false);
+      const max=Math.max(...samples.map(s=>s.error));
+      console.log('grid registration',samples.length,'frames, worst error in CSS pixels',max);
+      assert.ok(max<1);
+    }
     if(process.env.CHECK_FEED){
       const feed=page.locator('.ui-feed__scroll');
       const position=()=>feed.evaluate(el=>({
