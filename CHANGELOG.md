@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A cidade abre com uma vista inicial da ilha. Personagens ganham passadas mais suaves, novos cortes de cabelo, traços faciais, roupas e calçados com formas distintas.
 - Ruas em alta resolução durante a recarga, prévias individuais de roupas e penteados, novos movimentos, iluminação e efeitos dos personagens.
 - O editor mostra os estilos em uma galeria com as cores escolhidas. Dá para experimentar a roupa na mochila antes de salvar.
 - A mochila reúne equipamento e companheiros lado a lado. Novos desenhos, brilhos e dez bonés divertidos aparecem na prévia e no personagem.

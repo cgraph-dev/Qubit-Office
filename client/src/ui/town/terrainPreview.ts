@@ -25,7 +25,23 @@ export async function readLand(surface:Surface,width:number,height:number){
   image?.close();
 }
 
+// A first visit has no local terrain. Start with the packaged overview and
+// render native streets on top. Never write the lossy overview to the cache.
+const packaged=new WeakSet<ImageBitmap>();
+export function isPackaged(image?:ImageBitmap){return !!image&&packaged.has(image)}
 async function decode(surface:Surface){
+  const local=await localLand(surface);
+  if(local || surface!=='island' || !import.meta.env.PROD || !globalThis.createImageBitmap)return local;
+  try{
+    const response=await fetch(new URL('../../assets/island-preview.webp',import.meta.url),{signal:AbortSignal.timeout(1800)});
+    if(!response.ok)return;
+    const image=await createImageBitmap(await response.blob());
+    packaged.add(image);
+    return image;
+  }catch{ /* Offline or slow fetch: build terrain from the source art. */ }
+}
+
+async function localLand(surface:Surface){
   try{
     const url=key(surface);
     if(!url)return;

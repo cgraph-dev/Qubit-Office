@@ -1,4 +1,4 @@
-import { detailTerrain, terrainBlocks, readLand, storeLand } from './terrainPreview';
+import { isPackaged, detailTerrain, terrainBlocks, readLand, storeLand } from './terrainPreview';
 import { terrainCrop, terrainShift, terrainWindow } from './terrainWindow';
 import { surfaceLight } from '../../art/town/surfaceLight';
 import {paintFleetResident} from './fleetResidents';
@@ -1174,7 +1174,8 @@ function* buildHarbor(preview?:ImageBitmap, persist=false, streets?:ImageBitmap)
         land=step.value;
         detail.release();
         performance.mark('city-terrain-ready');
-        bakeDetail();
+        if(isPackaged(preview))timer=window.setTimeout(save,0);
+        else bakeDetail();
         cached=undefined;
         preview?.close();
         preview=undefined;

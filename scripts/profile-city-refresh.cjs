@@ -24,7 +24,8 @@ const {chromium}=require('playwright-core');
    await page.waitForFunction(()=>window.timings.ready,null,{timeout:30000});
    console.log(i,await page.evaluate(()=>({...window.timings,dom:Math.round(performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd),scripts:Math.round(Math.max(...performance.getEntriesByType('resource').filter(r=>r.name.endsWith('.js')).map(r=>r.responseEnd)))})));
    if(i===0){
-     await page.evaluate(async()=>{const cache=await caches.open('qubit-city-land-v1');for(let i=0;i<150;i++){const keys=await cache.keys();if(keys.length===2){
+     if(process.env.CITY_FRAMES)await page.locator('.town-map').first().screenshot({path:process.env.CITY_FRAMES+'/cold.png'});
+     await page.evaluate(async()=>{const cache=await caches.open('qubit-city-land-v1');for(let i=0;i<600;i++){const keys=await cache.keys();if(keys.length===2){
        const tiles=await caches.open('qubit-city-detail-v1');
        if((await tiles.keys()).length>=8)return;
      }await new Promise(r=>setTimeout(r,100))}throw Error('Missing terrain cache')});
