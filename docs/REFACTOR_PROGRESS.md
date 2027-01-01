@@ -2474,3 +2474,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Social poses and grooming
 - 5aa9c1e4 keeps the comb and wrist outside the lenses, positions lipstick at the mouth, moves the finger fan inside the sprite and updates phone and controller art. Compared 96 frames per sheet against 637da9c8 using scripts/action-sheet.ts --social in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioSocial (before.png and after.png). Sheets use one outfit with glasses.
 - Type checks, staged client build and 103 focused tests across four files passed. The iris test covers additional gestures and grooming. No full simulation or performance verdict.
+
+### Face and accessory readability
+- c321d950 separates the clear lens aperture from brows, revises the nose, lids, lips, beard and stubble and gives hats, bows and earwear new silhouettes. Existing IDs and sprite size retained.
+- Compared scripts/face-sheet.ts and scripts/traits-sheet.ts renders against 51425a97 and inspected scripts/studio-sheet.ts accessory portraits. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioDetail (before.png, after.png, editor.png, native.png). These are renderer outputs, not live browser captures.
+- 105 focused tests passed including unique output across 58 accessory choices and unobstructed clear lenses. scripts/check-outfit-pairs.ts passed 59,409 style pairs in 3,820 outfits across 11,460 seated talking frames. Type checks and staged client build passed. Some fine differences remain subtle at native size.
