@@ -112,27 +112,27 @@ export function coiffure(b:PixelBuf,name:string,n:number,x:number,y:number,h:Ram
 // Fixed iris and pupil anchors leave space for the lid and the reflected
 // sky. Read from the nose towards the temple, mirrored on the other eye.
 const eyes:Record<string,string[]>={
-  soft:['..bd','hdw.','.ic.'],
-  sharp:['.bdd','hdc.','.i..'],
-  round:['.dd.','hdwd','wic.'],
+  soft:['..bd','wdh.','.ic.'],
+  sharp:['.bdd','.dh.','.i..'],
+  round:['.dd.','wdhd','wic.'],
   sleepy:['....','dddb','.ic.'],
-  bold:['dddd','hdcd','.iid'],
+  bold:['dddd','wdhd','.iid'],
 };
 const brows=['.bb.','..bb','bbb.','b..b','.bbb','bb..','b.b.','bbbb'];
 // Edition-specific outer lashes and lower lid. A dot leaves the underlying
 // shape intact. Neither line repaints the selected iris or pupil.
 const lashes=[
   ['....','....','....'],['...d','....','..b.'],
-  ['h...','....','c...'],['...b','...d','...b'],
+  ['w...','....','c...'],['...b','...d','...b'],
   ['....','..h.','..w.'],['...d','..c.','...c'],
-  ['w...','..c.','h...'],['...b','..c.','...d'],
+  ['w...','..c.','c...'],['...b','..c.','...d'],
 ];
 export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:number,iris:string,hair:Ramp,skin:Ramp,state: "open"|"closed"|"happy"|"half",profile:boolean){
   const rows=eyes[name];
   if(!rows)return;
   const light=mix(iris,['#fcdd9e','#b3ffa6','#aeceff','#fbace1','#7dfbe7','#fea264','#cb92ff','#a2ec5c'][n-1],.23);
   const ink=mix(iris,'#100e28',.8);
-  const palette:Record<string,string>={b:mix(hair.dk,skin.dd,.32),d:ink,i:iris,c:light,h:'#fffaf3',w:mix(skin.lt,'#f1e7db',.54)};
+  const palette:Record<string,string>={b:mix(hair.dk,skin.dd,.32),d:ink,i:iris,c:light,h:mix(skin.lt,'#fffaf3',.73),w:mix(skin.lt,'#f1e7db',.32)};
   for(let i=0;i<4;i++){
     const u=x+dir*(i-1);
     if(brows[n-1][i]==='b')b.set(u,y-2,palette.b);
