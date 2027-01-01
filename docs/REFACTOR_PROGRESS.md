@@ -2541,3 +2541,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - client/src/ui/town/seaSurface.ts replaces the scallop pattern with looping crests and world-space sun glints. Rain contacts sit beneath vehicles. Ground details are skipped at overview and with fewer particles.
 - Compared scripts/face-sheet.ts renders for eight outfits, expressions and profiles. Inspected the eye gallery in Chrome. The final beard taper was rechecked on the sprite sheet. Local evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/wetStreets/ (compare.png, expressions.png, aftereyes.png, water.png, rain.png, snow.png, leaves.png).
 - 166 focused tests passed across 13 files, including high-contrast iris, wave wrap and lane contact checks. Both TypeScript projects, client build and 11,460 frames from scripts/check-outfit-pairs.ts passed. No full release or FPS verdict.
+
+### 2027-01-02 · Market pools and estate pier on reload
+- The startup crop excluded the native docks. The coast now draws over the island preview wherever visible. Market and fishing inlets exclude the magnified backdrop so water, bank contours and shadows stay separate. The small market tile uses the delta meadow, paths and hedges on demand and is dropped when surrounding terrain is ready.
+- Added shared timber joints and grain, Wet Pixels piling bubbles and short lamp reflections inside the pools. No interior, navigation or agent scale edits.
+- Chrome on 4747, four fresh contexts at zoom 25. Inspected market and fishing pier before and after the terrain-ready mark, the jet ski and night lighting. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/nativePier/ (compare.png, angler-compare.png, views.png). Other districts still load progressively.
+- 157 focused tests passed across 14 files. Both TypeScript projects and client build passed. No island-wide performance or release verdict.
