@@ -30,6 +30,16 @@ const {chromium}=require('playwright-core');
      }await new Promise(r=>setTimeout(r,100))}throw Error('Missing terrain cache')});
    }
    if(i===1 && process.env.CITY_FRAMES)await page.locator('.town-map').first().screenshot({path:process.env.CITY_FRAMES+'/warm.png'});
+   if(i===2 && process.env.CITY_FRAMES){
+     const map=page.locator('.town-map').first();
+     const bounds=await map.boundingBox();
+     await page.mouse.move(bounds.x+bounds.width*.5,bounds.y+bounds.height*.45);
+     for(let step=0;step<6;step++)await page.mouse.wheel(0,120);
+     await page.waitForFunction(()=>performance.getEntriesByName('city-detail-loaded').length>0,null,{timeout:5000});
+     await page.waitForTimeout(400);
+     await map.screenshot({path:process.env.CITY_FRAMES+'/wide.png'});
+     console.log('Streamed detail tiles',await page.evaluate(()=>performance.getEntriesByName('city-detail-loaded').length));
+   }
    if(i===3){const {profile}=await cdp.send('Profiler.stop');require('fs').writeFileSync(process.env.PROFILE,JSON.stringify(profile))}
  }
  await page.waitForFunction(()=>performance.getEntriesByName('city-terrain-ready').length>0,null,{timeout:60000});
