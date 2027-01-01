@@ -1,6 +1,6 @@
 // Editor do personagem, parte pura (sem DOM): quando a gaveta oferece a edição, como as peças se agrupam, os rótulos
 // em português e o que vai para o servidor em `parts`. A interface fica em character-editor.ts.
-import { PART_KEYS, type AppearanceParts, type PartKey } from '../../../shared/appearance';
+import { cut, finish, PART_KEYS, type AppearanceParts, type PartKey } from '../../../shared/appearance';
 import { isDemoId } from '../../../shared/timeline';
 import type { AgentInfo } from '../../../shared/types';
 import type { Appearance } from '../art/api';
@@ -97,7 +97,16 @@ const STYLE_LABELS: Partial<Record<PartKey, Readonly<Record<string, string>>>> =
 
 /** Rótulo em português de um estilo (cabelo, roupa, acessório...). */
 export function styleLabel(key: PartKey, value: string): string {
-  return STYLE_LABELS[key]?.[value] ?? value;
+  const name = STYLE_LABELS[key]?.[cut(value)] ?? value;
+  const editions = {
+    hairStyle: [tr('Mecha'), tr('Pontas'), tr('Reflexos'), tr('Bicolor')],
+    topStyle: [tr('Diagonal'), tr('Listras'), tr('Bolsos'), tr('Mosaico')],
+    accessory: ['Nova', 'Orbit', 'Solar', 'Eclipse'],
+    facialHair: ['Atlas', 'Vega', 'Orion', 'Draco', 'Titan'],
+    bottomStyle: [tr('Cinto'), tr('Listras'), 'Cargo', tr('Barra'), 'Sprint', 'Trek', tr('Pregas')],
+  };
+  const n = finish(value);
+  return n ? name + ' · ' + editions[key as keyof typeof editions]?.[n-1] : name;
 }
 
 /** A linha aparece com esta aparência? (sem acessório, não há cor de acessório para escolher) */

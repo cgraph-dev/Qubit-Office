@@ -2,7 +2,7 @@
 // inteiro: o miolo do editor de personagem, usado na gaveta do agente (character-editor.ts) e no personagem do Qubit Office
 // World (world/settings-world.ts). Quem usa guarda o nome, salva e decide o que mandar; aqui só se escolhe a aparência.
 import type { PartKey } from '../../../shared/appearance';
-import { characterSprite, editorConflict, editorOptions, fitToOptions } from '../art';
+import { characterSprite, editorConflict, editorOptions } from '../art';
 import type { Appearance } from '../art/api';
 import { EDITOR_GROUPS, rowVisible, styleLabel, type EditorRow } from './character-model';
 import { h } from './dom';
@@ -34,58 +34,101 @@ export class AppearanceFields {
     this.paint();
   }
 
+  private section = 1;
+  private direction = 0;
+  private animation?: number;
+
   private pick(key: PartKey, value: string): void {
     if (!this.draft) return;
-    this.draft = fitToOptions({ ...this.draft, [key]: value });
+    this.draft = { ...this.draft, [key]: value };
     this.paint(key);
     this.onChange(this.draft);
   }
 
-  /** Redesenha a prévia e as opções; `focusKey` devolve o foco à opção marcada daquela linha. */
   paint(focusKey?: PartKey): void {
     const a = this.draft;
     if (!a) return;
     this.drawPreview(a);
     const options = editorOptions(a);
-    this.groups.replaceChildren(
-      ...EDITOR_GROUPS.map((g) =>
-        h(
-          'fieldset',
-          { class: 'ui-char__group' },
-          h('legend', { text: g.title }),
-          ...g.rows.filter((r) => rowVisible(r, a)).map((r) => this.row(g.title, r, a, options[r.key])),
-        ),
-      ),
-    );
-    if (focusKey) this.groups.querySelector<HTMLElement>(`[data-key="${focusKey}"] [aria-checked="true"]`)?.focus();
+    const active = EDITOR_GROUPS[this.section];
+    const tabs = h('div', {class:'studio-tabs'}, ...EDITOR_GROUPS.map((g,i) =>
+      h('button',{type:'button', text:g.title, attrs:{'aria-pressed':String(g===active)},
+        on:{click:()=>{
+          this.section=i;
+          this.paint();
+          this.groups.querySelector<HTMLElement>('[aria-pressed=true]')?.focus({preventScroll:true});
+        }}})));
+    const rotate = (by:number) => {
+      this.direction = (this.direction + by + 4)%4;
+      if(this.draft)this.drawPreview(this.draft);
+    };
+    const walk = () => {
+      window.clearInterval(this.animation);
+      let frame=0;
+      this.animation=window.setInterval(()=>{
+        if(!this.draft || !this.preview.isConnected || ++frame>12){
+          window.clearInterval(this.animation);
+          if(this.draft)this.drawPreview(this.draft);
+        } else this.drawPreview(this.draft,frame);
+      },120);
+    };
+    const controls=h('div',{class:'studio-controls'},
+      h('button',{type:'button',text:'↶',title:tr('Girar à esquerda'),on:{click:()=>rotate(-1)}}),
+      h('button',{type:'button',text:'▶ '+tr('Caminhar'),on:{click:walk}}),
+      h('button',{type:'button',text:'↷',title:tr('Girar à direita'),on:{click:()=>rotate(1)}}));
+    this.groups.replaceChildren(controls,tabs,
+      h('fieldset',{class:'ui-char__group'},h('legend',{text:active.title}),
+        ...active.rows.filter(r=>rowVisible(r,a)).map(r=>this.row(active.title,r,a,options[r.key]))));
+    if(focusKey)this.groups.querySelector<HTMLElement>(
+      `select[data-key="${focusKey}"],[data-key="${focusKey}"] [aria-checked=true]`)?.focus({preventScroll:true});
   }
 
-  private row(group: string, r: EditorRow, a: Appearance, values: readonly string[]): HTMLElement {
-    const current = a[r.key] ?? '';
-    const isColor = r.kind === 'color';
-    const buttons = values.map((v) => {
-      const conflict = editorConflict(a, r.key, v);
-      const label = isColor ? v : styleLabel(r.key, v);
-      return h('button', {
-        class: isColor ? 'ui-char__swatch' : 'ui-char__chip',
-        type: 'button',
-        role: 'radio',
-        tabIndex: v === current ? 0 : -1,
-        title: conflict ?? label,
-        style: isColor ? `--swatch: ${v}` : undefined,
-        text: isColor ? undefined : label,
-        attrs: { 'aria-checked': String(v === current), 'aria-disabled': conflict ? 'true' : undefined, 'aria-label': isColor ? v : undefined },
-        on: { click: () => (conflict ? undefined : this.pick(r.key, v)) },
+  private row(group:string,r:EditorRow,a:Appearance,values:readonly string[]):HTMLElement {
+    const current=a[r.key] ?? '';
+    const label=group+' · '+r.label;
+    const field=h('div',{class:'studio-field'},h('span',{class:'ui-char__row-label',text:r.label}));
+    if(r.kind==='style'){
+      const select=h('select',{attrs:{'aria-label':label,'data-key':r.key}});
+      for(const value of values){
+        const reason=editorConflict(a,r.key,value);
+        const option=new Option(styleLabel(r.key,value)+(reason?' — '+reason:''),value,false,value===current);
+        option.disabled=!!reason;
+        select.add(option);
+      }
+      select.onchange=()=>this.pick(r.key,select.value);
+      field.append(select);
+      return field;
+    }
+    const extra = r.key==='skin'
+      ? 'fff1e0 ffdec2 fdd1ac fac7aa f9bea4 f0bc91 eeb396 e6a981 dba57d d49875 cc875e c98068 b67750 a56447 92553b 804831 713c30 573425 412821 301c18'
+      : 'fff9dc fad08a f89b55 f16c6c d44a78 a13465 692967 9455d3 c3a6ff 5361cb 2c82bd 54d2fb 9af6f0 18b8a8 228776 79bd63 b5dd68 8598a7 38475f 17162c';
+    const palette=[...new Set([...values,...extra.split(' ').map(v=>'#'+v)])];
+    const picker=h('input',{type:'color',attrs:{'aria-label':label}});
+    const hex=h('input',{type:'text',attrs:{maxlength:7,spellcheck:'false','aria-label':label+' HEX',pattern:'#[a-fA-F0-9]{6}'}});
+    picker.value=hex.value=current;
+    const buttons=palette.map(v=>h('button',{type:'button',class:'ui-char__swatch',role:'radio',
+      tabIndex:v===current?0:-1,title:v,style:'--swatch:'+v,attrs:{'aria-label':v,'aria-checked':String(v===current)},
+      on:{click:()=>this.pick(r.key,v)}}));
+    if(!palette.includes(current))buttons[0].tabIndex=0;
+    const list=h('div',{class:'ui-char__opts',role:'radiogroup',attrs:{'aria-label':label,'data-key':r.key}},...buttons);
+    list.onkeydown=ev=>this.onRadioKey(ev,buttons,r.key,palette);
+    const update=(v:string)=>{
+      if(!this.draft||!/^#[0-9a-f]{6}$/i.test(v))return;
+      const color=v.toLowerCase();
+      picker.value=color;
+      this.draft={...this.draft,[r.key]:color};
+      buttons.forEach((b,i)=>{
+        b.setAttribute('aria-checked',String(palette[i]===color));
+        b.tabIndex=palette[i]===color||(!i&&!palette.includes(color))?0:-1;
       });
-    });
-    if (buttons.length && !buttons.some((b) => b.tabIndex === 0)) buttons[0].tabIndex = 0;
-    const list = h(
-      'div',
-      { class: `ui-char__opts ui-char__opts--${r.kind}`, role: 'radiogroup', attrs: { 'aria-label': `${group}: ${r.label}`, 'data-key': r.key } },
-      ...buttons,
-    );
-    list.addEventListener('keydown', (ev) => this.onRadioKey(ev, buttons, r.key, values));
-    return h('div', { class: 'ui-char__row' }, h('span', { class: 'ui-char__row-label', text: r.label }), list);
+      this.drawPreview(this.draft);
+      this.onChange(this.draft);
+    };
+    picker.oninput=()=>update(hex.value=picker.value);
+    hex.oninput=()=>update(hex.value);
+    hex.onblur=()=>{hex.value=picker.value};
+    field.append(h('div',{class:'studio-color'},picker,hex),list);
+    return field;
   }
 
   /** Setas mudam a escolha dentro da linha (padrão de radiogroup), pulando opções desabilitadas. */
@@ -101,9 +144,9 @@ export class AppearanceFields {
     }
   }
 
-  private drawPreview(a: Appearance): void {
+  private drawPreview(a: Appearance, frame=0): void {
     try {
-      const s = characterSprite({ appearance: a, dir: 'down', pose: 'stand', frame: 0 });
+      const s = characterSprite({ appearance: a, dir: (['down','left','up','right'] as const)[this.direction], pose: frame?'walk':'stand', frame });
       const c = this.preview;
       c.width = s.canvas.width * PREVIEW_SCALE;
       c.height = s.canvas.height * PREVIEW_SCALE;
