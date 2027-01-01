@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As pupilas permanecem visíveis mesmo com íris claras, e as barbas deixam a boca livre ao falar. A chuva acompanha as ruas, o mar reflete a luz do dia e os peixes e a moto aquática deixam rastros de bolhas.
 - As fogueiras, os vaga-lumes e as cascatas ganharam animações do Wet Pixels. Os companheiros reagem aos feitiços e agora dá para comparar os cortes de cabelo de costas e em movimento.
 - O editor mostra os acessórios separadamente e amplia as barbas e marcas do rosto sem esconder o personagem.
 - Barbas, bigodes e cavanhaques agora têm desenhos de perfil próprios, com espaço para o movimento da boca.
