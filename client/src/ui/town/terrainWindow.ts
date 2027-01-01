@@ -31,3 +31,13 @@ export function terrainShift(previous:Area|undefined, next:Area){
     dx,dy,x:Math.max(0,dx),y:Math.max(0,dy),width,height,
   };
 }
+
+// A surface with open water is not an opaque rectangle. Separate the
+// decision to skip the backdrop from visibility of native coast pixels.
+export function coastWindow({a,d,e,f}:Projection,w:number,h:number,planWidth:number,planHeight:number){
+  const valid=a>0&&d>0;
+  return {
+    core:valid && e+48*a<0 && f+48*d<0 && e+4460*a>w && f+1190*d>h,
+    visible:valid && e<w && f<h && e+planWidth*2*a>0 && f+planHeight*2*d>0,
+  };
+}

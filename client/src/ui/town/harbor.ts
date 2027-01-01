@@ -1,5 +1,5 @@
 import { isPackaged, detailTerrain, terrainBlocks, readLand, storeLand } from './terrainPreview';
-import { terrainCrop, terrainShift, terrainWindow } from './terrainWindow';
+import { terrainCrop, terrainShift, terrainWindow, coastWindow } from './terrainWindow';
 import { surfaceLight } from '../../art/town/surfaceLight';
 import {paintFleetResident} from './fleetResidents';
 import {forestGate} from './forestCamp';
@@ -885,19 +885,17 @@ function* buildHarbor(preview?:ImageBitmap, persist=false, streets?:ImageBitmap)
   function paintLand(ctx: CanvasRenderingContext2D,moving=false) {
     if(!land){
       const m=ctx.getTransform();
-      const core=m.a>0 && m.d>0 && -m.e/m.a>48 && -m.f/m.d>48 &&
-          (ctx.canvas.width-m.e)/m.a<4460 && (ctx.canvas.height-m.f)/m.d<1190;
+      const {core,visible}=coastWindow(m,ctx.canvas.width,ctx.canvas.height,cityWidth,cityHeight);
       if(!core && preview){
         ctx.drawImage(preview,-2*margin.side,-2*margin.north,atlasWidth/atlasScale,atlasHeight/atlasScale);
         detail.paint(ctx);
       }
-      // A padded pan cache can straddle the city limits. Clip the native
-      // street pass to the actual intersection instead of demoting the view.
-      if(core || (m.e<ctx.canvas.width && m.f<ctx.canvas.height && m.e+4460*m.a>0 && m.f+1190*m.d>0)){
+      // The coast bitmap already includes the quays, tidal pools, market
+      // and estate pier. Its transparent pixels preserve the surrounding
+      // delta preview. Only wholly inland views can skip that preview.
+      if(visible){
         ctx.save();
-        if(!core){
-          ctx.beginPath();ctx.rect(48,48,4412,1142);ctx.clip();ctx.beginPath();
-        }else paintShore(ctx);
+        if(core)paintShore(ctx);
         ctx.imageSmoothingEnabled=m.a<1.5;
         paintCoast(ctx);
         ctx.scale(2,2);roadPortals(ctx);ctx.restore();

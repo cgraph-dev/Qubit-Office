@@ -1,5 +1,5 @@
 import { expect,it } from 'vitest';
-import { terrainCrop,terrainShift,terrainWindow } from './terrainWindow';
+import { coastWindow, terrainCrop,terrainShift,terrainWindow } from './terrainWindow';
 
 const view={a:1.75,d:1.505,e:-180.25,f:807.75};
 const cache=terrainWindow(view,1440,910);
@@ -46,4 +46,15 @@ it('fully repaints on a jump, resize, context restore or projection change',()=>
   for(const change of [{a:2},{d:2},{width:800},{height:540},{e:5000,f:5000},{e:cache.e+1010}]){
     expect(terrainShift(cache,{...cache,...change})).toBeUndefined();
   }
+});
+
+it('keeps native dock pixels above the island preview at street zoom',()=>{
+  const area=(x:number,y:number)=>coastWindow({a:2,d:1.75,e:-4*x,f:-3.5*y},600,360,2324,1000);
+  expect(area(340,300)).toEqual({core:true,visible:true});
+  for(const [x,y] of [[48,730],[508,632],[736,774],[1700,854],[2190,720],[2230,36]]){
+    expect(area(x,y)).toEqual({core:false,visible:true});
+  }
+  expect(area(2324,700).visible).toBe(false);
+  expect(area(740,1000).visible).toBe(false);
+  expect(area(-150,0).visible).toBe(false);
 });
