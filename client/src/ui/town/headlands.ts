@@ -423,6 +423,7 @@ export function* headlands() {
   edges.rect(-6,0,36,773);
   edges.rect(-74,-234,52,55);
   edges.rect(814,-378,52,52);
+  const plantProbe=terrainProbe(c,true);
   const room=canopyClearance(c,[
     {path:shore,radius:5},
     {path:north,radius:26},
@@ -430,7 +431,7 @@ export function* headlands() {
     {path:edges,radius:1,solid:true},
     {path:trail,radius:8},{path:new Path2D(hillRoad),radius:19},
     {path:river,radius:14},{path:cascade,radius:28},{path:alpine,radius:12},{path:pool,radius:4,solid:true}
-  ]);
+  ],plantProbe);
   // The scrub follows the bank rather than the rectangular map tile.
   // Reserve each grouping before the wind-animated forest is generated.
   const ledges=new Path2D();
@@ -450,7 +451,7 @@ export function* headlands() {
       c.fillStyle=i%2?'#b7c969':'#477846';c.fill();
     }
   }
-  const clearLedges=canopyClearance(c,[{path:ledges,radius:1,solid:true}]);
+  const clearLedges=canopyClearance(c,[{path:ledges,radius:1,solid:true}],plantProbe);
   const forest: { x: number; y: number; k: number; ax: number; ay: number; canvas: HTMLCanvasElement }[] = [];
   // Cluster trees along the south side of the valley walk. Keep the
   // gaps at the cross streets and the view towards the city open.

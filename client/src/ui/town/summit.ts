@@ -1,3 +1,4 @@
+import {terrainProbe} from './pathMask';
 import { mountainBank, mountainToe } from './northernCoast';
 import { deckMask } from './deckProfile';
 import { gardenLights } from './valley';
@@ -127,10 +128,11 @@ export function* buildSummit(layers: StreetLayer[]){
   // Only terrain paint is shoreline-clipped. Roots are checked against the
   // full exposed bank so the moving wash cannot cross an upright crown.
   village(c);
+  const plantProbe=terrainProbe(c,true);
   const room=canopyClearance(c,[{path:new Path2D(mountainToe+" "+mountainBank),radius:3},{path:deckMask(summitBridges),radius:2,solid:true},{path:trail,radius:11},{path:river,radius:28},
-    {path:lake,radius:6,solid:true}]);
+    {path:lake,radius:6,solid:true}],plantProbe);
   const lowerSlope=new Path2D(ridgeLand);
-  const clearLowerSlope=canopyClearance(c,[{path:lowerSlope,radius:2,solid:true}]);
+  const clearLowerSlope=canopyClearance(c,[{path:lowerSlope,radius:2,solid:true}],plantProbe);
   function fits(x:number,y:number,k:number,tree:SaddleTree['tree']){
     const rise=tree.ay*k,drop=(tree.height-tree.ay)*k,width=tree.width*k;
     return clearsLookouts(x,y,width/2,rise,drop) &&
@@ -193,15 +195,15 @@ export function* buildSummit(layers: StreetLayer[]){
       if(!grove && stand<(y> -940?-.08:-1.18))continue;
       if(rand()>(grove ? .95:.76))continue;
       const px=x*density,py=(y-top)*density;
-      if(!c.isPointInPath(land,px,py)||c.isPointInPath(lake,px,py))continue;
+      if(!plantProbe(land,px,py,true)||plantProbe(lake,px,py,true))continue;
       // The next ground layer must not slice through an upright crown.
       c.lineWidth=32;
-      if(y> -600&&(c.isPointInPath(lowerSlope,px,py)||c.isPointInStroke(lowerSlope,px,py)))continue;
+      if(y> -600&&(plantProbe(lowerSlope,px,py,true)||plantProbe(lowerSlope,px,py)))continue;
       c.lineWidth=44;
-      if(c.isPointInStroke(land,px,py)||c.isPointInStroke(lake,px,py)||
-        c.isPointInStroke(trail,px,py)||c.isPointInStroke(trail,px,py-18*density))continue;
+      if(plantProbe(land,px,py)||plantProbe(lake,px,py)||
+        plantProbe(trail,px,py)||plantProbe(trail,px,py-18*density))continue;
       c.lineWidth=94;
-      if(c.isPointInStroke(river,px,py))continue;
+      if(plantProbe(river,px,py))continue;
       const high=y< -1040+42*Math.sin(x/58);
       const low=!high && rand()<(grove ? .13:.31);
       const size=low ? .56+.32*rand():.65+.61*rand();
@@ -225,7 +227,7 @@ export function* buildSummit(layers: StreetLayer[]){
         foothills.push({tree,x,y,k});
       }else c.drawImage(tree.canvas,x-tree.ax*k,y-tree.ay*k,tree.width*k,tree.height*k);
     }
-    if((row+1845)%220===0)yield;
+    yield;
   }
   // Back to front. The saddle between the two spurs frames the lake.
   // Reserve the entire waterline including the shallows around both banks.
@@ -237,15 +239,26 @@ export function* buildSummit(layers: StreetLayer[]){
   c.restore();
   // Reflect the actual north skyline in thin horizontal bands. Sample only
   // above the waterline and fade the reflection toward the lake outlet.
+  // Each self-draw can snapshot the entire 4560×3440 mountain canvas.
+  // Read just the reflected ridge once, including a filtering gutter.
+  yield;
+  const skyline=document.createElement('canvas');
+  const bank=-1194, reach=306;
+  skyline.width=562*density;
+  skyline.height=(reach+8)*density;
+  const mirror=skyline.getContext('2d',{willReadFrequently:true})!;
+  mirror.drawImage(tile,939*density,(bank-top-reach-1)*density,skyline.width,skyline.height,
+    0,0,skyline.width,skyline.height);
   c.save();
   c.clip(lake);
   for(let offset=0;offset<154;offset+=3){
     c.globalAlpha=.31*(1-offset/154);
     const drift=2*Math.sin(offset*.72)+Math.cos(offset*2.7);
-    c.drawImage(tile,940*density,(-1194-top-offset*2)*density,560*density,6*density,
-      940+drift,-1194+offset,560,3);
+    c.drawImage(skyline,density,(reach+1-offset*2)*density,560*density,6*density,
+      940+drift,bank+offset,560,3);
   }
   c.restore();
+  skyline.width=skyline.height=0;
   // Trace the lake mask itself so each rock meets both dry snow and water.
   const shingle=mulberry32(1948);
   for(let x=1010;x<1420;x+=5+Math.floor(shingle()*17)){
@@ -274,7 +287,7 @@ export function* buildSummit(layers: StreetLayer[]){
       const y=Math.round(base+14*Math.sin(x/32)+rand()*22);
       if(clearings.some(([a,b,w,h])=>Math.abs(a-x)<w/2+6&&y>b-h))continue;
       c.lineWidth=42;
-      if(c.isPointInStroke(trail,x*density,(y-top)*density))continue;
+      if(plantProbe(trail,x*density,(y-top)*density))continue;
       const pine=streetProp('pine',x,y),k=.53+rand()*.65;
       if(onRock(x,y,pine.ax*k)||!fits(x,y,k,pine))continue;
       const entry={tree:pine,x,y,k};

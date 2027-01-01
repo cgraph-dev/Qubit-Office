@@ -3,7 +3,7 @@ type Exclusion = { path:Path2D; radius:number; solid?:boolean };
 // Canvas hit tests take device pixels even though lineWidth uses world units.
 // Sweep a capsule from the root to the crown, so diagonal paths and curved
 // parcel boundaries cannot cut a tree between two isolated probe points.
-export function canopyClearance(c:CanvasRenderingContext2D,zones:Exclusion[]){
+export function canopyClearance(c:CanvasRenderingContext2D,zones:Exclusion[],probe?:ReturnType<typeof import('./pathMask').terrainProbe>){
   const m=c.getTransform();
   return (x:number,y:number,width:number,height:number)=>{
     // A previous paving pass may leave butt caps or bevels active.
@@ -16,10 +16,11 @@ export function canopyClearance(c:CanvasRenderingContext2D,zones:Exclusion[]){
     try{
       for(const {path,radius:margin,solid} of zones){
         c.lineWidth=2*(radius+margin);
-        if(solid&&c.isPointInPath(path,px,py))return false;
+        if(solid&&(probe ? probe(path,px,py,true) : c.isPointInPath(path,px,py)))return false;
         for(let i=0;i<steps;i++){
           const dy=height*(i+.5)/steps;
-          if(c.isPointInStroke(path,px-dy*m.c,py-dy*m.d))return false;
+          const u=px-dy*m.c,v=py-dy*m.d;
+          if(probe ? probe(path,u,v) : c.isPointInStroke(path,u,v))return false;
         }
       }
       return true;

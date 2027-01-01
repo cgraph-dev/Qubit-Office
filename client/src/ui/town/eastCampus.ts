@@ -1,3 +1,4 @@
+import {terrainProbe} from './pathMask';
 import { surfaceLight } from '../../art/town/surfaceLight';
 import { lamp } from '../../art/town/lamp';
 import { capeLookout, channelSpan } from './stadiumPlan';
@@ -135,8 +136,17 @@ function channelLights(c:C,t:number,night:number){
 
 // Keep runway thresholds clear. The exposed edges use low stone and scrub,
 // rising into irregular woods in the lee of the inlet and the arena.
-export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
-  const {oval}=tools(c);
+// Resolve planting once in world coordinates. Retain the draw order and
+// original sprites without allocating a permanent full-resolution island.
+export function* coastalBelt(shore:Path2D,paving:Path2D){
+  const surface=document.createElement('canvas');
+  surface.width=eastLimit-2250;
+  surface.height=headlandNorth+800;
+  const c=surface.getContext('2d',{willReadFrequently:true})!;
+  c.translate(-2250,headlandNorth);
+  c.lineCap=c.lineJoin='round';
+  const probe=terrainProbe(c,true);
+  const items:{x:number;y:number;paint:(c:C)=>void}[]=[];
   const m=c.getTransform();
   const road=new Path2D(stadiumCircuit+" "+airportLink);
   const saddle=new Path2D(landJoins[0]);
@@ -144,8 +154,7 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
   trail.addPath(trailPath([...stadiumTrails,...stadiumWalks,...ridgeLinks]));
   const deck=new Path2D();deck.rect(...deckBounds(channelSpan,4));
   const room=canopyClearance(c,[{path:deck,radius:1,solid:true},{path:paving,radius:17},{path:road,radius:26},{path:trail,radius:18},
-    {path:saddle,radius:1,solid:true}]);
-  c.save();
+    {path:saddle,radius:1,solid:true}],probe);
   // Use the exposed contour for grouped rock gardens in the narrow strip
   // between high water and the coastal walk. Exclude both the terrace and
   // the taper into the sand. Keep a separate seed from the taller trees.
@@ -160,24 +169,28 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
     ledges.rect(a-8,b-10,16,13);
     const stone=streetProp('rock',a,b,Math.floor(random()*4));
     const k=.38+random()*.28;
-    oval(a,b+1,7,2,'#293d4059');
-    c.drawImage(stone.canvas,a-stone.ax*k,b-stone.ay*k,stone.width*k,stone.height*k);
     const side=random()<.5?1:-1;
-    for(let i=0;i<5;i++){
-      const u=a+side*(3+i),h=2+5*random();
-      c.beginPath();c.moveTo(u-1,b);c.lineTo(u+side*1.3,b-h);c.lineTo(u+1,b);
-      c.fillStyle=i%2?'#497c49':'#afc451';c.fill();
-      if(i===2 && random()>.4)oval(u+side,b-h,1.3,1,'#ffe8ac');
-    }
+    const shoots=Array.from({length:5},(_,i)=>({height:2+5*random(),flower:i===2 && random()>.4}));
+    items.push({x:a,y:b,paint(c){
+      const {oval}=tools(c);
+      oval(a,b+1,7,2,'#293d4059');
+      c.drawImage(stone.canvas,a-stone.ax*k,b-stone.ay*k,stone.width*k,stone.height*k);
+      shoots.forEach(({height,flower},i)=>{
+        const u=a+side*(3+i);
+        c.beginPath();c.moveTo(u-1,b);c.lineTo(u+side*1.3,b-height);c.lineTo(u+1,b);
+        c.fillStyle=i%2?'#497c49':'#afc451';c.fill();
+        if(flower)oval(u+side,b-height,1.3,1,'#ffe8ac');
+      });
+    }});
   }
   // Animated foam draws after the cached ground. A root on dry land
   // alone cannot protect the top of a tall tree on a north-facing bank.
-  const ledgeRoom=canopyClearance(c,[{path:ledges,radius:1,solid:true},{path:shore,radius:3}]);
+  const ledgeRoom=canopyClearance(c,[{path:ledges,radius:1,solid:true},{path:shore,radius:3}],probe);
   // Test the root against land, leaving the full crown above the coast.
   for(let y=-headlandNorth;y<760;y+=11){
-    if(m.f+(y+12)*m.d<0||m.f+(y-60)*m.d>c.canvas.height)continue;
+    yield;
     for(let x=2310;x<eastLimit;x+=13){
-      if(m.e+(x+52)*m.a<0||m.e+(x-40)*m.a>c.canvas.width)continue;
+
       const rand=mulberry32(51827+x+8192*y);
       const a=x+rand()*12,b=y+rand()*10;
       if(nearParking(a,b,42,52))continue;
@@ -192,38 +205,40 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
       if(a>5832 && b>0)continue;
       if(a>4440 && reservedPromenade(a,b+5,23,58))continue;
       const p=new DOMPoint(a,b).matrixTransform(m);
-      if(!c.isPointInPath(shore,p.x,p.y))continue;
+      if(!probe(shore,p.x,p.y,true))continue;
       // Mainland is composited last. Keep the underlying tree sprites
       // fully outside that layer, including crowns that lean over the join.
       if(a<2445 && b<0 && b> -155)continue;
       if(a<2610){
         c.lineWidth=46;
-        if(c.isPointInPath(saddle,p.x,p.y)||c.isPointInStroke(saddle,p.x,p.y)||
-           c.isPointInStroke(saddle,p.x,p.y-22*m.d))continue;
+        if(probe(saddle,p.x,p.y,true)||probe(saddle,p.x,p.y)||
+           probe(saddle,p.x,p.y-22*m.d))continue;
       }
       c.lineWidth=86;
-      if(c.isPointInStroke(road,p.x,p.y))continue;
+      if(probe(road,p.x,p.y))continue;
       c.lineWidth=44;
-      if(c.isPointInStroke(trail,p.x,p.y)||c.isPointInStroke(trail,p.x,p.y-13*m.d))continue;
+      if(probe(trail,p.x,p.y)||probe(trail,p.x,p.y-13*m.d))continue;
       c.lineWidth=38;
-      const fringe=c.isPointInStroke(shore,p.x,p.y);
+      const fringe=probe(shore,p.x,p.y);
       if(fringe || (a<4100&&Math.abs(b-airfieldTop)<24)){
         if(rand()<.38)continue;
         const size=.48+rand()*.55;
         // Keep the entire rock and grass silhouette inland of the surf.
         c.lineWidth=2*(11*size+4);
-        if(fringe && c.isPointInStroke(shore,p.x,p.y))continue;
+        if(fringe && probe(shore,p.x,p.y))continue;
         if(!room(a,b+3*size,22*size,14*size))continue;
         if(!ledgeRoom(a,b+3*size,22*size,14*size))continue;
         const rock=streetProp('rock',a,b,Math.floor(rand()*4));
-        c.drawImage(rock.canvas,a-rock.ax*size,b-rock.ay*size,rock.width*size,rock.height*size);
-        const dir=rand()<.5?1:-1;
-        const x=a+dir*6*size;
-        oval(x,b,3*size,1.3*size,'#58473573');
-        for(let j=-2;j<=2;j++){
-          c.beginPath();c.moveTo(x-1,b);c.lineTo(x+j*1.6*size,b-(4+rand()*6)*size);
-          c.lineTo(x+1,b);c.fillStyle=j%2?'#436345':'#95b757';c.fill();
-        }
+        const x=a+(rand()<.5?1:-1)*6*size;
+        const blades=Array.from({length:5},()=>4+rand()*6);
+        items.push({x:a,y:b,paint(c){
+          c.drawImage(rock.canvas,a-rock.ax*size,b-rock.ay*size,rock.width*size,rock.height*size);
+          tools(c).oval(x,b,3*size,1.3*size,'#58473573');
+          for(let j=-2;j<=2;j++){
+            c.beginPath();c.moveTo(x-1,b);c.lineTo(x+j*1.6*size,b-blades[j+2]*size);
+            c.lineTo(x+1,b);c.fillStyle=j%2?'#436345':'#95b757';c.fill();
+          }
+        }});
         continue;
       }
       if(a>4560 && b<270){
@@ -249,10 +264,20 @@ export function coastalBelt(c:C,shore:Path2D,paving:Path2D){
       if(distance<Math.max(s.ax,s.width-s.ax)*k+4)continue;
       if(!fitsPlant(room,s,a,b,k))continue;
       if(!fitsPlant(ledgeRoom,s,a,b,k))continue;
-      c.drawImage(s.canvas,a-s.ax*k,b-s.ay*k,s.width*k,s.height*k);
+      items.push({x:a,y:b,paint:c=>c.drawImage(s.canvas,a-s.ax*k,b-s.ay*k,s.width*k,s.height*k)});
     }
   }
-  c.restore();
+  surface.width=surface.height=0;
+  return (ctx:C)=>{
+    const view=ctx.getTransform();
+    const left=-view.e/view.a-64,right=(ctx.canvas.width-view.e)/view.a+64;
+    const top=-view.f/view.d-64,bottom=(ctx.canvas.height-view.f)/view.d+80;
+    ctx.save();
+    for(const item of items){
+      if(item.x>=left&&item.x<=right&&item.y>=top&&item.y<=bottom)item.paint(ctx);
+    }
+    ctx.restore();
+  };
 }
 
 // The ring road is squared off at the ends. Offset its actual tangents

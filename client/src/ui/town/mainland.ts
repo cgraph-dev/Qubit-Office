@@ -1,3 +1,4 @@
+import {terrainProbe} from './pathMask';
 import { linkBank as westBank, clubShoals } from './gardenCoast';
 import { saddleBank as northBank } from './northernCoast';
 import { airportBank } from './stadiumPlan';
@@ -96,6 +97,7 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       {paths:[approach,[...highApproach,2584,-468]],scale:1},
     ];
     const trail=trailPath(index===0?saddleWalks.flatMap(group=>group.paths):paths);
+    const plantProbe=terrainProbe(c,true);
     const room=canopyClearance(c,[{path:trail,radius:index===0?13:10},
       {path:shore,radius:8},
       ...(index===0?[{path:new Path2D(alpineRiver),radius:19},{path:deckMask(alpineDecks),radius:2,solid:true}]:[]),
@@ -103,7 +105,7 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
         {path:new Path2D(headlands.join(' ')),radius:1,solid:true},
         {path:harborPlantBuffer(),radius:1,solid:true},
         {path:trailPath(harborTrails),radius:11},
-      ]:[])]);
+      ]:[])],plantProbe);
     meadowMaterial(c,land);
     if(index===1){plantBluff(c);clubShoals(c,'link');}
     if(index===0){
@@ -163,7 +165,7 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
       for(const entry of saddleTrees){
         const {x:u,y:v,k,tree}=entry;
         c.lineWidth=24+k*tree.width;
-        if(!c.isPointInStroke(trail,2*(u-x),2*(v-y)) &&
+        if(!plantProbe(trail,2*(u-x),2*(v-y)) &&
            fitsPlant(room,tree,u,v,k))trees.push(entry);
       }
     }
@@ -177,10 +179,10 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
         // cut at x=2560 would expose a slice of the older coastal belt.
         const belt=index===0 && v< -540 && v> -1300 && u>=2540 &&
           u<(v< -880 ? 2592+18*Math.sin(v/39) : 2572+6*Math.sin(v/21));
-        if(!belt&&!c.isPointInPath(land,px,py))continue;
+        if(!belt&&!plantProbe(land,px,py,true))continue;
         c.lineWidth=46;
-        if(c.isPointInStroke(trail,px,py)||c.isPointInStroke(trail,px,py-40)||
-           c.isPointInStroke(shore,px,py))continue;
+        if(plantProbe(trail,px,py)||plantProbe(trail,px,py-40)||
+           plantProbe(shore,px,py))continue;
         if(index===0 && (v> -142 || u<1990&&v< -710 || u<2210&&v> -420 || u>2652&&v> -530))continue;
         if(index===1 && (u<2820 && v<1344 || v<1100))continue;
         if(!belt && index===0 && v> -924 && u>2120 && Math.sin(u/56+v/75)+Math.cos(v/46)<.36)continue;
@@ -220,7 +222,7 @@ export function* buildMainland(saddleTrees:SaddleTree[]){
         if(!fitsPlant(room,s,u,v,k))continue;
         trees.push({x:u,y:v,k,tree:s});
       }
-      if((b-y-14)%240===0)yield;
+      yield;
     }
     for(const {tree:s,x:u,y:v,k} of trees.sort((a,b)=>a.y-b.y)){
       c.drawImage(s.canvas,u-s.ax*k,v-s.ay*k,s.width*k,s.height*k);

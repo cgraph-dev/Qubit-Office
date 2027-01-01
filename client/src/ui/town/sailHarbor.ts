@@ -1,3 +1,4 @@
+import {terrainProbe} from './pathMask';
 import { surfaceLight } from '../../art/town/surfaceLight';
 import {track} from './streetTrack';
 import {trailLantern,floweringBack,marker,seatMarkers,seatScale,seatWalk} from './benchVerge';
@@ -231,29 +232,30 @@ export function* buildSailHarbor(layers:StreetLayer[]){
     {paths:[...harborApproaches,...connectors],scale:marinaScale},
     {paths:harborSpurs,scale:.61},{paths:seats,scale:seatScale},
   ]);
+  const plantProbe=terrainProbe(c,true);
   const room=canopyClearance(c,[
     {path:trail,radius:11},{path:harborPlantBuffer(),radius:1,solid:true},
-  ]);
+  ],plantProbe);
   // Only exposed banks exclude crowns. The inland overlap with the
   // garden is continuous turf, so its hidden edge can support trees.
-  const waterfront=canopyClearance(c,[{path:land,radius:5}]);
+  const waterfront=canopyClearance(c,[{path:land,radius:5}],plantProbe);
   const mainland=new Path2D(landJoins[1]);
-  const inland=canopyClearance(c,[{path:mainland,radius:5}]);
+  const inland=canopyClearance(c,[{path:mainland,radius:5}],plantProbe);
   const rng=mulberry32(7181);
   for(let y=1132;y<1580;y+=12){
-    if(y%48===28)yield;
+    yield;
     for(let x=2900;x<4350;x+=12){
       const a=x+Math.floor(rng()*10),b=y+Math.floor(rng()*10);
       const u=(a-marinaSeam)*3,v=(b-1068)*3;
-      if(!c.isPointInPath(land,u,v))continue;
+      if(!plantProbe(land,u,v,true))continue;
       c.lineWidth=44;
-      if(c.isPointInStroke(scatter,u,v)||c.isPointInStroke(scatter,u,v-72))continue;
-      if(c.isPointInStroke(land,u,v)){
+      if(plantProbe(scatter,u,v)||plantProbe(scatter,u,v-72))continue;
+      if(plantProbe(land,u,v)){
         if(rng()<.5){
           const height=24+rng()*18,side=rng()>.5?1:-1;
           // Match the leaning fronds and the cast shadow of the 36-unit palm.
           const crown={width:48,height:59,ax:24-5*side,ay:56};
-          const sheltered=c.isPointInPath(mainland,u,v)&&fitsPlant(inland,crown,a,b,height/36);
+          const sheltered=plantProbe(mainland,u,v,true)&&fitsPlant(inland,crown,a,b,height/36);
           if(fitsPlant(room,crown,a,b,height/36) &&
             (sheltered||fitsPlant(waterfront,crown,a,b,height/36)))coconut(c,a,b,height,side,0);
         }
@@ -263,7 +265,7 @@ export function* buildSailHarbor(layers:StreetLayer[]){
       const s=streetProp(rng()>.8?'pine':'tree',a,b),k=.53+rng()*.52;
       if(!fitsPlant(room,s,a,b,k))continue;
       if(!fitsPlant(waterfront,s,a,b,k) &&
-        !(c.isPointInPath(mainland,u,v)&&fitsPlant(inland,s,a,b,k)))continue;
+        !(plantProbe(mainland,u,v,true)&&fitsPlant(inland,s,a,b,k)))continue;
       c.drawImage(s.canvas,a-s.ax*k,b-s.ay*k,s.width*k,s.height*k);
     }
   }
@@ -372,8 +374,8 @@ export function* buildSailHarbor(layers:StreetLayer[]){
       const v=(y-18-2*ripples-1068)*3;
       if([-4,0,6].some(dx=>{
         const px=(u+dx-marinaSeam)*3;
-        return c.isPointInPath(land,px,v)||c.isPointInPath(mainland,px,v)||
-          c.isPointInStroke(land,px,v)||c.isPointInStroke(mainland,px,v);
+        return plantProbe(land,px,v,true)||plantProbe(mainland,px,v,true)||
+          plantProbe(land,px,v)||plantProbe(mainland,px,v);
       }))break;
     }
     layers.push({x:2*u,y:2*y,paint(){},glow(ctx,t,n){

@@ -72,7 +72,7 @@ export function resortBoardwalk(c:C){
   timberWalk(c);
 }
 
-export function districtGround(layers: StreetLayer[]) {
+export function* districtGround(layers: StreetLayer[]) {
   // The awning, trays and feet share one sort point with passing agents.
   for(const counter of marketCounters)layers.push(stallLayer(counter));
   // The interactive seats on the island and four decks are drawn once
@@ -215,9 +215,8 @@ export function districtGround(layers: StreetLayer[]) {
   },4,false);
   const airportRoads = new Path2D();
   airportRoads.addPath(approach,new DOMMatrix().translate(2280,-headlandNorth));
-  return (c: C) => {
-    const m = c.getTransform();
-    if (2250 * m.a + m.e > c.canvas.width) return;
+  const paintBelt=yield* coastalBelt(shore,walks);
+  const paintDistrict = (c: C) => {
     const { box, oval, stroke } = tools(c);
     c.lineJoin = c.lineCap = 'round';
     c.save();
@@ -230,7 +229,7 @@ export function districtGround(layers: StreetLayer[]) {
     grove(c,4400,652,4510,690);
     c.restore();
     southBeachGround(c);
-    coastalBelt(c,shore,walks);
+    paintBelt(c);
     eastCampus(c);
     const stone = 'promenade';
     c.fillStyle=sidewalkStone(c);c.fillRect(...estate);
@@ -657,6 +656,27 @@ export function districtGround(layers: StreetLayer[]) {
       for(let j=-12;j<=12;j+=3)box(x+j,x===2856?396:393,1.8,1.5,'#ffcb71');
     }
     c.drawImage(tile, ...estate);
+  };
+  // At overview scale a single wheel step used to repaint every eastern
+  // road, garden and court. Retain one bounded half-scale background and
+  // continue using the vector artwork for all closer views.
+  const west=2000,north=-headlandNorth,south=1180;
+  let overview:HTMLCanvasElement|undefined;
+  return (c:C)=>{
+    const m=c.getTransform();
+    if(2250*m.a+m.e>c.canvas.width || eastLimit*m.a+m.e<0 ||
+      south*m.d+m.f<0 || north*m.d+m.f>c.canvas.height)return;
+    if(Math.max(m.a,m.d)>.5)return paintDistrict(c);
+    if(!overview){
+      overview=document.createElement('canvas');
+      overview.width=(eastLimit-west)/2;
+      overview.height=(south-north)/2;
+      const small=overview.getContext('2d',{willReadFrequently:true})!;
+      small.setTransform(.5,0,0,.5,-west/2,-north/2);
+      paintDistrict(small);
+      overview.addEventListener('contextrestored',()=>{overview=undefined;});
+    }
+    c.drawImage(overview,west,north,eastLimit-west,south-north);
   };
 }
 

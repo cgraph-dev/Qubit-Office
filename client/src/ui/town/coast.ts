@@ -125,9 +125,10 @@ export function* coast(
   campEdge.arc(51,228,27,0,Math.PI*2);
   campEdge.rect(86,170,10,16);
   campEdge.rect(108,186,38,16);
+  const plantingMask=terrainProbe(c,true);
   const woodRoom=canopyClearance(c,[
     {path:water,radius:18},{path:clearing,radius:8},{path:campEdge,radius:1,solid:true},
-  ]);
+  ],plantingMask);
   const probe = terrainProbe(c);
   const blocksRoad=roadClearance(centerlines);
   function near(path: Path2D, x: number, y: number, width: number) {
@@ -156,9 +157,9 @@ export function* coast(
   const corridor=canopyClearance(c,[
     {path:express,radius:25.5},{path:roads,radius:21.5},{path:rail,radius:15.5},
     {path:driveways,radius:16},{path:emergency,radius:16},
-  ]);
+  ],plantingMask);
   const shore=new Path2D(shoreline);
-  const inland=canopyClearance(c,[{path:shore,radius:2}]);
+  const inland=canopyClearance(c,[{path:shore,radius:2}],plantingMask);
   const facades=blocks.flatMap(({id,lot:[x,y],span})=>{
     if(id in expanded || (!setback(id) && !(id in serviceLots)))return [];
     const half=span/2+1;

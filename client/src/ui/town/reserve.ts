@@ -1,3 +1,4 @@
+import {terrainProbe} from './pathMask';
 import {trailLantern,floweringBack,marker,seatMarkers,seatScale,seatWalk} from './benchVerge';
 import {fairway} from './harborChannel';
 import { gardenShoals, inletSamples } from './gardenCoast';
@@ -385,16 +386,17 @@ export function* buildDelta(){
   borders.rect(villaGate.axis-villaGate.half,villaGate.start,2*villaGate.half,villaGate.end-villaGate.start);
   const {half,height}=bayPalmBounds;
   for(const [x,y] of bayPalms)borders.rect(x-half,y-height,2*half,height+8);
+  const plantProbe=terrainProbe(c,true);
   const room=canopyClearance(c,[{path:trailPath(southLinks),radius:10},{path:new Path2D(shoreline),radius:5,solid:true},{path:borders,radius:1,solid:true},{path:walk,radius:10},{path:water,radius:9.5,solid:true},
-    {path:new Path2D(landJoins[1]),radius:1,solid:true}]);
+    {path:new Path2D(landJoins[1]),radius:1,solid:true}],plantProbe);
   // All groves share the same ground plane, regardless of planting pass.
   const trees:{x:number;y:number;k:number;palm:boolean}[]=[];
   const roots=new Set<number>();
   const rootCell=(x:number,y:number)=>Math.floor(y/5)*1024+Math.floor(x/5);
   // The garden is painted after this tile. Screen the complete sprite
   // against its curved corners, including the shadow below the trunk.
-  const gardenRoom=canopyClearance(c,[{path:new Path2D(districtShore),radius:1,solid:true}]);
-  const bankRoom=canopyClearance(c,[{path:land,radius:4}]);
+  const gardenRoom=canopyClearance(c,[{path:new Path2D(districtShore),radius:1,solid:true}],plantProbe);
+  const bankRoom=canopyClearance(c,[{path:land,radius:4}],plantProbe);
   function plant(x:number,y:number,k:number,palm:boolean){
     const s=streetProp('tree',x,y);
     const cell=rootCell(x,y);
@@ -402,9 +404,9 @@ export function* buildDelta(){
     // Include the below-anchor shadow and keep the trunk inside the dry bank.
     const root=3*(y-600);
     const bank=3*(5+6*k);
-    if(!c.isPointInPath(land,3*x,root) ||
-      !c.isPointInPath(land,3*x-bank,root) || !c.isPointInPath(land,3*x+bank,root) ||
-      !c.isPointInPath(land,3*x,root-bank) || !c.isPointInPath(land,3*x,root+bank))return;
+    if(!plantProbe(land,3*x,root,true) ||
+      !plantProbe(land,3*x-bank,root,true) || !plantProbe(land,3*x+bank,root,true) ||
+      !plantProbe(land,3*x,root-bank,true) || !plantProbe(land,3*x,root+bank,true))return;
     if(x>2200 && !fitsPlant(bankRoom,s,x,y,k))return;
     if(x>2400 && y<1140 && !fitsPlant(gardenRoom,s,x,y,k))return;
     if(!fitsPlant(room,s,x,y,k))return;
@@ -419,8 +421,8 @@ export function* buildDelta(){
   for(let y=678;y<828;y+=12)for(let x=2228;x<2440;x+=14){
     const u=x+windbreak()*12,v=y+windbreak()*9;
     const a=3*u,b=3*(v-600);
-    if(!c.isPointInPath(land,a,b)||c.isPointInStroke(land,a,b)||
-      c.isPointInStroke(walk,a,b)||c.isPointInStroke(walk,a,b-54))continue;
+    if(!plantProbe(land,a,b,true)||plantProbe(land,a,b)||
+      plantProbe(walk,a,b)||plantProbe(walk,a,b-54))continue;
     if(windbreak()>.23)plant(u,v,.63+windbreak()*.47,x<2260);
   }
   yield;
@@ -482,24 +484,24 @@ export function* buildDelta(){
   gardenFence(c,court.x-court.half,court.x+court.half,court.y+19);
   const random=mulberry32(793);
   for(let y=828;y<1640;y+=10){
-    if(y%50===0)yield;
+    yield;
     for(let x=78;x<2850;x+=11){
       const a=x+Math.floor(random()*10),b=y+Math.floor(random()*9);
       const px=3*a,py=3*(b-600);
-      if(!c.isPointInPath(land,px,py)||c.isPointInPath(water,px,py))continue;
+      if(!plantProbe(land,px,py,true)||plantProbe(water,px,py,true))continue;
       if(b<1070 && (a<560 || Math.abs(a-868)<58 || a>2440 || (a>1700&&a<2244&&b<998)))continue;
       if(a>894&&a<1500&&b>1120&&b<1490)continue;
       c.lineWidth=39;
-      if(c.isPointInStroke(scatter,px,py)||c.isPointInStroke(scatter,px,py-54))continue;
+      if(plantProbe(scatter,px,py)||plantProbe(scatter,px,py-54))continue;
       c.lineWidth=24;
-      if(c.isPointInStroke(water,px,py)){
+      if(plantProbe(water,px,py)){
         const height=6+random()*7;
         if(!marshSpans.some(s=>Math.abs(a-s.x)<18 && b>s.top-12 && b<s.bottom+20))
           reed(c,a,b,height);
         continue;
       }
       c.lineWidth=38;
-      const palm=c.isPointInStroke(land,px,py);
+      const palm=plantProbe(land,px,py);
       if(random()<(palm?.33:.44)+.28*Math.sin(a/52+b/26))continue;
       plant(a,b,.55+random()*.54,palm);
     }
@@ -511,8 +513,8 @@ export function* buildDelta(){
   for(let y=996;y<1070;y+=10)for(let x=312;x<580;x+=12){
     const a=x+grove()*9,b=y+grove()*8;
     const px=3*a,py=3*(b-600);
-    if(!c.isPointInPath(land,px,py)||c.isPointInStroke(land,px,py))continue;
-    if(c.isPointInStroke(walk,px,py)||c.isPointInStroke(walk,px,py-48))continue;
+    if(!plantProbe(land,px,py,true)||plantProbe(land,px,py))continue;
+    if(plantProbe(walk,px,py)||plantProbe(walk,px,py-48))continue;
     if(grove()>.22)plant(a,b,.6+.42*grove(),false);
   }
   // Small groves follow the dry shoulder instead of a rectangular scatter.

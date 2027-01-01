@@ -774,14 +774,16 @@ export function harbor() {
 
 export async function prepareHarbor() {
   const build = buildHarbor();
-  let deadline = performance.now() + 12;
+  const scheduler = (globalThis as {scheduler?:{yield?:()=>Promise<void>}}).scheduler;
+  let deadline = performance.now() + 10;
   for (;;) {
     const step = build.next();
     if (step.done) return step.value;
     if (performance.now() < deadline) continue;
     // Release the main thread for input, style and compositor updates.
-    await new Promise<void>(resolve => setTimeout(resolve, 0));
-    deadline = performance.now() + 12;
+    if(scheduler?.yield) await scheduler.yield();
+    else await new Promise<void>(resolve => setTimeout(resolve, 0));
+    deadline = performance.now() + 10;
   }
 }
 
@@ -800,7 +802,7 @@ function* buildHarbor() {
     return Math.abs(p.y-165)<24 && approach>=-26 && approach<96;
   }));
   const { tile, layers, arrows } = yield* coast(mainland, lanes, network, vehicles);
-  const drawDistrict = districtGround(layers);
+  const drawDistrict = yield* districtGround(layers);
   layers.push(...landingLights(), ...fairLayers);
   const paintCoast = yield* groundTiles(tile);
 
