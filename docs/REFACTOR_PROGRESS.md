@@ -2401,3 +2401,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### 2027-01-01 — Moving casts (5cd68172)
 - Split handheld animation at the visitor's feet from fixed spell release and target coordinates. The ribbon follows the caster. Ten impact materials cover 24 clips. Only stone impacts draw cracks. Outdoor flinches use spell contact timing and indoor spells no longer trigger early whip tears.
 - 474 focused tests in 38 files, typecheck, locale inventories and both builds passed. Compared 113 staged files against localhost. Chrome exercised movement, gear switching, right Ctrl and right-click through the hotel, hall and HQ, 24 spell previews and a pixel-stable reduced-motion preview. Inspected room captures and the static earth-spike frame in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/castMotion. Server build on disk only.
+
+### 2027-01-01 — Right-click only (f2ee9f17)
+- Supersedes earlier Right Ctrl and bag Use controls. Only right-click casts. Bag close and quick-set changes do not fire, Shift + right-click retains room actions, and changing scenes drops a lingering effect. No extra action button.
+- 476 focused tests, TypeScript, locale checks and both builds passed. Chrome checked inactive Right Ctrl and working right-click on the map, hotel, City Hall and HQ, plus 24 previews, reduced motion and non-casting bag close. 113 staged files matched localhost. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/rightClickOnly.
