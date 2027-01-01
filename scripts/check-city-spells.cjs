@@ -59,10 +59,14 @@ const frames=require('../client/src/assets/spells/frames.json');
     await editor.waitFor({state:'detached'});
     await page.waitForTimeout(1200);
     await page.evaluate(()=>window.casts.world={});
-    await pin.evaluate(el=>{
-      const r=el.getBoundingClientRect();
-      el.dispatchEvent(new MouseEvent('contextmenu',{button:2,bubbles:true,cancelable:true,clientX:r.right+24,clientY:r.bottom}));
-    });
+    // A completed pan must suppress its own click only, never the next cast.
+    const bounds=await page.locator('.town-map').first().boundingBox();
+    const x=bounds.x+bounds.width*.46,y=bounds.y+bounds.height*.46;
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(x+55,y+20,{steps:5});
+    await page.mouse.up();
+    await page.mouse.click(x+55,y+20,{button:'right'});
     await check(frames.at(-1).name,'world');
     await page.emulateMedia({reducedMotion:'reduce'});
     await pin.evaluate(el=>el.click());

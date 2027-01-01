@@ -1,3 +1,4 @@
+import { obstruction, type Obstacles } from './screenObstacles';
 export interface StreetCaption {
   x: number;
   y: number;
@@ -11,7 +12,7 @@ export interface StreetCaption {
 
 // Label coordinates are zoom-capped. Obstacles (including DOM pins) are in
 // screen pixels. Resolve only after the last walker has supplied its bounds.
-export function layoutCaptions(requests: StreetCaption[], obstacles: Pick<DOMRect, 'top'|'bottom'|'left'|'right'>[],
+export function layoutCaptions(requests: StreetCaption[], obstacles: Obstacles,
   ox: number, oy: number, unit: number, viewportWidth = Infinity, viewportHeight = Infinity) {
   const placed: StreetCaption[] = [];
   for (const request of requests) {
@@ -23,8 +24,7 @@ export function layoutCaptions(requests: StreetCaption[], obstacles: Pick<DOMRec
       const top = oy + y * unit;
       if (right < 0 || left > viewportWidth || top > viewportHeight + 1) return false;
       if (top < 1 || (lane && (left < 0 || right > viewportWidth || top + 16 * unit > viewportHeight))) return false;
-      if (obstacles.some(r => right > r.left && left < r.right &&
-        top + 16 * unit > r.top && top - 1 < r.bottom)) return false;
+      if (obstruction(obstacles,left,top-1,right,top+16*unit)) return false;
       if (placed.some(b => Math.abs(b.x-x) < (b.width+width)/2+2 && Math.abs(b.y-y) < 16)) return false;
       placed.push({...request, x, y, pointer});
       return true;

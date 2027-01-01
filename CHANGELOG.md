@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O mapa reaproveita quadros de personagens e agiliza o posicionamento das falas em multidões. O clique direito volta a funcionar logo após arrastar o mapa.
 - Apenas o clique direito usa o item equipado. Fechar a mochila ou pressionar Ctrl direito não dispara o item. Entrar em um prédio encerra o efeito anterior. Os atalhos de conjuntos também funcionam na fileira numérica de teclados AZERTY.
 - As armas acompanham a mão durante o movimento. Os feitiços ganharam efeitos próprios de impacto e a mochila exibe uma prévia estática com movimento reduzido.
 - A mochila agora permite filtrar itens, buscar feitiços e experimentar seis novos companheiros. A fênix desbloqueada também acompanha você nos interiores.

@@ -1,3 +1,4 @@
+import { ScreenObstacles } from './screenObstacles';
 import { gearKey } from '../../world/actionKey';
 import { cityActions } from './cityActions';
 import { contactTime, spellCue, spellSeconds } from '../../audio/spells';
@@ -639,6 +640,7 @@ export function cityMap(
   // Only cull captions. Every lot stays clickable and keyboard accessible.
   let captionFrame = 0;
   let plates: DOMRect[] = [];
+  const exclusions=new ScreenObstacles();
   function arrangeCaptions() {
     captionFrame = 0;
     if (map.classList.contains('camera-moving')) return;
@@ -734,7 +736,6 @@ export function cityMap(
         arrivalView=undefined;
       else bottomInset=arrivalView.inset;
     }
-    dirty = true;
     // ResizeObserver keeps the backing extent current. Reading layout on
     // every pointer sample flushes unrelated feed and notification updates.
     const reuse = (gesture || refreshing) && !classic && painted;
@@ -757,6 +758,11 @@ export function cityMap(
       ox = Math.round(ox);
       oy = Math.round(oy);
     }
+    // A clamped gesture can leave the projection unchanged. Avoid taking
+    // ownership of the compositor or hiding resident pins for a no-op drag.
+    if (gesture && !classic && painted && gridX===ox && gridY===oy &&
+        scale/gridScale===gridRatio && w===viewWidth && h===viewHeight) return;
+    dirty = true;
     if (!classic && (fringe.width !== w || fringe.height !== h)) {
       painted = overviewFrame = undefined;
     }
@@ -1564,7 +1570,7 @@ export function cityMap(
       e.stopPropagation();
       return;
     }
-    if (e.button!==2 || map.hidden || moved || tools.contains(e.target as Node)) return;
+    if (e.button!==2 || map.hidden || drag || tools.contains(e.target as Node)) return;
     const rect = world.getBoundingClientRect();
     const click = { x: (e.clientX-rect.left)/scale, y: (e.clientY-rect.top)/groundY };
     castAt(click,!!(e.target as Element).closest('[data-place]'));
@@ -2918,7 +2924,8 @@ export function cityMap(
     const gate = lots[highlightedPlace ?? ''];
     // Project the focused entrance from its ground anchor every frame.
     // The DOM plates can lag a camera move by one layout pass.
-    const exclusions = plates.slice();
+    exclusions.reset(viewHeight);
+    for(const plate of plates)exclusions.push(plate);
     const airliner = flight(clock, lots.airport, width);
     const jetBox = jetBounds(airliner, scale, pitch, viewWidth, viewHeight);
     if (ox + jetBox.x < viewWidth && oy + jetBox.y < viewHeight &&
@@ -2934,7 +2941,7 @@ export function cityMap(
       const left = ox + sign.x * scale, top = oy + sign.y * scale;
       const w = sign.width * scale, h = sign.height * scale;
       if (left < viewWidth && top < viewHeight && left + w > 0 && top + h > 0)
-        exclusions.push(new DOMRect(left - 3, top - 2, w + 6, h + 4));
+        exclusions.add(left - 3, top - 2, w + 6, h + 4);
     }
     const trackedWalker = crowd.get(selectedId);
     const watch = trackedWalker ?? me;
@@ -2983,7 +2990,7 @@ export function cityMap(
       const left = ox + x * scale - 10 * size;
       const top = oy + y * groundY - (31 + lift) * size;
       if (left < viewWidth && left + 20 * size > 0 && top < viewHeight && top + 33 * size > 0)
-        exclusions.push(new DOMRect(left, top, 20 * size, 33 * size));
+        exclusions.add(left, top, 20 * size, 33 * size);
     }
     // PinView painted by the earlier activity pass also occupy screen space.
     // Keep passing pedestrians’ labels off their faces and jerseys.
@@ -3177,7 +3184,8 @@ export function cityMap(
         visible.set(id,{x,y});
         if(toWork)caption(local.name+' → '+commuting.get(local.name),x,y-18,true);
         else if (errand && scale >= 1) caption(errand.line(),x,y-18,true);
-        const recoil = gesture?.id === id && now - gesture.start > 180 && now - gesture.start < 550 && !quiet.checked;
+        const recoilAge=gesture?.id===id?(now-gesture.start)/1000-(gesture.index?contactTime:.18):-1;
+        const recoil=recoilAge>0 && recoilAge<.37 && !quiet.checked;
         const sprite = characterSprite({
           blink: blink(p.seed), appearance: appearanceFromSeed(p.seed, local.look), dir: entry ? (entry.leaving ? 'down' : 'up') : stop?.dir ?? p.dir, held: errand ? errand.held : stop?.held ?? (p.walk ? parcel : undefined),
           pose: entry ? (entry.rise>0?'walk':'stand') : recoil ? 'sulk' : errand ? errand.pose : stop?.pose ?? (p.walk ? 'walk' : clock < p.pause ? 'read' : 'stand'),

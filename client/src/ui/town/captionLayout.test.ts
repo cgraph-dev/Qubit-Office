@@ -1,3 +1,4 @@
+import { ScreenObstacles, obstruction } from './screenObstacles';
 import { bridgeLabelSide, pedestrianBridges } from "./bridgeTraffic";
 import { expect, it } from 'vitest';
 import { layoutCaptions, type StreetCaption } from './captionLayout';
@@ -57,4 +58,25 @@ it('skips distant labels while keeping edge pixels and the last available row',(
   expect(visible(-19,40)).toHaveLength(1);
   expect(visible(119,40)).toHaveLength(1);
   expect(visible(40,147)[0]?.y).toBe(99);
+});
+
+it('matches ordered obstacle scans across rows, viewport changes and pooled frames',()=>{
+  const grid=new ScreenObstacles();
+  for(const height of [900,260,740,0]){
+    grid.reset(height);
+    expect(grid.first(-200,-200,2000,2000)).toBeUndefined();
+    const boxes=Array.from({length:350},(_,i)=>{
+      const left=i*181%1200-40, top=i*137%1000-60;
+      const right=left+10+i%75, bottom=top+5+i%85;
+      grid.add(left,top,right-left,bottom-top);
+      return {left,top,right,bottom};
+    });
+    for(let i=0;i<500;i++){
+      const x=i*59%1300-50,y=i*193%1100-90;
+      const match=obstruction(boxes,x,y,x+80,y+46);
+      expect(grid.first(x,y,x+80,y+46)?.order).toBe(match?boxes.indexOf(match):undefined);
+    }
+    const names=Array.from({length:20},(_,i)=>({...name,x:30+i*50,y:28+i*33}));
+    expect(layoutCaptions(names,grid,0,0,1)).toEqual(layoutCaptions(names,boxes,0,0,1));
+  }
 });

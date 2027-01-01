@@ -1,3 +1,4 @@
+import { obstruction, type Obstacles } from './screenObstacles';
 import {sceneLines as stageSpeech,SAY_FONT,BUBBLE_FONT,SAY_H,BUBBLE_H,SAY_MAX_W,BUBBLE_MAX_W} from '../../world/render/officeBubble';
 import { tr } from '../../../../shared/i18n';
 
@@ -135,7 +136,7 @@ export function conversations(
     const lines = chats[alternate ?? site]();
     add(lines[side < 0 ? 0 : 1] ?? lines[0], x, y, true, focused);
   }
-  function paint(labels: { x: number; y: number; width: number }[] = [], unit = 1, plates:DOMRect[] = []) {
+  function paint(labels: { x: number; y: number; width: number }[] = [], unit = 1, plates:Obstacles = []) {
     if (!bubbles.length) return;
     const scene=stageSpeech.get(c.canvas);
     if(scene){scene.push(...bubbles);return;}
@@ -163,10 +164,9 @@ export function conversations(
       // blocked line rather than attaching it to a distant speaker.
       const anchor = top;
       for (let pass=0;pass<=plates.length;pass++) {
-        const obstruction=plates.find(r=>left+ox+w+2>r.left && left+ox-2<r.right &&
-          top+oy+h+9>r.top && top+oy-2<r.bottom);
-        if (!obstruction) break;
-        top = Math.floor(obstruction.top-oy-h-9);
+        const blocked=obstruction(plates,left+ox-2,top+oy-2,left+ox+w+2,top+oy+h+9);
+        if (!blocked) break;
+        top = Math.floor(blocked.top-oy-h-9);
         if (top+oy<2 || anchor-top>34) break;
       }
       if (top+oy<2 || anchor-top>34) continue;

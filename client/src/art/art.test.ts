@@ -1,6 +1,7 @@
 // Testes das partes puras do módulo de arte (sem DOM): aparência, templates, personagens, móveis,
 // pisos, paredes, ícones, temas e os desenhos por quadro (com um contexto falso).
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import {characterSprite} from './index';
 import { ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_STYLES } from '../../../shared/appearance';
 import { FURNITURE, TILE, type Accessory, type Appearance, type Dir, type FloorKind, type FurnitureKind, type HairStyle, type HeldItem, type Pose, type ScreenMode, type TopStyle, type WallPattern } from './api';
 import { appearanceFromSeed, appearanceKey, editorConflict, editorOptions, fitToOptions } from './character/appearance';
@@ -933,4 +934,18 @@ describe('editor do personagem (arte)', () => {
     expect(fitToOptions(ok).top).toBe('#e2604f');
     expect(fitToOptions({ ...ok, accessory: 'sunglasses', accessoryColor: '#e2604f' }).accessoryColor).toBe('#22232b');
   });
+});
+
+it('shares equivalent walk frames but separates visible changes to the same actor',()=>{
+  vi.stubGlobal('document',{createElement:()=>({getContext:()=>null})});
+  try {
+    const req={appearance:appearanceFromSeed(51234),dir:'down',pose:'walk',frame:0} as const;
+    const sprite=characterSprite(req);
+    expect(characterSprite({...req,blink:true,frame:POSE_FRAMES.walk})).toBe(sprite);
+    expect(characterSprite({...req,dir:'up'})).not.toBe(sprite);
+    expect(characterSprite({...req,costume:'santa'})).not.toBe(sprite);
+    expect(characterSprite({...req,frame:1})).not.toBe(sprite);
+    const standing={...req,pose:'stand'} as const;
+    expect(characterSprite(standing)).not.toBe(characterSprite({...standing,blink:true}));
+  } finally { vi.unstubAllGlobals(); }
 });

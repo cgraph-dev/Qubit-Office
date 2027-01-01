@@ -86,12 +86,27 @@ export function poseFrameDuration(pose: Pose): number {
   return POSE_DURATION[pose] ?? 500;
 }
 
+// Reuse the last frame for a look without allocating a long wardrobe key
+// every time a display refresh lands between animation steps.
+type RecentFrame = {dir:CharacterFrameRequest['dir']; pose:Pose; frame:number;
+  held:CharacterFrameRequest['held']; seated:boolean; costume:CharacterFrameRequest['costume'];
+  blink:boolean; sprite:Sprite};
+const recentFrames=new WeakMap<Appearance,RecentFrame>();
+
 export function characterSprite(req: CharacterFrameRequest): Sprite {
   const n = poseFrameCount(req.pose);
   const frame = ((Math.floor(req.frame) % n) + n) % n;
   const seated = isSeated(req.pose, req.seated);
-  const key = `${keyOf(req.appearance)}|${req.dir}|${req.pose}|${frame}|${req.held ?? 'none'}|${seated ? 1 : 0}|${req.costume ?? 'none'}|${req.blink ? 1 : 0}`;
-  return charCache.get(key, () => toSprite(renderCharacter({ ...req, frame, seated })));
+  const {appearance,dir,pose,held,costume}=req;
+  // Only standing eyes consume the blink flag in makeRig.
+  const blink=pose==='stand' && !!req.blink;
+  const last=recentFrames.get(appearance);
+  if(last && last.dir===dir && last.pose===pose && last.frame===frame && last.held===held &&
+      last.seated===seated && last.costume===costume && last.blink===blink)return last.sprite;
+  const key = `${keyOf(appearance)}|${dir}|${pose}|${frame}|${held??'none'}|${seated ? 1 : 0}|${costume??'none'}|${blink ? 1 : 0}`;
+  const sprite=charCache.get(key, () => toSprite(renderCharacter({ ...req, frame, seated })));
+  recentFrames.set(appearance,{dir,pose,frame,held,seated,costume,blink,sprite});
+  return sprite;
 }
 
 export function avatarCanvas(seed: number, opts: { look?: 'f' | 'm'; sub?: boolean; scale?: number; parts?: AppearanceParts } = {}): HTMLCanvasElement {
