@@ -2285,3 +2285,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Stadium exterior and concourse
 - Replaced the fixed bowl shadow with solar projection outside the plinth. The four mast shadows reverse direction across the day. The south arcade shares its painted ticket windows and entrance with a rain-only reflection cache.
 - Client build, TypeScript and 290 tests in 21 focused files passed. Reviewed 38 Chromium frames covering the entrance, east bays, mast, bend and press gallery. Morning, afternoon and rainy night comparison at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/stadiumGlass/comparison.jpg. Local index and 86 assets matched port 4747. No release verdict.
+
+### Outdoor sports district
+- Solar shadows now follow athletes on the track, stadium pitch, tennis courts, school courts and beach volleyball courts. Hard courts reflect players in rain. Reworked tennis lighting, net projection, stadium press glazing, moving pool highlights and ladder shadows. Existing simulation and interior routes unchanged.
+- Type checks and client build passed. 330 of 331 focused tests passed on the first run. Corrected the new floating-point scale assertion to 12 decimal places and all seven sportLighting tests passed on retry. Reviewed 90 Chromium captures across ten views in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/sportsDistrict/{comparison,weather}.jpg. Local index and 86 bundle files matched port 4747. No release verdict.

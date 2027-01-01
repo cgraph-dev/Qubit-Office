@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Atletas e bolas projetam sombras conforme o sol. Na chuva, as quadras de tênis e basquete refletem os atletas. A piscina ganhou brilhos em movimento, e as cabines de imprensa do estádio ganharam monitores e vidros detalhados.
 - No estádio, as sombras das arquibancadas e dos refletores acompanham o sol. A fachada sul ganhou bilheterias e corredores atrás dos vidros, e a entrada se reflete no piso molhado.
 - A ambulância, o caminhão dos bombeiros, o veículo de carga e o carro em pane ganharam sombras e reflexos na chuva. Os giroflex acompanham as curvas e os faróis se apagam ao estacionar.
 - No parque, as hastes do carrossel agora terminam na cobertura. Os balanços e a entrada ganharam iluminação noturna, com reflexos na chuva. No jogo de argolas, o alvo pisca quando alguém acerta.
