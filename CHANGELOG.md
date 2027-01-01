@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Olhos, bocas, barbas e óculos seguem a expressão e a direção do rosto, inclusive ao piscar e conversar.
 - O editor permite experimentar peças sem trocar a seleção e ver o personagem andando, correndo, sentado ou chorando. As roupas acompanham os movimentos.
 - A cidade abre com uma vista inicial da ilha. Personagens ganham passadas mais suaves, novos cortes de cabelo, traços faciais, roupas e calçados com formas distintas.
 - Ruas em alta resolução durante a recarga, prévias individuais de roupas e penteados, novos movimentos, iluminação e efeitos dos personagens.

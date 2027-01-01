@@ -50,10 +50,8 @@ interface CharPal {
   bottom: Ramp;
   shoes: Ramp;
   item: Ramp;
-  eyeTop: string;
   eyeBot: string;
   blush: string;
-  mouth: string;
   mouthOpen: string;
   shaved: string;
   stubble: string;
@@ -74,10 +72,8 @@ function paletteOf(a: Appearance): CharPal {
     bottom: ramp(a.bottom, 0.07),
     shoes: ramp(a.shoes, 0.08),
     item: ramp(a.accessoryColor, 0.1),
-    eyeTop: dark ? '#ece8f2' : '#1d1826',
     eyeBot: dark ? mix(a.eyes, '#0c0910', 0.55) : mix(a.eyes, '#1d1826', 0.25),
     blush: mix(a.skin, '#ff7a7a', 0.32),
-    mouth: shade(a.skin, -0.2),
     mouthOpen: '#7a2e35',
     shaved: mix(a.skin, a.hair, 0.42),
     stubble: mix(a.skin, a.hair, 0.3),
@@ -663,67 +659,99 @@ function stampTpl(dc: Dc, tpl: Tpl, pal: Palette, dy: number, textured = false):
   }
 }
 
-function drawHead(dc: Dc): void {
-  const { p, r } = dc;
-  const tpl = HEAD_BASE[r.view];
-  const dy = r.ub + r.hd;
-  const closed = r.eyes === 'closed' || r.eyes === 'happy';
-  const half = r.eyes === 'half';
-  // Semicerrado: a linha de cima vira pálpebra e a de baixo usa o tom mais escuro do olho
-  // (em peles escuras eyeTop é o brilho claro, então a pupila fica com eyeBot).
-  const pupil = luminance(p.eyeTop) > 0.5 ? p.eyeBot : p.eyeTop;
-  const pal: Palette = {
-    s: p.skin.base,
-    S: p.skin.dk,
-    L: p.skin.lt,
-    e: closed ? p.skin.base : half ? shade(p.skin.base, -0.16) : p.eyeTop,
-    E: closed ? shade(p.skin.base, -0.3) : half ? pupil : p.eyeBot,
-    b: p.blush,
-    m: r.mouth === 'open' || r.mouth === 'wide' ? p.mouthOpen : dc.a.look === 'f' ? mix(p.mouth, '#c0505a', 0.25) : p.mouth,
-    r: p.skin.dk,
-  };
-  dc.b.stamp(tpl.rows, HX + tpl.x + r.lean, HY + tpl.y + dy, pal);
-  const ox = HX + tpl.x + r.lean;
-  const oy = HY + tpl.y + dy;
-  if (r.eyes === 'happy' && r.view !== 'up') {
-    // Olhos de riso: arco "^" de 3 px no lugar de cada olho (a pupila vira pele).
-    const ink = mix(p.skin.base, '#1d1826', 0.7);
-    for (const cx of r.view === 'down' ? [4, 9] : [3]) {
-      dc.b.set(ox + cx, oy + 6, ink);
-      dc.b.set(ox + cx, oy + 7, p.skin.base);
-      dc.b.set(ox + cx - 1, oy + 7, ink);
-      dc.b.set(ox + cx + 1, oy + 7, ink);
+// One head-local coordinate system for all directions, expressions and gear.
+// The template owns only the skin silhouette. Ink the eyes once after the
+// fringe, then fit open frames around the eyes. Mouth goes above the beard.
+function drawHead(dc:Dc){
+  const {b,p,r,a}=dc;
+  const tpl=HEAD_BASE[r.view];
+  const x=HX+r.lean,y=HY+r.ub+r.hd;
+  const s=p.skin;
+  b.stamp(tpl.rows,x+tpl.x,y+tpl.y,{s:s.base,S:s.dk,L:s.lt,r:s.dk});
+  if(r.view==='up')return;
+  const side=r.view==='side';
+  const blush=mix(s.base,p.blush,.68);
+  const mid=mix(s.base,s.dk,.54);
+  // Round the jaw, taper the cheeks and carry the light over the bridge.
+  b.rect(x+(side?3:4),y+5,4,1,mix(s.base,s.lt,.55));
+  b.rect(x+(side?3:4),y+14,side?6:5,1,mid);
+  if(side){
+    b.rect(x+1,y+11,1,2,s.lt);
+    b.set(x,y+11,s.lt);
+    b.rect(x+4,y+12,2,1,blush);
+    b.stamp(['.h.','hds','.ds'],x+8,y+10,{h:s.lt,d:s.dk,s:s.base});
+  }else{
+    for(const i of [0,13])b.set(x+i,y+11,blush);
+    b.rect(x+2,y+12,2,1,blush);
+    b.rect(x+10,y+12,2,1,blush);
+    b.set(x+6,y+11,s.lt);
+    b.set(x+7,y+12,mid);
+  }
+  const mark=finish(a.skinDetail);
+  if(mark&&a.skinDetail)cheekArt(b,cut(a.skinDetail),mark,x,y,side,s);
+  drawFacialHair(dc);
+  tailor(dc,'face');
+  const mouth=x+(side?2:6);
+  const lip=mix(s.dd,a.look==='f'?'#942e44':'#582939',.5);
+  if(a.facialHair && a.facialHair!=='none'){
+    // Keep lips distinct from a dark moustache or beard.
+    b.rect(mouth,y+12,side?1:2,1,mid);
+    b.rect(mouth,y+14,side?1:2,1,s.dk);
+  }
+  const gap=r.mouth==='wide'?4:side?1:2;
+  const start=mouth-(gap===4?1:0);
+  if(r.mouth==='wide'||r.mouth==='open'){
+    b.rect(start,y+13,side?2:gap,1,p.mouthOpen);
+    b.rect(mouth,y+14,side?1:2,1,'#da7773');
+  }else{
+    b.rect(mouth,y+13,gap,1,lip);
+    if(r.mouth==='frown'){
+      if(!side)b.set(mouth-1,y+14,lip);
+      b.set(mouth+gap,y+14,lip);
     }
   }
-  if (r.mouth === 'frown' && r.view !== 'up') {
-    // Boca triste: os cantos descem 1 px (um arco virado para baixo).
-    const corner = shade(p.mouth, -0.12);
-    if (r.view === 'down') {
-      dc.b.set(ox + 5, oy + 10, corner);
-      dc.b.set(ox + 8, oy + 10, corner);
-    } else dc.b.set(ox + 3, oy + 10, corner);
-  }
-  if (r.mouth === 'wide' && r.view !== 'up') {
-    // Gargalhada: a boca abre para os lados e a língua aparece embaixo.
-    const tongue = '#d8646e';
-    if (r.view === 'down') {
-      dc.b.set(ox + 5, oy + 9, p.mouthOpen);
-      dc.b.set(ox + 8, oy + 9, p.mouthOpen);
-      dc.b.set(ox + 6, oy + 10, tongue);
-      dc.b.set(ox + 7, oy + 10, tongue);
-    } else {
-      dc.b.set(ox + 1, oy + 9, p.mouthOpen);
-      dc.b.set(ox + 2, oy + 10, tongue);
+}
+
+function drawExpression(dc:Dc){
+  const {b,p,r,a}=dc;
+  if(r.view==='up')return;
+  const side=r.view==='side',x=HX+r.lean,y=HY+r.ub+r.hd;
+  const ink=mix(p.hair.dd,'#241a31',.65);
+  const brow=mix(p.skin.dk,p.hair.dk,.64);
+  const n=finish(a.eyeStyle);
+  for(const i of side?[3]:[4,9]){
+    const u=x+i,dir=i===9?1:-1;
+    if(r.eyes==='open'&&n&&a.eyeStyle){
+      irisArt(b,cut(a.eyeStyle),n,u,y+10,dir,a.eyes,p.hair,p.skin);
+      continue;
     }
+    b.set(u,y+8,brow);
+    b.set(u+dir,y+(r.mouth==='frown'?9:8),brow);
+    if(r.eyes==='happy'||r.eyes==='closed'){
+      b.set(u,y+(r.eyes==='happy'?10:11),ink);
+      b.set(u-1,y+11,ink);
+      b.set(u+1,y+11,ink);
+      continue;
+    }
+    // Keep a dark pupil even for dark skin. One catchlight sits beside
+    // the pupil rather than replacing it with a bright rectangle.
+    const half=r.eyes==='half';
+    if(half)b.rect(u-1,y+10,3,1,ink);
+    else{
+      b.rect(u-1,y+9,3,1,brow);
+      b.set(u+(side?1:dir),y+10,'#fff6e2');
+      b.set(u+(side?-1:-dir),y+10,mix(p.skin.base,p.skin.dk,.25));
+      b.set(u,y+10,'#1d1826');
+      b.set(u+(side?1:dir),y+11,mix(p.skin.lt,'#ffffff',.36));
+    }
+    b.set(u,y+11,half?ink:mix(a.eyes,p.eyeBot,.48));
   }
-  // Brilho na testa (luz de cima/esquerda).
-  if (r.view !== 'up') dc.b.set(HX + 3 + r.lean, HY + 7 + dy, p.skin.lt);
 }
 
 function drawFacialHair(dc: Dc): void {
   const style = dc.a.facialHair ?? 'none';
   if (style === 'none' || dc.r.view === 'up') return;
-  if(dc.r.view==='down'&&finish(dc.design.facialHair))return;
+  if(finish(dc.design.facialHair))return;
   const { b, p, r } = dc;
   const ox = HX + r.lean;
   const oy = HY + r.ub + r.hd;
@@ -786,32 +814,24 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
   const glint=dc.spark ? '#fff7da' : '#aadced';
   if(part==='face'){
     if(back)return;
-    for(const i of side?[7]:[1,11])b.set(x+i,y+12,mix(p.skin.base,'#ee9677',.32));
-    const mark=finish(a.skinDetail);
-    if(mark && a.skinDetail)cheekArt(b,cut(a.skinDetail),mark,x,y,side,p.skin);
-    if(r.eyes==='open'){
-      for(const i of side?[3]:[4,9]){
-        b.set(x+i-1,y+10,mix(p.skin.base,'#ffffff',.68));
-        b.set(x+i,y+11,mix(a.eyes,p.eyeBot,.46));
-        b.set(x+i-1,y+9,p.hair.dk);
-        b.set(x+i,y+9,p.hair.base);
-        const iris=finish(a.eyeStyle);
-        if(iris && a.eyeStyle){
-          irisArt(b,cut(a.eyeStyle),iris,x+i,y+10,i===9?1:-1,a.eyes,p.hair,p.skin);
-        }
-
-      }
-    }
     const n=finish(design.facialHair);
-    if(a.facialHair && a.facialHair!=='none'){
-      b.set(x+(side?3:8),y+13,p.hair.lt);
-    }
     if(n&&!side)whiskerArt(b,a.facialHair!,n,x,y,p.hair,p.skin);
     else if(n&&side){
-      const size=a.facialHair==='mustache'?1:a.facialHair==='stubble'?0:1+n%3;
-      b.rect(x+1,y+12,2,1,p.hair.lt);
-      if(size)b.rect(x+1,y+14,3,size,p.hair.dk);
-      if(n>5)b.set(x+2,y+14,p.hair.lt);
+      const style=a.facialHair;
+      const hair=style==='stubble'?p.stubble:p.hair.base;
+      if(style==='beard'||style==='stubble'){
+        b.rect(x+7,y+11,1,3,hair);
+        b.rect(x+2,y+13,5,1,hair);
+        b.rect(x+3,y+14,4,1,mix(hair,p.skin.dd,.25));
+      }
+      if(style!=='stubble'){
+        b.rect(x+1,y+12,3,1,p.hair.dk);
+        b.set(x+1,y+12,p.hair.lt);
+        if(style!=='mustache'){
+          b.rect(x+2,y+14,3,1+n%3,p.hair.dk);
+          b.set(x+3,y+14+n%3,p.hair.lt);
+        }else if(n%2)b.set(x+4,y+11,p.hair.base);
+      }
     }
     return;
   }
@@ -827,16 +847,13 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
     }
     if(n>=5){
       const hat=a.accessory==='cap'||a.accessory==='beanie';
-      const specs=a.accessory==='glasses';
       const motif=[['.h.','hah','.d.'],['hhh','.d.','a.a'],['h.h','aaa','d.d'],['..h','.a.','d..']][n-5];
-      if(!specs)for(const i of hat?[5]:side?[7]:[0,11])
-        b.stamp(motif,x+i,y+(hat?3:specs?9:11),{a:it.base,h:it.hi,d:it.dk});
+      if(hat)b.stamp(motif,x+5,y+3,{a:it.base,h:it.hi,d:it.dk});
     }
     if(a.accessory==='glasses' || a.accessory==='sunglasses'){
       if(!back)for(const i of side?[1]:[2,11]){
-        b.set(x+i,y+10,glint);
-        if(n>=5)b.stamp([['.g','ha'],['hh','aa'],['g.','ah'],['ga','hg']][n-5],
-          x+i-(i<5?1:0),y+8,{h:it.hi,g:'#ffbf65',a:it.base});
+        b.set(x+i,y+9,glint);
+        if(n>=5)b.set(x+i,y+8,n===5||n===8?'#ffbf65':it.lt);
       }
     } else if(a.accessory==='cap'||a.accessory==='beanie'){
       if(n===1 || n===4)b.rect(x+2,y+5,10,1,p.acc.base);
@@ -857,22 +874,20 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
       }
     } else if(a.accessory==='headphones' || a.accessory==='earrings'){
       for(const i of side?[8]:[0,13]){
-        if(n&&a.accessory==='headphones'){
+        if(!n)continue;
+        if(a.accessory==='headphones'){
           const u=x+i+(i===0?-2:0);
           b.rect(u,y+8,3,5,it.dd);
           b.rect(u,y+9,3,3,it.base);
           b.rect(u+1,y+8,1,4,n%2?it.lt:p.acc.hi);
           if(n===2||n===6)b.rect(u,y+6,2,3,it.dk);
+        }else{
+          b.set(x+i,y+12,it.hi);
         }
-        b.set(x+i,y+11,it.hi);
-        if(n)b.stamp(['od','ho','dd'],x+i-(i===13?1:0),y+11,{o:it.base,h:glint,d:it.dk});
-        if(n===1||n===4)b.rect(x+i,y+14,1,2,it.lt);
-        if(n===2||n===4)b.rect(x+i,y+9,1,2,p.acc.base);
-        if(n===3)b.rect(x+i-1,y+13,3,1,'#ffcb63');
         if(n){
           const jewel=[['.h.','.a.','.g.'],['.h.','hah','.d.'],['ggg','g.g','ggg'],['hah','aha','.a.'],
             ['h.h','aaa','d.d'],['.h.','ggg','.g.'],['ghg','.a.','d.d'],['hgh','aga','hgh']];
-          b.stamp(jewel[n-1],x+i-1,y+(a.accessory==='earrings'?13:9),{h:it.hi,a:it.base,d:it.dd,g:'#ffce73'});
+          b.stamp(jewel[n-1],x+i+(side?0:i===0?-2:0),y+(a.accessory==='earrings'?12:9),{h:it.hi,a:it.base,d:it.dd,g:'#ffce73'});
         }
       }
     }
@@ -947,20 +962,21 @@ function drawAccessory(dc: Dc): void {
         const left=mid-2,right=mid+2;
         if(kind===3||kind===7)b.rect(ox+left,oy+8,5,1,kind===3?it.dk:'#ffcf73');
         if(kind===4||kind===8)put(mid+(mid>6?2:-2),8,it.base);
-        if(kind===5||kind===6)b.rect(ox+left+1,oy+11,3,1,'rgba(87,193,248,.26)');
+        if(kind===5||kind===6)put(right-1,10,'rgba(87,193,248,.19)');
         for(let i=left+1;i<right;i++){
           put(i,9,frame);
-          if(kind!==2 && kind!==6)put(i,12,it.dk);
+          if(kind!==2 && kind!==6)put(i,12,mix(frame,p.skin.base,.34));
         }
         for(const i of [left,right]){
-          put(i,10,frame);put(i,11,frame);
+          put(i,10,frame);
+          if(v==='side'||i===2||i===11)put(i,11,frame);
           if(kind===1||kind===5)put(i,9,it.lt);
         }
-        put(left+1,10,'rgba(215,244,255,0.42)');
+        put(left+1,9,it.lt);
         if(kind===3||kind===7)put(left,9,'#ffd372');
-        if(kind>=4)put(right,12,it.hi);
+        if(kind>=4)put(mid+(mid>6?2:-2),12,it.hi);
       }
-      if(v==='side')b.rect(ox+5,oy+10,4,1,it.dk);
+      if(v==='side')b.rect(ox+5,oy+10,4,1,frame);
       else for(const i of [1,6,7,12])put(i,10,frame);
       break;
     }
@@ -1767,9 +1783,16 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
 
   const headStack = () => {
     drawHead(dc);
-    drawFacialHair(dc);
-    tailor(dc,'face');
     drawHair(dc, 'front');
+    drawExpression(dc);
+    if(req.pose==='sulk'&&view!=='up'){
+      for(const i of view==='side'?[3]:[3,10]){
+        const x=HX+r.lean+i,y=HY+r.ub+r.hd+(a.accessory==='glasses'?13:12);
+        b.rect(x,y,1,req.frame%2?3:1,'#61c5ed');
+        b.set(x,y+(req.frame%2?2:0),'#e4faff');
+        if(req.frame%2&&i!==3)b.set(x+1,y+4,'#80e2ff');
+      }
+    }
     drawAccessory(dc);
     tailor(dc,'head');
     drawCostume(dc, req.costume);
@@ -1797,13 +1820,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
     drawLegs(dc);
     tailor(dc,'waist');
     drawTorso(dc);
-    drawHead(dc);
-    drawFacialHair(dc);
-    tailor(dc,'face');
-    drawHair(dc, 'front');
-    drawAccessory(dc);
-    tailor(dc,'head');
-    drawCostume(dc, req.costume);
+    headStack();
     if (ip && !r.itemBehind) drawItem(dc, ip[0], ip[1]);
     drawArm(dc, r.armB, sr, sleeve, 0, true);
   } else {
@@ -1820,13 +1837,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
       if (!raisedHigh(r.armA)) drawArm(dc, r.armA, sr, sleeve);
       if (!raisedHigh(r.armB) && !(ip && !r.itemBehind && r.twoHands)) drawArm(dc, r.armB, sr, sleeve);
     }
-    drawHead(dc);
-    drawFacialHair(dc);
-    tailor(dc,'face');
-    drawHair(dc, 'front');
-    drawAccessory(dc);
-    tailor(dc,'head');
-    drawCostume(dc, req.costume);
+    headStack();
     // Braços cruzados por cima do cabelo comprido que cai no peito (a mão que bate fica visível).
     if (r.crossFront !== null) drawCrossedArms(dc, sr, sleeve, r.crossFront === 1);
     if (ip && !r.itemBehind) {
@@ -1853,14 +1864,6 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
     b.set(kx + 1 + r.lean, ky + r.ub, POPCORN_PAL.y);
   }
 
-  if(req.pose==='sulk'&&view!=='up'){
-    for(const i of view==='side'?[3]:[3,10]){
-      const x=HX+r.lean+i,y=HY+r.ub+r.hd+12;
-      b.rect(x,y,1,req.frame%2?3:1,'#61c5ed');
-      b.set(x,y+(req.frame%2?2:0),'#e4faff');
-      if(req.frame%2&&i!==3)b.set(x+1,y+4,'#80e2ff');
-    }
-  }
   // Keep the hand-painted colours on tiny props and expressive mouths.
   if(!ip && r.mouth!=='wide' && req.pose!=='groom')modelLight(b);
   b.outline();
@@ -1906,17 +1909,19 @@ export function studioSample(design:Appearance,key:string){
     const portrait={...dc,design:{...design,accessory:key==='accessory'?design.accessory:'none',
       facialHair:key==='facialHair'?design.facialHair:'none'}};
     if(key==='hairStyle')drawHair(portrait,'back');
-    drawHead(portrait);drawFacialHair(portrait);tailor(portrait,'face');
+    drawHead(portrait);
     if(key==='hairStyle')drawHair(portrait,'front');
     else if(key==='accessory'){
       drawHair({...portrait,a:{...a,hairStyle:'short'},design:{...portrait.design,hairStyle:'short'}},'front');
-      drawAccessory(portrait);tailor(portrait,'head');
+
     }else{
       // Frame the face with a swept-back hairline, clear of the brows.
       const y=HY+r.ub;
       b.stamp(['...hhhooo...','.hhoooooood.','hooodddooood','od........dd','d..........d'],HX+1,y+2,
         {o:p.hair.base,h:p.hair.lt,d:p.hair.dk});
     }
+    drawExpression(portrait);
+    if(key==='accessory'){drawAccessory(portrait);tailor(portrait,'head')}
   }
   modelLight(b);b.outline();
   return b;

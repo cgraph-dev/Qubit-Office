@@ -82,7 +82,7 @@ export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:nu
   const palette:Record<string,string>={b:hair.dk,d:mix(iris,'#100e28',.76),i:iris,c:light,h:'#fffaf3',w:mix(skin.hi,'#ffffff',.86)};
   // Start with bare skin so open spaces in a lash pattern stay open.
   for(let j=0;j<4;j++){
-    for(let i=0;i<4;i++)b.set(x+dir*(i-1),y+j-2,skin.base);
+    if(j>=1)for(let i=0;i<4;i++)b.set(x+dir*(i-1),y+j-2,skin.base);
     const row=j===0?brows[n-1]:rows[j];
     for(let i=0;i<4;i++){
       const ch=row[i];
@@ -224,11 +224,13 @@ export function cheekArt(b:PixelBuf,name:string,n:number,x:number,y:number,side:
   const tone=['#a93649','#dc6346','#734052','#ffdb78','#bc3676','#ff844a','#6342b4','#fcba61'][n-1];
   const pal={a:mix(skin.base,tone,.83),h:mix(tone,'#fff9ca',.58),d:mix(tone,'#421738',.48)};
   for(const sign of side?[1]:n===2||n===6?[-1]:n===3||n===7?[1]:[-1,1]){
-    const origin=x+(side?4:sign<0?1:10);
+    const origin=x+(side?4:sign<0?2:9);
     cheekMarks[name].forEach((row,j)=>{
       for(let i=0;i<3;i++){
         const key=row[sign<0?2-i:i];
-        if(key!=='.')b.set(origin+i,y+12+j,pal[key as keyof typeof pal]);
+        const u=origin+i;
+        if(!side && (j===2&&(u<x+3||u>x+10)))continue;
+        if(key!=='.')b.set(u,y+12+j,pal[key as keyof typeof pal]);
       }
     });
     if(n>=5)b.set(origin+(sign<0?3:-1),y+12,pal.h);

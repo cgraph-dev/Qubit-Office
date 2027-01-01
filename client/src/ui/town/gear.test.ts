@@ -95,3 +95,23 @@ it('retains the selected footwear, waist trim and sleeves when seated',()=>{
     expect(sample({...base,topStyle:'jacket_3'})).not.toBe(dressed);
   }
 });
+
+it('keeps pupils visible through clear frames and closes both lids during blinks',()=>{
+  for(const skin of ['#ffe2cc','#7a4a31','#5a3623']){
+    const base=cityAppearance(42,{parts:{skin,hairStyle:'buzz',facialHair:'beard',accessory:'none'}});
+    const render=(appearance:typeof base,blink=false)=>renderCharacter({appearance,dir:'down',pose:'stand',blink,frame:0}).buf;
+    const pixel=(buf:ReturnType<typeof render>,x:number,y:number)=>buf.data.slice(4*(y*buf.w+x),4*(y*buf.w+x+1));
+    for(const eyeStyle of ['none','round_3','soft_1','bold_6','sharp_2','sleepy_4'] as const){
+      const open=render({...base,eyeStyle});
+      for(const accessory of ['glasses','glasses_1','glasses_5','glasses_8'] as const){
+        const dressed=render({...base,eyeStyle,accessory});
+        const closed=render({...base,eyeStyle,accessory},true);
+        for(const x of [9,14]){
+          expect(pixel(dressed,x,11)).toEqual(pixel(open,x,11));
+          expect(pixel(dressed,x,12)).toEqual(pixel(open,x,12));
+          expect(pixel(closed,x,11)).not.toEqual(pixel(open,x,11));
+        }
+      }
+    }
+  }
+});
