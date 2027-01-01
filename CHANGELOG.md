@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Compare blusas, calças e calçados no personagem inteiro de quatro ângulos. As peças acompanham a pose escolhida e o modo Detalhe mostra cada item isolado. Os sete modelos básicos de blusa ganharam novos cortes.
 - O editor mostra cabelo, rosto e acessórios no personagem atual de frente e dos dois lados. A opção Detalhe isola cada peça para comparação.
 - Marcas de pele acompanham a bochecha correta ao virar. Sardas, rubor, cicatrizes, estrelas e pinturas agora seguem o contorno do rosto.
 - Os 40 estilos de olhos e 40 variações de pelos faciais agora usam desenhos próprios de frente e de perfil. Os óculos preservam a piscada em repouso.

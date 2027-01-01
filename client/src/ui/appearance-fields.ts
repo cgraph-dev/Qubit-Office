@@ -1,7 +1,7 @@
 // Peças do personagem (pele, cabelo e estilo, olhos, roupa, calça, sapato, acessório, barba) com a prévia de corpo
 // inteiro: o miolo do editor de personagem, usado na gaveta do agente (character-editor.ts) e no personagem do Qubit Office
 // World (world/settings-world.ts). Quem usa guarda o nome, salva e decide o que mandar; aqui só se escolhe a aparência.
-import { renderCharacter, studioSample, POSE_DURATION, POSE_FRAMES } from '../art/character/render';
+import { studioSample, POSE_DURATION, POSE_FRAMES } from '../art/character/render';
 import { PART_KEYS, finish, type PartKey } from '../../../shared/appearance';
 import { characterSprite, editorConflict, editorOptions } from '../art';
 import type { Appearance } from '../art/api';
@@ -45,6 +45,8 @@ export class AppearanceFields {
   private refreshGallery?: () => void;
   private direction = 0;
   private portrait: 'down'|'left'|'right'|'detail'='down';
+  private outfit: 'down'|'left'|'right'|'up'|'detail'='down';
+  private redrawOutfits?: () => void;
   private animation?: number;
   private pose: 'stand'|'walk'|'run'|'sit'|'sulk'='stand';
   private frame=0;
@@ -57,12 +59,16 @@ export class AppearanceFields {
     for(const button of this.controls.querySelectorAll<HTMLButtonElement>('[data-pose]'))
       button.setAttribute('aria-pressed',String(button.dataset.pose===pose));
     if(this.draft)this.drawPreview(this.draft);
+    this.redrawOutfits?.();
     if(pose==='stand'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
     const end=POSE_FRAMES[pose]*(pose==='walk'||pose==='run'?4:2);
     this.animation=window.setInterval(()=>{
       if(!this.draft||!this.preview.isConnected||this.preview.closest('dialog:not([open])')||++this.frame>=end){
         this.perform('stand');
-      }else this.drawPreview(this.draft);
+      }else{
+        this.drawPreview(this.draft);
+        this.redrawOutfits?.();
+      }
     },POSE_DURATION[pose]);
   }
 
@@ -102,6 +108,7 @@ export class AppearanceFields {
       h('div',{class:'studio-poses'},action('walk',tr('Caminhar')),action('run',tr('Correr')),
         action('sit',tr('Sentar-se')),action('sulk',tr('Chorar'))));
     this.refreshGallery=undefined;
+    this.redrawOutfits=undefined;
     this.groups.replaceChildren(...(this.controls.parentElement && this.controls.parentElement!==this.groups ? [] : [this.controls]),tabs,
       h('fieldset',{class:'ui-char__group'},h('legend',{text:active.title}),
         ...active.rows.filter(r=>rowVisible(r,a) && (!this.world || PART_KEYS.some(k=>k===r.key))).map(r=>this.row(active.title,r,a,options[r.key]))));
@@ -175,19 +182,20 @@ export class AppearanceFields {
     const next=h('button',{type:'button',text:'›',attrs:{'aria-label':tr('Próximo')}});
     const view=h('div',{class:'studio-gallery'},grid,h('div',{class:'studio-pages'},prev,count,next));
     const facial=['hairStyle','eyeStyle','skinDetail','facialHair','accessory'].includes(key);
+    const currentView=()=>facial?this.portrait:this.outfit;
     const modes=[
-      ['down',tr('De frente')],['left',tr('Esquerda')],['right',tr('Direita')],['detail',tr('Detalhe')],
+      ['down',tr('De frente')],['left',tr('Esquerda')],['right',tr('Direita')],['up',tr('Costas')],['detail',tr('Detalhe')],
     ] as const;
     const switcher=h('div',{class:'studio-views',role:'group',attrs:{'aria-label':tr('Prévia do personagem')}});
-    if(facial){
-      for(const [mode,label] of modes){
-        switcher.append(h('button',{type:'button',text:label,attrs:{'data-view':mode},on:{click:()=>{
-          this.portrait=mode;
-          draw();
-        }}}));
-      }
-      view.prepend(switcher);
+    for(const [mode,label] of modes){
+      if(facial&&mode==='up')continue;
+      switcher.append(h('button',{type:'button',text:label,attrs:{'data-view':mode},on:{click:()=>{
+        if(!facial)this.outfit=mode;
+        else if(mode!=='up')this.portrait=mode;
+        draw();
+      }}}));
     }
+    view.prepend(switcher);
     const draw=()=>{
       const a=this.draft;
       if(!a)return;
@@ -196,33 +204,45 @@ export class AppearanceFields {
         this.drawPreview(a);
       }
       for(const button of switcher.querySelectorAll('button')){
-        button.setAttribute('aria-pressed',String(button.dataset.view===this.portrait));
+        button.setAttribute('aria-pressed',String(button.dataset.view===currentView()));
       }
       count.textContent=(page+1)+' / '+pages;
       const start=page*size;
+      const frames:Array<()=>void>=[];
       grid.replaceChildren(...options.slice(start,start+size).map(option=>{
         const canvas=h('canvas',{attrs:{'aria-hidden':'true'}});
         const appearance={...a,[key]:option.value};
-        // Use the real standing rig for comparisons. A fixed portrait
-        // viewport keeps eyes aligned when a hat changes the silhouette.
-        const mode=facial&&!option.disabled?this.portrait:'detail';
-        const buf=mode==='detail'?studioSample(appearance,key)
-          :renderCharacter({appearance,dir:mode,pose:'stand',frame:0}).buf;
-        const box=mode==='detail'?buf.bounds():{x:0,y:0,w:24,h:22};
+        const mode=option.disabled?'detail':currentView();
         canvas.width=facial?96:72;
-        canvas.height=facial?88:72;
+        canvas.height=facial?88:102;
         const ctx=canvas.getContext('2d');
-        if(ctx&&box){
-          const {width,height}=canvas;
-          const zoom=Math.min(6,Math.floor(width/box.w),Math.floor(height/box.h));
-          const pixels=ctx.createImageData(width,height);
-          const source=new Uint32Array(buf.data.buffer,buf.data.byteOffset,buf.data.byteLength/4);
-          const out=new Uint32Array(pixels.data.buffer);
-          const left=Math.floor((width-box.w*zoom)/2),top=Math.floor((height-box.h*zoom)/2);
-          for(let y=0;y<box.h*zoom;y++)for(let x=0;x<box.w*zoom;x++){
-            out[(top+y)*width+left+x]=source[(box.y+Math.floor(y/zoom))*buf.w+box.x+Math.floor(x/zoom)];
+        if(ctx&&mode==='detail'){
+          const buf=studioSample(appearance,key);
+          const box=buf.bounds();
+          if(box){
+            const {width,height}=canvas;
+            const zoom=Math.min(6,Math.floor(width/box.w),Math.floor(height/box.h));
+            const pixels=ctx.createImageData(width,height);
+            const source=new Uint32Array(buf.data.buffer,buf.data.byteOffset,buf.data.byteLength/4);
+            const out=new Uint32Array(pixels.data.buffer);
+            const left=Math.floor((width-box.w*zoom)/2),top=Math.floor((height-box.h*zoom)/2);
+            for(let y=0;y<box.h*zoom;y++)for(let x=0;x<box.w*zoom;x++){
+              out[(top+y)*width+left+x]=source[(box.y+Math.floor(y/zoom))*buf.w+box.x+Math.floor(x/zoom)];
+            }
+            ctx.putImageData(pixels,0,0);
           }
-          ctx.putImageData(pixels,0,0);
+        }else if(ctx&&mode!=='detail'){
+          // Keep the entire outfit visible during a stride. Only portraits
+          // have a fixed head crop, independent of hair and hat bounds.
+          ctx.imageSmoothingEnabled=false;
+          const render=()=>{
+            const sprite=characterSprite({appearance,dir:mode,
+              pose:facial?'stand':this.pose,frame:facial?0:this.frame});
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            ctx.drawImage(sprite.canvas,0,0,24,facial?22:34,0,0,canvas.width,canvas.height);
+          };
+          render();
+          if(!facial)frames.push(render);
         }
         const tile=h('button',{type:'button',title:option.text,attrs:{'aria-pressed':String(option.selected)}},
           canvas,h('span',{text:styleLabel(key,option.value)}));
@@ -247,6 +267,8 @@ export class AppearanceFields {
         };
         return tile;
       }));
+      // Reuse the pose clock. Discard old page callbacks on every redraw.
+      this.redrawOutfits=frames.length?()=>{for(const render of frames)render()}:undefined;
     };
     prev.onclick=()=>{page=(page+pages-1)%pages;draw()};
     next.onclick=()=>{page=(page+1)%pages;draw()};

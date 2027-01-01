@@ -1451,6 +1451,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Barba": "Beard",
   "Olhos": "Eyes",
   "Parte de cima": "Top",
+  "Costas": "Back",
   "De frente": "Front",
   "Esquerda": "Left",
   "Direita": "Right",
