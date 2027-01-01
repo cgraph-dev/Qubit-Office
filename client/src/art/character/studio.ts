@@ -150,7 +150,6 @@ export function seams(b:PixelBuf,name:string,n:number,x:number,y:number,cloth:Ra
     if(!back)b.stamp(['ha..ah','.haah.','..dd..'],x+1,y,pal);
     b.rect(x+3,y+1,1,5,cloth.dd);
     b.set(x+4,y+2,back?cloth.dk:pal.g);
-    if(n%3===0)for(const i of [0,5])b.rect(x+i,y+3,3,1,a.lt);
     for(const i of [0,7])b.rect(x+i,y+1,1,4,cloth.dk);
   }else if(name==='sweater'){
     b.rect(x+1,y,6,1,cloth.lt);

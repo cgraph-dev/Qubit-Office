@@ -711,6 +711,12 @@ export function toiletStall(state: number): BufFurniture {
   // Pés metálicos (vão inferior).
   for (const x of [1, 30]) f.rect(x, 30, 1, 2, '#9aa2ae');
   if (occupied) {
+    // Opaque retractable screen above a locked door in the top-down view.
+    f.rect(3, -18, 26, 27, panel.dk);
+    for(let i=0;i<9;i++){
+      f.rect(3, -18+3*i, 26, 2, panel.base);
+      f.set(4,-18+3*i,panel.lt);
+    }
     f.rect(7, 12, 18, 17, panel.lt);
     f.vline(7, 12, 28, panel.dk);
     f.vline(24, 12, 28, panel.dd);
