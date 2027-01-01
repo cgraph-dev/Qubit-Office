@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As árvores do vale e da costa projetam sombras que acompanham o sol e o vento. A posição das copas respeita os jardins, as pontes e os estacionamentos. As trilhas ganharam bordas de cascalho e curvas alinhadas nos cruzamentos.
 - O aeroporto ganhou um pátio conectado à pista, luzes de taxiamento e sete aviões estacionados com iluminação dinâmica. Na posição 02, a asa do avião não cobre mais a cúpula. Os holofotes dos helicópteros acompanham as curvas, e as sombras dos barcos seguem o sol.
 - Atletas e bolas projetam sombras conforme o sol. Na chuva, as quadras de tênis e basquete refletem os atletas. A piscina ganhou brilhos em movimento, e as cabines de imprensa do estádio ganharam monitores e vidros detalhados.
 - No estádio, as sombras das arquibancadas e dos refletores acompanham o sol. A fachada sul ganhou bilheterias e corredores atrás dos vidros, e a entrada se reflete no piso molhado.
