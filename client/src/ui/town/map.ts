@@ -84,6 +84,7 @@ import { stops } from './scene';
 import { programme, stayLength, venueSequence } from './venueLife';
 import { nextAddress, beachAt, volleyDuration } from './idle';
 import { repertoire } from './repertoire';
+import { wetFooting } from './airEffects';
 import { gearBag, gearEffect, handheld } from './gear';
 import { visitorEditor } from './visitor';
 import { memorial } from './sanctuary';
@@ -2361,6 +2362,8 @@ export function cityMap(
     const shoreCar=parking?.shoreCar();
     const waiting = vehicles?.advance(quiet.checked ? 0 : dt, pedestrians, shoreCar?[...scheduled,shoreCar]:scheduled,
       seconds => rides.forecast(clock + seconds), incident !== null, stationWarning(clock));
+    const wet = draw && !classic && currentWeather()==='rain' && scale>=.65;
+    const blink = (seed:number) => !quiet.checked && (clock+(seed>>>0)%173/41)%4.23<.115;
     const lowFx = sparse.getAttribute('aria-pressed') === 'true';
     const manifests = new Map<number, { mask: number; count: number }>();
     if (draw) {
@@ -3039,7 +3042,7 @@ export function cityMap(
       visible.set(person.id,{x:px,y:py});
       hosts.push({ depth: Math.max(y, py), paint: () => {
         const sprite = characterSprite({
-          appearance: appearanceFromSeed(person.seed, { look: person.look }), dir: step.dir,
+          blink: blink(person.seed), appearance: appearanceFromSeed(person.seed, { look: person.look }), dir: step.dir,
           held: step.held, pose: step.pose, seated: step.pose === 'sit',
           frame: Math.floor(clock * (step.pose === 'walk' ? 9 : 2) + person.seed % 4),
         });
@@ -3048,6 +3051,7 @@ export function cityMap(
         c.translate(px, py);
         c.scale(streetScale, streetScale / pitch);
         c.imageSmoothingEnabled = scale < 1;
+        if(wet)wetFooting(c,sprite,0,0,clock);
         contact(c, 0, 0);
         c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
         c.restore();
@@ -3120,7 +3124,7 @@ export function cityMap(
         else if (errand && scale >= 1) caption(errand.line(),x,y-18,true);
         const recoil = gesture?.id === id && now - gesture.start > 180 && now - gesture.start < 550 && !quiet.checked;
         const sprite = characterSprite({
-          appearance: appearanceFromSeed(p.seed, local.look), dir: entry ? (entry.leaving ? 'down' : 'up') : stop?.dir ?? p.dir, held: errand ? errand.held : stop?.held ?? (p.walk ? parcel : undefined),
+          blink: blink(p.seed), appearance: appearanceFromSeed(p.seed, local.look), dir: entry ? (entry.leaving ? 'down' : 'up') : stop?.dir ?? p.dir, held: errand ? errand.held : stop?.held ?? (p.walk ? parcel : undefined),
           pose: entry ? (entry.rise>0?'walk':'stand') : recoil ? 'sulk' : errand ? errand.pose : stop?.pose ?? (p.walk ? 'walk' : clock < p.pause ? 'read' : 'stand'),
           frame: entry ? entry.frame : p.walk ? strideFrame(p) : Math.floor(clock * (stop?.pose === 'walk' ? 9 : 2) + p.seed % 4),
         });
@@ -3133,6 +3137,7 @@ export function cityMap(
           c.globalAlpha*=entry.alpha;
         }
         if (c.globalAlpha > .1) reserveWalker(x + (entry?.dx ?? 0) * streetScale, y, entry?.rise);
+        if(wet)wetFooting(c,sprite,0,0,clock);
         contact(c, 0, 0);
         c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
         if (deferPins || !pin.classList.contains('is-off-map')) {
@@ -3490,7 +3495,7 @@ export function cityMap(
       if (classic || p === me || p === watch ||
           (screenX >= -pad && screenX <= viewWidth + pad && screenY >= -pad && screenY <= viewHeight + pad)) {
         const sprite = characterSprite({
-          appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
+          blink: blink(p.seed), appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
           held: errand ? errand.held : carrying ?? outing?.held,
           dir: ride ? (ride.vertical ? ride.dir<0?'up':'down' : ride.dir<0?'left':'right') : spot?.stadium ? grandstand[spot.stadium-1].dir : swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? singleFacing.get(resting) ?? 'down' : p.dir),
           seated: lane!==undefined || !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait',
@@ -3507,6 +3512,7 @@ export function cityMap(
           c.translate(-x, -y);
           c.imageSmoothingEnabled = scale < 1;
         }
+        if(wet && !ride && !resting && !p.inside && !outing && !trip)wetFooting(c,sprite,x,y,clock);
         if(!ride)contact(c, x, y);
         if (outing?.pose === 'wait' && p.outside === 'forest') {
           c.fillStyle = '#ffdeaa';
@@ -3560,7 +3566,7 @@ export function cityMap(
             const side=p.dir==='left'?-1:1;
             c.translate(x+side*7,y-10);
             c.scale(side*.72,.72);
-            c.rotate(.53+(p.walk&&!quiet.checked?.14*Math.sin(clock*10):0));
+            c.rotate(.53+(p.walk&&!quiet.checked ? .14*Math.sin(clock*10) : 0));
             handheld(c,item.index,item.color);
             c.restore();
           }

@@ -177,6 +177,7 @@ function typing(e) {
   if (
     !(field instanceof HTMLElement) ||
     !canPlay(field) ||
+    field.closest('.studio-color') ||
     !field.matches(fields) ||
     field.matches(':read-only:not([contenteditable=true])')
   )

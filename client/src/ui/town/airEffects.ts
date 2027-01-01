@@ -66,3 +66,17 @@ export function rotorShade(c:C,x:number,y:number,altitude:number,spin:number,rea
   c.fillRect(-reach,-2,2*reach,4);c.fillRect(-2,-reach,4,2*reach);
   c.restore();
 }
+
+// Compress a mirrored silhouette into two shallow bands on wet paving.
+// Keep the bright contact edge at the foot anchor even on sloped cameras.
+export function wetFooting(c:C,s:import('../../art/api').Sprite,x:number,y:number,time:number){
+  c.save();
+  c.translate(x,y);
+  c.scale(1,-.38);
+  const split=Math.round(s.ay*.55), alpha=c.globalAlpha;
+  c.globalAlpha=alpha*.14;
+  c.drawImage(s.canvas,0,split,s.canvas.width,s.ay-split,-s.ax,split-s.ay,s.canvas.width,s.ay-split);
+  c.globalAlpha=alpha*.07;
+  c.drawImage(s.canvas,0,0,s.canvas.width,split,-s.ax+Math.sin(time*4+x)*.65,-s.ay,s.canvas.width,split);
+  c.restore();
+}

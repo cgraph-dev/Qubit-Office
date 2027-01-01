@@ -122,6 +122,7 @@ export interface FurnitureSprites {
 }
 
 export interface CharacterFrameRequest {
+  blink?: boolean;
   appearance: Appearance;
   dir: Dir;
   pose: Pose;

@@ -31,6 +31,15 @@ export function handheld(c:C,index:number,color:string) {
     c.fillStyle=color;c.fillRect(-1,-size-5,2,size);
     c.fillStyle=edge;c.fillRect(-2,-size-3,1,size-1);
     c.fillRect(-5,-5,10,2);
+    if(kind===1){
+      c.fillStyle=color;
+      if(tier===1)c.fillRect(2,-size-4,2,7);
+      if(tier===2)for(let j=0;j<3;j++)c.fillRect(2,-size-3+j*3,2,2);
+      if(tier===3)c.fillRect(-3,-size-2,6,6);
+      c.fillStyle=edge;c.fillRect(-1,-size-6,2,2);
+      c.fillStyle=ink;c.fillRect(-2,-6,4,4);
+      c.fillStyle=color;c.fillRect(-1,-5,2,2);
+    }
   }
   if(kind===3){
     c.fillStyle=ink;c.fillRect(-3,-size,6,size-3);
@@ -38,13 +47,24 @@ export function handheld(c:C,index:number,color:string) {
     c.fillStyle=color;c.fillRect(-2,-size,2,size-5);
     c.fillStyle=edge;c.fillRect(-3,-size,6,2);
     c.fillRect(2,-7,2,4);
+    c.fillStyle=ink;c.fillRect(3,-size+2,2,5);
+    c.fillStyle=color;c.fillRect(3,-size+2,1,3);
+    if(tier===1)c.fillRect(-4,-size,2,7);
+    if(tier===2)c.fillRect(-4,-size-2,8,2);
+    if(tier===3)c.fillRect(-5,-size+2,2,8);
   }
   if(kind===0){
     c.strokeStyle=color;c.lineWidth=2;c.beginPath();c.moveTo(0,-4);
-    c.bezierCurveTo(-14,-size,10,-size,4,-3);c.stroke();
+    c.bezierCurveTo(-14,-size,10,-size,4,-3);
+    c.quadraticCurveTo(2,1,7,3);c.stroke();
+    if(tier>=1){c.beginPath();c.arc(-3,-9,3+tier,0,Math.PI*1.6);c.stroke()}
+    c.fillStyle=edge;c.fillRect(6,2,2,2);
   }
   if(kind===2||kind===4){
     c.save();c.translate(0,kind===2?-size-4:-10);c.rotate(Math.PI/4);
+    c.strokeStyle=color;c.lineWidth=1.5;
+    if(kind===4||tier===2){c.beginPath();c.arc(0,0,7+tier*.6,0,Math.PI*1.8);c.stroke()}
+    if(tier===1||tier===3){c.fillStyle=edge;c.fillRect(-8,-1,16,2);c.fillRect(-1,-8,2,16)}
     c.fillStyle=ink;c.fillRect(-5,-5,10,10);
     c.fillStyle=color;c.fillRect(-4,-4,8,8);
     c.fillStyle=edge;c.fillRect(-3,-2,3,2);c.restore();
@@ -59,7 +79,7 @@ export function gearEffect(c:C,index:number,color:string,from:Point,to:Point,pit
   if(age<0||age>=.54)return;
   if(!index)return ribbonWhip(c,from,to,pitch,age,still,color);
   const {kind,tier}=equipment[index];
-  const t=still?.45:age/.54,dir=to.x<from.x?-1:1;
+  const t=still ? .45 : age/.54,dir=to.x<from.x?-1:1;
   const x=(to.x-from.x)*dir-7,y=(to.y-from.y)*pitch+3;
   const reach=Math.hypot(x,y),pulse=Math.sin(t*Math.PI);
   c.save();c.translate(from.x+7*dir,from.y-19/pitch);c.scale(dir,1/pitch);
@@ -134,7 +154,7 @@ export function gearBag(isDemo:()=>boolean,use:()=>void) {
         cards.forEach(({card,icon},i)=>{
           card.setAttribute('aria-pressed',String(i===state.index));
           const c=icon.getContext('2d')!;
-          c.clearRect(0,0,40,32);c.save();c.translate(15,24);c.rotate(.55);
+          c.clearRect(0,0,40,32);c.save();c.translate(15,25);c.rotate(.55);
           handheld(c,i,state.dyes[i]);c.restore();
         });
       }

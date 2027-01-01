@@ -175,6 +175,9 @@ function makeRig(req: CharacterFrameRequest, view: HeadView): Rig {
 
   switch (pose) {
     case 'stand':
+      if (req.blink) rig.eyes = 'closed';
+      if (f === 1) rig.hd = 1;
+      break;
     case 'sit':
       // Respiração: a cabeça desce 1px no segundo quadro.
       if (f === 1) rig.hd = 1;
