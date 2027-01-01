@@ -5,15 +5,24 @@ import {districtStyle} from '../../world/layout/roomStyle';
 import {vista} from '../../world/render/interiorArt';
 
 export function districtView(id:string,prefs?:Pick<WorldOptions,'daylight'|'theme'>){
+  // These are stills. Leaving a live canvas in each scroll row promotes
+  // both the thumbnail and overlapping siblings into compositor layers.
   const view=document.createElement('canvas');
-  view.width=72;view.height=20;view.className='crew-vista';
-  view.setAttribute('aria-hidden','true');
-  const c=view.getContext('2d');
+  view.width=72;view.height=20;
+
+  const c=view.getContext('2d',{willReadFrequently:true});
   if(c){
     const light=cityAmbient(prefs?.daylight??'auto');
     vista(c,0,0,districtStyle(id),0,light.night,Array.from(id).reduce((n,ch)=>n+ch.charCodeAt(0),0),skyLight(light.solar),seasonalThemeFor(prefs?.theme,new Date()));
   }
-  return view;
+  const image=document.createElement('img');
+  image.className='crew-vista';
+  image.alt='';
+  image.draggable=false;
+  image.width=view.width;
+  image.height=view.height;
+  image.src=view.toDataURL();
+  return image;
 }
 import {hudIcon} from '../icons';
 import {h} from '../dom';

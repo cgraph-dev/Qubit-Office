@@ -503,45 +503,63 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     mode.add(new Option(tr('A pé'),'walk'));
     mode.add(new Option(tr('Bicicleta + caminhada'),'bike'));
     mode.value=byBike?'bike':'walk';
-    mode.onchange=()=>{byBike=mode.value==='bike';filter();};
     const list=h('div',{class:'crew-buildings'});
-    const filter=()=>{
-      list.replaceChildren();
-      filterValue=find.value;
-      let previous='';
-      for(const [id,name] of places){
-        if(!name.toLowerCase().includes(find.value.toLowerCase()))continue;
-        const district=(destinations.find(d=>d.value===id)?.parentElement as HTMLOptGroupElement)?.label;
-        if(district&&district!==previous){
-          list.append(h('div',{class:'crew-district',text:district}));
-          previous=district;
-        }
-        const office=team.members.filter(m=>m.office===id);
-        const b=btn(name,()=>{if(ctx.isNarrow())toggle(false);navigate(id);});
-        b.dataset.building=id;
-        const symbol=({island:'sunset',market:'store',bank:'reports',stock:'paper',exchange:'paper',hall:'mansion',cafe:'store',lab:'runtime',hotel:'mansion',hospital:'saas',school:'tasks'} as Record<string,string>)[id]??'buildings';
-        b.prepend(cityBadge(symbol));b.append(districtView(id,ctx.prefs));
-        b.setAttribute('aria-current',String(place===id));
-        const running=workload(id);
-        if(running.length)b.dataset.active='true';
-        const logic=cityPlaceLogic(id);
-        b.title=logic.purpose+' · '+logic.interactions.join(', ');
-        b.append(h('small',{text:running.length?'● Live':office.length?office.length+' staff':'›'}),h('small',{text:logic.department+' · '+logic.purpose}));
-        const route=btn('',()=>{
-          const found=walk(id,byBike);
-          notice.textContent=!found ? tr('Sem rota para {0}',[name]) :
-            found==='bike' ? tr('Pedalando e caminhando até {0}',[name]) :
-            byBike ? tr('Sem ciclovia nesta rota. Caminhando até {0}',[name]) : tr('Caminhando até {0}',[name]);
-          if(found&&ctx.isNarrow())toggle(false);
-        });
-        route.className='crew-walk';
-        route.title=byBike?tr('Ir de bicicleta até {0}',[name]):tr('Caminhar até {0}',[name]);
-        route.setAttribute('aria-label',route.title);
-        route.append(cityBadge('route'));
-        list.append(h('div',{class:'crew-destination'},b,route));
+    const rows: {row:HTMLElement; name:string; heading?:HTMLElement; route:HTMLButtonElement; title:string}[]=[];
+    const headings=new Set<HTMLElement>();
+    let previous='',heading:HTMLElement|undefined;
+    for(const [id,name] of places){
+      const district=(destinations.find(d=>d.value===id)?.parentElement as HTMLOptGroupElement)?.label;
+      if(district!==previous){
+        previous=district??'';
+        heading=district?h('div',{class:'crew-district',text:district}):undefined;
+        if(heading){headings.add(heading);list.append(heading);}
       }
-    };
-    find.oninput=filter;filter();
+      const office=team.members.filter(m=>m.office===id);
+      const b=btn('',()=>{if(ctx.isNarrow())toggle(false);navigate(id);});
+      b.dataset.building=id;
+      const symbol=({island:'sunset',market:'store',bank:'reports',stock:'paper',exchange:'paper',hall:'mansion',cafe:'store',lab:'runtime',hotel:'mansion',hospital:'saas',school:'tasks'} as Record<string,string>)[id]??'buildings';
+      b.append(cityBadge(symbol),h('span',{class:'crew-place-name',text:name}),districtView(id,ctx.prefs));
+      b.setAttribute('aria-current',String(place===id));
+      const running=workload(id);
+      if(running.length)b.dataset.active='true';
+      const logic=cityPlaceLogic(id);
+      b.title=logic.purpose+' · '+logic.interactions.join(', ');
+      b.append(h('small',{text:running.length?'● Live':office.length?office.length+' staff':'›'}),h('small',{text:logic.department+' · '+logic.purpose}));
+      const route=btn('',()=>{
+        const found=walk(id,byBike);
+        notice.textContent=!found ? tr('Sem rota para {0}',[name]) :
+          found==='bike' ? tr('Pedalando e caminhando até {0}',[name]) :
+          byBike ? tr('Sem ciclovia nesta rota. Caminhando até {0}',[name]) : tr('Caminhando até {0}',[name]);
+        if(found&&ctx.isNarrow())toggle(false);
+      });
+      route.className='crew-walk';
+      route.append(cityBadge('route'));
+      const row=h('div',{class:'crew-destination'},b,route);
+      list.append(row);
+      rows.push({row,name:name.toLowerCase(),heading,route,title:name});
+    }
+    function updateMode(){
+      byBike=mode.value==='bike';
+      for(const {route,title} of rows){
+        route.title=byBike?tr('Ir de bicicleta até {0}',[title]):tr('Caminhar até {0}',[title]);
+        route.setAttribute('aria-label',route.title);
+      }
+    }
+    function filter(){
+      filterValue=find.value;
+      const query=filterValue.toLowerCase();
+      const shown=new Set<HTMLElement>();
+      for(const {row,name,heading} of rows){
+        const match=name.includes(query);
+        if(row.hidden===match)row.hidden=!match;
+        if(match&&heading)shown.add(heading);
+      }
+      for(const label of headings)label.hidden=!shown.has(label);
+    }
+    mode.onchange=updateMode;
+    find.oninput=filter;
+    updateMode();
+    filter();
     directoryBody.append(h('div',{class:'crew-route-search'},find,mode),list);
   }
   function settings(m:Member){

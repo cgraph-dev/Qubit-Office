@@ -107,7 +107,13 @@
 .crew-mode{font:600 11px var(--font-ui);color:#fff3bd;background:#301630;padding:4px 6px;border-radius:4px}
 .crew-vista{width:63px;height:20px;image-rendering:pixelated;border:1px solid #100f20;order:-1;flex:none}
 .ui-root .crew-buildings [data-building]{min-height:43px;line-height:1.15}
-.crew-buildings [data-building] small{max-width:22%}
+.crew-destination[hidden],.crew-district[hidden]{display:none}
+.crew-buildings [data-building] .city-glyph{grid-row:1/3;grid-column:1}
+.crew-buildings .crew-place-name{grid-area:1/2;font-weight:700;overflow-wrap:anywhere}
+.crew-buildings [data-building] small{max-width:100%;margin:0}
+.crew-buildings [data-building] small:first-of-type{grid-area:1/3;justify-self:end}
+.crew-buildings [data-building] small:last-of-type{grid-area:2/2;min-width:0}
+.crew-buildings .crew-vista{grid-area:2/3;justify-self:end}
 .ui-root .city-team .crew-sheet{position:absolute;inset:0 calc(100% + 12px) 0 auto;z-index:3;display:flex;flex-direction:column;overflow:hidden;pointer-events:auto;background:#20192f;color:#fff4de;width:min(410px,100vw - 383px);border:2px solid #906897;box-shadow:0 0 0 3px #100e20,0 8px 22px #09071999;--ribbon:#963452}
 .ui-root .city-team .crew-sheet[hidden]{display:none}
 .ui-root .city-team .crew-sheet[data-panel=terminal]{width:min(590px,100vw - 383px);--ribbon:#245166;background:#121422}
@@ -136,7 +142,7 @@
 .ui-root .city-team>.crew-tabs button svg,.ui-root .city-team>.crew-tabs button .city-badge,
 .ui-root .crew-profile button svg,.ui-root .crew-profile button .city-badge{flex:0 0 18px;width:18px;height:18px;object-fit:contain;display:inline-grid;place-items:center}
 .ui-root .crew-directory{gap:8px;padding:8px}
-.ui-root .crew-directory [data-building]{min-height:54px;padding:7px 9px;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px}
+.ui-root .crew-directory [data-building]{min-height:54px;padding:7px 9px;display:grid;grid-template-columns:24px minmax(0,1fr) 63px;align-items:center;gap:3px 7px}
 .ui-root .crew-profile{margin:8px 0}
 .ui-root .crew-profile .crew-actions button:last-child{background:#1d4650;color:#9cffee;border-color:#509e9e}
 .crew-console{display:flex;flex-direction:column;min-height:340px;flex:1;gap:9px}
