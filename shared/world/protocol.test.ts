@@ -183,11 +183,11 @@ describe('schema.json do WorldUplink (validador mínimo)', () => {
 
 describe('listas do protocolo', () => {
   it('estilos da aparência: iguais aos de shared/appearance.ts e aos do schema, e as mesmas peças', () => {
-    expect(HAIR_STYLES).toEqual(appearance.HAIR_STYLES);
-    expect(TOP_STYLES).toEqual(appearance.TOP_STYLES);
-    expect(ACCESSORIES).toEqual(appearance.ACCESSORIES);
-    expect(FACIAL_HAIR).toEqual(appearance.FACIAL_HAIR);
-    expect(BOTTOM_STYLES).toEqual(appearance.BOTTOM_STYLES);
+    expect(HAIR_STYLES).toEqual(appearance.BASE_HAIR_STYLES);
+    expect(TOP_STYLES).toEqual(appearance.BASE_TOP_STYLES);
+    expect(ACCESSORIES).toEqual(appearance.BASE_ACCESSORIES);
+    expect(FACIAL_HAIR).toEqual(appearance.BASE_FACIAL_HAIR);
+    expect(BOTTOM_STYLES).toEqual(appearance.BASE_BOTTOM_STYLES);
     const parts = schema.$defs.parts.properties as Record<string, { enum?: unknown[] }>;
     expect(Object.keys(parts)).toEqual([...appearance.PART_KEYS]);
     expect(parts.hairStyle.enum).toEqual([...HAIR_STYLES]);

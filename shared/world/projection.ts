@@ -30,7 +30,7 @@
 //   modelo, branch, conta, e-mail, uso, custo, linhas ou semente. Os testes de chaves e de canários garantem.
 // - Limites de UPLINK_LIMITS (64 andares, 64 agentes por andar, 256 no total, 64 KB): acima, corta e avisa em
 //   `truncated` (só para o log local; não vai no pacote).
-import type { AppearanceParts } from '../appearance';
+import type { AppearanceParts } from './protocol';
 import { hash32 } from '../hash';
 import { NAME_POOL, pickName } from '../names';
 import { isDemoId } from '../timeline';

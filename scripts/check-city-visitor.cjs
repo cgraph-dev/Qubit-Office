@@ -10,24 +10,49 @@ const assert = require('node:assert/strict');
     await p.route('**/*', (r) => (['GET', 'HEAD'].includes(r.request().method()) ? r.continue() : r.abort()));
     await p.goto('http://127.0.0.1:4747/?mock=1&city=1&speed=0.001&sessions=24&seed=2&hora=13');
     const pin = p.locator('.town-player');
-    const editor = p.locator('dialog.town-character');
+    const editor = p.locator('dialog.town-character:not(.gear-bag)');
     p.setDefaultTimeout(20000);
     await pin.click();
     await editor.waitFor();
-    assert.ok((await editor.locator('[role=radiogroup]').count()) >= 7);
-    await editor.locator('input').fill('Rin');
+    const tabs=editor.locator('.studio-tabs button');
+    assert.equal(await tabs.count(),8);
+    for(let i=0;i<8;i++){
+      await tabs.nth(i).click();
+      assert.ok(await editor.locator('select, [role=radiogroup]').count());
+      if(await editor.locator('select').count())assert.ok(await editor.locator('option').count()>=23);
+    }
+    await tabs.nth(1).click();
+    await editor.locator('select').selectOption('bob_3');
+    await editor.locator('.gear-open').click();
+    const bag=p.locator('.gear-bag');
+    assert.equal(await bag.locator('[data-gear]').count(),21);
+    await bag.locator('[data-gear="10"]').click();
+    await bag.locator('input[aria-label=HEX]').fill('#ee0099');
+    await bag.locator('.ui-btn--primary').click();
+    await editor.locator('.ui-char__name').fill('Rin');
     const swatch = editor.locator('.ui-char__swatch[aria-checked=false]').first();
     const color = await swatch.getAttribute('aria-label');
     await swatch.click();
+    await tabs.nth(4).click();
+    await editor.locator('.studio-color input[type=text]').first().fill('#55a9ed');
+    await editor.locator('select').selectOption('jacket_3');
     await editor.locator('.ui-btn--primary').click();
     await p.reload();
     await pin.click();
-    assert.equal(await editor.locator('input').inputValue(), 'Rin');
+    assert.equal(await editor.locator('.ui-char__name').inputValue(), 'Rin');
     assert.equal(
       await editor.locator('.ui-char__swatch[aria-checked=true]').first().getAttribute('aria-label'),
       color,
     );
-    await editor.locator('input').fill('Discard');
+    assert.equal(await editor.locator('select').inputValue(),'bob_3');
+    await tabs.nth(4).click();
+    assert.equal(await editor.locator('select').inputValue(),'jacket_3');
+    assert.equal(await editor.locator('.studio-color input[type=text]').first().inputValue(),'#55a9ed');
+    await editor.locator('.gear-open').click();
+    assert.equal(await p.locator('.gear-bag [aria-pressed=true]').getAttribute('data-gear'),'10');
+    assert.equal(await p.locator('.gear-bag input[aria-label=HEX]').inputValue(),'#ee0099');
+    await p.keyboard.press('Escape');
+    await editor.locator('.ui-char__name').fill('Discard');
     await p.keyboard.press('Escape');
     await editor.waitFor({ state: 'detached' });
     assert.ok(await pin.isVisible());

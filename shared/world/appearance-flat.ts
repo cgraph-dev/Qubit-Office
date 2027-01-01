@@ -19,7 +19,8 @@
 //   é exclusivo de um look, exceto barba ('m').
 // - `flattenAppearance`: o que sobe ao World (`WorldAgent.parts`): só as 13 peças de PART_KEYS, sem `lanyard`, `look`
 //   nem a semente. No mundo a semente é `hash32(id aleatório do mundo)`, nunca a do escritório (docs/world/privacidade.md).
-import { BASE_HAIR_STYLES, BASE_TOP_STYLES, BASE_ACCESSORIES, BASE_FACIAL_HAIR, BASE_BOTTOM_STYLES, ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_STYLES, type AppearanceParts } from '../appearance';
+import type { AppearanceParts as WorldParts } from './protocol';
+import { cut, parseAppearanceParts, BASE_HAIR_STYLES, BASE_TOP_STYLES, BASE_ACCESSORIES, BASE_FACIAL_HAIR, BASE_BOTTOM_STYLES, ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_STYLES, type AppearanceParts } from '../appearance';
 import { mulberry32 } from '../hash';
 
 export type HairStyle = (typeof HAIR_STYLES)[number];
@@ -224,12 +225,21 @@ export function appearanceFromSeed(seed: number, opts: { look?: 'f' | 'm'; sub?:
  * personagem, para os estilos e a barba baterem com a dica visual) e com as peças escolhidas no editor por cima. Sem
  * `lanyard`, `look` nem a semente.
  */
-export function flattenAppearance(seed: number, parts?: AppearanceParts, look?: 'f' | 'm'): AppearanceParts {
-  const a = appearanceFromSeed(seed, { look, parts });
+export function flattenAppearance(seed: number, parts?: AppearanceParts, look?: 'f' | 'm'): WorldParts {
+  return worldParts(appearanceFromSeed(seed, { look, parts }));
+}
+
+// World still uses the original rig vocabulary. Keep local finish identifiers
+// in project storage only, and preserve the exact selected RGB values.
+export function parseWorldParts(value:unknown) {
+  const valid=parseAppearanceParts(value);
+  return valid && worldParts(valid);
+}
+function worldParts(a:AppearanceParts):WorldParts {
   const out: Record<string, string> = {};
   for (const k of PART_KEYS) {
     const v = a[k];
-    if (v !== undefined) out[k] = v;
+    if (v !== undefined) out[k] = cut(v);
   }
-  return out as AppearanceParts;
+  return out as WorldParts;
 }

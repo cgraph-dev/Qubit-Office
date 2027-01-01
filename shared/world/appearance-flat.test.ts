@@ -75,3 +75,11 @@ describe('flattenAppearance', () => {
     for (let i = 0; i < 200; i++) expect(flattenAppearance(hash32(`a_${i}`), undefined, 'f').facialHair).toBe('none');
   });
 });
+
+it('retains the original World rig IDs and exact colors for local studio finishes',()=>{
+  const parts={hairStyle:'wavy_4',bottomStyle:'pants_3',accessory:'cap_4',topStyle:'tshirt_1',facialHair:'beard_3',top:'#058fcd'} as const;
+  expect(appearanceFromSeed(9,{parts})).toMatchObject(parts);
+  expect(flattenAppearance(9,parts)).toMatchObject({
+    hairStyle:'wavy',bottomStyle:'pants',accessory:'cap',topStyle:'tshirt',facialHair:'beard',top:'#058fcd',
+  });
+});

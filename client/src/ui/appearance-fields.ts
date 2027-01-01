@@ -1,7 +1,7 @@
 // Peças do personagem (pele, cabelo e estilo, olhos, roupa, calça, sapato, acessório, barba) com a prévia de corpo
 // inteiro: o miolo do editor de personagem, usado na gaveta do agente (character-editor.ts) e no personagem do Qubit Office
 // World (world/settings-world.ts). Quem usa guarda o nome, salva e decide o que mandar; aqui só se escolhe a aparência.
-import type { PartKey } from '../../../shared/appearance';
+import { finish, type PartKey } from '../../../shared/appearance';
 import { characterSprite, editorConflict, editorOptions } from '../art';
 import type { Appearance } from '../art/api';
 import { EDITOR_GROUPS, rowVisible, styleLabel, type EditorRow } from './character-model';
@@ -18,7 +18,7 @@ export class AppearanceFields {
   readonly groups: HTMLElement;
   private draft: Appearance | null = null;
 
-  constructor(private readonly onChange: (a: Appearance) => void = () => {}) {
+  constructor(private readonly onChange: (a: Appearance) => void = () => {}, private readonly world=false) {
     this.preview = h('canvas', { class: 'ui-char__preview', role: 'img', attrs: { 'aria-label': tr('Prévia do personagem') } });
     this.groups = h('div', { class: 'ui-char__groups' });
   }
@@ -90,10 +90,13 @@ export class AppearanceFields {
     if(r.kind==='style'){
       const select=h('select',{attrs:{'aria-label':label,'data-key':r.key}});
       for(const value of values){
+        if(this.world && finish(value))continue;
         const reason=editorConflict(a,r.key,value);
-        const option=new Option(styleLabel(r.key,value)+(reason?' — '+reason:''),value,false,value===current);
+        const option=h('option',{text:styleLabel(r.key,value)+(reason?' — '+reason:'')});
+        option.value=value;
+        option.selected=value===current;
         option.disabled=!!reason;
-        select.add(option);
+        select.append(option);
       }
       select.onchange=()=>this.pick(r.key,select.value);
       field.append(select);
