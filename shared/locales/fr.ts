@@ -2,6 +2,15 @@
 // As lacunas {0}, {1}... (e as nomeadas, como {sala}) precisam aparecer na tradução, em qualquer ordem.
 // Chave ausente = o texto fica em PT. `npm run i18n:check` lista os textos sem tradução e as chaves que sobraram.
 export const FR: Readonly<Record<string, string>> = {
+  "Chicote": "Fouet",
+  "Espada": "Épée",
+  "Cajado": "Bâton",
+  "Pistola de luz": "Pistolet lumineux",
+  "Orbe": "Orbe",
+  "Chicote de fita": "Fouet ruban",
+  "Mochila": "Sac",
+  "Usar": "Utiliser",
+  "Equipe um item e clique com o botão direito no mapa para usá-lo.": "Équipez un objet et faites un clic droit sur la carte pour l’utiliser.",
   "Mecha": "Mèche",
   "Pontas": "Pointes",
   "Reflexos": "Reflets",

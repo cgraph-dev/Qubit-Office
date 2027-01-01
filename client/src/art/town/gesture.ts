@@ -47,6 +47,7 @@ export function ribbonWhip(
   pitch: number,
   age: number,
   quiet: boolean,
+  color = '#ff4895',
 ) {
   if (age < 0 || age >= 0.54) return;
   c.save();
@@ -74,7 +75,7 @@ export function ribbonWhip(
     );
     for (const [w, col] of [
       [4, '#291939'],
-      [2.2, '#ff4895'],
+      [2.2, color],
       [1, '#ffefa9'],
     ] as const) {
       c.strokeStyle = col;

@@ -22,7 +22,7 @@ export function visitorOffset(width: number, height: number, foot: number,
   return { dx: 0, below: true };
 }
 
-export function visitorEditor(map: HTMLElement, seed: number) {
+export function visitorEditor(map: HTMLElement, seed: number, bag?:HTMLButtonElement) {
   const base = appearanceFromSeed(seed);
   let look = base;
   let name = '';
@@ -92,6 +92,7 @@ export function visitorEditor(map: HTMLElement, seed: number) {
             'div',
             { class: 'ui-char__head' },
             h('label', { class: 'ui-char__label' }, h('span', { text: tr('Nome') }), input),
+            bag,
             button(tr('Sortear'), () =>
               fields.set(appearanceFromSeed(crypto.getRandomValues(new Uint32Array(1))[0])),
             ),

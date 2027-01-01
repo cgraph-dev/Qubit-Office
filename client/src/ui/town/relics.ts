@@ -24,7 +24,7 @@ export function restorePack(raw: string | null): Pack {
 export const gems = (p: Pack) => p.crystal * 3 + p.stone * 5 - (p.plume ? 8 : 0);
 
 // Local city collectible. This never stores session identifiers or project data.
-export function relics(tools: HTMLElement, isDemo: () => boolean) {
+export function relics(tools: HTMLElement, isDemo: () => boolean, bag?:HTMLButtonElement) {
   const key = () => 'qubit-city.relics.v1.' + (isDemo() ? 'demo' : 'local');
   let scope = key(),
     pack = empty(),
@@ -56,6 +56,7 @@ export function relics(tools: HTMLElement, isDemo: () => boolean) {
   trade.type = cancel.type = 'button';
   cancel.textContent = tr('Cancelar');
   panel.append(summary, counts, image, status, trade, cancel);
+  if(bag)panel.append(bag);
   tools.append(panel);
   const unlocked = () => pack.crystal > 0 && pack.stone > 0;
   function render() {

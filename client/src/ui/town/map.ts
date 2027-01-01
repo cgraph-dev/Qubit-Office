@@ -79,11 +79,12 @@ import { session, type Rooms } from './desks';
 import type { AgentInfo } from '../../../../shared/types';
 import { connected, ledger, scopedSessions } from './signals';
 import { signalLabel } from './mission';
-import { reaction, nearbyTarget, ribbonWhip, swingPoint, tears, facadeFlash } from '../../art/town/gesture';
+import { reaction, nearbyTarget, swingPoint, tears, facadeFlash } from '../../art/town/gesture';
 import { stops } from './scene';
 import { programme, stayLength, venueSequence } from './venueLife';
 import { nextAddress, beachAt, volleyDuration } from './idle';
 import { repertoire } from './repertoire';
+import { gearBag, gearEffect, handheld } from './gear';
 import { visitorEditor } from './visitor';
 import { memorial } from './sanctuary';
 import { residences } from './residential';
@@ -1376,7 +1377,14 @@ export function cityMap(
     }
   }
   syncResidents();
-  const visitor = visitorEditor(map, me.seed);
+  const demoEnabled = () => !classic && (ctx.store.mock || !!ctx.store.liveSnapshot?.meta.demo);
+  const bag = gearBag(demoEnabled, () => {
+    const point={x:origin.x+40,y:origin.y};
+    gesture={start:performance.now(),point,facade:false,call:'',reply:'',...bag.selected()};
+    dirty=true;
+    ctx.citySound?.('snap');
+  });
+  const visitor = visitorEditor(map, me.seed, bag.button());
   function locateVisitor(id: string, track = ctx.world.getOptions().followSelected) {
     if (map.hidden || !parent.open || finishReturns) return;
     // Manual selection owns the camera until the next drag or tour.
@@ -1526,7 +1534,7 @@ export function cityMap(
   // Hit-test only sprites drawn on the last visible frame. A session at its
   // desk, in a vehicle or recalled for work is never an interaction target.
   let replyIndex=0;
-  let gesture: { id?: string; start: number; point:{x:number;y:number}; facade:boolean; call:string; reply:string } | undefined;
+  let gesture: { index:number; color:string; id?: string; start: number; point:{x:number;y:number}; facade:boolean; call:string; reply:string } | undefined;
   const visible = new Map<string, {x: number; y: number}>();
   let origin = { x: me.x, y: me.y };
   map.addEventListener('contextmenu', (e) => {
@@ -1547,9 +1555,9 @@ export function cityMap(
     const point=swingPoint(origin,click,pitch);
     const facade=!id && !!(e.target as Element).closest('[data-place]') &&
       Math.hypot(point.x-click.x,(point.y-click.y)*pitch-16)<1;
-    gesture = { id, start, point,facade,...response };
+    gesture = { id, start, point,facade,...response,...bag.selected() };
     dirty=true;
-    map.dataset.gesture = 'whip';
+    map.dataset.gesture = gesture.index ? 'gear' : 'whip';
     ctx.citySound?.('snap');
   });
   // The target follows the painted plank and both seats. One tab stop for
@@ -1836,8 +1844,7 @@ export function cityMap(
   }
   const neighbors = Object.entries(lots).filter(([id]) => !activities.includes(id));
   const unqueued = classic ? neighbors.map(([id]) => id) : [];
-  const demoEnabled = () => !classic && (ctx.store.mock || !!ctx.store.liveSnapshot?.meta.demo);
-  const inventory = classic ? undefined : relics(tools, demoEnabled);
+  const inventory = classic ? undefined : relics(tools, demoEnabled, bag.button());
   const encounters = new Map<string, { demo: boolean }>();
   const demo = demoEnabled();
   const autoStart =
@@ -3546,6 +3553,18 @@ export function cityMap(
           }
         }
         if (p !== me && !p.inside) paintStoryCargo(c, x, y, stories.cargo(id), delivery === 1 && !received, p.dir, p.walk, clock);
+        if (p === me && !ride && !gesture && !resting && !trip && !p.inside && !outing) {
+          const item=bag.selected();
+          if(item.index){
+            c.save();
+            const side=p.dir==='left'?-1:1;
+            c.translate(x+side*7,y-10);
+            c.scale(side*.72,.72);
+            c.rotate(.53+(p.walk&&!quiet.checked?.14*Math.sin(clock*10):0));
+            handheld(c,item.index,item.color);
+            c.restore();
+          }
+        }
         if (p === me) inventory?.companion(c, x - 10, y - (resting ? 12 : 17), clock, quiet.checked);
       }
       const head = y - (a ? 29 + 13 * labelScale : 29) / pitch;
@@ -3703,7 +3722,7 @@ export function cityMap(
         gesture = undefined;
         delete map.dataset.gesture;
       } else {
-        ribbonWhip(c,origin,target,pitch,age,quiet.checked);
+        gearEffect(c,gesture.index,gesture.color,origin,target,pitch,age,quiet.checked);
         if(gesture.facade && !quiet.checked)facadeFlash(c,target,pitch,age);
         if(gesture.id && age>.18){
           if(!quiet.checked)tears(c,target,pitch,age);
