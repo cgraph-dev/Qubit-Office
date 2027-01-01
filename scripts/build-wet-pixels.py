@@ -24,6 +24,9 @@ for kind, variant, scale in [
     field = kind in ('rain', 'snow', 'falling-leaves')
     y = 64 if field else {'fire': 66, 'fireflies': 58}.get(kind, 40)
     effect = dict(kind=kind, at=[40, y], lift=0, seed=71, scale=scale)
+    if kind == 'rain':
+        # The city foreground falls left, with a mean slope of -0.24.
+        effect['wind'] = -.7
     if variant:
         effect['variant'] = variant
     cue = vfx.cue(effect, (size, size))
