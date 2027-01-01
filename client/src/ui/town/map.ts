@@ -729,12 +729,11 @@ export function cityMap(
         scale >= painted.scale*.62 && scale <= painted.scale*1.7 &&
         Math.abs(ox-painted.ox*scale/painted.scale) < w*.55 &&
         Math.abs(oy-painted.oy*scale/painted.scale) < h*.55) {
-      // A stream of events must never indefinitely postpone a real frame.
-      // Let the compositor interpolate between live rasters only.
-      // Allow a slow pointer stream to span a live redraw without
-      // rebuilding all label and hit geometry between samples.
-      gestureUntil = performance.now() + (drag || pointers.size > 1 ? 105 : 48);
-      previewUntil = Math.min(gestureUntil, lastRaster + 67);
+      // Keep hit targets dormant between wheel ticks, independently
+      // of the live raster cadence. Leave headroom before the third
+      // 60 Hz frame so a fractional tick doesn't cost an extra refresh.
+      gestureUntil = performance.now() + 105;
+      previewUntil = Math.min(gestureUntil, lastRaster + 46);
       const k = scale / painted.scale;
       world.style.transform = `translate(${ox}px,${oy}px) scale(${k})`;
       const dx = ox - painted.ox*k, dy = oy - painted.oy*k;

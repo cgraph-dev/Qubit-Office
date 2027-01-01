@@ -47,7 +47,15 @@ const assert = require('node:assert/strict');
       const gaps=paints.slice(1).map((t,i)=>t-paints[i]).sort((a,b)=>a-b);
       console.log("canvas",name,"p95/max ms",gaps[Math.floor(gaps.length*.95)].toFixed(1),gaps.at(-1).toFixed(1));
     }
-    for(let i=0;i<3;i++){
+    const trace=[];
+    if(process.env.CAMERA_TRACE){
+      cdp.on('Tracing.dataCollected',({value})=>trace.push(...value));
+      await cdp.send('Tracing.start',{
+        categories:'devtools.timeline,disabled-by-default-devtools.timeline,blink.user_timing,disabled-by-default-devtools.timeline.stack',
+        transferMode:'ReportEvents',
+      });
+    }
+    for(let i=0;i<(process.env.CAMERA_TRACE?1:3);i++){
       await page.mouse.move(x,y);
       await sample('idle',()=>page.waitForTimeout(1500));
       await sample('zoom',async()=>{
@@ -65,6 +73,15 @@ const assert = require('node:assert/strict');
     if(process.env.PROFILE){
       const {profile}=await cdp.send('Profiler.stop');
       fs.writeFileSync(process.env.PROFILE,JSON.stringify(profile));
+    }
+    if(process.env.CAMERA_TRACE){
+      const complete=new Promise(resolve=>cdp.once('Tracing.tracingComplete',resolve));
+      await cdp.send('Tracing.end');
+      await complete;
+      fs.writeFileSync(process.env.CAMERA_TRACE,JSON.stringify(trace));
+      const styles=trace.filter(e=>e.name==='UpdateLayoutTree');
+      console.log('style passes over 2k elements',styles.filter(e=>e.args.elementCount>2000).length,
+        'total style ms',Math.round(styles.reduce((n,e)=>n+(e.dur||0),0)/1000));
     }
     if(process.env.CITY_FRAMES){
       await page.screenshot({path:process.env.CITY_FRAMES+'/settled.png'});
@@ -89,6 +106,28 @@ const assert = require('node:assert/strict');
       await page.waitForFunction(()=>document.querySelector('.ui-feed__scroll').scrollTop===0);
       assert.notEqual((await position()).end,paused.end);
       console.log('feed anchored, paused and resumed');
+    }
+    if(process.env.CHECK_PANELS){
+      const panel=page.locator('.city-team');
+      const sheet=panel.locator('.crew-sheet');
+      const tabs=panel.locator('.crew-tabs');
+      await tabs.locator('[data-panel=people]').click();
+      await sheet.waitFor({state:'visible'});
+      await page.setViewportSize({width:740,height:900});
+      await tabs.waitFor({state:'hidden',timeout:4000});
+      assert.ok(await sheet.isVisible());
+      await page.keyboard.press('Escape');
+      await tabs.waitFor({state:'visible',timeout:4000});
+      assert.ok(await sheet.isHidden());
+      await page.setViewportSize({width:1440,height:910});
+      const left=page.locator('.ui-sidebar .crew-left');
+      await panel.locator('[data-building=prison]').click();
+      await left.waitFor({state:'visible',timeout:10000});
+      assert.equal(await page.locator('.ui-sidebar > :visible:not(.crew-left)').count(),0);
+      await page.locator('.ui-btn-town').first().click();
+      await left.waitFor({state:'hidden',timeout:5000});
+      assert.ok(await page.locator('.ui-sidebar > :visible').count());
+      console.log('crew sheet and room sidebar restored');
     }
     if(errors.length)throw Error(errors.join('\n'));
   } finally {await browser.close()}
