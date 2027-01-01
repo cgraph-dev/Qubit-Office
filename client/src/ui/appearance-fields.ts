@@ -234,7 +234,12 @@ export class AppearanceFields {
       const frames:Array<()=>void>=[];
       grid.replaceChildren(...options.slice(start,start+size).map(option=>{
         const canvas=h('canvas',{attrs:{'aria-hidden':'true'}});
+        // Keep the large live model fully dressed. Remove optical frames
+        // only in the comparison portraits so shades cannot mask all cuts.
         const appearance={...a,[key]:option.value};
+        if(key==='eyeStyle' && (a.accessory==='sunglasses'||a.accessory.startsWith('glasses'))){
+          appearance.accessory='none';
+        }
         const mode=option.disabled?'detail':currentView();
         const portraitHeight=comparison?66:102;
         canvas.width=comparison?96:72;

@@ -191,7 +191,17 @@ export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:nu
     if(wide||outer==='c')b.set(x+dir,y+1,rows[2][2]==='d'?shadow:light);
     if(!sleepy){
       b.set(x,y-1,rows[0][1]==='b'?shadow:ink);
-      if(name==='round'||name==='soft')b.set(x+dir,y-1,shadow);
+      if(name==='round'){
+        // Rounded eyes have a narrow crown over a wider coloured iris.
+        b.set(x+dir,y-1,mix(skin.base,shadow,.28));
+        b.set(x+dir,y,shadow);
+        b.set(x+dir,y+1,rows[2][2]==='d'?shadow:light);
+      }
+      if(name==='soft'){
+        // Taper the lid towards the temple without a second square corner.
+        b.set(x+dir,y-1,mix(shadow,skin.base,.34));
+        b.set(x-dir,y-1,skin.base);
+      }
       if(name==='bold'){
         b.set(x-dir,y-1,mix(skin.base,ink,.24));
         b.set(x+dir,y,outer==='d'?palette.w:palette.h);
