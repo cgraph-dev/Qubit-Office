@@ -143,3 +143,24 @@ it('holds the brow line through blinks and leaves the full lens clear in profile
     }
   }
 });
+
+it('retains the chosen locks under headwear and clears the eyes through every stride',()=>{
+  const base=cityAppearance(42,{parts:{hairStyle:'buzz',accessory:'none',eyes:'#247ab2',facialHair:'none'}});
+  for(const accessory of ['cap','beanie','none'] as const){
+    const cuts=new Set<string>();
+    for(const hairStyle of ['long_1','long_2','long_3','long_4','bob_1','bob_2','bob_3','bob_4','ponytail_1','ponytail_2','ponytail_3','ponytail_4'] as const){
+      const appearance={...base,hairStyle,accessory};
+      const rear=renderCharacter({appearance,dir:'up',pose:'stand',frame:0}).buf;
+      cuts.add(rear.data.slice(4*rear.w*10,4*rear.w*25).join(','));
+      for(let frame=0;frame<8;frame++){
+        const {buf}=renderCharacter({appearance,dir:'down',pose:'run',frame});
+        const y=13-Number(frame%4>=2)+Number(frame%4===1);
+        for(const x of [9,14]){
+          const start=(buf.w*y+x)*4;
+          expect(Array.from(buf.data.slice(start,start+3)),hairStyle).toEqual([36,122,178]);
+        }
+      }
+    }
+    expect(cuts.size).toBe(12);
+  }
+});

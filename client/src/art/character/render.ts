@@ -617,6 +617,7 @@ function drawCrossedArms(dc: Dc, sleeveCol: Ramp, sleeve: number, fingersUp: boo
 interface Dc {
   design: Appearance;
   spark: boolean;
+  sway: number;
   b: PixelBuf;
   a: Appearance;
   p: CharPal;
@@ -929,19 +930,18 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
 
 function drawHair(dc: Dc, layer: 'front' | 'back'): void {
   const style = cut(dc.a.hairStyle);
-  const set = HAIR[style]?.[dc.r.view];
-  const tpl = set?.[layer];
-  if (!tpl && !(layer==='front' && finish(dc.design.hairStyle))) return;
-  // Boné/gorro escondem a parte de cima do cabelo.
-  const pal = hairPalette(dc.p, style === 'buzz');
-  const pal2: Palette = { ...pal, a: dc.a.accessory === 'bow' ? dc.p.item.base : shade(dc.a.top, 0.05) };
   const n=finish(dc.design.hairStyle);
-  // A cut owns its fringe. A second fringe beneath it fills the negative space.
-  if(tpl&&(!n||layer==='back'||dc.a.accessory==='cap'||dc.a.accessory==='beanie'))
-    stampTpl(dc, tpl, pal2, dc.r.ub + dc.r.hd, TEXTURED.has(style));
-  if(layer==='front'&&n && dc.a.accessory!=='cap' && dc.a.accessory!=='beanie')
-    coiffure(dc.b,style,n,HX+dc.r.lean,HY+dc.r.ub+dc.r.hd,dc.p.hair,dc.r.view==='side',dc.r.view==='up',dc.spark);
-
+  if(n){
+    const {r,a}=dc;
+    coiffure(dc.b,style,n,HX+r.lean,HY+r.ub+r.hd,dc.p.hair,r.view==='side',r.view==='up',
+      dc.sway,layer,a.accessory==='cap'||a.accessory==='beanie');
+    return;
+  }
+  const tpl=HAIR[style]?.[dc.r.view]?.[layer];
+  if(!tpl)return;
+  const pal=hairPalette(dc.p,style==='buzz');
+  stampTpl(dc,tpl,{...pal,a:dc.a.accessory==='bow'?dc.p.item.base:shade(dc.a.top,.05)},
+    dc.r.ub+dc.r.hd,TEXTURED.has(style));
 }
 
 function drawAccessory(dc: Dc): void {
@@ -1775,7 +1775,11 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
   const design = req.appearance;
   const a = { ...design, hairStyle:cut(design.hairStyle), accessory:cut(design.accessory),
     facialHair:cut(design.facialHair ?? 'none'), bottomStyle:cut(design.bottomStyle ?? 'pants'), topStyle:cut(design.topStyle) };
-  const dc: Dc = { b, a, design, spark: (req.pose==='walk'||req.pose==='run') ? (req.frame&2)!==0 : !!(req.frame % 2), p: paletteOf(design), r: makeRig(req, view) };
+  // Locks follow the stride one frame after contact. In profile they trail
+  // the head instead of swinging into the face.
+  const moving=req.pose==='walk'||req.pose==='run';
+  const sway=moving?(view==='side'?[0,0,1,1,0,0,1,1]:[0,1,1,0,0,-1,-1,0])[req.frame&7]:0;
+  const dc: Dc = { b, a, design, sway, spark: (req.pose==='walk'||req.pose==='run') ? (req.frame&2)!==0 : !!(req.frame % 2), p: paletteOf(design), r: makeRig(req, view) };
   const r = dc.r;
   const sleeve = sleeveLength(a);
   const sr = dc.p.top;
@@ -1889,7 +1893,7 @@ export function studioSample(design:Appearance,key:string){
   const r=makeRig({appearance:design,dir:'down',pose:'stand',frame:0},'down');
   r.ub=0;
   const p=paletteOf(a);
-  const dc:Dc={a,b,design,p,r,spark:false};
+  const dc:Dc={a,b,design,p,r,sway:0,spark:false};
   if(key==='topStyle'){
     drawTorso(dc);
     for(const side of [0,1]){

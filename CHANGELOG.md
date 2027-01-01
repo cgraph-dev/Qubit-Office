@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os cortes do editor mantêm o comprimento de costas e sob bonés e gorros. Cachos, tranças e rabos de cavalo acompanham as passadas.
 - As sobrancelhas mantêm o estilo ao piscar. Os reflexos ficam nas armações e os óculos de sol têm lentes e hastes em todas as direções.
 - Olhos, bocas, barbas e óculos seguem a expressão e a direção do rosto, inclusive ao piscar e conversar.
 - O editor permite experimentar peças sem trocar a seleção e ver o personagem andando, correndo, sentado ou chorando. As roupas acompanham os movimentos.

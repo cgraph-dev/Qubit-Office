@@ -15,56 +15,100 @@ const cuts:Record<string,string[]> = {
   ponytail:['65210011222346/88765445677788','54322111122345/88777766555588','53211100111235/88776555667788','64211233211246/88766544566788'],
   side_part:['65443221110135/88777766554478','53101112233456/87655566777788','64322110112345/88777655667788','54211123432246/88765555667788'],
 };
-export function coiffure(b:PixelBuf,name:string,n:number,x:number,y:number,h: Ramp,side:boolean,back:boolean,bounce:boolean){
+// The same locks pass behind the jaw when facing the camera and over the
+// shoulders when facing away. Lengths are measured from the head anchor.
+const lengths:Record<string,number[]> = {
+  bob:[14,16,12,15],long:[20,18,21,19],wavy:[15,19,17,14],curly:[11,14,12,16],
+  pigtails:[18,15,12,20],ponytail:[17,20,14,19],
+};
+const rolls=[
+  ['..hhha..','.haddda.','haahhadd','dadddaaa','.daaaad.','..gggg..'],
+  ['.hha.','haadd','dhhad','adadd','.ddd.','.ggg.'],
+  ['..hhaa.','.haaddd','hadhhaa','dahdadd','.daaadd','..gggg.'],
+  ['.hh.','haad','dhad','.dd.','.gg.'],
+];
+
+export function coiffure(b:PixelBuf,name:string,n:number,x:number,y:number,h:Ramp,
+  side:boolean,back:boolean,sway:number,layer:'front'|'back',covered:boolean){
   const cut=cuts[name]?.[n-1];
   if(!cut)return;
-  const [top,hem]=cut.split('/');
-  const sheen=mix(h.hi,'#e1ddff',.24);
-  const dyeTone=mix(h.base,['#ffce87','#7ee1ea','#e6bbff','#ff997b'][n-1],.58);
-  if(name==='bun'){
-    const u=x+[1,5,8,2][n-1];
-    b.stamp(['.hhaa.','haaaad','adaddd','.gggg.'],u,Math.max(1,y-1),{a:h.base,d:h.dd,h:sheen,g:dyeTone});
-  }
-  for(let i=0;i<14;i++){
-    const u=side?Math.min(13,i+2):back?13-i:i;
-    const edge=Number(top[u]);
-    const length=back?13-Math.floor(Math.abs(6-i)/4):side&&i>=7?i<10?9:13:Number(hem[u]);
-    for(let j=edge;j<=length;j++){
-      const cord=(u+Math.floor((length-j)/(n===3?2:4)))%5;
-      const col=j===length?h.dd:j===edge?h.lt:j===length-1||cord===0?h.dk:
-        j===edge+2&&cord<4&&i<10?sheen:cord===1?h.lt:h.base;
-      const dye=n===1&&u===4||n===2&&j>=length-1||n===3&&cord===2&&j<5||n===4&&u>7;
-      b.set(x+i,y+j,dye?mix(col,dyeTone,.74):col);
-    }
-  }
-  // Face-framing sections taper separately from the crown. The rear
-  // silhouette and gathering point follow the direction of the head.
-  const length:Record<string,number[]>={bob:[14,16,12,15],long:[20,18,21,19],
-    wavy:[15,19,17,14],curly:[11,14,12,16],pigtails:[18,15,12,20],ponytail:[17,20,14,19]};
-  const end=length[name]?.[n-1];
-  if(!end)return;
-  if(name==='bob'||name==='long'){
-    for(const sign of side?[1]:[-1,1]){
-      const u=x+(sign<0?-1:13);
-      b.rect(u,y+7,2,end-7,h.dk);
-      b.rect(u,y+end-2,2,1,n===2?dyeTone:h.lt);
-    }
-  }
+  const end=lengths[name]?.[n-1];
   const tied=name==='pigtails'||name==='ponytail';
-  for(const sign of side||name==='ponytail'?[1]:[-1,1]){
+  const paintLocks=end && (back ? layer==='front' : layer==='back');
+  if(layer==='back'&&!paintLocks)return;
+  const flowing=name==='wavy'||name==='curly';
+  const sheen=mix(h.hi,'#e1ddff',.24);
+  const tone=mix(h.base,['#ffce87','#7ee1ea','#e6bbff','#ff997b'][n-1],.58);
+  const shadow=mix(h.dd,'#17132c',.48);
+  const colors=[shadow,h.dk,h.base,h.lt,sheen];
+  const tips=colors.map(c=>mix(c,tone,.74));
+  const dyed=(u:number,j:number,length:number,cord:number)=>
+    n===1?u===4||u===5&&j<5:n===2?j>=length-1:n===3?cord===2&&j<6:u>7;
+
+  if(layer==='front'){
+    const [top,hem]=cut.split('/');
+    for(let i=0;i<14;i++){
+      const u=side?Math.min(13,i+2):back?13-i:i;
+      const edge=covered?5:side&&i>10?Number(top[i]):Number(top[u]);
+      const length=back?13-Math.floor(Math.abs(6-i)/4):side&&i>=7?i<10?9:13:Number(hem[u]);
+      for(let j=edge;j<=length;j++){
+        const cord=(u+Math.floor((length-j)/(n===3?2:4)))%5;
+        const shade=j===length?0:j===edge?3:j===length-1||cord===0?1:
+          j===edge+2&&cord<4&&i<10?4:cord===1?3:2;
+        b.set(x+i,y+j,(dyed(u,j,length,cord)?tips:colors)[shade]);
+      }
+    }
+    // A knot needs to sit above the crown, otherwise its band disappears.
+    if(name==='bun'&&!covered){
+      const roll=rolls[n-1];
+      const centers=n===4&&!side?[3,11]:[side?13:back?7:[5,7,9,7][n-1]];
+      for(const center of centers)b.stamp(roll,x+center-Math.floor(roll[0].length/2),
+        Math.max(1,y+(side?2:back?1:-1)),{a:h.base,d:shadow,h:sheen,g:tone});
+    }
+  }
+  if(!paintLocks)return;
+  if(!tied){
     for(let j=6;j<=end;j++){
-      const swing=(name==='wavy'||name==='curly')?Math.round(Math.sin(j*1.1)):0;
-      const curve=tied?2+(j>12&&bounce?1:0):0;
-      const u=x+(sign<0?0:13)+sign*(swing+curve);
-      const tip=end-j;
-      b.set(u,y+j,tip?h.base:h.dk);
-      if(tip>0)b.set(u+sign,y+j,h.dd);
-      if(tip>2)b.set(u-sign,y+j,j%5===1?sheen:h.lt);
-      if(tied&&j===7)b.rect(u-1,y+j,3,1,'#e5ac59');
+      const curl=flowing?Math.round(Math.sin((j-6)*(name==='curly'?1.5:.76))):0;
+      const drift=Math.round(sway*(j-6)/(end-6));
+      const inset=Math.max(0,8-j,end===j?2:j===end-1?1:0);
+      const left=(side?9:-1)+curl+drift+inset;
+      const right=14+(side?1:0)+(name==='curly'?-curl:curl)+drift-inset;
+      for(let i=left;i<=right;i++){
+        const u=i-left;
+        const strand=(u+Math.floor((j+curl)/4))%4;
+        const hem=end-(n===1?Math.floor(Math.abs(i-(side?12:7))/3):n===2?u%2:n===3?(u+2)%3:Math.floor(u/5));
+        if(j>hem)continue;
+        const shade=i===left||i===right||j===hem?0:j===hem-1||strand===0?1:
+          (j===9+u%2||flowing&&j===14)&&strand===2?4:strand===1?3:2;
+        b.set(x+i,y+j,(dyed(i,j,hem,strand)?tips:colors)[shade]);
+      }
+    }
+    return;
+  }
+  const single=name==='ponytail';
+  const roots=side?[12]:single?[back?7:n===2||n===4?1:12]:[1,12];
+  for(const root of roots){
+    const sign=root<7?-1:1;
+    const start=covered?7:[5,8,4,6][n-1];
+    for(let j=start;j<=end;j++){
+      const progress=(j-start)/(end-start);
+      const lift=Math.min(2,j-start);
+      const braid=n===4&&j>start+2&&j%4<2?-sign:0;
+      const bend=back&&single?0:sign*(lift-(progress>.76?1:0));
+      const u=x+root+bend+Math.round(sway*progress)+braid;
+      const width=j===end?0:j===start||j===end-1||n===4||progress>.72?1:2;
+      for(let k=-width;k<=width;k++){
+        const shade=k===width||j===end?0:k===-width?1:k===-1?3:2;
+        b.set(u+k,y+j,(dyed(root,j,end,k+2)?tips:colors)[shade]);
+      }
+      if(j===start+1||n===4&&j===end-2){
+        b.rect(u-width,y+j,width*2+1,1,'#c67a43');
+        b.set(u-1,y+j,'#ffe7a2');
+      }
     }
   }
 }
-
 // Draw from the nose outwards, mirrored for the two eyes. Brows and
 // lower lashes occupy different rows from the pupils and catchlights.
 const eyes:Record<string,string[]>={
