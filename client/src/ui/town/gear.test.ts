@@ -189,3 +189,23 @@ it('keeps front and rear construction separate for each studio garment and shoe'
     }
   }
 });
+
+it('reserves the pupil and speaking lip anchors through face and accessory changes',()=>{
+  const base=cityAppearance(42,{parts:{hairStyle:'buzz',accessory:'none',facialHair:'none',eyeStyle:'round_2',skinDetail:'none'}});
+  for(const dir of ['down','left','right'] as const){
+    const sample=(appearance:typeof base)=>{
+      const {buf}=renderCharacter({appearance,dir,pose:'talk',frame:0});
+      const anchors=dir==='down'?[[9,11],[14,11],[11,14],[12,14]]:dir==='left'?[[8,11],[7,14]]:[[15,11],[16,14]];
+      return anchors.flatMap(([x,y])=>Array.from(buf.data.slice(4*(y*buf.w+x),4*(y*buf.w+x+1))));
+    };
+    const baseline=sample(base);
+    for(const key of ['skinDetail','facialHair','accessory'] as const){
+      for(const value of editorOptions(base)[key]){
+        if(value==='sunglasses')continue;
+        // Novelty hats lift the whole rig by one pixel to keep the crown in frame.
+        const reference=key==='accessory'&&/^cap_(9|1\d)$/.test(value)?sample({...base,hairStyle:'short_1'}):baseline;
+        expect(sample({...base,[key]:value}),dir+' '+value).toEqual(reference);
+      }
+    }
+  }
+});

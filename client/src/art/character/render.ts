@@ -804,6 +804,51 @@ const toppers=[
   ['..y.y.y..','..yyyyy..','..iiiii..','.iwhhaai.','.ihhaaai.','iaaaaaaai'],
   ['.ooooooo.','.yyyyyyy.','..yryry..','..yyryy..','...yyy...','....y....'],
 ] as const;
+// Device shells attach to the band. Pendants hang from the earlobe.
+// Their highlights stay on the fittings and never touch a lens or pupil.
+const cups=[
+  ['.mm.','hham','haad','maad','.dd.'],
+  ['.gg.','mhhd','hada','mggd','.dd.'],
+  ['.ma.','ahhm','hddm','ahhm','.dd.'],
+  ['hham','hggd','mgad','maad','mggd'],
+  ['.hm.','hamd','hagD','mamd','.dd.'],
+  ['h..h','ahha','mgad','mgad','.dd.'],
+  ['.gg.','hham','mgmd','hham','.dd.'],
+  ['.mm.','hggd','ghhg','maad','.gg.'],
+];
+const pendants=[
+  ['.g.','.h.','.a.','.d.'],['.g.','hah','.d.'],
+  ['.h.','g.g','g.g','.g.'],['.g.','.a.','hah','dad','.d.'],
+  ['.h.','ghg','a.a'],['.g.','.a.','ghg','.g.','.d.'],
+  ['.g.','hah','.d.','a.a','.h.'],['.h.','hah','aga','dad','.g.'],
+];
+function earwear(dc:Dc,n:number){
+  const {b,p,r,a}=dc;
+  const x=HX+r.lean,y=HY+r.ub+r.hd,side=r.view==='side';
+  const it=p.item;
+  const pal={a:it.base,h:it.hi,m:it.dk,d:it.dd,g:'#ffce73',D:dc.spark?'#fff6ca':it.lt};
+  if(a.accessory==='headphones'){
+    if(side){
+      b.stamp(['.hham','hamm.','ma...'],x+6,y+2,pal);
+      b.rect(x+7,y+4,2,5,it.dk);
+      b.rect(x+7,y+4,1,4,it.lt);
+    }else{
+      b.stamp(['...hhhaaaaa...','..ammmmmmmmd..','.am........md.'],x,y+1,pal);
+      for(const u of [x+1,x+12])b.rect(u,y+4,1,5,it.dk);
+    }
+    for(const u of side?[7]:[-2,12]){
+      b.stamp(cups[n-1],x+u,y+8,pal);
+      if(n===5||n===8)b.set(x+u+1,y+10,pal.D);
+    }
+  }else{
+    for(const u of side?[9]:[0,13]){
+      const pendant=pendants[n-1];
+      b.stamp(pendant,x+u-1,y+12,pal);
+      if(dc.spark&&pendant.length>3)b.set(x+u,y+12,'#fff7dd');
+    }
+  }
+}
+
 function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
   const {a,b,p,r,design}=dc;
   const side=r.view==='side', back=r.view==='up';
@@ -816,18 +861,22 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
   }
   if(part==='head'){
     const n=finish(design.accessory), it=p.item;
+    if(back&&a.accessory==='cap'){
+      b.stamp(['.mmmmmm.','aaagaaaa'],x+3,y+5,{m:it.dk,a:it.base,g:'#ffce73'});
+      if(n<9)return;
+    }
     if(n>=9 && toppers[n-9]){
-      const u=x+(side?1:3),v=Math.max(1,y-(dc.spark?1:0));
-      b.rect(u+1,v+6,7,1,it.dd);
+      const u=x+(side?1:3),v=Math.max(1,y);
+      if(!back)b.rect(u+1,v+6,7,1,it.dd);
       b.stamp(toppers[n-9],u,v,{i:'#221c37',y:'#ffda56',r:'#ff6359',o:'#c77839',g:'#60da7d',w:'#fff8df',h:it.hi,a:it.base});
       b.set(u+(dc.spark?10:-2),v+2,glint);
       if(dc.spark)b.set(u+10,v+3,it.lt);
       return;
     }
     if(n>=5){
-      const hat=a.accessory==='cap'||a.accessory==='beanie';
+      const hat=!back&&(a.accessory==='cap'||a.accessory==='beanie');
       const motif=[['.h.','hah','.d.'],['hhh','.d.','a.a'],['h.h','aaa','d.d'],['..h','.a.','d..']][n-5];
-      if(hat)b.stamp(motif,x+5,y+3,{a:it.base,h:it.hi,d:it.dk});
+      if(hat)b.stamp(motif,x+(side?2:5),y+3,{a:it.base,h:it.hi,d:it.dk});
     }
     if(a.accessory==='glasses' || a.accessory==='sunglasses'){
       if(!back)for(const i of side?[1]:[2,11]){
@@ -850,24 +899,6 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
         b.stamp(crown[n-1],x+mid,y,{h:it.hi,a:it.base,d:it.dk,g:'#ffc865'});
         if(a.accessory==='cap')b.rect(x+(side?-2:1),y+7,side?6:12,1,n%2?it.dd:p.acc.base);
         else for(let j=1;j<14;j+=2)b.set(x+j,y+5,it.dd);
-      }
-    } else if(a.accessory==='headphones' || a.accessory==='earrings'){
-      for(const i of side?[8]:[0,13]){
-        if(!n)continue;
-        if(a.accessory==='headphones'){
-          const u=x+i+(i===0?-2:0);
-          b.rect(u,y+8,3,5,it.dd);
-          b.rect(u,y+9,3,3,it.base);
-          b.rect(u+1,y+8,1,4,n%2?it.lt:p.acc.hi);
-          if(n===2||n===6)b.rect(u,y+6,2,3,it.dk);
-        }else{
-          b.set(x+i,y+12,it.hi);
-        }
-        if(n){
-          const jewel=[['.h.','.a.','.g.'],['.h.','hah','.d.'],['ggg','g.g','ggg'],['hah','aha','.a.'],
-            ['h.h','aaa','d.d'],['.h.','ggg','.g.'],['ghg','.a.','d.d'],['hgh','aga','hgh']];
-          b.stamp(jewel[n-1],x+i+(side?0:i===0?-2:0),y+(a.accessory==='earrings'?12:9),{h:it.hi,a:it.base,d:it.dd,g:'#ffce73'});
-        }
       }
     }
     return;
@@ -924,6 +955,11 @@ function drawAccessory(dc: Dc): void {
   const put = (cx: number, cy: number, col: string) => b.set(ox + cx, oy + cy, col);
   const it = p.item;
   const v = r.view;
+  const edition=finish(dc.design.accessory);
+  if(edition&&(a.accessory==='earrings'||a.accessory==='headphones')){
+    earwear(dc,edition);
+    return;
+  }
   switch (a.accessory) {
     case 'glasses': {
       // Open lenses leave both iris pixels visible, even with a pale dye.

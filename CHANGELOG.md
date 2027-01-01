@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Novos contornos para sardas, maquiagem e barbas de perfil. Fones e brincos ganham desenhos próprios e os olhos mantêm a cor escolhida.
 - Roupas e calçados agora mostram gola, costuras, bolsos, biqueiras e calcanhares conforme a direção e a postura do personagem.
 - Os cortes do editor mantêm o comprimento de costas e sob bonés e gorros. Cachos, tranças e rabos de cavalo acompanham as passadas.
 - As sobrancelhas mantêm o estilo ao piscar. Os reflexos ficam nas armações e os óculos de sol têm lentes e hastes em todas as direções.

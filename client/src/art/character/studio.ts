@@ -109,57 +109,52 @@ export function coiffure(b:PixelBuf,name:string,n:number,x:number,y:number,h:Ram
     }
   }
 }
-// Draw from the nose outwards, mirrored for the two eyes. Brows and
-// lower lashes occupy different rows from the pupils and catchlights.
+// Fixed iris and pupil anchors leave space for the lid and the reflected
+// sky. Read from the nose towards the temple, mirrored on the other eye.
 const eyes:Record<string,string[]>={
-  soft:['.bb.','..dd','whi.','.ic.'],
-  sharp:['...b','bdd.','widh','.c..'],
-  round:['.bb.','.dd.','whid','wicd'],
-  sleepy:['bb..','....','dddb','.ic.'],
-  bold:['bbb.','dddd','whid','.cid'],
+  soft:['..bd','hdw.','.ic.'],
+  sharp:['.bdd','hdc.','.i..'],
+  round:['.dd.','hdwd','wic.'],
+  sleepy:['....','dddb','.ic.'],
+  bold:['dddd','hdcd','.iid'],
 };
 const brows=['.bb.','..bb','bbb.','b..b','.bbb','bb..','b.b.','bbbb'];
+// Edition-specific outer lashes and lower lid. A dot leaves the underlying
+// shape intact. Neither line repaints the selected iris or pupil.
+const lashes=[
+  ['....','....','....'],['...d','....','..b.'],
+  ['h...','....','c...'],['...b','...d','...b'],
+  ['....','..h.','..w.'],['...d','..c.','...c'],
+  ['w...','..c.','h...'],['...b','..c.','...d'],
+];
 export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:number,iris:string,hair:Ramp,skin:Ramp,state: "open"|"closed"|"happy"|"half",profile:boolean){
   const rows=eyes[name];
   if(!rows)return;
   const light=mix(iris,['#fcdd9e','#b3ffa6','#aeceff','#fbace1','#7dfbe7','#fea264','#cb92ff','#a2ec5c'][n-1],.23);
-  const palette:Record<string,string>={b:hair.dk,d:mix(iris,'#100e28',.76),i:iris,c:light,h:'#fffaf3',w:mix(skin.lt,'#f1e7db',.54)};
-  // Start with bare skin so open spaces in a lash pattern stay open.
-  for(let j=0;j<4;j++){
-    if(j>=1)for(let i=0;i<4;i++)b.set(x+dir*(i-1),y+j-2,skin.base);
-    // The brow stays attached to the face while the eyelid moves.
-    const row=j===0?brows[n-1]:state==='open'?rows[j]:'....';
-    for(let i=0;i<4;i++){
-      const ch=row[i];
-      if(ch!=='.')b.set(x+dir*(i-1),y+j-2,palette[ch]);
+  const ink=mix(iris,'#100e28',.8);
+  const palette:Record<string,string>={b:mix(hair.dk,skin.dd,.32),d:ink,i:iris,c:light,h:'#fffaf3',w:mix(skin.lt,'#f1e7db',.54)};
+  for(let i=0;i<4;i++){
+    const u=x+dir*(i-1);
+    if(brows[n-1][i]==='b')b.set(u,y-2,palette.b);
+    for(let j=0;j<3;j++){
+      const overlay=lashes[n-1][j][i];
+      const key=overlay==='.'?rows[j][i]:overlay;
+      b.set(u,y+j-1,state==='open'&&key!=='.'?palette[key]:skin.base);
     }
   }
-  if(state!=='open'){
-    const ink=mix(hair.dd,'#211929',.72);
-    const outer=x+dir;
-    if(state==='half'){
-      b.rect(x-1,y,3,1,ink);
-      b.set(x,y+1,iris);
-    }else{
-      b.set(x-dir,y+1,ink);
-      b.set(x,y+(state==='happy'?0:1),ink);
-      b.set(outer,y+1,ink);
-    }
-    if(name==='bold'||name==='sharp')b.set(outer+dir,y,ink);
+  if(state==='open'){
+    if(!profile&&(name==='sharp'||name==='bold'))b.set(x+dir*3,y-1,ink);
     return;
   }
-  if(!profile&&(name==='sharp'||name==='bold'))b.set(x+dir*3,y-1,palette.d);
-  if(name==='round')b.set(x+dir,y+1,light);
-  if(name==='soft')b.set(x+dir*2,y+1,skin.lt);
-  if(n===2||n===6)b.set(x+2*dir,y-1,palette.d);
-  if(n===3||n===7)b.set(x-dir,y+1,light);
-  if(n===4||n===8)b.set(x+2*dir,y+1,hair.dk);
-  if(n>4)b.set(x+dir,y,light);
-  if(name!=='sleepy'){
-    b.set(x,y,palette.d);
-    b.set(x-dir,y,palette.h);
+  if(state==='half'){
+    b.rect(x-1,y,3,1,ink);
     b.set(x,y+1,iris);
+  }else{
+    b.set(x-dir,y+1,ink);
+    b.set(x,y+(state==='happy'?0:1),ink);
+    b.set(x+dir,y+1,ink);
   }
+  if(name==='bold'||name==='sharp')b.set(x+2*dir,y,ink);
 }
 
 // One light pass per cached pose, never a readback from the city canvas.
