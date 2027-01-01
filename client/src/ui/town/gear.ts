@@ -227,7 +227,7 @@ export function gearBag(scope:string) {
     persist();
     return true;
   }
-  function show(look:Look,quiet:boolean,use:()=>void,onChange?:()=>void,plume?:boolean){
+  function show(look:Look,quiet:boolean,onChange?:()=>void,plume?:boolean){
       if(document.querySelector('dialog.gear-bag[open]'))return;
       const dlg=h('dialog',{class:'town-character gear-bag',attrs:{'aria-label':tr('Mochila')}});
       const spells=spellNames();
@@ -355,16 +355,14 @@ export function gearBag(scope:string) {
       dye.oninput=()=>{state.dyes[state.index]=dye.value;refresh(true)};
       hex.oninput=()=>{if(/^#[a-f0-9]{6}$/i.test(hex.value)){state.dyes[state.index]=hex.value;refresh(true)}};
       hex.onblur=()=>refresh(false);
-      const close=h('button',{type:'button',class:'ui-btn',text:tr('Fechar')});
+      const close=h('button',{type:'button',class:'ui-btn ui-btn--primary',text:tr('Fechar')});
       close.onclick=()=>dlg.close();
-      const play=h('button',{type:'button',class:'ui-btn ui-btn--primary',text:tr('Usar')});
-      play.onclick=()=>{dlg.close();use()};
       dlg.append(h('section',{class:'ui-char'},h('div',{class:'gear-head'},h('div',{},h('strong',{text:tr('Mochila')}),summary),preview),
         h('div',{class:'studio-color'},status,dye,hex),h('div',{class:'gear-scroll'},h('p',{text:tr('B abre a mochila. Use 1–4 para equipar um conjunto.')}),slots,
         h('h3',{text:tr('Companheiros')}),pets,
         h('div',{class:'gear-filter'},filter,search),empty,grid,
-        h('p',{text:tr('Use Ctrl direito ou clique com o botão direito para agir.')})),
-        h('div',{class:'ui-char__actions'},play,close)));
+        h('p',{text:tr('Clique com o botão direito para usar o item equipado.')})),
+        h('div',{class:'ui-char__actions'},close)));
       dlg.onclose=()=>{cancelAnimationFrame(frame);dlg.remove()};
       dlg.onkeydown=e=>e.stopPropagation();
       refresh(false);document.body.append(dlg);dlg.showModal();

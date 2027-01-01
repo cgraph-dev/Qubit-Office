@@ -54,14 +54,14 @@ const frames=require('../client/src/assets/spells/frames.json');
     await page.waitForTimeout(1200);
     if(process.env.CITY_FRAMES)await bag.screenshot({path:process.env.CITY_FRAMES+'/bag.png'});
     await bag.locator('.ui-btn--primary').click();
-    await check(frames.at(-1).name,'world');
+    assert(!Object.keys(await page.evaluate(()=>window.casts.world??{})).some(k=>k.includes('/healing-bloom-')));
     await page.keyboard.press('Escape');
     await editor.waitFor({state:'detached'});
     await page.waitForTimeout(1200);
     await page.evaluate(()=>window.casts.world={});
     await pin.evaluate(el=>{
       const r=el.getBoundingClientRect();
-      el.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:r.right+24,clientY:r.bottom}));
+      el.dispatchEvent(new MouseEvent('contextmenu',{button:2,bubbles:true,cancelable:true,clientX:r.right+24,clientY:r.bottom}));
     });
     await check(frames.at(-1).name,'world');
     await page.emulateMedia({reducedMotion:'reduce'});
@@ -76,6 +76,6 @@ const frames=require('../client/src/assets/spells/frames.json');
     assert.equal(await preview.evaluate(el=>el.toDataURL()),snapshot);
     if(process.env.CITY_FRAMES)await preview.screenshot({path:process.env.CITY_FRAMES+'/still.png'});
     assert.deepEqual(errors,[]);
-    console.log('24 animated spell previews, bag Use, map right-click and reduced-motion preview passed.');
+    console.log('24 animated spell previews, non-casting bag close, map right-click and reduced-motion preview passed.');
   }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

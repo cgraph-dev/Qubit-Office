@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Apenas o clique direito usa o item equipado. Fechar a mochila ou pressionar Ctrl direito não dispara o item. Entrar em um prédio encerra o efeito anterior. Os atalhos de conjuntos também funcionam na fileira numérica de teclados AZERTY.
 - As armas acompanham a mão durante o movimento. Os feitiços ganharam efeitos próprios de impacto e a mochila exibe uma prévia estática com movimento reduzido.
 - A mochila agora permite filtrar itens, buscar feitiços e experimentar seis novos companheiros. A fênix desbloqueada também acompanha você nos interiores.
 - Os dez companheiros ganharam movimentos próprios e contornam os pés ao mudar de lado. No QG, os itens acompanham o personagem atrás dos móveis.

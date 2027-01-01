@@ -1,4 +1,4 @@
-import { actionKey, gearKey } from '../../world/actionKey';
+import { gearKey } from '../../world/actionKey';
 import type { CityActions } from '../../world/api';
 import { tears } from '../../art/town/gesture';
 import {ribbonWhip,swingPoint} from '../../art/town/gesture';
@@ -34,7 +34,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
   let targets:readonly Feet[]=[];
   let painted:Feet|undefined;
   let swing:{from:Feet;x:number;y:number;at:number;hit:boolean}|undefined;
-  function cast(aim?:Feet){
+  function cast(aim:Feet){
     if(!appearance||pos<0)return;
     const at=performance.now();
     if(swing && at-swing.at<1000*(actions?.duration??.54))return;
@@ -42,17 +42,16 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
     let best:Feet|undefined,distance=Infinity;
     for(const t of targets){
       const reach=Math.hypot(t.x-origin.x,t.y-origin.y);
-      const d=aim?Math.hypot(t.x-aim.x,t.y-aim.y-14):reach;
-      if(reach<=48 && (!aim||d<=16) && d<distance){best=t;distance=d}
+      const d=Math.hypot(t.x-aim.x,t.y-aim.y-14);
+      if(reach<=48 && d<=16 && d<distance){best=t;distance=d}
     }
-    const point=aim??{x:origin.x+(dir==='left'?-40:dir==='right'?40:0),y:origin.y-16+(dir==='up'?-40:dir==='down'?40:0)};
-    swing={from:origin,...(best??swingPoint(origin,point,1)),hit:!!best,at};
+    swing={from:origin,...(best??swingPoint(origin,aim,1)),hit:!!best,at};
     actions?.play(swing.x-origin.x,swing.y-origin.y);
   }
   stage.addEventListener('contextmenu',e=>{
     e.preventDefault();
     const rect=stage.getBoundingClientRect();
-    if(!appearance || !rect.width || !rect.height) return;
+    if(e.button!==2 || !appearance || !rect.width || !rect.height) return;
     e.stopPropagation();
     stage.focus({preventScroll:true});
     const scale=getComputedStyle(stage).objectFit==='contain'?Math.min(rect.width/stage.width,rect.height/stage.height):0;
@@ -74,11 +73,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
     stage.dataset.feet = String(pos);
   }
   stage.addEventListener('keydown', (e) => {
-    if(actionKey(e,()=>cast()))return;
-    const equipped=actions;
-    if(equipped && gearKey(e,slot=>equipped.gear(slot,reduced.checked,()=>{
-      if(actions===equipped)cast();
-    })))return;
+    if(actions && gearKey(e,slot=>actions!.gear(slot,reduced.checked)))return;
     const delta = directions[e.key.length === 1 ? e.key.toLowerCase() : e.key];
     if (!delta || e.ctrlKey || e.metaKey || e.altKey || !appearance) return;
     e.preventDefault();
@@ -89,7 +84,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
   return {
     clear() { positions.clear(); },
     reset() {
-      swing=undefined;
+      actions=undefined;painted=undefined;targets=[];swing=undefined;
       key = '';
       appearance = undefined;
       route.length = 0;

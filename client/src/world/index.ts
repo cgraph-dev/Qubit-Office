@@ -1,5 +1,5 @@
 import { actionTarget, paintedFeet } from './actionTarget';
-import { actionKey, gearKey } from './actionKey';
+import { gearKey } from './actionKey';
 import type { CityActions } from './api';
 
 import {actionAt} from './layout/venueActions';
@@ -664,22 +664,20 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   };
 
   // Shift + right-click keeps room renaming accessible during a visit.
-  function cast(id?:string,aim?:{x:number;y:number}){
+  function cast(id:string|undefined,aim:{x:number;y:number}){
     const actor=sim.visitor;
     if(!actor||sim.visitorBusy||playback||covered||suspended)return;
     const start=performance.now();
     if(snap && start-snap.start<1000*(actions?.duration??.65))return;
     const origin=paintedFeet(renderer.heads.get(VISITOR_ID));
     if(!origin)return;
-    const hit=actionTarget(origin,sim.chars.values(),renderer.heads,aim?{id}:undefined);
+    const hit=actionTarget(origin,sim.chars.values(),renderer.heads,{id});
     if(hit){
       const {call,reply}=reaction(sim.chars.get(hit.id)?.info,snapTurn++);
       if(call)actor.showBubble('💬',call,1400,sim.now);
       snap={origin,...hit,start,reply,answered:false};
     }else{
-      const dx=actor.dir==='left'?-40:actor.dir==='right'?40:0;
-      const dy=actor.dir==='up'?-40:actor.dir==='down'?40:0;
-      const point=swingPoint(origin,aim??{x:origin.x+dx,y:origin.y+dy-16},1);
+      const point=swingPoint(origin,aim,1);
       snap={origin,point,start,reply:'',answered:true};
     }
     lastInputAt=start;
@@ -691,13 +689,12 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     const equipped=actions;
     if(!equipped||!sim.visitor||covered||suspended||playback)return;
     canvas.focus({preventScroll:true});
-    equipped.gear(-1,reducedMotion(),()=>{if(actions===equipped)cast()});
+    equipped.gear(-1,reducedMotion());
   }
   const onAction=(e:KeyboardEvent)=>{
     if(!actions || !sim.visitor || covered || suspended || playback)return;
     const equipped=actions;
-    const use=()=>{if(actions===equipped)cast()};
-    if(!actionKey(e,use))gearKey(e,slot=>equipped.gear(slot,reducedMotion(),use));
+    gearKey(e,slot=>equipped.gear(slot,reducedMotion()));
   };
   canvas.addEventListener('keydown',onAction);
   const onContextMenu = (e: MouseEvent) => {
@@ -708,7 +705,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     const sy = e.clientY - r.top;
     const hit = pick(sx, sy);
     const label = overlay.roomLabelAt(sx,sy);
-    if(!playback && !e.shiftKey && sim.visitor && (actions || o.venue || hit?.type==='agent')){
+    if(e.button===2 && !playback && !e.shiftKey && sim.visitor && (actions || o.venue || hit?.type==='agent')){
       e.preventDefault();e.stopPropagation();
       cast(hit?.type==='agent'?hit.id:undefined,camera.screenToWorld(sx,sy));
       return;
@@ -919,6 +916,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       openGear,
       setVisitor: (me) => {
         if (!visitMode) return;
+        if(actions!==me?.actions)snap=undefined;
         actions=me?.actions;
         frameArrival=!!actions;
         if(memory) {

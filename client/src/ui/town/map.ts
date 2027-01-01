@@ -1,4 +1,4 @@
-import { actionKey, gearKey } from '../../world/actionKey';
+import { gearKey } from '../../world/actionKey';
 import { cityActions } from './cityActions';
 import { contactTime, spellCue, spellSeconds } from '../../audio/spells';
 import { cityAppearance as appearanceFromSeed } from './cityAppearance';
@@ -1403,7 +1403,7 @@ export function cityMap(
     return active;
   }
   function showBag(){
-    bag().show(visitor.look,quiet.checked,castNearby,()=>{dirty=true},inventory?.plume());
+    bag().show(visitor.look,quiet.checked,()=>{dirty=true},inventory?.plume());
   }
   const visitor = visitorEditor(map, me.seed, gearButton(showBag));
   function locateVisitor(id: string, track = ctx.world.getOptions().followSelected) {
@@ -1564,7 +1564,7 @@ export function cityMap(
       e.stopPropagation();
       return;
     }
-    if (map.hidden || moved || tools.contains(e.target as Node)) return;
+    if (e.button!==2 || map.hidden || moved || tools.contains(e.target as Node)) return;
     const rect = world.getBoundingClientRect();
     const click = { x: (e.clientX-rect.left)/scale, y: (e.clientY-rect.top)/groundY };
     castAt(click,!!(e.target as Element).closest('[data-place]'));
@@ -1749,23 +1749,13 @@ export function cityMap(
     },
     true,
   );
-  function castNearby(){
-      let aim={x:origin.x+(me.dir==='left'?-40:me.dir==='right'?40:0),
-        y:origin.y+((me.dir==='up'?-40:me.dir==='down'?40:0)-16)/pitch};
-      let radius=48;
-      for(const point of visible.values()){
-        const distance=Math.hypot(point.x-origin.x,point.y-origin.y);
-        if(distance<=radius){radius=distance;aim={x:point.x,y:point.y-15/pitch}}
-      }
-      castAt(aim);
-  }
   const key = (e: KeyboardEvent) => {
-    if(!map.hidden && (actionKey(e,castNearby)||gearKey(e,slot=>{
+    if(!map.hidden && gearKey(e,slot=>{
       if(slot<0)showBag();
       else if(!bag().recall(slot))return false;
       dirty=true;
       return true;
-    })))return;
+    }))return;
     if (map.hidden || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey ||
         (e.target instanceof Element && (tools.contains(e.target) ||
           e.target.closest('input, textarea, select, [contenteditable=true]')))) return;
@@ -2325,7 +2315,13 @@ export function cityMap(
     }
     frame = requestAnimationFrame(render);
     // Continue the model behind a building, but never render a hidden city.
-    if (map.hidden) previewUntil = gestureUntil = 0;
+    if (map.hidden) {
+      previewUntil = gestureUntil = 0;
+      if(gesture){
+        gesture=undefined;
+        delete map.dataset.gesture;
+      }
+    }
     const wall = performance.now();
     const moving = previewUntil > wall;
     const settling = gestureUntil > 0 && gestureUntil <= wall;

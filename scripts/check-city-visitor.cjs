@@ -89,6 +89,11 @@ const assert = require('node:assert/strict');
     await bag.waitFor({state:'detached'});
     await p.keyboard.press('1');
     await p.keyboard.press('ControlRight');
+    assert.equal(await p.locator('.town-map[data-gesture]').count(),0);
+    await pin.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      el.dispatchEvent(new MouseEvent('contextmenu',{button:2,bubbles:true,cancelable:true,clientX:r.right+24,clientY:r.bottom}));
+    });
     await p.locator('.town-map[data-gesture=gear]').waitFor();
     const room = p.locator('canvas.town-native');
     for (const venue of ['hotel', 'hall','hotel','tower']) {
@@ -97,6 +102,7 @@ const assert = require('node:assert/strict');
       await p.locator('button[data-place='+venue+']').evaluate(el=>el.click());
       const surface=venue==='tower'?p.locator('#world'):room;
       await surface.waitFor();
+      await p.locator('.town-map[data-gesture]').waitFor({state:'detached'});
       await p.waitForFunction(()=>document.activeElement?.matches('canvas.town-native,#world'));
       assert(await surface.evaluate(el => document.activeElement === el));
       await p.waitForFunction(() => window.lastRin !== null);
@@ -115,20 +121,21 @@ const assert = require('node:assert/strict');
         await bag.locator('[data-load="1"]').click();
         await p.evaluate(()=>{window.expectedSpell='healing-bloom-';window.effect=false});
         await bag.locator('.ui-btn--primary').click();
-        await p.waitForFunction(()=>window.effect);
+        await p.waitForTimeout(300);
+        assert.equal(await p.evaluate(()=>window.effect),false);
         assert(await surface.evaluate(el=>document.activeElement===el));
         await p.keyboard.press('1');
         await p.evaluate(()=>window.expectedSpell='earth-spike-');
         await p.waitForTimeout(1200);
       }
-      for(const ctrl of [true,false]){
-        await p.evaluate(()=>window.effect=false);
-        if(ctrl)await p.keyboard.press('ControlRight');
-        else await surface.click({button:'right',position:venue==='tower'?{x:670,y:380}:{x:120,y:110}});
-        await p.waitForFunction(()=>window.effect);
-        if(ctrl && process.env.CITY_FRAMES)await p.screenshot({path:process.env.CITY_FRAMES+'/'+venue+'.png'});
-        await p.waitForTimeout(1200);
-      }
+      await p.evaluate(()=>window.effect=false);
+      await p.keyboard.press('ControlRight');
+      await p.waitForTimeout(350);
+      assert.equal(await p.evaluate(()=>window.effect),false);
+      await surface.click({button:'right',position:venue==='tower'?{x:670,y:380}:{x:120,y:110}});
+      await p.waitForFunction(()=>window.effect);
+      if(process.env.CITY_FRAMES)await p.screenshot({path:process.env.CITY_FRAMES+'/'+venue+'.png'});
+      await p.waitForTimeout(1200);
       if(venue==='tower'){
         const start=await p.evaluate(()=>window.qubitOffice.world.debug.sim.visitor.x);
         await p.keyboard.down('d');

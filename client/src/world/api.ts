@@ -64,7 +64,7 @@ export interface SoundCue {
 }
 
 export interface CityActions {
-  gear(slot:number,quiet:boolean,use:()=>void):boolean;
+  gear(slot:number,quiet:boolean):boolean;
   duration:number;
   readonly magic:boolean;
   play(dx:number,dy:number):void;

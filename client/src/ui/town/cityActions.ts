@@ -10,8 +10,8 @@ export function cityActions(bag:ReturnType<typeof gearBag>,look:ReturnType<typeo
   let cast=item, dx=0, dy=0;
   const refresh=()=>{item=bag.selected()};
   return {
-    gear(slot,quiet,use){
-      if(slot<0)bag.show(look,quiet,use,refresh,plume);
+    gear(slot,quiet){
+      if(slot<0)bag.show(look,quiet,refresh,plume);
       else if(bag.recall(slot))refresh();
       else return false;
       return true;
