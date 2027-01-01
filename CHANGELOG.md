@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O mapa reaproveita o texto das etiquetas dos agentes para evitar recalcular o estilo da página a cada quadro.
 - O editor reúne novas peças, cores HEX e prévia em movimento. A mochila guarda equipamentos e efeitos visuais locais.
 - O mapa externo busca 60 quadros por segundo e ajusta a resolução sob carga sem desligar as animações.
 - O carregamento calcula a vegetação em etapas, reaproveita o cenário do leste e captura o reflexo da serra uma só vez.

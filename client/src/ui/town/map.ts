@@ -2260,18 +2260,40 @@ export function cityMap(
     closures=next;
     dirty=true;
   },true);
-  const captionWidths = new Map<string, number>();
+  // Setting font on the live canvas after positioning agent pins forces a
+  // document style flush. Measure and rasterize on detached surfaces instead.
+  const metrics = document.createElement('canvas').getContext('2d')!;
+  const labels = new Map<string, HTMLCanvasElement>();
   const homeGates=new Map<number,{x:number;y:number;id:string}>();
   if(!classic)for(const gate of localAddresses){
     for(const u of [gate.x-7,gate.x+7])for(const v of [gate.y-2,gate.y+12])
       homeGates.set(Math.floor(u/32)+Math.floor(v/32)*1024,gate);
   }
   const captionFont = 'bold 11px system-ui';
+  const captionWidths = new Map<string, number>();
+  function labelText(text: string, width: number, speaking: boolean) {
+    const key = Number(speaking) + text;
+    let tile = labels.get(key);
+    if (!tile) {
+      tile = document.createElement('canvas');
+      tile.width = Math.ceil(width * 2);
+      tile.height = 32;
+      const ink = tile.getContext('2d')!;
+      ink.scale(2,2);
+      ink.font = captionFont;
+      ink.textAlign = 'center';
+      ink.fillStyle = speaking ? '#ffda88' : '#9dffe5';
+      ink.fillText(text, width/2, 11, width-14);
+      if (labels.size >= 256) labels.delete(labels.keys().next().value!);
+      labels.set(key,tile);
+    }
+    return tile;
+  }
   function captionWidth(text: string) {
     const cached = captionWidths.get(text);
     if (cached !== undefined) return cached;
-    c.font = captionFont;
-    const width = Math.min(160, c.measureText(text).width + 16);
+    metrics.font = captionFont;
+    const width = Math.min(160, metrics.measureText(text).width + 16);
     if (captionWidths.size >= 256) captionWidths.clear();
     captionWidths.set(text, width);
     return width;
@@ -3765,8 +3787,7 @@ export function cityMap(
     const captions = layoutCaptions(pendingCaptions, exclusions, ox, oy, scale * labelScale, viewWidth, viewHeight);
     c.save();
     c.scale(labelScale, labelScale / pitch);
-    c.font = captionFont;
-    c.textAlign = 'center';
+    c.imageSmoothingEnabled = true;
     for (const box of captions) {
       c.globalAlpha = box.alpha;
       const left = box.x-box.width/2;
@@ -3790,7 +3811,8 @@ export function cityMap(
       }
       c.fillStyle=box.speaking?'#ffda88':'#9dffe5';
       c.fillRect(left+4,box.y+5,3,5);
-      c.fillText(box.text,box.x+3,box.y+11,box.width-14);
+      const label = labelText(box.text,box.width,!!box.speaking);
+      c.drawImage(label,left+3,box.y,label.width/2,16);
     }
     c.restore();
     dialogue.paint(captions, scale * labelScale, exclusions);
