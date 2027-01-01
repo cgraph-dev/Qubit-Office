@@ -1,3 +1,4 @@
+import { contactTime, spellVoices } from './spells';
 import {winterBar} from './winter';
 const winterBars = new WeakMap<AudioContext,number>();
 import { parkBar, parkVocal } from './park';
@@ -60,6 +61,31 @@ export function playVoice(ac: AudioContext, dest: AudioNode, kind: SoundKind, t:
   }
   // Keep the notification mix stable and lift quieter environmental voices.
   const g = o.gain * (kind === 'chime' || kind === 'pop' ? 1 : 1.65);
+  if (kind.startsWith('spell-')) {
+    const index = Number(kind.slice(6))-1;
+    const voice = spellVoices[index];
+    if (!voice) return;
+    const [rise, hit, filter, tail] = voice;
+    const impact = t + contactTime;
+    const gun = index>=12 && index<16;
+    tone(ac,out,'triangle',gun ? rise*2 : rise*.4,t,.055*g,.018,.24,gun ? rise*.3 : rise);
+    tone(ac,out,'sine',hit,impact,.115*g,.004,tail,hit*(hit>500 ? .97 : .55));
+    tone(ac,out,'triangle',hit*1.72,impact+.025,.042*g,.003,tail*.56,hit*1.14);
+    if (o.noise) {
+      const hiss=ac.createBufferSource(), band=ac.createBiquadFilter(), level=ac.createGain();
+      hiss.buffer=o.noise;
+      hiss.loop=true;
+      band.type='bandpass';
+      band.frequency.setValueAtTime(filter*.45,t);
+      band.frequency.exponentialRampToValueAtTime(filter,impact);
+      band.frequency.exponentialRampToValueAtTime(filter*.23,impact+tail);
+      env(level,impact-.06,.24*g,.06,tail*.85);
+      hiss.connect(band).connect(level).connect(out);
+      hiss.start(impact-.06);
+      hiss.stop(impact+tail);
+    }
+    return;
+  }
   switch (kind) {
     case 'room-coast':
       tone(ac,out,'sine',554,t,.055*g,.018,.4,659);
