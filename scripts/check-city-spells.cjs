@@ -26,6 +26,17 @@ const frames=require('../client/src/assets/spells/frames.json');
     const editor=page.locator('dialog.town-character:not(.gear-bag)');
     const tabs=editor.locator('.studio-tabs button');
     await tabs.nth(1).click();
+    const pages=editor.locator('.studio-pages button');
+    await pages.last().click();
+    const tile=editor.locator('.studio-grid button:enabled').first();
+    const choice=await tile.getAttribute('title');
+    await tile.click();
+    assert.equal(await editor.locator('option:checked').innerText(),choice);
+    for(const [width,height] of [[390,844],[844,390],[1440,940]]){
+      await page.setViewportSize({width,height});
+      assert(await editor.evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.getBoundingClientRect().height<=innerHeight));
+      if(process.env.CITY_FRAMES)await editor.screenshot({path:process.env.CITY_FRAMES+'/studio-'+width+'.png'});
+    }
     await editor.locator('select[data-key=hairStyle]').selectOption('short');
     await tabs.nth(7).click();
     const hats=new Set();

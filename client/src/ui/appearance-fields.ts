@@ -34,7 +34,9 @@ export class AppearanceFields {
     this.paint();
   }
 
+  readonly controls=h('div',{class:'studio-controls'});
   private section = 1;
+  private refreshGallery?: () => void;
   private direction = 0;
   private animation?: number;
 
@@ -72,11 +74,12 @@ export class AppearanceFields {
         } else this.drawPreview(this.draft,frame);
       },120);
     };
-    const controls=h('div',{class:'studio-controls'},
+    this.controls.replaceChildren(
       h('button',{type:'button',text:'↶',title:tr('Girar à esquerda'),on:{click:()=>rotate(-1)}}),
       h('button',{type:'button',text:'▶ '+tr('Caminhar'),on:{click:walk}}),
       h('button',{type:'button',text:'↷',title:tr('Girar à direita'),on:{click:()=>rotate(1)}}));
-    this.groups.replaceChildren(controls,tabs,
+    this.refreshGallery=undefined;
+    this.groups.replaceChildren(...(this.controls.parentElement && this.controls.parentElement!==this.groups ? [] : [this.controls]),tabs,
       h('fieldset',{class:'ui-char__group'},h('legend',{text:active.title}),
         ...active.rows.filter(r=>rowVisible(r,a) && (!this.world || PART_KEYS.some(k=>k===r.key))).map(r=>this.row(active.title,r,a,options[r.key]))));
     if(focusKey)this.groups.querySelector<HTMLElement>(
@@ -100,6 +103,7 @@ export class AppearanceFields {
       }
       select.onchange=()=>this.pick(r.key,select.value);
       field.append(select);
+      if(!this.world && this.preview.getContext('2d'))field.append(this.gallery(r.key,select));
       return field;
     }
     const extra = r.key==='skin'
@@ -125,6 +129,7 @@ export class AppearanceFields {
         b.tabIndex=palette[i]===color||(!i&&!palette.includes(color))?0:-1;
       });
       this.drawPreview(this.draft);
+      this.refreshGallery?.();
       this.onChange(this.draft);
     };
     picker.oninput=()=>update(hex.value=picker.value);
@@ -132,6 +137,47 @@ export class AppearanceFields {
     hex.onblur=()=>{hex.value=picker.value};
     field.append(h('div',{class:'studio-color'},picker,hex),list);
     return field;
+  }
+
+  // The select remains the source of labels, conflicts and selection.
+  // Only render one page, even for the full accessory catalogue.
+  private gallery(key:PartKey,select:HTMLSelectElement){
+    const size=8;
+    const options=Array.from(select.options);
+    const pages=Math.ceil(options.length/size);
+    let page=Math.max(0,Math.floor(select.selectedIndex/size));
+    const grid=h('div',{class:'studio-grid'});
+    const count=h('span',{attrs:{'aria-live':'polite'}});
+    const prev=h('button',{type:'button',text:'‹',attrs:{'aria-label':tr('Anterior')}});
+    const next=h('button',{type:'button',text:'›',attrs:{'aria-label':tr('Próximo')}});
+    const view=h('div',{class:'studio-gallery'},grid,h('div',{class:'studio-pages'},prev,count,next));
+    const draw=()=>{
+      const a=this.draft;
+      if(!a)return;
+      count.textContent=(page+1)+' / '+pages;
+      const start=page*size;
+      grid.replaceChildren(...options.slice(start,start+size).map(option=>{
+        const canvas=h('canvas',{attrs:{'aria-hidden':'true'}});
+        const sprite=characterSprite({appearance:{...a,[key]:option.value},dir:'down',pose:'stand',frame:0});
+        const [y,height]=key==='shoeStyle'?[24,10]:key==='bottomStyle'?[20,14]:key==='topStyle'?[13,15]:[0,18];
+        canvas.width=24;canvas.height=18;
+        const ctx=canvas.getContext('2d');
+        if(ctx)ctx.drawImage(sprite.canvas,0,y,24,height,0,Math.floor((18-height)/2),24,height);
+        const tile=h('button',{type:'button',title:option.text,attrs:{'aria-pressed':String(option.selected)}},
+          canvas,h('span',{text:styleLabel(key,option.value)}));
+        tile.disabled=option.disabled;
+        tile.onclick=()=>{
+          this.pick(key,option.value);
+          this.groups.querySelector<HTMLElement>('.studio-grid [aria-pressed=true]')?.focus({preventScroll:true});
+        };
+        return tile;
+      }));
+    };
+    prev.onclick=()=>{page=(page+pages-1)%pages;draw()};
+    next.onclick=()=>{page=(page+1)%pages;draw()};
+    this.refreshGallery=draw;
+    draw();
+    return view;
   }
 
   /** Setas mudam a escolha dentro da linha (padrão de radiogroup), pulando opções desabilitadas. */

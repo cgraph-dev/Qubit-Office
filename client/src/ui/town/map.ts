@@ -1410,7 +1410,7 @@ export function cityMap(
     return active;
   }
   function showBag(){
-    bag().show(visitor.look,quiet.checked,()=>{dirty=true},inventory?.plume());
+    bag().show(visitor.previewLook,quiet.checked,()=>{dirty=true},inventory?.plume());
   }
   const visitor = visitorEditor(map, me.seed, gearButton(showBag));
   function locateVisitor(id: string, track = ctx.world.getOptions().followSelected) {

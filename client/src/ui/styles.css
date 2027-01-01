@@ -12178,3 +12178,39 @@ dialog.gear-bag .ui-char__actions {align-items:center;justify-content:space-betw
   dialog.gear-bag .ui-char__actions {position:sticky;bottom:-8px;background:#231d36;padding:8px;z-index:1}
   .gear-shortcuts,.gear-items,.gear-companions {padding:7px}
 }
+
+/* Character studio. Keep the model visible while paging through the wardrobe. */
+dialog.character-studio {width:min(810px,96vw);max-width:96vw}
+.character-studio .ui-char {display:grid;grid-template-columns:220px minmax(0,1fr);align-items:start;gap:12px;padding:14px}
+.character-studio .ui-char>strong {grid-column:1/-1;margin:0}
+.character-studio .ui-char__top {display:grid;gap:12px;min-width:0;background:linear-gradient(145deg,#2c3457,#19162e 70%);padding:12px;position:sticky;top:0}
+.studio-stage {display:grid;justify-items:center;gap:10px;min-width:0}
+.character-studio .ui-char__preview {width:100%;image-rendering:pixelated;background:radial-gradient(ellipse 42% 6% at 50% 91%,#65dcc857,transparent),radial-gradient(ellipse,#366380,#15152e 76%)}
+.character-studio .ui-char__head {align-items:stretch}
+.character-studio .ui-char__name {height:36px;border-radius:5px}
+.character-studio .ui-char__groups {margin:0}
+.character-studio .studio-tabs {grid-template-columns:repeat(4,minmax(0,1fr))}
+.character-studio .studio-tabs button {padding:8px 3px;overflow-wrap:anywhere;height:100%}
+.character-studio .ui-char__actions {grid-column:1/-1;border-top:1px solid #554f77;padding:10px 0 0;margin:0;position:sticky;bottom:0;background:#231d36}
+.character-studio .ui-char__actions button:last-child {margin-left:auto}
+.studio-gallery {grid-column:1/-1;min-width:0}
+.studio-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.studio-grid button,.studio-pages button {padding:4px 2px;background:linear-gradient(150deg,#352f50,#24213e);border:1px solid #574e76;border-radius:6px;color:#f6eeff;cursor:pointer;font:500 11px/1.2 system-ui}
+.studio-grid button {display:grid;justify-items:center;align-content:start;min-width:0;gap:3px;position:relative}
+.studio-grid button:disabled {opacity:.45;cursor:not-allowed}
+.studio-grid canvas {image-rendering:pixelated;width:min(72px,100%);height:auto}
+.studio-grid span {max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.studio-grid button[aria-pressed=true] {border-color:#a1fff1;background:linear-gradient(#26505e,#21334b);color:#d4fffc;box-shadow:inset 0 -3px #389895}
+.studio-grid button[aria-pressed=true]::after {content:'✓';position:absolute;right:4px;top:3px;color:#94ffea}
+.studio-grid button:enabled:hover,.studio-pages button:hover {border-color:#ffcd79}
+.studio-pages {display:flex;gap:10px;align-items:center;justify-content:center;margin-top:6px;font-size:12px;color:#c6bddc}
+.studio-pages button {width:42px;padding:2px;font-size:18px}
+@media(max-width:680px) {
+  .character-studio .ui-char {display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:8px}
+  .character-studio .ui-char__top {grid-template-columns:minmax(0,2fr) minmax(0,3fr);padding:7px;position:static}
+  .character-studio .ui-char__preview {width:88px}
+  .character-studio .studio-controls {gap:3px}
+  .character-studio .studio-controls button {padding:5px}
+  .character-studio .studio-tabs button {font-size:12px}
+  .character-studio .ui-char__actions {padding-bottom:6px}
+}

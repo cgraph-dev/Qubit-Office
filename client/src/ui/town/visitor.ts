@@ -56,9 +56,11 @@ export function visitorEditor(map: HTMLElement, seed: number, bag?:HTMLButtonEle
     pin.setAttribute('aria-label', pin.title);
   }
   label();
+  let studio:AppearanceFields|undefined;
   pin.onclick = () => {
     const fields = new AppearanceFields();
-    fields.set({ ...look });
+    studio=fields;
+
     const input = h('input', {
       class: 'ui-char__name',
       type: 'text',
@@ -87,7 +89,7 @@ export function visitorEditor(map: HTMLElement, seed: number, bag?:HTMLButtonEle
     };
     const editor = h(
       'dialog',
-      { class: 'town-character', attrs: { 'aria-label': title } },
+      { class: 'town-character character-studio', attrs: { 'aria-label': title } },
       h(
         'section',
         { class: 'ui-char' },
@@ -95,7 +97,7 @@ export function visitorEditor(map: HTMLElement, seed: number, bag?:HTMLButtonEle
         h(
           'div',
           { class: 'ui-char__top' },
-          fields.preview,
+          h('div',{class:'studio-stage'},fields.preview,fields.controls),
           h(
             'div',
             { class: 'ui-char__head' },
@@ -120,7 +122,8 @@ export function visitorEditor(map: HTMLElement, seed: number, bag?:HTMLButtonEle
       event.stopPropagation();
       if (event.key === 'Enter' && event.target === input) save();
     };
-    editor.onclose = () => editor.remove();
+    editor.onclose = () => {studio=undefined;editor.remove()};
+    fields.set({ ...look });
     document.body.append(editor);
     editor.showModal();
   };
@@ -129,6 +132,7 @@ export function visitorEditor(map: HTMLElement, seed: number, bag?:HTMLButtonEle
     identity() {
       return { name: name || tr('Visitante'), look: look.look, parts: localParts() };
     },
+    get previewLook() {return studio?.value ?? look},
     get look() {
       return look;
     },
