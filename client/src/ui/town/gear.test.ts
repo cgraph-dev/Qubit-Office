@@ -84,3 +84,14 @@ it('restores a complete quick set independently of current dyes and drops invali
   expect(readGear(JSON.stringify(state)).slots[0]).toEqual(saved);
   expect(readGear('{"index":2}').slots).toEqual([null,null,null,null]);
 });
+
+it('retains the selected footwear, waist trim and sleeves when seated',()=>{
+  const base=cityAppearance(42,{parts:{hairStyle:'short',accessory:'none',topStyle:'jacket_1',bottomStyle:'pants_1',shoeStyle:'boot_1'}});
+  for(const dir of ['down','left','right'] as const)for(const frame of [0,3]){
+    const sample=(appearance:typeof base)=>renderCharacter({appearance,dir,pose:'sit',frame}).buf.data.join(',');
+    const dressed=sample(base);
+    expect(sample({...base,shoeStyle:'runner_4'})).not.toBe(dressed);
+    expect(sample({...base,bottomStyle:'pants_3'})).not.toBe(dressed);
+    expect(sample({...base,topStyle:'jacket_3'})).not.toBe(dressed);
+  }
+});

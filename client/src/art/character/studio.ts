@@ -261,3 +261,35 @@ export function shoeProfile(b:PixelBuf,kind:string,n:number,x:number,y:number,wi
   }
   if(n>4)b.set(at(width-1),y-1,trim);
 }
+
+// Two-pixel fabric strips run along the posed shoulder-to-wrist path.
+// The same pattern is sampled at the seam in the flat gallery piece.
+const sleeves=[
+  ['ad','ha','bd','bd','ad'], ['bd','ha','bd','ha','bd'],
+  ['gg','bd','dd','ga','dd'], ['ah','da','ah','da','ah'],
+  ['ha','aa','ab','ab','da'], ['gd','bd','gd','bd','ga'],
+  ['hd','ah','aa','bd','dd'], ['aa','dd','ha','dd','aa'],
+];
+export function sleeveStitch(b:PixelBuf,n:number,index:number,len:number,x:number,y:number,cloth:Ramp,accent:Ramp){
+  if(!n||index>=len)return;
+  const row=sleeves[n-1][Math.round(index*4/Math.max(1,len-1))];
+  const pal={a:accent.base,h:accent.lt,d:cloth.dd,g:'#ffcf73',b:cloth.base};
+  b.stamp([row],x,y,pal);
+}
+
+// Fold the design over a seated knee rather than repainting standing legs.
+export function lapArt(b:PixelBuf,kind:string,n:number,x:number,y:number,p:Ramp,a:Ramp,side:boolean){
+  if(!n)return;
+  const pal={d:p.dd,h:p.hi,g:'#ffcf76',a:a.base};
+  const width=side?5:8;
+  b.stamp([trims[n-1].slice(0,width)],x+(side?0:1),y,pal);
+  if(kind==='skirt'){
+    b.rect(x-1,y+1,width+2,1,p.dk);
+    for(let i=0;i<width;i+=2)b.set(x+i,y+1,n%2?p.lt:a.lt);
+  }else if(kind==='shorts'){
+    for(const i of side?[0]:[0,5])b.rect(x+i,y+1,3,1,n%2?p.hi:a.lt);
+  }else{
+    b.set(x,y+1,p.lt);b.set(x+width-1,y+1,n%2?p.dd:a.base);
+  }
+  if(n===3||n===6||n===9)b.set(x+1,y+1,pal.g);
+}

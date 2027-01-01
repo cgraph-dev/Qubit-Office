@@ -1,7 +1,7 @@
 // Renderização procedural dos personagens chibi (puro: desenha num PixelBuf).
 // Folha de 24x34 px com âncora (12, 31) no centro dos pés. Em pé: cabelo a partir de y≈5,
 // cabeça y 7–17, tronco 18–23, calça 24–28, sapatos 29–30. Sentado: tronco/cabeça 4px abaixo.
-import { coiffure, irisArt, modelLight, seams, waistDetail, shoeProfile, cheekArt, whiskerArt } from './studio';
+import { coiffure, irisArt, modelLight, seams, waistDetail, shoeProfile, sleeveStitch, lapArt, cheekArt, whiskerArt } from './studio';
 import { cut, finish } from '../../../../shared/appearance';
 import type { Appearance, CharacterFrameRequest, HeldItem, Pose } from '../api';
 import { luminance, mix, ramp, shade, type Ramp } from '../core/color';
@@ -576,7 +576,7 @@ function sulkRig(rig: Rig, view: HeadView, f: number): void {
     rig.armA = arm([12, 18], [12, 22]);
     return;
   }
-  rig.armA = arm([6, 18], [7, 22]);
+  rig.armA = f && view==='down'?arm([6,18],[5,20],[8,16]):arm([6, 18], [7, 22]);
   rig.armB = arm([16, 18], [15, 22]);
 }
 
@@ -890,7 +890,10 @@ function tailor(dc:Dc, part:'head'|'face'|'chest'|'waist') {
     return;
   }
   const n=finish(design.bottomStyle), u=side?9:8, v=24+r.ub, w=side?5:8;
-  if(r.seated)return;
+  if(r.seated){
+    lapArt(b,a.bottomStyle??'pants',n,side?8:u,side?v-1:v,p.bottom,p.acc,side);
+    return;
+  }
   b.set(u+1,v,p.bottom.hi);
   b.rect(u+w-2,v+1,1,2,p.bottom.dk);
   b.set(u+w-3,v+1,p.bottom.lt);
@@ -1074,6 +1077,7 @@ function drawArm(dc: Dc, a: Arm, sleeveCol: Ramp, sleeve: number, dim = 0, backS
       if (b.alpha(x + 2 + lean, y + dy) > 0) b.set(x + 2 + lean, y + dy, sep);
     }
   }
+  const finishId=finish(dc.design.topStyle);
   pts.forEach(([x, y], i) => {
     const last = i === pts.length - 1;
     const isSleeve = i < sleeve && !last;
@@ -1082,6 +1086,7 @@ function drawArm(dc: Dc, a: Arm, sleeveCol: Ramp, sleeve: number, dim = 0, backS
     b.set(x + 1 + lean, y + dy, c.dk);
     b.set(x + lean, y + 1 + dy, isSleeve && i === sleeve - 1 ? c.dk : c.base);
     b.set(x + 1 + lean, y + 1 + dy, c.dk);
+    if(isSleeve)sleeveStitch(b,finishId,i,Math.min(sleeve,pts.length-1),x+lean,y+dy,sl,p.acc);
   });
   const [hx, hy] = pts[pts.length - 1];
   b.set(hx + lean, hy + dy, sk.lt);
@@ -1110,6 +1115,15 @@ function footwear(dc:Dc,x:number,y:number,width:number,dim=false) {
   if(!n||!a.shoeStyle)return;
   const trim=mix(p.shoes.base,['#f9e3ae','#62e1b5','#aac5ff','#fa789c','#4ee5eb','#ff914e','#ce87ff','#bfef73'][n-1],dim ? .44 : .78);
   const right=dc.r.view!=='side'&&x>=12;
+  if(dc.r.seated){
+    const kind=cut(a.shoeStyle);
+    const toe=right?x+width-1:x;
+    b.set(toe,y,kind==='loafer'?'#ffcd79':trim);
+    b.set(x+1,y,n%2?p.shoes.hi:p.shoes.dk);
+    if(kind==='boot'||kind==='sneaker')b.set(toe,y-1,kind==='boot'?p.shoes.dk:trim);
+    if(kind==='skate'||kind==='runner')b.set(toe+(right?1:-1),y,kind==='skate'?p.shoes.base:trim);
+    return;
+  }
   shoeProfile(b,cut(a.shoeStyle),n,right?x:x-1,y,width+1,dim?ramp(p.shoes.dk,.08):p.shoes,trim,right);
 }
 
@@ -1151,6 +1165,8 @@ function drawLegs(dc: Dc, garmentOnly = false): void {
         b.rect(13, 30, 3, 1, sh.base);
         b.set(13, 30, sh.lt);
       }
+      footwear(dc,8,30,3);
+      footwear(dc,13,r.toeTap?29:30,3);
     } else {
       const y0 = 24 + r.ub;
       b.rect(8, y0, 8, 2, pants.base);
@@ -1221,6 +1237,7 @@ function drawLegsSide(dc: Dc, pants: Ramp, sh: Ramp, skinLeg: boolean): void {
       b.rect(5, 30, 4, 1, sh.base);
       b.set(5, 30, sh.lt);
     }
+    footwear(dc,5,r.toeTap?29:30,r.toeTap?2:4);
     return;
   }
   const top = 24 + r.ub;
@@ -1841,6 +1858,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
       const x=HX+r.lean+i,y=HY+r.ub+r.hd+12;
       b.rect(x,y,1,req.frame%2?3:1,'#61c5ed');
       b.set(x,y+(req.frame%2?2:0),'#e4faff');
+      if(req.frame%2&&i!==3)b.set(x+1,y+4,'#80e2ff');
     }
   }
   // Keep the hand-painted colours on tiny props and expressive mouths.
@@ -1869,6 +1887,7 @@ export function studioSample(design:Appearance,key:string){
       b.rect(x,y+1,2,len,p.top.base);
       b.rect(x,y+len,2,1,p.acc.lt);
       b.set(x,y+1,p.top.hi);
+      for(let j=0;j<len;j++)sleeveStitch(b,finish(design.topStyle),j,len,x,y+j+1,p.top,p.acc);
     }
   }else if(key==='shoeStyle'){
     for(const x of [7,13]){
