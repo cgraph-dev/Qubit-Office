@@ -111,7 +111,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   const roomMenuCbs = new Set<(roomId: string, at: { x: number; y: number }) => void>();
   let cues = new SoundCues(sim, camera);
   let selection: Selection = null;
-  let snap: {id?:string; point?:{x:number;y:number}; start:number; reply:string; answered:boolean} | undefined;
+  let snap: {origin:{x:number;y:number};id?:string; point:{x:number;y:number}; start:number; reply:string; answered:boolean} | undefined;
   let snapTurn = 0;
   let actions:CityActions|undefined;
   let frameArrival=false;
@@ -554,20 +554,25 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
         }
         if (snap) {
           const actor = sim.visitor;
-          const other = snap.id ? sim.chars.get(snap.id) : snap.point;
+          // Range was validated on input. Walking away must not erase a hit
+          // mid-animation or drag a spell along behind a moving agent.
+          const origin=snap.origin;
+          const other=snap.point;
           const age = (performance.now()-snap.start)/1000;
-          if (!actor || !other || playback || age >= 2 || (snap.id && !renderer.heads.get(snap.id)?.visible) ||
-              Math.hypot(actor.x-other.x,actor.y-other.y)>49) snap = undefined;
+          if (!actor || !other || playback || age >= 2 || (snap.id && !sim.chars.has(snap.id))) snap = undefined;
           else {
-            const pos = camera.worldToScreen(actor.x,actor.y);
+            const pos = camera.worldToScreen(origin.x,origin.y);
             const z = camera.zoom;
             view.save();
             view.setTransform(z*viewDpr,0,0,z*viewDpr,pos.x*viewDpr,pos.y*viewDpr);
-            const target = {x:other.x-actor.x,y:other.y-actor.y};
+            const target = {x:other.x-origin.x,y:other.y-origin.y};
             const quiet = reducedMotion();
             if(actions)actions.draw(view,target.x,target.y,age,quiet);
             else ribbonWhip(view,{x:0,y:0},target,1,age,quiet);
-            if (snap.id && !quiet && age>.18) tears(view,target,1,age);
+            if (snap.id && !quiet && age>.18 && renderer.heads.get(snap.id)?.visible){
+              const receiver=sim.chars.get(snap.id)!;
+              tears(view,{x:receiver.x-origin.x,y:receiver.y-origin.y},1,age);
+            }
             view.restore();
             if (snap.id && !snap.answered && age>.4) {
               sim.chars.get(snap.id)?.showBubble('💬',snap.reply,1900,sim.now);
@@ -670,15 +675,16 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       const d=Math.hypot(actor.x-other.x,actor.y-other.y);
       if(d<=distance){target=other;distance=d}
     }
+    const origin={x:actor.x,y:actor.y};
     if(target){
       const {call,reply}=reaction(target.info,snapTurn++);
       if(call)actor.showBubble('💬',call,1400,sim.now);
-      snap={id:target.id,start,reply,answered:false};
+      snap={origin,point:{x:target.x,y:target.y},id:target.id,start,reply,answered:false};
     }else{
       const dx=actor.dir==='left'?-40:actor.dir==='right'?40:0;
       const dy=actor.dir==='up'?-40:actor.dir==='down'?40:0;
       const point=swingPoint(actor,aim??{x:actor.x+dx,y:actor.y+dy-16},1);
-      snap={point,start,reply:'',answered:true};
+      snap={origin,point,start,reply:'',answered:true};
     }
     lastInputAt=start;
     if(actions)actions.play();
