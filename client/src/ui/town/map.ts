@@ -1397,7 +1397,7 @@ export function cityMap(
   const demoEnabled = () => !classic && (ctx.store.mock || !!ctx.store.liveSnapshot?.meta.demo);
   const bag = gearBag(demoEnabled, () => {
     const point={x:origin.x+40,y:origin.y};
-    gesture={start:performance.now(),point,facade:false,call:'',reply:'',...bag.selected()};
+    gesture={start:performance.now(),from:{...origin},point,facade:false,call:'',reply:'',...bag.selected()};
     dirty=true;
     ctx.citySound?.(spellCue(gesture.index));
   }, () => quiet.checked);
@@ -1551,7 +1551,7 @@ export function cityMap(
   // Hit-test only sprites drawn on the last visible frame. A session at its
   // desk, in a vehicle or recalled for work is never an interaction target.
   let replyIndex=0;
-  let gesture: { index:number; color:string; id?: string; start: number; point:{x:number;y:number}; facade:boolean; call:string; reply:string } | undefined;
+  let gesture: { index:number; color:string; id?: string; start: number; from:{x:number;y:number}; point:{x:number;y:number}; facade:boolean; call:string; reply:string } | undefined;
   const visible = new Map<string, {x: number; y: number}>();
   let origin = { x: me.x, y: me.y };
   map.addEventListener('contextmenu', (e) => {
@@ -1572,10 +1572,10 @@ export function cityMap(
     const start=performance.now();
     if (gesture && start-gesture.start<(gesture.index ? spellSeconds*1000 : 560)) return;
     const response = reaction(id ? ctx.agent(id) : undefined,replyIndex++);
-    const point=swingPoint(origin,click,pitch);
+    const point=id ? {...visible.get(id)!} : swingPoint(origin,click,pitch);
     const facade=!id && building &&
       Math.hypot(point.x-click.x,(point.y-click.y)*pitch-16)<1;
-    gesture = { id, start, point,facade,...response,...bag.selected() };
+    gesture = { id, start, from:{...origin},point,facade,...response,...bag.selected() };
     dirty=true;
     map.dataset.gesture = gesture.index ? 'gear' : 'whip';
     ctx.citySound?.(spellCue(gesture.index));
@@ -3608,7 +3608,7 @@ export function cityMap(
           }
         }
         if (p !== me && !p.inside) paintStoryCargo(c, x, y, stories.cargo(id), delivery === 1 && !received, p.dir, p.walk, clock);
-        if (p === me && !ride && !gesture && !resting && !trip && !p.inside && !outing) {
+        if (p === me && !ride && (!gesture || beat>=(gesture.index?spellSeconds:.54)) && !resting && !trip && !p.inside && !outing) {
           const item=bag.selected();
           if(item.index){
             c.save();
@@ -3779,13 +3779,13 @@ export function cityMap(
     if (gesture) {
       const target = gesture.id ? visible.get(gesture.id) : gesture.point;
       const age = (now - gesture.start) / 1000;
-      if (!target || age >= (gesture.id ? 2.2 : gesture.index ? spellSeconds : .54)) {
+      if (age >= (gesture.id ? 2.2 : gesture.index ? spellSeconds : .54)) {
         gesture = undefined;
         delete map.dataset.gesture;
       } else {
-        gearEffect(c,gesture.index,gesture.color,origin,target,pitch,age,quiet.checked);
-        if(!gesture.index && gesture.facade && !quiet.checked)facadeFlash(c,target,pitch,age);
-        if(gesture.id && age>(gesture.index ? .3 : .18)){
+        gearEffect(c,gesture.index,gesture.color,gesture.from,gesture.point,pitch,age,quiet.checked);
+        if(!gesture.index && gesture.facade && !quiet.checked)facadeFlash(c,gesture.point,pitch,age);
+        if(target && gesture.id && age>(gesture.index ? .3 : .18)){
           if(!gesture.index && !quiet.checked)tears(c,target,pitch,age);
           if (gesture.call && age < 1.15) dialogue.add(gesture.call,origin.x,origin.y-44/pitch,true,true,1,true);
           if (!gesture.call || age > .85) dialogue.add(gesture.reply,target.x,target.y-48/pitch,true,true,Math.min(1,(2.2-age)*4),true);

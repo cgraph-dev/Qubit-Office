@@ -301,6 +301,15 @@ describe('personagem do projeto (PUT/DELETE /api/agents/:id/character)', () => {
     expect((await agentOf()).custom).toBeUndefined();
   });
 
+  it('persiste as oito categorias ampliadas no personagem do projeto', async () => {
+    const parts = {
+      skinDetail:'star_8', eyeStyle:'round_8', hairStyle:'side_part_4', facialHair:'goatee_10',
+      topStyle:'jacket_8', bottomStyle:'pants_14', accessory:'glasses_8', shoeStyle:'runner_8',
+    };
+    expect((await put({name:'Rin',seed:42,parts})).status).toBe(200);
+    await vi.waitFor(async()=>expect((await agentOf()).parts).toEqual(parts));
+  });
+
   it('400 para nome, seed ou peças inválidos', async () => {
     for (const body of [
       { name: '', seed: 1, parts: {} },

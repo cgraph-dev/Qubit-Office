@@ -32,12 +32,13 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
   type Feet={x:number;y:number};
   let actions:CityActions|undefined;
   let targets:readonly Feet[]=[];
-  let swing:{x:number;y:number;at:number;hit:boolean}|undefined;
+  let painted:Feet|undefined;
+  let swing:{from:Feet;x:number;y:number;at:number;hit:boolean}|undefined;
   function cast(aim?:Feet){
     if(!appearance||pos<0)return;
     const at=performance.now();
     if(swing && at-swing.at<1000*(actions?.duration??.54))return;
-    const origin={x:pos%stride*4,y:Math.floor(pos/stride)*4};
+    const origin=painted??{x:pos%stride*4,y:Math.floor(pos/stride)*4};
     let best:Feet|undefined,distance=Infinity;
     for(const t of targets){
       const reach=Math.hypot(t.x-origin.x,t.y-origin.y);
@@ -45,7 +46,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
       if(reach<=48 && (!aim||d<=16) && d<distance){best=t;distance=d}
     }
     const point=aim??{x:origin.x+(dir==='left'?-40:dir==='right'?40:0),y:origin.y-16+(dir==='up'?-40:dir==='down'?40:0)};
-    swing={...(best??swingPoint(origin,point,1)),hit:!!best,at};
+    swing={from:origin,...(best??swingPoint(origin,point,1)),hit:!!best,at};
     actions?.play();
   }
   stage.addEventListener('contextmenu',e=>{
@@ -95,7 +96,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
     enter(place: string, identity: () => Identity, id = place, row?: Workroom, available?: Set<number>) {
       if (key === id) return;
       key = id;
-      swing=undefined;targets=[];
+      swing=undefined;targets=[];painted=undefined;moveAt=-Infinity;
       tiles = available ?? pavementFor(place, row);
       const saved = positions.get(id);
       pos = saved && tiles.has(saved.pos) ? saved.pos : closest(tiles, 192, stage.height - 10);
@@ -142,6 +143,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
       const x=fromX+(toX-fromX)*eased,y=fromY+(toY-fromY)*eased;
       c.save();
       c.imageSmoothingEnabled = false;
+      painted={x,y};
       contact(c, x, y);
       c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
       if(actions){
@@ -152,11 +154,11 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
         const age=(performance.now()-swing.at)/1000;
         if(age>(actions?.duration??.54)) swing=undefined;
         else if(actions){
-          c.save();c.translate(x,y);
-          actions.draw(c,swing.x-x,swing.y-y,age,reduced.checked);c.restore();
+          c.save();c.translate(swing.from.x,swing.from.y);
+          actions.draw(c,swing.x-swing.from.x,swing.y-swing.from.y,age,reduced.checked);c.restore();
           if(swing.hit&&!reduced.checked&&age>.2)tears(c,swing,1,age);
         }
-        else ribbonWhip(c,{x,y},swing,1,age,reduced.checked);
+        else ribbonWhip(c,swing.from,swing,1,age,reduced.checked);
       }
       c.fillStyle = '#192141';
       for (let i = 0; i < 6; i++) c.fillRect(x - 6 + i, y - 38 + i, 13 - 2 * i, 1);

@@ -1,3 +1,4 @@
+import { actionTarget, paintedFeet } from './actionTarget';
 import { actionKey } from './actionKey';
 import type { CityActions } from './api';
 
@@ -570,8 +571,8 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
             if(actions)actions.draw(view,target.x,target.y,age,quiet);
             else ribbonWhip(view,{x:0,y:0},target,1,age,quiet);
             if (snap.id && !quiet && age>.18 && renderer.heads.get(snap.id)?.visible){
-              const receiver=sim.chars.get(snap.id)!;
-              tears(view,{x:receiver.x-origin.x,y:receiver.y-origin.y},1,age);
+              const receiver=renderer.heads.get(snap.id)!;
+              tears(view,{x:receiver.x-origin.x,y:receiver.feetY-origin.y},1,age);
             }
             view.restore();
             if (snap.id && !snap.answered && age>.4) {
@@ -668,22 +669,17 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     if(!actor||sim.visitorBusy||playback||covered||suspended)return;
     const start=performance.now();
     if(snap && start-snap.start<1000*(actions?.duration??.65))return;
-    let distance=48;
-    let target:typeof actor|undefined;
-    for(const other of sim.chars.values()){
-      if(other.leaving || !renderer.heads.get(other.id)?.visible || (aim && other.id!==id))continue;
-      const d=Math.hypot(actor.x-other.x,actor.y-other.y);
-      if(d<=distance){target=other;distance=d}
-    }
-    const origin={x:actor.x,y:actor.y};
-    if(target){
-      const {call,reply}=reaction(target.info,snapTurn++);
+    const origin=paintedFeet(renderer.heads.get(VISITOR_ID));
+    if(!origin)return;
+    const hit=actionTarget(origin,sim.chars.values(),renderer.heads,aim?{id}:undefined);
+    if(hit){
+      const {call,reply}=reaction(sim.chars.get(hit.id)?.info,snapTurn++);
       if(call)actor.showBubble('💬',call,1400,sim.now);
-      snap={origin,point:{x:target.x,y:target.y},id:target.id,start,reply,answered:false};
+      snap={origin,...hit,start,reply,answered:false};
     }else{
       const dx=actor.dir==='left'?-40:actor.dir==='right'?40:0;
       const dy=actor.dir==='up'?-40:actor.dir==='down'?40:0;
-      const point=swingPoint(actor,aim??{x:actor.x+dx,y:actor.y+dy-16},1);
+      const point=swingPoint(origin,aim??{x:origin.x+dx,y:origin.y+dy-16},1);
       snap={origin,point,start,reply:'',answered:true};
     }
     lastInputAt=start;
