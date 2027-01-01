@@ -103,8 +103,15 @@ const assert = require('node:assert/strict');
       // Let the arrival lift release the visitor before testing lateral movement.
       await p.waitForTimeout(2000);
       if(venue==='tower'||venue==='hall'){
-        await p.keyboard.press('b');
+        const pouch=p.locator('.venue-pouch:visible');
+        assert.equal(await pouch.count(),1);
+        await pouch.click();
         await bag.waitFor();
+        await bag.locator('[data-gear="24"]').scrollIntoViewIfNeeded();
+        assert(await bag.evaluate(el=>{
+          const item=el.querySelector('[data-gear="24"]').getBoundingClientRect();
+          return item.bottom<=el.querySelector('.ui-char__actions').getBoundingClientRect().top;
+        }));
         await bag.locator('[data-load="1"]').click();
         await p.evaluate(()=>{window.expectedSpell='healing-bloom-';window.effect=false});
         await bag.locator('.ui-btn--primary').click();

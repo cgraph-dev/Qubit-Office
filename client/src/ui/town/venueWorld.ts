@@ -1,3 +1,4 @@
+import { tr } from '../../../../shared/i18n';
 import {VenueGathering, exchangeLines} from '../../world/sim/venueGathering';
 import {RoomRenamer} from '../roomrename';
 import {projectJobs} from './job-rooms';
@@ -252,7 +253,17 @@ export function venueWorld(
 
 // Bind to the focused room only. An open editor, a hidden tab or a new venue
 // must never inherit a held key from the previous room.
-export function venueKeys(canvas: HTMLCanvasElement, visit: Pick<VisitWorld,'setIntent'>) {
+export function venueKeys(canvas: HTMLCanvasElement, visit: Pick<VisitWorld,'setIntent'|'openGear'>) {
+  const pouch=document.createElement('button');
+  pouch.type='button';
+  pouch.className='venue-pouch';
+  pouch.setAttribute('aria-haspopup','dialog');
+  pouch.setAttribute('aria-keyshortcuts','B');
+  pouch.setAttribute('aria-label',tr('Mochila'));
+  pouch.title=tr('Mochila')+' (B)';
+  pouch.onclick=()=>visit.openGear?.();
+  if(canvas.id==='world')document.querySelector('.ui-topbar .ui-btn-town')?.after(pouch);
+  else canvas.parentElement?.append(pouch);
   const keys = new Set<string>();
   const axes = new Map([
     ['arrowup', 'w'], ['arrowdown', 's'], ['arrowleft', 'a'], ['arrowright', 'd'],
@@ -287,6 +298,7 @@ export function venueKeys(canvas: HTMLCanvasElement, visit: Pick<VisitWorld,'set
   document.addEventListener('visibilitychange', reset, opts);
   return () => {
     controller.abort();
+    pouch.remove();
     reset();
   };
 }

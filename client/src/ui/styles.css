@@ -12090,3 +12090,27 @@ dialog.town-character.gear-bag {width:min(670px,95vw)}
 .gear-sets button:disabled {color:#a397b9;cursor:default}
 .gear-sets button[aria-pressed=true] {background:#433555;color:#ffdb91}
 .gear-sets button:enabled:hover {border-color:#81e7d6}
+dialog.gear-bag .ui-char {display:flex;flex-direction:column;max-height:min(86dvh,920px);padding:12px}
+dialog.gear-bag .gear-scroll {min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:0 6px 6px 2px}
+dialog.gear-bag .ui-char__actions {position:static;flex:none;border-top:1px solid #554f77;margin:0;padding:9px 0 0}
+dialog.gear-bag .studio-color {padding-bottom:8px;border-bottom:1px solid #554f77}
+dialog.gear-bag .gear-preview {width:min(42%,132px,16dvh)}
+dialog.gear-bag .gear-grid {grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr))}
+dialog.gear-bag .gear-pets {grid-template-columns:repeat(auto-fit,minmax(min(78px,100%),1fr))}
+@media(max-height:500px){
+  dialog.gear-bag .ui-char {padding:6px;max-height:86dvh}
+  dialog.gear-bag .ui-char>strong {margin-bottom:0}
+  dialog.gear-bag .studio-color {padding-bottom:3px}
+}
+.ui-topbar .venue-pouch,.town .venue-world .venue-pouch {
+  flex:none;display:grid;place-items:center;box-sizing:border-box;width:36px;height:36px;cursor:pointer;
+  background:#281d3c;border:2px solid #d69a58;border-radius:6px;box-shadow:inset 0 -3px #100f22;padding:0
+}
+.venue-world .venue-pouch {position:absolute;right:8px;top:8px;z-index:2}
+.venue-pouch::before {
+  content:'';width:16px;height:15px;margin-top:3px;border:2px solid #ffc978;border-radius:4px;
+  background:linear-gradient(90deg,transparent 37%,#fff3af 37% 63%,transparent 63%) center/100% 4px no-repeat,
+    linear-gradient(#cf7951 45%,#54263f 45% 60%,#a65345 60%);
+  box-shadow:0 -6px 0 -4px #251831,0 -8px 0 -4px #ffc978
+}
+.venue-pouch:is(:hover,:focus-visible) {outline:2px solid #89fff3;outline-offset:1px}

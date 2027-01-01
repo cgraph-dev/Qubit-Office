@@ -72,7 +72,7 @@ export interface CityActions {
 }
 export interface WorldApi {
   enterCityVisitor?(person:NonNullable<Parameters<import('./index').VisitWorld['setVisitor']>[0]>,
-    bind:(canvas:HTMLCanvasElement, controller:Pick<import('./index').VisitWorld,'setIntent'>)=>()=>void):void;
+    bind:(canvas:HTMLCanvasElement, controller:Pick<import('./index').VisitWorld,'setIntent'|'openGear'>)=>()=>void):void;
   /** Seleciona (ou limpa) um agente/sala. `focus` move a câmera até ele. */
   select(sel: Selection, opts?: { focus?: boolean }): void;
   getSelection(): Selection;

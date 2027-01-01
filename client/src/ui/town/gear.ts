@@ -267,8 +267,8 @@ export function gearBag(scope:string) {
       const play=h('button',{type:'button',class:'ui-btn ui-btn--primary',text:tr('Usar')});
       play.onclick=()=>{dlg.close();use()};
       dlg.append(h('section',{class:'ui-char'},h('strong',{text:tr('Mochila')},preview),
-        h('div',{class:'studio-color'},status,dye,hex),h('p',{text:tr('B abre a mochila. Use 1–4 para equipar um conjunto.')}),slots,pets,grid,
-        h('p',{text:tr('Use Ctrl direito ou clique com o botão direito para agir.')}),
+        h('div',{class:'studio-color'},status,dye,hex),h('div',{class:'gear-scroll'},h('p',{text:tr('B abre a mochila. Use 1–4 para equipar um conjunto.')}),slots,pets,grid,
+        h('p',{text:tr('Use Ctrl direito ou clique com o botão direito para agir.')})),
         h('div',{class:'ui-char__actions'},play,close)));
       dlg.onclose=()=>{cancelAnimationFrame(frame);dlg.remove()};
       dlg.onkeydown=e=>e.stopPropagation();

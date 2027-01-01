@@ -36,6 +36,7 @@ const art: ArtModule = artModule;
 
 /** O que a cena Visita usa do mundo dela (createWorld com `visit: true`). */
 export interface VisitWorld {
+  openGear?():void;
   /** O meu personagem entra pelo elevador (null tira). */
   setVisitor(me: { name: string; look: 'f' | 'm'; parts?: AgentInfo['parts']; actions?: CityActions } | null): void;
   /** O teclado: para onde o visitante anda. */
@@ -687,6 +688,12 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     else soundCbs.forEach(cb=>cb({kind:'snap',gain:.75,pan:0}));
     wake();
   }
+  function openGear(){
+    const equipped=actions;
+    if(!equipped||!sim.visitor||covered||suspended||playback)return;
+    canvas.focus({preventScroll:true});
+    equipped.gear(-1,reducedMotion(),()=>{if(actions===equipped)cast()});
+  }
   const onAction=(e:KeyboardEvent)=>{
     if(!actions || !sim.visitor || covered || suspended || playback)return;
     const equipped=actions;
@@ -847,7 +854,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       leaveOffice();
       if(!sim.setVisitor(visitorInfo(person,Date.now()),Date.now()))return;
       actions=person.actions;
-      unbindOffice=bind(canvas,{setIntent(intent){sim.visitorIntent={...intent}}});
+      unbindOffice=bind(canvas,{openGear,setIntent(intent){sim.visitorIntent={...intent}}});
       canvas.tabIndex=0;
       canvas.focus({preventScroll:true});
       frameArrival=true;wake();
@@ -909,6 +916,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       return debug;
     },
     visit: {
+      openGear,
       setVisitor: (me) => {
         if (!visitMode) return;
         actions=me?.actions;
