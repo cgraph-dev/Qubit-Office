@@ -461,12 +461,16 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     if (playback) worldNow += dt * 1000;
     const now = playback ? worldNow : real;
     try {
-      const dpr = renderDpr(window.devicePixelRatio, !!options.powerSave, camera.zoom);
-      const devDpr = renderDpr(window.devicePixelRatio, false);
-      const viewportChanged=canvas.clientWidth!==camera.viewW||canvas.clientHeight!==camera.viewH;
-      if (viewportChanged || dpr !== camera.dpr || devDpr !== viewDpr) {
-        resize();
-        if(viewportChanged&&o.venue&&framed&&!userMoved&&!camera.follow)overview(false);
+      // A city overlay can invalidate layout on every pointer event. Defer
+      // measuring the office until its first visible frame, before drawing.
+      if (!covered) {
+        const dpr = renderDpr(window.devicePixelRatio, !!options.powerSave, camera.zoom);
+        const devDpr = renderDpr(window.devicePixelRatio, false);
+        const viewportChanged = canvas.clientWidth !== camera.viewW || canvas.clientHeight !== camera.viewH;
+        if (viewportChanged || dpr !== camera.dpr || devDpr !== viewDpr) {
+          resize();
+          if (viewportChanged && o.venue && framed && !userMoved && !camera.follow) overview(false);
+        }
       }
       // Bound movement and collision steps without drawing intermediate frames.
       // Keep time-lapse on its existing playback clock.

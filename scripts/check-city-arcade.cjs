@@ -12,6 +12,9 @@ for (const [path, hash] of Object.entries(pins)) {
   let source = readFileSync('client/public/assets/arcade/' + path, 'utf8');
   if (path === 'aura.js') {
     // Verify the exact local patch and still check the original upstream digest.
+    const mounted = 'for(let e of yo)e.cv.isConnected&&e.frame(ge)';
+    assert.equal(source.split(mounted).length - 1, 1);
+    source = source.replace(mounted, 'for(let e of yo)e.frame(ge)');
     const patched = 'y=(je-w.t0)/w.dur;if(y<0)continue;if(y>=1)';
     assert.equal(source.split(patched).length - 1, 4);
     source = source.replaceAll(patched, 'y=(je-w.t0)/w.dur;if(y>=1)');

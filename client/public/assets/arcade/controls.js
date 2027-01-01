@@ -1,6 +1,6 @@
 // One reusable upstream visual per interaction. Native fields own values, focus,
 // keyboard behavior and submission. No entered text is sent to the FX layer.
-import { AuraClash } from './aura.js';
+import { AuraClash } from './aura.js?v=2';
 import './button/button.js';
 import './select/select.js';
 
