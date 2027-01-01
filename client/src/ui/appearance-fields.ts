@@ -33,7 +33,10 @@ export class AppearanceFields {
   set(a: Appearance): void {
     this.draft = a;
     this.trying=undefined;
-    this.perform('stand');
+    if(this.animation!==undefined)window.clearInterval(this.animation);
+    this.animation=undefined;
+    this.pose='stand';
+    this.frame=0;
     this.paint();
   }
 
