@@ -2487,3 +2487,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### Skin detail orientation
 - 0bce5c2f fits 40 cheek patterns to the jaw and preserves the original facing direction when composing one-sided details. Compared scripts/traits-sheet.ts --cheeks and scripts/studio-sheet.ts outputs with 15419d26 in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioCheeks (before.png, after.png, after-editor.png). These are sprite sheets. Hair, facial hair and frames can naturally cover parts of a mark.
 - 109 focused checks passed including all 40 patterns in four directions and speech with glasses and a goatee. Type checks, staged build and scripts/check-outfit-pairs.ts passed (11,460 talk frames).
+
+### Character studio comparisons
+- 4741d97f adds Front, Left, Right and Detail to the local facial galleries in client/src/ui/appearance-fields.ts. Enabled portraits use the current outfit. Unavailable options retain an isolated preview. The full model keeps independent rotation.
+- 117 focused tests across five suites, type checks and staged client build passed. Local Chrome at 127.0.0.1:4747 showed no horizontal gallery overflow at 1280×840 or 390×844 across five facial categories. Verified changing views preserved the eye selection. Initial browser closed during the last screenshot. A fresh phone viewport run passed.
+- Browser captures in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/studioReadability include beforeeyes.png, aftereyes.png, afteracc.png, afterleft.png and mobile.png. No physical device or performance verdict.
