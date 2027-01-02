@@ -1314,3 +1314,29 @@ it('keeps both eyelids intact across all clear eyewear and facial hair combinati
     }
   }
 });
+
+it('keeps headphone shells visible under raised arms, nodding heads and paddle strokes',()=>{
+  const base=appearanceFromSeed(42,{parts:{hairStyle:'short',facialHair:'none'}});
+  for(const accessory of ACCESSORIES.filter(id=>id.startsWith('headphones'))){
+    for(const dir of ['down','up','left','right'] as const)for(const frame of [0,1]){
+      const mask=(pose:Pose)=>{
+        const draw=(accessoryColor:string)=>renderCharacter({
+          pose,dir,frame,appearance:{...base,accessory,accessoryColor},
+        }).buf;
+        const a=draw('#0077b4'),b=draw('#ff4023');
+        const pixels:number[]=[];
+        for(let i=0;i<a.data.length;i+=4){
+          // Exclude the derived silhouette outline.
+          if(Math.abs(a.data[i]-b.data[i])>145)pixels.push(i/4);
+        }
+        const first=pixels[0];
+        return pixels.map(i=>i-first).join(',');
+      };
+      const expected=mask('stand');
+      expect(expected).not.toBe('');
+      for(const pose of ['cheer','stretch','raise_hand','play','sleep'] as const){
+        expect(mask(pose),[accessory,dir,frame,pose].join('/')).toBe(expected);
+      }
+    }
+  }
+});
