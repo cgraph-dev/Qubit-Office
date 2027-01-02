@@ -344,6 +344,28 @@ describe('fonte alternativa (timelapse)', () => {
 describe('personagem do projeto (store)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it('keeps the previous browser look until a worker save succeeds and refreshes the avatar before SSE',async()=>{
+    const store=new OfficeStore();
+    const id='qubit:default:6';
+    const old={name:'mira',seed:42,parts:{accessory:'glasses_3'}};
+    const next={name:'mira',seed:12,parts:{accessory:'glasses_6' as const}};
+    const removeItem=vi.fn();
+    vi.stubGlobal('localStorage',{getItem:()=>JSON.stringify(old),removeItem});
+    const apply=(s:OfficeSnapshot)=>(store as unknown as {applySnapshot(s:OfficeSnapshot):void}).applySnapshot(s);
+    const roster=snap(1);
+    roster.agents=[{id,name:'mira',provider:'qubit',kind:'main',cityOverride:false,seed:5} as OfficeSnapshot['agents'][number]];
+    apply(roster);
+    expect(store.agent(id)).toMatchObject(old);
+    vi.stubGlobal('fetch',vi.fn().mockResolvedValueOnce(new Response('{}',{status:409})).mockResolvedValueOnce(new Response('{}')));
+    expect(await store.saveCharacter(id,next)).toBeTruthy();
+    expect(removeItem).not.toHaveBeenCalled();
+    expect(store.agent(id)).toMatchObject(old);
+    expect(await store.saveCharacter(id,next)).toBeUndefined();
+    expect(removeItem).toHaveBeenCalledWith('city-worker:'+id);
+    expect(store.agent(id)).toMatchObject({...next,cityOverride:true});
+    expect(roster.agents[0].seed).toBe(5);
+  });
+
   it('saveCharacter: PUT JSON na rota do agente; devolve undefined ou a mensagem de erro do servidor', async () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ error: 'Ana já está no escritório em api' }), { status: 409 }));
     vi.stubGlobal('fetch', fetchMock);

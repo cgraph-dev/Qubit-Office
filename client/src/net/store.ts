@@ -318,7 +318,7 @@ export class OfficeStore {
     return this.characterRequest(id, 'DELETE', {});
   }
 
-  private async characterRequest(id: string, method: 'PUT' | 'DELETE', body: object): Promise<string | undefined> {
+  private async characterRequest(id: string, method: 'PUT' | 'DELETE', body: {name:string;seed:number;parts:AppearanceParts} | Record<string,never>): Promise<string | undefined> {
     if (this.mock || this.replay) return tr('Editar o personagem só funciona com o escritório ao vivo.');
     const seat = this.agentIndex.get(id);
     if (seat && this.browserWorker(seat) && seat.cityOverride === undefined && this.sourceRoster && seat.status !== 'offline') {
@@ -345,7 +345,16 @@ export class OfficeStore {
       if(seat?.provider==='qubit'){
         this.browserLooks.delete(id);
         try { localStorage.removeItem('city-worker:'+id); } catch { /* Server has the authoritative edit. */ }
-        if(this.sourceRoster && !this.replay)this.setSnapshot(this.sourceRoster);
+        // A successful PUT can precede its SSE event. Keep the newly
+        // accepted look on screen instead of briefly restoring the old face.
+        const current=this.sourceRoster;
+        if(current && !this.replay){
+          if(method==='PUT' && typeof body.seed==='number'){
+            const agents=current.agents.map(a=>a.id===id ?
+              {...a,name:body.name,seed:body.seed,parts:body.parts,custom:true as const,cityOverride:true} : a);
+            this.setSnapshot({...current,agents});
+          }else this.setSnapshot(current);
+        }
       }
       return undefined;
     }
