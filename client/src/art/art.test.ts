@@ -1264,3 +1264,24 @@ it('keeps the full talking jaw unchanged under every frame and facial hair pairi
     }
   }
 });
+
+it('connects each moustache curl to the upper lip in every view',()=>{
+  const base=appearanceFromSeed(42,{parts:{hairStyle:'buzz',accessory:'glasses',skinDetail:'none'}});
+  for(const dir of ['down','left','right'] as const){
+    const draw=(facialHair:Appearance['facialHair'])=>renderCharacter({
+      appearance:{...base,facialHair},dir,pose:'talk',frame:0,seated:true,
+    }).buf.crop(5,19,14,4);
+    // A plain goatee leaves the top two rows bare but shares the lip shading.
+    const bare=draw('goatee_3');
+    for(const facialHair of FACIAL_HAIR.filter(id=>id.startsWith('mustache'))){
+      const cut=draw(facialHair);
+      const ink=(x:number,y:number)=>{
+        const i=4*(y*14+x);
+        return x>=0&&x<14&&cut.data.slice(i,i+3).some((c,k)=>c!==bare.data[i+k]);
+      };
+      for(let x=0;x<14;x++)if(ink(x,1)){
+        expect(ink(x,0)||ink(x-1,1)||ink(x+1,1),dir+'/'+facialHair).toBe(true);
+      }
+    }
+  }
+});

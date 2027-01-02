@@ -442,11 +442,11 @@ const facialCuts:Record<string,string[][]>={
     ['.s.sss','..s...','..ss.s'],['sss.ss','.s.ss.','..ssss'],
   ],
   mustache:[
-    ['....ha', '...d..'],
-    ['...aha','..d...'],['..haaa','.ddaa.'],['...haa','...a..','...d..'],
-    ['h..aha','ahha..','.dd...'],['....ah','....d.'],['..hhaa','..dda.','..d...'],
-    ['.ahhaa','d.....'],['....ha','..da..'],
-    ['.g..ha','.daaa.','..dd..'],['h..haa','ahah..','.dd...','..d...'],
+    ['....ha'],
+    ['...aha'],['..haaa','..da..'],['...haa','...a..','...d..'],
+    ['h..aha','ahha..','.dd...'],['....ah'],['..hhaa','..da..','..d...'],
+    ['.ahhaa','.d....'],['...aha','...a..'],
+    ['.ghaah','.daa..','..dd..'],['h..haa','ahah..','.dd...','..d...'],
   ],
   beard:[
     ['a.....', '.aa...', '..haa.', '...aaa', '....dd'],
@@ -480,11 +480,11 @@ const facialCuts:Record<string,string[][]>={
 // hidden by the nose, so a curled tip can project in front of the lip.
 const profileCuts:Record<string,string[][]>={
   mustache:[
-    ['.ha.', '...d'],
-    ['haa.','...d'],['haaa.','...dd'],['.haa','...a','...d'],
-    ['ha..h','...ad'],['.ah'],['hhaa','...da','....d'],
-    ['haaa.h','...ad'],['.haa.','...da'],
-    ['haag','...d','...d'],['haa..h','...aha','...dd'],
+    ['.ha'],
+    ['haa'],['haaa','...dd'],['.haa','...a','...d'],
+    ['haahh','...ad'],['.ah'],['hhaa','...da','....d'],
+    ['haaah','...ad'],['.haa','...da'],
+    ['haag','...d','...d'],['haaahh','...aha','...dd'],
   ],
   beard:[
     ['......a', '.....aa', '...haa.', '..aaa..', '...dd..'],
@@ -526,7 +526,9 @@ export function whiskerArt(b:PixelBuf,name:string,n:number,x:number,y:number,h:R
   for(const sign of profile?[-1]:[-1,1]){
     const base=sign<0?h.base:mix(h.base,h.dk,.6);
     const sheen=mix(base,h.lt,sign<0?.65:.28);
-    const pal:Record<string,string>={a:base,h:sheen,d:shade,g:'#e5b375',s:bristle};
+    // A one-pixel curl needs a softer tip than the underside of a full beard.
+    const tip=name==='mustache'?mix(base,skin.base,.18):shade;
+    const pal:Record<string,string>={a:base,h:sheen,d:tip,g:'#e5b375',s:bristle};
     for(let j=0;j<rows.length;j++){
       const row=rows[j];
       for(let i=0;i<row.length;i++){
