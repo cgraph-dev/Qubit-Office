@@ -544,3 +544,67 @@ body .city-flare {
   font-weight:700;
 }
 .ui-root .ui-snd__chip[aria-pressed=false] { color:#eee2ff; background:#392e4a; }
+
+/* The character editor and bag use the same print and bevels as Agent. */
+.ui-root dialog.town-character {
+  --ui-accent:#ffe18a;
+  pointer-events:auto;
+  padding:2px;
+  color:var(--ui-text);
+  border:2px solid var(--ink);
+  border-radius:5px;
+  box-shadow:var(--frame),0 16px 48px #08051bc9;
+  background:var(--dots),#211b37;
+  font:13px/1.4 var(--font-ui);
+}
+.ui-root dialog.town-character>.ui-drawer__bar {position:sticky;top:0;z-index:5}
+.ui-root dialog.town-character>.ui-char {background:transparent;border:none;box-shadow:none;margin:0}
+.ui-root dialog.gear-bag>.ui-char {max-height:calc(94dvh - 50px)}
+.ui-root .ui-char :is(.gear-head,.gear-shortcuts,.gear-items,.gear-companions,.ui-char__top,.ui-char__group) {
+  background:var(--dots),#302641;
+  border:2px solid var(--ink);
+  box-shadow:inset 0 0 0 1px #67557e,0 2px #151025;
+  border-radius:4px;
+  min-width:0;
+}
+.ui-root dialog.character-studio .ui-char__top {top:44px}
+.ui-root .ui-char :is(.gear-scroll h3,legend) {
+  color:var(--ui-accent);
+  font:700 15px/1.15 var(--font-px);
+  text-shadow:1px 2px #321932;
+  padding:6px 10px;
+  background:var(--dots),linear-gradient(110deg,#604477 72%,#533d69 72%);
+  box-shadow:inset 0 2px #9770a0,inset 0 -2px #241633;
+  border-radius:2px;
+}
+.ui-root .ui-char :is(.studio-tabs,.studio-controls,.studio-views,.studio-pages,.gear-sets) button {
+  background:#54446d;
+  color:var(--ui-text);
+  border:2px solid var(--ink);
+  border-radius:4px;
+  box-shadow:var(--bevel);
+}
+.ui-root .ui-char :is(.gear-grid,.studio-grid) button {
+  background:var(--dots),#241c37;
+  border:2px solid var(--ink);
+  border-radius:4px;
+  box-shadow:inset 0 0 0 1px #67557e,0 2px var(--ink);
+  color:var(--ui-text);
+}
+.ui-root .ui-char button[aria-pressed=true]:not(:disabled) {
+  background:#60354f;color:#ffe18a;box-shadow:inset 0 0 0 2px var(--gold),0 2px var(--ink);
+}
+.ui-root .ui-char :is(.studio-tabs,.studio-controls,.studio-views) button[aria-pressed=true],
+.ui-root dialog.town-character .ui-btn--primary {
+  background:#ffc34f;color:#29152e;
+  box-shadow:inset 0 3px #ffea91,inset 0 -3px #d87b35,0 2px var(--ink);
+}
+.ui-root .ui-char :is(.studio-grid,.gear-grid,.studio-tabs,.studio-controls,.studio-views) button:enabled:hover {
+  background:#ae3065;color:#fff8ef;
+}
+.ui-root dialog.town-character .ui-char__actions {background:var(--dots),#211b37}
+.ui-root .ui-char :is(.gear-kit .studio-color strong,.gear-summary) {color:var(--ui-accent)}
+@media(max-width:680px),(max-height:540px){
+  .ui-root dialog.character-studio .ui-char__top {position:static}
+  .ui-root dialog.gear-bag>.ui-char {max-height:none}
+}

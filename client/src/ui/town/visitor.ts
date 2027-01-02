@@ -1,3 +1,4 @@
+import { mountCharacterPanel } from './character-panel';
 import { NAME_MAX, LOCAL_PART_KEYS, PART_KEYS, parseAppearanceParts, parseCharacterName } from '../../../../shared/appearance';
 import { tr } from '../../../../shared/i18n';
 import { appearanceFromSeed } from '../../art';
@@ -93,7 +94,6 @@ export function visitorEditor(map: HTMLElement, seed: number, bag?:HTMLButtonEle
       h(
         'section',
         { class: 'ui-char' },
-        h('strong', { text: title }),
         h(
           'div',
           { class: 'ui-char__top' },
@@ -124,7 +124,7 @@ export function visitorEditor(map: HTMLElement, seed: number, bag?:HTMLButtonEle
     };
     editor.onclose = () => {studio=undefined;editor.remove()};
     fields.set({ ...look });
-    document.body.append(editor);
+    mountCharacterPanel(editor,title);
     editor.showModal();
   };
   return {

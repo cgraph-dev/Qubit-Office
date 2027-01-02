@@ -1,3 +1,4 @@
+import { mountCharacterPanel } from './character-panel';
 import {wet,reactionFx} from './wetPixels';
 import {weapon} from './arsenal';
 import {characterSprite, type appearanceFromSeed} from '../../art';
@@ -313,7 +314,7 @@ export function gearBag(scope:string) {
       const close=h('button',{type:'button',class:'ui-btn ui-btn--primary',text:tr('Fechar')});
       close.onclick=()=>dlg.close();
       const kit=h('section',{class:'gear-kit'},
-        h('div',{class:'gear-head'},preview,h('div',{},h('strong',{text:tr('Mochila')}),summary,
+        h('div',{class:'gear-head'},preview,h('div',{},summary,
           h('div',{class:'studio-color'},status,dye,hex))),
         h('div',{class:'gear-shortcuts'},slots,h('p',{text:tr('B abre a mochila. Use 1–4 para equipar um conjunto.')})));
       const items=h('section',{class:'gear-items'},h('h3',{text:tr('Equipamento')}),
@@ -329,7 +330,7 @@ export function gearBag(scope:string) {
         h('div',{class:'ui-char__actions'},h('p',{text:tr('Clique com o botão direito para usar o item equipado.')}),close)));
       dlg.onclose=()=>{cancelAnimationFrame(frame);dlg.remove()};
       dlg.onkeydown=e=>e.stopPropagation();
-      document.body.append(dlg);refresh(false);dlg.showModal();
+      mountCharacterPanel(dlg,tr('Mochila'));refresh(false);dlg.showModal();
   }
   return {show,selected,recall};
 }
