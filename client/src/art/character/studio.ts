@@ -469,10 +469,10 @@ const facialCuts:Record<string,string[][]>={
     ['......','...a..','...haa','....dd'],
     ['....hh','......','.....a','.....d'],
     ['...aha','...d..','....ha','...ada','...d.d'],
-    ['..ahaa','.d....','...aaa','...hah','....dd'],
+    ['..ahaa','..d...','...aaa','...hah','....dd'],
     ['......','....a.','...aha','...ddd'],
     ['....ha','......','....aa','....ag','.....d'],
-    ['.h.aha','.ada..','....ha','....aa','....da','.....d'],
+    ['.hhaha','.ada..','....ha','....aa','....da','.....d'],
   ],
 };
 // Profile runs from the lip towards the ear, starting at head column 1.
@@ -505,7 +505,7 @@ const profileCuts:Record<string,string[][]>={
     ['...','...','..h','.aa','.a.','.d.'],['....','...a','..ha','.ddd'],
     ['.hh','...','..a','..d'],['haa','...d','..ah','.ada','.d.d'],
     ['haaa','....d','..aaa','.hah.','.dd..'],['....','...a','..ha','..ad.'],
-    ['.ha','...','..a','.ag','..d'],['ha..h','...ad','..aa','.ada','.aa.','..d.'],
+    ['.ha','...','..a','.ag','..d'],['haahh','...ad','..aa','.ada','.aa.','..d.'],
   ],
   stubble:[
     ['......s', '....s..', '...s..s', '..s....'],
@@ -522,10 +522,11 @@ export function whiskerArt(b:PixelBuf,name:string,n:number,x:number,y:number,h:R
   // Soften the transition from skin into hair, especially just below a
   // lens. Light catches the left cheek and fades into the lower jaw.
   const shade=mix(h.dd,'#291c2c',.28);
-  const bristle=mix(skin.base,h.dk,.44);
+  // Bristles are short and catch skin light, unlike a solid beard.
+  const bristle=mix(skin.base,h.dk,.35);
   for(const sign of profile?[-1]:[-1,1]){
     const base=sign<0?h.base:mix(h.base,h.dk,.6);
-    const sheen=mix(base,h.lt,sign<0?.65:.28);
+    const sheen=mix(base,h.lt,sign<0 ? .75 : .36);
     // A one-pixel curl needs a softer tip than the underside of a full beard.
     const tip=name==='mustache'?mix(base,skin.base,.18):shade;
     const pal:Record<string,string>={a:base,h:sheen,d:tip,g:'#e5b375',s:bristle};

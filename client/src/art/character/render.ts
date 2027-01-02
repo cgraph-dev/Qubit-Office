@@ -721,13 +721,14 @@ function drawMouth(dc:Dc,x:number,y:number,side:boolean){
   const {b,p,a,r}=dc;
   const u=x+(side?2:6),v=y+13;
   const lip=mix(p.skin.dd,a.look==='f'?'#8b2645':'#541f32',.69);
+  const lipLight=mix(p.skin.base,'#f39c87',.42);
   const shadow=mix(lip,'#2c142b',.64);
   const pal={d:shadow,o:p.mouthOpen,t:'#dd7980',s:'#a44755',l:lip};
   if(a.facialHair && a.facialHair!=='none'){
     // Preserve a small skin break under every beard, including dyed ones.
     const chin=mix(p.skin.base,p.skin.dk,.26);
     b.rect(u-1,v,side?3:4,1,chin);
-    b.rect(u,v+1,side?1:2,1,mix(p.skin.base,'#e99880',.24));
+    b.rect(u,v+1,side?1:2,1,lipLight);
   }
   if(r.mouth==='wide'){
     b.stamp(side?['doo','.ot']:['oooo','dtsd'],u-1,v,pal);
@@ -745,7 +746,7 @@ function drawMouth(dc:Dc,x:number,y:number,side:boolean){
       // Relaxed closed smile, with a warm lower lip, clear of the nose.
       b.set(u+(side?1:2),v,mix(lip,p.skin.base,.24));
       if(!side)b.set(u-1,v,mix(lip,p.skin.base,.53));
-      b.set(u,v+1,mix(p.skin.base,'#ffb298',.31));
+      b.set(u,v+1,lipLight);
     }
   }
 }
@@ -779,6 +780,11 @@ function drawExpression(dc:Dc){
   const n=finish(a.eyeStyle);
   const framed=a.accessory==='glasses';
   const sad=r.mouth==='frown';
+  // Fit the fringe above the brow, even with thick curls and dark frames.
+  // Leave the temples intact so the arms still tuck behind the hair.
+  if(framed||a.accessory==='sunglasses'){
+    b.rect(x+(side?2:3),y+7,side?3:8,1,mix(p.skin.base,p.skin.dk,.16));
+  }
   // A continuous strip of skin separates the hairline from the lids.
   // Brows and the glasses brow bar are composited onto it afterwards.
   for(const mid of side?[3]:[4,9])b.rect(x+mid-1,y+8,3,1,p.skin.base);
@@ -1045,8 +1051,8 @@ function drawAccessory(dc: Dc): void {
   switch (a.accessory) {
     case 'glasses': {
       if(v==='up'){put(0,10,it.dk);put(13,10,it.dk);break}
-      const alloy=mix(it.base,'#a8c9df',.34);
-      const rim=mix(it.dk,'#313044',.38);
+      const alloy=mix(it.base,'#a8c9df',.42);
+      const rim=mix(it.dk,'#313044',.48);
       const brass=mix(it.base,'#ffce82',.74);
       const pal={d:rim,m:alloy,a:it.base,g:brass,h:dc.spark?'#fff5d8':mix(it.lt,'#d7efff',.48)};
       const frame=frames[edition];

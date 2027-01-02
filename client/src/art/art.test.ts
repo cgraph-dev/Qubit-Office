@@ -1285,3 +1285,26 @@ it('connects each moustache curl to the upper lip in every view',()=>{
     }
   }
 });
+
+it('keeps both eyelids intact across all clear eyewear and facial hair combinations in motion',()=>{
+  const base=appearanceFromSeed(42,{parts:{eyes:'#29557f',accessoryColor:'#282530'}});
+  const frames=ACCESSORIES.filter(id=>id.startsWith('glasses'));
+  for(const [index,facialHair] of FACIAL_HAIR.entries()){
+    const design={...base,facialHair,eyeStyle:eyeStyles[index%eyeStyles.length],
+      hairStyle:HAIR_STYLES[index%HAIR_STYLES.length]};
+    for(const dir of ['down','left','right'] as const)for(const blink of [false,true]){
+      const draw=(accessory:Appearance['accessory'],closed=blink)=>renderCharacter({
+        appearance:{...design,accessory},dir,pose:closed?'stand':'walk',frame:0,blink:closed,
+      }).buf;
+      const columns=dir==='down'?[9,14]:[dir==='left'?8:15];
+      // Tall hairstyles lower the standing head by one row. Locate the
+      // actual iris in the bare pose, then hold that crop fixed for every pair.
+      const open=draw('none',false);
+      const iris=[12,13].find(y=>countColor(open.crop(columns[0],y,1,1),base.eyes));
+      if(!iris)throw new Error('Missing iris on '+design.hairStyle);
+      const eyes=(buf:PixelBuf)=>columns.map(x=>digest(buf.crop(x-1,iris-2,3,3).data)).join('/');
+      const bare=eyes(draw('none'));
+      for(const frame of frames)expect(eyes(draw(frame)),[dir,facialHair,frame,blink].join('/')).toBe(bare);
+    }
+  }
+});
