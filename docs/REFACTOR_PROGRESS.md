@@ -2614,3 +2614,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - Removed the duplicate two-row skin extension below the head template. Tapered the final front and profile rows while retaining independent beard artwork, speech and foot anchors.
 - Secondary streets read the saved visitor profile. Street windows use the current agent seed. Shared close-up character drawing now covers secondary streets, windows, metro, spectators and additional venue views.
 - Compared four looks across six poses in Chrome using the actual sprite renderer. Evidence in Qubit-City-Review/map-audit/verges/outdoor/contact/jaw/compare.png. 356 tests in 34 files, TypeScript, locale checks and client build passed. Confirmed the local city serves the rebuilt index. The comparison is a controlled sprite sheet, not a live city capture.
+
+### 2027-01-02 · Facial hair and glasses in motion
+- Short bristles follow the jaw in front and profile. Removed the extra lip and skin strip that erased beard centres. Magnified rims stop above whiskers and preserve pixels painted over the face by subsequent pose layers.
+- Inspected before.png and after.png in Qubit-City-Review/map-audit/verges/outdoor/contact/jaw/face using Chrome sprite captures across seven looks and eight pose/frame combinations. This isolates character rendering from live city lighting.
+- 358 tests passed across 34 files including new collar and rim coverage. TypeScript, locale checks and client build passed. Confirmed the local city serves the rebuilt index.

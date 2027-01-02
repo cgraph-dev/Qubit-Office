@@ -1395,3 +1395,31 @@ it('ends the clean-shaven jaw above the shirt in front and profile poses',()=>{
     expect(digest(collar('#ffe2cc').data),dir+'/'+pose).toEqual(digest(collar('#784630').data));
   }
 });
+
+it('keeps every stubble cut off the collar while moving and sitting',()=>{
+  const base=appearanceFromSeed(42,{parts:{hairStyle:'short',accessory:'none',facialHair:'none'}});
+  for(const dir of ['down','left','right'] as const)for(const pose of ['stand','walk','run','sit','talk'] as const){
+    const shirt=pose==='sit'?22:16;
+    const collar=(facialHair:Appearance['facialHair'])=>digest(renderCharacter({
+      appearance:{...base,facialHair},pose,dir,frame:0,
+    }).buf.crop(5,shirt,14,2).data);
+    const clean=collar('none');
+    for(const id of FACIAL_HAIR.filter(v=>v.startsWith('stubble')))expect(collar(id),id+'/'+dir+'/'+pose).toEqual(clean);
+  }
+});
+
+it('keeps fine frames above the moustache and jaw at each zoom',()=>{
+  const base=appearanceFromSeed(42,{parts:{hairStyle:'short',facialHair:'mustache_3'}});
+  for(const accessory of ACCESSORIES.filter(v=>v.startsWith('glasses'))){
+    for(const k of [2,3,4,6]){
+      const draw=(id:Appearance['accessory'])=>renderCharacter({
+        appearance:{...base,accessory:id},pose:'stand',dir:'down',frame:0,
+      },id==='none'?1:k).buf;
+      const bare=draw('none'),worn=draw(accessory);
+      for(let x=6;x<18;x++){
+        const expected=bare.crop(x,13,1,1).data;
+        expect(worn.crop(x*k,13*k,k,k).data.every((v,i)=>v===expected[i%4]),accessory+'/'+k).toBe(true);
+      }
+    }
+  }
+});

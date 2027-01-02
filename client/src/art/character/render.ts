@@ -751,15 +751,10 @@ function drawMouth(dc:Dc,x:number,y:number,side:boolean){
   const {b,p,a,r}=dc;
   const u=x+(side?2:6),v=y+13;
   const lip=mix(p.skin.dd,a.look==='f'?'#8b2645':'#541f32',.69);
-  const lipLight=mix(p.skin.base,'#f39c87',.42);
   const shadow=mix(lip,'#2c142b',.64);
   const pal={d:shadow,o:p.mouthOpen,t:'#dd7980',s:'#a44755',l:lip};
-  if(a.facialHair && a.facialHair!=='none'){
-    // Preserve a small skin break under every beard, including dyed ones.
-    const chin=mix(p.skin.base,p.skin.dk,.26);
-    b.rect(u-1,v,side?3:4,1,chin);
-    b.rect(u,v+1,side?1:2,1,lipLight);
-  }
+  // Paint only the mouth itself. A second skin strip below it would
+  // erase the centre of the beard and read as another chin.
   if(r.mouth==='wide'){
     b.stamp(side?['doo','.ot']:['oooo','dtsd'],u-1,v,pal);
   }else if(r.mouth==='open'){
@@ -1654,18 +1649,20 @@ function drawCostume(dc: Dc, costume: CharacterFrameRequest['costume']): void {
 
 // At portrait scale each rim is one display pixel wide. Draw it once on
 // the enlarged face using the same rig offsets as the walking sprite.
-function portraitFrame(dc:Dc,k:number){
+function portraitFrame(dc:Dc,k:number,foreground?:number[]){
   const {r,b,p,design}=dc;
   const out=new PixelBuf(b.w*k,b.h*k);
-  for(let y=0;y<out.h;y++)for(let x=0;x<out.w;x++){
-    const i=4*(Math.floor(y/k)*b.w+Math.floor(x/k)),j=4*(y*out.w+x);
-    for(let n=0;n<4;n++)out.data[j+n]=b.data[i+n];
+  const source=new Uint32Array(b.data.buffer),pixels=new Uint32Array(out.data.buffer);
+  function magnify(index:number){
+    const at=Math.floor(index/b.w)*k*out.w+(index%b.w)*k;
+    for(let j=0;j<k;j++)pixels.fill(source[index],at+j*out.w,at+j*out.w+k);
   }
+  for(let i=0;i<source.length;i++)magnify(i);
   const n=finish(design.accessory),side=r.view==='side';
   const base=n===3||n===7?mix(p.item.base,'#e7b658',.7):p.item.base;
   const dark=mix(base,'#13162c',.48),metal=mix(base,'#bcdcef',.43);
   const x=(HX+r.lean)*k,top=(HY+r.ub+r.hd+9)*k-1;
-  const width=k*4,height=k*3+2;
+  const width=k*4,height=k*3+1;
   // Construct the rims around the eye columns. Keep the centre transparent,
   // including when this is an isolated inventory drawing on an empty buffer.
   const unit=Math.max(1,Math.round(k/3));
@@ -1679,7 +1676,7 @@ function portraitFrame(dc:Dc,k:number){
       const corner=j<height/2?cap:toe;
       const gap=Math.max(0,corner-Math.min(j,height-1-j));
       const row=top+j;
-      if(!j||j===height-1)out.rect(left+gap,row,width-2*gap,unit,j?metal:dark);
+      if(!j||j===height-1)out.rect(left+gap,j?row-unit+1:row,width-2*gap,unit,j?metal:dark);
       else{
         out.rect(left+gap,row,unit,1,dark);
         out.rect(left+width-unit-gap,row,unit,1,j>height*.7?metal:dark);
@@ -1704,6 +1701,8 @@ function portraitFrame(dc:Dc,k:number){
     out.rect(nose,top+k-unit,k,unit,metal);
     if(n===2||n===8)out.rect(nose,top,k,unit,base);
   }
+  // Rims belong to the head layer, behind cups, hands and costumes.
+  foreground?.forEach(magnify);
   return out;
 }
 
@@ -1739,10 +1738,14 @@ export function renderCharacter(req: CharacterFrameRequest,portraitScale=1): Buf
   drawHair(dc, 'back');
   if (ip && r.itemBehind) drawItem(dc, ip[0], ip[1]);
 
+  const layers=dc.fineFrame ? new Uint32Array(b.data.buffer) : undefined;
+  const rimStart=(HY+r.ub+r.hd+7)*b.w;
+  let face:Uint32Array|undefined;
   const headStack = () => {
     drawHead(dc,facingRight);
     drawHair(dc, 'front');
     drawExpression(dc);
+    face=layers?.slice(rimStart,rimStart+6*b.w);
     if(req.pose==='sulk')drawTears(dc);
     if(!hideAccessory && !dc.fineFrame){
       drawAccessory(dc);
@@ -1823,12 +1826,18 @@ export function renderCharacter(req: CharacterFrameRequest,portraitScale=1): Buf
     b.set(kx + 1 + r.lean, ky + r.ub, POPCORN_PAL.y);
   }
 
+  // Compare before lighting and outline change the underlying skin.
+  let foreground:number[]|undefined;
+  if(face && layers){
+    foreground=[];
+    for(let i=0;i<face.length;i++)if(face[i]!==layers[rimStart+i])foreground.push(rimStart+i);
+  }
   // Keep the hand-painted colours on tiny props and expressive mouths.
   if(!ip && req.pose!=='groom')modelLight(b);
   b.outline();
   if (!r.seated) b.shadow(CHAR_AX, CHAR_AY - 0.5, 6, 2, '#1c2034', 0.2);
   if(dc.fineFrame){
-    const fine=portraitFrame(dc,portraitScale);
+    const fine=portraitFrame(dc,portraitScale,foreground);
     return {buf:facingRight?fine.flipped():fine,ax:CHAR_AX*portraitScale,ay:CHAR_AY*portraitScale};
   }
   if(facingRight)return {buf:b.flipped(),ax:CHAR_W-CHAR_AX,ay:CHAR_AY};

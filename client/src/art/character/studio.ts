@@ -436,7 +436,7 @@ export function waistDetail(b:PixelBuf,name:string,n:number,x:number,y:number,p:
 // center of the face and leave room for the mouth.
 const facialCuts:Record<string,string[][]>={
   stubble:[
-    ['.s....', '..s...', '...ss.', '.....s'],
+    ['.s....', '..s...', '...ss.'],
     ['s.s...','.s.s..','..s.s.'],['s.....','ss....','..s.s.'],
     ['...sss','..s.s.','...s.s'],['ss....','.ss...','..ssss'],
     ['....ss','....s.','....ss'],['s.s.s.','.s.s..','..s.ss'],
@@ -510,7 +510,7 @@ const profileCuts:Record<string,string[][]>={
     ['.ha','...','..a','.ag','..d'],['haahh','...ad','..aa','.ada','.aa.','..d.'],
   ],
   stubble:[
-    ['......s', '....s..', '...s..s', '..s....'],
+    ['......s', '....s..', '...s..s'],
     ['....s.s','...s.s.','..s.s..'],['......s','.....ss','...s.s.'],
     ['.sss','...s','..s.s'],['.....ss','....ss.','..ssss.'],
     ['.ss','...s','..ss'],['..s.s.s','...s.s.','..ss.s.'],
@@ -538,6 +538,12 @@ export function whiskerArt(b:PixelBuf,name:string,n:number,x:number,y:number,h:R
         const key=row[i];
         if(key==='.')continue;
         const u=sign<0?i+1:12-i;
+        // A close shave follows the skin contour. Longer cuts can extend
+        // below it, but bristles must never tint the collar or background.
+        if(name==='stubble'){
+          const inset=profile ? [1,1,2][j] : [1,2,4][j];
+          if(j>2 || u<inset || u>(profile ? [10,9,7][j] : 13-inset))continue;
+        }
         const color=pal[key];
         b.set(x+u,y+12+j,j===0?mix(color,skin.base,.24):color);
       }

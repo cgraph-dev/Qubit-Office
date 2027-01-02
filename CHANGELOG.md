@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A barba por fazer acompanha o rosto sem manchar a camisa. Os aros dos óculos respeitam o bigode e ficam atrás das mãos e dos objetos.
 - O queixo termina acima da gola nas vistas frontal e lateral. A rua secundária mantém o visual salvo do visitante e as janelas usam a aparência atual do agente.
 - Óculos com aros finos também nas ruas e nas salas ao aproximar a câmera. Restaurar o personagem de um agente Qubit volta ao retrato original sem consultar o histórico de conversa.
 - Retratos da equipe acompanham mudanças de aparência sem fechar a conversa. Ciclistas, pescadores e passageiros do parque e da marina reagem ao clique direito no ponto em que aparecem.
