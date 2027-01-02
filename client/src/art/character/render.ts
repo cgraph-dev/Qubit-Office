@@ -53,7 +53,6 @@ interface CharPal {
   blush: string;
   mouthOpen: string;
   shaved: string;
-  stubble: string;
 }
 
 const palCache = new Map<Appearance, CharPal>();
@@ -73,7 +72,6 @@ function paletteOf(a: Appearance): CharPal {
     blush: mix(a.skin, '#ff7a7a', 0.32),
     mouthOpen: '#7a2e35',
     shaved: mix(a.skin, a.hair, 0.42),
-    stubble: mix(a.skin, a.hair, 0.3),
   };
   if (palCache.size > 4096) palCache.clear();
   palCache.set(a, p);
@@ -712,8 +710,9 @@ function drawHead(dc:Dc, facingRight=false){
   else b.stamp(['mssssmmd','..mmdd..'],x+3,y+15,jaw);
   const mark=finish(a.skinDetail);
   if(mark&&a.skinDetail)cheekArt(b,cut(a.skinDetail),mark,x,y,side?(facingRight?'right':'left'):'down',s);
-  drawFacialHair(dc);
-  tailor(dc,'face');
+  if(a.facialHair && a.facialHair!=='none'){
+    whiskerArt(b,a.facialHair,finish(dc.design.facialHair),x,y,p.hair,s,side);
+  }
 }
 
 // Ink the lips after the fringe and beard. Reserve row 12 for moustaches
@@ -826,67 +825,6 @@ function drawExpression(dc:Dc){
   }
 }
 
-function drawFacialHair(dc: Dc): void {
-  const style = dc.a.facialHair ?? 'none';
-  if (style === 'none' || dc.r.view === 'up') return;
-  if(finish(dc.design.facialHair))return;
-  const { b, p, r } = dc;
-  const ox = HX + r.lean;
-  const oy = HY + r.ub + r.hd;
-  const c = p.hair.base, cd = p.hair.dk;
-  const put = (cx: number, cy: number, col = c) => b.set(ox + cx, oy + cy, col);
-  // A five-o'clock shadow leaves skin between the hairs. Keep a clean
-  // upper lip and let the chin taper around the mouth.
-  if(style==='stubble'){
-    const dots=r.view==='down'
-      ? ['.d..........d.','..s.s....s.s..','...d.s..s.d...','....d.d.d.....']
-      : ['.......d.','....s.d..','...d.s.d.','..d.d.d..'];
-    b.stamp(dots,ox,oy+11,{d:mix(p.skin.base,p.hair.dk,.62),s:p.stubble});
-    return;
-  }
-  if (r.view === 'down') {
-    if (style === 'beard') {
-      // Split the beard at the cheekbones. Keep the lip opening centred
-      // between the sideburns even when the hair and skin have similar values.
-      b.stamp([
-        'm..........d',
-        'a..........d',
-        'ma..ammd..md',
-        '.ham....amd.',
-        '..aha..amd..',
-        '...maammd...',
-        '....dddd....',
-      ],ox+1,oy+10,{a:c,m:cd,d:p.hair.dd,h:p.hair.lt});
-    } else if (style === 'mustache') {
-      b.stamp(['.haad.','d....d'],ox+4,oy+12,{h:p.hair.lt,a:c,d:cd});
-    } else if (style === 'goatee') {
-      put(5, 13, c);
-      put(8, 13, cd);
-      for (let cx = 5; cx <= 8; cx++) put(cx, 14, cx > 6 ? cd : c);
-    }
-  } else {
-    if (style === 'beard') {
-      b.stamp([
-        '......d.',
-        '......m.',
-        'aa...amd',
-        'm...hamd',
-        '.a.hamd.',
-        '..ammd..',
-        '...dd...',
-      ],ox+1,oy+10,{a:c,m:cd,d:p.hair.dd,h:p.hair.lt});
-    } else if (style === 'mustache') {
-      put(1, 12, c);
-      put(2, 12, c);
-      put(3, 12, cd);
-    } else if (style === 'goatee') {
-      put(1, 13, c);
-      put(2, 14, c);
-      put(3, 14, cd);
-    }
-  }
-}
-
 // Details use the same head, waist and foot anchors as the silhouette. They
 // are baked once per cached sprite, beneath hands, hair and held objects.
 const toppers=[
@@ -905,16 +843,18 @@ const toppers=[
 // Their highlights stay on the fittings and never touch a lens or pupil.
 // Outer hinge to nose, mirrored for the other eye. The central 3x3
 // opening belongs entirely to drawExpression, including during blinks.
+// Columns 0–1 are the hinge and temple. Columns 2–4 sit over
+// the eye, never inside it. The bridge joins the two upper rims.
 const frames=[
-  ['.......','..haam.','.m...d.','.d...d.','.m.....','..mmm..'],
-  ['.......','ghaamm.','ad...d.','.m...m.','.m...d.','.ammmd.'],
-  ['.......','.hhaam.','gm...d.','.m.....','.......','.......'],
-  ['..ggg..','.gmmmd.','hg...g.','.g...d.','.g.....','..ggg..'],
-  ['ha.....','dammmm.','.a...d.','.d...d.','.m.....','..mmd..'],
-  ['.......','.ahmmm.','am...m.','md.....','.m.....','..dm...'],
-  ['.......','hhhaaa.','ad...d.','m....m.','.g...g.','..mmm..'],
-  ['...g...','..hgg..','gm...m.','ag...g.','.m...m.','..mgm..'],
-  ['g....g.','ahaaam.','gm...d.','.d...m.','.a...g.','..ham..'],
+  ['.dhma','.d...','am...','.m...'],
+  ['hdaaa','md...','.d...','.d...'],
+  ['..hmm','am...','.m...','.....'],
+  ['..hgg','.g...','gm...','.g...'],
+  ['hdamm','.d...','.m...','.m...'],
+  ['.hma.','ad...','am...','.....'],
+  ['.haam','mm...','.m...','.....'],
+  ['..ghg','ag...','.m...','.m...'],
+  ['ghamm','gm...','.m...','.....'],
 ];
 const cups=[
   ['.mm..','hhad.','hamd.','maad.','.dd..'],
@@ -1040,16 +980,11 @@ function earwear(dc:Dc,n:number){
   }
 }
 
-function tailor(dc:Dc, part:'head'|'face'|'waist') {
+function tailor(dc:Dc, part:'head'|'waist') {
   const {a,b,p,r,design}=dc;
   const side=r.view==='side', back=r.view==='up';
   const x=HX+r.lean, y=HY+r.ub+r.hd;
   const glint=dc.spark ? '#fff7da' : '#aadced';
-  if(part==='face'){
-    const n=finish(design.facialHair);
-    if(n&&!back)whiskerArt(b,a.facialHair!,n,x,y,p.hair,p.skin,side);
-    return;
-  }
   if(part==='head'){
     const n=finish(design.accessory), it=p.item;
     if(back&&a.accessory==='cap'&&n>=9){
@@ -1110,49 +1045,46 @@ function drawAccessory(dc: Dc): void {
   switch (a.accessory) {
     case 'glasses': {
       if(v==='up'){put(0,10,it.dk);put(13,10,it.dk);break}
-      const rim=mix(it.base,'#161225',.55);
-      const metal=edition===3||edition===7?'#ffc766':it.lt;
-      const pal={d:rim,m:mix(rim,it.base,.4),a:it.base,g:'#ffce73',h:dc.spark?mix(it.hi,'#fff6dc',.38):it.hi};
-      for(const mid of v==='down'?[4,9]:[3]){
+      const alloy=mix(it.base,'#a8c9df',.34);
+      const rim=mix(it.dk,'#313044',.38);
+      const brass=mix(it.base,'#ffce82',.74);
+      const pal={d:rim,m:alloy,a:it.base,g:brass,h:dc.spark?'#fff5d8':mix(it.lt,'#d7efff',.48)};
+      const frame=frames[edition];
+      const side=v==='side';
+      for(const mid of side?[3]:[4,9]){
         const direction=mid>6?-1:1;
-        const frame=frames[edition];
-        for(let j=0;j<frame.length;j++)for(let i=0;i<frame[j].length;i++){
+        for(let j=0;j<frame.length;j++)for(let i=0;i<5;i++){
           const key=frame[j][i] as keyof typeof pal;
-          // Only the bridge crosses the nose. A second inner rim on
-          // either lens would join the two into a solid band.
-          if(v==='down'&&i===5)continue;
-          if(pal[key])put(mid+direction*(i-3),7+j,pal[key]);
+          if(pal[key])put(mid+direction*(i-3),8+j,pal[key]);
+        }
+        // A faint lens bevel on bare cheeks. Never recolour a whisker,
+        // cheek mark or tear, even with a fully opaque custom dye.
+        if(frame[3][1]!=='.' && (a.facialHair??'none')==='none' && !finish(a.skinDetail) && r.mouth!=='frown'){
+          const bevel=mix(p.skin.base,alloy,.48);
+          put(mid,12,bevel);
+          put(mid-direction,12,bevel);
         }
       }
-      if(v==='side'){
-        b.rect(ox+5,oy+10,4,1,rim);
-        put(8,10,it.base);
+      if(side){
+        const metal=edition===3||edition===7?brass:alloy;
+        b.rect(ox+5,oy+9,1,3,metal);
+        b.rect(ox+6,oy+10,3,1,rim);
         put(6,10,metal);
-        if(edition===1||edition===5)b.rect(ox+5,oy+9,3,1,it.base);
       }else{
-        for(const i of [1,12])put(i,10,it.base);
-        for(const i of [6,7])put(i,8,i===6?metal:rim);
+        put(6,8,alloy);
+        put(7,8,mix(alloy,rim,.4));
       }
       break;
     }
     case 'sunglasses': {
-      if(v==='up'){
-        put(0,10,it.dd);
-        put(13,10,it.dd);
-        break;
-      }
-      const lens=mix(it.dd,'#151931',.68);
-      const sky=mix(it.base,'#679ac2',.46);
+      if(v==='up'){put(0,10,it.dd);put(13,10,it.dd);break}
+      const pal={r:it.dd,d:mix(it.dd,'#151931',.68),m:mix(it.base,'#5180a7',.38),
+        h:mix(it.lt,'#c7eaff',.6),s:mix(it.base,'#679ac2',.63)};
       for(const mid of v==='down'?[4,9]:[3]){
-        b.rect(ox+mid-2,oy+9,5,1,it.dd);
-        b.rect(ox+mid-2,oy+10,5,2,lens);
-        b.rect(ox+mid-1,oy+12,3,1,it.dd);
-        b.rect(ox+mid-1,oy+10,3,1,sky);
-        put(mid,10,it.hi);
-        put(mid-1,11,sky);
+        b.stamp(['rrrrr','dhssm','dsmmd','.ddd.'],ox+mid-2,oy+8,pal);
       }
-      if(v==='side')b.rect(ox+5,oy+10,4,1,it.dk);
-      else for(const i of [0,1,6,7,12,13])put(i,10,it.dk);
+      if(v==='side')b.rect(ox+6,oy+9,3,1,it.dk);
+      else for(const i of [1,12])put(i,9,it.dk);
       break;
     }
     case 'headphones':
@@ -1804,7 +1736,9 @@ export function studioSample(design:Appearance,key:string,isolatedItem=false){
   const covered=key==='accessory'&&(a.accessory==='cap'||a.accessory==='beanie');
   const dc:Dc={a,b,design,p,r,sway:0,spark:false,covered};
   if(isolatedItem&&key==='accessory'){
-    drawAccessory(dc);
+    a.facialHair='none';
+    a.skinDetail='none';
+    drawAccessory({...dc,p:{...p,skin:p.item}});
     tailor(dc,'head');
   }else if(key==='topStyle'){
     drawTorso({...dc,a:{...a,lanyard:null}});

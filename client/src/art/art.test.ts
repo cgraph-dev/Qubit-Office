@@ -1248,3 +1248,19 @@ it('isolates accessory artwork from the wearer on every comparison card',()=>{
   }
   expect(seen.size).toBe(ACCESSORIES.length);
 });
+
+it('keeps the full talking jaw unchanged under every frame and facial hair pairing',()=>{
+  const base=appearanceFromSeed(42,{parts:{hairStyle:'short',skin:'#ffe2cc',accessoryColor:'#282530'}});
+  const eyewear=ACCESSORIES.filter(id=>id.startsWith('glasses')||id==='sunglasses');
+  for(const dir of ['down','left','right'] as const){
+    for(const facialHair of FACIAL_HAIR){
+      if(facialHair==='none')continue;
+      const jaw=(accessory:Appearance['accessory'])=>{
+        const {buf}=renderCharacter({appearance:{...base,facialHair,accessory},dir,pose:'talk',frame:0,seated:true});
+        return digest(buf.crop(5,19,14,6).data);
+      };
+      const bare=jaw('none');
+      for(const accessory of eyewear)expect(jaw(accessory),[dir,facialHair,accessory].join('/')).toBe(bare);
+    }
+  }
+});

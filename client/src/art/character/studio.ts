@@ -434,6 +434,7 @@ export function waistDetail(b:PixelBuf,name:string,n:number,x:number,y:number,p:
 // center of the face and leave room for the mouth.
 const facialCuts:Record<string,string[][]>={
   stubble:[
+    ['.s....', '..s...', '...ss.', '.....s'],
     ['s.s...','.s.s..','..s.s.'],['s.....','ss....','..s.s.'],
     ['...sss','..s.s.','...s.s'],['ss....','.ss...','..ssss'],
     ['....ss','....s.','....ss'],['s.s.s.','.s.s..','..s.ss'],
@@ -441,12 +442,14 @@ const facialCuts:Record<string,string[][]>={
     ['.s.sss','..s...','..ss.s'],['sss.ss','.s.ss.','..ssss'],
   ],
   mustache:[
+    ['....ha', '...d..'],
     ['...aha','..d...'],['..haaa','.ddaa.'],['...haa','...a..','...d..'],
     ['h..aha','ahha..','.dd...'],['....ah','....d.'],['..hhaa','..dda.','..d...'],
     ['.ahhaa','d.....'],['....ha','..da..'],
     ['.g..ha','.daaa.','..dd..'],['h..haa','ahah..','.dd...','..d...'],
   ],
   beard:[
+    ['a.....', '.aa...', '..haa.', '...aaa', '....dd'],
     ['a.....','.haa..','..aaah','...ddd'],
     ['ah..aa','.aaa..','.ahaaa','..daad','...ddd'],
     ['a...ha','.a..a.','..ahaa','...aaa','....aa','.....d'],
@@ -459,6 +462,7 @@ const facialCuts:Record<string,string[][]>={
     ['ah..aa','.aaa..','.ahaaa','..aaah','...aaa','...ddd'],
   ],
   goatee:[
+    ['......', '......', '...ah.', '....aa', '.....d'],
     ['....ha','....a.','....ad','....dd'],
     ['...aha','...a..','...aha','....dd'],
     ['......','......','....ha','....aa','.....a','.....d'],
@@ -476,12 +480,14 @@ const facialCuts:Record<string,string[][]>={
 // hidden by the nose, so a curled tip can project in front of the lip.
 const profileCuts:Record<string,string[][]>={
   mustache:[
+    ['.ha.', '...d'],
     ['haa.','...d'],['haaa.','...dd'],['.haa','...a','...d'],
     ['ha..h','...ad'],['.ah'],['hhaa','...da','....d'],
     ['haaa.h','...ad'],['.haa.','...da'],
     ['haag','...d','...d'],['haa..h','...aha','...dd'],
   ],
   beard:[
+    ['......a', '.....aa', '...haa.', '..aaa..', '...dd..'],
     ['......a','.....ha','..haaa.','..ddd..'],
     ['.aa..ah','....aaa','..ahaa.','.daad..','..dd...'],
     ['.ha...a','...a..a','..ahaa.','.aaad..','.aad...','..d....'],
@@ -494,6 +500,7 @@ const profileCuts:Record<string,string[][]>={
     ['.aa..ah','....aaa','..ahaaa','.haaad.','.aaad..','.ddd...'],
   ],
   goatee:[
+    ['....', '....', '..ha', '.aa.', '..d.'],
     ['.ha','...a','..ah','..dd'],['haa','...d','..ha','.dd.'],
     ['...','...','..h','.aa','.a.','.d.'],['....','...a','..ha','.ddd'],
     ['.hh','...','..a','..d'],['haa','...d','..ah','.ada','.d.d'],
@@ -501,6 +508,7 @@ const profileCuts:Record<string,string[][]>={
     ['.ha','...','..a','.ag','..d'],['ha..h','...ad','..aa','.ada','.aa.','..d.'],
   ],
   stubble:[
+    ['......s', '....s..', '...s..s', '..s....'],
     ['....s.s','...s.s.','..s.s..'],['......s','.....ss','...s.s.'],
     ['.sss','...s','..s.s'],['.....ss','....ss.','..ssss.'],
     ['.ss','...s','..ss'],['..s.s.s','...s.s.','..ss.s.'],
@@ -509,22 +517,24 @@ const profileCuts:Record<string,string[][]>={
   ],
 };
 export function whiskerArt(b:PixelBuf,name:string,n:number,x:number,y:number,h:Ramp,skin:Ramp,profile:boolean){
-  const rows=facialCuts[name]?.[n-1];
+  const rows=(profile?profileCuts:facialCuts)[name]?.[n];
   if(!rows)return;
-  const shade=mix(h.dd,'#211624',.35);
-  const bristle=mix(skin.base,h.dk,.62);
-  if(profile){
-    b.stamp(profileCuts[name][n-1],x+1,y+12,{a:h.base,h:h.lt,d:shade,g:'#ffd379',s:bristle});
-    return;
-  }
-  for(const sign of [-1,1]){
-    const pal:Record<string,string>={a:sign<0?h.base:h.dk,h:sign<0?h.lt:h.base,d:shade,g:'#ffd379',s:bristle};
+  // Soften the transition from skin into hair, especially just below a
+  // lens. Light catches the left cheek and fades into the lower jaw.
+  const shade=mix(h.dd,'#291c2c',.28);
+  const bristle=mix(skin.base,h.dk,.44);
+  for(const sign of profile?[-1]:[-1,1]){
+    const base=sign<0?h.base:mix(h.base,h.dk,.6);
+    const sheen=mix(base,h.lt,sign<0?.65:.28);
+    const pal:Record<string,string>={a:base,h:sheen,d:shade,g:'#e5b375',s:bristle};
     for(let j=0;j<rows.length;j++){
-      for(let i=0;i<6;i++){
-        const key=rows[j][i];
+      const row=rows[j];
+      for(let i=0;i<row.length;i++){
+        const key=row[i];
         if(key==='.')continue;
         const u=sign<0?i+1:12-i;
-        b.set(x+u,y+12+j,pal[key]);
+        const color=pal[key];
+        b.set(x+u,y+12+j,j===0?mix(color,skin.base,.24):color);
       }
     }
   }
