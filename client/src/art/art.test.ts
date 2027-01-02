@@ -1386,3 +1386,12 @@ it('retains the actor anchor at close zoom and separates eyewear frames by expre
     expect(draw(sprite)).toBe(fine);
   } finally {vi.unstubAllGlobals()}
 });
+
+it('ends the clean-shaven jaw above the shirt in front and profile poses',()=>{
+  const base=appearanceFromSeed(42,{parts:{hairStyle:'short',accessory:'none',facialHair:'none',skinDetail:'none'}});
+  for(const dir of ['down','left','right'] as const)for(const pose of ['stand','walk','run','sit','talk'] as const){
+    const shirt=pose==='sit'?22:16;
+    const collar=(skin:string)=>renderCharacter({appearance:{...base,skin},pose,dir,frame:0}).buf.crop(10,shirt,4,2);
+    expect(digest(collar('#ffe2cc').data),dir+'/'+pose).toEqual(digest(collar('#784630').data));
+  }
+});

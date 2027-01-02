@@ -715,7 +715,9 @@ function drawHead(dc:Dc, facingRight=false){
   b.rect(x+(side?2:4),y+6,side?3:5,2,warm);
   b.rect(x+(side?6:11),y+7,1,6,temple);
   b.rect(x+(side?1:2),y+8,1,4,warm);
-  b.rect(x+(side?3:4),y+14,side?6:5,1,mid);
+  // HEAD_BASE ends one row below the lips, directly above the collar.
+  // Shade that contour in place. Only authored beards extend past it.
+  b.rect(x+(side?2:4),y+14,5,1,mix(s.base,s.dk,.22));
   if(side){
     b.rect(x+1,y+11,1,2,s.lt);
     b.set(x,y+11,s.lt);
@@ -735,11 +737,6 @@ function drawHead(dc:Dc, facingRight=false){
     b.set(x+9,y+13,temple);
     b.set(x+3,y+13,warm);
   }
-  // A tapered jaw separates the lip from the shirt, even during speech.
-  // Leave the central collar and tie visible below the chin.
-  const jaw={s:s.base,m:mid,d:s.dk};
-  if(side)b.stamp(['.ssmmmd','..mmd..'],x+2,y+15,jaw);
-  else b.stamp(['mssssmmd','..mmdd..'],x+3,y+15,jaw);
   if(!dc.fineFrame)lowerRims(dc,x,y,side);
   const mark=finish(a.skinDetail);
   if(mark&&a.skinDetail)cheekArt(b,cut(a.skinDetail),mark,x,y,side?(facingRight?'right':'left'):'down',s);
@@ -776,10 +773,9 @@ function drawMouth(dc:Dc,x:number,y:number,side:boolean){
   }else{
     b.rect(u,v,side?1:2,1,lip);
     if(!a.facialHair||a.facialHair==='none'){
-      // Relaxed closed smile, with a warm lower lip, clear of the nose.
+      // Keep the relaxed smile on one row, leaving the chin unbroken.
       b.set(u+(side?1:2),v,mix(lip,p.skin.base,.24));
       if(!side)b.set(u-1,v,mix(lip,p.skin.base,.53));
-      b.set(u,v+1,lipLight);
     }
   }
 }

@@ -39,7 +39,7 @@ export const HEAD_BASE: Readonly<Record<HeadView, Tpl>> = {
     'SsssssssssssSS',
     '.sssssssssssS.',
     '..sssssssssS..',
-    '...sssssssS...',
+    '....sssssS....',
   ]),
   up: t(0, 4, [
     '...ssssssss...',
@@ -65,7 +65,7 @@ export const HEAD_BASE: Readonly<Record<HeadView, Tpl>> = {
     'sssssssssrsSS.',
     '.sssssssssSS..',
     '.ssssssssSS...',
-    '..sssssssS....',
+    '..sssssS......',
   ]),
 };
 
