@@ -1,3 +1,4 @@
+import {roomSprite} from './roomImpact';
 import { gesture } from './gestures';
 import { cityEffect } from './cityEffect';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
@@ -356,7 +357,7 @@ export function paintTrail(
     });
     v -= stride?.lift ?? 0;
     mark(i, u, v - 28);
-    c.drawImage(s.canvas, u - s.ax, v - s.ay);
+    roomSprite(c,a.id,s,u,v,pose==='sit');
   }
   visitor(actor, 0, x, room === 'mine' ? 147 : 159);
   if (friend)

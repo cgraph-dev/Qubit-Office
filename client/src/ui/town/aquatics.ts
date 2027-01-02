@@ -1,3 +1,4 @@
+import {paintRoomActor} from './roomImpact';
 import {conversations} from './conversation';
 import { lounger, swimmer } from './summer';
 import { tr } from '../../../../shared/i18n';
@@ -27,7 +28,7 @@ export function aquatics(c: CanvasRenderingContext2D, site: string, seconds: num
     if (!guest) return;
     mark(guest.id,x,y+14*size[1]);
     c.save();c.translate(x,y);c.scale(...size);
-    lounger(c, 0, 0, seconds + guest.seed, color, hair, skin, name === 'Alba' || name === 'Nova');
+    paintRoomActor(c,guest.id,0,14,true,()=>lounger(c, 0, 0, seconds + guest.seed, color, hair, skin, name === 'Alba' || name === 'Nova'),21);
     c.restore();
   }
   function swim(name: string, x: number, y: number, cap: string, panic=false) {
@@ -39,7 +40,7 @@ export function aquatics(c: CanvasRenderingContext2D, site: string, seconds: num
     c.save();
     c.translate(x, y);
     c.scale(...size);
-    swimmer(c, 0, 0, seconds*5+guest.seed, cap, panic);
+    paintRoomActor(c,guest.id,0,9,true,()=>swimmer(c, 0, 0, seconds*5+guest.seed, cap, panic),21);
     c.restore();
   }
   if(site==='beach') {

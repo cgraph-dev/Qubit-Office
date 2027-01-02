@@ -1,3 +1,4 @@
+import {roomSprite} from './roomImpact';
 import { stallMotion } from '../../art/character/stall';
 import { projectFilm } from './lanternFlight';
 import { tr } from '../../../../shared/i18n';
@@ -62,7 +63,7 @@ export function lounge(
       held: pose === 'read' ? 'book' : drink ? (activity === 'water' ? 'water' : 'coffee') : 'none',
     });
     r(x - 6, y - 2, 12, 3, '#20192955');
-    c.drawImage(s.canvas, Math.round(x) - s.ax, Math.round(y) - s.ay);
+    roomSprite(c,who.id,s,Math.round(x),Math.round(y),pose==='sit'||pose==='talk');
   }
   c.save();
   c.translate(0, 160);

@@ -356,6 +356,7 @@ export function business(
   function draw() {
     const c = stage.getContext('2d');
     if (!c) return;
+    walker.begin();
     walker.enter(deck ? 'deck' : actions.hidden ? 'office' : 'desks', identity, place + '/' + list.value + '/' + deck + '/' + stage.height, deskRow);
     if (deck) {
       paintDeck(c, deck === 'roof', motion.checked ? 0 : performance.now() / 1000,
@@ -449,9 +450,7 @@ export function business(
         ctx.prefs.bubbles === 'all',
       );
     }
-    const targets=deskRow.filter((_,i)=>agents[i] && (motion.checked||agents[i]?.id!==active?.id));
-    if(step && actor && !motion.checked)targets.push({x:step.x*16+8,y:step.y*16+175});
-    walker.draw(c,targets);
+    walker.draw(c);
   }
   function enter(navigating = false) {
     deskRow = workroom(place);

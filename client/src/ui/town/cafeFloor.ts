@@ -1,3 +1,4 @@
+import {roomSprite} from './roomImpact';
 import { castScale } from '../../world/render/stageSpace';
 import { cityEffect } from './cityEffect';
 import { tr } from '../../../../shared/i18n';
@@ -184,7 +185,7 @@ export function paintCafe(c: C, guests: Guest[], time: number, speak: boolean, c
     c.translate(x, y);
     c.imageSmoothingEnabled = false;
     c.scale(size.x, size.y);
-    c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
+    roomSprite(c,agent.id,sprite,0,0,step.seated);
     c.restore();
     c.globalAlpha = 1;
     if (toast) {

@@ -41,7 +41,6 @@ export function visitorHits(canvas: HTMLCanvasElement, inspect: (token: string) 
     }
   };
   return {
-    feet(){ return targets.map(({x,y})=>({x,y:y+30*castScale(canvas).y})); },
     inspectAt(x:number,y:number){
       const t=targets.slice().reverse().find(t=>contains(t, x, y));
       if(t)inspect(t.token);

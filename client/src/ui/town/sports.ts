@@ -1,3 +1,4 @@
+import {roomSprite} from './roomImpact';
 import { board, courtBanks, playerShadows, sportSun, courtMirror, courtWash } from './sportLighting';
 import { shopWindow } from './facadeGlass';
 import { floodColumns, floodFeet, bulbRise } from './sportGeometry';
@@ -553,7 +554,8 @@ export function sports(
     c.imageSmoothingEnabled = false;
     c.scale(scale, scale / pitch);
     if (lean) c.rotate(lean);
-    c.drawImage(s.canvas, -s.ax, -s.ay);
+    if(!onMap && typeof a!=='number')roomSprite(c,a.id,s,0,0,pose==='sit'||pose==='talk');
+    else c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
   }
   const practice = practiceStart;

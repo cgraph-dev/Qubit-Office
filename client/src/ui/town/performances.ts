@@ -1,3 +1,4 @@
+import {roomSprite} from './roomImpact';
 import { castScale } from '../../world/render/stageSpace';
 import type { Footprint } from './walkways';
 import { lanternFlight } from './lanternFlight';
@@ -126,7 +127,8 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     c.translate(Math.round(x), Math.round(y));
     c.imageSmoothingEnabled = false;
     c.scale(size.x, size.y);
-    c.drawImage(s.canvas, -s.ax, -s.ay);
+    if(a)roomSprite(c,a.id,s,0,0,pose==='sit');
+    else c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
   }
   function prop(kind: Parameters<typeof furnitureSprites>[0], x: number, y: number) {

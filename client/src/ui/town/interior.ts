@@ -1,3 +1,4 @@
+import {roomSprite} from './roomImpact';
 import { deskCenters, workroom } from './routes';
 import type { Dir } from '../../art/api';
 import { drawFloor, drawRug, drawWallFace, furnitureSprites, type FurnitureKind, appearanceFromSeed, characterSprite, poseFrameDuration, type Pose } from '../../art';
@@ -91,7 +92,7 @@ export function interior(
         seated: true,
         frame: Math.floor(time / poseFrameDuration(pose)),
       });
-      c.drawImage(s.canvas, x + 32 - s.ax, 80 - s.ay);
+      roomSprite(c,a.id,s,x+32,80,true);
     }
     if (crossing?.desk === i) {
       const guest = crossing.actor;
@@ -99,7 +100,7 @@ export function interior(
         appearance: appearanceFromSeed(guest.seed, { look: guest.look, parts: guest.parts, sub: guest.kind === 'sub' }),
         dir: crossing.dir, pose: 'walk', frame: Math.floor(time / poseFrameDuration('walk')),
       });
-      c.drawImage(sprite.canvas, Math.round(crossing.x) - sprite.ax, Math.round(crossing.y) - sprite.ay - (seat.y - 80));
+      roomSprite(c,guest.id,sprite,Math.round(crossing.x),Math.round(crossing.y)-(seat.y-80));
     }
     if (layout === 0) fixture('reception_desk', x + 32, 106);
     else if (layout === 2) fixture('cafe_table', x + 32, 104);

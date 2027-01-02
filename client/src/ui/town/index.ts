@@ -266,6 +266,7 @@ function openHarbor(ctx: UiContext, prepared?: Awaited<ReturnType<typeof prepare
     const speak = !!a && ctx.prefs.bubbles !== 'none' && !check.checked;
     const heads: {x: number; y: number}[] = [];
     hits.frame();
+    walker.begin();
     const participants = board?.cast ?? (a ? [a, ...others] : []);
     stage.dataset.cast = JSON.stringify(participants.map(person => person.id));
     stage.dataset.title = board ? tr('Reunião na prefeitura') : trail?.title ?? cue?.[5] ?? '';
@@ -436,7 +437,7 @@ function openHarbor(ctx: UiContext, prepared?: Awaited<ReturnType<typeof prepare
     // A programme can replace the entire floor, including the shoreline.
     if(!dialog.classList.contains('native-view')){
       walker.enter(plan, visitorIdentity, sceneKey, undefined, obstacles && activityTiles(plan, obstacles));
-      walker.draw(canvas!,hits.feet());
+      walker.draw(canvas!);
     }
     if (vault && !cue && a && !check.checked) {
       const shade = doorwayShade(phase.elapsed, duration);

@@ -114,7 +114,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   const roomMenuCbs = new Set<(roomId: string, at: { x: number; y: number }) => void>();
   let cues = new SoundCues(sim, camera);
   let selection: Selection = null;
-  let snap: {origin:{x:number;y:number};id?:string; point:{x:number;y:number}; start:number} | undefined;
+  let snap: {origin:{x:number;y:number};id?:string; point:{x:number;y:number}; start:number;landed?:boolean} | undefined;
   let snapTurn = 0;
   let actions:CityActions|undefined;
   const drawVisitorGear:Renderer['drawVisitorGear']=(c,ch)=>{
@@ -561,8 +561,12 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
           // mid-animation or drag a spell along behind a moving agent.
           const origin=actions&&!actions.magic
             ? paintedFeet(renderer.heads.get(VISITOR_ID))??snap.origin : snap.origin;
-          const other=snap.point;
           const age = (performance.now()-snap.start)/1000;
+          if(snap.id&&!snap.landed){
+            snap.point=paintedFeet(renderer.heads.get(snap.id))??snap.point;
+            snap.landed=age>=(actions?.magic?contactTime:.18);
+          }
+          const other=snap.point;
           if (!actor || !other || playback || age >= 2 || (snap.id && !sim.chars.has(snap.id))) snap = undefined;
           else {
             const pos = camera.worldToScreen(origin.x,origin.y);

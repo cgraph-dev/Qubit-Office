@@ -1,7 +1,8 @@
 import { gearKey } from '../../world/actionKey';
 import type { CityActions } from '../../world/api';
 import {contactTime} from '../../audio/spells';
-import { reaction, tears } from '../../art/town/gesture';
+import {RoomContacts} from './roomImpact';
+import { tears } from '../../art/town/gesture';
 import {ribbonWhip,swingPoint} from '../../art/town/gesture';
 import type { Workroom } from './routes';
 import { appearanceFromSeed, characterSprite, type Dir } from '../../art';
@@ -32,24 +33,16 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
   // never a stale movement queue or an agent's seat reservation.
   type Feet={x:number;y:number};
   let actions:CityActions|undefined;
-  let targets:readonly Feet[]=[];
+  const contacts=new RoomContacts(stage,reduced);
   let painted:Feet|undefined;
-  let turn=0;
-  let reply:{at:number; text:string; point:Feet}|undefined;
-  let swing:{from:Feet;x:number;y:number;at:number;hit:boolean}|undefined;
+  let swing:{from:Feet;x:number;y:number;at:number;id?:string;landed:boolean}|undefined;
   function cast(aim:Feet){
     if(!appearance||pos<0)return;
     const at=performance.now();
     if(swing && at-swing.at<1000*(actions?.duration??.54))return;
     const origin=painted??{x:pos%stride*4,y:Math.floor(pos/stride)*4};
-    let best:Feet|undefined,distance=Infinity;
-    for(const t of targets){
-      const reach=Math.hypot(t.x-origin.x,t.y-origin.y);
-      const d=Math.hypot(t.x-aim.x,t.y-aim.y-14);
-      if(reach<=48 && d<=16 && d<distance){best=t;distance=d}
-    }
-    swing={from:origin,...(best??swingPoint(origin,aim,1)),hit:!!best,at};
-    if(best)reply={at:at+(actions?.magic?contactTime*1000:180),text:reaction(undefined,turn++).reply,point:{...best}};
+    const best=contacts.strike(origin,aim,at,!!actions?.magic);
+    swing={from:origin,...(best??swingPoint(origin,aim,1)),id:best?.id,landed:false,at};
     actions?.play(swing.x-origin.x,swing.y-origin.y);
   }
   stage.addEventListener('contextmenu',e=>{
@@ -96,9 +89,10 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
     last = now;
   });
   return {
-    clear() { positions.clear(); },
+    begin:()=>contacts.begin(),
+    clear() { positions.clear(); contacts.cancel(); contacts.begin(); },
     reset() {
-      actions=undefined;painted=undefined;targets=[];reply=undefined;swing=undefined;
+      actions=undefined;painted=undefined;contacts.cancel();contacts.begin();swing=undefined;
       key = '';
       appearance = undefined;
       route.length = 0;
@@ -109,7 +103,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
     enter(place: string, identity: () => Identity, id = place, row?: Workroom, available?: Set<number>) {
       if (key === id) return;
       key = id;
-      reply=undefined;swing=undefined;targets=[];painted=undefined;distance=0;moveAt=-Infinity;
+      contacts.cancel();swing=undefined;painted=undefined;distance=0;moveAt=-Infinity;
       tiles = available ?? pavementFor(place, row);
       const saved = positions.get(id);
       pos = saved && tiles.has(saved.pos) ? saved.pos : closest(tiles, 192, stage.height - 10);
@@ -133,8 +127,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
       for (let k = dest; k !== pos; k = parents.get(k)!) route.push(k);
       last = performance.now() - 50;
     },
-    draw(c: CanvasRenderingContext2D,feet:readonly Feet[]=[]) {
-      targets=feet;
+    draw(c: CanvasRenderingContext2D) {
       if (!appearance) return;
       const now = performance.now();
       let count = reduced.checked ? route.length : Math.min(4, Math.floor((now - last) / 50));
@@ -173,22 +166,28 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
       }
       if(swing) {
         const age=(performance.now()-swing.at)/1000;
+        if(swing.id&&!swing.landed){
+          const actor=contacts.position(swing.id);
+          if(actor){swing.x=actor.x;swing.y=actor.y;}
+          swing.landed=age>=(actions?.magic?contactTime:.18);
+        }
         if(age>(actions?.duration??.54)) swing=undefined;
         else if(actions){
           const release=actions.magic?swing.from:painted;
           c.save();c.translate(release.x,release.y);
           actions.draw(c,swing.x-release.x,swing.y-release.y,age,reduced.checked);c.restore();
-          if(swing.hit&&!actions.magic&&!reduced.checked&&age>.2)tears(c,swing,1,age);
+          if(swing.id&&!actions.magic&&!reduced.checked&&age>.2)tears(c,swing,1,age);
         }
         else ribbonWhip(c,swing.from,swing,1,age,reduced.checked);
       }
-      if(reply && now>=reply.at && now<reply.at+2100){
+      const reply=contacts.current(now);
+      if(reply){
         c.save();
         c.font='bold 10px sans-serif';
         c.textAlign='center';
         const w=Math.min(stage.width-4,Math.ceil(c.measureText(reply.text).width)+12);
         const left=Math.round(Math.max(2,Math.min(stage.width-w-2,reply.point.x-w/2)));
-        const top=Math.max(2,Math.round(reply.point.y-51));
+        const top=Math.max(2,Math.round(reply.point.y-reply.point.h-21));
         c.fillStyle='#192141';c.fillRect(left,top,w,16);
         c.fillStyle='#fff2ca';c.fillText(reply.text,left+w/2,top+12,w-6);
         c.restore();

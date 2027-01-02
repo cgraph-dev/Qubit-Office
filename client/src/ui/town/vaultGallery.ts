@@ -1,3 +1,4 @@
+import {roomSprite} from './roomImpact';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 import { tr } from '../../../../shared/i18n';
@@ -154,6 +155,6 @@ export function paintGallery(c: CanvasRenderingContext2D, room: Room, actor: Age
     frame: Math.floor((t * 1000) / poseFrameDuration('walk')),
   });
   rect(x - 8, y - 2, 16, 4, '#16132999');
-  c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
+  roomSprite(c,actor.id,sprite,x,y);
   c.restore();
 }

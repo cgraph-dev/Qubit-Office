@@ -1,3 +1,4 @@
+import {roomSprite} from './roomImpact';
 import { expedition, patrol, vaultPath } from './vaultRoute';
 import { visitLength } from './excursions';
 import { zooVisit } from './zoo';
@@ -294,7 +295,7 @@ export function paint(
   });
   head?.(0, col, feet - 28);
   r(col - 9, feet - 1, 18, 3, '#19193155');
-  c.drawImage(sprite.canvas, col - sprite.ax, feet - sprite.ay);
+  roomSprite(c,agent.id,sprite,col,feet,pose==='wait');
   if (active && !vault && id !== 'forest')
     for (let j = 0; j < 10; j++) {
       const a = j * 0.628 + p;
