@@ -1,4 +1,4 @@
-import { shoulder, streetRibbon, streetReaction } from './streetReaction';
+import { streetSeat, shoulder, streetRibbon, streetReaction } from './streetReaction';
 import { it, expect } from 'vitest';
 import { nearbyTarget, swingPoint } from '../../art/town/gesture';
 it('requires a close idle sprite under the pointer and resolves overlapping targets', () => {
@@ -61,4 +61,20 @@ it('lands the ribbon exactly at the sprite burst through movement, pitch and sea
     // No arc or pixel clip methods on this context. A second strike throws.
     streetRibbon(c,from,x,90,seated,pitch,.24,'#ff4895');
   }
+});
+
+it('retains the bench during a secondary activity and rejects empty space above the head',()=>{
+  for(const pose of ['drink','read','talk','sulk'] as const){
+    expect(streetSeat({pose,seated:true})).toBe(true);
+    expect(streetSeat({pose})).toBe(false);
+  }
+  expect(streetSeat({pose:'sit'})).toBe(true);
+  expect(streetSeat({pose:'walk',seated:true})).toBe(false);
+  const feet=new Map([['bench',{x:0,y:0,onBench:true}]]);
+  const pick=(height:number)=>nearbyTarget({x:12,y:0},feet,{x:0,y:-height/.8},.8,()=>true);
+  expect(pick(28)).toBeUndefined();
+  expect(pick(11)).toBe('bench');
+  feet.set('standing',{x:0,y:0,onBench:false});
+  expect(pick(15)).toBe('standing');
+  expect(pick(11)).toBe('bench');
 });

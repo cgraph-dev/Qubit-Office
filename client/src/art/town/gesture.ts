@@ -1,3 +1,4 @@
+import { SEAT_DROP } from '../character/render';
 import { pixelClip } from './pixel';
 import { tr } from '../../../../shared/i18n';
 import type { AgentInfo } from '../../../../shared/types';
@@ -9,7 +10,7 @@ export function reaction(info: Pick<AgentInfo,'status'|'recent'>|undefined, turn
   return {call:working || finished ? tr('Mais rápido!') : '', reply:finished ? tr('Já terminei. Dá licença!') : replies[turn%replies.length]};
 }
 
-type Feet = { x: number; y: number };
+type Feet = { x: number; y: number; onBench?: boolean };
 export function nearbyTarget(
   origin: Feet,
   feet: Map<string, Feet>,
@@ -20,17 +21,18 @@ export function nearbyTarget(
   let nearest = Infinity,
     chosen: string | undefined;
   for (const [id, p] of feet) {
+    const drop=p.onBench ? SEAT_DROP : 0;
     const dx = click.x - p.x;
     const dy = (p.y - click.y) * pitch;
     if (
       Math.abs(dx) > 11 ||
       dy < 0 ||
-      dy > 30 ||
+      dy > 30-drop ||
       Math.hypot(p.x - origin.x, p.y - origin.y) > 48 ||
       !idle(id)
     )
       continue;
-    const dist = Math.hypot(dx, dy - 15);
+    const dist = Math.hypot(dx, dy - (15-drop));
     if (dist < nearest) {
       nearest = dist;
       chosen = id;

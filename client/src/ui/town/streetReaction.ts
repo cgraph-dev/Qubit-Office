@@ -1,5 +1,13 @@
+import { isSeated, SEAT_DROP } from '../../art/character/render';
+import type { Pose } from '../../art/api';
 import { ribbonWhip } from '../../art/town/gesture';
 import { reactionFx } from './wetPixels';
+
+// A bench visit can switch to reading, drinking or chatting without
+// standing up. Retain the seat even when a reaction replaces that pose.
+export function streetSeat(step:{pose:Pose;seated?:boolean}|undefined){
+  return !!step && isSeated(step.pose,step.seated);
+}
 
 // Age starts at contact, independent of the pedestrian's stride or idle clock.
 // The cached sulk sprites already carry the tears and wiping hand.
@@ -14,7 +22,7 @@ type Point={x:number;y:number};
 // Aim at the incoming shoulder. Both effects use the same head drop.
 // All offsets are sprite pixels, so unproject the vertical offset once.
 export function shoulder(x:number,y:number,fromX:number,seated:boolean,pitch:number){
-  return {x:x+(fromX<x?-10:10),y:y-(seated?11:15)/pitch};
+  return {x:x+(fromX<x?-10:10),y:y-(15-(seated?SEAT_DROP:0))/pitch};
 }
 
 // Paint the ribbon at the receiver's depth, just behind their sprite.

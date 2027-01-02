@@ -83,8 +83,7 @@ import { session, type Rooms } from './desks';
 import type { AgentInfo } from '../../../../shared/types';
 import { connected, ledger, scopedSessions } from './signals';
 import { signalLabel } from './mission';
-import { isSeated } from '../../art/character/render';
-import { streetReaction, streetImpact, streetRibbon } from './streetReaction';
+import { streetSeat, streetReaction, streetImpact, streetRibbon } from './streetReaction';
 import { reaction, nearbyTarget, swingPoint, facadeFlash } from '../../art/town/gesture';
 import { stops } from './scene';
 import { programme, stayLength, venueSequence } from './venueLife';
@@ -1565,7 +1564,7 @@ export function cityMap(
   // desk, in a vehicle or recalled for work is never an interaction target.
   let replyIndex=0;
   let gesture: { index:number; color:string; id?: string; start: number; from:{x:number;y:number}; point:{x:number;y:number}; facade:boolean; call:string; reply:string } | undefined;
-  const visible = new Map<string, {x: number; y: number}>();
+  const visible = new Map<string, {x: number; y: number; onBench?:boolean}>();
   let origin = { x: me.x, y: me.y };
   map.addEventListener('contextmenu', (e) => {
     if (holdTimer !== undefined || map.dataset.inspectTower) {
@@ -3123,16 +3122,17 @@ export function cityMap(
       if (!step) { hidePin(pin, true); continue; }
       const px = Math.round(x + step.x), py = Math.round(y + step.y);
       if (!positionPin(pin, px, py)) continue;
-      visible.set(person.id,{x:px,y:py});
+      const seated=streetSeat(step);
+      visible.set(person.id,{x:px,y:py,onBench:seated});
       hosts.push({ depth: Math.max(y, py), paint: () => {
         const response=reacting && gesture?.id===person.id ? reacting : undefined;
         const sprite = characterSprite({
           blink: blink(person.seed), appearance: appearanceFromSeed(person.seed, { look: person.look }), dir: step.dir,
-          held: step.held, pose: response?.pose ?? step.pose, seated: isSeated(step.pose),
+          held: step.held, pose: response?.pose ?? step.pose, seated,
           frame: response?.frame ?? Math.floor(clock * (step.pose === 'walk' ? 18 : 2) + person.seed % 4),
         });
         c.save();
-        if(gesture?.id===person.id)paintRibbon(px,py,isSeated(step.pose));
+        if(gesture?.id===person.id)paintRibbon(px,py,seated);
         reserveWalker(px, py);
         c.translate(px, py);
         c.scale(streetScale, streetScale / pitch);
@@ -3140,7 +3140,7 @@ export function cityMap(
         if(wet)wetFooting(c,sprite,0,0,clock);
         contact(c, 0, 0);
         c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
-        if(response && gesture && !lowFx)streetImpact(c,0,0,gesture.from.x-px,response.impact,isSeated(step.pose));
+        if(response && gesture && !lowFx)streetImpact(c,0,0,gesture.from.x-px,response.impact,seated);
         c.restore();
         if (shift?.pose === 'talk' || (!shift && age >= 3 && age < 5.8))
           dialogue.say(visitorScene(site,clock), group.indexOf(person) ? 1 : -1, px, py - 31 / pitch, false);
@@ -3206,14 +3206,14 @@ export function cityMap(
         if (!positionPin(pin, x, y, site === 'pool')) continue;
         foreground(y);
         const parcel = streetProps[local.target];
-        visible.set(id,{x,y});
+        const seated=streetSeat(stop);
+        visible.set(id,{x,y,onBench:seated});
         if(toWork)caption(local.name+' → '+commuting.get(local.name),x,y-18,true);
         else if (errand && scale >= 1) caption(errand.line(),x,y-18,true);
         const recoil=!entry && gesture?.id===id ? reacting : undefined;
-        const seated=!!stop && isSeated(stop.pose);
         const sprite = characterSprite({
           blink: blink(p.seed), appearance: appearanceFromSeed(p.seed, local.look), dir: entry ? (entry.leaving ? 'down' : 'up') : stop?.dir ?? p.dir, held: errand ? errand.held : stop?.held ?? (p.walk ? parcel : undefined),
-          seated: !!recoil && seated,
+          seated,
           pose: entry ? (entry.rise>0?'walk':'stand') : recoil ? recoil.pose : errand ? errand.pose : stop?.pose ?? (p.walk ? 'walk' : clock < p.pause ? 'read' : 'stand'),
           frame: entry ? entry.frame : recoil ? recoil.frame : p.walk ? strideFrame(p) : Math.floor(clock * (stop?.pose === 'walk' ? 18 : 2) + p.seed % 4),
         });
@@ -3571,6 +3571,7 @@ export function cityMap(
       const ride=cycling?{vertical:verticalRide,dir:(verticalRide?p.route[1]-p.y:p.route[0]-p.x)<0?-1:1,
         ride:lane!==undefined,pedal:travelDistance(p)/9}:undefined;
       const riderOffset=ride && bikePose(ride).seat;
+      const seated=lane!==undefined || !!resting || streetSeat(outing);
       if(p===me){
         const mode=ride ? ride.ride ? "cycling" : "pushing" : p.walk ? "walking" : "idle";
         if(map.dataset.travel!==mode)map.dataset.travel=mode;
@@ -3587,7 +3588,6 @@ export function cityMap(
       c.save();
       if (classic || p === me || p === watch ||
           (screenX >= -pad && screenX <= viewWidth + pad && screenY >= -pad && screenY <= viewHeight + pad)) {
-        const seated=lane!==undefined || !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait';
         const sprite = characterSprite({
           blink: blink(p.seed), appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
           held: errand ? errand.held : carrying ?? outing?.held,
@@ -3759,7 +3759,7 @@ export function cityMap(
         caption(mode ? a.name + ' · ' + mode : a.name, x, y, !!speaking, opacity, chatting ? spot.side : 0);
       }
       if (a && (exitOffset || phase === 'waiting' || crossingDoor)) activeFeet.set(id, { x, y });
-      if ((a || local) && !p.inside && !trip) visible.set(id,{x,y});
+      if ((a || local) && !p.inside && !trip) visible.set(id,{x,y,onBench:seated});
       if (p === me) origin = {x,y};
       if (p === me) {
         const pinX=x+(riderOffset?.x??0)*streetScale;
