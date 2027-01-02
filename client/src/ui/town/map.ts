@@ -83,7 +83,7 @@ import { session, type Rooms } from './desks';
 import type { AgentInfo } from '../../../../shared/types';
 import { connected, ledger, scopedSessions } from './signals';
 import { signalLabel } from './mission';
-import { streetSeat, streetReaction, streetImpact, streetRibbon } from './streetReaction';
+import { type StreetAim, trackSpell, streetSeat, streetReaction, streetImpact, streetRibbon } from './streetReaction';
 import { reaction, nearbyTarget, swingPoint, facadeFlash } from '../../art/town/gesture';
 import { stops } from './scene';
 import { programme, stayLength, venueSequence } from './venueLife';
@@ -1563,7 +1563,7 @@ export function cityMap(
   // Hit-test only sprites drawn on the last visible frame. A session at its
   // desk, in a vehicle or recalled for work is never an interaction target.
   let replyIndex=0;
-  let gesture: { index:number; color:string; id?: string; start: number; from:{x:number;y:number}; point:{x:number;y:number}; facade:boolean; call:string; reply:string } | undefined;
+  let gesture: { index:number; color:string; id?: string; start: number; from:{x:number;y:number}; point:StreetAim; facade:boolean; call:string; reply:string } | undefined;
   const visible = new Map<string, {x: number; y: number; onBench?:boolean}>();
   let origin = { x: me.x, y: me.y };
   map.addEventListener('contextmenu', (e) => {
@@ -3090,12 +3090,21 @@ export function cityMap(
         }
         return true;
     }
-    let ribbonDrawn=false;
+    let castDrawn=false;
     const castAge=gesture ? (now-gesture.start)/1000 : 0;
-    const paintRibbon=(x:number,y:number,seated:boolean)=>{
-      if(!gesture || gesture.index || quiet.checked || castAge>=.54 || ribbonDrawn)return;
-      ribbonDrawn=true;
-      streetRibbon(c,gesture.from,x,y,seated,pitch,castAge,gesture.color);
+    // The effect shares the recipient's depth. Their body, glasses and
+    // held prop must remain visible over even the largest spell sheet.
+    const paintContact=(x:number,y:number,seated:boolean)=>{
+      if(!gesture || castDrawn)return;
+      if(gesture.index){
+        if(castAge>=spellSeconds)return;
+        trackSpell(gesture.point,x,y,seated,castAge,quiet.checked);
+        gearEffect(c,gesture.index,gesture.color,gesture.from,gesture.point,pitch,castAge,quiet.checked);
+      }else{
+        if(quiet.checked || castAge>=.54)return;
+        streetRibbon(c,gesture.from,x,y,seated,pitch,castAge,gesture.color);
+      }
+      castDrawn=true;
     };
     const reacting = gesture?.id && !quiet.checked
       ? streetReaction(castAge-(gesture.index?contactTime:.18),!!gesture.index)
@@ -3132,7 +3141,7 @@ export function cityMap(
           frame: response?.frame ?? Math.floor(clock * (step.pose === 'walk' ? 18 : 2) + person.seed % 4),
         });
         c.save();
-        if(gesture?.id===person.id)paintRibbon(px,py,seated);
+        if(gesture?.id===person.id)paintContact(px,py,seated);
         reserveWalker(px, py);
         c.translate(px, py);
         c.scale(streetScale, streetScale / pitch);
@@ -3218,7 +3227,7 @@ export function cityMap(
           frame: entry ? entry.frame : recoil ? recoil.frame : p.walk ? strideFrame(p) : Math.floor(clock * (stop?.pose === 'walk' ? 18 : 2) + p.seed % 4),
         });
         c.save();
-        if(!entry && gesture?.id===id)paintRibbon(x,y,seated);
+        if(!entry && gesture?.id===id)paintContact(x,y,seated);
         c.translate(x, y);
         c.scale(streetScale, streetScale / pitch);
         c.imageSmoothingEnabled = scale < 1;
@@ -3599,7 +3608,7 @@ export function cityMap(
         if(crossingDoor && trip?.line===throughTramLine && (phase==='boarding'?trip.from:trip.to)===3)
           clipBeachBoarding(c);
         c.globalAlpha = opacity;
-        if(!p.inside && !trip && !doorstep && gesture?.id===id)paintRibbon(x,y,seated);
+        if(!p.inside && !trip && !doorstep && gesture?.id===id)paintContact(x,y,seated);
         {
           const size = streetScale;
           c.translate(x, y);
@@ -3823,14 +3832,13 @@ export function cityMap(
         gesture = undefined;
         delete map.dataset.gesture;
       } else {
-        // Follow a moving target during flight, then leave the spell at
-        // its landing point. Activity actors without a street rig retain
-        // the general effect. Never paint a second strike over a walker.
-        if(target && gesture.id && age<=(gesture.index?contactTime:.18)){
-          gesture.point.x=target.x;
-          gesture.point.y=target.y;
+        // Fallback for ordinary terrain and activities with a custom renderer.
+        if(!castDrawn){
+          if(target && gesture.id && gesture.index)
+            trackSpell(gesture.point,target.x,target.y,!!target.onBench,age,quiet.checked);
+          const aim=!gesture.index && target && gesture.id ? target : gesture.point;
+          gearEffect(c,gesture.index,gesture.color,gesture.index?gesture.from:origin,aim,pitch,age,quiet.checked);
         }
-        if(!ribbonDrawn)gearEffect(c,gesture.index,gesture.color,gesture.index?gesture.from:origin,gesture.point,pitch,age,quiet.checked);
         if(!gesture.index && gesture.facade && !quiet.checked)facadeFlash(c,gesture.point,pitch,age);
         if(target && gesture.id && age>(gesture.index ? contactTime : .18)){
           if (gesture.call && age < 1.15) dialogue.add(gesture.call,origin.x,origin.y-44/pitch,true,true,1,true);

@@ -76,7 +76,7 @@ export function recallGear(state:GearState,slot:number){
 }
 
 type C=CanvasRenderingContext2D;
-type Point={x:number;y:number};
+type Point={x:number;y:number;onBench?:boolean};
 // Only an earned phoenix uses the default slot. False is the original gold
 // plumage and undefined is locked. Switching pets never mutates the relic pack.
 function drawPet(c:C,id:number,x:number,y:number,time:number,still:boolean,age:number,walking:boolean,left:boolean,plume?:boolean){
@@ -151,7 +151,7 @@ export function gearEffect(c:C,index:number,color:string,from:Point,to:Point,pit
   c.save();
   c.translate(from.x+7*dir,from.y-19/pitch);
   c.scale(dir,1/pitch);
-  paintSpell(c,index,color,x,y,age,still);
+  paintSpell(c,index,color,x,y,age,still,to.onBench);
   c.restore();
 }
 

@@ -1,5 +1,6 @@
 import { isSeated, SEAT_DROP } from '../../art/character/render';
 import type { Pose } from '../../art/api';
+import { contactTime } from '../../audio/spells';
 import { ribbonWhip } from '../../art/town/gesture';
 import { reactionFx } from './wetPixels';
 
@@ -18,6 +19,17 @@ export function streetReaction(age:number,magic:boolean){
 }
 
 type Point={x:number;y:number};
+
+// Sample the first frame at or after contact as well. A slow frame
+// can straddle contact while the recipient is still crossing a street.
+export type StreetAim=Point & {onBench?:boolean; landed?:boolean};
+export function trackSpell(point:StreetAim,x:number,y:number,seated:boolean,age:number,still:boolean){
+  if(point.landed)return;
+  point.x=x;
+  point.y=y;
+  point.onBench=seated;
+  point.landed=still || age>=contactTime;
+}
 
 // Aim at the incoming shoulder. Both effects use the same head drop.
 // All offsets are sprite pixels, so unproject the vertical offset once.
