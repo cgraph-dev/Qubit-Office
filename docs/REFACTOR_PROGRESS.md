@@ -2567,3 +2567,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - Refit nine clear frames and sunglasses. Default and variant facial hair share the same jaw anchors. Checked the rendered front/profile sheet and the walking editor preview on 4747. No saved appearance changed.
 - Street spell flight tracks the first contact frame. Compared a stone impact on moving Eden and seated Eva in the mock city. Custom activity rigs and other spell sheets have no live confirmation in this pass.
 - Local evidence under ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/spellSeats/ includes pair.png (before above after), finalwalk.png and compare.png (before left). Seven focused suites passed 145 tests including talking jaw comparisons, 11,460 outfit frames checked, client build and both TypeScript projects passed.
+
+### 2027-01-02 · Roster portraits and expression fit
+- Shared artwork for all agents. Connected moustache curls, shaded stubble, cleared the fringe above eyewear and used native portrait resolutions. Medium roster portraits now occupy 48px instead of 36px. Saved appearances unchanged.
+- Inspected all 12 live roster images, plus the saved Mira card and editor on 4747. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/spellSeats/ (roster-final.png, verifiedCard.png, verifiedPreview.png). No individual editor review for the other 11.
+- Checked all 45 facial-hair choices with 9 clear frames in three views at walk contact and standing blink. Fixed a test crop that missed the one-row shift of tall hair. Final art rerun 86 passed, six other focused suites 61 passed, 11,460 outfit frames checked. Client build and both TypeScript projects passed.
