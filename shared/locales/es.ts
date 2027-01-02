@@ -1437,6 +1437,8 @@ export const ES: Readonly<Record<string, string>> = {
   "Cancelar": "Cancelar",
   "Voltar ao sorteio": "Volver al sorteo",
   "Nome": "Nombre",
+  "Salvo apenas neste navegador.": "Se guarda solo en este navegador.",
+  "A aparência acompanha este agente em todas as salas.": "La apariencia sigue al agente en todas las salas.",
   "Vale para o projeto: a próxima sessão nesta sala chega com este personagem.": "Vale para el proyecto: la próxima sesión en esta sala llega con este personaje.",
   "O agente saiu do escritório.": "El agente salió de la oficina.",
   "Dê um nome ao personagem.": "Ponle un nombre al personaje.",

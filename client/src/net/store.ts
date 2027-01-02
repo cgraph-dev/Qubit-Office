@@ -5,7 +5,7 @@ import { translateDemo } from '../translateDemo';
 // SSE segue conectado por baixo, com os snapshots ao vivo guardados até o stopReplay().
 // Também cuida da reconexão: quando o navegador desiste do stream (EventSource fechado após erro HTTP,
 // ex.: servidor reiniciando atrás de um proxy), tenta de novo com espera crescente.
-import type { AppearanceParts } from '../../../shared/appearance';
+import { parseAppearanceParts, parseCharacterName, parseSeed, type AppearanceParts } from '../../../shared/appearance';
 import type { Activity, AgentDetail, AgentInfo, FeedItem, Notice, OfficeSnapshot, OutboxMessage, PermissionDecision, PermissionRequestInfo, RoomInfo, SessionCommand } from '../../../shared/types';
 import { DEMO_COMMANDS, DEMO_FILES } from '../../../shared/demo/composer';
 import { rankFiles } from '../../../shared/messages';
@@ -100,6 +100,29 @@ export class OfficeStore {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private listeners = new Map<keyof StoreEvents, Set<(value: any) => void>>();
+  // Older running servers publish worker seats but can only write terminal
+  // characters. Keep browser edits separate from the unmodified live roster.
+  private sourceRoster?: OfficeSnapshot;
+  private browserLooks = new Map<string, Pick<AgentInfo,'name'|'seed'|'parts'> | null>();
+
+  private browserWorker(a: AgentInfo): boolean {
+    return a.provider === 'qubit' && !a.qubitSession && a.kind === 'main' && a.cityOverride === undefined;
+  }
+
+  private applyWorkerLook(a: AgentInfo): AgentInfo {
+    if (!this.browserWorker(a)) return a;
+    if (!this.browserLooks.has(a.id)) {
+      this.browserLooks.set(a.id, null);
+      try {
+        const raw = JSON.parse(localStorage.getItem('city-worker:' + a.id) ?? 'null');
+        const name = parseCharacterName(raw?.name), seed = parseSeed(raw?.seed), parts = parseAppearanceParts(raw?.parts);
+        if (name && seed !== null && parts) this.browserLooks.set(a.id, {name, seed, parts});
+      } catch { /* Storage disabled or malformed. */ }
+    }
+    const saved = this.browserLooks.get(a.id);
+    return saved ? {...a, ...saved, custom:true} : a;
+  }
+
   private agentIndex = new Map<string, AgentInfo>();
   private roomIndex = new Map<string, RoomInfo>();
   private source: EventSourceLike | null = null;
@@ -293,6 +316,17 @@ export class OfficeStore {
 
   private async characterRequest(id: string, method: 'PUT' | 'DELETE', body: object): Promise<string | undefined> {
     if (this.mock || this.replay) return tr('Editar o personagem só funciona com o escritório ao vivo.');
+    const seat = this.agentIndex.get(id);
+    if (seat && this.browserWorker(seat) && this.sourceRoster && seat.status !== 'offline') {
+      try {
+        const key = 'city-worker:' + id;
+        if (method === 'DELETE') localStorage.removeItem(key);
+        else localStorage.setItem(key, JSON.stringify(body));
+      } catch { return tr('Não foi possível salvar o personagem (erro {0}).', ['localStorage']); }
+      this.browserLooks.delete(id);
+      this.setSnapshot(this.sourceRoster);
+      return undefined;
+    }
     let res: Response;
     try {
       res = await fetch(`/api/agents/${encodeURIComponent(id)}/character`, {
@@ -461,6 +495,12 @@ export class OfficeStore {
   }
 
   private setSnapshot(snap: OfficeSnapshot): void {
+    if (!this.replay && !this.mock) {
+      this.sourceRoster = snap;
+      if (snap.agents.some(a => this.browserWorker(a))) {
+        snap = {...snap, agents:snap.agents.map(a => this.applyWorkerLook(a))};
+      }
+    }
     this.snapshot = snap;
     this.agentIndex = new Map(snap.agents.map((a) => [a.id, a]));
     this.roomIndex = new Map(snap.rooms.map((r) => [r.id, r]));

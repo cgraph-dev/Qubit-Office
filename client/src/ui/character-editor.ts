@@ -22,6 +22,7 @@ export class CharacterEditor {
   readonly button: HTMLButtonElement;
   /** Painel do editor (escondido enquanto não está editando). */
   readonly el: HTMLElement;
+  private readonly scope = h('p', {class:'ui-muted ui-small'});
   private agentId = '';
   private editId = 0;
   private editing = false;
@@ -57,7 +58,7 @@ export class CharacterEditor {
         this.fields.preview,
         h('div', { class: 'ui-char__head' }, h('label', { class: 'ui-char__label' }, h('span', { text: tr('Nome') }), this.nameInput), roll),
       ),
-      h('p', { class: 'ui-muted ui-small', text: tr('Vale para o projeto: a próxima sessão nesta sala chega com este personagem.') }),
+      this.scope,
       this.fields.groups,
       this.error,
       h('div', { class: 'ui-char__actions' }, this.saveBtn, cancel, this.resetBtn),
@@ -85,7 +86,7 @@ export class CharacterEditor {
       this.close();
       if (!live || a.status === 'offline') this.ctx.announce(tr('O agente saiu do escritório.'));
     }
-    if (this.editing && !this.confirmingReset) setHidden(this.resetBtn, !a.custom);
+    if (this.editing && !this.confirmingReset) setHidden(this.resetBtn, !(a.cityOverride ?? a.custom));
   }
 
   private start(): void {
@@ -95,10 +96,13 @@ export class CharacterEditor {
     this.seed = a.seed;
     this.look = a.look;
     this.base = appearanceFromSeed(a.seed, { look: a.look });
+    setText(this.scope, a.provider !== 'qubit'
+      ? tr('Vale para o projeto: a próxima sessão nesta sala chega com este personagem.')
+      : a.cityOverride === undefined ? tr('Salvo apenas neste navegador.') : tr('A aparência acompanha este agente em todas as salas.'));
     this.nameInput.value = a.name;
     this.confirmingReset = false;
     setText(this.resetBtn, tr('Voltar ao sorteio'));
-    setHidden(this.resetBtn, !a.custom);
+    setHidden(this.resetBtn, !(a.cityOverride ?? a.custom));
     this.showError(null);
     this.editing = true;
     setHidden(this.el, false);

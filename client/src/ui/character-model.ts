@@ -21,8 +21,8 @@ export interface EditGate {
  * O lápis "Editar personagem" aparece? Só para o principal real, ao vivo, que não está saindo (offline: o servidor
  * responderia 404) e com acesso local (a trava do terminal).
  */
-export function canEditCharacter(a: Pick<AgentInfo, 'id' | 'kind' | 'status'>, g: EditGate): boolean {
-  return a.kind === 'main' && a.status !== 'offline' && g.live && g.terminal && g.local && !g.replaying && !g.mock && !isDemoId(a.id);
+export function canEditCharacter(a: Pick<AgentInfo, 'id' | 'kind' | 'status' | 'qubitSession'>, g: EditGate): boolean {
+  return !a.qubitSession && a.kind === 'main' && a.status !== 'offline' && g.live && g.terminal && g.local && !g.replaying && !g.mock && !isDemoId(a.id);
 }
 
 /** Peças que diferem da aparência sorteada pela seed (o que vai em `parts`), na ordem de LOCAL_PART_KEYS. */
