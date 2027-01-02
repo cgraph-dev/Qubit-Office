@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Óculos com aros finos na mochila e nas amostras. O visitante mantém o visual sorteado após recarregar. O primeiro golpe usa o tempo do item equipado, com reações também no estádio, nas quadras e no zoológico.
 - Nas salas, o primeiro impacto acompanha quem está andando. Visitantes em pé podem cair e se levantar. Quem está sentado reage sem sair da cadeira. O retrato muda assim que o servidor confirma o novo visual.
 - O visual acompanha cada agente Qubit ao trocar de sala. Editor e mochila usam a moldura do painel Agente. Os óculos têm aros finos no retrato. O primeiro impacto do clique direito já dispara uma reação.
 - Os bonés temáticos ganharam copa e aba. Ajustamos o perfil dos fones, a posição dos laços e o balanço dos brincos durante a corrida.
