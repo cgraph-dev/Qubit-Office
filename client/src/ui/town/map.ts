@@ -200,7 +200,7 @@ export const landmarks = () =>
     ['theatre', tr('Teatro')],
   ] as const;
 
-import {  characterSprite, type Dir } from '../../art';
+import {  paintCharacter, characterSprite, type Dir } from '../../art';
 import type { UiContext } from '../context';
 import * as old from './streets';
 import { shoreFlock } from './seaLife';
@@ -3163,8 +3163,8 @@ export function cityMap(
         if(wet)wetFooting(c,sprite,0,0,clock);
         contact(c, 0, 0);
         if(gesture?.id===person.id && !quiet.checked)
-          paintHit(c,0,0,gesture.from.x-px,hitAge,gesture.turn,seated,()=>c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay));
-        else c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
+          paintHit(c,0,0,gesture.from.x-px,hitAge,gesture.turn,seated,()=>paintCharacter(c,sprite,0,0));
+        else paintCharacter(c,sprite,0,0);
         if(response && gesture && !lowFx)streetImpact(c,0,0,gesture.from.x-px,response.impact,seated);
         c.restore();
         if (shift?.pose === 'talk' || (!shift && age >= 3 && age < 5.8))
@@ -3257,8 +3257,8 @@ export function cityMap(
         if(wet)wetFooting(c,sprite,0,0,clock);
         contact(c, 0, 0);
         if(gesture?.id===id && !quiet.checked)
-          paintHit(c,0,0,gesture.from.x-x,hitAge,gesture.turn,seated,()=>c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay));
-        else c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
+          paintHit(c,0,0,gesture.from.x-x,hitAge,gesture.turn,seated,()=>paintCharacter(c,sprite,0,0));
+        else paintCharacter(c,sprite,0,0);
         if(recoil && gesture && !lowFx)streetImpact(c,0,0,gesture.from.x-x,recoil.impact,seated);
         if (deferPins || !pin.classList.contains('is-off-map')) {
           c.fillStyle = '#ffd163';
@@ -3663,7 +3663,7 @@ export function cityMap(
         if(ride && riderOffset){
           const seat=riderOffset;
           c.save();c.translate(x,y);
-          drawBicycle(c,ride,ambient.night,vehicleLight,()=>c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay));
+          drawBicycle(c,ride,ambient.night,vehicleLight,()=>paintCharacter(c,sprite,0,0));
           c.restore();
           if(opacity>.1)reserveWalker(x+seat.x,y,-seat.y);
           if(!classic && p===watch)trace.follow(sprite,x+seat.x,y,opacity,-seat.y);
@@ -3671,8 +3671,8 @@ export function cityMap(
           if(opacity>.1)reserveWalker(x,y);
           if(!classic && p===watch)trace.follow(sprite,x,y,opacity);
           if(gesture?.id===id && !quiet.checked)
-          paintHit(c,x,y,gesture.from.x,hitAge,gesture.turn,seated,()=>c.drawImage(sprite.canvas,x-sprite.ax,y-sprite.ay));
-        else c.drawImage(sprite.canvas,x-sprite.ax,y-sprite.ay);
+          paintHit(c,x,y,gesture.from.x,hitAge,gesture.turn,seated,()=>paintCharacter(c,sprite,x,y));
+        else paintCharacter(c,sprite,x,y);
           if(react && gesture && !lowFx)streetImpact(c,x,y,gesture.from.x,react.impact,seated);
         }
         if (typeof photo==='number' && photo>1 && photo<3) {

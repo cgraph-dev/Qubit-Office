@@ -3,7 +3,7 @@ import { groundFinish } from './surfaces';
 import { silhouette } from './silhouette';
 import { midway } from './midway';
 import { groundPitch } from './projection';
-import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
+import { appearanceFromSeed, paintCharacter, characterSprite, poseFrameDuration } from '../../art';
 import { windowFrame } from '../../ui/town/windowFrame';
 import { cabinSeat, swingDeck, swingPose, fairgroundAt, exposedBulbs, wheelCentre, wheelCars, wheelLights } from './rides';
 import { joggerAt } from './gardenPaths';
@@ -145,7 +145,7 @@ export function fairground(c: C, t: number, exteriorNight?:number,
     c.translate(Math.round(x), Math.round(y));
     c.scale(.5, .5 / groundPitch);
     if(exteriorNight!==undefined)c.imageSmoothingEnabled=false;
-    const draw=()=>c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);
+    const draw=()=>paintCharacter(c,sprite,0,0);
     if(paint)paint(seed,!dir,draw);
     else draw();
     c.restore();
@@ -379,7 +379,7 @@ export function parkRunners(c: C, t: number, size?: readonly [number, number]) {
     c.translate(Math.round(x), Math.round(y));
     if (size) c.scale(size[0], size[1]);
     tools(c).oval(0, 0, 7, 2, '#2223414d');
-    c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
+    paintCharacter(c,sprite,0,0);
     c.restore();
   }
 }

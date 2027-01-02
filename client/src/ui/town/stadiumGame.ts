@@ -7,7 +7,7 @@ import { footballNames, trackNames } from '../../../../shared/residents';
 import { crew } from './outdoorCrew';
 import { arena, fieldLighting, floodlights, goalMouth, scorePanel, trackWorkout } from './nationalStadium';
 import { stadiumScale, stadiumGate } from './stadiumPlan';
-import { characterSprite } from '../../art';
+import { characterSprite, paintCharacter } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 import { groundPitch } from '../../art/town/projection';
 
@@ -397,7 +397,7 @@ export function stadiumGame(){
         c.rotate(inward*p.diving*1.26);
       }
       const kit=()=>{
-        c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);
+        paintCharacter(c,sprite,0,0);
         if(a){c.fillStyle=teamColors[side];c.fillRect(-6,-34,12,3);}
       };
       const id=officeId??p.localId;

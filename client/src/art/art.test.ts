@@ -1,7 +1,7 @@
 // Testes das partes puras do módulo de arte (sem DOM): aparência, templates, personagens, móveis,
 // pisos, paredes, ícones, temas e os desenhos por quadro (com um contexto falso).
 import { describe, expect, it, vi } from 'vitest';
-import {avatarCanvas,characterSprite} from './index';
+import {avatarCanvas,characterSprite,paintCharacter} from './index';
 import { shoeStyles, skinDetails, eyeStyles, ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_STYLES } from '../../../shared/appearance';
 import { FURNITURE, TILE, type Accessory, type Appearance, type Dir, type FloorKind, type FurnitureKind, type HairStyle, type HeldItem, type Pose, type ScreenMode, type TopStyle, type WallPattern } from './api';
 import { appearanceFromSeed, appearanceKey, editorConflict, editorOptions, fitToOptions } from './character/appearance';
@@ -1359,4 +1359,30 @@ it('fits every clear frame on its comparison card and leaves both lens centres o
       expect(centre.bounds(),accessory).toBeFalsy();
     }
   }
+});
+
+it('retains the actor anchor at close zoom and separates eyewear frames by expression and props',()=>{
+  vi.stubGlobal('document',{createElement:()=>({getContext:()=>null})});
+  try {
+    const appearance=appearanceFromSeed(12678,{parts:{accessory:'glasses_3'}});
+    const req={appearance,dir:'down',pose:'talk',frame:0} as const;
+    const sprite=characterSprite(req);
+    let scale=1;
+    const drawImage=vi.fn();
+    const c={drawImage,getTransform:()=>({a:scale,b:0,c:0,d:scale})} as unknown as CanvasRenderingContext2D;
+    const draw=(s:typeof sprite)=>{
+      paintCharacter(c,s,90,120);
+      const [image,x,y]=drawImage.mock.calls.at(-1)!;
+      expect([x,y]).toEqual([90-s.ax,120-s.ay]);
+      return image;
+    };
+    expect(draw(sprite)).toBe(sprite.canvas);
+    scale=3;
+    const fine=draw(sprite);
+    expect(fine.width).toBe(3*sprite.canvas.width);
+    for(const changes of [{blink:true},{seated:true},{held:'water' as const},{costume:'witch' as const}]){
+      expect(draw(characterSprite({...req,...changes}))).not.toBe(fine);
+    }
+    expect(draw(sprite)).toBe(fine);
+  } finally {vi.unstubAllGlobals()}
 });

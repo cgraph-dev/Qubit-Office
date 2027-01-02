@@ -11,7 +11,7 @@ import {workSignal,venueLight} from './venue-light';
 import { weather } from './weather';
 import { localHour } from './daylight';
 import { venueHorizon } from './venueHorizon';
-import {appearanceFromSeed,characterSprite} from '../../art';
+import {appearanceFromSeed,paintCharacter,characterSprite} from '../../art';
 import { district, ground, curb } from './districtGround';
 import { currentWeather, isOvercast } from '../climate';
 import { roomAir, furnishings, seatGlint, hasDetail } from './roomDetails';
@@ -1315,8 +1315,8 @@ export class Renderer {
       if(hit && now>=hit.at && now<hit.at+1120 && !reducedMotion()){
         this.motion=true;
         paintHit(ctx,x,y,hit.fromX,(now-hit.at)/1000,hit.turn,ch.seated,
-          ()=>ctx.drawImage(sprite.canvas,sx,sy));
-      }else ctx.drawImage(sprite.canvas, sx, sy);
+          ()=>paintCharacter(ctx,sprite,x,y));
+      }else paintCharacter(ctx,sprite,x,y);
       if(ch===this.sim.visitor && !ch.inside && this.drawVisitorGear){
         ctx.save();
         ctx.translate(x,y);

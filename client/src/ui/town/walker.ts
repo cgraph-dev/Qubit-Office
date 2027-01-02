@@ -5,7 +5,7 @@ import {RoomContacts} from './roomImpact';
 import { tears } from '../../art/town/gesture';
 import {ribbonWhip,swingPoint} from '../../art/town/gesture';
 import type { Workroom } from './routes';
-import { appearanceFromSeed, characterSprite, type Dir } from '../../art';
+import { appearanceFromSeed, paintCharacter, characterSprite, type Dir } from '../../art';
 import { contact } from './airEffects';
 import type { visitorEditor } from './visitor';
 import { closest, pavementFor, reach, stride } from './walkways';
@@ -159,7 +159,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
       c.imageSmoothingEnabled = false;
       painted={x,y};
       contact(c, x, y);
-      c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
+      paintCharacter(c,sprite,x,y);
       if(actions){
         c.save();c.translate(x,y);
         actions.wear(c,now,reduced.checked,swing?(now-swing.at)/1000:Infinity,dir,walking);c.restore();

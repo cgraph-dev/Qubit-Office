@@ -1,3 +1,4 @@
+import {paintCharacter} from '../../art';
 import {paintHit,reaction} from '../../art/town/gesture';
 import {contactTime} from '../../audio/spells';
 import type {Sprite} from '../../art/api';
@@ -82,5 +83,5 @@ export function paintRoomActor(c:CanvasRenderingContext2D,id:string,x:number,y:n
 }
 
 export function roomSprite(c:CanvasRenderingContext2D,id:string,s:Sprite,x:number,y:number,seated=false){
-  paintRoomActor(c,id,x,y,seated,()=>c.drawImage(s.canvas,x-s.ax,y-s.ay),seated?26:30);
+  paintRoomActor(c,id,x,y,seated,()=>paintCharacter(c,s,x,y),seated?26:30);
 }

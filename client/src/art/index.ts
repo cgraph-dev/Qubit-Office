@@ -92,6 +92,7 @@ type RecentFrame = {dir:CharacterFrameRequest['dir']; pose:Pose; frame:number;
   held:CharacterFrameRequest['held']; seated:boolean; costume:CharacterFrameRequest['costume'];
   blink:boolean; sprite:Sprite};
 const recentFrames=new WeakMap<Appearance,RecentFrame>();
+const fineRequests=new WeakMap<Sprite,CharacterFrameRequest>();
 
 export function characterSprite(req: CharacterFrameRequest): Sprite {
   const n = poseFrameCount(req.pose);
@@ -103,7 +104,14 @@ export function characterSprite(req: CharacterFrameRequest): Sprite {
   if(last && last.dir===dir && last.pose===pose && last.frame===frame && last.held===held &&
       last.seated===seated && last.costume===costume && last.blink===blink)return last.sprite;
   const key = `${keyOf(appearance)}|${dir}|${pose}|${frame}|${held??'none'}|${seated ? 1 : 0}|${costume??'none'}|${blink ? 1 : 0}`;
-  const sprite=charCache.get(key, () => toSprite(renderCharacter({ ...req, frame, seated })));
+  const sprite=charCache.get(key, () => {
+    // The simulation reuses its request object across actors. Capture this
+    // exact frame once, including seated posture, props and eyelid state.
+    const request={...req,frame,seated,blink};
+    const result=toSprite(renderCharacter(request));
+    if(dir!=='up' && appearance.accessory.startsWith('glasses'))fineRequests.set(result,request);
+    return result;
+  });
   recentFrames.set(appearance,{dir,pose,frame,held,seated,costume,blink,sprite});
   return sprite;
 }
@@ -112,8 +120,24 @@ const previewCache=new Cache<HTMLCanvasElement>(120);
 export function previewCanvas(req:CharacterFrameRequest,scale:number){
   if(req.dir==='up'||!req.appearance.accessory.startsWith('glasses'))return characterSprite(req).canvas;
   const frame=req.frame%poseFrameCount(req.pose);
-  const key=[keyOf(req.appearance),req.dir,req.pose,frame,scale].join('|');
+  const key=[keyOf(req.appearance),req.dir,req.pose,frame,scale,
+    req.held,req.costume,Number(isSeated(req.pose,req.seated)),Number(visibleBlink(req,frame))].join('|');
   return previewCache.get(key,()=>toCanvas(renderCharacter({...req,frame},scale).buf));
+}
+
+// Keep logical bounds and feet identical at every zoom. Only a clear-frame
+// wearer at close range needs a finer raster for the rims around the eyes.
+export function paintCharacter(c:CanvasRenderingContext2D,s:Sprite,x:number,y:number){
+  const request=fineRequests.get(s);
+  if(request){
+    const m=c.getTransform();
+    const scale=Math.min(4,Math.floor(Math.min(Math.hypot(m.a,m.b),Math.hypot(m.c,m.d))));
+    if(scale>=2){
+      c.drawImage(previewCanvas(request,scale),x-s.ax,y-s.ay,s.canvas.width,s.canvas.height);
+      return;
+    }
+  }
+  c.drawImage(s.canvas,x-s.ax,y-s.ay);
 }
 
 export function avatarCanvas(seed: number, opts: { look?: 'f' | 'm'; sub?: boolean; scale?: number; parts?: AppearanceParts } = {}): HTMLCanvasElement {
