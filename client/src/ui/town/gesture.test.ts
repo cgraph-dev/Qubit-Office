@@ -1,3 +1,4 @@
+import { streetReaction } from './streetReaction';
 import { it, expect } from 'vitest';
 import { nearbyTarget, swingPoint } from '../../art/town/gesture';
 it('requires a close idle sprite under the pointer and resolves overlapping targets', () => {
@@ -28,4 +29,18 @@ it('keeps task-specific dialogue off visitors and idle agents with no completed 
   for (const status of ['working','shell','done'] as const) {
     expect(reaction({status,recent:[]},2).call).toBeTruthy();
   }
+});
+
+it('starts at contact, wipes once and recovers before the reply ends',()=>{
+  expect(streetReaction(-.001,false)).toBeUndefined();
+  expect(streetReaction(0,false)).toEqual({pose:'sulk',frame:0,impact:0});
+  expect(streetReaction(.18,false)?.frame).toBe(1);
+  expect(streetReaction(.64,false)?.frame).toBe(0);
+  expect(streetReaction(.94,false)).toBeUndefined();
+});
+
+it('does not layer a second impact over spells',()=>{
+  expect(streetReaction(0,true)).toEqual({pose:'sulk',frame:1,impact:undefined});
+  expect(streetReaction(.17,true)?.frame).toBe(0);
+  expect(streetReaction(.37,true)).toBeUndefined();
 });

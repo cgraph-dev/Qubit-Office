@@ -83,7 +83,9 @@ import { session, type Rooms } from './desks';
 import type { AgentInfo } from '../../../../shared/types';
 import { connected, ledger, scopedSessions } from './signals';
 import { signalLabel } from './mission';
-import { reaction, nearbyTarget, swingPoint, tears, facadeFlash } from '../../art/town/gesture';
+import { isSeated } from '../../art/character/render';
+import { streetReaction, streetImpact } from './streetReaction';
+import { reaction, nearbyTarget, swingPoint, facadeFlash } from '../../art/town/gesture';
 import { stops } from './scene';
 import { programme, stayLength, venueSequence } from './venueLife';
 import { nextAddress, beachAt, volleyDuration } from './idle';
@@ -3089,6 +3091,9 @@ export function cityMap(
         }
         return true;
     }
+    const reacting = gesture?.id && !quiet.checked
+      ? streetReaction((now-gesture.start)/1000-(gesture.index?contactTime:.18),!!gesture.index)
+      : undefined;
     const guestsBySite = new Map<string, ReturnType<typeof localGuests>>();
     const hosts: { depth: number; paint: () => void }[] = [];
     if (draw) for (const { person, site } of regular.cast) {
@@ -3113,10 +3118,11 @@ export function cityMap(
       if (!positionPin(pin, px, py)) continue;
       visible.set(person.id,{x:px,y:py});
       hosts.push({ depth: Math.max(y, py), paint: () => {
+        const response=reacting && gesture?.id===person.id ? reacting : undefined;
         const sprite = characterSprite({
           blink: blink(person.seed), appearance: appearanceFromSeed(person.seed, { look: person.look }), dir: step.dir,
-          held: step.held, pose: step.pose, seated: step.pose === 'sit',
-          frame: Math.floor(clock * (step.pose === 'walk' ? 18 : 2) + person.seed % 4),
+          held: step.held, pose: response?.pose ?? step.pose, seated: isSeated(step.pose),
+          frame: response?.frame ?? Math.floor(clock * (step.pose === 'walk' ? 18 : 2) + person.seed % 4),
         });
         c.save();
         reserveWalker(px, py);
@@ -3126,6 +3132,7 @@ export function cityMap(
         if(wet)wetFooting(c,sprite,0,0,clock);
         contact(c, 0, 0);
         c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
+        if(response && gesture && !lowFx)streetImpact(c,0,0,gesture.from.x-px,response.impact,isSeated(step.pose));
         c.restore();
         if (shift?.pose === 'talk' || (!shift && age >= 3 && age < 5.8))
           dialogue.say(visitorScene(site,clock), group.indexOf(person) ? 1 : -1, px, py - 31 / pitch, false);
@@ -3194,12 +3201,13 @@ export function cityMap(
         visible.set(id,{x,y});
         if(toWork)caption(local.name+' → '+commuting.get(local.name),x,y-18,true);
         else if (errand && scale >= 1) caption(errand.line(),x,y-18,true);
-        const recoilAge=gesture?.id===id?(now-gesture.start)/1000-(gesture.index?contactTime:.18):-1;
-        const recoil=recoilAge>0 && recoilAge<.37 && !quiet.checked;
+        const recoil=!entry && gesture?.id===id ? reacting : undefined;
+        const seated=!!stop && isSeated(stop.pose);
         const sprite = characterSprite({
           blink: blink(p.seed), appearance: appearanceFromSeed(p.seed, local.look), dir: entry ? (entry.leaving ? 'down' : 'up') : stop?.dir ?? p.dir, held: errand ? errand.held : stop?.held ?? (p.walk ? parcel : undefined),
-          pose: entry ? (entry.rise>0?'walk':'stand') : recoil ? 'sulk' : errand ? errand.pose : stop?.pose ?? (p.walk ? 'walk' : clock < p.pause ? 'read' : 'stand'),
-          frame: entry ? entry.frame : p.walk ? strideFrame(p) : Math.floor(clock * (stop?.pose === 'walk' ? 18 : 2) + p.seed % 4),
+          seated: !!recoil && seated,
+          pose: entry ? (entry.rise>0?'walk':'stand') : recoil ? recoil.pose : errand ? errand.pose : stop?.pose ?? (p.walk ? 'walk' : clock < p.pause ? 'read' : 'stand'),
+          frame: entry ? entry.frame : recoil ? recoil.frame : p.walk ? strideFrame(p) : Math.floor(clock * (stop?.pose === 'walk' ? 18 : 2) + p.seed % 4),
         });
         c.save();
         c.translate(x, y);
@@ -3215,6 +3223,7 @@ export function cityMap(
         if(wet)wetFooting(c,sprite,0,0,clock);
         contact(c, 0, 0);
         c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
+        if(recoil && gesture && !lowFx)streetImpact(c,0,0,gesture.from.x-x,recoil.impact,seated);
         if (deferPins || !pin.classList.contains('is-off-map')) {
           c.fillStyle = '#ffd163';
           c.fillRect(-3, -33, 7, 3);
@@ -3540,7 +3549,7 @@ export function cityMap(
       }
       const beat = gesture ? (now - gesture.start) / 1000 : 1;
       const swing = p === me && gesture && beat < 0.32 && !quiet.checked;
-      const react = !!gesture?.id && id === gesture.id && beat > (gesture.index?contactTime:.18) && beat < (gesture.index?contactTime+.28:.46) && !quiet.checked;
+      const react = !p.inside && !trip && !doorstep && gesture?.id===id ? reacting : undefined;
       const delivery = parcels?.step(id) ?? -1;
       const received = delivery === 1 && (p.coffee?.handedOver || (p.outside === 'cafe' && p.exiting));
       const carrying = received || delivery === 2 ? 'papers' : delivery === 1 ? 'box' : undefined;
@@ -3569,13 +3578,14 @@ export function cityMap(
       c.save();
       if (classic || p === me || p === watch ||
           (screenX >= -pad && screenX <= viewWidth + pad && screenY >= -pad && screenY <= viewHeight + pad)) {
+        const seated=lane!==undefined || !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait';
         const sprite = characterSprite({
           blink: blink(p.seed), appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
           held: errand ? errand.held : carrying ?? outing?.held,
           dir: ride ? (ride.vertical ? ride.dir<0?'up':'down' : ride.dir<0?'left':'right') : spot?.stadium ? grandstand[spot.stadium-1].dir : swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? singleFacing.get(resting) ?? 'down' : p.dir),
-          seated: lane!==undefined || !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait',
-          pose: lane!==undefined ? 'sit' : swing || react || (hello && !quiet.checked) ? 'raise_hand' : errand ? errand.pose : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
-          frame: stairs?.frame ?? (p.walk ? strideFrame(p) : Math.floor(clock * (outing?.pose === 'walk' ? 18 : 1.65+(p.seed%11)*.043) + (p.seed>>>0)%89/13)),
+          seated,
+          pose: lane!==undefined ? 'sit' : react ? react.pose : swing || (hello && !quiet.checked) ? 'raise_hand' : errand ? errand.pose : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
+          frame: stairs?.frame ?? react?.frame ?? (p.walk ? strideFrame(p) : Math.floor(clock * (outing?.pose === 'walk' ? 18 : 1.65+(p.seed%11)*.043) + (p.seed>>>0)%89/13)),
         });
         if(crossingDoor && trip?.line===throughTramLine && (phase==='boarding'?trip.from:trip.to)===3)
           clipBeachBoarding(c);
@@ -3624,6 +3634,7 @@ export function cityMap(
           if(opacity>.1)reserveWalker(x,y);
           if(!classic && p===watch)trace.follow(sprite,x,y,opacity);
           c.drawImage(sprite.canvas,x-sprite.ax,y-sprite.ay);
+          if(react && gesture && !lowFx)streetImpact(c,x,y,gesture.from.x,react.impact,seated);
         }
         if (typeof photo==='number' && photo>1 && photo<3) {
           c.fillStyle='#24304c';
@@ -3805,7 +3816,6 @@ export function cityMap(
         gearEffect(c,gesture.index,gesture.color,gesture.index?gesture.from:origin,gesture.point,pitch,age,quiet.checked);
         if(!gesture.index && gesture.facade && !quiet.checked)facadeFlash(c,gesture.point,pitch,age);
         if(target && gesture.id && age>(gesture.index ? contactTime : .18)){
-          if(!gesture.index && !quiet.checked)tears(c,target,pitch,age);
           if (gesture.call && age < 1.15) dialogue.add(gesture.call,origin.x,origin.y-44/pitch,true,true,1,true);
           if (!gesture.call || age > .85) dialogue.add(gesture.reply,target.x,target.y-48/pitch,true,true,Math.min(1,(2.2-age)*4),true);
         }
