@@ -451,30 +451,30 @@ const facialCuts:Record<string,string[][]>={
     ['.ghaah','.daa..','..dd..'],['h..haa','ahah..','.dd...','..d...'],
   ],
   beard:[
-    ['a.....', '.aa...', '..haa.', '...aaa', '....dd'],
-    ['a.....','.haa..','..aaah','...ddd'],
-    ['ah..aa','.aaa..','.ahaaa','..daad','...ddd'],
-    ['a...ha','.a..a.','..ahaa','...aaa','....aa','.....d'],
-    ['ha....','ahaa..','.aaaaa','.hhaaa','..dddd'],
-    ['....aa','...a..','..aaha','...daa','....dd'],
-    ['a.....','ah....','.aahaa','..aha.','...d..'],
-    ['ah..aa','haa.a.','.aaaha','..haaa','..adda','..d..d'],
-    ['a.....','.a....','..aaaa','..dddd'],
-    ['a...ha','.a.aa.','..aaha','..aagd','...aad','....d.'],
-    ['ah..aa','.aaa..','.ahaaa','..aaah','...aaa','...ddd'],
+    ['a','.ha','..haa','...add'],
+    ['a','.haa','..aaah','....dd'],
+    ['ah..aa','.aaa','..haaa','...dda','....d'],
+    ['a...ha','.a..a','..ahaa','...aaa','.....d'],
+    ['ha','ahaa','.haaaa','..haad','...dd'],
+    ['....aa','...a','..aaha','....dd'],
+    ['a','ah','.ahaaa','..ad'],
+    ['ah..aa','haa.a','..haha','...ada','...d.d'],
+    ['a','.a','..aaaa','...ddd'],
+    ['a...ha','.a.aa','..aaha','...agd','....d'],
+    ['ah..aa','.aaa','..haaa','..aaah','....dd'],
   ],
   goatee:[
-    ['......', '......', '...ah.', '....aa', '.....d'],
-    ['....ha','....a.','....ad','....dd'],
-    ['...aha','...a..','...aha','....dd'],
-    ['......','......','....ha','....aa','.....a','.....d'],
-    ['......','...a..','...haa','....dd'],
-    ['....hh','......','.....a','.....d'],
-    ['...aha','...d..','....ha','...ada','...d.d'],
-    ['..ahaa','..d...','...aaa','...hah','....dd'],
-    ['......','....a.','...aha','...ddd'],
-    ['....ha','......','....aa','....ag','.....d'],
-    ['.hhaha','.ada..','....ha','....aa','....da','.....d'],
+    ['.','.','...ah','....da'],
+    ['....ha','....a','....ad','.....d'],
+    ['...aha','...a','...aha','....dd'],
+    ['.','.','....ha','....aa','.....d'],
+    ['.','...a','...haa','....dd'],
+    ['....hh','.','.....a','.....d'],
+    ['...aha','...d','....ha','...d.d'],
+    ['..ahaa','..d','...aaa','...had','....d'],
+    ['.','....a','...aha','...ddd'],
+    ['....ha','.','....aa','....ag','.....d'],
+    ['.hhaha','.ada','....ha','....aa','....d'],
   ],
 };
 // Profile runs from the lip towards the ear, starting at head column 1.
@@ -489,25 +489,30 @@ const profileCuts:Record<string,string[][]>={
     ['haag','...d','...d'],['haaahh','...aha','...dd'],
   ],
   beard:[
-    ['......a', '.....aa', '...haa.', '..aaa..', '...dd..'],
-    ['......a','.....ha','..haaa.','..ddd..'],
-    ['.aa..ah','....aaa','..ahaa.','.daad..','..dd...'],
-    ['.ha...a','...a..a','..ahaa.','.aaad..','.aad...','..d....'],
-    ['.....ha','....aha','..ahaaa','.hhaad.','.dddd..'],
-    ['.ha.','...a','..aha','.aad','..dd'],
-    ['......a','.....ah','...ahaa','..aha..','..d....'],
-    ['.aa..ha','...a.ah','..ahaaa','.haaad.','.adda..','.d.d...'],
-    ['......a','.....a.','...aaa.','..dddd.'],
-    ['.ha...a','...a.aa','..ahaa.','.agad..','..ad...','..d....'],
-    ['.aa..ah','....aaa','..ahaaa','.haaad.','.aaad..','.ddd...'],
+    ['......a','....ha','..ahaa','..dda'],
+    ['......a','.....ha','..haaa','...dd'],
+    ['.aa..ah','....aaa','..ahaa','.daaa','..d'],
+    ['.ha...a','...a..a','..ahaa','.haa','..d'],
+    ['.....ha','....aha','..ahaaa','.hhaa','..dd'],
+    ['.ha','...a','..aha','..dd'],
+    ['......a','.....ah','...ahaa','...ad'],
+    ['.aa..ha','...a.ah','..ahaaa','.haad','.d.d'],
+    ['......a','.....a','...aaa','..ddd'],
+    ['.ha...a','...a.aa','..ahaa','.aga','..d'],
+    ['.aa..ah','....aaa','..ahaaa','.haaad','..dd'],
   ],
   goatee:[
-    ['....', '....', '..ha', '.aa.', '..d.'],
-    ['.ha','...a','..ah','..dd'],['haa','...d','..ha','.dd.'],
-    ['...','...','..h','.aa','.a.','.d.'],['....','...a','..ha','.ddd'],
-    ['.hh','...','..a','..d'],['haa','...d','..ah','.ada','.d.d'],
-    ['haaa','....d','..aaa','.hah.','.dd..'],['....','...a','..ha','..ad.'],
-    ['.ha','...','..a','.ag','..d'],['haahh','...ad','..aa','.ada','.aa.','..d.'],
+    ['.','.','..ha','..ad'],
+    ['.ha','...a','..ah','..d'],
+    ['haa','...d','..ha','.dd'],
+    ['.','.','..h','.aa','.d'],
+    ['.','...a','..ha','.ddd'],
+    ['.hh','.','..a','..d'],
+    ['haa','...d','..ah','.d.d'],
+    ['haaa','....d','..aaa','.had','..d'],
+    ['.','...a','..ha','..ad'],
+    ['.ha','.','..a','.ag','..d'],
+    ['haahh','...ad','..aa','.ada','.d'],
   ],
   stubble:[
     ['......s', '....s..', '...s..s'],
@@ -518,9 +523,12 @@ const profileCuts:Record<string,string[][]>={
     ['.sss.s','....s.','..s.ss'],['.ss.sss','...ss.s','..ssss.'],
   ],
 };
-export function whiskerArt(b:PixelBuf,name:string,n:number,x:number,y:number,h:Ramp,skin:Ramp,profile:boolean){
+export function whiskerArt(b:PixelBuf,name:string,n:number,x:number,y:number,h:Ramp,skin:Ramp,profile:boolean,nod=0){
   const rows=(profile?profileCuts:facialCuts)[name]?.[n];
   if(!rows)return;
+  // Fold the tapered end toward the chin as the head dips. Keep the
+  // cheek, lip and jaw rows fixed to the face, even when asleep.
+  const length=Math.min(rows.length,Math.max(3,5-nod));
   // Soften the transition from skin into hair, especially just below a
   // lens. Light catches the left cheek and fades into the lower jaw.
   const shade=mix(h.dd,'#291c2c',.28);
@@ -532,8 +540,8 @@ export function whiskerArt(b:PixelBuf,name:string,n:number,x:number,y:number,h:R
     // A one-pixel curl needs a softer tip than the underside of a full beard.
     const tip=name==='mustache'?mix(base,skin.base,.18):shade;
     const pal:Record<string,string>={a:base,h:sheen,d:tip,g:'#e5b375',s:bristle};
-    for(let j=0;j<rows.length;j++){
-      const row=rows[j];
+    for(let j=0;j<length;j++){
+      const row=rows[j===length-1 && j>2 ? rows.length-1 : j];
       for(let i=0;i<row.length;i++){
         const key=row[i];
         if(key==='.')continue;

@@ -2619,3 +2619,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - Short bristles follow the jaw in front and profile. Removed the extra lip and skin strip that erased beard centres. Magnified rims stop above whiskers and preserve pixels painted over the face by subsequent pose layers.
 - Inspected before.png and after.png in Qubit-City-Review/map-audit/verges/outdoor/contact/jaw/face using Chrome sprite captures across seven looks and eight pose/frame combinations. This isolates character rendering from live city lighting.
 - 358 tests passed across 34 files including new collar and rim coverage. TypeScript, locale checks and client build passed. Confirmed the local city serves the rebuilt index.
+
+### 2027-01-02 · Beard silhouettes in motion
+- Reshaped front and profile beard and goatee patterns, shortened the tips as heads dip and softened the corners of resting mouths. Kept existing customization IDs.
+- Compared 56 rendered views in cuts.png and trimmed.png under Qubit-City-Review/map-audit/verges/outdoor/contact/jaw/face. citynight.png records the rebuilt city with browser time set to night. Close facial comparisons use controlled sprite captures because city spectators appear at a distance.
+- 359 tests passed across 34 files, including chest clearance during seated and sleeping frames. TypeScript, locale checks and client build passed. Confirmed port 4747 serves the rebuilt index.

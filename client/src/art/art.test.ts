@@ -1423,3 +1423,18 @@ it('keeps fine frames above the moustache and jaw at each zoom',()=>{
     }
   }
 });
+
+it('keeps beard tips above the chest throughout a nod, including sleeping profiles',()=>{
+  const base=appearanceFromSeed(42,{parts:{hairStyle:'short',accessory:'none',facialHair:'none'}});
+  for(const dir of ['down','left','right'] as const)for(const pose of ['stand','sleep','sit'] as const){
+    for(const frame of [0,1]){
+      const chest=(facialHair:Appearance['facialHair'])=>digest(renderCharacter({
+        appearance:{...base,facialHair},pose,dir,frame,
+      }).buf.crop(5,pose==='sleep'?24+frame:pose==='sit'?24:18,14,3).data);
+      const clean=chest('none');
+      for(const id of FACIAL_HAIR.filter(v=>v.startsWith('beard')||v.startsWith('goatee'))){
+        expect(chest(id),[id,dir,pose,frame].join('/')).toEqual(clean);
+      }
+    }
+  }
+});

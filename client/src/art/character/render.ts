@@ -741,7 +741,7 @@ function drawHead(dc:Dc, facingRight=false){
   const mark=finish(a.skinDetail);
   if(mark&&a.skinDetail)cheekArt(b,cut(a.skinDetail),mark,x,y,side?(facingRight?'right':'left'):'down',s);
   if(a.facialHair && a.facialHair!=='none'){
-    whiskerArt(b,a.facialHair,finish(dc.design.facialHair),x,y,p.hair,s,side);
+    whiskerArt(b,a.facialHair,finish(dc.design.facialHair),x,y,p.hair,s,side,r.hd);
   }
 }
 
@@ -766,11 +766,14 @@ function drawMouth(dc:Dc,x:number,y:number,side:boolean){
   }else if(r.mouth==='frown'){
     b.stamp(side?['.ld','d..']:['.dd.','l..l'],u-1,v,pal);
   }else{
-    b.rect(u,v,side?1:2,1,lip);
+    // Leave the lip line legible against a dark moustache.
+    const closed=a.facialHair==='beard'||a.facialHair==='mustache'
+      ? mix(lip,p.skin.base,.18) : lip;
+    b.rect(u,v,side?1:2,1,closed);
     if(!a.facialHair||a.facialHair==='none'){
       // Keep the relaxed smile on one row, leaving the chin unbroken.
-      b.set(u+(side?1:2),v,mix(lip,p.skin.base,.24));
-      if(!side)b.set(u-1,v,mix(lip,p.skin.base,.53));
+      b.set(u+(side?1:2),v,mix(lip,p.skin.base,.58));
+      if(!side)b.set(u-1,v,mix(lip,p.skin.base,.78));
     }
   }
 }
