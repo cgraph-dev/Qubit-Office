@@ -136,6 +136,24 @@ function arm(...pts: Pt[]): Arm {
 
 const TWO_HANDED: ReadonlySet<HeldItem> = new Set<HeldItem>(['box', 'laptop', 'papers', 'book']);
 
+// The sprite cache and the rig must agree about which requests can
+// change eyelids. Leave authored expressions and rear views alone.
+export function visibleBlink(req: CharacterFrameRequest, frame: number): boolean {
+  if (!req.blink || req.dir === 'up' || req.appearance.accessory==='sunglasses') return false;
+  switch (req.pose) {
+    case 'stand':
+    case 'walk':
+    case 'run':
+    case 'type':
+    case 'talk':
+      return true;
+    case 'sit':
+      return frame !== 2; // The relaxed half-lid has its own timing.
+    default:
+      return false;
+  }
+}
+
 function makeRig(req: CharacterFrameRequest, view: HeadView): Rig {
   const pose = req.pose;
   const n = POSE_FRAMES[pose];
@@ -152,7 +170,7 @@ function makeRig(req: CharacterFrameRequest, view: HeadView): Rig {
     legB: { dx: 0, dy: 0 },
     armA: view === 'side' ? arm([12, 18], [12, 22]) : DOWN_A,
     armB: view === 'side' ? arm([10, 18], [10, 22]) : DOWN_B,
-    eyes: 'open',
+    eyes: visibleBlink(req, f) ? 'closed' : 'open',
     mouth: 'none',
     held,
     itemBehind: view === 'up',
@@ -167,7 +185,6 @@ function makeRig(req: CharacterFrameRequest, view: HeadView): Rig {
 
   switch (pose) {
     case 'stand':
-      if (req.blink) rig.eyes = 'closed';
       if (f === 1) rig.hd = 1;
       break;
     case 'sit':
@@ -778,11 +795,11 @@ function drawExpression(dc:Dc){
   const ink=mix(p.hair.dd,'#241a31',.82);
   const brow=mix(p.hair.dk,p.skin.base,.52);
   const n=finish(a.eyeStyle);
-  const framed=a.accessory==='glasses';
+  const framed=a.accessory==='glasses'||a.accessory==='sunglasses';
   const sad=r.mouth==='frown';
   // Fit the fringe above the brow, even with thick curls and dark frames.
   // Leave the temples intact so the arms still tuck behind the hair.
-  if(framed||a.accessory==='sunglasses'){
+  if(framed){
     b.rect(x+(side?2:3),y+7,side?3:8,1,mix(p.skin.base,p.skin.dk,.16));
   }
   // A continuous strip of skin separates the hairline from the lids.
@@ -827,7 +844,7 @@ function drawExpression(dc:Dc){
       b.set(u,y+10,'#1d1826');
       b.set(u+dir,y+11,mix(a.eyes,ink,.56));
     }
-    b.set(u,y+11,half?ink:a.eyes);
+    b.set(u,y+11,a.eyes);
   }
 }
 

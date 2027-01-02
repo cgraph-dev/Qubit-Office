@@ -169,6 +169,8 @@ export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:nu
       b.set(u,top,palette.b);
       if(name==='bold'&&i===1)b.set(u,top-1,palette.b);
     }
+    // The hinge occupies the outer lash column, even on half rims.
+    if(framed&&i===3)continue;
     for(let j=0;j<3;j++){
       const key=rows[j][i];
       b.set(u,y+j-1,state==='open'&&key!=='.'?palette[key]:skin.base);
@@ -221,7 +223,7 @@ export function irisArt(b:PixelBuf,name:string,n:number,x:number,y:number,dir:nu
     b.set(x+dir,y+1,ink);
     if(state==='happy')b.set(x+dir,y,palette.b);
   }
-  if(name==='bold'||name==='sharp')b.set(x+2*dir,y+Number(state==='closed'),ink);
+  if(!framed&&(name==='bold'||name==='sharp'))b.set(x+2*dir,y+Number(state==='closed'),ink);
 }
 
 // One light pass per cached pose, never a readback from the city canvas.

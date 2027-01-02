@@ -941,7 +941,13 @@ it('shares equivalent walk frames but separates visible changes to the same acto
   try {
     const req={appearance:appearanceFromSeed(51234),dir:'down',pose:'walk',frame:0} as const;
     const sprite=characterSprite(req);
-    expect(characterSprite({...req,blink:true,frame:POSE_FRAMES.walk})).toBe(sprite);
+    expect(characterSprite({...req,frame:POSE_FRAMES.walk})).toBe(sprite);
+    expect(characterSprite({...req,blink:true,frame:POSE_FRAMES.walk})).not.toBe(sprite);
+    for(const pose of ['sleep','sulk','laugh'] as const){
+      expect(characterSprite({...req,pose,blink:true})).toBe(characterSprite({...req,pose}));
+    }
+    const rear={...req,dir:'up'} as const;
+    expect(characterSprite({...rear,blink:true})).toBe(characterSprite(rear));
     expect(characterSprite({...req,dir:'up'})).not.toBe(sprite);
     expect(characterSprite({...req,costume:'santa'})).not.toBe(sprite);
     expect(characterSprite({...req,frame:1})).not.toBe(sprite);

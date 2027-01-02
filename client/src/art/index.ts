@@ -21,7 +21,7 @@ import {
   type WallStyle,
 } from './api';
 import { appearanceFromSeed as appearanceFromSeedPure, appearanceKey } from './character/appearance';
-import { CHAR_H, CHAR_W, POSE_DURATION, POSE_FRAMES, isSeated, renderCharacter } from './character/render';
+import { CHAR_H, CHAR_W, POSE_DURATION, POSE_FRAMES, isSeated, renderCharacter, visibleBlink } from './character/render';
 import { Cache } from './core/cache';
 import { shade } from './core/color';
 import { PixelBuf } from './core/pixbuf';
@@ -98,8 +98,7 @@ export function characterSprite(req: CharacterFrameRequest): Sprite {
   const frame = ((Math.floor(req.frame) % n) + n) % n;
   const seated = isSeated(req.pose, req.seated);
   const {appearance,dir,pose,held,costume}=req;
-  // Only standing eyes consume the blink flag in makeRig.
-  const blink=pose==='stand' && !!req.blink;
+  const blink=visibleBlink(req,frame);
   const last=recentFrames.get(appearance);
   if(last && last.dir===dir && last.pose===pose && last.frame===frame && last.held===held &&
       last.seated===seated && last.costume===costume && last.blink===blink)return last.sprite;
