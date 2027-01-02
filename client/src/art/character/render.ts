@@ -890,14 +890,27 @@ const cups=[
   ['.ggg.','hmmmd','amhad','ammmd','.ggg.'],
   ['.hhh.','hgggd','gDhDg','maagd','.mgm.','..d..'],
 ];
+// A cup seen edge-on has its own cushion, shell and outer highlight.
+// The profile view shows the full five-column face of the driver.
+const cupEdges=[
+  ['.mm.','hha.','hamd','mam.','.dd.'],
+  ['.aa.','hmad','hamd','haad','mmad','.dd.'],
+  ['.g..','ghg.','gdhg','gag.','.m..'],
+  ['mmmm','ahhd','ammd','ammd','ahhd','.dd.'],
+  ['hhhm','agmd','agmd','agmd','agmd','mmmm'],
+  ['...h','.hha','ham.','haD.','mad.','.d..'],
+  ['h..h','ahha','mahm','mgad','.ad.','.d..'],
+  ['.gg.','hmmd','ahad','ammd','.gg.'],
+  ['.hh.','hggd','gDDg','maad','.mg.','.d..'],
+];
 const pendants=[
   ['..g..','..h..','..a..'],
   ['..g..','..m..','..h..','.gaa.','..m..'],
   ['..g..','..h..','.hDa.','..m..'],
-  ['..h..','.g.g.','g..g.','.gg..'],
+  ['..h..','.g.g.','.g.g.','.ggg.'],
   ['..g..','..m..','..h..','.haa.','.aam.','..d..'],
   ['..h..','.ggg.','.h.a.','..m..'],
-  ['..g..','..a..','..g..','ghDhg','..g..'],
+  ['..g..','..a..','..g..','.hDh.','..g..','..h..'],
   ['..g..','.hah.','..m..','.g.g.','.a.a.','.h.h.'],
   ['..h..','..g..','.aDa.','.dad.','..g..'],
 ];
@@ -924,7 +937,12 @@ function drawHat(dc:Dc,n:number){
   const side=r.view==='side',back=r.view==='up';
   const pal={a:it.base,m:it.dk,d:mix(it.dd,'#211731',.55),h:it.lt,g:'#ffbb55',w:'#fff4dd'};
   const knit=a.accessory==='beanie';
-  b.stamp(crowns[n],x,y+1,pal);
+  const ornament=toppers[n-9];
+  // The novelty emblem sits on a fitted cap, not directly on the hair.
+  b.stamp(ornament?crowns[0]:crowns[n],x,y+1,pal);
+  if(ornament){
+    b.stamp(['...h......m...','..h........m..','.h..........m.'],x,y+2,pal);
+  }
   if(knit){
     if(n===0||n===2||n===6)b.stamp(['.h.','hah','.m.'],x+5,Math.max(1,y-1),pal);
     b.stamp(['hhhhhhhhhhhhhm','amamamamamammd','mmmmmmmmmmmmmd'],x,y+5,pal);
@@ -937,7 +955,14 @@ function drawHat(dc:Dc,n:number){
       ['.mhhhhhaaaaam.','haaaaaaaaaaaam','.mmmmmmmmmmmd.'],x-(side?2:0),y+5,pal);
     if(side)b.rect(x+11,y+5,2,1,it.dk);
   }
-  if(!back)b.stamp(patches[n],x+(side?2:5),y+2,pal);
+  if(ornament){
+    // Leave the rear fastening exposed. Keep the badge above the brim.
+    const u=x+(side?0:3);
+    const v=Math.max(1,y);
+    b.stamp(ornament,u,v,{i:'#221c37',y:'#ffda56',r:'#ff6359',o:'#c77839',
+      g:'#60da7d',w:'#fff8df',h:it.hi,a:it.base},back);
+    b.set(x+(side?10:12),y+4,dc.spark?'#fff7da':it.lt);
+  }else if(!back)b.stamp(patches[n],x+(side?2:5),y+2,pal);
 }
 
 function earwear(dc:Dc,n:number){
@@ -964,14 +989,12 @@ function earwear(dc:Dc,n:number){
         b.rect(hinge+outward,y+5,1,4,pal.a);
         b.set(hinge+outward,y+5,pal.h);
       }
-      const shell=cups[n];
+      const shell=(side?cups:cupEdges)[n];
       for(const [row,line] of shell.entries()){
         for(let i=0;i<line.length;i++){
           const key=line[i] as keyof typeof pal;
           if(!pal[key])continue;
-          // Foreshorten the outward face of the cup in front/rear view.
-          const offset=side?i:Math.min(i,3);
-          b.set(hinge+outward*offset,y+8+row,pal[key]);
+          b.set(hinge+outward*i,y+8+row,pal[key]);
         }
       }
       if(n===4||n===7){
@@ -985,9 +1008,12 @@ function earwear(dc:Dc,n:number){
       // must not cross the jaw when the character changes direction.
       const outward=u===0?-1:1;
       for(const [row,line] of pendant.entries()){
-        const swing=row>=3?dc.sway:0;
-        const radius=line[0]!=='.'||line[4]!=='.'?2:line[1]!=='.'||line[3]!=='.'?1:0;
-        const cx=x+u+outward*Math.max(radius,(row>0?1:0)+swing*outward);
+        // The entire drop pivots from one fixed stud. With a one-pixel
+        // sway and a one-pixel radius, the sprite still has outline space.
+        const swing=row<2?0:Math.round(dc.sway*row/(pendant.length-1));
+        const wide=line[1]!=='.'||line[3]!=='.';
+        const reach=row?Math.max(wide?1:0,1+swing*outward):0;
+        const cx=x+u+outward*reach;
         for(let i=0;i<line.length;i++){
           const key=line[i] as keyof typeof pal;
           if(!pal[key])continue;
@@ -1003,26 +1029,9 @@ function earwear(dc:Dc,n:number){
   }
 }
 
-function tailor(dc:Dc, part:'head'|'waist') {
+function tailorWaist(dc:Dc) {
   const {a,b,p,r,design}=dc;
   const side=r.view==='side', back=r.view==='up';
-  const x=HX+r.lean, y=HY+r.ub+r.hd;
-  const glint=dc.spark ? '#fff7da' : '#aadced';
-  if(part==='head'){
-    const n=finish(design.accessory), it=p.item;
-    if(back&&a.accessory==='cap'&&n>=9){
-      b.stamp(['.mmmmmm.','aaagaaaa'],x+3,y+5,{m:it.dk,a:it.base,g:'#ffce73'});
-    }
-    if(n>=9 && toppers[n-9]){
-      const u=x+(side?1:3),v=Math.max(1,y);
-      if(!back)b.rect(u+1,v+6,7,1,it.dd);
-      b.stamp(toppers[n-9],u,v,{i:'#221c37',y:'#ffda56',r:'#ff6359',o:'#c77839',g:'#60da7d',w:'#fff8df',h:it.hi,a:it.base});
-      b.set(u+(dc.spark?10:-2),v+2,glint);
-      if(dc.spark)b.set(u+10,v+3,it.lt);
-      return;
-    }
-    return;
-  }
   const n=finish(design.bottomStyle), u=side?9:8, v=24+r.ub;
   if(r.seated){
     lapArt(b,a.bottomStyle??'pants',n,side?8:u,side?v-1:v,p.bottom,p.acc,side);
@@ -1116,12 +1125,16 @@ function drawAccessory(dc: Dc): void {
       break;
     case 'cap':
     case 'beanie':
-      if(edition<9)drawHat(dc,edition);
+      drawHat(dc,edition);
       break;
     case 'bow': {
-      const rows = ['.hh..ha.','haaddaaa','damggmad','.dd..dd.','.am..ma.'];
-      b.stamp(rows,ox+(v==='up'?-1:7),oy+1,
-        {a:it.base,h:it.hi,d:it.dd,m:it.dk,g:dc.spark?'#fff9cf':'#f9be55'},v==='up');
+      const side=v==='side';
+      const knot=ox+(v==='up'?3:side?11:10);
+      const top=oy+(side?3:2);
+      const pal={a:it.base,h:it.hi,d:it.dd,m:it.dk,g:dc.spark?'#fff9cf':'#f9be55'};
+      b.stamp(['.hh..ha.','haaddaaa','damggmad','.dd..dd.'],knot-3,top,pal,v==='up');
+      const drift=side?0:dc.sway;
+      b.stamp(['.ha..am.','am....md'],knot-3+drift,top+4,pal);
       break;
     }
     case 'none':
@@ -1664,7 +1677,6 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
     if(req.pose==='sulk')drawTears(dc);
     if(!hideAccessory){
       drawAccessory(dc);
-      tailor(dc,'head');
     }
     drawCostume(dc, req.costume);
   };
@@ -1673,7 +1685,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
     // Item em posição fixa (pipoca na pose 'wait'). De costas: balde e braços antes da cabeça (a mão
     // que vai à boca some atrás dela). De frente: cabeça, balde, braço que abraça e a mão por cima.
     drawLegs(dc);
-    tailor(dc,'waist');
+    tailorWaist(dc);
     drawTorso(dc);
     if (view === 'up') {
       if (ip) drawItem(dc, ip[0], ip[1]);
@@ -1689,14 +1701,14 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
   } else if (view === 'side') {
     drawArm(dc, r.armA, sr, sleeve, 0.08);
     drawLegs(dc);
-    tailor(dc,'waist');
+    tailorWaist(dc);
     drawTorso(dc);
     headStack();
     if (ip && !r.itemBehind) drawItem(dc, ip[0], ip[1]);
     drawArm(dc, r.armB, sr, sleeve, 0, true);
   } else {
     drawLegs(dc);
-    tailor(dc,'waist');
+    tailorWaist(dc);
     const armsBehindHead = r.view === 'up' && (req.pose === 'type' || req.pose === 'use' || req.pose === 'drink');
     drawTorso(dc);
     if (armsBehindHead) {
@@ -1762,7 +1774,6 @@ export function studioSample(design:Appearance,key:string,isolatedItem=false){
     a.facialHair='none';
     a.skinDetail='none';
     drawAccessory({...dc,p:{...p,skin:p.item}});
-    tailor(dc,'head');
   }else if(key==='topStyle'){
     drawTorso({...dc,a:{...a,lanyard:null}});
     for(const side of [0,1]){
@@ -1779,7 +1790,7 @@ export function studioSample(design:Appearance,key:string,isolatedItem=false){
     footwear({...dc,r:{...r,view:'side'}},10,19);
   }else if(key==='bottomStyle'){
     drawLegs(dc, true);
-    tailor(dc,'waist');
+    tailorWaist(dc);
   }else{
     if(key!=='accessory')a.accessory='none';
     if(key!=='facialHair')a.facialHair='none';
@@ -1800,7 +1811,7 @@ export function studioSample(design:Appearance,key:string,isolatedItem=false){
         {o:p.hair.base,h:p.hair.lt,d:p.hair.dk});
     }
     drawExpression(portrait);
-    if(key==='accessory'){drawAccessory(portrait);tailor(portrait,'head')}
+    if(key==='accessory')drawAccessory(portrait);
   }
   modelLight(b);b.outline();
   return b;
