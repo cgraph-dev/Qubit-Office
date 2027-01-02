@@ -41,7 +41,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
     const at=performance.now();
     if(swing && at-swing.at<1000*(actions?.duration??.54))return;
     const origin=painted??{x:pos%stride*4,y:Math.floor(pos/stride)*4};
-    const best=contacts.strike(origin,aim,at,!!actions?.magic);
+    const best=contacts.strike(origin,aim,at,!!actions?.equippedMagic);
     swing={from:origin,...(best??swingPoint(origin,aim,1)),id:best?.id,landed:false,at};
     actions?.play(swing.x-origin.x,swing.y-origin.y);
   }

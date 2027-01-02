@@ -1,3 +1,4 @@
+import {roomSprite} from './roomImpact';
 import { cityAppearance as appearanceFromSeed } from './cityAppearance';
 import { poolReflections } from './sportLighting';
 import { heatDuration, swimAt, raceTime } from './swimHeat';
@@ -514,7 +515,8 @@ export function outdoorsScene(
       c.fill();
     }
     if (lean) c.rotate(lean);
-    c.drawImage(s.canvas, -s.ax, -s.ay);
+    if(typeof who==='number')c.drawImage(s.canvas,-s.ax,-s.ay);
+    else roomSprite(c,who.id,s,0,0,pose==='sit'||pose==='talk');
     c.restore();
   }
   function restAtBench() {

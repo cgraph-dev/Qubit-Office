@@ -7,6 +7,16 @@ type Target=Point & {id:string;w:number;h:number};
 type Response={id:string;fromX:number;at:number;text:string;turn:number};
 const stages=new WeakMap<HTMLCanvasElement,RoomContacts>();
 
+type StreetHit={id:string;age:number;turn:number;fromX:number;targetX:number};
+const streetHits=new WeakMap<HTMLCanvasElement,StreetHit>();
+
+// The map already resolves the target in world coordinates. Activity painters
+// work in local units, so only carry the side of impact across the transform.
+export function streetContact(c:CanvasRenderingContext2D,hit?:StreetHit){
+  if(hit)streetHits.set(c.canvas,hit);
+  else streetHits.delete(c.canvas);
+}
+
 // Snapshot the artwork's actual transform before applying a recoil. The logical
 // floor, guest itinerary, and the next click anchor stay independent of the tilt.
 export class RoomContacts {
@@ -44,7 +54,12 @@ export class RoomContacts {
 export function paintRoomActor(c:CanvasRenderingContext2D,id:string,x:number,y:number,seated:boolean,
   paint:()=>void,height=30){
   const stage=stages.get(c.canvas);
-  if(!stage || c.globalAlpha<.5)return paint();
+  if(c.globalAlpha<.5)return paint();
+  if(!stage){
+    const street=streetHits.get(c.canvas);
+    if(street?.id!==id)return paint();
+    return paintHit(c,x,y,x+street.fromX-street.targetX,street.age,street.turn,seated,paint);
+  }
   const m=c.getTransform();
   const px=m.a*x+m.c*y+m.e,py=m.b*x+m.d*y+m.f;
   stage.mark({id,x:px,y:py,w:11*Math.hypot(m.a,m.b),h:height*Math.hypot(m.c,m.d)});

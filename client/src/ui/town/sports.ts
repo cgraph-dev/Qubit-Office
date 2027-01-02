@@ -554,7 +554,7 @@ export function sports(
     c.imageSmoothingEnabled = false;
     c.scale(scale, scale / pitch);
     if (lean) c.rotate(lean);
-    if(!onMap && typeof a!=='number')roomSprite(c,a.id,s,0,0,pose==='sit'||pose==='talk');
+    if(typeof a!=='number')roomSprite(c,a.id,s,0,0,pose==='sit'||pose==='talk');
     else c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
   }

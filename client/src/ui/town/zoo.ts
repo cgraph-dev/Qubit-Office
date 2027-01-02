@@ -1,3 +1,4 @@
+import {roomSprite} from './roomImpact';
 import { animals } from '../../world/render/habitats';
 import { passageAt } from './excursions';
 import { paintPassage } from './zooPassage';
@@ -202,7 +203,7 @@ export function zooVisit(c: C, t: number, elapsed: number, selected: number, age
   });
   mark?.(x, 121);
   oval(x, 121, 9, 3, '#49353870');
-  c.drawImage(sprite.canvas, x - sprite.ax, 121 - sprite.ay);
+  roomSprite(c,agent.id,sprite,x,121);
 }
 
 export function habitatAt(x: number, y: number) {

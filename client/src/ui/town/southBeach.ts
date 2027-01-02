@@ -1,3 +1,4 @@
+import {roomSprite} from './roomImpact';
 import {marker} from './benchVerge';
 import { wovenRunner } from './wovenRunner';
 import { sidewalkStone } from './streetMaterials';
@@ -851,7 +852,10 @@ export function southBeachLife(c:C,t:number,night:number,outdoor?:ReadonlySet<st
       c.beginPath();c.ellipse(px+1,py,4,1.5,0,0,Math.PI*2);c.fill();
       c.restore();
       c.save();c.translate(u,v);c.scale(.5/scaleX,.5/groundPitch);c.rotate(lean);
-      c.drawImage(s.canvas,-s.ax,-s.ay);c.restore();
+
+      if(outdoor&&!outdoor.has(member.id))c.drawImage(s.canvas,-s.ax,-s.ay);
+      else roomSprite(c,member.id,s,0,0);
+      c.restore();
     },undefined,undefined,{...volleyLayout,pitch:groundPitch/scaleX});
     c.restore();
   }

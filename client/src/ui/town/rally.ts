@@ -1,3 +1,4 @@
+import {roomSprite} from './roomImpact';
 import { appearanceFromSeed, characterSprite, furnitureSprites, poseFrameDuration } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 import { impact } from '../../art/town/clips';
@@ -95,7 +96,8 @@ export function rally(
     c.beginPath();
     c.ellipse(px, py, 7, 2, 0, 0, 2 * Math.PI);
     c.fill();
-    c.drawImage(s.canvas, Math.round(px) - s.ax, Math.round(py) - s.ay);
+    if(a)roomSprite(c,a.id,s,Math.round(px),Math.round(py));
+    else c.drawImage(s.canvas, Math.round(px) - s.ax, Math.round(py) - s.ay);
     c.restore();
   }
   if (ended) return;

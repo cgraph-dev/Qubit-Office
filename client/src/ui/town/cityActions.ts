@@ -17,6 +17,7 @@ export function cityActions(bag:ReturnType<typeof gearBag>,look:ReturnType<typeo
       return true;
     },
     get duration(){return cast.index ? spellSeconds : .54},
+    get equippedMagic(){return item.index!==0},
     get magic(){return cast.index!==0},
     play(x,y){
       // Keep the cast and its cooldown paired if gear changes mid-flight.

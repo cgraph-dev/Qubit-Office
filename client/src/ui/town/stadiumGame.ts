@@ -1,3 +1,4 @@
+import {roomSprite,paintRoomActor} from './roomImpact';
 import { cityAppearance as appearanceFromSeed } from './cityAppearance';
 import { playerShadows, sportSun } from './sportLighting';
 import { transferPaths, type TransferStep } from './stadiumTransfer';
@@ -361,7 +362,7 @@ export function stadiumGame(){
       c.translate(runner.x,runner.y);
       c.scale(scale,scale/groundPitch);
       c.fillStyle='#19233e77';c.beginPath();c.ellipse(-2,1,8,3,0,0,Math.PI*2);c.fill();
-      c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);
+      roomSprite(c,runner.id,sprite,0,0);
       c.restore();
     }
     const names=seats.size?['Keeper','Keeper']:[...clubs];
@@ -395,8 +396,13 @@ export function stadiumGame(){
         c.translate(-inward*10*p.diving,3*p.diving);
         c.rotate(inward*p.diving*1.26);
       }
-      c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);
-      if(a){c.fillStyle=teamColors[side];c.fillRect(-6,-34,12,3);}
+      const kit=()=>{
+        c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);
+        if(a){c.fillStyle=teamColors[side];c.fillRect(-6,-34,12,3);}
+      };
+      const id=officeId??p.localId;
+      if(id)paintRoomActor(c,id,0,0,false,kit);
+      else kit();
       c.restore();
     }
     if(frame.live){

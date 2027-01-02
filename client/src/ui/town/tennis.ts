@@ -1,3 +1,4 @@
+import {roomSprite} from './roomImpact';
 import { courtMirror, courtWash, sportSun, playerShadows, tennisBanks, tennisBoard } from './sportLighting';
 import { courtFrame, tennisPairs, tennisPoints } from './tennisSquads';
 import { characterSprite } from '../../art';
@@ -195,7 +196,10 @@ export function tennisLife(c:C,t:number,night=0,outdoor?:ReadonlySet<string>,hou
       const {color}=pair[i],sprite=players[i];
       oval(p.x+1,p.y,5,1.8,'#10273782');
       c.save();c.translate(p.x,p.y);c.scale(.5,.5/groundPitch);
-      c.imageSmoothingEnabled=false;c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);c.restore();
+      c.imageSmoothingEnabled=false;
+      if(outdoor&&!outdoor.has(pair[i].id))c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);
+      else roomSprite(c,pair[i].id,sprite,0,0);
+      c.restore();
       const side=p.walking?(p.x>0?-1:1):match.x<p.x?-1:1;
       c.save();c.translate(p.x+side*2.7,p.y-5);
       const dx=p.swing?match.x-p.x-side*2.7:side*3;

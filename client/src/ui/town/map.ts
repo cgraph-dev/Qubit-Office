@@ -1,3 +1,4 @@
+import {streetContact} from './roomImpact';
 import { ScreenObstacles } from './screenObstacles';
 import { gearKey } from '../../world/actionKey';
 import { cityActions } from './cityActions';
@@ -2742,6 +2743,10 @@ export function cityMap(
       const alpha = actions.alpha(id, text, clock, allActions || focused);
       dialogue.add(text, x, head, false, focused, alpha);
     }
+    streetContact(c,gesture?.id && !quiet.checked ? {
+      id:gesture.id,age:(now-gesture.start)/1000-(gesture.index?contactTime:.18),
+      turn:gesture.turn,fromX:gesture.from.x,targetX:gesture.point.x,
+    }:undefined);
     visible.clear();
     activeFeet.clear();
     let matchScore='';
@@ -3139,7 +3144,7 @@ export function cityMap(
       hosts.push({ depth: Math.max(y, py), paint: () => {
         const response=reacting && gesture?.id===person.id ? reacting : undefined;
         const sprite = characterSprite({
-          blink: blink(person.seed), appearance: appearanceFromSeed(person.seed, { look: person.look }), dir: step.dir,
+          blink: blink(person.seed), appearance: appearanceFromSeed(person.seed, { look: person.look, parts: person.parts }), dir: step.dir,
           held: step.held, pose: response?.pose ?? step.pose, seated,
           frame: response?.frame ?? Math.floor(clock * (step.pose === 'walk' ? 18 : 2) + person.seed % 4),
         });
@@ -3660,7 +3665,7 @@ export function cityMap(
           if(opacity>.1)reserveWalker(x,y);
           if(!classic && p===watch)trace.follow(sprite,x,y,opacity);
           if(gesture?.id===id && !quiet.checked)
-          paintHit(c,x,y,gesture.from.x-0,hitAge,gesture.turn,seated,()=>c.drawImage(sprite.canvas,x-sprite.ax,y-sprite.ay));
+          paintHit(c,x,y,gesture.from.x,hitAge,gesture.turn,seated,()=>c.drawImage(sprite.canvas,x-sprite.ax,y-sprite.ay));
         else c.drawImage(sprite.canvas,x-sprite.ax,y-sprite.ay);
           if(react && gesture && !lowFx)streetImpact(c,x,y,gesture.from.x,react.impact,seated);
         }

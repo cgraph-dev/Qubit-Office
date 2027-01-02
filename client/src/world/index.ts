@@ -680,7 +680,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       const target=sim.chars.get(hit.id)!;
       const turn=snapTurn++;
       const {reply}=reaction(target.info,turn);
-      target.hitReply={at:sim.now+1000*(actions?.magic?contactTime:.18),text:reply,turn,fromX:origin.x};
+      target.hitReply={at:sim.now+1000*(actions?.equippedMagic?contactTime:.18),text:reply,turn,fromX:origin.x};
       snap={origin,...hit,start};
     }else{
       const point=swingPoint(origin,aim,1);

@@ -1,3 +1,4 @@
+import {roomSprite} from './roomImpact';
 import { tools } from '../../world/render/drawingTools';
 import { appearanceFromSeed, characterSprite } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
@@ -122,7 +123,7 @@ export function paintPassage(
     frame: Math.floor(t * 8),
   });
   oval(x, y, 9, 3, '#15193155');
-  c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
+  roomSprite(c,a.id,sprite,x,y);
   const bucket = x + (back ? -14 : 7);
   r(bucket, y - 12, 9, 10, ink);
   r(bucket + 1, y - 11, 7, 8, gold);

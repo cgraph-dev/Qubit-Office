@@ -1,5 +1,5 @@
 import {expect,it,vi,afterEach} from 'vitest';
-import {RoomContacts,paintRoomActor} from './roomImpact';
+import {RoomContacts,paintRoomActor,streetContact} from './roomImpact';
 import {contactTime} from '../../audio/spells';
 
 afterEach(()=>vi.restoreAllMocks());
@@ -59,4 +59,20 @@ it('recoils at a desk without falling or transferring the response to another ca
   const other=setup();
   other.put('desk');
   expect(other.c.rotate).not.toHaveBeenCalled();
+});
+
+it('rotates only the struck outdoor actor, in local space, and clears on the next frame',()=>{
+  const {c}=setup();
+  const map={...c,canvas:{} as HTMLCanvasElement} as CanvasRenderingContext2D;
+  const draw=vi.fn();
+  const actor=(id:string)=>paintRoomActor(map,id,0,0,false,draw);
+  streetContact(map,{id:'striker',age:.32,turn:0,fromX:720,targetX:690});
+  actor('keeper');
+  expect(map.rotate).not.toHaveBeenCalled();
+  actor('striker');
+  expect(vi.mocked(map.rotate).mock.calls[0][0]).toBeLessThan(-1.4);
+  streetContact(map);
+  actor('striker');
+  expect(map.rotate).toHaveBeenCalledTimes(1);
+  expect(draw).toHaveBeenCalledTimes(3);
 });
