@@ -62,7 +62,7 @@ export class AppearanceFields {
   private detail=false;
   private redrawOutfits?: () => void;
   private animation?: number;
-  private pose: 'stand'|'walk'|'run'|'sit'|'sulk'='stand';
+  private pose: 'stand'|'walk'|'run'|'sit'|'sulk'|'talk'|'laugh'='stand';
   private frame=0;
   private trying?: Appearance;
 
@@ -75,7 +75,7 @@ export class AppearanceFields {
     if(this.draft)this.drawPreview(this.draft);
     this.redrawOutfits?.();
     if(pose==='stand'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
-    const end=POSE_FRAMES[pose]*(pose==='walk'||pose==='run'?4:2);
+    const end=POSE_FRAMES[pose]*(pose==='sit'||pose==='sulk'?2:4);
     this.animation=window.setInterval(()=>{
       if(!this.draft||!this.preview.isConnected||this.preview.closest('dialog:not([open])')||++this.frame>=end){
         this.perform('stand');
@@ -122,7 +122,8 @@ export class AppearanceFields {
       action('stand',tr('Em pé')),
       h('button',{type:'button',text:'↷',title:tr('Girar à direita'),on:{click:()=>rotate(1)}}),
       h('div',{class:'studio-poses'},action('walk',tr('Caminhar')),action('run',tr('Correr')),
-        action('sit',tr('Sentar-se')),action('sulk',tr('Chorar'))));
+        action('sit',tr('Sentar-se')),action('sulk',tr('Chorar')),
+        action('talk',tr('Falar')),action('laugh',tr('Rir'))));
     this.refreshGallery=undefined;
     this.redrawOutfits=undefined;
     this.groups.replaceChildren(...(this.controls.parentElement && this.controls.parentElement!==this.groups ? [] : [this.controls]),tabs,
@@ -279,14 +280,15 @@ export class AppearanceFields {
           // have a fixed head crop, independent of hair and hat bounds.
           ctx.imageSmoothingEnabled=false;
           const render=()=>{
+            const expressive=this.pose==='talk'||this.pose==='laugh'||this.pose==='sulk';
             const sprite=characterSprite({appearance,dir:mode,
-              pose:comparison?'stand':this.pose,frame:comparison?0:this.frame});
+              pose:comparison&&!expressive?'stand':this.pose,frame:comparison&&!expressive?0:this.frame});
             ctx.clearRect(0,0,canvas.width,portraitHeight);
             const width=comparison?72:canvas.width;
             ctx.drawImage(sprite.canvas,0,0,24,comparison?22:34,(canvas.width-width)/2,0,width,portraitHeight);
           };
           render();
-          if(!comparison)frames.push(render);
+          frames.push(render);
         }
         const tile=h('button',{type:'button',title:option.text,attrs:{'aria-pressed':String(option.selected)}},
           canvas,inset,h('span',{text:styleLabel(key,option.value)}));
@@ -312,7 +314,12 @@ export class AppearanceFields {
         return tile;
       }));
       // Reuse the pose clock. Discard old page callbacks on every redraw.
-      this.redrawOutfits=frames.length?()=>{for(const render of frames)render()}:undefined;
+      // Head portraits only animate expressions. Repaint once on return
+      // to idle, without rebuilding all eight previews every walk frame.
+      this.redrawOutfits=frames.length?()=>{
+        if(comparison&&this.frame>0&&this.pose!=='talk'&&this.pose!=='laugh'&&this.pose!=='sulk')return;
+        for(const render of frames)render();
+      }:undefined;
     };
     prev.onclick=()=>{page=(page+pages-1)%pages;draw()};
     next.onclick=()=>{page=(page+1)%pages;draw()};

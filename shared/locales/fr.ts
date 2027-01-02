@@ -82,6 +82,8 @@ export const FR: Readonly<Record<string, string>> = {
   "Girar à direita": "Tourner à droite",
   "Em pé": "Debout",
   "Correr": "Courir",
+  "Falar": "Parler",
+  "Rir": "Rire",
   "Chorar": "Pleurer",
   "Caminhar": "Marcher",
   "Modo de viagem": "Mode de déplacement",

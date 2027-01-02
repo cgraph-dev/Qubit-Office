@@ -253,6 +253,9 @@ function makeRig(req: CharacterFrameRequest, view: HeadView): Rig {
     }
     case 'talk':
       rig.mouth = f === 0 ? 'open' : 'none';
+      // Settle the chin as the gesturing arm drops. Keep the speaking
+      // frame aligned with held items and with the seated lip anchor.
+      if(f===1)rig.hd++;
       if (side) {
         rig.armB = arm([10, 18], [9, 21], f === 0 ? [6, 19] : [7, 21]);
       } else if (f === 0) {
@@ -568,7 +571,7 @@ function sulkRig(rig: Rig, view: HeadView, f: number): void {
     rig.lean = -1;
     // The bowed head puts the near cheek at shoulder height.
     // Let the sleeve hang behind the tear instead of painting over it.
-    rig.armB = arm([12, 18], [12, 20], [11, 22]);
+    rig.armB = f ? arm([12,18],[11,22],[9,21]) : arm([12,18],[12,20],[11,22]);
     rig.armA = arm([12, 18], [12, 22]);
     return;
   }
@@ -728,7 +731,7 @@ function drawMouth(dc:Dc,x:number,y:number,side:boolean){
     b.rect(u,v+1,side?1:2,1,mix(p.skin.base,'#e99880',.24));
   }
   if(r.mouth==='wide'){
-    b.stamp(side?['doo','.os']:['oooo','.ts.'],u-1,v,pal);
+    b.stamp(side?['doo','.ot']:['oooo','dtsd'],u-1,v,pal);
   }else if(r.mouth==='open'){
     if(r.eyes==='happy'){
       b.stamp(side?['oo','ts']:['dood','.ts.'],u-(side?0:1),v,pal);
@@ -759,7 +762,10 @@ function drawTears(dc:Dc){
     if(r.eyes==='half'){
       b.stamp(['h','a'],x+col,y,pal);
     }else if(side||col===10){
-      b.stamp(['a','h','d','.','a'],x+col,y,pal);
+      // The drop separates from the lid and falls toward the collar.
+      // Keep its glint off the mouth even in a turned profile.
+      b.stamp(['a','h','d'],x+col,y,pal);
+      b.stamp(['h','a'],x+col+1,y+4,pal);
     }
   }
 }
