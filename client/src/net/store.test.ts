@@ -373,9 +373,10 @@ describe('personagem do projeto (store)', () => {
       status:'working',parts:{accessory:'glasses_3'}} as OfficeSnapshot['agents'][number];
     apply({...snap(1),agents:[worker]});
     const agent={...worker,cityOverride:false,custom:true,seed:33,status:'idle',parts:{hairStyle:'bun'}};
-    vi.stubGlobal('fetch',vi.fn().mockResolvedValueOnce(new Response('{}'))
-      .mockResolvedValueOnce(Response.json({agent})));
+    const request=vi.fn().mockResolvedValueOnce(Response.json({ok:true,portrait:agent}));
+    vi.stubGlobal('fetch',request);
     expect(await store.resetCharacter(id)).toBeUndefined();
+    expect(request).toHaveBeenCalledOnce();
     expect(store.agent(id)).toMatchObject({...agent,status:'working'});
     expect(store.agent(id)?.parts?.accessory).toBeUndefined();
   });

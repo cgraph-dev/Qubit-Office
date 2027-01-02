@@ -352,15 +352,13 @@ export class OfficeStore {
         this.discardBrowserLook(id);
         // A reset must restore the upstream profile, which may itself be
         // custom. Never guess its seed or copy a stale local override.
-        let restored:AgentInfo|undefined;
+        type Portrait=Pick<AgentInfo,'name'|'look'|'seed'|'parts'|'custom'>;
+        let restored:Portrait|undefined;
         if(method==='DELETE' && this.agent(id)?.cityOverride){
           try {
-            const response=await fetch('/api/agents/'+encodeURIComponent(id),{cache:'no-store'});
-            if(response.ok){
-              const {agent}=await response.json() as AgentDetail;
-              if(agent?.id===id && agent.cityOverride===false)restored=agent;
-            }
-          } catch { /* The reset succeeded. SSE will deliver the profile. */ }
+            const result=await res.json() as {portrait?:Portrait};
+            restored=result.portrait;
+          } catch { /* Older servers deliver resets through SSE. */ }
         }
         const current=this.sourceRoster;
         if(current && !this.replay){

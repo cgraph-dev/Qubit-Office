@@ -353,6 +353,13 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
     if (method === 'DELETE') {
       req.resume();
       if (office.resetCharacter(id) === 'not-found') return sendJson(res, 404, { error: NOT_EDITABLE });
+      // Return just the reset portrait. Loading /agents/:id here would
+      // request the worker's conversation history for a cosmetic change.
+      const actor=office.detail(id)?.agent;
+      if(actor?.cityOverride===false){
+        const {name,look,seed,parts,custom}=actor;
+        return sendJson(res,200,{ok:true,portrait:{name,look,seed,parts,custom}});
+      }
       return sendJson(res, 200, { ok: true });
     }
     const body = (await readJson(req)) as { name?: unknown; seed?: unknown; parts?: unknown } | null;

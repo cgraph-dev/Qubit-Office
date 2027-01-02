@@ -296,7 +296,9 @@ describe('personagem do projeto (PUT/DELETE /api/agents/:id/character)', () => {
     expect((await put(edit, seat.id)).status).toBe(200);
     env.office.setQubitRoster([], [{ ...seat, roomId: 'other' }]);
     await vi.waitFor(async () => expect(await agentOf(seat.id)).toMatchObject({ ...edit, cityOverride: true }));
-    expect((await fetch(url(seat.id), { method: 'DELETE', headers: JSON_HEADERS })).status).toBe(200);
+    const reset=await fetch(url(seat.id), { method: 'DELETE', headers: JSON_HEADERS });
+    expect(reset.status).toBe(200);
+    expect(await reset.json()).toEqual({ok:true,portrait:{name:seat.name,look:seat.look,seed:seat.seed,custom:true,parts:seat.parts}});
     await vi.waitFor(async () => expect(await agentOf(seat.id)).toMatchObject({ seed: seat.seed, cityOverride: false }));
   });
 
