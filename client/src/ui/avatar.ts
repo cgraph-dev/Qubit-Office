@@ -22,7 +22,7 @@ function avatarData(agent: AvatarSource, scale: number): { url: string; w: numbe
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg';
 
 /** Escala inteira do módulo de arte para cada tamanho (pixels sempre nítidos). */
-const SCALE: Record<AvatarSize, number> = { xs: 1, sm: 2, md: 2, lg: 4 };
+const SCALE: Record<AvatarSize, number> = { xs: 1, sm: 1, md: 2, lg: 3 };
 
 /** Moldura do avatar (caixa com fundo) + imagem em tamanho natural, alinhada pelos ombros. */
 export function createAvatar(agent: AvatarSource, size: AvatarSize): HTMLElement {
