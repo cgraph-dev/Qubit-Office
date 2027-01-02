@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O chicote acompanha o ombro de quem está andando, sem um segundo clarão no rosto. Visitantes continuam sentados ao ler e beber, e a área de clique acompanha a postura.
 - O editor permite ver o personagem falando, rindo e chorando nas prévias. Na rua, os pedestres reagem ao contato, e as lágrimas acompanham o rosto.
 - Os olhos ganharam contornos mais leves, e os brincos acompanham os passos sem cobrir o rosto. Na comparação de olhos, os óculos ficam só na prévia principal.
 - O cais do mercado e a margem da pesca aparecem nítidos enquanto a ilha carrega. As passarelas ganharam tábuas com veios e pregos, bolhas nos pilares e reflexos das luminárias à noite.
