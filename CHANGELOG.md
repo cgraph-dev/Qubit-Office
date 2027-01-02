@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cadeiras de café e bancos ao ar livre agora aceitam clique ou toque. Escolha um lugar livre, caminhe até ele e selecione o mesmo lugar para se levantar.
 - Óculos transparentes preservam as pupilas e o piscar nos retratos e no zoom. A ponte deixa o nariz livre nos avatares pequenos.
 - Barbas e cavanhaques acompanham a inclinação da cabeça sem cobrir o peito. A boca ganhou um contorno mais suave em repouso.
 - A barba por fazer acompanha o rosto sem manchar a camisa. Os aros dos óculos respeitam o bigode e ficam atrás das mãos e dos objetos.

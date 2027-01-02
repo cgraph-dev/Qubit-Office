@@ -1,3 +1,4 @@
+import {standRows} from './sportGeometry';
 import {roomSprite} from './roomImpact';
 import { board, courtBanks, playerShadows, sportSun, courtMirror, courtWash } from './sportLighting';
 import { shopWindow } from './facadeGlass';
@@ -605,7 +606,7 @@ export function sports(
   }
   if (rest) {
     const col = rest.seat % 2 ? 66 : 318,
-      row = [89, 147, 217][Math.floor(rest.seat / 2) % 3];
+      row = standRows[Math.floor(rest.seat / 2) % 3];
     const f = clamp(Math.min(1, rest.time / 1.5, (6 - rest.time) / 1.5));
     const facing = col === 66 ? 'right' : 'left';
     for (const d of [-1, 1]) {

@@ -22,6 +22,7 @@ import { marinaDeparture } from './marinaDeparture';
 import { marinaBenches, benchGeometry, sailHarbor } from './soundPlan';
 import { silverRange,tidalGardens } from './reservePlan';
 import { hillside } from './hillPlan';
+import { furnitureSeats,breakSeat,breakPlaces } from './outdoorSeats';
 import { resortTargets } from './resortAccess';
 import { singleFacing, southBeach } from './southBeachPlan';
 import { visibleActivity, visibleStreetLayer } from './streetVisibility';
@@ -225,6 +226,7 @@ export function chooseBench(
   reserved: readonly Reservation[],
   visitor: Bench | Reservation | undefined,
   start: number,
+  singles: Pick<typeof singleFacing,'has'>=singleFacing,
 ): Reservation | undefined {
   let vacant: Reservation | undefined;
   for (let i = 0; i < benches.length; i++) {
@@ -232,7 +234,7 @@ export function chooseBench(
     if (bench === visitor) continue;
     const here = reserved.filter((r) => r.bench === bench);
     if (visitor && 'bench' in visitor && visitor.bench === bench) here.push(visitor);
-    if (singleFacing.has(bench)) {
+    if (singles.has(bench)) {
       if (!here.length) vacant ??= { bench, side: 0 };
       continue;
     }
@@ -294,7 +296,7 @@ export function cityMap(
   const network = classic ? old.network : bay.walking;
   const restore = !visits.has(ctx) && resumedCity?.classic===classic ? relocateView(resumedCity) : undefined;
   const saved = restore ? {...restore,seat:undefined} : visits.get(ctx)?.classic === classic ? visits.get(ctx) : undefined;
-  const benches = classic ? [...oldBenches, ...classicPlaza] : [...bay.benches, ...stopBenches];
+  const benches:Bench[] = classic ? [...oldBenches, ...classicPlaza] : [...bay.benches, ...stopBenches];
   const [homeX, homeY] = lots.tower;
   const arrivals = arrivalSlots(network, homeX, homeY);
   const map = document.createElement('div');
@@ -352,6 +354,14 @@ export function cityMap(
   const streetScale = cityScale.person;
   const trace = walkerTrace();
   const lightStreets = streetLighting(lots,benches);
+  const regularSeats=benches.slice();
+  const furniture=furnitureSeats(classic?[]:[...layers,bay.activitySeats],benches);
+  const facing=new Map(singleFacing);
+  for(const [bench,asset] of furniture){
+    benches.push(bench);
+    if(asset.cafe)regularSeats.push(bench);
+    if(asset.facing)facing.set(bench,asset.facing);
+  }
   const lightLandings = thresholdLights(lots);
   const facadeSigns = classic ? [] : publicSigns.concat(layers.flatMap(layer => layer.signBounds ?? []));
   const groundPasses = layers.flatMap(layer => layer.groundPass ? [layer.groundPass] : []);
@@ -1522,8 +1532,14 @@ export function cityMap(
     const trip=rides.passengers.get('');
     return trip && trip.departure!==undefined ? platform(trip) : [me.route[0]??me.x,me.route[1]??me.y];
   }
+  if(seat && !seat.stadium && !benches.includes(seat.bench)){
+    const restored=benches.find(([x,y])=>x===seat!.bench[0]&&y===seat!.bench[1]);
+    seat=restored?{...seat,bench:restored}:undefined;
+  }
   function walkToSeat(p:ReturnType<typeof walker>,spot:Reservation){
     // End-entry marina seats already fan out in marinaDeparture.
+    const asset=furniture.get(spot.bench);
+    if(asset)return walkTo(p,spot.bench[0]+spot.side*asset.offset,spot.bench[1],6);
     const target=classic||stopBenches.includes(spot.bench)||marinaBenches.includes(spot.bench)
       ?spot.bench:seatApproach(spot,network);
     return walkTo(p,target[0],target[1],2);
@@ -1597,9 +1613,16 @@ export function cityMap(
   }
   // The target follows the painted plank and both seats. One tab stop for
   // the group keeps a long waterfront from trapping keyboard navigation.
+  const resting=new Set<Bench>();
+  function selectSeat(open:Reservation, keyboard:boolean){
+    if(seat?.bench===open.bench && (keyboard || seat.side===open.side) && !me.route.length){
+      seat=undefined;
+      dirty=true;
+    }else go(...open.bench,open);
+  }
   const seats = benches.map((bench, i) => {
     const [u,v] = bench;
-    const target=resortTargets.get(bench);
+    const target=furniture.get(bench)??resortTargets.get(bench);
     const {half}=target ?? benchGeometry(bench);
     const {above,below}=target ?? {above:16,below:4};
     // A boarding bench already has a button fitted to its roof or tablet.
@@ -1642,14 +1665,15 @@ export function cityMap(
     };
     if (stop) return stop;
     seat.onclick = e => {
+      if(resting.has(bench))return;
       const held = Array.from(crowd.values()).flatMap(p => p.reservation ?? []);
-      const open = chooseBench([bench], held, undefined, 0);
+      const open = chooseBench([bench], held, undefined, 0,facing);
       if (!open) return;
       if (e.detail && open.side !== 0 && !held.some(r => r.bench === bench)) {
         const rect = seat.getBoundingClientRect();
         open.side = e.clientX > rect.left + rect.width / 2 ? 1 : -1;
       }
-      go(u, v, open);
+      selectSeat(open,!e.detail);
     };
     world.append(seat);
     return seat;
@@ -1662,6 +1686,7 @@ export function cityMap(
   const markedSeats=new Set<Bench>();
   function syncSeats(){
     occupiedSeats.clear();
+    for(const bench of resting)if(benchControls.has(bench))occupiedSeats.set(bench,3);
     for(const walker of crowd.values()){
       const spot=walker.reservation;
       if(!spot || !benchControls.has(spot.bench))continue;
@@ -1713,11 +1738,11 @@ export function cityMap(
         const spot = a.seated ? a.reservation : undefined;
         const local = localPosition(a);
         const feet = activeFeet.get(id);
-        const u = feet?.x ?? (spot ? spot.bench[0] + spot.side * benchGeometry(spot.bench).offset : a.x + (local?.x ?? 0)),
+        const u = feet?.x ?? (spot ? spot.bench[0] + spot.side * (furniture.get(spot.bench)??benchGeometry(spot.bench)).offset : a.x + (local?.x ?? 0)),
           v = feet?.y ?? spot?.bench[1] ?? a.y + (local?.y ?? 0);
         if (
           !a.inside &&
-          Math.abs(u - x) < (spot ? benchGeometry(spot.bench).offset : 11 * streetScale) &&
+          Math.abs(u - x) < (spot ? Math.max(8,(furniture.get(spot.bench)??benchGeometry(spot.bench)).offset) : 11 * streetScale) &&
           y < v &&
           y > v - (spot ? 24 : 30 * streetScale) / pitch &&
           ctx.agent(id)?.status === 'idle'
@@ -2024,7 +2049,7 @@ export function cityMap(
   );
   if (finder) settings.setAttribute('aria-keyshortcuts', '/');
   if (finder) buttons.forEach(b => b.addEventListener('click', () => finder.remember(b.dataset.place!)));
-  function reserve(p: ReturnType<typeof walker>, seats: readonly Bench[] = benches) {
+  function reserve(p: ReturnType<typeof walker>, seats: readonly Bench[] = regularSeats) {
     const reserved = Array.from(crowd.values()).flatMap(w => w === p ? [] : w.reservation ?? []);
     const start = (p.seed + p.visits) >>> 0;
     let options = seats;
@@ -2033,7 +2058,7 @@ export function cityMap(
     // Try nearby alternatives when a path is severed. Bound route searches
     // per frame even if an entire district is cut off.
     for (let attempt = 0; attempt < 4 && options.length; attempt++) {
-      spot = chooseBench(options, reserved, seat, start);
+      spot = chooseBench(options, reserved, seat, start,facing);
       if (!spot) break;
       path = walkToSeat(p,spot);
       if (path) break;
@@ -2065,7 +2090,7 @@ export function cityMap(
     const guest = crowd.get(guestId)!;
     const taken = new Set(Array.from(crowd.values(), w => w.reservation?.bench));
     const distance = ([x,y]: Bench) => Math.hypot(host.x-x,host.y-y) + Math.hypot(guest.x-x,guest.y-y);
-    const candidates = benches.filter(b => b !== seat?.bench && !singleFacing.has(b) && !taken.has(b) && !stopBenches.includes(b))
+    const candidates = regularSeats.filter(b => b !== seat?.bench && !facing.has(b) && !taken.has(b) && !stopBenches.includes(b))
       .sort((a,b) => distance(a)-distance(b));
     for (const bench of candidates.slice(0,4)) {
       const side=host.x<=guest.x ? -1 : 1;
@@ -2795,6 +2820,7 @@ export function cityMap(
     }
     if (draw && chapelPath) duskTrail(c, chapelPath.path, ambient.night, clock);
     const streetTheme = seasonalThemeFor(ctx.prefs.theme, new Date());
+    resting.clear();
     for (const sport of activities) {
       const [x, y] = lots[sport];
       const match = playing.get(sport);
@@ -2823,6 +2849,11 @@ export function cityMap(
       if (!classic && !ctx.store.replaying && liveGame?.partner && !previousPartner)
         life.visit(liveGame.partner,sport);
       const game = regular.stage(sport, clock, liveGame);
+      const section=!classic && bay.activitySeats.sections.get(sport);
+      if(section && game?.bench!==undefined && clock-game.start>=breakAt(sport)){
+        if(seat)game.bench=breakSeat(section,game.bench,seat.bench);
+        for(const bench of breakPlaces(section,game.bench))resting.add(bench);
+      }
       if (!draw) continue;
       if (!classic && !visibleActivity(lots[sport],ox,oy,scale,groundY,viewWidth,viewHeight)) continue;
       const say = (site: string, side: number, x: number, y: number) => {
@@ -3188,7 +3219,10 @@ export function cityMap(
     if (!quiet.checked) dispatchResidents(commuting.size?residentsHere.filter(l=>!commuting.has(l.name)):residentsHere, residentStops, directions, clock, booked, ambient.hour,
       classic || ctx.store.replaying ? undefined : p => life.prefer('local/'+p.seed,ambient.hour,currentWeather()==='rain'), classic ? undefined : vacantSince);
     const passers = residentsHere.map(l => ['resident/' + l.name, l.person] as const);
-    const depthOf = (p: typeof me) => classic ? p.y : crossingDepth(p);
+    const depthOf = (p: typeof me) => {
+      const spot=p===me ? !p.route.length && seat : p.seated && p.reservation;
+      return (spot && furniture.get(spot.bench)) ? furniture.get(spot.bench)!.depth : classic?p.y:crossingDepth(p);
+    };
     for (const [id, p] of [...crowd, ...passers, ['', me] as const].sort((a, b) => depthOf(a[1]) - depthOf(b[1]))) {
       paintHosts(depthOf(p));
       if(stadium.seats.has(id))continue;
@@ -3605,7 +3639,7 @@ export function cityMap(
       }
       const exitOffset = resting ? 0 : marinaExit.offset(p);
       const x = verticalRide && lane!==undefined ? lane : resting
-          ? resting[0] + (spot?.side ?? 0) * benchGeometry(resting).offset
+          ? resting[0] + (spot?.side ?? 0) * (furniture.get(resting)??benchGeometry(resting)).offset
           : Math.round(p.x + exitOffset + (classic ? 0 : crossingOffset(p)) + (outing?.x ?? doorstep?.x ?? 0) + (phase === 'waiting' && !yacht ? p.curbOffset : 0)),
         y = (verticalRide ? undefined : lane) ?? resting?.[1] ?? Math.round(depthOf(p) + (phase === 'waiting' && yacht ? pierOffset(trip, p.curbOffset) : 0) + (outing?.y ?? doorstep?.y ?? 0) - (stairs ? stairs.rise / pitch : entry * 10));
       // Skip only sprite construction and paint. Keep dialogue, activity
@@ -3618,7 +3652,7 @@ export function cityMap(
         const sprite = characterSprite({
           blink: blink(p.seed), appearance: p === me ? visitor.look : appearanceFromSeed(a?.seed ?? p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
           held: errand ? errand.held : carrying ?? outing?.held,
-          dir: ride ? (ride.vertical ? ride.dir<0?'up':'down' : ride.dir<0?'left':'right') : spot?.stadium ? grandstand[spot.stadium-1].dir : swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? singleFacing.get(resting) ?? 'down' : p.dir),
+          dir: ride ? (ride.vertical ? ride.dir<0?'up':'down' : ride.dir<0?'left':'right') : spot?.stadium ? grandstand[spot.stadium-1].dir : swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? facing.get(resting) ?? 'down' : p.dir),
           seated,
           pose: lane!==undefined ? 'sit' : react ? react.pose : swing || (hello && !quiet.checked) ? 'raise_hand' : errand ? errand.pose : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
           frame: stairs?.frame ?? react?.frame ?? (p.walk ? strideFrame(p) : Math.floor(clock * (outing?.pose === 'walk' ? 18 : 1.65+(p.seed%11)*.043) + (p.seed>>>0)%89/13)),
@@ -3799,8 +3833,8 @@ export function cityMap(
           Math.abs((b - pinY) * groundY - top - h / 2) < h / 2 + 2),
         // The edit chevron can sit on the bench directly behind a standing
         // visitor. Use the existing below-player placement in that aisle.
-        depthOf(p)>p.y || (!spot && !classic && benches.some(([u,v])=>
-          Math.abs(u-x)<20 && y>v && (y-v+6)*groundY<31*scale*streetScale+24)),
+        depthOf(p)>p.y || !!spot || (!classic && benches.some(([u,v])=>
+          Math.abs(u-x)<32 && y>=v-4 && (y-v+6)*groundY<31*scale*streetScale+24)),
         !!spot?.stadium));
       }
       c.restore();

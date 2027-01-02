@@ -8,6 +8,12 @@ import type { Block } from './blocks';
 
 type C = CanvasRenderingContext2D;
 
+export function courtBenches(id:string){
+  if(id==='cabaret'||id==='alley')return [{dx:26,dy:14,scale:.68}];
+  if(id==='borough'||id==='redstreet')return (id==='borough'?[-43,43]:[43]).map(dx=>({dx,dy:15,scale:.72}));
+  return [];
+}
+
 // Laid over the walkway bond and under street markings. Runners and borders are flush with the ground.
 // Raised elements occupy only the side pockets outside the public grid.
 export function lotCourts(c: C, blocks: Block[], grid: WalkGrid) {
@@ -54,8 +60,9 @@ export function lotCourts(c: C, blocks: Block[], grid: WalkGrid) {
       // Shelters sit west of the steps. Keep the centre and both through
       // walks free, including the waterfront crossing at x=2096.
       c.save();
-      c.translate(26,14);
-      c.scale(.68,.68);
+      const {dx,dy,scale}=courtBenches(id)[0]??{dx:26,dy:14,scale:.68};
+      c.translate(dx,dy);
+      c.scale(scale,scale);
       if(id==='cinema'||id==='studio'){
         bed(c,-15,0,30,id==='studio'?3:1);
       }else{
@@ -69,11 +76,11 @@ export function lotCourts(c: C, blocks: Block[], grid: WalkGrid) {
     if(deep){
       // Keep the continuous street bond. The southern through walk is at
       // +24 and the western Red Street pocket serves the leaflet exchange.
-      for(const d of [-1,1]){
-        if(id==='redstreet' && d===-1)continue;
+      for(const {dx,dy,scale} of courtBenches(id)){
+        const d=Math.sign(dx);
         c.save();
-        c.translate(d*43,15);
-        c.scale(.72,.72);
+        c.translate(dx,dy);
+        c.scale(scale,scale);
         seat(c,0,0,style);
         for(const offset of [-34,18])bed(c,offset,0,16,d===1?2:1);
         c.restore();

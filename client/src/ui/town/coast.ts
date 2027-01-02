@@ -38,7 +38,8 @@ import { civicPockets, neighborhoodSquare } from './courtyardFurniture';
 import { publicSquares } from './publicSquares';
 import { groundFinish, lotFloor } from '../../art/town/surfaces';
 import { lake } from './districtGround';
-import { lotCourts } from '../../art/town/lotCourts';
+import {benchAsset,chairAsset} from './outdoorSeats';
+import { lotCourts,courtBenches } from '../../art/town/lotCourts';
 import { asphalt, sidewalkStone } from './streetMaterials';
 import { terrainProbe } from './pathMask';
 import { forecourt, setback } from '../../art/town/forecourt';
@@ -53,7 +54,7 @@ import { courtyards } from './courtyards';
 import { sideCar } from './vehicles';
 import { plaza } from './plaza';
 import { chapelRise, memorial, sanctuary } from './sanctuary';
-import { eastSignBounds, eastStreetCutout, eastYards, eastBacks } from './eastLots';
+import { terminalPlaza,eastLots,eastSignBounds, eastStreetCutout, eastYards, eastBacks } from './eastLots';
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from '../../art/town/greenway';
 import { wind, bed } from '../../art/town/horticulture';
@@ -1017,6 +1018,13 @@ export function* coast(
   }
   yield;
   for (const {id,lot:[x,y,w,h],span,depth,facade} of blocks) {
+    const seating=courtBenches(id).map(({dx,dy,scale})=>benchAsset(2*(x+dx),2*(y+dy),30*scale,34*scale));
+    if(id==='airport'){
+      const [width,height]=eastLots.airport.art;
+      for(const {seat} of terminalPlaza().bays)
+        seating.push(benchAsset(2*x-w+2*w*seat/width,2*(y-h)+2*h*125/height,2*w*15*.38/width,2*h*17*.45/height,2*y));
+    }
+    if(seating.length)layers.push({y:2*y,seating,paint(){}});
     if (isEast(id) || id === 'cemetery' || id === 'zoo') {
       layers.push({
         signBounds: eastSignBounds(id),
@@ -1085,7 +1093,10 @@ export function* coast(
       }
       furnish(c,'bench',...campSeat);
       for(const [u,v] of stools)furnish(c,'stool',u,v);
-      layers.push(fireLayer(woodsPit));
+      layers.push({...fireLayer(woodsPit),seating:[
+        benchAsset(campSeat[0]*2,campSeat[1]*2,17,19),
+        ...stools.map(([u,v])=>chairAsset(2*u,2*v,u<woodsPit.x?'right':'left')),
+      ]});
       for (let j = 0; j * 13 + 13 < h; j++) {
         for (let i = 0; i * 14 + 10 < w; i++) {
           const u = x - w / 2 + i * 14 + rand(6) + 4,

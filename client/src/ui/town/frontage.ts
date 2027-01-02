@@ -17,13 +17,14 @@ import { lettering } from './signage';
 import { drawElevation, beginWindows, paintWindows, type WindowVisit } from './windows';
 import { lanterns, roofLife } from './regional';
 import { meteor } from './incidents';
-import { streetLife } from './streetLife';
+import { streetLife,streetSeat } from './streetLife';
 import { cityEffect } from './cityEffect';
 import { building, entranceScale, type Sign } from './architecture';
 import { facade } from './facades';
 
 type C = CanvasRenderingContext2D;
 export type StreetLayer = {
+  seating?: readonly import('./outdoorSeats').FurnitureSeat[];
   /** Light spill only, composited after the night wash and before aircraft. */
   groundPass?: GroundPass;
   signBounds?: {x:number; y:number; width:number; height:number}[];
@@ -165,11 +166,13 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   const eaves = new Map<number,HTMLCanvasElement>();
   const neon = ['cabaret', 'arcade', 'cinema', 'alley'].includes(id);
   const cutout = rise ? streetCutout(id,cx,base,w,h,rise) : undefined;
+  const waiting=streetSeat(id,x,y);
   let compact: StreetLayer | undefined;
   return {
     groundPass: built ? streetOptics(x,y,w,h,rise ? roofSection(id) : [[4,96,0]],overview,pad) : undefined,
     signBounds,
     facadeId: id,
+    seating:waiting?[waiting]:undefined,
     occluder: built ? {source:sprite,left,top:y*groundPitch+top-y,width,height} : undefined,
     patrolPadHidden: id==='police' && !rise,
     streetMask: id === 'tower' ? cutout : undefined,

@@ -13,10 +13,11 @@ import { tools } from '../../world/render/drawingTools';
 import { lotFloor } from '../../art/town/surfaces';
 import { lamp } from './lamplight';
 import type { StreetLayer } from './frontage';
-import { campusTables, readingSeats, studySeats, cafeSeats } from './expansion';
+import { squareCentres,campusTables, readingSeats, studySeats, cafeSeats } from './expansion';
 import { gable, ledge } from '../../art/town/roofForms';
 import { basin } from './fountain';
 import { sidewalkStone } from './streetMaterials';
+import {chairSpacing,tableChairs} from './outdoorSeats';
 import { fixture, streetBed, streetBench, streetTree } from './streetFurniture';
 
 type C = CanvasRenderingContext2D;
@@ -39,8 +40,8 @@ function tableSprite(style:TableStyle){
   const c=image.getContext('2d')!;
   c.scale(3,3);
   c.translate(18,24);
-  furnish(c,'cafe_chair',-10,0,'right');
-  furnish(c,'cafe_chair',10,0,'left');
+  furnish(c,'cafe_chair',-chairSpacing,0,'right');
+  furnish(c,'cafe_chair',chairSpacing,0,'left');
   furnish(c,'cafe_table',0,1);
   const {box}=tools(c);
   if(style!=='plain'){
@@ -72,14 +73,14 @@ export function courtyardLayers():StreetLayer[]{
       if(!sprites.has(style))sprites.set(style,tableSprite(style));
       return sprites.get(style)!;
     };
-    layers.push({x,y,...streetCover(x,y,72,50,6,shell),
+    layers.push({x,y,seating:tableChairs(mid,row),...streetCover(x,y,72,50,6,shell),
       groundPass:shelterOptics(x,y,72,50,10,shell,6),
       paint(c){c.drawImage(shell(),x-36,y-50,72,56);},
     });
   }
   for(const [x,y] of campusTables)table(x,y,'plain');
   table(3092,607,'plain');
-  for(const x of [1410,1518])for(const dx of [-21,21]){
+  for(const x of squareCentres)for(const dx of [-21,21]){
     table(x+dx,305,x===1518?'blue':'red');
     table(x+dx,323,'coffee');
   }
@@ -225,7 +226,7 @@ export function gardenFurniture():StreetLayer[]{
   }
   layers.push(streetBed(3062,603,12,2),streetBed(3110,602,14,1),
     streetBench(3140,615),streetBench(3179,615));
-  for(const x of [1410,1518]){
+  for(const x of squareCentres){
     layers.push(streetBed(x-27,241,54,1));
     for(const dx of [-35,11])layers.push(streetBed(x+dx,344,24,1));
   }
@@ -235,7 +236,7 @@ export function gardenFurniture():StreetLayer[]{
 // Quiet gardens on the old farm block. The central arcade and both ends
 // remain open to pedestrians approaching the street crossing.
 export function neighborhoodSquare(c:C) {
-  for(const x of [1410,1518]){
+  for(const x of squareCentres){
     lotFloor(c,'grass',x-48,222,96,132,11);
     // One connected stone court from the counter to the public walk.
     c.fillStyle=sidewalkStone(c);

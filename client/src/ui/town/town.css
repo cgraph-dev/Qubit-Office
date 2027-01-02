@@ -914,6 +914,8 @@
   filter: drop-shadow(0 2px 0 #111228) drop-shadow(0 0 3px #4fffff);
   pointer-events: none;
 }
+.town .town-map > button.town-player.marker-only { pointer-events: none; }
+.town-player.marker-only span { pointer-events: auto; }
 .town-player.below span { top: auto; bottom: 0; rotate: 180deg; }
 .town-player span::before, .town-player span::after {
   content: '';

@@ -4,7 +4,14 @@ import { setback } from '../../art/town/forecourt';
 import { groundPitch } from '../../art/town/projection';
 import { serviceDoors } from './serviceDoors';
 import { dispatchAt } from './dispatch';
+import {chairAsset} from './outdoorSeats';
 import { frontageStop } from './excursions';
+
+export function streetSeat(id:string,x:number,y:number){
+  const dx=frontageStop(id);
+  if(!dx)return;
+  return {...chairAsset(x-dx,y+setback(id),'down'),half:11,above:14};
+}
 
 // Coordinates in doubled city units, origin at the step. Keep fixtures to
 // the side of the errand stop, leaving the full centre of the pavement free.

@@ -1,8 +1,12 @@
+import {terminalPlaza} from './eastLots';
 import { isPackaged, detailTerrain, terrainBlocks, readLand, storeLand } from './terrainPreview';
 import { terrainCrop, terrainShift, terrainWindow, coastWindow } from './terrainWindow';
 import { surfaceLight } from '../../art/town/surfaceLight';
 import {paintFleetResident} from './fleetResidents';
-import {forestGate} from './forestCamp';
+import {activityFurniture} from './outdoorSeats';
+import {squareCentres,campusTables} from './expansion';
+import {terminalY,terminalSpan,terminalGate} from './terminalPlan';
+import {campPath,forestGate} from './forestCamp';
 import {seatLighting} from './benchVerge';
 import {channelLights,paintHighDecks,highDecks,fairway} from './harborChannel';
 import { gardenBreakers, inletSurf, clubSurf, beaconSurf } from './gardenCoast';
@@ -700,6 +704,38 @@ for (const [x,y] of [[364,-40],fairBays[4],[484,-4]]) {
   trace(routes,northRows,[x,y,x+4,y,x+4,y-4,x,y-4]);
 }
 for(const line of [...bridgeRows,...lakeReturns,...harborReturns])trace(routes,northRows,line);
+// Add pedestrian-only aisles after the pavement mask is baked. They
+// terminate at the seats and never create a new road crossing.
+export const activitySeats=activityFurniture(expanded);
+const snapSeat=(v:number)=>Math.round(v/4)*4;
+const aisle=(...points:number[])=>trace(routes,northRows,points.map(snapSeat));
+for(const path of activitySeats.paths)aisle(...path);
+for(const x of squareCentres){
+  aisle(x,356,x,296);
+  for(const row of [305,323]){
+    for(const dx of [-31,-11,11,31])aisle(x,row+6,x+dx,row+6,x+dx,row);
+  }
+}
+for(const [x,y] of campusTables)for(const d of [-10,10]){
+  const connector=y<500?460:504;
+  aisle(x+d,connector,x+d,y);
+}
+for(const x of [3082,3102])aisle(x,620,x,607);
+for(const {seat} of terminalPlaza().bays){
+  const x=terminalGate+terminalSpan*(seat/544-.5);
+  aisle(x,terminalY+8,x,terminalY);
+}
+// Short spurs into the recessed reading, promenade and shop pockets.
+// Stop on the approach side so a walker never cuts through a bench.
+for(const x of [620,656])aisle(x,116,x,104);
+aisle(404,180,388,180,388,176);
+aisle(224,472,224,464);
+aisle(1064,404,1076,404);
+aisle(2120,540,2108,540);
+aisle(2252,548,2240,548);
+aisle(...campPath.flat());
+aisle(112,152,120,152,120,148);
+aisle(124,132,144,132,144,148);
 reserveStreetFeet(routes, northRows, benches, promenade);
 export const walking = {
   walkable(x: number, y: number) {

@@ -6,6 +6,8 @@ import { shelterOptics } from './streetOptics';
 import { streetProp } from './streetProps';
 import { streetCover } from './trackedWalker';
 
+import {benchAsset} from './outdoorSeats';
+
 type Brush=CanvasRenderingContext2D;
 const tiles=new Map<string,HTMLCanvasElement>();
 
@@ -38,6 +40,7 @@ export function fixture(key:string,mid:number,foot:number,half:number,rise:numbe
 // Interactive benches arrive in world units. Landscape benches use plan units.
 export function streetBench(x:number,y:number,finish:Finish='grove',half=15,scale=2){
   const layer=fixture('seat/'+finish,x,y,half+1,17,c=>seat(c,0,0,finish,half),scale);
+  layer.seating=[benchAsset(x*scale,y*scale,half*scale,17*scale)];
   if(scale===1){
     const stamp=settledPaint(x-half-1,y-17,2*half+3,20,c=>seat(c,x,y,finish,half));
     layer.paint=c=>stamp(c);

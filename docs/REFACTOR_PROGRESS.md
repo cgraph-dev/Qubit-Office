@@ -2628,3 +2628,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### 2027-01-02 · Clear frames across portrait sizes
 - Reserved the full centre eye column between the magnified rims. Lift the aperture before restoring foreground layers and leave native nose pixels open. Checked all nine frame styles in four avatar sizes using the UI component and CSS in Chrome (Qubit-City-Review/map-audit/verges/outdoor/contact/jaw/face/panel.png).
 - Added pupil and blink coverage across four magnifications and three views. The gear test caught native bridge interference under curls during iteration. After repair 360 tests passed in 34 files. TypeScript, locale checks and the client build passed. Confirmed port 4747 serves the rebuilt index.
+
+### 2027-01-02 · Outdoor furniture and visitor seating
+- Linked outdoor seat positions, facing, depth and reservations to street layers and the park and sports projections. Added café aisles, kept airport approaches outside the terminal and restricted the visitor edit target near seats to its visible marker. Existing station and stadium controls keep their own behavior.
+- In the seeded demo, scripts/check-city-furniture.cjs found 113 additional targets with 151 reachable positions. Desktop clicks and emulated phone taps sampled café, reading, street, terminal, garden and sideline locations with keyboard release. The harness sets the camera and starting location. The route audit covers all new positions, not pointer input on every seat.
+- Local evidence in ~/Projects/Qubit-City-Review/map-audit/seating/ includes routes.json, 28.png, 27-touch.png, 2.png, 89.png and 101.png. Type checks, translations, client build and 383 tests across 25 focused town files passed.
