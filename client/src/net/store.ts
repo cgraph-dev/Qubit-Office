@@ -5,7 +5,7 @@ import { translateDemo } from '../translateDemo';
 // SSE segue conectado por baixo, com os snapshots ao vivo guardados até o stopReplay().
 // Também cuida da reconexão: quando o navegador desiste do stream (EventSource fechado após erro HTTP,
 // ex.: servidor reiniciando atrás de um proxy), tenta de novo com espera crescente.
-import { parseAppearanceParts, parseCharacterName, parseSeed, type AppearanceParts } from '../../../shared/appearance';
+import { partsKey, parseAppearanceParts, parseCharacterName, parseSeed, type AppearanceParts } from '../../../shared/appearance';
 import type { Activity, AgentDetail, AgentInfo, FeedItem, Notice, OfficeSnapshot, OutboxMessage, PermissionDecision, PermissionRequestInfo, RoomInfo, SessionCommand } from '../../../shared/types';
 import { DEMO_COMMANDS, DEMO_FILES } from '../../../shared/demo/composer';
 import { rankFiles } from '../../../shared/messages';
@@ -111,6 +111,11 @@ export class OfficeStore {
 
   browserLook(id:string):boolean {
     return !!this.browserLooks.get(id);
+  }
+
+  private discardBrowserLook(id:string){
+    this.browserLooks.delete(id);
+    try { localStorage.removeItem('city-worker:'+id); } catch { /* Storage disabled. */ }
   }
 
   private applyWorkerLook(a: AgentInfo): AgentInfo {
@@ -321,6 +326,7 @@ export class OfficeStore {
   private async characterRequest(id: string, method: 'PUT' | 'DELETE', body: {name:string;seed:number;parts:AppearanceParts} | Record<string,never>): Promise<string | undefined> {
     if (this.mock || this.replay) return tr('Editar o personagem só funciona com o escritório ao vivo.');
     const seat = this.agentIndex.get(id);
+    const original=this.sourceRoster?.agents.find(a=>a.id===id)??seat;
     if (seat && this.browserWorker(seat) && seat.cityOverride === undefined && this.sourceRoster && seat.status !== 'offline') {
       try {
         const key = 'city-worker:' + id;
@@ -343,17 +349,33 @@ export class OfficeStore {
     }
     if (res.ok) {
       if(seat?.provider==='qubit'){
-        this.browserLooks.delete(id);
-        try { localStorage.removeItem('city-worker:'+id); } catch { /* Server has the authoritative edit. */ }
-        // A successful PUT can precede its SSE event. Keep the newly
-        // accepted look on screen instead of briefly restoring the old face.
+        this.discardBrowserLook(id);
+        // A reset must restore the upstream profile, which may itself be
+        // custom. Never guess its seed or copy a stale local override.
+        let restored:AgentInfo|undefined;
+        if(method==='DELETE' && this.agent(id)?.cityOverride){
+          try {
+            const response=await fetch('/api/agents/'+encodeURIComponent(id),{cache:'no-store'});
+            if(response.ok){
+              const {agent}=await response.json() as AgentDetail;
+              if(agent?.id===id && agent.cityOverride===false)restored=agent;
+            }
+          } catch { /* The reset succeeded. SSE will deliver the profile. */ }
+        }
         const current=this.sourceRoster;
         if(current && !this.replay){
-          if(method==='PUT' && typeof body.seed==='number'){
-            const agents=current.agents.map(a=>a.id===id ?
-              {...a,name:body.name,seed:body.seed,parts:body.parts,custom:true as const,cityOverride:true} : a);
-            this.setSnapshot({...current,agents});
-          }else this.setSnapshot(current);
+          const agents=current.agents.map(a=>{
+            if(a.id!==id)return a;
+            // Do not overwrite another edit received while awaiting HTTP.
+            if(!original || a.cityOverride!==original.cityOverride || a.seed!==original.seed ||
+              a.name!==original.name || partsKey(a.parts)!==partsKey(original.parts))return a;
+            if(method==='PUT' && typeof body.seed==='number')
+              return {...a,name:body.name,seed:body.seed,parts:body.parts,custom:true as const,cityOverride:true};
+            if(restored)return {...a,name:restored.name,look:restored.look,seed:restored.seed,
+              parts:restored.parts,custom:restored.custom,cityOverride:false};
+            return a;
+          });
+          this.setSnapshot({...current,agents});
         }
       }
       return undefined;
@@ -517,6 +539,11 @@ export class OfficeStore {
   private setSnapshot(snap: OfficeSnapshot): void {
     if (!this.replay && !this.mock) {
       this.sourceRoster = snap;
+      // An authoritative edit from a second tab supersedes the legacy
+      // browser-only save, including on the next reset.
+      for(const a of snap.agents){
+        if(a.cityOverride && !this.agent(a.id)?.cityOverride)this.discardBrowserLook(a.id);
+      }
       if (snap.agents.some(a => this.browserWorker(a))) {
         snap = {...snap, agents:snap.agents.map(a => this.applyWorkerLook(a))};
       }

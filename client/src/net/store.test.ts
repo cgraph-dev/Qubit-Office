@@ -366,6 +366,34 @@ describe('personagem do projeto (store)', () => {
     expect(roster.agents[0].seed).toBe(5);
   });
 
+  it('restores a custom source portrait before SSE without replacing live worker state',async()=>{
+    const store=new OfficeStore(),id='qubit:default:7';
+    const apply=(s:OfficeSnapshot)=>(store as unknown as {applySnapshot(s:OfficeSnapshot):void}).applySnapshot(s);
+    const worker={id,name:'Kai',provider:'qubit',kind:'main',cityOverride:true,seed:21,
+      status:'working',parts:{accessory:'glasses_3'}} as OfficeSnapshot['agents'][number];
+    apply({...snap(1),agents:[worker]});
+    const agent={...worker,cityOverride:false,custom:true,seed:33,status:'idle',parts:{hairStyle:'bun'}};
+    vi.stubGlobal('fetch',vi.fn().mockResolvedValueOnce(new Response('{}'))
+      .mockResolvedValueOnce(Response.json({agent})));
+    expect(await store.resetCharacter(id)).toBeUndefined();
+    expect(store.agent(id)).toMatchObject({...agent,status:'working'});
+    expect(store.agent(id)?.parts?.accessory).toBeUndefined();
+  });
+
+  it('retires a browser-only look after a different tab saves and resets a worker',()=>{
+    const store=new OfficeStore(),id='qubit:default:7';
+    const apply=(s:OfficeSnapshot)=>(store as unknown as {applySnapshot(s:OfficeSnapshot):void}).applySnapshot(s);
+    let local:string|null=JSON.stringify({name:'old',seed:42,parts:{accessory:'glasses'}});
+    vi.stubGlobal('localStorage',{getItem:()=>local,removeItem:()=>{local=null}});
+    const worker={id,name:'Kai',provider:'qubit',kind:'main',cityOverride:false,seed:21} as OfficeSnapshot['agents'][number];
+    apply({...snap(1),agents:[worker]});
+    expect(store.agent(id)?.seed).toBe(42);
+    apply({...snap(2),agents:[{...worker,seed:84,cityOverride:true}]});
+    expect(store.browserLook(id)).toBe(false);
+    apply({...snap(3),agents:[worker]});
+    expect(store.agent(id)?.seed).toBe(21);
+  });
+
   it('saveCharacter: PUT JSON na rota do agente; devolve undefined ou a mensagem de erro do servidor', async () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ error: 'Ana já está no escritório em api' }), { status: 409 }));
     vi.stubGlobal('fetch', fetchMock);
