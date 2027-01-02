@@ -1,4 +1,4 @@
-import { appearanceFromSeed, characterSprite } from '../../art';
+import { appearanceFromSeed, paintCharacter, characterSprite } from '../../art';
 import { groundPitch } from '../../art/town/projection';
 import { grandstand } from './nationalStadium';
 
@@ -60,7 +60,7 @@ export function paintCrowd(c:CanvasRenderingContext2D,match:Reaction,seat?:numbe
     const hop=celebrating?Math.abs(Math.sin(beat))*4:0;
     c.fillStyle='#0c152980';
     c.beginPath();c.ellipse(u,v,9,3,0,0,Math.PI*2);c.fill();
-    c.drawImage(sprite.canvas,u-sprite.ax,v-sprite.ay-hop);
+    paintCharacter(c,sprite,u,v-hop);
     if(fan.scarf && celebrating){
       c.save();
       c.translate(u,v-sprite.ay-hop-1);c.rotate(Math.sin(beat)*.12);

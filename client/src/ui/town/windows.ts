@@ -2,7 +2,7 @@ import { streetRoom } from './streetRooms';
 import { windowFrame } from './windowFrame';
 import { districtStyle, finishes, type Finish } from '../../world/layout/roomStyle';
 import { registerElevation, recordLight, backlight } from '../../art/town/facadeLights';
-import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
+import { appearanceFromSeed, paintCharacter, characterSprite, poseFrameDuration } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 
 type C = CanvasRenderingContext2D;
@@ -157,13 +157,9 @@ function wave(c: C, pane: Pane, visitor: WindowVisit, ratio: number, party: bool
   c.rect(x, y, w, h);
   c.clip();
   c.imageSmoothingEnabled = false;
-  c.drawImage(
-    s.canvas,
-    x + w / 2 - s.ax * scale,
-    y + h * (1 - enter) - scale * ratio,
-    s.canvas.width * scale,
-    s.canvas.height * scale * ratio,
-  );
+  c.translate(x+w/2,y+h*(1-enter));
+  c.scale(scale,scale*ratio);
+  paintCharacter(c,s,0,s.ay-1);
   c.restore();
 }
 

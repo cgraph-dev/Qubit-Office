@@ -1,5 +1,5 @@
 import { cityAppearance as appearanceFromSeed } from './cityAppearance';
-import { characterSprite } from '../../art';
+import { paintCharacter, characterSprite } from '../../art';
 import type { WindowVisit } from './windows';
 import { tr } from '../../../../shared/i18n';
 
@@ -54,7 +54,7 @@ export function prisonWindows(c: CanvasRenderingContext2D, w: number, h: number,
     c.translate(x, cellRows[0] + cellSpan * 1.14);
     c.scale(scale * h / w, scale);
     c.imageSmoothingEnabled = false;
-    c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
+    paintCharacter(c,sprite,0,0);
     c.restore();
   });
   c.restore();

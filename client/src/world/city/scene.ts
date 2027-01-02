@@ -1,3 +1,4 @@
+import {paintCharacter} from '../../art';
 import {outdoorAmbient} from '../render/skyLight';
 // Desenho da cidade por quadro: chão das células visíveis (uma imagem por quarteirão) -> jardins dos lotes vazios
 // -> prédios, decoração e personagens ordenados pela profundidade -> noite (multiplica a cena pelo tom do céu e
@@ -721,7 +722,7 @@ export class CityRenderer {
     if (sprite) {
       const sx = x - sprite.ax;
       const sy = y - sprite.ay;
-      ctx.drawImage(sprite.canvas, sx, sy);
+      paintCharacter(ctx,sprite,x,y);
       v.bx = sx + 2;
       v.by = sy + 2;
       v.bw = sprite.canvas.width - 4;

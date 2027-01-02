@@ -7,7 +7,7 @@ import { cityEffect } from './cityEffect';
 import { scoreBoard, streak, strike, teamColors } from './sportEffects';
 import { practiceAttempt, keeperAt, matchAt, practiceStart, lockerAt, period, finalWhistle } from './match';
 import { speaker } from './conversation';
-import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
+import { appearanceFromSeed, paintCharacter, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 import { streetProp } from './streetProps';
 import { impact } from '../../art/town/clips';
@@ -555,7 +555,7 @@ export function sports(
     c.scale(scale, scale / pitch);
     if (lean) c.rotate(lean);
     if(typeof a!=='number')roomSprite(c,a.id,s,0,0,pose==='sit'||pose==='talk');
-    else c.drawImage(s.canvas, -s.ax, -s.ay);
+    else paintCharacter(c,s,0,0);
     c.restore();
   }
   const practice = practiceStart;

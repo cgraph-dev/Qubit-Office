@@ -23,8 +23,7 @@ export function visitorOffset(width: number, height: number, foot: number,
   return { dx: 0, below: true };
 }
 
-export function visitorEditor(map: HTMLElement, seed: number, bag?:HTMLButtonElement) {
-  const base = appearanceFromSeed(seed);
+export function readVisitor(base:ReturnType<typeof appearanceFromSeed>){
   let look = base;
   let name = '';
   try {
@@ -38,6 +37,12 @@ export function visitorEditor(map: HTMLElement, seed: number, bag?:HTMLButtonEle
   } catch {
     /* Storage can be disabled. Keep in-memory edits. */
   }
+  return {look,name};
+}
+
+export function visitorEditor(map: HTMLElement, seed: number, bag?:HTMLButtonElement) {
+  const base = appearanceFromSeed(seed);
+  let {look,name}=readVisitor(base);
   function localParts(){
     const parts=fullParts(look);
     for(const k of LOCAL_PART_KEYS.slice(PART_KEYS.length)) {

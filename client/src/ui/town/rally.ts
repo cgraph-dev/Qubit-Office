@@ -1,5 +1,5 @@
 import {roomSprite} from './roomImpact';
-import { appearanceFromSeed, characterSprite, furnitureSprites, poseFrameDuration } from '../../art';
+import { appearanceFromSeed, paintCharacter, characterSprite, furnitureSprites, poseFrameDuration } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 import { impact } from '../../art/town/clips';
 import { scoreBoard, streak, teamColors } from './sportEffects';
@@ -97,7 +97,7 @@ export function rally(
     c.ellipse(px, py, 7, 2, 0, 0, 2 * Math.PI);
     c.fill();
     if(a)roomSprite(c,a.id,s,Math.round(px),Math.round(py));
-    else c.drawImage(s.canvas, Math.round(px) - s.ax, Math.round(py) - s.ay);
+    else paintCharacter(c,s,Math.round(px),Math.round(py));
     c.restore();
   }
   if (ended) return;

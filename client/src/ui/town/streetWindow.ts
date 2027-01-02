@@ -1,5 +1,5 @@
 import { cityAppearance as appearanceFromSeed } from './cityAppearance';
-import { characterSprite,type Dir } from '../../art';
+import { paintCharacter, characterSprite,type Dir } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 import type { VenueStyle } from '../../world/layout/venue';
 import { district } from '../../world/render/districtGround';
@@ -50,10 +50,10 @@ export function streetWindow(lot:(site:string)=>readonly number[]){
         if(Math.abs(pos.cross)>65 || (pos.cross>=0)!==front)continue;
         const py=road?(front?top+h+22:top-4):top+(front?22:14);
         const dir=vertical?({up:'left',down:'right',left:'down',right:'up'} as const)[p.dir]:p.dir;
-        const s=characterSprite({appearance:appearanceFromSeed(p.seed,{look:info?.look,parts:info?.parts,sub:info?.kind==='sub'}),
+        const s=characterSprite({appearance:appearanceFromSeed(info?.seed??p.seed,{look:info?.look,parts:info?.parts,sub:info?.kind==='sub'}),
           pose:p.walk?'walk':'stand',dir,frame:Math.floor(time*(p.walk?18:2))});
         c.fillStyle='#13203855';c.beginPath();c.ellipse(pos.x,py,8,3,0,0,Math.PI*2);c.fill();
-        c.drawImage(s.canvas,Math.round(pos.x-s.ax),py-s.ay);
+        paintCharacter(c,s,Math.round(pos.x),py);
       }
     }
     walk(false);

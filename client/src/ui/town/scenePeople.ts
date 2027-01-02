@@ -1,4 +1,4 @@
-import { appearanceFromSeed, characterSprite, type Appearance, type Dir, type Pose } from '../../art';
+import { appearanceFromSeed, paintCharacter, characterSprite, type Appearance, type Dir, type Pose } from '../../art';
 
 // Vignettes share the Office rig and frame cache, without creating sessions.
 function outfit(seed: number, top: string, accessory: Appearance['accessory']): Appearance {
@@ -23,7 +23,7 @@ export function scenePerson(c: CanvasRenderingContext2D, role: keyof typeof cast
   });
   c.save();
   c.imageSmoothingEnabled = false;
-  c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
+  paintCharacter(c,sprite,0,0);
   if (role === 'medic') {
     c.fillStyle = '#d63642';
     c.fillRect(-2, -13, 5, 1);

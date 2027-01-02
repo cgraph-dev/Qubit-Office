@@ -8,7 +8,7 @@ import {channelSpan} from './stadiumPlan';
 import {deckBounds} from './deckProfile';
 import { streetProp } from './streetProps';
 import { beachSquads, beachPlayerScale } from './beachSquads';
-import { characterSprite } from '../../art';
+import { paintCharacter, characterSprite } from '../../art';
 import { groundPitch } from '../../art/town/projection';
 import { lamp } from '../../art/town/lamp';
 import { volleyball } from './volleyball';
@@ -853,7 +853,7 @@ export function southBeachLife(c:C,t:number,night:number,outdoor?:ReadonlySet<st
       c.restore();
       c.save();c.translate(u,v);c.scale(.5/scaleX,.5/groundPitch);c.rotate(lean);
 
-      if(outdoor&&!outdoor.has(member.id))c.drawImage(s.canvas,-s.ax,-s.ay);
+      if(outdoor&&!outdoor.has(member.id))paintCharacter(c,s,0,0);
       else roomSprite(c,member.id,s,0,0);
       c.restore();
     },undefined,undefined,{...volleyLayout,pitch:groundPitch/scaleX});

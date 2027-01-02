@@ -1,8 +1,9 @@
+import {readVisitor} from '../visitor';
 import { advanceStreet } from './clock';
 import { delivery } from './delivery';
 import { tr } from '../../../../../shared/i18n';
 import type { AgentInfo } from '../../../../../shared/types';
-import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose } from '../../../art';
+import { appearanceFromSeed, paintCharacter, characterSprite, poseFrameDuration, type Pose } from '../../../art';
 import type { UiContext } from '../../context';
 import { coffeePhase, nearbyUse, usePoint, type ObjectAt, actor, feet, maps, step, T, walk, type Actor, type Point, type Scene } from './world';
 import { ground, paintObject } from './art';
@@ -19,6 +20,7 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
   const c = cvs.getContext('2d')!;
   const van = delivery();
   const player = actor('street', 22, 18);
+  const visitor=readVisitor(appearanceFromSeed(224));
   let meeting: Point | undefined, leisure: 'drink' | 'read' | undefined;
   let using: ObjectAt | undefined, elapsed = 0;
   function destination(dest: Scene, p: Point) {
@@ -466,7 +468,7 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
         y: f.y,
         paint: () => {
           const sprite = characterSprite({
-            appearance: appearanceFromSeed(seed, {
+            appearance: a===player?visitor.look:appearanceFromSeed(seed, {
               look: info?.look,
               parts: info?.parts,
               sub: info?.kind === 'sub',
@@ -480,7 +482,7 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
           });
           g.fillStyle = '#22283d50';
           g.fillRect(f.x - 7, f.y - 2, 14, 4);
-          g.drawImage(sprite.canvas, f.x - sprite.ax, f.y - sprite.ay);
+          paintCharacter(g,sprite,f.x,f.y);
           if (a === player) {
             g.fillStyle = '#ffdc78';
             for (let i = 0; i < 4; i++) g.fillRect(f.x - 3 + i, f.y - 37 + i, 7 - 2 * i, 1);

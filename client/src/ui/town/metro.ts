@@ -1,6 +1,6 @@
 import { railCalls, railLines } from './railSchedule';
 import { roomView } from './roomView';
-import { appearanceFromSeed, characterSprite } from '../../art';
+import { appearanceFromSeed, paintCharacter, characterSprite } from '../../art';
 import { tr } from '../../../../shared/i18n';
 type Station = [string, number, number];
 
@@ -53,7 +53,7 @@ export function metro(
     for (const [i, sprite] of duo.entries()) {
       const x = 183 + 39 * i, beat = Math.sin(t * 7 + i);
       r(x - 9, 168, 19, 3, '#34324a55');
-      c.drawImage(sprite.canvas, x - sprite.ax, 169 - sprite.ay + Math.round(beat));
+      paintCharacter(c,sprite,x,169+Math.round(beat));
       if (!i) {
         // Acoustic guitar, angled neck, tuning pegs and strumming hand.
         r(x - 8, 156, 12, 9, ink);
@@ -254,7 +254,7 @@ export function metro(
         frame: Math.floor(seconds * 10),
       });
       r(x - 5, y - 2, 11, 3, '#20213b55');
-      c.drawImage(s.canvas, x - s.ax, y - s.ay);
+      paintCharacter(c,s,x,y);
     }
     c.restore();
     if (!quiet.checked) frame = requestAnimationFrame(draw);

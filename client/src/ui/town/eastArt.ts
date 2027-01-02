@@ -10,7 +10,7 @@ import {lotFloor,groundFinish,registerGround} from '../../art/town/surfaces';
 import { streetDoor } from './automaticDoor';
 import { coconut } from './palm';
 import { gable, frontLedge, ledge, returns } from '../../art/town/roofForms';
-import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
+import { appearanceFromSeed, paintCharacter, characterSprite, poseFrameDuration } from '../../art';
 import { cityScale, facadeDensity } from '../../art/town/cityScale';
 import { standApproaches } from '../../art/town/flight';
 import { lamp } from './lamplight';
@@ -785,7 +785,7 @@ function drill(c:C,t:number,night:number){
     c.scale(2*half/cityScale.doorWidth,rise/cityScale.doorHeight);
     c.imageSmoothingEnabled=false;
     box(-8,-1,16,2,'#23223455');
-    c.drawImage(s.canvas,-s.ax,-s.ay);
+    paintCharacter(c,s,0,0);
     c.restore();
   }
 

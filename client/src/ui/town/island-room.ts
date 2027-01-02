@@ -2,7 +2,7 @@
 import { signal } from './signals';
 import { signalLabel } from './mission';
 import { tr } from '../../../../shared/i18n';
-import { appearanceFromSeed, characterSprite } from '../../art';
+import { appearanceFromSeed, previewCanvas } from '../../art';
 import type { VisitWorld } from '../../world';
 import type { UiContext } from '../context';
 import { h } from '../dom';
@@ -67,11 +67,11 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
       const b = h('button', { type: 'button', title, attrs: {
         'aria-label': title, 'data-island-seat': i ? 'lead' : 'assistant', 'data-agent-id': a.id,
       } });
-      const sprite = characterSprite({
+      const sprite = previewCanvas({
         appearance: appearanceFromSeed(a.seed, { look: a.look, parts: a.parts }),
         pose: i ? 'read' : 'raise_hand', dir: 'down', held: i ? 'papers' : 'none', frame: 0,
-      });
-      const image = h('img', { attrs: { alt: '', src: sprite.canvas.toDataURL(), draggable: 'false' } });
+      },2);
+      const image = h('img', { attrs: { alt: '', src: sprite.toDataURL(), draggable: 'false' } });
       b.dataset.signal=state;
       b.append(image, h('span', { text: mark+' '+a.name }));
       if (['decision','blocked','waiting'].includes(state)) b.append(h('b',{text:mark,attrs:{'aria-hidden':true}}));

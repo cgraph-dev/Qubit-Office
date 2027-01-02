@@ -31,7 +31,7 @@ import { speaker } from './conversation';
 import { tools } from '../../world/render/drawingTools';
 import { bandstand, seat, grounds } from '../../art/town/horticulture';
 import { tide } from './waterfront';
-import {  characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
+import {  paintCharacter, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 import { streetProp } from './streetProps';
 import type { StreetProp } from './streetProps';
@@ -515,7 +515,7 @@ export function outdoorsScene(
       c.fill();
     }
     if (lean) c.rotate(lean);
-    if(typeof who==='number')c.drawImage(s.canvas,-s.ax,-s.ay);
+    if(typeof who==='number')paintCharacter(c,s,0,0);
     else roomSprite(c,who.id,s,0,0,pose==='sit'||pose==='talk');
     c.restore();
   }

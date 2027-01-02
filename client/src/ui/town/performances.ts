@@ -15,7 +15,7 @@ import { rally } from './rally';
 import { drawScreen, drawFloor, drawWallFace } from '../../art';
 import { pixelClip } from '../../art/town/pixel';
 import { impact } from '../../art/town/clips';
-import { appearanceFromSeed, characterSprite, poseFrameDuration, furnitureSprites } from '../../art';
+import { appearanceFromSeed, paintCharacter, characterSprite, poseFrameDuration, furnitureSprites } from '../../art';
 import type { Pose, Dir, HeldItem } from '../../art/api';
 import type { AgentInfo } from '../../../../shared/types';
 import { propSprite, carSprite } from '../../world/render/props';
@@ -128,7 +128,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     c.imageSmoothingEnabled = false;
     c.scale(size.x, size.y);
     if(a)roomSprite(c,a.id,s,0,0,pose==='sit');
-    else c.drawImage(s.canvas, -s.ax, -s.ay);
+    else paintCharacter(c,s,0,0);
     c.restore();
   }
   function prop(kind: Parameters<typeof furnitureSprites>[0], x: number, y: number) {
