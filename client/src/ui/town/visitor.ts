@@ -31,7 +31,8 @@ export function visitorEditor(map: HTMLElement, seed: number, bag?:HTMLButtonEle
     const saved = JSON.parse(localStorage.getItem(key) ?? 'null');
     const parts = parseAppearanceParts(saved?.parts);
     if (parts) {
-      look = { ...base, ...parts };
+      const variant=saved.look==='m'||saved.look==='f'?saved.look:base.look;
+      look = appearanceFromSeed(seed,{look:variant,parts});
       name = parseCharacterName(saved.name) ?? '';
     }
   } catch {
@@ -82,7 +83,7 @@ export function visitorEditor(map: HTMLElement, seed: number, bag?:HTMLButtonEle
       look = { ...draft };
       label();
       try {
-        localStorage.setItem(key, JSON.stringify({ name, parts: localParts() }));
+        localStorage.setItem(key, JSON.stringify({ name, look:look.look, parts: localParts() }));
       } catch {
         /* session only */
       }

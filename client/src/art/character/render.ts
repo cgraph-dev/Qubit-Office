@@ -1670,30 +1670,43 @@ function portraitFrame(dc:Dc,k:number){
   const dark=mix(base,'#13162c',.48),metal=mix(base,'#bcdcef',.43);
   const x=(HX+r.lean)*k,top=(HY+r.ub+r.hd+9)*k-1;
   const width=k*4,height=k*3+2;
-  const radius=[k,1,2,k,1,2,k,2,1][n];
+  // Construct the rims around the eye columns. Keep the centre transparent,
+  // including when this is an isolated inventory drawing on an empty buffer.
+  const unit=Math.max(1,Math.round(k/3));
+  const cap=[k,unit,unit,k,unit,0,k,unit,0][n];
+  const toe=[k,unit,k,k,unit*2,unit,unit,k,0][n];
+  const first=x+Math.round(2.5*k);
   for(const mid of side?[3]:[4,9]){
     const left=x+Math.round((mid-1.5)*k);
     const outer=mid<6?left:left+width-1;
     for(let j=0;j<height;j++){
-      const corner=j<height/2?radius:([k,1,k,k,2,1,1,k,0][n]);
+      const corner=j<height/2?cap:toe;
       const gap=Math.max(0,corner-Math.min(j,height-1-j));
-      if(!j||j===height-1)out.rect(left+gap,top+j,width-2*gap,1,j?metal:dark);
+      const row=top+j;
+      if(!j||j===height-1)out.rect(left+gap,row,width-2*gap,unit,j?metal:dark);
       else{
-        out.set(left+gap,top+j,dark);
-        out.set(left+width-1-gap,top+j,dark);
+        out.rect(left+gap,row,unit,1,dark);
+        out.rect(left+width-unit-gap,row,unit,1,j>height*.7?metal:dark);
       }
     }
-    out.rect(left+radius,top+1,width-radius*2,1,n%2===1?base:metal);
-    out.rect(left+radius,top,2,1,'#e3faff');
-    if(n===4||n===8)out.rect(left-1,top-1,width+2,1,dark);
-    if(n===5||n===7)out.rect(outer-1,top-1,3,k,base);
-    out.rect(outer-1,top+k,3,2,dark);
-    out.set(outer,top+k,'#ffdb93');
-    if(side)out.rect(left+width-1,top+k,k*4,2,dark);
+    out.rect(left+cap,top+unit,width-cap*2,unit,n%2===1?base:metal);
+    out.rect(left+cap,top,2*unit,unit,'#e3faff');
+    if(n===4||n===8)out.rect(left-unit,top-unit,width+2*unit,unit,dark);
+    if(n===5||n===7){
+      for(let j=0;j<k;j++){
+        const wing=k-j;
+        out.rect(mid<6?outer-wing:outer,top+j-unit,wing+1,1,base);
+      }
+    }
+    out.rect(outer-unit,top+k,3*unit,2*unit,dark);
+    out.rect(outer,top+k,unit,unit,'#ffdb93');
+    if(side)out.rect(left+width-1,top+k,k*4,2*unit,dark);
   }
   if(!side){
-    out.rect(x+6*k,top+k,2*k,1,dark);
-    out.rect(x+6*k+1,top+k-1,2*k-2,1,metal);
+    const nose=first+width;
+    out.rect(nose,top+k,k,unit,dark);
+    out.rect(nose,top+k-unit,k,unit,metal);
+    if(n===2||n===8)out.rect(nose,top,k,unit,base);
   }
   return out;
 }
@@ -1839,6 +1852,7 @@ export function studioSample(design:Appearance,key:string,isolatedItem=false){
   const covered=key==='accessory'&&(a.accessory==='cap'||a.accessory==='beanie');
   const dc:Dc={a,b,design,p,r,sway:0,spark:false,covered};
   if(isolatedItem&&key==='accessory'){
+    if(a.accessory==='glasses')return portraitFrame(dc,6);
     a.facialHair='none';
     a.skinDetail='none';
     lowerRims(dc,HX+r.lean,HY+r.ub+r.hd,false);
@@ -1867,6 +1881,7 @@ export function studioSample(design:Appearance,key:string,isolatedItem=false){
     if(key!=='eyeStyle')a.eyeStyle='none';
     const portrait={...dc,design:{...design,accessory:key==='accessory'?design.accessory:'none',
       facialHair:key==='facialHair'?design.facialHair:'none'}};
+    portrait.fineFrame=key==='accessory'&&a.accessory==='glasses';
     if(key==='hairStyle')drawHair(portrait,'back');
     drawHead(portrait);
     if(key==='hairStyle')drawHair(portrait,'front');
@@ -1880,6 +1895,10 @@ export function studioSample(design:Appearance,key:string,isolatedItem=false){
         {o:p.hair.base,h:p.hair.lt,d:p.hair.dk});
     }
     drawExpression(portrait);
+    if(portrait.fineFrame){
+      modelLight(b);b.outline();
+      return portraitFrame(portrait,4);
+    }
     if(key==='accessory')drawAccessory(portrait);
   }
   modelLight(b);b.outline();

@@ -1346,3 +1346,17 @@ it('keeps headphone shells visible under raised arms, nodding heads and paddle s
     }
   }
 });
+
+it('fits every clear frame on its comparison card and leaves both lens centres open',()=>{
+  const base=appearanceFromSeed(42,{parts:{accessoryColor:'#257f8d'}});
+  for(const accessory of ACCESSORIES.filter(v=>v.startsWith('glasses'))){
+    const sample=studioSample({...base,accessory},'accessory',true);
+    const box=sample.bounds()!;
+    expect(box.w).toBeLessThanOrEqual(84);
+    expect(box.h).toBeLessThanOrEqual(54);
+    for(const x of [9,14]){
+      const centre=sample.crop(x*6,box.y+Math.floor(box.h/2),6,4);
+      expect(centre.bounds(),accessory).toBeFalsy();
+    }
+  }
+});

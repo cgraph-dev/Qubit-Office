@@ -1,7 +1,7 @@
 import { mountCharacterPanel } from './character-panel';
 import {wet,reactionFx} from './wetPixels';
 import {weapon} from './arsenal';
-import {characterSprite, type appearanceFromSeed} from '../../art';
+import {characterSprite, previewCanvas, type appearanceFromSeed} from '../../art';
 import { familiars, familiar, companionMotion, type Facing } from './familiars';
 import { phoenix } from './relics';
 import { contactTime, spellSeconds } from '../../audio/spells';
@@ -204,13 +204,14 @@ export function gearBag(scope:string) {
           const rest=!reduced && age>=(state.index ? spellSeconds : .54);
           paint.clearRect(0,0,preview.width,preview.height);
           const moving=rest&&!reduced&&age<2.6;
-          const sprite=characterSprite({appearance:look,dir:'right',pose:moving?'walk':'stand',frame:moving?Math.floor(age/.055)%24:0});
+          const pose={appearance:look,dir:'right',pose:moving?'walk':'stand',frame:moving?Math.floor(age/.055)%24:0} as const;
+          const sprite=characterSprite(pose);
           paint.imageSmoothingEnabled=false;
           paint.save();
           if(rest){
             paint.translate(92,124);
             paint.scale(3,3);
-            paint.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);
+            paint.drawImage(previewCanvas(pose,3),-sprite.ax,-sprite.ay,sprite.canvas.width,sprite.canvas.height);
             wear(paint,selected(),'right',moving,age,reduced,Infinity,true,plume);
           }else{
             paint.drawImage(sprite.canvas,48-sprite.ax,118-sprite.ay);
