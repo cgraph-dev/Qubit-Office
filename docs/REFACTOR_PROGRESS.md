@@ -2577,3 +2577,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - Shared rig and cache now honor blinks during walk, run, sit, type and talk. Preserved authored half-lids and hid lash motion at the hinges. The default half-lid keeps the selected iris dye.
 - Run node_modules/.bin/tsx scripts/check-face-combinations.ts to compare bare eyes with 54 hairstyles × 45 facial-hair choices × 10 optical frames. Passed 24,300 triples and 160,380 renders including bare controls. Front and both profiles checked for each triple. Other features and 28 pose frames rotated across the sweep, not exhaustively crossed.
 - Inspected 72 sample sprites in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/wardrobe-motion/poses.png. Seven focused suites passed 147 tests, 11,460 outfit frames passed, TypeScript and client build passed.
+
+### 2027-01-02 · Headwear fit in motion
+- Fitted novelty caps, separate edge-on headphone shells, directional bows and swinging pendants in the shared character and studio renderer.
+- Run node_modules/.bin/tsx scripts/check-headwear-fit.ts for the run sweep. All 2,254 permitted non-optical combinations including bare controls passed in four directions and eight frames (72,128 renders). Checks cover head outline clearance and visible iris anchors. Inspected sample sheets at ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/accessory-fit/pair.png (before above after).
+- Seven focused suites passed 147 tests, 11,460 outfit frames checked, client build and TypeScript passed. Other poses were not exhaustively crossed.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os bonés temáticos ganharam copa e aba. Ajustamos o perfil dos fones, a posição dos laços e o balanço dos brincos durante a corrida.
 - Os agentes também piscam ao andar, correr, sentar, digitar e conversar. Os cílios respeitam a armação e as lentes escuras escondem o movimento dos olhos.
 - Os retratos de toda a equipe usam escala inteira. Ajustamos a franja, a iluminação dos lábios e as pontas dos bigodes para manter as expressões legíveis com óculos.
 - Os óculos deixam os olhos e a barba livres de sobreposições. Ajustamos o contorno da barba, do bigode e do cavanhaque de frente e de perfil. Os efeitos de magia agora aparecem atrás de quem recebe o golpe na rua.
