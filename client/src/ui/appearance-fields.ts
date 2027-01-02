@@ -3,7 +3,7 @@
 // World (world/settings-world.ts). Quem usa guarda o nome, salva e decide o que mandar; aqui só se escolhe a aparência.
 import { studioCheeks, studioEyeStrip, studioSample, POSE_DURATION, POSE_FRAMES } from '../art/character/render';
 import { PART_KEYS, finish, type PartKey } from '../../../shared/appearance';
-import { characterSprite, editorConflict, editorOptions } from '../art';
+import { previewCanvas, editorConflict, editorOptions } from '../art';
 import type { Appearance } from '../art/api';
 import { EDITOR_GROUPS, rowVisible, styleLabel, type EditorRow } from './character-model';
 import { h } from './dom';
@@ -281,11 +281,11 @@ export class AppearanceFields {
           ctx.imageSmoothingEnabled=false;
           const render=()=>{
             const expressive=this.pose==='talk'||this.pose==='laugh'||this.pose==='sulk';
-            const sprite=characterSprite({appearance,dir:mode,
-              pose:comparison&&!expressive?'stand':this.pose,frame:comparison&&!expressive?0:this.frame});
+            const sprite=previewCanvas({appearance,dir:mode,
+              pose:comparison&&!expressive?'stand':this.pose,frame:comparison&&!expressive?0:this.frame},3);
             ctx.clearRect(0,0,canvas.width,portraitHeight);
             const width=comparison?72:canvas.width;
-            ctx.drawImage(sprite.canvas,0,0,24,comparison?22:34,(canvas.width-width)/2,0,width,portraitHeight);
+            ctx.drawImage(sprite,0,0,sprite.width,sprite.width*(comparison?22:34)/24,(canvas.width-width)/2,0,width,portraitHeight);
           };
           render();
           frames.push(render);
@@ -343,10 +343,10 @@ export class AppearanceFields {
 
   private drawPreview(a: Appearance): void {
     try {
-      const s = characterSprite({ appearance: this.trying??a, dir: directions[this.direction], pose: this.pose, frame:this.frame });
+      const s = previewCanvas({ appearance: this.trying??a, dir: directions[this.direction], pose: this.pose, frame:this.frame },PREVIEW_SCALE);
       const c = this.preview;
-      if(c.width!==s.canvas.width * PREVIEW_SCALE)c.width = s.canvas.width * PREVIEW_SCALE;
-      if(c.height!==s.canvas.height * PREVIEW_SCALE)c.height = s.canvas.height * PREVIEW_SCALE;
+      if(c.width!==24 * PREVIEW_SCALE)c.width = 24 * PREVIEW_SCALE;
+      if(c.height!==34 * PREVIEW_SCALE)c.height = 34 * PREVIEW_SCALE;
       const g = c.getContext('2d');
       if (!g) return;
       g.imageSmoothingEnabled = false;
@@ -361,7 +361,7 @@ export class AppearanceFields {
         for(const x of [5,17])g.fillRect(x,29,2,4);
         g.restore();
       }
-      g.drawImage(s.canvas, 0, 0, c.width, c.height);
+      g.drawImage(s, 0, 0, c.width, c.height);
     } catch (err) {
       // A arte ainda pode estar em construção: o editor continua utilizável sem a prévia.
       console.warn('[ui] falha ao desenhar a prévia do personagem', err);

@@ -639,6 +639,7 @@ function drawCrossedArms(dc: Dc, sleeveCol: Ramp, sleeve: number, fingersUp: boo
 
 /** Contexto de desenho: buffer + paleta + rig. */
 interface Dc {
+  fineFrame?: boolean;
   design: Appearance;
   spark: boolean;
   covered: boolean;
@@ -686,6 +687,17 @@ function stampTpl(dc: Dc, tpl: Tpl, pal: Palette, dy: number, textured = false):
 // One head-local coordinate system for all directions, expressions and gear.
 // The template owns only the skin silhouette. Ink the eyes once after the
 // fringe, then fit open frames around the eyes. Mouth goes above the beard.
+function lowerRims(dc:Dc,x:number,y:number,side:boolean){
+  const {a,b,p}=dc;
+  // The lens bottom shares the cheek row with whiskers and freckles.
+  // Lay it under those marks so no beard or tear is erased.
+  if(a.accessory==='glasses'){
+    const edition=finish(dc.design.accessory);
+    const metal=mix(p.item.base,edition===3||edition===7?'#ffc472':'#86b3ce',.55);
+    for(const mid of side?[3]:[4,9])b.rect(x+mid-1,y+12,3,1,metal);
+  }
+}
+
 function drawHead(dc:Dc, facingRight=false){
   const {b,p,r,a}=dc;
   const tpl=HEAD_BASE[r.view];
@@ -728,6 +740,7 @@ function drawHead(dc:Dc, facingRight=false){
   const jaw={s:s.base,m:mid,d:s.dk};
   if(side)b.stamp(['.ssmmmd','..mmd..'],x+2,y+15,jaw);
   else b.stamp(['mssssmmd','..mmdd..'],x+3,y+15,jaw);
+  if(!dc.fineFrame)lowerRims(dc,x,y,side);
   const mark=finish(a.skinDetail);
   if(mark&&a.skinDetail)cheekArt(b,cut(a.skinDetail),mark,x,y,side?(facingRight?'right':'left'):'down',s);
   if(a.facialHair && a.facialHair!=='none'){
@@ -803,7 +816,7 @@ function drawExpression(dc:Dc){
   // Fit the fringe above the brow, even with thick curls and dark frames.
   // Leave the temples intact so the arms still tuck behind the hair.
   if(framed){
-    b.rect(x+(side?2:3),y+7,side?3:8,1,mix(p.skin.base,p.skin.dk,.16));
+    b.rect(x+2,y+7,side?4:10,1,p.skin.base);
   }
   // A continuous strip of skin separates the hairline from the lids.
   // Brows and the glasses brow bar are composited onto it afterwards.
@@ -872,15 +885,15 @@ const toppers=[
 // Columns 0–1 are the hinge and temple. Columns 2–4 sit over
 // the eye, never inside it. The bridge joins the two upper rims.
 const frames=[
-  ['.dhma','.d...','am...','.m...'],
+  ['..hdd','.d...','ad...','.d...'],
   ['hdaaa','md...','.d...','.d...'],
-  ['..hmm','am...','.m...','.....'],
-  ['..hgg','.g...','gm...','.g...'],
-  ['hdamm','.d...','.m...','.m...'],
-  ['.hma.','ad...','am...','.....'],
-  ['.haam','mm...','.m...','.....'],
-  ['..ghg','ag...','.m...','.m...'],
-  ['ghamm','gm...','.m...','.....'],
+  ['..hmm','am...','.d...','.d...'],
+  ['ghhgg','.g...','gd...','.g...'],
+  ['hdamm','.d...','.d...','.m...'],
+  ['.hmdd','ad...','am...','.d...'],
+  ['.haam','.d...','ad...','.d...'],
+  ['..ghg','ag...','ad...','.g...'],
+  ['ghamm','gm...','ad...','.d...'],
 ];
 const cups=[
   ['.mm..','hhad.','hamd.','maad.','.dd..'],
@@ -1080,10 +1093,10 @@ function drawAccessory(dc: Dc): void {
   switch (a.accessory) {
     case 'glasses': {
       if(v==='up'){put(0,10,it.dk);put(13,10,it.dk);break}
-      const alloy=mix(it.base,'#a8c9df',.42);
-      const rim=mix(it.dk,'#313044',.48);
+      const alloy=mix(it.base,'#a8c9df',.63);
+      const rim=mix(it.dk,'#212b42',.68);
       const brass=mix(it.base,'#ffce82',.74);
-      const pal={d:rim,m:alloy,a:it.base,g:brass,h:dc.spark?'#fff5d8':mix(it.lt,'#d7efff',.48)};
+      const pal={d:rim,m:alloy,a:it.base,g:brass,h:dc.spark?'#fff5d8':'#c6f4ff'};
       const frame=frames[edition];
       const side=v==='side';
       for(const mid of side?[3]:[4,9]){
@@ -1091,13 +1104,6 @@ function drawAccessory(dc: Dc): void {
         for(let j=0;j<frame.length;j++)for(let i=0;i<5;i++){
           const key=frame[j][i] as keyof typeof pal;
           if(pal[key])put(mid+direction*(i-3),8+j,pal[key]);
-        }
-        // A faint lens bevel on bare cheeks. Never recolour a whisker,
-        // cheek mark or tear, even with a fully opaque custom dye.
-        if(frame[3][1]!=='.' && (a.facialHair??'none')==='none' && !finish(a.skinDetail) && r.mouth!=='frown'){
-          const bevel=mix(p.skin.base,alloy,.48);
-          put(mid,12,bevel);
-          put(mid-direction,12,bevel);
         }
       }
       if(side){
@@ -1107,7 +1113,9 @@ function drawAccessory(dc: Dc): void {
         put(6,10,metal);
       }else{
         put(6,8,alloy);
-        put(7,8,mix(alloy,rim,.4));
+        put(7,8,rim);
+        put(6,11,mix(rim,p.skin.base,.45));
+        put(7,11,mix(rim,p.skin.base,.45));
       }
       break;
     }
@@ -1648,7 +1656,49 @@ function drawCostume(dc: Dc, costume: CharacterFrameRequest['costume']): void {
   }
 }
 
-export function renderCharacter(req: CharacterFrameRequest): BufSprite {
+// At portrait scale each rim is one display pixel wide. Draw it once on
+// the enlarged face using the same rig offsets as the walking sprite.
+function portraitFrame(dc:Dc,k:number){
+  const {r,b,p,design}=dc;
+  const out=new PixelBuf(b.w*k,b.h*k);
+  for(let y=0;y<out.h;y++)for(let x=0;x<out.w;x++){
+    const i=4*(Math.floor(y/k)*b.w+Math.floor(x/k)),j=4*(y*out.w+x);
+    for(let n=0;n<4;n++)out.data[j+n]=b.data[i+n];
+  }
+  const n=finish(design.accessory),side=r.view==='side';
+  const base=n===3||n===7?mix(p.item.base,'#e7b658',.7):p.item.base;
+  const dark=mix(base,'#13162c',.48),metal=mix(base,'#bcdcef',.43);
+  const x=(HX+r.lean)*k,top=(HY+r.ub+r.hd+9)*k-1;
+  const width=k*4,height=k*3+2;
+  const radius=[k,1,2,k,1,2,k,2,1][n];
+  for(const mid of side?[3]:[4,9]){
+    const left=x+Math.round((mid-1.5)*k);
+    const outer=mid<6?left:left+width-1;
+    for(let j=0;j<height;j++){
+      const corner=j<height/2?radius:([k,1,k,k,2,1,1,k,0][n]);
+      const gap=Math.max(0,corner-Math.min(j,height-1-j));
+      if(!j||j===height-1)out.rect(left+gap,top+j,width-2*gap,1,j?metal:dark);
+      else{
+        out.set(left+gap,top+j,dark);
+        out.set(left+width-1-gap,top+j,dark);
+      }
+    }
+    out.rect(left+radius,top+1,width-radius*2,1,n%2===1?base:metal);
+    out.rect(left+radius,top,2,1,'#e3faff');
+    if(n===4||n===8)out.rect(left-1,top-1,width+2,1,dark);
+    if(n===5||n===7)out.rect(outer-1,top-1,3,k,base);
+    out.rect(outer-1,top+k,3,2,dark);
+    out.set(outer,top+k,'#ffdb93');
+    if(side)out.rect(left+width-1,top+k,k*4,2,dark);
+  }
+  if(!side){
+    out.rect(x+6*k,top+k,2*k,1,dark);
+    out.rect(x+6*k+1,top+k-1,2*k-2,1,metal);
+  }
+  return out;
+}
+
+export function renderCharacter(req: CharacterFrameRequest,portraitScale=1): BufSprite {
   // Keep the original direction through face composition. Only mirror
   // the finished buffer so one-sided skin details stay on the same cheek.
   const facingRight = req.dir === 'right';
@@ -1666,6 +1716,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
   const hat=a.accessory==='cap'||a.accessory==='beanie';
   const hideAccessory=seasonal&&(hat||a.accessory==='bow');
   const dc: Dc = { b, a, design, sway, covered:seasonal||hat, spark: (req.pose==='walk'||req.pose==='run') ? (req.frame&2)!==0 : !!(req.frame % 2), p: paletteOf(design), r: makeRig(req, view) };
+  dc.fineFrame=portraitScale>=2 && a.accessory==='glasses' && view!=='up';
   const r = dc.r;
   const sleeve = sleeveLength(a);
   const sr = dc.p.top;
@@ -1684,7 +1735,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
     drawHair(dc, 'front');
     drawExpression(dc);
     if(req.pose==='sulk')drawTears(dc);
-    if(!hideAccessory){
+    if(!hideAccessory && !dc.fineFrame){
       drawAccessory(dc);
     }
     drawCostume(dc, req.costume);
@@ -1767,6 +1818,10 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
   if(!ip && req.pose!=='groom')modelLight(b);
   b.outline();
   if (!r.seated) b.shadow(CHAR_AX, CHAR_AY - 0.5, 6, 2, '#1c2034', 0.2);
+  if(dc.fineFrame){
+    const fine=portraitFrame(dc,portraitScale);
+    return {buf:facingRight?fine.flipped():fine,ax:CHAR_AX*portraitScale,ay:CHAR_AY*portraitScale};
+  }
   if(facingRight)return {buf:b.flipped(),ax:CHAR_W-CHAR_AX,ay:CHAR_AY};
   return { buf: b, ax: CHAR_AX, ay: CHAR_AY };
 }
@@ -1786,6 +1841,7 @@ export function studioSample(design:Appearance,key:string,isolatedItem=false){
   if(isolatedItem&&key==='accessory'){
     a.facialHair='none';
     a.skinDetail='none';
+    lowerRims(dc,HX+r.lean,HY+r.ub+r.hd,false);
     drawAccessory({...dc,p:{...p,skin:p.item}});
   }else if(key==='topStyle'){
     drawTorso({...dc,a:{...a,lanyard:null}});

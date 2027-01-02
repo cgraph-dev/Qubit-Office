@@ -108,11 +108,20 @@ export function characterSprite(req: CharacterFrameRequest): Sprite {
   return sprite;
 }
 
+const previewCache=new Cache<HTMLCanvasElement>(120);
+export function previewCanvas(req:CharacterFrameRequest,scale:number){
+  if(req.dir==='up'||!req.appearance.accessory.startsWith('glasses'))return characterSprite(req).canvas;
+  const frame=req.frame%poseFrameCount(req.pose);
+  const key=[keyOf(req.appearance),req.dir,req.pose,frame,scale].join('|');
+  return previewCache.get(key,()=>toCanvas(renderCharacter({...req,frame},scale).buf));
+}
+
 export function avatarCanvas(seed: number, opts: { look?: 'f' | 'm'; sub?: boolean; scale?: number; parts?: AppearanceParts } = {}): HTMLCanvasElement {
   const scale = Math.max(1, Math.round(opts.scale ?? 3));
   const key = `${seed}|${opts.look ?? '-'}|${opts.sub ? 1 : 0}|${scale}|${partsKey(opts.parts)}`;
   const portrait = avatarCache.get(key, () => {
-    const s = renderCharacter({ appearance: appearanceFromSeedPure(seed, opts), dir: 'down', pose: 'stand', frame: 0 });
+    const s = renderCharacter({ appearance: appearanceFromSeedPure(seed, opts), dir: 'down', pose: 'stand', frame: 0 },scale);
+    if(s.buf.w!==CHAR_W)return s.buf.crop(0,0,CHAR_W*scale,CHAR_W*scale);
     // Include the full crown and both ear ornaments, even on wide cuts.
     const crop = s.buf.crop(0, 0, CHAR_W, CHAR_W);
     const out = new PixelBuf(crop.w * scale, crop.h * scale);

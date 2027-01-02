@@ -1255,18 +1255,24 @@ it('isolates accessory artwork from the wearer on every comparison card',()=>{
   expect(seen.size).toBe(ACCESSORIES.length);
 });
 
-it('keeps the full talking jaw unchanged under every frame and facial hair pairing',()=>{
+it('keeps whisker pixels and the talking mouth unchanged under every frame and facial hair pairing',()=>{
   const base=appearanceFromSeed(42,{parts:{hairStyle:'short',skin:'#ffe2cc',accessoryColor:'#282530'}});
   const eyewear=ACCESSORIES.filter(id=>id.startsWith('glasses')||id==='sunglasses');
   for(const dir of ['down','left','right'] as const){
     for(const facialHair of FACIAL_HAIR){
       if(facialHair==='none')continue;
-      const jaw=(accessory:Appearance['accessory'])=>{
-        const {buf}=renderCharacter({appearance:{...base,facialHair,accessory},dir,pose:'talk',frame:0,seated:true});
-        return digest(buf.crop(5,19,14,6).data);
+      const jaw=(accessory:Appearance['accessory'],hair=base.hair)=>{
+        const {buf}=renderCharacter({appearance:{...base,facialHair,accessory,hair},dir,pose:'talk',frame:0,seated:true});
+        return buf.crop(5,19,14,6).data;
       };
-      const bare=jaw('none');
-      for(const accessory of eyewear)expect(jaw(accessory),[dir,facialHair,accessory].join('/')).toBe(bare);
+      const bare=jaw('none'), dyed=jaw('none','#ef0088');
+      // Rims share only the top cheek row. Detect beard coverage by dye
+      // changes there and compare every pixel below it unconditionally.
+      const mask=bare.map((_,i)=>Number(i>=14*4 || bare.slice(i&~3,(i&~3)+3).some((c,j)=>c!==dyed[(i&~3)+j])));
+      for(const accessory of eyewear){
+        const worn=jaw(accessory);
+        expect(worn.every((v,i)=>!mask[i]||v===bare[i]),[dir,facialHair,accessory].join('/')).toBe(true);
+      }
     }
   }
 });
