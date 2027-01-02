@@ -105,7 +105,7 @@ export class FeedPanel implements UiComponent {
   render(): void {
     for (const a of this.ctx.store.snapshot?.agents ?? []) {
       const m = this.meta.get(a.id);
-      if (!m || m.seed !== a.seed || m.account !== a.account || partsKey(m.parts) !== partsKey(a.parts)) {
+      if (!m || m.seed !== a.seed || m.look !== a.look || m.kind !== a.kind || m.account !== a.account || partsKey(m.parts) !== partsKey(a.parts)) {
         this.meta.set(a.id, { seed: a.seed, look: a.look, kind: a.kind, account: a.account, parts: a.parts });
       }
     }

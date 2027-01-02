@@ -24,7 +24,7 @@ import {formats} from '../../../../shared/city-deliverables';
 import {staffOffice,reviewExpired,type Team,type TeamAction,type Member,type TeamJob} from '../../../../shared/city-team';
 import catalog from '../../../../scripts/city-skills.lock.json';
 import {h} from '../dom';
-import {createAvatar} from '../avatar';
+import {crewAvatar, refreshCrewFaces} from './crewAvatar';
 import type {UiContext} from '../context';
 import {localProfile} from './localVisits';
 import {voiceDraft} from './island-voice';
@@ -154,7 +154,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   }
   function directory(){
     const rows=new Map<string,Member>();
-    for(const a of [...locals,...current(),...(place?scene():[])]){portraits.set(actorKey(a),a);rows.set(actorKey(a),member(a));}
+    for(const a of [...locals,...(place?scene():[]),...current()]){portraits.set(actorKey(a),a);rows.set(actorKey(a),member(a));}
     for(const m of team.members) if(!rows.has(m.id))rows.set(m.id,m);
     const last=portraits.get(person);
     if(last&&!rows.has(person))rows.set(person,member(last));
@@ -176,7 +176,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     const button=btn('',click);
     button.className='crew-person';
     const a=portraits.get(m.id);
-    if(a)button.append(createAvatar(a,'sm'));
+    if(a)button.append(crewAvatar(a,'sm'));
     button.append(h('span',{},label(m.name),h('small',{text:m.role})));
     const online=a && current().some(v=>actorKey(v)===m.id);
     button.append(h('small',{text:online?(a.provider??'Office'):m.office?places.get(m.office):m.id.startsWith('venue-host/')?'NPC':tr('Visitante')}));
@@ -187,7 +187,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   const routes=()=>JSON.parse(city.querySelector<HTMLCanvasElement>('canvas.town-native')?.dataset.route||'[]') as [string,string][];
   function refreshLeft(){
     if(!place || left.hidden)return;
-    const actors=scene();
+    const actors=scene().map(a=>ctx.agent(a.id)??a);
     const rooms=routes();
     const at=locations();
     const s=JSON.stringify([place,team.version,rooms,at,actors.map(a=>[actorKey(a),a.name,a.status,a.role])]);
@@ -400,7 +400,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       seat.setAttribute('aria-label','Message '+seat.title);
       seat.dataset.seat=String(index);
       seat.dataset.active=String(activeMember(history[0])?.id===speaker.member);
-      seat.append(createAvatar(actor,'sm'));
+      seat.append(crewAvatar(actor,'sm'));
       table.append(seat);
     }
     const identity=h('div',{class:'exec-identity'},h('strong',{text:'CEO · Billionaire Island'}),
@@ -1004,6 +1004,14 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   city.addEventListener('team-member',openMember);
   function openInbox(){threadSite='';prior='';group=true;tab='inbox';toggle(true);}
   city.addEventListener('team-inbox',openInbox);
+  // The scene can still hold a pre-edit guest until its next movement tick.
+  // Refresh only mounted faces, preserving draft text, focus and scroll.
+  const offFaces=ctx.store.on('snapshot',()=>{
+    if(!city.open)return;
+    for(const panel of [left,aside]){
+      if(!panel.hidden)refreshCrewFaces(panel,id=>ctx.agent(id));
+    }
+  });
   let poll=0;
   const timer=setInterval(()=>{
     if(!city.open || document.hidden)return;
@@ -1051,6 +1059,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       if(!aside.hidden)render();
     },
     destroy(){
+      offFaces();
       story?.dispose();
       city.removeEventListener('venue-object',useObject);
       city.removeEventListener('team-member',openMember);

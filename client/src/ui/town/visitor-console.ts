@@ -1,6 +1,6 @@
 import {providerPanel} from './provider-panel';
 import {h} from '../dom';
-import {createAvatar} from '../avatar';
+import {crewAvatar} from './crewAvatar';
 import type {AgentInfo} from '../../../../shared/types';
 import type {Member,Team,TeamAction} from '../../../../shared/city-team';
 import {cityBadge} from './city-badges';
@@ -12,7 +12,7 @@ export function identity(m:Member,actor:AgentInfo|undefined,team:Team,where:stri
   const jobs=team.jobs.filter(j=>j.members.some(p=>p.id===m.id));
   const latest=jobs[0];
   const status=jobs.some(j=>j.state==='working')?'Working':live?actor?.status:'Available';
-  const face=h('div',{class:'crew-face'},actor?createAvatar(actor,'lg'):cityBadge('people'));
+  const face=h('div',{class:'crew-face'},actor?crewAvatar(actor,'lg'):cityBadge('people'));
   const info=h('div',{class:'crew-bio'},h('small',{text:live?actor?.provider??'Agent':m.office?'Hired specialist':m.id.startsWith('venue-host/')?'NPC · Venue staff':m.id.startsWith('resident/')?'Visitor · Local candidate':'Offline agent'}),
     h('strong',{text:m.name}),line(m.role),line(where,'crew-location'));
   const message=button('Message',compose),terminal=button('Terminal',open);
