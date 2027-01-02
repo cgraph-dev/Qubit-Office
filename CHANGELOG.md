@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O visual acompanha cada agente Qubit ao trocar de sala. Editor e mochila usam a moldura do painel Agente. Os óculos têm aros finos no retrato. O primeiro impacto do clique direito já dispara uma reação.
 - Os bonés temáticos ganharam copa e aba. Ajustamos o perfil dos fones, a posição dos laços e o balanço dos brincos durante a corrida.
 - Os agentes também piscam ao andar, correr, sentar, digitar e conversar. Os cílios respeitam a armação e as lentes escuras escondem o movimento dos olhos.
 - Os retratos de toda a equipe usam escala inteira. Ajustamos a franja, a iluminação dos lábios e as pontas dos bigodes para manter as expressões legíveis com óculos.
