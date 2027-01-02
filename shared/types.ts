@@ -180,6 +180,8 @@ export interface AgentInfo {
   provider?: Provider;
   /** A discovered interactive Qubit chat, separate from an Office worker seat. */
   qubitSession?: true;
+  /** A city override belongs to the worker, independently of upstream custom profiles. */
+  cityOverride?: boolean;
   cityResident?: string;
   /** Para subagentes: id do agente que o disparou. */
   parentId?: string;

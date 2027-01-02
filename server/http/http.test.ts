@@ -287,6 +287,19 @@ describe('personagem do projeto (PUT/DELETE /api/agents/:id/character)', () => {
   const put = (body: unknown, id?: string) => fetch(url(id), { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify(body) });
   const agentOf = async (id = '.claude:1') => (await snapshotOf(env.base)).agents.find((a) => a.id === id)!;
 
+  it('saves worker avatar parts across roster changes and resets to source', async () => {
+    const seat = { ...await agentOf(), id: 'qubit:default:6', provider: 'qubit' as const, name: 'mira', custom: true };
+    const chat = { ...seat, id: 'qubit:default:chat:6', qubitSession: true as const };
+    env.office.setQubitRoster([], [seat, chat]);
+    const edit = { name: seat.name, seed: 42, parts: { accessory: 'glasses_3', eyes: '#345678' } };
+    expect((await put(edit, chat.id)).status).toBe(404);
+    expect((await put(edit, seat.id)).status).toBe(200);
+    env.office.setQubitRoster([], [{ ...seat, roomId: 'other' }]);
+    await vi.waitFor(async () => expect(await agentOf(seat.id)).toMatchObject({ ...edit, cityOverride: true }));
+    expect((await fetch(url(seat.id), { method: 'DELETE', headers: JSON_HEADERS })).status).toBe(200);
+    await vi.waitFor(async () => expect(await agentOf(seat.id)).toMatchObject({ seed: seat.seed, cityOverride: false }));
+  });
+
   it('PUT grava e o snapshot traz nome, seed, peças e custom; DELETE volta ao sorteio', async () => {
     const before = await agentOf();
     const res = await put({ name: '  Ana   Backend ', seed: 7, parts: { hairStyle: 'bob', skin: '#5A3623' } });

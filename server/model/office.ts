@@ -224,6 +224,7 @@ export class Office {
   private dirty = true;
   private last: OfficeSnapshot | null = null;
   private qubitRooms: RoomInfo[] = [];
+  private qubitDefaults: AgentInfo[] = [];
   private qubitAgents: AgentInfo[] = [];
   private qubitAccount?: AccountInfo;
   private demo: DemoSimulator | null = null;
@@ -254,7 +255,16 @@ export class Office {
 
   setQubitRoster(rooms: RoomInfo[], agents: AgentInfo[], account?: AccountInfo): void {
     this.qubitRooms = rooms;
-    this.qubitAgents = agents;
+    this.qubitDefaults = agents;
+    this.qubitAgents = agents.map(agent => {
+      if (agent.qubitSession || agent.kind !== 'main') return agent;
+      const key = 'city-worker:' + agent.id;
+      const person = this.deps.names.get(key);
+      const look = this.deps.names.appearance(key);
+      return person && look
+        ? { ...agent, ...person, seed: look.seed, parts: look.parts, custom: true, cityOverride: true }
+        : { ...agent, cityOverride: false };
+    });
     this.qubitAccount = account;
     this.markDirty();
   }
@@ -907,6 +917,18 @@ export class Office {
 
   /** Escolhe nome e aparência do agente principal `id` e grava como o personagem da sala dele. */
   setCharacter(id: string, input: CharacterInput): CharacterResult {
+    const worker = this.qubitAgents.find(a => a.id === id);
+    if (worker) {
+      if (worker.cityOverride === undefined || worker.status === 'offline') return { result: 'not-found' };
+      if (input.name !== worker.name) {
+        const conflict = this.nameConflict(input.name, id, worker.roomId, true);
+        if (conflict) return { result: 'conflict', message: conflict };
+      }
+      this.deps.names.remember('city-worker:' + id, { name: input.name, look: worker.look },
+        { seed: input.seed, parts: input.parts });
+      this.setQubitRoster(this.qubitRooms, this.qubitDefaults, this.qubitAccount);
+      return { result: 'ok' };
+    }
     const rec = this.editable(id);
     if (!rec) return { result: 'not-found' };
     const info = rec.info;
@@ -943,6 +965,13 @@ export class Office {
    * sessão (o que outra sessão da sala salvou depois continua dela).
    */
   resetCharacter(id: string): 'ok' | 'not-found' {
+    const worker = this.qubitAgents.find(a => a.id === id);
+    if (worker) {
+      if (worker.cityOverride === undefined || worker.status === 'offline') return 'not-found';
+      this.deps.names.forget('city-worker:' + id);
+      this.setQubitRoster(this.qubitRooms, this.qubitDefaults, this.qubitAccount);
+      return 'ok';
+    }
     const rec = this.editable(id);
     if (!rec) return 'not-found';
     const info = rec.info;
@@ -990,6 +1019,9 @@ export class Office {
    */
   private nameConflict(name: string, id: string, roomId: string, leaving = false): string | undefined {
     const key = nameKey(name);
+    for (const a of this.qubitAgents) {
+      if (a.id !== id && nameKey(a.name) === key) return tr('{0} já está no escritório em {1}', [a.name, this.roomName(a.roomId)]);
+    }
     for (const r of this.agents.values()) {
       if (r.info.id === id || (r.removeAt !== undefined && !leaving) || nameKey(r.info.name) !== key) continue;
       return tr('{0} já está no escritório em {1}', [r.info.name, this.roomName(r.info.roomId)]);

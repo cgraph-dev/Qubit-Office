@@ -771,6 +771,27 @@ describe('Office', () => {
 });
 
 describe('Office: personagem do projeto', () => {
+  it('reloads a worker by profile and seat without changing another profile', () => {
+    const tmp = tempDir();
+    try {
+      const file = join(tmp.dir, 'names.json');
+      const names = new NameStore(file);
+      const {office, now} = makeOffice(names);
+      office.addMain(main('acc:1', 's1', '/api', now()));
+      const seat = {...office.get('acc:1')!, provider:'qubit' as const, id:'qubit:default:6', name:'mira'};
+      office.setQubitRoster([], [seat]);
+      const edit = {name:'mira', seed:42, parts:{accessory:'glasses_3' as const}};
+      expect(office.setCharacter(seat.id, edit)).toEqual({result:'ok'});
+      names.flush();
+      const loaded = new NameStore(file);
+      loaded.load();
+      const next = makeOffice(loaded).office;
+      next.setQubitRoster([], [seat, {...seat, id:'qubit:other:6'}]);
+      expect(next.detail(seat.id)?.agent).toMatchObject(edit);
+      expect(next.detail('qubit:other:6')?.agent.cityOverride).toBe(false);
+    } finally { tmp.cleanup(); }
+  });
+
   const main = (id: string, sessionId: string, cwd: string, now: number) =>
     ({ id, account: 'acc', sessionId, cwd, role: 'Agente principal', startedAt: now, status: 'working' }) as const;
   const parts = { skin: '#5a3623', hairStyle: 'bob' } as const;
