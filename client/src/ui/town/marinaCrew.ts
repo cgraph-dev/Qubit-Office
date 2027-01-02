@@ -1,3 +1,4 @@
+import {paintRoomActor} from './roomImpact';
 import {tools} from '../../world/render/drawingTools';
 import {silhouette} from '../../art/town/silhouette';
 import {seatPose,type MarinaSeat} from './marinaResidents';
@@ -13,14 +14,18 @@ export function deckhand(c:C,x:number,y:number,seat:MarinaSeat,vest:string,activ
   const look=!active||active.has(id)?appearance:undefined;
   const skin=look?.skin??'#b87450';
   oval(x+.4,y+.7,2.7,3.3,'#11293f99');
-  box(x-2.2,y-1.6,4.4,4.2,'#192a42');
-  box(x-1.9,y-.8,3.8,2.8,vest);
-  box(x-.35,y,.7,2,'#673c3d');
-  box(x-1.6,y+.5,3.2,.6,'#fff2bb');
-  oval(x,y-1.6,2,2.1,'#192a42');
-  oval(x,y-1.9,1.7,1.6,skin);
-  box(x-1.5,y-3.6,3,1,look?.hair??'#3295b8');
-  oval(x,y-1.4,1.55,1.2,look?.top??'#dff6ff');
+  const draw=()=>{
+    box(x-2.2,y-1.6,4.4,4.2,'#192a42');
+    box(x-1.9,y-.8,3.8,2.8,vest);
+    box(x-.35,y,.7,2,'#673c3d');
+    box(x-1.6,y+.5,3.2,.6,'#fff2bb');
+    oval(x,y-1.6,2,2.1,'#192a42');
+    oval(x,y-1.9,1.7,1.6,skin);
+    box(x-1.5,y-3.6,3,1,look?.hair??'#3295b8');
+    oval(x,y-1.4,1.55,1.2,look?.top??'#dff6ff');
+  };
+  if(look)paintRoomActor(c,id,x,y,true,draw,8,true);
+  else draw();
 }
 
 export function rentalPair(c:C,boat:Pose,seats:MarinaSeat[],t:number,active?:ReadonlySet<string>){

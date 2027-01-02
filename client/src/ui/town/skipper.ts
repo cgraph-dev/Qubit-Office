@@ -1,3 +1,4 @@
+import {roomSprite} from './roomImpact';
 import {appearanceFromSeed,characterSprite} from '../../art';
 import {groundPitch} from '../../art/town/projection';
 import {crew} from './outdoorCrew';
@@ -19,6 +20,7 @@ export function paintSkipper(c:CanvasRenderingContext2D,person:ReturnType<typeof
   c.translate(u,v);
   c.scale(size,size/groundPitch);
   c.imageSmoothingEnabled=false;
-  c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);
+  if(!active||active.has(id))roomSprite(c,id,sprite,0,0,true);
+  else c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);
   c.restore();
 }

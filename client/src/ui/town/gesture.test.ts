@@ -89,3 +89,11 @@ it('reacts on the first contact, varies the next hits and recovers without movin
   expect(impactPose(.15,0,true)!.lift).toBe(0);
   expect(impactPose(1.12,0,false)).toBeUndefined();
 });
+
+it('picks the nearest paddler around their vest and ignores empty water above the boat',()=>{
+  const feet=new Map([['port',{x:1,y:0,overhead:true}],['starboard',{x:7,y:0,overhead:true}]]);
+  const pick=(x:number,y:number)=>nearbyTarget({x:0,y:0},feet,{x,y},.8,()=>true);
+  expect(pick(6,4)).toBe('starboard');
+  expect(pick(2,-4)).toBe('port');
+  expect(pick(1,-22)).toBeUndefined();
+});

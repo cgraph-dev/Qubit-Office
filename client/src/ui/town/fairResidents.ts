@@ -7,9 +7,13 @@ const riders=new Map(fairSlots.map((slot,i)=>[
   slot,crew.find(p=>p.id==='resident/'+fairNames[i])!,
 ]));
 
+export function fairRider(seed:number,active?:ReadonlySet<string>){
+  const person=riders.get(seed);
+  return person && (!active||active.has(person.id)) ? person : undefined;
+}
+
 export function fairLook(seed:number,active?:ReadonlySet<string>){
-  const person=riders.get(seed)!;
-  return !active||active.has(person.id)?person.appearance:undefined;
+  return fairRider(seed,active)?.appearance;
 }
 
 export function registerFairResidents(time:number,active:ReadonlySet<string>,

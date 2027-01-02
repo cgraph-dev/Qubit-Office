@@ -85,7 +85,7 @@ import type { AgentInfo } from '../../../../shared/types';
 import { connected, ledger, scopedSessions } from './signals';
 import { signalLabel } from './mission';
 import { type StreetAim, trackSpell, streetSeat, streetReaction, streetImpact, streetRibbon } from './streetReaction';
-import { paintHit, reaction, nearbyTarget, swingPoint, facadeFlash } from '../../art/town/gesture';
+import { type StreetFeet, paintHit, reaction, nearbyTarget, swingPoint, facadeFlash } from '../../art/town/gesture';
 import { stops } from './scene';
 import { programme, stayLength, venueSequence } from './venueLife';
 import { nextAddress, beachAt, volleyDuration } from './idle';
@@ -1565,7 +1565,7 @@ export function cityMap(
   // desk, in a vehicle or recalled for work is never an interaction target.
   let replyIndex=0;
   let gesture: { turn:number; index:number; color:string; id?: string; start: number; from:{x:number;y:number}; point:StreetAim; facade:boolean; call:string; reply:string } | undefined;
-  const visible = new Map<string, {x: number; y: number; onBench?:boolean}>();
+  const visible = new Map<string, StreetFeet>();
   let origin = { x: me.x, y: me.y };
   map.addEventListener('contextmenu', (e) => {
     if (holdTimer !== undefined || map.dataset.inspectTower) {
@@ -2387,6 +2387,33 @@ export function cityMap(
     }
     dirty = false;
     c.save();
+    let castDrawn=false;
+    const castAge=gesture ? (now-gesture.start)/1000 : 0;
+    // The effect shares the recipient's depth. Their body, glasses and
+    // held prop must remain visible over even the largest spell sheet.
+    const paintContact=(x:number,y:number,seated:boolean,overhead=false)=>{
+      // Top-down paddlers are registered by their vest, not by their feet.
+      if(overhead)y+=16/pitch;
+      if(!gesture || castDrawn)return;
+      if(gesture.index){
+        if(castAge>=spellSeconds)return;
+        trackSpell(gesture.point,x,y,seated,castAge,quiet.checked);
+        gearEffect(c,gesture.index,gesture.color,gesture.from,gesture.point,pitch,castAge,quiet.checked);
+      }else{
+        if(quiet.checked || castAge>=.54)return;
+        if(overhead)gearEffect(c,0,gesture.color,gesture.from,{x,y},pitch,castAge,false);
+        else streetRibbon(c,gesture.from,x,y,seated,pitch,castAge,gesture.color);
+      }
+      castDrawn=true;
+    };
+    if(draw){
+      visible.clear();
+      streetContact(c,gesture?.id ? {
+        id:gesture.id,age:castAge-(gesture.index?contactTime:.18),
+        turn:gesture.turn,fromX:gesture.from.x,targetX:gesture.point.x,
+        camera:c.getTransform(),contact:paintContact,still:quiet.checked,
+      }:undefined);
+    }
     if (draw && !classic) {
       c.clearRect(-ox / scale, -oy / groundY, viewWidth / scale, viewHeight / groundY);
     }
@@ -2743,11 +2770,6 @@ export function cityMap(
       const alpha = actions.alpha(id, text, clock, allActions || focused);
       dialogue.add(text, x, head, false, focused, alpha);
     }
-    streetContact(c,gesture?.id && !quiet.checked ? {
-      id:gesture.id,age:(now-gesture.start)/1000-(gesture.index?contactTime:.18),
-      turn:gesture.turn,fromX:gesture.from.x,targetX:gesture.point.x,
-    }:undefined);
-    visible.clear();
     activeFeet.clear();
     let matchScore='';
     if(!seat?.stadium)viewedSeat=undefined;
@@ -3097,22 +3119,6 @@ export function cityMap(
         }
         return true;
     }
-    let castDrawn=false;
-    const castAge=gesture ? (now-gesture.start)/1000 : 0;
-    // The effect shares the recipient's depth. Their body, glasses and
-    // held prop must remain visible over even the largest spell sheet.
-    const paintContact=(x:number,y:number,seated:boolean)=>{
-      if(!gesture || castDrawn)return;
-      if(gesture.index){
-        if(castAge>=spellSeconds)return;
-        trackSpell(gesture.point,x,y,seated,castAge,quiet.checked);
-        gearEffect(c,gesture.index,gesture.color,gesture.from,gesture.point,pitch,castAge,quiet.checked);
-      }else{
-        if(quiet.checked || castAge>=.54)return;
-        streetRibbon(c,gesture.from,x,y,seated,pitch,castAge,gesture.color);
-      }
-      castDrawn=true;
-    };
     const hitAge=castAge-(gesture?.index?contactTime:.18);
     const reacting = gesture?.id && !quiet.checked
       ? streetReaction(castAge-(gesture.index?contactTime:.18),!!gesture.index)
@@ -3838,7 +3844,7 @@ export function cityMap(
     seasonalSky(c,streetTheme,quiet.checked ? 0 : clock,lowFx,ambient.night);
     const skyMode=currentWeather();
     weather(c, skyMode, clock, quiet.checked, lowFx, !classic);
-    for (const [id,feet] of activeFeet) if (idle.has(id) || id.startsWith('resident/')) visible.set(id, feet);
+    for (const [id,feet] of activeFeet) if (idle.has(id) || id.startsWith('resident/')) visible.set(id,marinaIds.has(id)?{...feet,overhead:true}:feet);
     if (gesture) {
       const target = gesture.id ? visible.get(gesture.id) : gesture.point;
       const age = (now - gesture.start) / 1000;

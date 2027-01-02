@@ -131,7 +131,8 @@ export function walkerLayer(x:number,y:number){
 }
 export function fairground(c: C, t: number, exteriorNight?:number,
   part?:'festoon'|'midway'|'carousel'|'toss'|'swing'|'wheel'|'walkers'|'upperWalk'|'rearWalk'|'frontWalk',
-  look?:(seed:number)=>ReturnType<typeof appearanceFromSeed>|undefined) {
+  look?:(seed:number)=>ReturnType<typeof appearanceFromSeed>|undefined,
+  paint?:(seed:number,seated:boolean,draw:()=>void)=>void) {
   const { box, oval, stroke } = tools(c);
   const ink = '#382844', brass = '#ffc559', cream = '#fff3ce';
   const { cabins, swings, walkers } = fairgroundAt(t);
@@ -144,7 +145,9 @@ export function fairground(c: C, t: number, exteriorNight?:number,
     c.translate(Math.round(x), Math.round(y));
     c.scale(.5, .5 / groundPitch);
     if(exteriorNight!==undefined)c.imageSmoothingEnabled=false;
-    c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
+    const draw=()=>c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);
+    if(paint)paint(seed,!dir,draw);
+    else draw();
     c.restore();
   }
   // The posts sit outside the boarding aprons. Bulbs and pennants run

@@ -1,3 +1,4 @@
+import {roomSprite} from './roomImpact';
 import { appearanceFromSeed, characterSprite, type Dir, type Pose } from '../../art';
 import { regulars, residents, residentLook, outdoorNames } from '../../../../shared/residents';
 import { groundPitch } from '../../art/town/projection';
@@ -13,7 +14,7 @@ export function crewSprite(c:CanvasRenderingContext2D,index:number,pose:Pose,dir
   const sprite=characterSprite({appearance:crew[index].appearance,pose,dir,
     seated:pose==='sit',held:'none',frame:Math.floor(t*8)});
   c.imageSmoothingEnabled=false;
-  c.drawImage(sprite.canvas,-sprite.ax,-sprite.ay);
+  roomSprite(c,crew[index].id,sprite,0,0,pose==='sit');
 }
 
 export {skiAt,skiPose,fishingSpot} from './bayMotion';

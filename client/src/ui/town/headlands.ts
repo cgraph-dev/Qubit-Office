@@ -1,6 +1,7 @@
 import type { SurfaceLight } from '../../art/town/surfaceLight';
 import { paintForest } from './forestPaint';
-import { fairLook } from './fairResidents';
+import { paintRoomActor } from './roomImpact';
+import { fairLook, fairRider } from './fairResidents';
 import { bulb, spill, fairFloor, boardingDecks } from '../../art/town/fairLights';
 import { swingDeck, midway, returnLane, deckLeft, deckRight, transferLights } from '../../art/town/rides';
 import { midwayOptics } from './midwayOptics';
@@ -640,7 +641,11 @@ export const fairLayers:StreetLayer[]=fairParts.map(([part,x,y,half,rise,drop])=
   function draw(c:CanvasRenderingContext2D,t:number,night:number,active?:ReadonlySet<string>){
     c.save();
     if(part==='marquee')marquee(c,t,night);
-    else fairground(c,t,night,part,seed=>fairLook(seed,active));
+    else fairground(c,t,night,part,seed=>fairLook(seed,active),(seed,seated,draw)=>{
+      const rider=fairRider(seed,active);
+      if(rider)paintRoomActor(c,rider.id,0,0,seated,draw);
+      else draw();
+    });
     c.restore();
   }
   // Rasterize only on overlap. Use the same ride phase as the visible

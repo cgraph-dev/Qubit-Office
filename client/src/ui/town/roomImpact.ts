@@ -7,11 +7,12 @@ type Target=Point & {id:string;w:number;h:number};
 type Response={id:string;fromX:number;at:number;text:string;turn:number};
 const stages=new WeakMap<HTMLCanvasElement,RoomContacts>();
 
-type StreetHit={id:string;age:number;turn:number;fromX:number;targetX:number};
+type StreetHit={id:string;age:number;turn:number;fromX:number;targetX:number;
+  camera?:DOMMatrix;contact?:(x:number,y:number,seated:boolean,overhead:boolean)=>void;still?:boolean};
 const streetHits=new WeakMap<HTMLCanvasElement,StreetHit>();
 
 // The map already resolves the target in world coordinates. Activity painters
-// work in local units, so only carry the side of impact across the transform.
+// work in local units. Keep the camera transform to project their contact point.
 export function streetContact(c:CanvasRenderingContext2D,hit?:StreetHit){
   if(hit)streetHits.set(c.canvas,hit);
   else streetHits.delete(c.canvas);
@@ -52,12 +53,24 @@ export class RoomContacts {
 }
 
 export function paintRoomActor(c:CanvasRenderingContext2D,id:string,x:number,y:number,seated:boolean,
-  paint:()=>void,height=30){
+  paint:()=>void,height=30,overhead=false){
   const stage=stages.get(c.canvas);
   if(c.globalAlpha<.5)return paint();
   if(!stage){
     const street=streetHits.get(c.canvas);
     if(street?.id!==id)return paint();
+    // Only the recipient needs a matrix read. Undo the bike, boat or court
+    // transform while painting the cast, then draw the rider over it.
+    if(street.camera && street.contact){
+      const m=c.getTransform(),view=street.camera;
+      const px=(m.a*x+m.c*y+m.e-view.e)/view.a;
+      const py=(m.b*x+m.d*y+m.f-view.f)/view.d;
+      c.save();
+      c.setTransform(view);
+      street.contact(px,py,seated,overhead);
+      c.restore();
+    }
+    if(street.still)return paint();
     return paintHit(c,x,y,x+street.fromX-street.targetX,street.age,street.turn,seated,paint);
   }
   const m=c.getTransform();

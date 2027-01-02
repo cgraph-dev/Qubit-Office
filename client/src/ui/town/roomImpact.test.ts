@@ -76,3 +76,18 @@ it('rotates only the struck outdoor actor, in local space, and clears on the nex
   expect(map.rotate).toHaveBeenCalledTimes(1);
   expect(draw).toHaveBeenCalledTimes(3);
 });
+
+it('unprojects a turning seat through the camera and paints contact behind its wearer',()=>{
+  const canvas={} as HTMLCanvasElement;
+  const calls:string[]=[];
+  const camera={a:2,d:1.5,e:-120,f:-45} as DOMMatrix;
+  const c={canvas,globalAlpha:1,save:vi.fn(),restore:vi.fn(),setTransform:vi.fn(),
+    getTransform:()=>({a:0,b:3,c:-4,d:0,e:100,f:120})} as unknown as CanvasRenderingContext2D;
+  const contact=vi.fn(()=>{calls.push('impact')});
+  streetContact(c,{id:'kayak',age:.12,turn:0,fromX:95,targetX:106,camera,contact,still:true});
+  paintRoomActor(c,'kayak',3,2,true,()=>calls.push('vest'),8,true);
+  expect(contact).toHaveBeenCalledWith(106,116,true,true);
+  expect(c.setTransform).toHaveBeenCalledWith(camera);
+  expect(c.restore).toHaveBeenCalledOnce();
+  expect(calls).toEqual(['impact','vest']);
+});

@@ -70,7 +70,8 @@ export function reaction(info: Pick<AgentInfo,'status'|'recent'>|undefined, turn
   return {call:working || finished ? tr('Mais rápido!') : '', reply:finished && turn%6===5 ? tr('Já terminei. Dá licença!') : replies[turn%replies.length]};
 }
 
-type Feet = { x: number; y: number; onBench?: boolean };
+export type StreetFeet = { x: number; y: number; onBench?: boolean; overhead?:boolean };
+type Feet = StreetFeet;
 export function nearbyTarget(
   origin: Feet,
   feet: Map<string, Feet>,
@@ -85,14 +86,14 @@ export function nearbyTarget(
     const dx = click.x - p.x;
     const dy = (p.y - click.y) * pitch;
     if (
-      Math.abs(dx) > 11 ||
-      dy < 0 ||
-      dy > 30-drop ||
+      Math.abs(dx) > (p.overhead?7:11) ||
+      dy < (p.overhead?-6:0) ||
+      dy > (p.overhead?8:30-drop) ||
       Math.hypot(p.x - origin.x, p.y - origin.y) > 48 ||
       !idle(id)
     )
       continue;
-    const dist = Math.hypot(dx, dy - (15-drop));
+    const dist = Math.hypot(dx, dy - (p.overhead?1:15-drop));
     if (dist < nearest) {
       nearest = dist;
       chosen = id;
