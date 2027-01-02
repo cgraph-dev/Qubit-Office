@@ -2624,3 +2624,7 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - Reshaped front and profile beard and goatee patterns, shortened the tips as heads dip and softened the corners of resting mouths. Kept existing customization IDs.
 - Compared 56 rendered views in cuts.png and trimmed.png under Qubit-City-Review/map-audit/verges/outdoor/contact/jaw/face. citynight.png records the rebuilt city with browser time set to night. Close facial comparisons use controlled sprite captures because city spectators appear at a distance.
 - 359 tests passed across 34 files, including chest clearance during seated and sleeping frames. TypeScript, locale checks and client build passed. Confirmed port 4747 serves the rebuilt index.
+
+### 2027-01-02 · Clear frames across portrait sizes
+- Reserved the full centre eye column between the magnified rims. Lift the aperture before restoring foreground layers and leave native nose pixels open. Checked all nine frame styles in four avatar sizes using the UI component and CSS in Chrome (Qubit-City-Review/map-audit/verges/outdoor/contact/jaw/face/panel.png).
+- Added pupil and blink coverage across four magnifications and three views. The gear test caught native bridge interference under curls during iteration. After repair 360 tests passed in 34 files. TypeScript, locale checks and the client build passed. Confirmed port 4747 serves the rebuilt index.

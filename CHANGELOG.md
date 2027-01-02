@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Óculos transparentes preservam as pupilas e o piscar nos retratos e no zoom. A ponte deixa o nariz livre nos avatares pequenos.
 - Barbas e cavanhaques acompanham a inclinação da cabeça sem cobrir o peito. A boca ganhou um contorno mais suave em repouso.
 - A barba por fazer acompanha o rosto sem manchar a camisa. Os aros dos óculos respeitam o bigode e ficam atrás das mãos e dos objetos.
 - O queixo termina acima da gola nas vistas frontal e lateral. A rua secundária mantém o visual salvo do visitante e as janelas usam a aparência atual do agente.

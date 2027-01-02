@@ -1106,10 +1106,14 @@ function drawAccessory(dc: Dc): void {
         b.rect(ox+6,oy+10,3,1,rim);
         put(6,10,metal);
       }else{
+        // A two-pixel bridge leaves the skin between both eyes open.
+        // Match the nose pads to the alloy, with a lighter half-rim.
+        const post=edition===3||edition===7?brass:rim;
         put(6,8,alloy);
-        put(7,8,rim);
-        put(6,11,mix(rim,p.skin.base,.45));
-        put(7,11,mix(rim,p.skin.base,.45));
+        put(7,8,post);
+        const pad=mix(post,p.skin.base,edition===5||edition===6 ? .75 : .48);
+        put(6,11,pad);
+        put(7,11,pad);
       }
       break;
     }
@@ -1652,40 +1656,56 @@ function drawCostume(dc: Dc, costume: CharacterFrameRequest['costume']): void {
 
 // At portrait scale each rim is one display pixel wide. Draw it once on
 // the enlarged face using the same rig offsets as the walking sprite.
-function portraitFrame(dc:Dc,k:number,foreground?:number[]){
+function portraitFrame(dc:Dc,k:number,foreground?:number[],face?:Uint32Array){
   const {r,b,p,design}=dc;
   const out=new PixelBuf(b.w*k,b.h*k);
   const source=new Uint32Array(b.data.buffer),pixels=new Uint32Array(out.data.buffer);
-  function magnify(index:number){
+  function magnify(index:number,color=source[index]){
     const at=Math.floor(index/b.w)*k*out.w+(index%b.w)*k;
-    for(let j=0;j<k;j++)pixels.fill(source[index],at+j*out.w,at+j*out.w+k);
+    for(let j=0;j<k;j++)pixels.fill(color,at+j*out.w,at+j*out.w+k);
   }
   for(let i=0;i<source.length;i++)magnify(i);
+  // Remove foreground pixels before lifting the eyes so a raised hand
+  // cannot leave a displaced copy in the glass. Restore them last.
+  if(face && foreground){
+    const start=(HY+r.ub+r.hd+7)*b.w;
+    for(const i of foreground)magnify(i,face[i-start]);
+  }
   const n=finish(design.accessory),side=r.view==='side';
   const base=n===3||n===7?mix(p.item.base,'#e7b658',.7):p.item.base;
   const dark=mix(base,'#13162c',.48),metal=mix(base,'#bcdcef',.43);
-  const x=(HX+r.lean)*k,top=(HY+r.ub+r.hd+9)*k-1;
-  const width=k*4,height=k*3+1;
-  // Construct the rims around the eye columns. Keep the centre transparent,
-  // including when this is an isolated inventory drawing on an empty buffer.
-  const unit=Math.max(1,Math.round(k/3));
+  // One four-row band between brows and whiskers. Reserve the full
+  // three-row eye inside the rims even at 2x, where a line costs half
+  // a source pixel. The isolated inventory version has no eye underneath.
+  const x=(HX+r.lean)*k,top=(HY+r.ub+r.hd+8)*k;
+  const unit=Math.max(1,Math.floor(k/3));
+  const pad=Math.floor(k/2);
+  const width=3*k+2*pad,height=4*k;
   const cap=[k,unit,unit,k,unit,0,k,unit,0][n];
   const toe=[k,unit,k,k,unit*2,unit,unit,k,0][n];
-  const first=x+Math.round(2.5*k);
+  const bridgeY=top+k+unit;
   for(const mid of side?[3]:[4,9]){
-    const left=x+Math.round((mid-1.5)*k);
+    const eye=x+(mid-1)*k;
+    const left=eye-pad;
     const outer=mid<6?left:left+width-1;
+    // Shift the aperture up within the lens, without scaling the iris.
+    // Later layers are restored at their original coordinates below.
+    for(let j=0;j<3*k;j++){
+      const from=(top+k+j)*out.w+eye;
+      pixels.copyWithin(from-unit*out.w,from,from+3*k);
+    }
     for(let j=0;j<height;j++){
       const corner=j<height/2?cap:toe;
       const gap=Math.max(0,corner-Math.min(j,height-1-j));
       const row=top+j;
-      if(!j||j===height-1)out.rect(left+gap,j?row-unit+1:row,width-2*gap,unit,j?metal:dark);
-      else{
+      if(j<unit||j>=height-unit){
+        out.rect(left+gap,row,width-2*gap,1,j<unit?dark:metal);
+      }else{
         out.rect(left+gap,row,unit,1,dark);
         out.rect(left+width-unit-gap,row,unit,1,j>height*.7?metal:dark);
       }
     }
-    out.rect(left+cap,top+unit,width-cap*2,unit,n%2===1?base:metal);
+    if(k>2&&(n===1||n===4||n===8))out.rect(left+cap,top+unit,width-cap*2,unit,base);
     out.rect(left+cap,top,2*unit,unit,'#e3faff');
     if(n===4||n===8)out.rect(left-unit,top-unit,width+2*unit,unit,dark);
     if(n===5||n===7){
@@ -1694,18 +1714,19 @@ function portraitFrame(dc:Dc,k:number,foreground?:number[]){
         out.rect(mid<6?outer-wing:outer,top+j-unit,wing+1,1,base);
       }
     }
-    out.rect(outer-unit,top+k,3*unit,2*unit,dark);
-    out.rect(outer,top+k,unit,unit,'#ffdb93');
-    if(side)out.rect(left+width-1,top+k,k*4,2*unit,dark);
+    out.rect(mid<6?outer-unit:outer,bridgeY,unit+1,unit,dark);
+    out.rect(outer,bridgeY,unit,unit,'#ffdb93');
+    if(side)out.rect(left+width-1,bridgeY,4*k,unit,dark);
   }
   if(!side){
-    const nose=first+width;
-    out.rect(nose,top+k,k,unit,dark);
-    out.rect(nose,top+k-unit,k,unit,metal);
-    if(n===2||n===8)out.rect(nose,top,k,unit,base);
+    const nose=x+6*k+pad;
+    const span=2*(k-pad);
+    out.rect(nose,bridgeY,span,unit,dark);
+    out.rect(nose,bridgeY-unit,span,unit,metal);
+    if(n===2||n===8)out.rect(nose,top,span,unit,base);
   }
   // Rims belong to the head layer, behind cups, hands and costumes.
-  foreground?.forEach(magnify);
+  foreground?.forEach(i=>magnify(i));
   return out;
 }
 
@@ -1840,7 +1861,7 @@ export function renderCharacter(req: CharacterFrameRequest,portraitScale=1): Buf
   b.outline();
   if (!r.seated) b.shadow(CHAR_AX, CHAR_AY - 0.5, 6, 2, '#1c2034', 0.2);
   if(dc.fineFrame){
-    const fine=portraitFrame(dc,portraitScale,foreground);
+    const fine=portraitFrame(dc,portraitScale,foreground,face);
     return {buf:facingRight?fine.flipped():fine,ax:CHAR_AX*portraitScale,ay:CHAR_AY*portraitScale};
   }
   if(facingRight)return {buf:b.flipped(),ax:CHAR_W-CHAR_AX,ay:CHAR_AY};

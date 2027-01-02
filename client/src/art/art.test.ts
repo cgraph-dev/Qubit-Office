@@ -1438,3 +1438,21 @@ it('keeps beard tips above the chest throughout a nod, including sleeping profil
     }
   }
 });
+
+it('preserves the full pupil and iris column through every magnified clear lens',()=>{
+  const base=appearanceFromSeed(42,{parts:{hairStyle:'short',eyes:'#29557f',eyeStyle:'round_3',facialHair:'beard_2'}});
+  for(const accessory of ACCESSORIES.filter(v=>v.startsWith('glasses'))){
+    for(const dir of ['down','left','right'] as const)for(const blink of [false,true]){
+      const req={appearance:{...base,accessory},dir,pose:'stand',frame:0,blink} as const;
+      const native=renderCharacter(req).buf;
+      for(const k of [2,3,4,6]){
+        const fine=renderCharacter(req,k).buf;
+        for(const x of dir==='down'?[9,14]:[dir==='left'?8:15]){
+          const column=native.crop(x,10,1,3).data;
+          const lens=fine.crop(x*k,10*k-Math.max(1,Math.floor(k/3)),k,3*k).data;
+          expect(lens.every((v,i)=>v===column[4*Math.floor(i/(4*k*k))+i%4]),[accessory,dir,k,blink].join('/')).toBe(true);
+        }
+      }
+    }
+  }
+});
