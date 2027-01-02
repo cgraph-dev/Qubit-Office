@@ -1133,6 +1133,13 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
   box-shadow: 0 2px #ffdc72, 0 3px #201832;
   border-radius: 2px;
 }
+.town .town-terrain button[data-bench][data-seat-state="walking"] {
+  outline: 1px dashed #ffdc72;
+  outline-offset: 1px;
+}
+.town .town-terrain button[data-bench][data-seat-state="seated"]:hover {
+  box-shadow: 0 2px #81ffda, 0 3px #201832;
+}
 .town .town-terrain button[data-bench][data-available]:is(:hover,:focus-visible)::after {
   content: '';
   position: absolute;

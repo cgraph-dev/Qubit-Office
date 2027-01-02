@@ -1,3 +1,4 @@
+import {poolBanks} from './sportGeometry';
 import {roomSprite} from './roomImpact';
 import { cityAppearance as appearanceFromSeed } from './cityAppearance';
 import { poolReflections } from './sportLighting';
@@ -653,14 +654,15 @@ export function outdoorsScene(
     const pot=furnitureSprites('plant_small','flower',0,{seed:227}).base;
     for(const x of [140,244]) c.drawImage(pot.canvas,x-pot.ax,221-pot.ay);
     // Keep the entry apron between the bleachers clear for arrivals.
-    for (const x of [32, 262]) {
-      r(x + 2, 210, 89, 11, '#815e4c66');
-      for (let i = 0; i < 6; i++) {
-        const seat = x + 15 * i;
-        r(seat, 207, 13, 11, ink);
-        r(seat + 1, 208, 11, 8, i % 2 ? '#3693a0' : '#dc694e');
-        r(seat + 1, 209, 11, 2, '#fff0cc');
-        r(seat + 1, 215, 11, 2, '#593e53');
+    for (const {left,feet,chairs} of poolBanks) {
+      r(left + 2, feet-8, 89, 11, '#815e4c66');
+      for (const [i,center] of chairs.entries()) {
+        const seat = center-6;
+        r(seat, feet-11, 13, 11, ink);
+        r(seat+1,feet-10,11,8,i%2 ? '#3693a0' : '#dc694e');
+        r(seat+1,feet-9,11,2,'#fff0cc');
+        r(seat+2,feet-6,9,3,i%2 ? '#20647c' : '#9d3540');
+        r(seat+1,feet-3,11,2,'#593e53');
       }
     }
     for (const x of (onMap ? [56, 328] : [46, 125, 236, 319])) prop('parasol', x, 43);

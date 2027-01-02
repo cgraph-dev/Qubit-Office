@@ -14,6 +14,30 @@ if(!window.seatTest){
    const paths=(facing.has(bench)?[0]:[-1,1]).map(side=>walkToSeat(me,{bench,side})?.length??'FAIL');
    return [i,x,y,facing.get(bench)||'bench',near?.x*8-x,near?.y*8-y,...paths];
   }),
+  // Move the real DOM grid under the viewport centre synchronously to
+  // detect competing venue and furniture buttons without simulating 125 walks.
+  hitGrid(){
+    const original=world.style.transform;
+    const rect=map.getBoundingClientRect();
+    const cx=rect.left+rect.width/2,cy=rect.top+rect.height*.42;
+    const missed=[];
+    try{
+      world.style.transform='scale('+(3/gridScale)+')';
+      const origin=world.getBoundingClientRect();
+      for(const [i,bench] of targets.entries()){
+        const el=seats[benches.indexOf(bench)];
+        const dx=cx-origin.left-(el.offsetLeft+el.offsetWidth/2)*3/gridScale;
+        const dy=cy-origin.top-(el.offsetTop+el.offsetHeight/2)*3/gridScale;
+        world.style.transform='translate('+dx+'px,'+dy+'px) scale('+(3/gridScale)+')';
+        const box=el.getBoundingClientRect();
+        for(const portion of facing.has(bench)?[.5]:[.25,.75]){
+          const top=document.elementFromPoint(box.left+box.width*portion,box.top+box.height/2);
+          if(top!==el)missed.push([i,portion,top?.outerHTML.slice(0,100)]);
+        }
+      }
+    }finally{world.style.transform=original}
+    return missed;
+  },
   aim(i){
     const target=targets[i];
     touring=false;browsing=true;follow.value='';
@@ -54,6 +78,9 @@ if(!window.seatTest){
     fs.writeFileSync(out+'/routes.json',JSON.stringify(rows));
     assert.deepEqual(rows.filter(row=>row.includes('FAIL')),[]);
     console.log(rows.length,'targets',rows.reduce((n,r)=>n+r.length-6,0),'approaches');
+    const missed=await page.evaluate(()=>window.seatTest.hitGrid());
+    fs.writeFileSync(out+'/missed.json',JSON.stringify(missed));
+    console.log('Missed grid hits',missed.length);
     const indices=process.argv.slice(2).filter(v=>/^\d+$/.test(v)).map(Number);
     for(const i of indices.length?indices:[28,27]){
       const id=await page.evaluate(i=>window.seatTest.aim(i),i);
@@ -61,12 +88,19 @@ if(!window.seatTest){
       await page.waitForTimeout(750);
       if(touch)await el.tap({timeout:4000});else await el.click({timeout:4000});
       await page.waitForFunction(i=>window.seatTest.state(i)[0]&&!window.seatTest.state(i)[1],i,{timeout:8000});
+      assert.equal(await el.getAttribute('data-seat-state'),'seated');
       console.log(i,await page.evaluate(i=>window.seatTest.state(i),i));
       await page.waitForTimeout(250);
+      assert.equal(await el.getAttribute('aria-current'),'location');
+      assert.deepEqual(await el.evaluate(node=>{
+        const css=getComputedStyle(node);
+        return [css.backgroundColor,css.backgroundImage];
+      }),['rgba(0, 0, 0, 0)','none'],'seat must not obscure the seated character');
       await page.screenshot({path:out+'/'+i+(touch?'-touch':'')+'.png'});
       await el.press('Enter');
       await page.waitForFunction(i=>!window.seatTest.state(i)[0],i,{timeout:2000});
     }
     assert.deepEqual(errors,[]);
+    assert.deepEqual(missed,[]);
   } finally {await browser.close();await server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

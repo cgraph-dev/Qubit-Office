@@ -1,6 +1,7 @@
 import {expect,it} from 'vitest';
 import {activitySeats,directions,walking} from './harbor';
 import {benchAsset,breakPlaces,breakSeat,furnitureSeats,tableChairs} from './outdoorSeats';
+import {gardenVisit,seatDetour,visitLength} from './excursions';
 import {chooseBench} from './map';
 
 it('keeps individual chairs facing their own table and gives benches two places',()=>{
@@ -39,9 +40,32 @@ it('keeps both athletes clear of the visitor for every break rotation',()=>{
 });
 
 it('connects each park and court bay to the city pedestrian network',()=>{
-  expect(activitySeats.seating).toHaveLength(24);
+  expect(activitySeats.seating).toHaveLength(36);
   for(const {bench:[x,y]} of activitySeats.seating){
     const end=walking.nearestWalkable(Math.round(x/8),Math.round(y/8),1)!;
     expect(directions(4960,2080,end.x*8,end.y*8).slice(-2)).toEqual([end.x*8,end.y*8]);
+  }
+});
+
+it('faces the swimming lanes from two distinct sets of six selectable seats',()=>{
+  const seats=activitySeats.sections.get('pool')!;
+  expect(seats).toHaveLength(12);
+  for(const [i,s] of seats.entries()){
+    expect(s.facing).toBe('up');
+    if(i)expect(s.bench[0]-seats[i-1].bench[0]).toBeGreaterThan(s.half*2);
+  }
+});
+
+it('stays at the errand when a visitor holds the seat and rejoins at the same time',()=>{
+  for(const site of ['forest','cafe','station']){
+    let sits=false;
+    for(let t=0;t<visitLength(site);t+=.1){
+      const step=gardenVisit(site,t), busy=gardenVisit(site,t,true);
+      if(seatDetour(site,t)){
+        if(step && 'seated' in step && step.seated)sits=true;
+        expect(busy?.pose).not.toBe('sit');
+      }else expect(busy).toEqual(step);
+    }
+    expect(sits,site).toBe(true);
   }
 });

@@ -121,7 +121,7 @@ import { actionTiming, conversations, speaker } from './conversation';
 import {
   approach,
   approachTime,
-  gardenVisit, excursion,
+  gardenVisit, seatDetour, excursion,
   zooTour,
   returnToGate,
   visitLength,
@@ -356,10 +356,12 @@ export function cityMap(
   const lightStreets = streetLighting(lots,benches);
   const regularSeats=benches.slice();
   const furniture=furnitureSeats(classic?[]:[...layers,bay.activitySeats],benches);
-  const facing=new Map(singleFacing);
+  const facing=new Map<Bench,'up'|'down'|'left'|'right'>(singleFacing);
+  const visitSeats=new Map<string,Bench>();
   for(const [bench,asset] of furniture){
     benches.push(bench);
-    if(asset.cafe)regularSeats.push(bench);
+    if(asset.publicSeat)regularSeats.push(bench);
+    if(asset.visitSite)visitSeats.set(asset.visitSite,bench);
     if(asset.facing)facing.set(bench,asset.facing);
   }
   const lightLandings = thresholdLights(lots);
@@ -1024,7 +1026,7 @@ export function cityMap(
           p.pending = '';
         } else if (p.outside && !p.exiting) {
           p.homebound = false;
-          p.retreat = returnToGate(p.outside, age);
+          p.retreat = returnToGate(p.outside, age, Math.abs((skippedVisits.get(p)??Infinity)-p.entered)<.001);
           p.entered = clock;
           p.exiting = true;
           p.pause = clock + (p.retreat?.duration ?? 0);
@@ -1226,13 +1228,30 @@ export function cityMap(
       satAt: 0,
     };
   }
+  const visitClaims=new Map<string,object>();
+  const skippedVisits=new WeakMap<object,number>();
+  function visitPosition(actor:object,site:string,age:number){
+    const bench=visitSeats.get(site);
+    if(!bench || !seatDetour(site,age))return gardenVisit(site,age);
+    const start=clock-age;
+    const owner=visitClaims.get(site);
+    const skipped=skippedVisits.get(actor);
+    if(seat?.bench===bench || (owner && owner!==actor) ||
+        (skipped!==undefined && Math.abs(start-skipped)<.001)){
+      skippedVisits.set(actor,start);
+      return gardenVisit(site,age,true);
+    }
+    visitClaims.set(site,actor);
+    resting.add(bench);
+    return gardenVisit(site,age);
+  }
   function localPosition(p: ReturnType<typeof walker>) {
     if (!p.outside) return;
     const elapsed = clock - p.entered;
     if (p.homebound && p.outside === 'tower') return approach('tower', elapsed);
     if (p.retreat) return p.retreat.at(elapsed, !p.exiting);
     if (p.exiting) return approach(p.outside, elapsed, true);
-    return gardenVisit(p.outside, elapsed);
+    return visitPosition(p,p.outside,elapsed);
   }
   const activeFeet = new Map<string, { x: number; y: number; onBench?: boolean; shirt?:string; warming?:boolean }>();
   // Keep the observer beside reception, clear of the single-file exit.
@@ -1684,7 +1703,16 @@ export function cityMap(
   benches.forEach((b,i)=>{if(!platforms?.has(b))benchControls.set(b,seats[i])});
   const occupiedSeats=new Map<Bench,number>();
   const markedSeats=new Set<Bench>();
+  let selectedBench:HTMLButtonElement|undefined;
   function syncSeats(){
+    const current=seat && benchControls.get(seat.bench);
+    if(current!==selectedBench){
+      selectedBench?.removeAttribute('aria-current');
+      selectedBench?.removeAttribute('data-seat-state');
+      current?.setAttribute('aria-current','location');
+      selectedBench=current;
+    }
+    if(current)marker(current,'seatState',me.route.length?'walking':'seated');
     occupiedSeats.clear();
     for(const bench of resting)if(benchControls.has(bench))occupiedSeats.set(bench,3);
     for(const walker of crowd.values()){
@@ -2821,6 +2849,7 @@ export function cityMap(
     if (draw && chapelPath) duskTrail(c, chapelPath.path, ambient.night, clock);
     const streetTheme = seasonalThemeFor(ctx.prefs.theme, new Date());
     resting.clear();
+    visitClaims.clear();
     for (const sport of activities) {
       const [x, y] = lots[sport];
       const match = playing.get(sport);
@@ -3172,7 +3201,7 @@ export function cityMap(
       const [x,y] = lots[site];
       const age = (clock + person.seed % 9) % (staysOutside(site) ? visitLength(site) : 9);
       const shift = streetShift(site, group.indexOf(person), clock, group.length > 1);
-      const step = shift ?? (staysOutside(site) ? gardenVisit(site, age) : excursion(site, age, 9-age));
+      const step = shift ?? (staysOutside(site) ? visitPosition(person,site,age) : excursion(site, age, 9-age));
       if (!step) { hidePin(pin, true); continue; }
       const px = Math.round(x + step.x), py = Math.round(y + step.y);
       if (!positionPin(pin, px, py)) continue;
@@ -3256,7 +3285,7 @@ export function cityMap(
         }
         if (!draw) continue;
         const site = local.target;
-        const stop = entry ? undefined : phase === 'yard' ? gardenVisit(site, age)
+        const stop = entry ? undefined : phase === 'yard' ? visitPosition(p,site,age)
           : phase === 'leaving' ? approach(site, age - yard - stayLength(site, indoorSeconds), true)
           : !classic && !p.route.length && p.pause > clock && !regular.visible.has(site) && !booked.has(site)
           ? excursion(site, clock - p.entered, p.pause - clock) : undefined;

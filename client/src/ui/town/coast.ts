@@ -1094,7 +1094,7 @@ export function* coast(
       furnish(c,'bench',...campSeat);
       for(const [u,v] of stools)furnish(c,'stool',u,v);
       layers.push({...fireLayer(woodsPit),seating:[
-        benchAsset(campSeat[0]*2,campSeat[1]*2,17,19),
+        {...benchAsset(campSeat[0]*2,campSeat[1]*2,17,19),visitSite:'forest'},
         ...stools.map(([u,v])=>chairAsset(2*u,2*v,u<woodsPit.x?'right':'left')),
       ]});
       for (let j = 0; j * 13 + 13 < h; j++) {

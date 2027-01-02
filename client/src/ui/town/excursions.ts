@@ -442,7 +442,11 @@ export function zooTour(age: number) {
 export function visitLength(site: string) {
   return courtyardTime(site) + (site === 'cemetery' ? candleVisit : site === 'zoo' ? westDuration : 0);
 }
-export function gardenVisit(site: string, elapsed: number) {
+export function seatDetour(site:string,elapsed:number){
+  const path=promenades.get(site);
+  return path?.pose==='sit' && elapsed>=6.2 && elapsed<6.2+path.duration;
+}
+export function gardenVisit(site: string, elapsed: number, skipBench=false) {
   if (site === 'zoo' && elapsed >= westStart) {
     const tour = zooTour(elapsed);
     if (tour) return tour.feet;
@@ -470,6 +474,9 @@ export function gardenVisit(site: string, elapsed: number) {
   if (!path || elapsed < 6.2) return local(elapsed);
   const t = elapsed - 6.2;
   if (t >= path.duration) return local(elapsed - path.duration);
+  // Remain at the errand stop for this entire detour if the seat was
+  // taken on arrival. Rejoining halfway would teleport onto the bench.
+  if(skipBench && path.pose==='sit')return excursion(site,elapsed,3);
   if (t < path.walk) return position(path.drive, t, false);
   if (t > path.walk + path.seconds) return position(path.drive, t - path.walk - path.seconds, true);
   const [x, y] = path.via.at(-1)!;
@@ -490,8 +497,8 @@ export function gardenVisit(site: string, elapsed: number) {
 // A yard's public route starts at (0,0), but a visitor may be partway
 // along any of its walks. Only join points on the same painted segment.
 // Build this tiny graph on a redirect, never in the animation loop.
-export function returnToGate(site: string, elapsed: number) {
-  const here = gardenVisit(site, elapsed);
+export function returnToGate(site: string, elapsed: number, skipBench=false) {
+  const here = gardenVisit(site, elapsed, skipBench);
   if (!here || Math.hypot(here.x, here.y) < 1e-6) return;
   const segments = [walks.get(site), promenades.get(site)?.drive, entrances.get(site), drives.get(site),
     ...(site === 'cemetery' ? [candlePath, shrinePath, flowerPath] : []), ...(site === 'zoo' ? [crossing, westSpine, ...stops] : [])]

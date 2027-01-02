@@ -1,13 +1,14 @@
 import {gardenSeats,benchRow,benchAisle} from '../../art/town/gardenPaths';
-import {fieldWidth,fieldHeight,floodColumns,standRows} from './sportGeometry';
+import {poolBanks,fieldWidth,fieldHeight,floodColumns,standRows} from './sportGeometry';
 
 // Anchors use the same actor coordinates as the painted street layers.
 // The walk grid remains on 8-unit cells. A chair can sit between them.
 type Point = readonly [number,number];
 export type FurnitureSeat = {
   bench: Point;
-  cafe?:boolean;
-  facing?: 'left'|'right'|'down';
+  publicSeat?:boolean;
+  facing?: 'left'|'right'|'down'|'up';
+  visitSite?:string;
   half:number;
   above:number;
   below:number;
@@ -19,14 +20,14 @@ export type FurnitureSeat = {
 export function benchAsset(x:number,y:number,half:number,above:number,depth=y):FurnitureSeat {
   return {bench:[x,y],half,above,below:4,offset:Math.round(half*.52),depth,layer:2};
 }
-export function chairAsset(x:number,y:number,facing:'left'|'right'|'down',depth=y):FurnitureSeat {
+export function chairAsset(x:number,y:number,facing:NonNullable<FurnitureSeat['facing']>,depth=y):FurnitureSeat {
   return {...benchAsset(x,y,9,19,depth),facing,offset:0};
 }
 
 export const chairSpacing=10;
 export function tableChairs(mid:number,row:number){
   return [chairAsset(2*(mid-chairSpacing),2*row,'right',2*(row+1)),
-          chairAsset(2*(mid+chairSpacing),2*row,'left',2*(row+1))].map(seat=>({...seat,cafe:true,half:6}));
+          chairAsset(2*(mid+chairSpacing),2*row,'left',2*(row+1))].map(seat=>({...seat,publicSeat:true,half:6}));
 }
 
 // Warm map returns rebuild layers. Resolve the saved coordinate to the
@@ -70,6 +71,13 @@ export function activityFurniture(plots:Record<string,readonly number[]>){
         half:24*w/fieldWidth,above:52*h/fieldHeight,below:42*h/fieldHeight};
     })));
   }
+  const [x,y,w,h]=plots.pool;
+  // Approach from the promenade behind the seats, never through a lane.
+  sections.set('pool',poolBanks.flatMap(({chairs,feet})=>chairs.map(u=>{
+    const mid=x-w/2+w*u/384,row=y-h+h*feet/224;
+    paths.push([x,y,snap(mid),y,snap(mid),snap(row)]);
+    return {...chairAsset(2*mid,2*row,'up'),publicSeat:true,half:14*w/384,above:23*h/224,below:2};
+  })));
   return {sections,paths,seating:[...sections.values()].flat()};
 }
 
