@@ -2572,3 +2572,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - Shared artwork for all agents. Connected moustache curls, shaded stubble, cleared the fringe above eyewear and used native portrait resolutions. Medium roster portraits now occupy 48px instead of 36px. Saved appearances unchanged.
 - Inspected all 12 live roster images, plus the saved Mira card and editor on 4747. Evidence in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/spellSeats/ (roster-final.png, verifiedCard.png, verifiedPreview.png). No individual editor review for the other 11.
 - Checked all 45 facial-hair choices with 9 clear frames in three views at walk contact and standing blink. Fixed a test crop that missed the one-row shift of tall hair. Final art rerun 86 passed, six other focused suites 61 passed, 11,460 outfit frames checked. Client build and both TypeScript projects passed.
+
+### 2027-01-02 · Optical frames in motion
+- Shared rig and cache now honor blinks during walk, run, sit, type and talk. Preserved authored half-lids and hid lash motion at the hinges. The default half-lid keeps the selected iris dye.
+- Run node_modules/.bin/tsx scripts/check-face-combinations.ts to compare bare eyes with 54 hairstyles × 45 facial-hair choices × 10 optical frames. Passed 24,300 triples and 160,380 renders including bare controls. Front and both profiles checked for each triple. Other features and 28 pose frames rotated across the sweep, not exhaustively crossed.
+- Inspected 72 sample sprites in ~/Projects/Qubit-City-Review/map-audit/verges/outdoor/wardrobe-motion/poses.png. Seven focused suites passed 147 tests, 11,460 outfit frames passed, TypeScript and client build passed.

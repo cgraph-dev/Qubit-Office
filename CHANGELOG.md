@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os agentes também piscam ao andar, correr, sentar, digitar e conversar. Os cílios respeitam a armação e as lentes escuras escondem o movimento dos olhos.
 - Os retratos de toda a equipe usam escala inteira. Ajustamos a franja, a iluminação dos lábios e as pontas dos bigodes para manter as expressões legíveis com óculos.
 - Os óculos deixam os olhos e a barba livres de sobreposições. Ajustamos o contorno da barba, do bigode e do cavanhaque de frente e de perfil. Os efeitos de magia agora aparecem atrás de quem recebe o golpe na rua.
 - O chicote acompanha o ombro de quem está andando, sem um segundo clarão no rosto. Visitantes continuam sentados ao ler e beber, e a área de clique acompanha a postura.
