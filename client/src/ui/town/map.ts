@@ -84,7 +84,7 @@ import type { AgentInfo } from '../../../../shared/types';
 import { connected, ledger, scopedSessions } from './signals';
 import { signalLabel } from './mission';
 import { type StreetAim, trackSpell, streetSeat, streetReaction, streetImpact, streetRibbon } from './streetReaction';
-import { reaction, nearbyTarget, swingPoint, facadeFlash } from '../../art/town/gesture';
+import { paintHit, reaction, nearbyTarget, swingPoint, facadeFlash } from '../../art/town/gesture';
 import { stops } from './scene';
 import { programme, stayLength, venueSequence } from './venueLife';
 import { nextAddress, beachAt, volleyDuration } from './idle';
@@ -1563,7 +1563,7 @@ export function cityMap(
   // Hit-test only sprites drawn on the last visible frame. A session at its
   // desk, in a vehicle or recalled for work is never an interaction target.
   let replyIndex=0;
-  let gesture: { index:number; color:string; id?: string; start: number; from:{x:number;y:number}; point:StreetAim; facade:boolean; call:string; reply:string } | undefined;
+  let gesture: { turn:number; index:number; color:string; id?: string; start: number; from:{x:number;y:number}; point:StreetAim; facade:boolean; call:string; reply:string } | undefined;
   const visible = new Map<string, {x: number; y: number; onBench?:boolean}>();
   let origin = { x: me.x, y: me.y };
   map.addEventListener('contextmenu', (e) => {
@@ -1583,11 +1583,13 @@ export function cityMap(
     const id=nearbyTarget(origin,visible,click,pitch,()=>true);
     const start=performance.now();
     if (gesture && start-gesture.start<(gesture.index ? spellSeconds*1000 : 560)) return;
-    const response = reaction(id ? ctx.agent(id) : undefined,replyIndex++);
+    const turn=replyIndex;
+    if(id)replyIndex++;
+    const response = reaction(id ? ctx.agent(id) : undefined,turn);
     const point=id ? {...visible.get(id)!} : swingPoint(origin,click,pitch);
     const facade=!id && building &&
       Math.hypot(point.x-click.x,(point.y-click.y)*pitch-16)<1;
-    gesture = { id, start, from:{...origin},point,facade,...response,...bag().selected() };
+    gesture = { id, turn, start, from:{...origin},point,facade,...response,...bag().selected() };
     dirty=true;
     map.dataset.gesture = gesture.index ? 'gear' : 'whip';
     ctx.citySound?.(spellCue(gesture.index));
@@ -3106,6 +3108,7 @@ export function cityMap(
       }
       castDrawn=true;
     };
+    const hitAge=castAge-(gesture?.index?contactTime:.18);
     const reacting = gesture?.id && !quiet.checked
       ? streetReaction(castAge-(gesture.index?contactTime:.18),!!gesture.index)
       : undefined;
@@ -3148,7 +3151,9 @@ export function cityMap(
         c.imageSmoothingEnabled = scale < 1;
         if(wet)wetFooting(c,sprite,0,0,clock);
         contact(c, 0, 0);
-        c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
+        if(gesture?.id===person.id && !quiet.checked)
+          paintHit(c,0,0,gesture.from.x-px,hitAge,gesture.turn,seated,()=>c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay));
+        else c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
         if(response && gesture && !lowFx)streetImpact(c,0,0,gesture.from.x-px,response.impact,seated);
         c.restore();
         if (shift?.pose === 'talk' || (!shift && age >= 3 && age < 5.8))
@@ -3240,7 +3245,9 @@ export function cityMap(
         if (c.globalAlpha > .1) reserveWalker(x + (entry?.dx ?? 0) * streetScale, y, entry?.rise);
         if(wet)wetFooting(c,sprite,0,0,clock);
         contact(c, 0, 0);
-        c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
+        if(gesture?.id===id && !quiet.checked)
+          paintHit(c,0,0,gesture.from.x-x,hitAge,gesture.turn,seated,()=>c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay));
+        else c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
         if(recoil && gesture && !lowFx)streetImpact(c,0,0,gesture.from.x-x,recoil.impact,seated);
         if (deferPins || !pin.classList.contains('is-off-map')) {
           c.fillStyle = '#ffd163';
@@ -3598,7 +3605,7 @@ export function cityMap(
       if (classic || p === me || p === watch ||
           (screenX >= -pad && screenX <= viewWidth + pad && screenY >= -pad && screenY <= viewHeight + pad)) {
         const sprite = characterSprite({
-          blink: blink(p.seed), appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
+          blink: blink(p.seed), appearance: p === me ? visitor.look : appearanceFromSeed(a?.seed ?? p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
           held: errand ? errand.held : carrying ?? outing?.held,
           dir: ride ? (ride.vertical ? ride.dir<0?'up':'down' : ride.dir<0?'left':'right') : spot?.stadium ? grandstand[spot.stadium-1].dir : swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? singleFacing.get(resting) ?? 'down' : p.dir),
           seated,
@@ -3652,7 +3659,9 @@ export function cityMap(
         }else{
           if(opacity>.1)reserveWalker(x,y);
           if(!classic && p===watch)trace.follow(sprite,x,y,opacity);
-          c.drawImage(sprite.canvas,x-sprite.ax,y-sprite.ay);
+          if(gesture?.id===id && !quiet.checked)
+          paintHit(c,x,y,gesture.from.x-0,hitAge,gesture.turn,seated,()=>c.drawImage(sprite.canvas,x-sprite.ax,y-sprite.ay));
+        else c.drawImage(sprite.canvas,x-sprite.ax,y-sprite.ay);
           if(react && gesture && !lowFx)streetImpact(c,x,y,gesture.from.x,react.impact,seated);
         }
         if (typeof photo==='number' && photo>1 && photo<3) {
@@ -3841,8 +3850,7 @@ export function cityMap(
         }
         if(!gesture.index && gesture.facade && !quiet.checked)facadeFlash(c,gesture.point,pitch,age);
         if(target && gesture.id && age>(gesture.index ? contactTime : .18)){
-          if (gesture.call && age < 1.15) dialogue.add(gesture.call,origin.x,origin.y-44/pitch,true,true,1,true);
-          if (!gesture.call || age > .85) dialogue.add(gesture.reply,target.x,target.y-48/pitch,true,true,Math.min(1,(2.2-age)*4),true);
+          dialogue.add(gesture.reply,target.x,target.y-48/pitch,true,true,Math.min(1,(2.2-age)*4),true);
         }
       }
     }

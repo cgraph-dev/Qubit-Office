@@ -78,3 +78,14 @@ it('retains the bench during a secondary activity and rejects empty space above 
   expect(pick(15)).toBe('standing');
   expect(pick(11)).toBe('bench');
 });
+
+import { impactPose } from '../../art/town/gesture';
+it('reacts on the first contact, varies the next hits and recovers without moving seats',()=>{
+  expect(new Set(Array.from({length:30},(_,i)=>reaction(undefined,i).reply)).size).toBe(30);
+  expect(impactPose(-.01,0,false)).toBeUndefined();
+  expect(impactPose(.3,0,false)!.angle).toBeGreaterThan(1.4);
+  expect(impactPose(.15,1,false)!.lift).toBeGreaterThan(7);
+  expect(impactPose(.3,2,false)!.lift).toBeLessThan(0);
+  expect(impactPose(.15,0,true)!.lift).toBe(0);
+  expect(impactPose(1.12,0,false)).toBeUndefined();
+});

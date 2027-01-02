@@ -1,3 +1,4 @@
+import { paintHit } from '../../art/town/gesture';
 import { stallMotion } from '../../art/character/stall';
 import {skyLight,sunlight} from './skyLight';
 import {houseStyle} from './districtArt';
@@ -1310,7 +1311,12 @@ export class Renderer {
     if (sprite) {
       const sx = x - sprite.ax;
       const sy = y - sprite.ay;
-      ctx.drawImage(sprite.canvas, sx, sy);
+      const hit=ch.hitReply;
+      if(hit && now>=hit.at && now<hit.at+1120 && !reducedMotion()){
+        this.motion=true;
+        paintHit(ctx,x,y,hit.fromX,(now-hit.at)/1000,hit.turn,ch.seated,
+          ()=>ctx.drawImage(sprite.canvas,sx,sy));
+      }else ctx.drawImage(sprite.canvas, sx, sy);
       if(ch===this.sim.visitor && !ch.inside && this.drawVisitorGear){
         ctx.save();
         ctx.translate(x,y);

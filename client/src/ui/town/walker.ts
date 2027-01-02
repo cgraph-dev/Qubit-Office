@@ -1,6 +1,7 @@
 import { gearKey } from '../../world/actionKey';
 import type { CityActions } from '../../world/api';
-import { tears } from '../../art/town/gesture';
+import {contactTime} from '../../audio/spells';
+import { reaction, tears } from '../../art/town/gesture';
 import {ribbonWhip,swingPoint} from '../../art/town/gesture';
 import type { Workroom } from './routes';
 import { appearanceFromSeed, characterSprite, type Dir } from '../../art';
@@ -33,6 +34,8 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
   let actions:CityActions|undefined;
   let targets:readonly Feet[]=[];
   let painted:Feet|undefined;
+  let turn=0;
+  let reply:{at:number; text:string; point:Feet}|undefined;
   let swing:{from:Feet;x:number;y:number;at:number;hit:boolean}|undefined;
   function cast(aim:Feet){
     if(!appearance||pos<0)return;
@@ -46,6 +49,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
       if(reach<=48 && d<=16 && d<distance){best=t;distance=d}
     }
     swing={from:origin,...(best??swingPoint(origin,aim,1)),hit:!!best,at};
+    if(best)reply={at:at+(actions?.magic?contactTime*1000:180),text:reaction(undefined,turn++).reply,point:{...best}};
     actions?.play(swing.x-origin.x,swing.y-origin.y);
   }
   stage.addEventListener('contextmenu',e=>{
@@ -94,7 +98,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
   return {
     clear() { positions.clear(); },
     reset() {
-      actions=undefined;painted=undefined;targets=[];swing=undefined;
+      actions=undefined;painted=undefined;targets=[];reply=undefined;swing=undefined;
       key = '';
       appearance = undefined;
       route.length = 0;
@@ -105,7 +109,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
     enter(place: string, identity: () => Identity, id = place, row?: Workroom, available?: Set<number>) {
       if (key === id) return;
       key = id;
-      swing=undefined;targets=[];painted=undefined;distance=0;moveAt=-Infinity;
+      reply=undefined;swing=undefined;targets=[];painted=undefined;distance=0;moveAt=-Infinity;
       tiles = available ?? pavementFor(place, row);
       const saved = positions.get(id);
       pos = saved && tiles.has(saved.pos) ? saved.pos : closest(tiles, 192, stage.height - 10);
@@ -177,6 +181,17 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
           if(swing.hit&&!actions.magic&&!reduced.checked&&age>.2)tears(c,swing,1,age);
         }
         else ribbonWhip(c,swing.from,swing,1,age,reduced.checked);
+      }
+      if(reply && now>=reply.at && now<reply.at+2100){
+        c.save();
+        c.font='bold 10px sans-serif';
+        c.textAlign='center';
+        const w=Math.min(stage.width-4,Math.ceil(c.measureText(reply.text).width)+12);
+        const left=Math.round(Math.max(2,Math.min(stage.width-w-2,reply.point.x-w/2)));
+        const top=Math.max(2,Math.round(reply.point.y-51));
+        c.fillStyle='#192141';c.fillRect(left,top,w,16);
+        c.fillStyle='#fff2ca';c.fillText(reply.text,left+w/2,top+12,w-6);
+        c.restore();
       }
       c.fillStyle = '#192141';
       for (let i = 0; i < 6; i++) c.fillRect(x - 6 + i, y - 38 + i, 13 - 2 * i, 1);

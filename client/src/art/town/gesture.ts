@@ -3,11 +3,71 @@ import { pixelClip } from './pixel';
 import { tr } from '../../../../shared/i18n';
 import type { AgentInfo } from '../../../../shared/types';
 
+// Keep reaction text local to the game. Never send it to an agent session.
+const retorts = () => [
+  tr("Porra, meu braço!"),
+  tr("Que merda foi essa?"),
+  tr("Vai se ferrar!"),
+  tr("Caralho, outra vez?"),
+  tr("Ei, seu babaca!"),
+  tr("Essa vai deixar marca."),
+  tr("Minha coluna!"),
+  tr("Me dá um segundo…"),
+  tr("Que susto, porra!"),
+  tr("Tô vendo estrelas."),
+  tr("Tira isso da minha cara!"),
+  tr("Perdi meus óculos?"),
+  tr("Vou chamar o RH."),
+  tr("Olha onde mira!"),
+  tr("Quase engoli a língua!"),
+  tr("Nem no meu intervalo?"),
+  tr("Meu café, droga!"),
+  tr("Isso é assédio!"),
+  tr("Minha orelha tá zunindo."),
+  tr("Ai, meu joelho!"),
+  tr("Não encosta em mim!"),
+  tr("Que porcaria!"),
+  tr("Cadê o médico?"),
+  tr("Você viu isso?!"),
+  tr("Vou ficar aqui no chão."),
+  tr("Minha camisa nova!"),
+  tr("Isso foi de propósito!"),
+  tr("Chega dessa merda!"),
+  tr("Fica longe de mim!"),
+  tr("Eu tava quieto aqui!"),
+];
+
+export function impactPose(age:number,turn:number,seated:boolean){
+  if(age<0 || age>=1.12)return;
+  const kick=Math.sin(Math.PI*Math.min(1,age/.32));
+  const drop=Math.min(1,age/.23,Math.max(0,(1.02-age)/.36));
+  const fall=drop*drop*(3-2*drop);
+  if(seated)return {angle:.16*kick,lift:0};
+  switch(turn%4){
+    case 0:return {angle:1.47*fall,lift:3*kick};
+    case 1:return {angle:.32*kick,lift:8*kick};
+    case 2:return {angle:-.25*kick,lift:-5*fall};
+    default:return {angle:.36*Math.sin(age*19)*(1-age/1.12),lift:4*kick};
+  }
+}
+
+export function paintHit(c:CanvasRenderingContext2D,x:number,y:number,fromX:number,
+  age:number,turn:number,seated:boolean,draw:()=>void){
+  const pose=impactPose(age,turn,seated);
+  if(!pose)return draw();
+  c.save();
+  c.translate(x,y-pose.lift);
+  c.rotate((x<fromX?-1:1)*pose.angle);
+  c.translate(-x,-y);
+  draw();
+  c.restore();
+}
+
 export function reaction(info: Pick<AgentInfo,'status'|'recent'>|undefined, turn:number) {
   const working = info?.status === 'working' || info?.status === 'shell';
   const finished = info?.status === 'done' || (info?.status === 'idle' && info.recent.some(e=>e.kind === 'done'));
-  const replies = [tr('Ai! Fala comigo!'),tr('Ei! Sem isso!'),tr('Poxa, doeu!'),tr('Eu ouvi, tá?'),tr('Desculpa, preciso respirar.')];
-  return {call:working || finished ? tr('Mais rápido!') : '', reply:finished ? tr('Já terminei. Dá licença!') : replies[turn%replies.length]};
+  const replies = [...retorts(), tr('Ai! Fala comigo!'),tr('Ei! Sem isso!'),tr('Poxa, doeu!'),tr('Eu ouvi, tá?'),tr('Desculpa, preciso respirar.')];
+  return {call:working || finished ? tr('Mais rápido!') : '', reply:finished && turn%6===5 ? tr('Já terminei. Dá licença!') : replies[turn%replies.length]};
 }
 
 type Feet = { x: number; y: number; onBench?: boolean };

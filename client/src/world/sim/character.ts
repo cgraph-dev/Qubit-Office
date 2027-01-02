@@ -83,6 +83,7 @@ export class Character {
   icon: IconName | null = null;
   iconUntil = 0;
   iconAt = 0;
+  hitReply?: {at:number; text:string; turn:number; fromX:number};
   bubbleText: string | null = null;
   bubbleIcon = '';
   bubbleAt = 0;

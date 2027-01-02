@@ -675,6 +675,10 @@ export class Overlay {
 
   private bubbleFor(ch: Character, head: HeadInfo, now: number, opts: WorldOptions, selected: boolean, hovered: boolean): Bubble | null {
     if (opts.bubbles === 'none') return null;
+    const hit=ch.hitReply;
+    if(hit && now>=hit.at && now<hit.at+2100){
+      return this.takeBubble(ch,head,'💬',hit.text,'say',110,Math.min(1,(hit.at+2100-now)/300),hit.at);
+    }
     const story=this.ctx.canvas?.dataset;
     if(story?.caseActor===ch.id&&story.caseLine&&ch.atSpot&&!this.sim.venueGathering?.ids.includes(ch.id)&&!ch.leaving){
       return this.takeBubble(ch,head,'',story.caseLine,'say',76,1,now);

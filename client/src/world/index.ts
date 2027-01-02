@@ -1,3 +1,4 @@
+import {contactTime} from '../audio/spells';
 import { actionTarget, paintedFeet } from './actionTarget';
 import { gearKey } from './actionKey';
 import type { CityActions } from './api';
@@ -113,7 +114,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   const roomMenuCbs = new Set<(roomId: string, at: { x: number; y: number }) => void>();
   let cues = new SoundCues(sim, camera);
   let selection: Selection = null;
-  let snap: {origin:{x:number;y:number};id?:string; point:{x:number;y:number}; start:number; reply:string; answered:boolean} | undefined;
+  let snap: {origin:{x:number;y:number};id?:string; point:{x:number;y:number}; start:number} | undefined;
   let snapTurn = 0;
   let actions:CityActions|undefined;
   const drawVisitorGear:Renderer['drawVisitorGear']=(c,ch)=>{
@@ -577,10 +578,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
               tears(view,{x:receiver.x-origin.x,y:receiver.feetY-origin.y},1,age);
             }
             view.restore();
-            if (snap.id && !snap.answered && age>.4) {
-              sim.chars.get(snap.id)?.showBubble('💬',snap.reply,1900,sim.now);
-              snap.answered = true;
-            }
+
           }
         }
         if(o.venue && performance.now()>=nextRoster){
@@ -675,12 +673,14 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     if(!origin)return;
     const hit=actionTarget(origin,sim.chars.values(),renderer.heads,{id});
     if(hit){
-      const {call,reply}=reaction(sim.chars.get(hit.id)?.info,snapTurn++);
-      if(call)actor.showBubble('💬',call,1400,sim.now);
-      snap={origin,...hit,start,reply,answered:false};
+      const target=sim.chars.get(hit.id)!;
+      const turn=snapTurn++;
+      const {reply}=reaction(target.info,turn);
+      target.hitReply={at:sim.now+1000*(actions?.magic?contactTime:.18),text:reply,turn,fromX:origin.x};
+      snap={origin,...hit,start};
     }else{
       const point=swingPoint(origin,aim,1);
-      snap={origin,point,start,reply:'',answered:true};
+      snap={origin,point,start};
     }
     lastInputAt=start;
     if(actions)actions.play(snap.point.x-origin.x,snap.point.y-origin.y);
