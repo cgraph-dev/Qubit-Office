@@ -86,7 +86,7 @@ export class CharacterEditor {
       this.close();
       if (!live || a.status === 'offline') this.ctx.announce(tr('O agente saiu do escritório.'));
     }
-    if (this.editing && !this.confirmingReset) setHidden(this.resetBtn, !(a.cityOverride ?? a.custom));
+    if (this.editing && !this.confirmingReset) setHidden(this.resetBtn, !(a.cityOverride ?? a.custom) && !(a.provider==='qubit' && this.ctx.store.browserLook(a.id)));
   }
 
   private start(): void {
@@ -98,11 +98,11 @@ export class CharacterEditor {
     this.base = appearanceFromSeed(a.seed, { look: a.look });
     setText(this.scope, a.provider !== 'qubit'
       ? tr('Vale para o projeto: a próxima sessão nesta sala chega com este personagem.')
-      : a.cityOverride === undefined ? tr('Salvo apenas neste navegador.') : tr('A aparência acompanha este agente em todas as salas.'));
+      : a.cityOverride === undefined || this.ctx.store.browserLook(a.id) ? tr('Salvo apenas neste navegador.') : tr('A aparência acompanha este agente em todas as salas.'));
     this.nameInput.value = a.name;
     this.confirmingReset = false;
     setText(this.resetBtn, tr('Voltar ao sorteio'));
-    setHidden(this.resetBtn, !(a.cityOverride ?? a.custom));
+    setHidden(this.resetBtn, !(a.cityOverride ?? a.custom) && !(a.provider==='qubit' && this.ctx.store.browserLook(a.id)));
     this.showError(null);
     this.editing = true;
     setHidden(this.el, false);

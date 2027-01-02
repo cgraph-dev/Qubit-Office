@@ -288,7 +288,7 @@ describe('personagem do projeto (PUT/DELETE /api/agents/:id/character)', () => {
   const agentOf = async (id = '.claude:1') => (await snapshotOf(env.base)).agents.find((a) => a.id === id)!;
 
   it('saves worker avatar parts across roster changes and resets to source', async () => {
-    const seat = { ...await agentOf(), id: 'qubit:default:6', provider: 'qubit' as const, name: 'mira', custom: true };
+    const seat = { ...await agentOf(), id: 'qubit:default:6', provider: 'qubit' as const, name: 'mira', custom: true as const };
     const chat = { ...seat, id: 'qubit:default:chat:6', qubitSession: true as const };
     env.office.setQubitRoster([], [seat, chat]);
     const edit = { name: seat.name, seed: 42, parts: { accessory: 'glasses_3', eyes: '#345678' } };

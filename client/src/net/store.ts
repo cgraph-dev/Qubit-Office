@@ -106,7 +106,11 @@ export class OfficeStore {
   private browserLooks = new Map<string, Pick<AgentInfo,'name'|'seed'|'parts'> | null>();
 
   private browserWorker(a: AgentInfo): boolean {
-    return a.provider === 'qubit' && !a.qubitSession && a.kind === 'main' && a.cityOverride === undefined;
+    return a.provider === 'qubit' && !a.qubitSession && a.kind === 'main' && !a.cityOverride;
+  }
+
+  browserLook(id:string):boolean {
+    return !!this.browserLooks.get(id);
   }
 
   private applyWorkerLook(a: AgentInfo): AgentInfo {
@@ -317,7 +321,7 @@ export class OfficeStore {
   private async characterRequest(id: string, method: 'PUT' | 'DELETE', body: object): Promise<string | undefined> {
     if (this.mock || this.replay) return tr('Editar o personagem só funciona com o escritório ao vivo.');
     const seat = this.agentIndex.get(id);
-    if (seat && this.browserWorker(seat) && this.sourceRoster && seat.status !== 'offline') {
+    if (seat && this.browserWorker(seat) && seat.cityOverride === undefined && this.sourceRoster && seat.status !== 'offline') {
       try {
         const key = 'city-worker:' + id;
         if (method === 'DELETE') localStorage.removeItem(key);
@@ -337,7 +341,14 @@ export class OfficeStore {
     } catch {
       return tr('Sem conexão com o Qubit City.');
     }
-    if (res.ok) return undefined;
+    if (res.ok) {
+      if(seat?.provider==='qubit'){
+        this.browserLooks.delete(id);
+        try { localStorage.removeItem('city-worker:'+id); } catch { /* Server has the authoritative edit. */ }
+        if(this.sourceRoster && !this.replay)this.setSnapshot(this.sourceRoster);
+      }
+      return undefined;
+    }
     try {
       const data = (await res.json()) as { error?: unknown };
       if (typeof data.error === 'string') return data.error;
