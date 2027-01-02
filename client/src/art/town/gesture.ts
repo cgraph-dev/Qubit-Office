@@ -48,6 +48,7 @@ export function ribbonWhip(
   age: number,
   quiet: boolean,
   color = '#ff4895',
+  strike = true,
 ) {
   if (age < 0 || age >= 0.54) return;
   c.save();
@@ -83,7 +84,7 @@ export function ribbonWhip(
       c.stroke();
     }
   }
-  if (age > 0.18 || quiet) {
+  if (strike && (age > 0.18 || quiet)) {
     c.translate(x, y);
     if (!quiet) {
       const t = age-.18;

@@ -1,3 +1,4 @@
+import { ribbonWhip } from '../../art/town/gesture';
 import { reactionFx } from './wetPixels';
 
 // Age starts at contact, independent of the pedestrian's stride or idle clock.
@@ -8,10 +9,27 @@ export function streetReaction(age:number,magic:boolean){
   return {pose:'sulk' as const,frame,impact:magic?undefined:age};
 }
 
+type Point={x:number;y:number};
+
+// Aim at the incoming shoulder. Both effects use the same head drop.
+// All offsets are sprite pixels, so unproject the vertical offset once.
+export function shoulder(x:number,y:number,fromX:number,seated:boolean,pitch:number){
+  return {x:x+(fromX<x?-10:10),y:y-(seated?11:15)/pitch};
+}
+
+// Paint the ribbon at the receiver's depth, just behind their sprite.
+// The generic ground strike would otherwise cover the face a second time.
+export function streetRibbon(c:CanvasRenderingContext2D,from:Point,x:number,y:number,
+  seated:boolean,pitch:number,age:number,color:string){
+  const hit=shoulder(x,y,from.x,seated,pitch);
+  ribbonWhip(c,from,{x:hit.x,y:hit.y+16/pitch},pitch,age,false,color,false);
+}
+
 // Called inside the pedestrian's transform, before any nearer occluders.
 // Offset the small burst toward the incoming ribbon, clear of the face.
 export function streetImpact(c:CanvasRenderingContext2D,x:number,y:number,fromX:number,
   age:number|undefined,seated:boolean){
   if(age===undefined||age>=.32)return;
-  reactionFx(c,'impact',x+(fromX<x?-10:10),y-(seated?11:15),age,.32,.28);
+  const hit=shoulder(x,y,fromX,seated,1);
+  reactionFx(c,'impact',hit.x,hit.y,age,.32,.28);
 }

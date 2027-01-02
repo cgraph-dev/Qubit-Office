@@ -1,4 +1,4 @@
-import { streetReaction } from './streetReaction';
+import { shoulder, streetRibbon, streetReaction } from './streetReaction';
 import { it, expect } from 'vitest';
 import { nearbyTarget, swingPoint } from '../../art/town/gesture';
 it('requires a close idle sprite under the pointer and resolves overlapping targets', () => {
@@ -43,4 +43,22 @@ it('does not layer a second impact over spells',()=>{
   expect(streetReaction(0,true)).toEqual({pose:'sulk',frame:1,impact:undefined});
   expect(streetReaction(.17,true)?.frame).toBe(0);
   expect(streetReaction(.37,true)).toBeUndefined();
+});
+
+it('lands the ribbon exactly at the sprite burst through movement, pitch and seating',()=>{
+  const from={x:120,y:84};
+  for(const pitch of [1,.86])for(const seated of [false,true])for(const x of [92,96,144]){
+    let tip:number[]=[];
+    const c={
+      save(){},restore(){},translate(){},scale(){},beginPath(){},moveTo(){},stroke(){},
+      bezierCurveTo(...points:number[]){tip=points.slice(-2)},
+    } as unknown as CanvasRenderingContext2D;
+    streetRibbon(c,from,x,90,seated,pitch,.18,'#ff4895');
+    const hit=shoulder(x,90,from.x,seated,1);
+    expect(from.x+tip[0]).toBe(hit.x);
+    expect(tip[1]).toBeCloseTo((90-from.y)*pitch+hit.y-90);
+    expect(hit.y).toBe(seated?79:75);
+    // No arc or pixel clip methods on this context. A second strike throws.
+    streetRibbon(c,from,x,90,seated,pitch,.24,'#ff4895');
+  }
 });

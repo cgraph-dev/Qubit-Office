@@ -84,7 +84,7 @@ import type { AgentInfo } from '../../../../shared/types';
 import { connected, ledger, scopedSessions } from './signals';
 import { signalLabel } from './mission';
 import { isSeated } from '../../art/character/render';
-import { streetReaction, streetImpact } from './streetReaction';
+import { streetReaction, streetImpact, streetRibbon } from './streetReaction';
 import { reaction, nearbyTarget, swingPoint, facadeFlash } from '../../art/town/gesture';
 import { stops } from './scene';
 import { programme, stayLength, venueSequence } from './venueLife';
@@ -3091,8 +3091,15 @@ export function cityMap(
         }
         return true;
     }
+    let ribbonDrawn=false;
+    const castAge=gesture ? (now-gesture.start)/1000 : 0;
+    const paintRibbon=(x:number,y:number,seated:boolean)=>{
+      if(!gesture || gesture.index || quiet.checked || castAge>=.54 || ribbonDrawn)return;
+      ribbonDrawn=true;
+      streetRibbon(c,gesture.from,x,y,seated,pitch,castAge,gesture.color);
+    };
     const reacting = gesture?.id && !quiet.checked
-      ? streetReaction((now-gesture.start)/1000-(gesture.index?contactTime:.18),!!gesture.index)
+      ? streetReaction(castAge-(gesture.index?contactTime:.18),!!gesture.index)
       : undefined;
     const guestsBySite = new Map<string, ReturnType<typeof localGuests>>();
     const hosts: { depth: number; paint: () => void }[] = [];
@@ -3125,6 +3132,7 @@ export function cityMap(
           frame: response?.frame ?? Math.floor(clock * (step.pose === 'walk' ? 18 : 2) + person.seed % 4),
         });
         c.save();
+        if(gesture?.id===person.id)paintRibbon(px,py,isSeated(step.pose));
         reserveWalker(px, py);
         c.translate(px, py);
         c.scale(streetScale, streetScale / pitch);
@@ -3210,6 +3218,7 @@ export function cityMap(
           frame: entry ? entry.frame : recoil ? recoil.frame : p.walk ? strideFrame(p) : Math.floor(clock * (stop?.pose === 'walk' ? 18 : 2) + p.seed % 4),
         });
         c.save();
+        if(!entry && gesture?.id===id)paintRibbon(x,y,seated);
         c.translate(x, y);
         c.scale(streetScale, streetScale / pitch);
         c.imageSmoothingEnabled = scale < 1;
@@ -3590,6 +3599,7 @@ export function cityMap(
         if(crossingDoor && trip?.line===throughTramLine && (phase==='boarding'?trip.from:trip.to)===3)
           clipBeachBoarding(c);
         c.globalAlpha = opacity;
+        if(!p.inside && !trip && !doorstep && gesture?.id===id)paintRibbon(x,y,seated);
         {
           const size = streetScale;
           c.translate(x, y);
@@ -3813,7 +3823,14 @@ export function cityMap(
         gesture = undefined;
         delete map.dataset.gesture;
       } else {
-        gearEffect(c,gesture.index,gesture.color,gesture.index?gesture.from:origin,gesture.point,pitch,age,quiet.checked);
+        // Follow a moving target during flight, then leave the spell at
+        // its landing point. Activity actors without a street rig retain
+        // the general effect. Never paint a second strike over a walker.
+        if(target && gesture.id && age<=(gesture.index?contactTime:.18)){
+          gesture.point.x=target.x;
+          gesture.point.y=target.y;
+        }
+        if(!ribbonDrawn)gearEffect(c,gesture.index,gesture.color,gesture.index?gesture.from:origin,gesture.point,pitch,age,quiet.checked);
         if(!gesture.index && gesture.facade && !quiet.checked)facadeFlash(c,gesture.point,pitch,age);
         if(target && gesture.id && age>(gesture.index ? contactTime : .18)){
           if (gesture.call && age < 1.15) dialogue.add(gesture.call,origin.x,origin.y-44/pitch,true,true,1,true);
