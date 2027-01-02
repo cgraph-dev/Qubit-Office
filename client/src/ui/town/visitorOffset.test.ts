@@ -21,7 +21,7 @@ it('uses the saved visitor in both street views and falls back on invalid storag
   const getItem=vi.fn().mockReturnValueOnce(JSON.stringify({name:'Rin',look:'f',parts})).mockReturnValue('bad');
   vi.stubGlobal('localStorage',{getItem});
   try {
-    expect(readVisitor(base)).toMatchObject({name:'Rin',look:{look:'f',...parts}});
-    expect(readVisitor(base)).toEqual({name:'',look:base});
+    expect(readVisitor(224)).toMatchObject({name:'Rin',look:{look:'f',...parts}});
+    expect(readVisitor(224)).toEqual({name:'',look:base});
   }finally{vi.unstubAllGlobals()}
 });

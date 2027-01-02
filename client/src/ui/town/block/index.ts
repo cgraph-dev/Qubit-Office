@@ -20,7 +20,7 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
   const c = cvs.getContext('2d')!;
   const van = delivery();
   const player = actor('street', 22, 18);
-  const visitor=readVisitor(appearanceFromSeed(224));
+  const visitor=readVisitor(224);
   let meeting: Point | undefined, leisure: 'drink' | 'read' | undefined;
   let using: ObjectAt | undefined, elapsed = 0;
   function destination(dest: Scene, p: Point) {
